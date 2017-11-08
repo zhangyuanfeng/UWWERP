@@ -37,6 +37,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -116,6 +117,8 @@ public class AddLoiWindow extends Window {
 	private FtpService ftpService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
+	@Autowired
+	private ActivityControlService activityControlService;
 
 	private VerticalLayout cardsLayout;
 
@@ -435,8 +438,10 @@ public class AddLoiWindow extends Window {
 			loiDetailService.deleteByLoi(loi);
 			loiDetailService.save(detailList);
 
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"LOIConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LOIConfirm").latestVersion().singleResult();
+					.processDefinitionKey(flowName).latestVersion().singleResult();
 
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());

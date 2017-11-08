@@ -39,6 +39,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -183,6 +184,8 @@ public class LCAmendWindow extends Window implements AddLC {
 	private FormService formService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ActivityControlService activityControlService;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 
 	public LCAmendWindow(LCRefresh lcRefresh) {
@@ -846,8 +849,9 @@ public class LCAmendWindow extends Window implements AddLC {
 				contractEventFileService.save(contractEventFile);
 			}
 
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCAmendConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCAmendConfirm").latestVersion().singleResult();
+					.processDefinitionKey(flowName).latestVersion().singleResult();
 
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());

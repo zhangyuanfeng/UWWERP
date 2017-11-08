@@ -36,6 +36,7 @@ import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractAmend;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractStatusService;
@@ -127,6 +128,8 @@ public class LongTermContractDetailView extends CustomComponent {
 	private ContractStatusService contractStatusService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ActivityControlService activityControlService;
 
 	private VerticalLayout mainLayout;
 	private GridLayout infoGrid;
@@ -202,6 +205,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		userMemberService = context.getBean(UserMemeberService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		ftpService = context.getBean(FtpService.class);
+		activityControlService = context.getBean(ActivityControlService.class);
 		setCaption("Long Term Contract");
 	}
 
@@ -330,8 +334,11 @@ public class LongTermContractDetailView extends CustomComponent {
 			}
 
 			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend.getId()) {
+
+				String flowName = activityControlService.findByTeamIdAndProcessName(longTermContract.getIntBu(),
+						"LongTermContractAmend");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LongTermContractAmend").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());
@@ -1592,12 +1599,12 @@ public class LongTermContractDetailView extends CustomComponent {
 					public InputStream getStream() {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
-							ftpService.retrieveFile("EventFile", newName, outputStream);							
+							ftpService.retrieveFile("EventFile", newName, outputStream);
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						
+
 						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};

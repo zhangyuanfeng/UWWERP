@@ -525,10 +525,10 @@ public class ContractDetaiAmendView extends CustomComponent {
 		amendPost.addClickListener(e -> {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				
-				String processName = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
+				String flowName = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
 				
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("ContractAmend").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 				if(processDefintition!=null){
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());

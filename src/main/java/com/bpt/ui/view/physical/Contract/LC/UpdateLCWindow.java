@@ -35,6 +35,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -124,8 +125,8 @@ public class UpdateLCWindow extends Window implements AddLC {
 	private ApplicationContext context;
 	/* 文件上传 */
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-//	private Upload upload;
-//	private FtpFileReceiver receiver;
+	// private Upload upload;
+	// private FtpFileReceiver receiver;
 	private Table fileTable;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
@@ -174,14 +175,16 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 	@Autowired
 	private ApplicationConfiguration appConfig;
-	
+	@Autowired
+	private ActivityControlService activityControlService;
+
 	public UpdateLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
 		center();
 
 		this.context = context;
 		this.lcRefresh = lcRefresh;
-
+		activityControlService = context.getBean(ActivityControlService.class);
 		itemService = context.getBean(ItemService.class);
 
 		companyService = context.getBean(CompanyService.class);
@@ -203,9 +206,9 @@ public class UpdateLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		appConfig = context.getBean(ApplicationConfiguration.class);
-		
+
 		ftpService = context.getBean(FtpService.class);
 		eu = context.getBean(EnumUtil.class);
 
@@ -492,22 +495,20 @@ public class UpdateLCWindow extends Window implements AddLC {
 		detailsLayout.addComponent(detailLabel);
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
-/*
-		Button editButton = new Button(StringConstants.Edit_Details);
-		editButton.addStyleName("erp-btn erp-primary");
-		detailsLayout.addComponent(editButton);
-		detailsLayout.setExpandRatio(editButton, 3.0f);
-		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
-
-		editButton.addClickListener(e -> {
-			addLCDetailWindow = new AddLCDetailWindow(context, this);
-			addLCDetailWindow.setLc(lc, contract);
-			addLCDetailWindow.initData(LcResourceMappingList);
-			// addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
-
-			UI.getCurrent().addWindow(addLCDetailWindow);
-		});
-*/
+		/*
+		 * Button editButton = new Button(StringConstants.Edit_Details);
+		 * editButton.addStyleName("erp-btn erp-primary");
+		 * detailsLayout.addComponent(editButton);
+		 * detailsLayout.setExpandRatio(editButton, 3.0f);
+		 * detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
+		 * 
+		 * editButton.addClickListener(e -> { addLCDetailWindow = new
+		 * AddLCDetailWindow(context, this); addLCDetailWindow.setLc(lc, contract);
+		 * addLCDetailWindow.initData(LcResourceMappingList); //
+		 * addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
+		 * 
+		 * UI.getCurrent().addWindow(addLCDetailWindow); });
+		 */
 		mainLayout.addComponent(buildTable());
 
 		/*------------------------------------------------------------------------------------------*/
@@ -957,19 +958,20 @@ public class UpdateLCWindow extends Window implements AddLC {
 	private void initEvent() {
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
-				//Company PSU = companyService.findByCode("PSU");
+				// Company PSU = companyService.findByCode("PSU");
 				Company intLe = appConfig.getDefaultIntLE();
-				List<Company> companyList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				List<Company> companyList = companyService
+						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(intLe);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
 					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addItem(intLe);
-					for(String x : appConfig.getEquivalentIntLe()){
+					for (String x : appConfig.getEquivalentIntLe()) {
 						ApplicantValueContainer.addItem(companyService.findByCode(x));
 					}
-					
+
 					ApplicantValue.setValue(intLe);
 
 					BeneficiaryValueContainer.removeAllItems();
@@ -1018,7 +1020,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		ImportedValue.setValue("Import");
 
 		SightUsanceValue.addValueChangeListener(e -> {
@@ -1032,7 +1034,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 				AnnualInterestRateValue.setRequired(false);
 			}
 		});
-		
+
 		// 保存
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
@@ -1043,10 +1045,11 @@ public class UpdateLCWindow extends Window implements AddLC {
 			}
 
 			saveData();
-			
+
 			if (lc.getImported().equals("Import")) {
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCUpdateConfirm");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LCUpdateConfirm").latestVersion().singleResult();
+						.processDefinitionKey(flowName).latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
@@ -1067,7 +1070,6 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 			commitAfter();
 		});
-
 
 		cancel.addClickListener(e -> {
 			commitAfter();
@@ -1163,8 +1165,8 @@ public class UpdateLCWindow extends Window implements AddLC {
 				contract = lcresource.getResource().getContract();
 		}
 
-		ContractShipmentEvent contractShipmentEvent = 
-				contractShipmentEventService.findByContractAndEventName(contract, "Contract Create");
+		ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventName(contract,
+				"Contract Create");
 
 		// 上传的文件设置event_link_id的值
 		for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -1436,7 +1438,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileListt);
-		
+
 		setEnabled();
 	}
 
@@ -1478,7 +1480,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		LatestShipmentDateValue.setEnabled(true);
 		availableByBankValue.setEnabled(true);
 	}
-	
+
 	// 提交后关闭
 	public void commitAfter() {
 		close();
@@ -1591,9 +1593,9 @@ public class UpdateLCWindow extends Window implements AddLC {
 	private VerticalLayout buildFile() {
 		VerticalLayout filelayout = new VerticalLayout();
 		Label attachLabel = new Label(StringConstants.Attachment_upload);
-//		receiver = new FtpFileReceiver();
-//		upload = new Upload(null, receiver);
-//		upload.addStyleName("erp-primary");
+		// receiver = new FtpFileReceiver();
+		// upload = new Upload(null, receiver);
+		// upload.addStyleName("erp-primary");
 
 		fileTable = new Table();
 		fileTable.addStyleName("erp-table erp-table-striped");
@@ -1651,17 +1653,17 @@ public class UpdateLCWindow extends Window implements AddLC {
 						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
-				
+
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
-/*				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
-				deleteBtn.addClickListener(e -> {
-					deleteFile(contractEventFile);
-				});
-				operationLayout.addComponents(downloadButton, deleteBtn);
-*/
+				/*
+				 * ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O,
+				 * StringConstants.CONFIRM_DELETE); deleteBtn.addClickListener(e -> {
+				 * deleteFile(contractEventFile); });
+				 * operationLayout.addComponents(downloadButton, deleteBtn);
+				 */
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);
@@ -1669,51 +1671,43 @@ public class UpdateLCWindow extends Window implements AddLC {
 						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
 					});
 				}
-				
+
 				return operationLayout;
 			}
 		});
-		
+
 		fileTable.setPageLength(5);
 		fileTable.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
 
-//		filelayout.addComponents(attachLabel, upload, fileTable);
-		
+		// filelayout.addComponents(attachLabel, upload, fileTable);
+
 		// 附件类型
 		Item typeItem = itemService.findById(ItemConstants.ITEM_LC_SWIFT);
 
 		// 点击上传
-/*		upload.addSucceededListener(new SucceededListener() {
-			@Override
-			public void uploadSucceeded(SucceededEvent event) {
-
-				// create object
-				ContractEventFile contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName(receiver.getOldName());
-				contractEventFile.setFileLocation(receiver.getNewName());
-				contractEventFile.setUploadTime(new Date());
-				contractEventFile.setEventLinkType("LC");
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				contractEventFile.setAttachmentType(typeItem);
-				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-
-					try {
-						ftpService.storeFile("EventFile", receiver.getNewName(),
-								new ByteArrayInputStream(receiver.getFos().toByteArray()));
-					} catch (Exception e) {
-						NotificationUtil.error(e.getMessage());
-						e.printStackTrace();
-						return;
-					}
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-				} else {
-					NotificationUtil.error("Please select the correct file upload ");
-				}
-			}
-		});
-*/		
+		/*
+		 * upload.addSucceededListener(new SucceededListener() {
+		 * 
+		 * @Override public void uploadSucceeded(SucceededEvent event) {
+		 * 
+		 * // create object ContractEventFile contractEventFile = new
+		 * ContractEventFile(); contractEventFile.setFileName(receiver.getOldName());
+		 * contractEventFile.setFileLocation(receiver.getNewName());
+		 * contractEventFile.setUploadTime(new Date());
+		 * contractEventFile.setEventLinkType("LC");
+		 * contractEventFile.setUpLoadUser(getCurrentUser());
+		 * contractEventFile.setAttachmentType(typeItem); if
+		 * (!contractEventFile.getFileName().equals("") &&
+		 * contractEventFile.getFileName() != null) {
+		 * 
+		 * try { ftpService.storeFile("EventFile", receiver.getNewName(), new
+		 * ByteArrayInputStream(receiver.getFos().toByteArray())); } catch (Exception e)
+		 * { NotificationUtil.error(e.getMessage()); e.printStackTrace(); return; }
+		 * contractEventFileList.add(contractEventFile);
+		 * contractEventFileContainer.removeAllItems();
+		 * contractEventFileContainer.addAll(contractEventFileList); } else {
+		 * NotificationUtil.error("Please select the correct file upload "); } } });
+		 */
 		return filelayout;
 	}
 

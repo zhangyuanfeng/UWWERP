@@ -26,6 +26,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
@@ -39,6 +40,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -169,6 +171,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	@Autowired
 	private TaskService taskService;
+	@Autowired
+	private ActivityControlService activityControlService;
 	
 	private List<Letterofcredit> lcValueList = new Vector();
 
@@ -179,7 +183,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		itemService = context.getBean(ItemService.class);
 		ftpService = context.getBean(FtpService.class);
 		companyService = context.getBean(CompanyService.class);
-
+		activityControlService = context.getBean(ActivityControlService.class);
 		userService = context.getBean(UserService.class);
 
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
@@ -237,13 +241,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		 * PaymentRefValue.setRequired(true);
 		 * PaymentRefValue.setRequiredError("Payment Ref can not be null");
 		 * PaymentRefValue .addValidator(new
-		 * StringLengthValidator("The Payment Ref must be 1-50 characters.", 1,
-		 * 50, false)); PaymentRefValue.setImmediate(true);
+		 * StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50,
+		 * false)); PaymentRefValue.setImmediate(true);
 		 * 
 		 * PaymentRefValue.addValueChangeListener(e1 -> { try {
-		 * PaymentRefValue.validate(); save.setEnabled(true);
-		 * submit.setEnabled(true); } catch (InvalidValueException e2) {
-		 * NotificationUtil.show(e2.getMessage());
+		 * PaymentRefValue.validate(); save.setEnabled(true); submit.setEnabled(true); }
+		 * catch (InvalidValueException e2) { NotificationUtil.show(e2.getMessage());
 		 * PaymentRefValue.setValidationVisible(true); save.setEnabled(false);
 		 * submit.setEnabled(true); } });
 		 */
@@ -912,6 +915,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
 			String costCenterCode = "";
+			CompanyTeam profitCenter = null;
 			if (contract == null || contract.getCostCenter() == null) {
 				// 取出第一条发票
 				ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
@@ -924,16 +928,22 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Contract contract = contractCost.getContract();
 				// 取出Team
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
+				profitCenter = contract.getProfitCenter();
 			} else {
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
+				profitCenter = contract.getProfitCenter();
 			}
 
 			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-				processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+						"LCPaymentConfirm");
+				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
+						.latestVersion().singleResult();
 			} else {
-				processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("TTPaymentConfirm").latestVersion().singleResult();
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+						"TTPaymentConfirm");
+				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
+						.latestVersion().singleResult();
 			}
 
 			Map<String, String> variables = new HashMap<String, String>();
@@ -1195,8 +1205,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				taskService.complete(task.getId());
 			}
 
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"LCPaymentConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
 				if (contract == null || contract.getCostCenter() == null)
@@ -1372,7 +1384,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (bal != null) {
 				balAmount.setValue(decimalFormat.format(bal));
 			}
-			
+
 			// 发票-费用-资源，是否有OBL Return事件
 			Label oblStatus = new Label(StringConstants.OBL_PENDING);
 			if (contractShipmentEventService.findByContractresourceAndEventId(
@@ -1552,7 +1564,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Label currency = new Label();
 				if (contractInvoice.getCurrency() != null)
 					currency.setValue(contractInvoice.getCurrency().getName());
-			
+
 				// 发票-费用-资源，是否有OBL Return事件
 				Label oblStatus = new Label(StringConstants.OBL_PENDING);
 				if (contractShipmentEventService.findByContractresourceAndEventId(
@@ -1689,7 +1701,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		if (PaymentDetail != null) {
 			contractPaymentDetailService.delete(PaymentDetail);
 		}
-		
+
 		table.removeItem(rowId);
 
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
