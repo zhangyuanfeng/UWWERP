@@ -22,6 +22,7 @@ import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.FormLayout;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
@@ -34,97 +35,81 @@ import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 public class IntentionCopyView extends Window {
-	
+
 	private OfferRespond offerRespond;
 
 	private ContractService contractService;
 	private ContractresourceService contractresourceService;
-	
-	private TextField intentionRefField;
+
+	private Label intentionRefLabel;
 	private DateField resourceMonthDateField;
-	
+
 	private ConfirmButton submit;
 	private Button cancel;
-	
-	public IntentionCopyView(@Autowired ApplicationContext context) {
+
+	public IntentionCopyView(@Autowired ApplicationContext context, OfferRespond offerRespond) {
 		super();
-		
+		this.offerRespond = offerRespond;
 		contractService = context.getBean(ContractService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
-		
+
 		initUI();
 		initEvent();
+		initData();
 	}
-	
+
 	private void initUI() {
 		center();
-		setCaption("Edit Market Element Value");
-		
-		Label intentionRefLabel = new Label(StringConstants.OFFER_REF);
-		intentionRefField = new TextField();
-		intentionRefField.setEnabled(false);
-		
-		Label resourceMonthDateLabel = new Label(StringConstants.Resource_Month);
+		setModal(true);
+		setCaption("Offer Copy");
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("300px");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		setContent(mainLayout);
+
+		FormLayout inputLayout = new FormLayout();
+		inputLayout.setWidth("100%");
+		mainLayout.addComponent(inputLayout);
+
+		intentionRefLabel = new Label();
+		intentionRefLabel.setCaption(StringConstants.OFFER_REF);
+		inputLayout.addComponent(intentionRefLabel);
+
 		resourceMonthDateField = new DateField();
+		resourceMonthDateField.setCaption(StringConstants.Resource_Month);
 		resourceMonthDateField.setResolution(Resolution.MONTH);
 		resourceMonthDateField.setRequired(true);
 		resourceMonthDateField.setRequiredError(StringConstants.Resource_Month + " can not be null.");
 		resourceMonthDateField.setValue(new Date());
-		
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
-		mainLayout.setSpacing(true);
-		mainLayout.setHeight("170px");
-		
-		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 2);
-		mainLayout.addComponent(gridLayout);
-		gridLayout.addStyleName("erp-form");
-		gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
-		
-		gridLayout.addComponent(intentionRefLabel, 0, 0);
-		gridLayout.addComponent(intentionRefField, 1, 0);
-		gridLayout.addComponent(resourceMonthDateLabel, 0, 1);
-		gridLayout.addComponent(resourceMonthDateField, 1, 1);
-		
-		HorizontalLayout operationLayout = new HorizontalLayout();
-		mainLayout.addComponent(operationLayout);
-		operationLayout.addStyleName("erp-pb-20");
-		mainLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_CENTER);
-		
+		resourceMonthDateField.setVisible(false);
+		inputLayout.addComponent(resourceMonthDateField);
+
 		submit = new ConfirmButton(StringConstants.SUBMIT, StringConstants.CONFIRM_COPY);
-		operationLayout.addComponent(submit);
-		submit.addStyleName("erp-btn erp-secondary erp-mr-5");
-		
-		cancel = new Button(StringConstants.CANCEL);
-		operationLayout.addComponent(cancel);
-		cancel.addStyleName("erp-btn erp-primary");
-		
-		setContent(mainLayout);
-		setModal(true);
+		submit.addStyleName("erp-btn erp-primary");
+		submit.setWidth("100%");
+		mainLayout.addComponent(submit);
+
 	}
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
-			if (resourceMonthDateField.getValue() == null) {
+
+			if (offerRespond.getRoleName().equals("Buy") && resourceMonthDateField.getValue() == null) {
 				NotificationUtil.error(StringConstants.Resource_Month + " can not be null.");
 				submit.setEnabled(true);
 				return;
 			}
-			
+
 			copyOffer(offerRespond);
-			
+
 			commitAfter();
 		});
-		
-		cancel.addClickListener(e -> {
-			commitAfter();
-		});
+
 	}
-	
+
 	private void copyOffer(OfferRespond respondOffer) {
 		Contract contract = contractService.findById(respondOffer.getContractId());
 
@@ -133,10 +118,10 @@ public class IntentionCopyView extends Window {
 
 		// 复制contract
 		BeanUtils.copyProperties(contract, newContract, "id");
-		
+
 		Date rsMonth = resourceMonthDateField.getValue();
 		newContract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
-//		newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
+		// newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
 		newContract.setStatusId(ContractStatusEnum.getInstance().Offer_Draft.getStatus());
 		newContract.setOfferDate(new Date());
 		newContract.setOperationUserId(getCurrentUser());
@@ -161,22 +146,24 @@ public class IntentionCopyView extends Window {
 			}
 		}
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
-	public void initData(OfferRespond offerRespond) {
-		this.offerRespond = offerRespond;
-		
-		intentionRefField.setValue(offerRespond.getContractRef());
+
+	private void initData() {
+		intentionRefLabel.setValue(offerRespond.getContractRef());
+
+		if (offerRespond.getRoleName().equals("Buy")) {
+			resourceMonthDateField.setVisible(true);
+		}
 	}
-	
+
 	private void commitAfter() {
 		close();
-		
+
 		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-		
+
 		ContractStatus contractStatus = ContractStatusEnum.getInstance().Offer_Draft.getStatus();
 		view.searchOfferDraft(contractStatus);
 	}

@@ -165,6 +165,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			} else {
 				resourceMonthLabel.setVisible(false);
 				resourceMonthDateField.setVisible(false);
+				resourceMonthDateField.setValue(new Date());
 			}
 
 		});
@@ -186,8 +187,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> CounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -263,8 +264,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> BrokerValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -364,11 +365,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setRoleId((Item) roleValue.getValue());
-			if (contract.getRoleId().getName().equals("Buy")) {
-				if (resourceMonthDateField.getValue() == null) {
-					NotificationUtil.show("Resource Month can not be null");
-					return;
-				}
+			if (contract.getRoleId().getName().equals("Buy") && resourceMonthDateField.getValue() == null) {
+				NotificationUtil.show("Resource Month can not be null");
+				return;
 			}
 			Date rsMonth = resourceMonthDateField.getValue();
 			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
