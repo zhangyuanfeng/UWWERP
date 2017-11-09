@@ -105,6 +105,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 		// 自定义容器
 		panel = new ERPPanel();
+		panel.setWidth("100%");
 		panel.setHeight("");
 		panel.setHeader("Contract Reference:");
 		mainLayout.addComponent(panel);
@@ -239,7 +240,11 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				VerticalLayout actionLayout = new VerticalLayout();
+				actionLayout.setWidth("320px");
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
+				actionLayout.addComponent(operationLayout);
 
 				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
@@ -271,11 +276,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					operationLayout.addComponent(buildSendInsuranceEmailBtn(elementData));
 				}
 
-				return operationLayout;
+				return actionLayout;
 			}
 		});
 
-		table.setWidth("100%");
 		panel.addBodyContent(table);
 
 		setCompositionRoot(mainLayout);
@@ -419,6 +423,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					"Resource", "CreateBy", "Action");
 		}
 
+		table.setWidth("100%");
 		// 更新Event列表
 		updateTable();
 
@@ -480,11 +485,9 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				list.addAll(MoveEvents);
 
 			}
-			container.removeAllItems();
 			container.addAll(list);
 
 		} else { // 进口
-			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
 
 		}

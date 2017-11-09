@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -174,6 +175,7 @@ public class EmailDataSourceHelper {
 	// 使用于报船，换船事件
 	public EmailDataSource buildNominationEventEmailDataSource(ContractShipmentEvent event) {
 		Contractresource resource = event.getContractresource();
+		String vesselName = event.getVessel() == null ? "" : event.getVessel().getName();
 		return new EmailDataSource() {
 
 			@Override
@@ -203,7 +205,7 @@ public class EmailDataSourceHelper {
 						buffer.append("船资料+预保：");
 				}
 				// 船名
-				buffer.append(event.getVessel().getName());
+				buffer.append(vesselName);
 				// 商品
 				buffer.append("		");
 				buffer.append(resource.getCommodity().getName());
@@ -233,7 +235,7 @@ public class EmailDataSourceHelper {
 				// 资源编号
 				content.add("1.资源编号：" + resource.getResourceRef());
 				// 船舶名称
-				content.add("2.船舶名称：" + event.getVessel().getName());
+				content.add("2.船舶名称：" + vesselName);
 				// 货物名称
 				content.add("3.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
 				// 典型值
@@ -306,7 +308,13 @@ public class EmailDataSourceHelper {
 				String settlement = resource.getSettlement() == null ? "" : resource.getSettlement().getName();
 				content.add("12.结算方式：" + settlement);
 				// 是否Oldendorff船
-				String isOldendorff = event.getVessel().getOwnerId().equals(companyService.findByCode("OLDENDORFF").getId())? "是":"否";
+				String isOldendorff = "未知";
+				//OLDENDORFF
+				Company oldendorffCompany = companyService.findByCode("OLDENDORFF");
+				if (event.getVessel() != null && event.getVessel().getOwnerId() != null && oldendorffCompany != null) {
+					isOldendorff = event.getVessel().getOwnerId()
+							.equals(companyService.findByCode("OLDENDORFF").getId()) ? "是" : "否";
+				}
 				content.add("13.是否Oldendorff船：" + isOldendorff);
 				return content;
 			}
@@ -737,7 +745,8 @@ public class EmailDataSourceHelper {
 				// 船舶名称
 				content.add("1.Vessel Name：" + vessel);
 				// 货物名称
-				content.add("2.Commodity Name：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("2.Commodity Name：" + resource.getCommodity().getName() + " "
+						+ resource.getCommodity().getCnName());
 				// 货物重量
 				StringBuffer weight = new StringBuffer();
 				weight.append("3.Commodity Quantity：");
@@ -781,7 +790,7 @@ public class EmailDataSourceHelper {
 				content.add(insuredAmountBuffer.toString());
 				return content;
 			}
-			
+
 			@Override
 			public Integer getLinkId() {
 				return resource.getId();
