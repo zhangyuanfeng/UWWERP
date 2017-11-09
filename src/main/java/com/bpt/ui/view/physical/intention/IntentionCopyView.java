@@ -15,7 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
 import com.bpt.util.NotificationUtil;
 import com.constant.ContractStatusEnum;
 import com.constant.StringConstants;
@@ -35,7 +35,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 public class IntentionCopyView extends Window {
 	
-	private OfferRespond offerRespond;
+	private OfferResponse offerRespond;
 
 	private ContractService contractService;
 	private ContractresourceService contractresourceService;
@@ -125,7 +125,7 @@ public class IntentionCopyView extends Window {
 		});
 	}
 	
-	private void copyOffer(OfferRespond respondOffer) {
+	private void copyOffer(OfferResponse respondOffer) {
 		Contract contract = contractService.findById(respondOffer.getContractId());
 
 		/* 创建新草稿意向 */
@@ -166,7 +166,7 @@ public class IntentionCopyView extends Window {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 	
-	public void initData(OfferRespond offerRespond) {
+	public void initData(OfferResponse offerRespond) {
 		this.offerRespond = offerRespond;
 		
 		intentionRefField.setValue(offerRespond.getContractRef());

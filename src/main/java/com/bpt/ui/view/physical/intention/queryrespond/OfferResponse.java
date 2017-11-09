@@ -8,7 +8,7 @@ import java.util.Date;
  * 
  */
 
-public class OfferRespond {
+public class OfferResponse {
 	// 意向Id
 	private Integer contractId;
 	// 报盘号
@@ -34,13 +34,9 @@ public class OfferRespond {
 	// 意向日期
 	private Date offerDate;
 
-	private Date formdate;
-
-	private Date toDate;
-
 	private Date createDate;
 	// 创建者
-	private Integer createBy;
+	private String createBy;
 
 	private String profitCenter;
 
@@ -134,27 +130,11 @@ public class OfferRespond {
 		this.statusName = statusName;
 	}
 
-	public Date getFormdate() {
-		return formdate;
-	}
-
-	public void setFormdate(Date formdate) {
-		this.formdate = formdate;
-	}
-
-	public Date getToDate() {
-		return toDate;
-	}
-
-	public void setToDate(Date toDate) {
-		this.toDate = toDate;
-	}
-
-	public Integer getCreateBy() {
+	public String getCreateBy() {
 		return createBy;
 	}
 
-	public void setCreateBy(Integer createBy) {
+	public void setCreateBy(String createBy) {
 		this.createBy = createBy;
 	}
 
@@ -188,27 +168,6 @@ public class OfferRespond {
 
 	public void setRegardCounterparty(String regardCounterparty) {
 		this.regardCounterparty = regardCounterparty;
-	}
-
-	public void clear() {
-		this.contractId = null;
-		this.contractResourceRef = null;
-		this.roleName = null;
-		this.contractRef = null;
-		this.operationUser = null;
-		this.offerCounterparty = null;
-		this.commodity = null;
-		this.quantity = null;
-		this.price = null;
-		this.offerDate = null;
-		this.statusName = null;
-		this.formdate = null;
-		this.toDate = null;
-		this.createBy = null;
-		this.commodityNameCn = null;
-		this.createDate = null;
-		this.profitCenter = null;
-		this.regardCounterparty = null;
 	}
 
 }
