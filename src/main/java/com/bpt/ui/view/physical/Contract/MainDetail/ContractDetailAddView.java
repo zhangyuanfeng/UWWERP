@@ -421,6 +421,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			} else {
 				resourceMonthLabel.setVisible(false);
 				resourceMonthDateField.setVisible(false);
+				resourceMonthDateField.setValue(new Date());
 			}
 
 		});
@@ -862,6 +863,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		resourceMonthDateField.addStyleName("erp-form-control");
 		resourceMonthDateField.setVisible(false);
 		resourceMonthDateField.setRequired(true);
+		resourceMonthDateField.setValue(new Date());
 		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
 
 		mainInfo.addComponent(ContractReference, 0, 0);
