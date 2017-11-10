@@ -294,10 +294,10 @@ public class ApproveFile {
 					type += " Cost";
 
 				String costCenter = "";
-				if (contractCost.getContractresource() != null)
-					costCenter = StringUtils.ObjectToString(contractCost.getContractresource().getResourceRef());
-				else if (contractCost.getContract() != null)
-					costCenter = StringUtils.ObjectToString(contractCost.getContract().getContractId());
+//				if (contractCost.getContractresource() != null)
+//					costCenter = StringUtils.ObjectToString(contractCost.getContractresource().getResourceRef());
+//				else if (contractCost.getContract() != null)
+//					costCenter = StringUtils.ObjectToString(contractCost.getContract().getContractId());
 
 				if (contractCost.getPaymentRole() != null)
 					cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
@@ -323,11 +323,12 @@ public class ApproveFile {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
 
-					tmp.put("${costCenter}", type + " " + costCenter);
-					String symbol = "";
+					String symbol = "Plus:";
 					if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-						symbol = "-";
-					tmp.put("${costAmount}", symbol + NumberUtils.toString(amountOdd, "#0.00###"));
+						symbol = "Less:";
+					tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
+					
+					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 				}
 
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
@@ -342,56 +343,21 @@ public class ApproveFile {
 		if (contractresource.getIncoterms() != null)
 			incotermsName = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
 
+		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
+		
 		// 100PCT OF SHIPMENT VALUE
 		Map<String, String> costTmp = new HashMap<String, String>();
 		costTmpList.add(costTmp);
 
 		if (!incotermsName.equals(""))
-			costTmp.put("${costCenter}", "100PCT OF " + incotermsName + " SHIPMENT VALUE");
+			costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF " + incotermsName + " VALUE OF THE SHIPMENT:");
 		else
-			costTmp.put("${costCenter}", "100PCT OF SHIPMENT VALUEE");
+			costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
 
-		costTmp.put("${costAmount}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
+		costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
 
 		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
-		main.put("${cargoValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
-
-		// **PCT OF SHIPMENT VALUE
-		BigDecimal partShipmentPCT = new BigDecimal(0);
-		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
-			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100)).divide(totalShipmentValue, 1,
-					BigDecimal.ROUND_HALF_UP);
-			if (partShipmentPCT.compareTo(new BigDecimal(1)) > 0) {
-				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
-			} else if (partShipmentPCT.compareTo(new BigDecimal(0.1)) >= 0) {
-				partShipmentPCT = partShipmentPCT.setScale(1, BigDecimal.ROUND_HALF_UP);
-			} else {
-				partShipmentPCT = new BigDecimal(0.1).setScale(1, BigDecimal.ROUND_HALF_UP);
-			}
-		}
-
-		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0) {
-			costTmp = new HashMap<String, String>();
-			costTmpList.add(costTmp);
-			/*
-			 * if (!incotermsName.equals("")) { String dischargePort =
-			 * StringUtils.ObjectToString(main.get("${dischargePort}"));
-			 * 
-			 * costTmp.put("${costCenter}", partShipmentPCT.toString() +
-			 * "PCT OF "+ incotermsName + (dischargePort.equals("") ? "" : " " +
-			 * dischargePort)); } else
-			 */ costTmp.put("${costCenter}", partShipmentPCT.toString() + "PCT OF SHIPMENT VALUE");
-
-			costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
-		}
-
-		// Cost Total Amount
-		// costTmp = new HashMap<String, String>();
-		// costTmpList.add(costTmp);
-		//
-		// costTmp.put("${costCenter}", "Cost Total Amount");
-		// costTmp.put("${costAmount}", NumberUtils.toString(costAmount,
-		// "#0.00###"));
+		main.put("${cargoValue}", NumberUtils.toString(costAmount, "#0.00###"));
 
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
@@ -408,19 +374,15 @@ public class ApproveFile {
 
 				ContractInvoice link = offset.getLinkContractInvoice();
 
-				String type = "";
+				String type = "Less Offset Invoice";
 				if (link.getInvoiceType() != null && link.getInvoiceType().getName() != null)
-					type = "LESS " + link.getInvoiceType().getName();
-				else
-					type = "Offset Invoice";
+					type = "Less " + link.getInvoiceType().getName();
 
 				BigDecimal amountLess = link.getAmount() == null ? new BigDecimal("0") : link.getAmount();
 
 				Map<String, String> tmp = new HashMap<String, String>();
 				offsetTmpList.add(tmp);
 
-				// tmp.put("${offsetInvoiceRef}", type + " " +
-				// StringUtils.ObjectToString(link.getInvoiceRef()));
 				tmp.put("${offsetInvoiceRef}", type);
 				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
 
@@ -429,19 +391,18 @@ public class ApproveFile {
 					paymentRoleId = link.getPaymentRole().getId().intValue();
 				}
 
-				// 付款
 				if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					// 付款
 					offsetAmount = offsetAmount.add(amountLess);
 				} else if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
 					// 收款
 					offsetAmount = offsetAmount.subtract(amountLess);
 				}
-
 			}
 		}
 
 		Map<String, String> offsetTmp = new HashMap<String, String>();
-		offsetTmpList.add(offsetTmp);
+//		offsetTmpList.add(offsetTmp);
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
 		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
@@ -596,28 +557,17 @@ public class ApproveFile {
 					 component.getPriceComponent().getComponentName() : component.getPriceComponent().getComponentFullName();
 
 			String code = listName + "#" + name;
-
 			BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
+			
+			index = setList(mark, code, value, arrList, mrkList, index, count, key);
 
-			List<BigDecimal> arr = null;
-			List<Integer> mrk = null;
-			if (count.containsKey(code)) {
-				arr = arrList.get(count.get(code));
-				mrk = mrkList.get(count.get(code));
-			} else {
-				arr = new ArrayList<BigDecimal>();
-				arrList.add(arr);
-				mrk = new ArrayList<Integer>();
-				mrkList.add(mrk);
-
-				count.put(code, index);
-				key.put(index, code);
-
-				index++;
+			if (mark == 4) {
+				BigDecimal valueMin = component.getMinValue() == null ? new BigDecimal("0") : component.getMinValue();
+				index = setList(5, code, valueMin, arrList, mrkList, index, count, key);
+				
+				BigDecimal valueMax = component.getMaxValue() == null ? new BigDecimal("0") : component.getMaxValue();
+				index = setList(6, code, valueMax, arrList, mrkList, index, count, key);
 			}
-
-			arr.add(value);
-			mrk.add(mark);
 		}
 
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
@@ -693,6 +643,11 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
+				
+				tmp.put("${chemicalValueMin}", 
+						value[4].compareTo(new BigDecimal("0")) == 0 ? "" : value[4].toString());
+				tmp.put("${chemicalValueMax}", 
+						value[5].compareTo(new BigDecimal("0")) == 0 ? "" : value[5].toString());
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
 				tmp.put("${physicalParam}", componentCode);
@@ -700,6 +655,10 @@ public class ApproveFile {
 				tmp.put("${physicalValueCIQ}", value[1].toString());
 				tmp.put("${physicalValueStt}", value[2].toString());
 				tmp.put("${physicalValue}", value[3].toString());
+				tmp.put("${physicalValueMin}", 
+						value[4].compareTo(new BigDecimal("0")) == 0 ? "" : value[4].toString());
+				tmp.put("${physicalValueMax}", 
+						value[5].compareTo(new BigDecimal("0")) == 0 ? "" : value[5].toString());
 			case ItemConstants.ITEM_QUANTITY_COMPONENT:
 				tmp.put("${quantityParam}", componentCode);
 				if (componentCode.toLowerCase().equals("dmt")) {
@@ -725,6 +684,31 @@ public class ApproveFile {
 		map.putAll(analysisList);
 
 		return;
+	}
+	
+	private int setList(int mark, String code, BigDecimal value, List<List<BigDecimal>> arrList,
+			List<List<Integer>> mrkList, int index, Map<String, Integer> count, Map<Integer, String> key) {
+		List<BigDecimal> arr = null;
+		List<Integer> mrk = null;
+		if (count.containsKey(code)) {
+			arr = arrList.get(count.get(code));
+			mrk = mrkList.get(count.get(code));
+		} else {
+			arr = new ArrayList<BigDecimal>();
+			arrList.add(arr);
+			mrk = new ArrayList<Integer>();
+			mrkList.add(mrk);
+
+			count.put(code, index);
+			key.put(index, code);
+
+			index++;
+		}
+
+		arr.add(value);
+		mrk.add(mark);
+
+		return index;
 	}
 
 	/**
@@ -924,9 +908,11 @@ public class ApproveFile {
 		BigDecimal aveCIQ = new BigDecimal(0);
 		BigDecimal aveStt = new BigDecimal(0);
 		BigDecimal ave = new BigDecimal(0);
+		BigDecimal aveMin = new BigDecimal(0);
+		BigDecimal aveMax = new BigDecimal(0);
 
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
-			return new BigDecimal[] { aveLP, aveCIQ, aveStt, ave };
+			return new BigDecimal[] {aveLP, aveCIQ, aveStt, ave, aveMin, aveMax};
 
 		BigDecimal sumLP = new BigDecimal(0);
 		int countLP = 0;
@@ -936,6 +922,10 @@ public class ApproveFile {
 		int countStt = 0;
 		BigDecimal sum = new BigDecimal(0);
 		int count = 0;
+		BigDecimal sumMin = new BigDecimal(0);
+		int countMin = 0;
+		BigDecimal sumMax = new BigDecimal(0);
+		int countMax = 0;
 		for (int i = 0; i < arr.size(); i++) {
 			switch (mrk.get(i)) {
 			case 1:
@@ -954,6 +944,14 @@ public class ApproveFile {
 				sum = sum.add(arr.get(i));
 				count++;
 				break;
+			case 5:
+				sumMin = sumMin.add(arr.get(i));
+				countMin++;
+				break;
+			case 6:
+				sumMax = sumMax.add(arr.get(i));
+				countMax++;
+				break;
 			default:
 				break;
 			}
@@ -968,8 +966,12 @@ public class ApproveFile {
 			aveStt = sumStt.divide(new BigDecimal(countStt), 3, BigDecimal.ROUND_HALF_UP);
 		if (count > 0)
 			ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+		if (countMin > 0)
+			aveMin = sumMin.divide(new BigDecimal(countMin), 3, BigDecimal.ROUND_HALF_UP);
+		if (countMax > 0)
+			aveMax = sumMax.divide(new BigDecimal(countMax), 3, BigDecimal.ROUND_HALF_UP);
 
-		return new BigDecimal[] { aveLP, aveCIQ, aveStt, ave };
+		return new BigDecimal[] {aveLP, aveCIQ, aveStt, ave, aveMin, aveMax};
 	}
 
 	/**
