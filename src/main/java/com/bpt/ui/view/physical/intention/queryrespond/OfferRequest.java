@@ -1,91 +1,216 @@
 package com.bpt.ui.view.physical.intention.queryrespond;
 
-import java.text.SimpleDateFormat;
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.Date;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.stereotype.Service;
+/**
+ * 根据条件查询意向，返回的对象
+ * 
+ */
 
-@Service
 public class OfferRequest {
+	// 意向Id
+	private Integer contractId;
+	// 报盘号
+	private String contractRef;
+	// 进口、出口
+	private String roleName;
+	// 资源号
+	private String contractResourceRef;
+	// 状态
+	private String statusName;
+	// 业务员
+	private String operationUser;
+	// 报盘客户
+	private String offerCounterparty;
+	// 商品
+	private String commodity;
+	// 商品中文名
+	private String commodityNameCn;
+	// 数量
+	private BigDecimal quantity;
+	// 单价
+	private String price;
+	// 意向日期
+	private Date offerDate;
 
-	@Autowired
-	private JdbcTemplate query;
+	private Date fromDate;
 
-	public List<OfferRespond> queryOffer(OfferRespond respondOffer) {
-		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef," + "cs.status_name AS statusName,"
-				+ "it.name AS roleName,"
-				+ "co.company_code AS offerCounterparty, rr.resourceRef as contractResourceRef, "
-				+ "cr.commodity, cr.commodityNameCn, cr.quantity,"
-				+ "cr.priceShortForm as price, c.offer_date AS offerDate,c.create_time AS createDate, "
-				+ "u.userid AS operationUser ,	ro.company_code AS regardCounterparty,	ct.team_name AS profitCenter"
-				+ " FROM contract c  LEFT JOIN item it ON it.id = c.role_id"
-				+ " LEFT JOIN contract_status cs ON cs.id=c.status_id "
-				+ " LEFT JOIN user u ON u.id=c.operation_user_id "
-				+ " LEFT JOIN company co ON co.id=c.offer_counterparty_id"
-				+ " LEFT JOIN company ro ON ro.id = c.regard_counterparty_id "
-				+ " LEFT JOIN company_team ct ON ct.id = c.profit_center_id" + "	LEFT JOIN ( "
-				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
-				+ "  from contractresource as r " + "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
-				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
-				+ " )AS rr ON  rr.contract_id = c.id LEFT JOIN  ( "
-				+ " SELECT r.contract_id, group_concat(m.`name` separator '/') AS commodity ,"
-				+ "group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn, "
-				+ " SUM(quantity) AS quantity, group_concat(r.price_short_form separator '/') AS priceShortForm ,r.id "
-				+ "	from contractresource AS r  LEFT JOIN commodity m ON m.id= r.commodity_id "
-				+ "  LEFT JOIN item i ON i.id=m.group_id GROUP BY r.contract_id "
-				+ " )AS cr ON  cr.contract_id = c.id  ";
+	private Date toDate;
 
-		sql += " WHERE (CASE WHEN cs.status_name = 'Offer Draft' then c.create_by = '"
-				+ respondOffer.getCreateBy().toString() + "' else cs.status_name like 'Offer%'  end)";
+	private Date createDate;
+	// 创建者
+	private Integer createBy;
 
-		sql += " AND ( c.trader_id = '" + respondOffer.getCreateBy().toString() + "' OR "
-				+ respondOffer.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
+	private String profitCenter;
 
-		if (respondOffer.getStatusName() != null) {
-			sql = sql + " and cs.status_name='" + respondOffer.getStatusName() + "'";
-		}
+	private String regardCounterparty;
 
-		if (respondOffer.getRoleName() != null) {
-			sql += " and it.name like '%" + respondOffer.getRoleName() + "%' ";
-		}
+	public Integer getContractId() {
+		return contractId;
+	}
 
-		if (respondOffer.getContractRef() != null) {
-			sql = sql + " and c.contract_id='" + respondOffer.getContractRef() + "'";
-		}
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
 
-		if (respondOffer.getContractResourceRef() != null) {
-			sql = sql + " and rr.contractResourceRef like '%" + respondOffer.getContractResourceRef() + "%'";
-		}
+	public String getContractResourceRef() {
+		return contractResourceRef;
+	}
 
-		if (respondOffer.getOfferCounterparty() != null) {
-			sql = sql + " and co.company_code='" + respondOffer.getOfferCounterparty() + "'";
-		}
+	public void setContractResourceRef(String contractResourceRef) {
+		this.contractResourceRef = contractResourceRef;
+	}
 
-		if (respondOffer.getOperationUser() != null) {
-			sql = sql + " and u.userid ='" + respondOffer.getOperationUser() + "'";
-		}
-		if (respondOffer.getCommodity() != null) {
-			sql = sql + " and cr.commodity like'%" + respondOffer.getCommodity() + "%'";
-		}
-		if (respondOffer.getCommodityNameCn() != null) {
-			sql = sql + " and cr.commodityNameCn like'%" + respondOffer.getCommodityNameCn() + "%'";
-		}
+	public String getRoleName() {
+		return roleName;
+	}
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (respondOffer.getFormdate() != null) {
-			sql = sql + " and c.offer_date >='" + sdf.format(respondOffer.getFormdate()) + "'";
-		}
-		if (respondOffer.getToDate() != null) {
-			sql = sql + " and c.offer_date <='" + sdf.format(respondOffer.getToDate()) + "'";
-		}
+	public void setRoleName(String roleName) {
+		this.roleName = roleName;
+	}
 
-		RowMapper<OfferRespond> rm = new BeanPropertyRowMapper<OfferRespond>(OfferRespond.class);
-		return query.query(sql, rm);
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public String getOperationUser() {
+		return operationUser;
+	}
+
+	public void setOperationUser(String operationUser) {
+		this.operationUser = operationUser;
+	}
+
+	public String getOfferCounterparty() {
+		return offerCounterparty;
+	}
+
+	public void setOfferCounterparty(String offerCounterparty) {
+		this.offerCounterparty = offerCounterparty;
+	}
+
+	public String getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(String commodity) {
+		this.commodity = commodity;
+	}
+
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(BigDecimal quantity) {
+		this.quantity = quantity;
+	}
+
+	public String getPrice() {
+		return price;
+	}
+
+	public void setPrice(String price) {
+		this.price = price;
+	}
+
+	public Date getOfferDate() {
+		return offerDate;
+	}
+
+	public void setOfferDate(Date offerDate) {
+		this.offerDate = offerDate;
+	}
+
+	public String getStatusName() {
+		return statusName;
+	}
+
+	public void setStatusName(String statusName) {
+		this.statusName = statusName;
+	}
+
+
+
+	public Date getFromDate() {
+		return fromDate;
+	}
+
+	public void setFromDate(Date fromDate) {
+		this.fromDate = fromDate;
+	}
+
+	public Date getToDate() {
+		return toDate;
+	}
+
+	public void setToDate(Date toDate) {
+		this.toDate = toDate;
+	}
+
+	public Integer getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(Integer createBy) {
+		this.createBy = createBy;
+	}
+
+	public String getCommodityNameCn() {
+		return commodityNameCn;
+	}
+
+	public void setCommodityNameCn(String commodityNameCn) {
+		this.commodityNameCn = commodityNameCn;
+	}
+
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
+	}
+
+	public String getRegardCounterparty() {
+		return regardCounterparty;
+	}
+
+	public void setRegardCounterparty(String regardCounterparty) {
+		this.regardCounterparty = regardCounterparty;
+	}
+
+	public void clear() {
+		this.contractId = null;
+		this.contractResourceRef = null;
+		this.roleName = null;
+		this.contractRef = null;
+		this.operationUser = null;
+		this.offerCounterparty = null;
+		this.commodity = null;
+		this.quantity = null;
+		this.price = null;
+		this.offerDate = null;
+		this.statusName = null;
+		this.fromDate = null;
+		this.toDate = null;
+		this.createBy = null;
+		this.commodityNameCn = null;
+		this.createDate = null;
+		this.profitCenter = null;
+		this.regardCounterparty = null;
 	}
 
 }

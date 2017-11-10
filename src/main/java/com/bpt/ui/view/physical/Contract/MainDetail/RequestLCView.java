@@ -15,7 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
 import com.bpt.util.NotificationUtil;
 import com.constant.ContractStatusEnum;
 import com.constant.StringConstants;

@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.longTermContract;
 
-import java.text.SimpleDateFormat;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,8 +71,6 @@ public class LongTermContractView extends ExtendedBaseView {
 		longTermContractService = context.getBean(LongTermContractService.class);
 		longTermContractSearchService = context.getBean(LongTermContractSearchService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-
-		// longTermContractRequest.setOperator(getCurrentUser());
 
 		initUI();
 		initEvent();
@@ -150,6 +147,7 @@ public class LongTermContractView extends ExtendedBaseView {
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("ltContractRef", StringConstants.LongTermContract_ref);
+
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("counterparty", StringConstants.LongTermContract_Counterparty);
 		table.setColumnHeader("brokerCompany", StringConstants.LongTermContract_broker);
@@ -162,7 +160,8 @@ public class LongTermContractView extends ExtendedBaseView {
 		table.setColumnHeader("contractDate", StringConstants.LongTermContract_Date);
 		table.setColumnHeader("contractExpiredDate", StringConstants.LongTermContractExpired_Date);
 		table.setColumnHeader("operatorUser", StringConstants.OPERATION_USER);
-		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContract_Date);
+		table.setColumnHeader("contractCreateDate", StringConstants.LongTermContractCreate_Date);
+		table.setColumnHeader("additionalRemarks", StringConstants.Additional_Remarks);
 
 		table.addGeneratedColumn("ltContractRef", new ColumnGenerator() {
 			@Override
@@ -183,9 +182,9 @@ public class LongTermContractView extends ExtendedBaseView {
 			}
 		});
 
-		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
-				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
-				"contractExpiredDate", "operatorUser", "contractCreateDate");
+		table.setVisibleColumns("longTermContractId", "ltContractRef", "statusName", "counterparty", "brokerCompany",
+				"regardAsCompany", "counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
+				"contractExpiredDate", "operatorUser", "contractCreateDate", "additionalRemarks");
 
 		return table;
 	}

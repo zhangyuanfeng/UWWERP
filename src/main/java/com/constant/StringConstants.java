@@ -909,11 +909,12 @@ public class StringConstants {
 	public static final String WATER = "Moisture";
 
 	// AmendContractEditWindow
+	public static final String CONTRACT_ID = "Contract ID";
 	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
-	public static final String ProfitCenter = "Porfit Center";
+	public static final String ProfitCenter = "Profit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -1524,6 +1525,7 @@ public class StringConstants {
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
 
+	public static final String LongTermContract_Id = "Long Term Contract ID";
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
