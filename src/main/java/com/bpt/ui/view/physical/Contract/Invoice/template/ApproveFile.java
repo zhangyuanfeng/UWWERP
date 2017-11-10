@@ -254,13 +254,16 @@ public class ApproveFile {
 			}
 		}
 
+		String currency = "USD";
+		if (contractresource.getCurrency() != null)
+			currency = StringUtils.ObjectToString(contractresource.getCurrency().getName());
+		else if (invoice.getCurrency() != null)
+			currency = StringUtils.ObjectToString(invoice.getCurrency().getName());
+		
+		main.put("${currency}", currency);
+		
 		// Price List
-		setPriceList(contractCostList, map);
-
-		if (invoice.getCurrency() != null)
-			main.put("${currency}", StringUtils.ObjectToString(invoice.getCurrency().getName()));
-		else if (contractresource.getCurrency() != null)
-			main.put("${currency}", StringUtils.ObjectToString(contractresource.getCurrency().getName()));
+		setPriceList(currency, contractCostList, map);
 
 		main.put("${unitPrice}", "");
 
@@ -327,7 +330,7 @@ public class ApproveFile {
 					if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
 						symbol = "Less:";
 					tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
-					
+					tmp.put("${costCurrency}", currency);
 					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 				}
 
@@ -345,16 +348,18 @@ public class ApproveFile {
 
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
 		
-		// 100PCT OF SHIPMENT VALUE
-		Map<String, String> costTmp = new HashMap<String, String>();
-		costTmpList.add(costTmp);
+		// **PCT OF SHIPMENT VALUE
+		if (partShipmentValue.compareTo(new BigDecimal(0)) != 1) {
+			Map<String, String> costTmp = new HashMap<String, String>();
+			costTmpList.add(costTmp);
 
-		if (!incotermsName.equals(""))
-			costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF " + incotermsName + " VALUE OF THE SHIPMENT:");
-		else
-			costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
-
-		costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
+			if (!incotermsName.equals(""))
+				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF " + incotermsName + " VALUE OF THE SHIPMENT:");
+			else
+				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
+			costTmp.put("${costCurrency}", currency);
+			costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
+		}
 
 		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 		main.put("${cargoValue}", NumberUtils.toString(costAmount, "#0.00###"));
@@ -384,6 +389,7 @@ public class ApproveFile {
 				offsetTmpList.add(tmp);
 
 				tmp.put("${offsetInvoiceRef}", type);
+				tmp.put("${offsetInvoiceCurrency}", currency);
 				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
 
 				int paymentRoleId = 0;
@@ -405,6 +411,7 @@ public class ApproveFile {
 //		offsetTmpList.add(offsetTmp);
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
+		offsetTmp.put("${offsetInvoiceCurrency}", currency);
 		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
 		balanceAmount = costAmount.add(offsetAmount);
@@ -417,7 +424,7 @@ public class ApproveFile {
 		return map;
 	}
 
-	protected void setPriceList(List<ContractCost> contractCostList, Map<String, Object> map) {
+	protected void setPriceList(String currency, List<ContractCost> contractCostList, Map<String, Object> map) {
 		if (map == null || ObjectUtils.isEmpty(contractCostList))
 			return;
 
@@ -457,10 +464,11 @@ public class ApproveFile {
 				int precision = detail.getPrecision() == null ? 4 : detail.getPrecision();
 				
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
+				tmp.put("${priceCurrency}", currency);
 				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), precision));
 
 				if (detail != null && detail.getUomType() != null)
-					tmp.put("${UOM}", StringUtils.ObjectToString(detail.getUomType().getName()));
+					tmp.put("${UOM}", "per " + StringUtils.ObjectToString(detail.getUomType().getName()));
 				else
 					tmp.put("${UOM}", "");
 			}
