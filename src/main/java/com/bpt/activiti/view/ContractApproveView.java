@@ -1058,7 +1058,7 @@ public class ContractApproveView extends CustomComponent {
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
 		Quantity.addStyleName("erp-control-label");
-		DecimalFormat df = new DecimalFormat("###,###,##0.00");
+		DecimalFormat df = new DecimalFormat("###,###,##0.000");
 		Label QuantityValue = new Label(df.format(resourceItem.getQuantity()));
 		QuantityValue.addStyleName("erp-form-control");
 

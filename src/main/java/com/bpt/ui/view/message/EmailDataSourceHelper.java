@@ -72,12 +72,12 @@ public class EmailDataSourceHelper {
 				// 船名，如果有
 				if (!vessel.equals("")) {
 					buffer.append(vessel);
-					buffer.append("	");
+					buffer.append("/");
 				}
 				// 商品
 				buffer.append(resource.getCommodity().getCnName());
 				// 资源号
-				buffer.append("	");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -207,15 +207,15 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vesselName);
 				// 商品
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -374,17 +374,17 @@ public class EmailDataSourceHelper {
 						resource, ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 				if (events.size() != 0) {
 					buffer.append(events.get(0).getVessel().getName());
-					buffer.append("");
+					buffer.append("/");
 				}
 				// 商品
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("	");
+				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				buffer.append(resource.getUint().getName());
 				return buffer.toString();
@@ -435,15 +435,15 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vessel);
 				// 商品
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -547,15 +547,15 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vessel);
 				// 商品
-				buffer.append("	");
+				buffer.append("/");
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("	");
+				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}
@@ -652,15 +652,15 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vessel);
 				// 商品
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getCommodity().getName());
 				// 数量
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
 				// 单位
 				buffer.append(resource.getUint().getName());
 				// 资源号
-				buffer.append("		");
+				buffer.append("/");
 				buffer.append(resource.getResourceRef());
 				return buffer.toString();
 			}

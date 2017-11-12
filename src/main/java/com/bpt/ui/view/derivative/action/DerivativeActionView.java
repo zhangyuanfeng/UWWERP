@@ -113,10 +113,14 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		
 		contentLayout.addComponent(action);
 		
+		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
+		String path = directory.getDescription();
+		
 		action.addClickListener(e->{
 			try {
-				ScheduleServoce.derivativeStockBalance();
-				//contractPaymentService.autoLinkLCPayment();
+				//stockInterface.readData(path);
+				//ScheduleServoce.derivativeStockBalance();
+				contractPaymentService.autoLinkLCPayment();
 				//contractresourceService.resourceMktPrice();
 				//marketElementTmpService.uploadTask();
 			} catch (Exception e1) {

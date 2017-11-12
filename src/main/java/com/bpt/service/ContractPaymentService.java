@@ -106,6 +106,7 @@ public class ContractPaymentService {
 		return contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
 	}
 	
+	
 	public void autoLinkLCPayment(ContractPayment payment){
 		List<Contractresource> resouceItemList = new Vector();
 		if(payment.getLc()!=null){
@@ -119,6 +120,7 @@ public class ContractPaymentService {
 			if(contractresource!=null){
 				List<Contractresource> newcontractresource = contractResourceService.findByCounterpartyResource(contractresource);
 				resouceItemList.addAll(newcontractresource);
+				resouceItemList.add(contractresource);
 			}
 		}
 		
@@ -171,6 +173,7 @@ public class ContractPaymentService {
 	public void autoLinkLCPayment(){
 		List<ContractPayment> paymentList = contractPaymentRepository.findByPendingLCPayment();
 		for(ContractPayment payment:paymentList){
+			System.out.println("paymentId"+payment.getId());
 			List<Contractresource> resouceItemList = new Vector();
 			if(payment.getLc()!=null){
 				 Letterofcredit lc =  payment.getLc();
