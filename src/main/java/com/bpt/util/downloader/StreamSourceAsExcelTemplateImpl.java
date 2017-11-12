@@ -162,7 +162,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 					// 替换单元格内容
 					String value = cell.getStringCellValue();
 
-					Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
+					Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_\\s\\-]+#").matcher(value);
 					int count = 0;
 					while (matcherStrat.find()) {
 						if (count == 0) {
@@ -579,7 +579,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			return sourceValue;
 		}
 
-		Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(sourceValue);
+		Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_\\s\\-]+#").matcher(sourceValue);
 		int count = 0;
 		String iteratorName = "";
 		while (matcherStrat.find()) {
@@ -596,7 +596,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 					.replaceAll("#iterator_start#" + superName + "_" + iteratorName + "_" + subiterator_name + "#");
 		}
 
-		Matcher matcherEnd = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(sourceValue);
+		Matcher matcherEnd = Pattern.compile("#iterator_end#[a-zA-Z0-9_\\s\\-]+#").matcher(sourceValue);
 		count = 0;
 		iteratorName = "";
 		while (matcherEnd.find()) {
@@ -642,11 +642,11 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	private String clearUnknownVariables(String value) {
 		Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 		value = matcher.replaceAll("");
-		matcher = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
+		matcher = Pattern.compile("#iterator_start#[a-zA-Z0-9_\\s\\-]+#").matcher(value);
 		value = matcher.replaceAll("");
 		matcher = Pattern.compile("iterator_index").matcher(value);
 		value = matcher.replaceAll("");
-		matcher = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(value);
+		matcher = Pattern.compile("#iterator_end#[a-zA-Z0-9_\\s\\-]+#").matcher(value);
 		value = matcher.replaceAll("");
 
 		return value;
