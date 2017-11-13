@@ -124,8 +124,8 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		headerEndatas.put("price", "PRICE");
 		headerEndatas.put("amount", "AMOUNT");
 		headerEndatas.put("tolerance", "L/C TOLERANCE");
-		headerEndatas.put("vessel_mov", "VSL NAME");
-		headerEndatas.put("vessel_name", "VSL MOVEMENT");
+		headerEndatas.put("vessel_name", "VSL NAME");
+		headerEndatas.put("vessel_mov", "VSL MOVEMENT");
 		headerEndatas.put("quantity", "QUANTITY");
 		headerEndatas.put("userid", "OPERATOR");
 		headerEndatas.put("buyer", "BUYER");

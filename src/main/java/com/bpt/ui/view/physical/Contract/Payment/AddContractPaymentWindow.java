@@ -933,19 +933,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
 				profitCenter = contract.getProfitCenter();
 			}
-
+			
+			String flowName = "";
 			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
 						"LCPaymentConfirm");
-				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
-						.latestVersion().singleResult();
 			} else {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
 						"TTPaymentConfirm");
-				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
-						.latestVersion().singleResult();
 			}
 
+			processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
+					.latestVersion().singleResult();
+			
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", costCenterCode);
 			variables.put("eventType", "Payment");
@@ -1148,7 +1148,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					ProcessDefinition processDefintition;
 
 					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
+					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
 					String costCenterCode = "";
+					CompanyTeam profitCenter = null;
 					if (contract == null || contract.getCostCenter() == null) {
 						// 取出第一条发票
 						ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
@@ -1161,18 +1163,24 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						Contract contract = contractCost.getContract();
 						// 取出Team
 						costCenterCode = contract.getCostCenter().getCostCenterCode();
+						profitCenter = contract.getProfitCenter();
 					} else {
 						costCenterCode = contract.getCostCenter().getCostCenterCode();
+						profitCenter = contract.getProfitCenter();
 					}
-
+					
+					String flowName = "";
 					if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+								"LCPaymentConfirm");
 					} else {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("TTPaymentConfirm").latestVersion().singleResult();
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+								"TTPaymentConfirm");
 					}
-
+					
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey(flowName).latestVersion().singleResult();
+				
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", costCenterCode);
 					variables.put("eventType", "Payment");
@@ -1205,8 +1213,33 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				taskService.complete(task.getId());
 			}
 
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
-					"LCPaymentConfirm");
+			CompanyTeam profitCenter = null;
+			if (contract == null) {
+				List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
+				// 取出第一条发票
+				ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
+				ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+				// 取出第一条费用
+				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService
+						.findByContractInvoice(contractInvoice).get(0);
+				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				// 取出合同
+				Contract contract = contractCost.getContract();
+				// 取出Team
+				profitCenter = contract.getProfitCenter();
+			} else {
+				profitCenter = contract.getProfitCenter();
+			}
+			
+			String flowName = "";
+			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+						"LCPaymentConfirm");
+			} else {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+						"TTPaymentConfirm");
+			}
+			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
