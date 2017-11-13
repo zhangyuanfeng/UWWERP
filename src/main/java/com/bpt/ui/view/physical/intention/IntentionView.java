@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.activiti.engine.HistoryService;
@@ -220,7 +221,7 @@ public class IntentionView extends ExtendedBaseView {
 				operationLayout.addComponent(copyBtn);
 				copyBtn.addStyleName("link erp-txt-blue");
 				copyBtn.addClickListener(e -> {
-					IntentionCopyView copyView = new IntentionCopyView(context, respondOffer);	
+					IntentionCopyView copyView = new IntentionCopyView(context, respondOffer);
 					UI.getCurrent().addWindow(copyView);
 				});
 

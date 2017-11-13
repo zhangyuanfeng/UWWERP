@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.longTermContract;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -182,8 +183,8 @@ public class LongTermContractView extends ExtendedBaseView {
 			}
 		});
 
-		table.setVisibleColumns("longTermContractId", "ltContractRef", "statusName", "counterparty", "brokerCompany",
-				"regardAsCompany", "counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
+		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
+				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate", "additionalRemarks");
 
 		return table;
