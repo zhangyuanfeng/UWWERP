@@ -350,7 +350,7 @@ public class ApproveFile {
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
 		
 		// **PCT OF SHIPMENT VALUE
-		if (partShipmentValue.compareTo(new BigDecimal(0)) != 1) {
+		if (partShipmentValue.compareTo(new BigDecimal(0)) != 0) {
 			Map<String, String> costTmp = new HashMap<String, String>();
 			costTmpList.add(costTmp);
 
