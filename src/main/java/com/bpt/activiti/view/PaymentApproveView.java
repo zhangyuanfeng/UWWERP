@@ -636,7 +636,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			e.printStackTrace();
 		}
 		// // 查询该显示该payment的附件 可下载。
-		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		paymentEventFileContainer.removeAllItems();
 
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",

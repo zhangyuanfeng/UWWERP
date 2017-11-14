@@ -12,15 +12,22 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -31,6 +38,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -47,6 +55,8 @@ public class PNLView extends CustomComponent implements BaseView {
 	private ReportService reportService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -198,6 +208,28 @@ public class PNLView extends CustomComponent implements BaseView {
 			FileDownloader downloader = new FileDownloader(
 					new StreamResource(tableExport, "PNL Report.xlsx"));
 			downloader.extend(exportBT);
+		});
+		
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					com.vaadin.v7.data.Item item = event.getItem();
+					String resourceId = (String) item.getItemProperty("resource_ref").getValue();
+					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
+					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					}
+				}
+
+			}
 		});
 
 		return ActionLayout;

@@ -5,7 +5,7 @@ import java.text.DecimalFormat;
 
 public class FormatUtil {
 
-	private static DecimalFormat decimalFormatForLabel = new DecimalFormat(",##0.00");
+	private static DecimalFormat decimalFormatForLabel = new DecimalFormat(",##0.00#");
 
 	private static DecimalFormat decimalFormatForIndexReport = new DecimalFormat(",##0.0000");
 	

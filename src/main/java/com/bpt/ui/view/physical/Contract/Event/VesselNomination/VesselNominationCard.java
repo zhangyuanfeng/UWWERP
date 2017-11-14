@@ -21,6 +21,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -31,6 +32,7 @@ import com.bpt.entity.PreInsurance;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -98,6 +100,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private TextField uponOBLValue;
 	private BeanItemContainer<Ship> shipContainer;
 	private BeanItemContainer<Item> insuranceCoverContainer;
+	private Label needLOA;
 	private ERPPanel panel;
 	private Button addShip;
 	private Button copyBtn;
@@ -125,6 +128,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ItemGroupService itemGroupService;
+	@Autowired
+	private CompanyService companyService;
 	@Autowired
 	private FtpService ftpService;
 	private Upload upload;
@@ -437,7 +442,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 	private GridLayout buildInfoLayout() {
 
-		GridLayout mainInfo = new GridLayout(2, 5);
+		GridLayout mainInfo = new GridLayout(2, 6);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -461,6 +466,16 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		shipValue.setNewItemsAllowed(true);
 		shipValue.setItemCaptionPropertyId("name");
 		shipLayout.addComponent(shipValue);
+		
+		shipValue.addValueChangeListener(e->{
+			Ship ship = (Ship) shipValue.getValue();
+			Company oldendorff = companyService.findByCode("OLDENDORFF");
+			if(ship!=null&&oldendorff!=null&&ship.getOwnerId().intValue()==oldendorff.getId().intValue()){
+				needLOA.setValue("Need LOA");
+			}else{
+				needLOA.setValue("");
+			}
+		});
 
 		// Add Ship
 		addShip = new Button(StringConstants.Add_Ship);
@@ -526,6 +541,10 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		uponOBLValue = new TextField();
 		uponOBLValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(uponOBLValue, 1, 4);
+		
+		needLOA = new Label();
+		needLOA.addStyleName("erp-form-label");
+		mainInfo.addComponent(needLOA, 0, 5);
 
 		return mainInfo;
 	}

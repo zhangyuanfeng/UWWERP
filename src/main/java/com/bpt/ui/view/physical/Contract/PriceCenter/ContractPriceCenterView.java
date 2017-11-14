@@ -405,6 +405,8 @@ public class ContractPriceCenterView extends CustomComponent {
 			mainLayout.addComponent(panel);
 
 			List<String> ComponentNamelist = resourceComponentService.buildComponentList(resourceItem);
+			
+			List<String> ComponentDelearNamelist = resourceComponentService.buildDeclearComponentList(resourceItem);
 
 			// 閫夋嫨
 			CssLayout pppLayout = new CssLayout();
@@ -420,10 +422,13 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionalparameterPeriod.addItem(name);
 			}
 			// 在数量类型上添加按总提单量类型
-			provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
-			provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
-			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
-			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+//			provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+//			provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+//			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+//			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			for (String name : ComponentDelearNamelist) {
+				provisionalQuantityPeriod.addItem(name);
+			}
 
 			// 棣栨浠锋牸
 			Label provisionalPrice = new Label("Provisional Price");
@@ -621,11 +626,13 @@ public class ContractPriceCenterView extends CustomComponent {
 				finalparameterPeriod.addItem(name);
 			}
 
-			// 在数量类型上添加按总提单量类型
-			finalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
-			finalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
-			finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
-			finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+				// 在数量类型上添加按总提单量类型
+				finalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+				finalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+				finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+				finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			}
 
 			// 搴曢儴甯冨眬
 			VerticalLayout finalsummaryLayout = new VerticalLayout();
@@ -1016,6 +1023,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 		
 		PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
+		
+		PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
 
 		// 获取选中的重量类型
 		String componentName = (String) provisionalQuantityPeriod.getValue();
@@ -1047,13 +1056,73 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 			break;
 		default:
-			ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName, priceIndex);
-			resourceComponents.put(componentName, resourceComponent);
-			ResourceComponent resourceDMTComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName,
-							priceIndexDMT);
-			resourceDMTComponents.put(componentName, resourceDMTComponent);
+			if(componentName.contains("|Declare|")){
+
+				List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resourceItem);
+				ResourceComponent resourceComponent = new ResourceComponent();	
+				for (Ladingbill ladingbill : bllist) {
+					Boolean get = false;
+					// 合同类型：买盘、卖盘
+					Boolean isSell = resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+					if (isSell) {// 卖盘
+						List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+						for (BLDDMapping bLDDMapping : bLDDMappings) {
+							String DDpropertyName = ladingbill.getBlRef() + "|Declare|"
+									+ bLDDMapping.getDisportDeclaration().getPort().getName();
+							if(componentName.contains(ladingbill.getBlRef())&&componentName.contains(bLDDMapping.getDisportDeclaration().getPort().getName())){
+								resourceComponent.setContractresource(resourceItem);
+								resourceComponent.setPriceComponent(priceIndex);
+								resourceComponent.setValue(bLDDMapping.getAmount());
+								get = true;
+								break;
+							}
+						}
+					} else {// 买盘
+						// 获取买盘提单对应的出口提单
+						List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+						for (Ladingbill templadingbill : ladingbills) {
+							List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
+							for (BLDDMapping bLDDMapping : bLDDMappings) {
+								if(componentName.contains(templadingbill.getBlRef())&&componentName.contains(bLDDMapping.getDisportDeclaration().getPort().getName())){
+									resourceComponent.setContractresource(resourceItem);
+									resourceComponent.setPriceComponent(priceIndex);
+									resourceComponent.setValue(bLDDMapping.getAmount());
+									get = true;
+									break;
+								}
+							}
+							if(get){
+								break;
+							}
+						}
+					}
+					if(get){
+						break;
+					}
+				}
+				
+				if(resourceComponent.getValue()!=null){
+					resourceComponents.put(componentName, resourceComponent);
+					ResourceComponent resourceWaterComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+									provisionalparameterPeriod.getValue().toString(), priceIndexWater);
+					BigDecimal DMTTemp =  new BigDecimal("0");
+					DMTTemp = resourceComponent.getValue().multiply(new BigDecimal("100").subtract(resourceWaterComponent.getValue())).divide(new BigDecimal("100"),3,BigDecimal.ROUND_HALF_UP);
+					ResourceComponent resourceDMTComponent = new ResourceComponent();
+					resourceDMTComponent.setContractresource(resourceItem);
+					resourceDMTComponent.setPriceComponent(priceIndexDMT);
+					resourceDMTComponent.setValue(DMTTemp);
+					resourceDMTComponents.put(componentName, resourceDMTComponent);
+				}
+			}else{
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName, priceIndex);
+				resourceComponents.put(componentName, resourceComponent);
+				ResourceComponent resourceDMTComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName,
+								priceIndexDMT);
+				resourceDMTComponents.put(componentName, resourceDMTComponent);
+			}
 		}
 
 		// 声明总干吨、总湿吨

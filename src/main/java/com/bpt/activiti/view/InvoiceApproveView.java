@@ -1103,7 +1103,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		upLoadTable = new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
-		upLoadTable.setPageLength(3);
+		upLoadTable.setPageLength(5);
 		upLoadTable.setWidth("100%");
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);

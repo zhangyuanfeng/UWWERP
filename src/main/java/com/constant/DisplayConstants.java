@@ -16,6 +16,7 @@ public class DisplayConstants {
 	public static final String MANAGE = "Data Manage";
 	public static final String REPORT = "Report";
 	public static final String TMPREPORT = "Tmp Report";
+	public static final String SYSACTION = "SysAction";
 	public static final String MESSAGE = "Message";
 	public static final String MEMU_SIGNOUT = "Sign out";
 

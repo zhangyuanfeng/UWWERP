@@ -52,6 +52,7 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
@@ -189,6 +190,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourcePriceForecastService contractresourcePriceForecastService;
 
 	private LongTermContractService longTermContractService;
+	
+	private BLResourceMappingService blResourceMappingService;
 
 	private VerticalLayout commodityLayout;
 
@@ -354,7 +357,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourceAmendService = context.getBean(ContractresourceAmendService.class);
 		emailDataSourceHelper = context.getBean(EmailDataSourceHelper.class);
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
-
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
@@ -4118,7 +4121,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		// Request LC
-		if (resourceItem.getIsRequestLc().booleanValue() == false && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+		if ((resourceItem.getIsRequestLc()==null || resourceItem.getIsRequestLc().booleanValue() == false) && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 			Button requestLc = new Button(StringConstants.REQUEST_LC);
 			requestLc.addStyleName("erp-btn erp-secondary");
 			commodityInfoPanel.addHeaderComponents(requestLc);
@@ -4240,7 +4243,10 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		resourceComponentService.deleteByContractresource(resourceItem);
 		contractresourcePriceService.deleteByContractResource(resourceItem);
+		blResourceMappingService.deleteByContractResource(resourceItem);
+		contractShipmentEventService.deleteByContractresource(resourceItem);
 		contractresourceService.delete(resourceItem);
+		//
 		if (resourceItem.getCounterpartyResource() != null) {
 			BigDecimal CTuseAmount = contractresourceService
 					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());

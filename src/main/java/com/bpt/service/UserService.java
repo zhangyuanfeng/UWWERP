@@ -19,6 +19,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
@@ -43,6 +45,9 @@ public class UserService {
 
 	@Autowired
 	private UserMemeberRepository userMemeberRepository;
+	
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	@Autowired
 	private CompanyDepartmentService companyDepartmentService;
@@ -70,7 +75,8 @@ public class UserService {
 	}
 
 	public List<User> findTrader() {
-		CompanyDepartment companyDepartment = companyDepartmentService.findByName("Business Department", 1);
+		Company company = applicationConfiguration.getDefaultIntLE();
+		CompanyDepartment companyDepartment = companyDepartmentService.findByName("Business Department",company.getId());
 		Boolean isActived = new Boolean(true);
 		return userMemeberRepository.findUserByDepartment(isActived, companyDepartment);
 	}

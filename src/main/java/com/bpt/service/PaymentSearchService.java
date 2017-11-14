@@ -52,7 +52,7 @@ public class PaymentSearchService {
 
 		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = 22  or um.team_id = 23  or um.team_id = 24  or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 		
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())

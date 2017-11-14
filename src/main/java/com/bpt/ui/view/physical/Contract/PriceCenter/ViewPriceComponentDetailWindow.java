@@ -15,10 +15,13 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
@@ -68,8 +71,11 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 	private Boolean editable;
 
-	@Autowired
 	private BLDDMappingService blDDMappingService;
+
+	private BLResourceMappingService blResourceMappingService;
+	
+	private BLMappingService blMappingService;
 	
 	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context, Boolean editable) {
 		super(); // Set window caption
@@ -83,6 +89,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		blDDMappingService = context.getBean(BLDDMappingService.class);
+		blResourceMappingService  = context.getBean(BLResourceMappingService.class);
+		blMappingService  = context.getBean(BLMappingService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -202,17 +210,66 @@ public class ViewPriceComponentDetailWindow extends Window {
 		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
-
+		ResourceComponent resourceComponent = new ResourceComponent();
 		BigDecimal wmt  = new BigDecimal("0");
 		for (String quantityPeriod : quantityPeriods) {
-			ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
-							quantityPeriod, priceIndexWMT);
-			BigDecimal wmtTemp =  new BigDecimal("0");
-			if (resourceComponent != null) {
-				wmtTemp = resourceComponent.getValue();
+			if(quantityPeriod.contains("|Declare|")){
+				List<Ladingbill> bllist = blResourceMappingService.findBLByResource(contractResourcePrice.getContractResource());
+				for (Ladingbill ladingbill : bllist) {
+					Boolean get = false;
+					// 合同类型：买盘、卖盘
+					Boolean isSell = contractResourcePrice.getContractResource().getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+					if (isSell) {// 卖盘
+						List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+						for (BLDDMapping bLDDMapping : bLDDMappings) {
+							String DDpropertyName = ladingbill.getBlRef() + "|Declare|"
+									+ bLDDMapping.getDisportDeclaration().getPort().getName();
+							if(quantityPeriod.contains(ladingbill.getBlRef())&&quantityPeriod.contains(bLDDMapping.getDisportDeclaration().getPort().getName())){
+								resourceComponent.setContractresource(contractResourcePrice.getContractResource());
+								resourceComponent.setPriceComponent(priceIndexWMT);
+								resourceComponent.setValue(bLDDMapping.getAmount());
+								get = true;
+								break;
+							}
+						}
+					} else {// 买盘
+						// 获取买盘提单对应的出口提单
+						List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+						for (Ladingbill templadingbill : ladingbills) {
+							List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
+							for (BLDDMapping bLDDMapping : bLDDMappings) {
+								if(quantityPeriod.contains(templadingbill.getBlRef())&&quantityPeriod.contains(bLDDMapping.getDisportDeclaration().getPort().getName())){
+									resourceComponent.setContractresource(contractResourcePrice.getContractResource());
+									resourceComponent.setPriceComponent(priceIndexWMT);
+									resourceComponent.setValue(bLDDMapping.getAmount());
+									get = true;
+									break;
+								}
+							}
+							if(get){
+								break;
+							}
+						}
+					}
+					if(get){
+						break;
+					}
+				}
+				BigDecimal wmtTemp =  new BigDecimal("0");
+				if (resourceComponent.getValue() != null) {
+					wmtTemp = resourceComponent.getValue();
+				}
+				wmt = wmt.add(wmtTemp);
+			}else{
+				 resourceComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+								quantityPeriod, priceIndexWMT);
+				BigDecimal wmtTemp =  new BigDecimal("0");
+				if (resourceComponent != null) {
+					wmtTemp = resourceComponent.getValue();
+				}
+				wmt = wmt.add(wmtTemp);
 			}
-			wmt = wmt.add(wmtTemp);
 		}
 		
 
@@ -226,17 +283,30 @@ public class ViewPriceComponentDetailWindow extends Window {
 		j++;
 
 		PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");	
+		PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
 		BigDecimal DMT  = new BigDecimal("0");
+		ResourceComponent resourceWaterComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+						ParameterPeriod, priceIndexWater);
 		
 		for (String quantityPeriod : quantityPeriods) {
-			ResourceComponent resourceComponent = resourceComponentService
-					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
-							quantityPeriod, priceIndexDMT);
-			BigDecimal DMTTemp =  new BigDecimal("0");
-			if (resourceComponent != null) {
-				DMTTemp = resourceComponent.getValue();
+			if(quantityPeriod.contains("|Declare|")){
+				if(resourceComponent != null&&resourceWaterComponent!=null){
+					BigDecimal DMTTemp =  new BigDecimal("0");
+					DMTTemp = resourceComponent.getValue().multiply(new BigDecimal("100").subtract(resourceWaterComponent.getValue())).divide(new BigDecimal("100"),3,BigDecimal.ROUND_HALF_UP);
+					DMT = DMT.add(DMTTemp);
+				}
+				
+			}else{
+				resourceComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+								quantityPeriod, priceIndexDMT);
+				BigDecimal DMTTemp =  new BigDecimal("0");
+				if (resourceComponent != null) {
+					DMTTemp = resourceComponent.getValue();
+				}
+				DMT = DMT.add(DMTTemp);
 			}
-			DMT = DMT.add(DMTTemp);
 		}
 
 		Object[] linesTypicalDMT = new Object[5];
@@ -250,7 +320,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		BigDecimal BLWMT  = new BigDecimal("0");
 		for (String quantityPeriod : quantityPeriods) {
-			ResourceComponent resourceComponent = resourceComponentService
+			 resourceComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 							quantityPeriod, priceIndexWMT);
 			BigDecimal BLWMTTemp =  new BigDecimal("0");
@@ -301,6 +371,16 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		j++;
 
+		
+		Object[] linesTypicalWater = new Object[5];
+		linesTypicalFe[0] = new Label("Moisture");
+		linesTypicalFe[1] = new Label("Commodity Component");
+		linesTypicalFe[2] = new Label(decimalFormat.format(resourceWaterComponent.getValue()!=null?resourceWaterComponent.getValue():new BigDecimal(0)));
+
+		table.addItem(linesTypicalFe, new Integer(j));
+
+		j++;
+		
 		Vector elements = new Vector();
 		while (st.hasMoreElements()) {
 			String element = st.nextToken().trim();

@@ -95,8 +95,8 @@ public class ContractInvoiceService {
 		List<ContractInvoice> invoiceList =  contractInvoiceDetailRepository.findContractInvoiceByContractresource(contractresouce);
 		List<ContractInvoice> unpayinvoiceList = new Vector();
 		for(ContractInvoice invoice:invoiceList){
-			if((invoice.getInvoiceStatusId().getId()!=ItemConstants.ITEM_INVOICE_APPROVED||
-					invoice.getInvoiceStatusId().getId()!=ItemConstants.ITEM_INVOICE_COMPLETED)&&invoice.getLc()!=null){
+			if(invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_APPROVED||
+					invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_COMPLETED){
 				List<ContractPaymentDetail> paymentDetail = contractPaymentDetailRepository.findByContractInvoice(invoice);
 				if(paymentDetail == null || paymentDetail.size()==0){
 					unpayinvoiceList.add(invoice);

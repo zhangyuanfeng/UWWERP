@@ -173,6 +173,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private TaskService taskService;
 	@Autowired
 	private ActivityControlService activityControlService;
+	
+	private List<Letterofcredit> lcValueList = new Vector();
 
 	public AddContractPaymentWindow(@Autowired ApplicationContext context, PaymentRefresh paymentRefresh) {
 		super(); // Set window caption
@@ -318,19 +320,31 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
-		PaymentTerms.setVisible(false);
+		//PaymentTerms.setVisible(false);
 		PaymentTermsValue = new ComboBox();
-		PaymentTermsValue.setVisible(false);
+		//PaymentTermsValue.setVisible(false);
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
 		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PaymentTermsValue.setItemCaptionPropertyId("name");
+		PaymentTermsValue.setNullSelectionAllowed(false);
+		PaymentTermsValue.setRequired(true);
+		PaymentTermsValue.setRequiredError("Payment Term can not be null");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
+		
+		PaymentTermsValue.addValueChangeListener(e->{
+			Item paymentTerm = (Item) PaymentTermsValue.getValue();
+			if(paymentTerm.getId()!=ItemConstants.ITEM_PAYMENT_TT&&LCValue.getValue()==null){
+				if (lcValueList.size() > 0)
+					LCValue.select(lcValueList.get(0));
+			}
+		});
+
 
 		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDateValue = new DateField();
@@ -810,7 +824,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
 			}
-
+			
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
@@ -919,19 +933,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
 				profitCenter = contract.getProfitCenter();
 			}
-
-			if (contractPayment.getLc() != null) {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+			
+			String flowName = "";
+			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
 						"LCPaymentConfirm");
-				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
-						.latestVersion().singleResult();
 			} else {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
 						"TTPaymentConfirm");
-				processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
-						.latestVersion().singleResult();
 			}
 
+			processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
+					.latestVersion().singleResult();
+			
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", costCenterCode);
 			variables.put("eventType", "Payment");
@@ -1103,11 +1117,79 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
 					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
 			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "ReSubmit");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
+				Boolean resubmit = true;
+				if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_TT) {
+					if(task.getProcessDefinitionId().equals("TTPaymentConfirm")){
+						resubmit = true;
+					}else{
+						resubmit = false;
+					}
+				}else{
+					if(task.getProcessDefinitionId().equals("TTPaymentConfirm")){
+						resubmit = false;
+					}else{
+						resubmit = true;
+					}
+				}
+				
+				if(resubmit){
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "ReSubmit");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}else{
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "Delete");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+					
+					ProcessDefinition processDefintition;
+
+					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
+					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
+					String costCenterCode = "";
+					CompanyTeam profitCenter = null;
+					if (contract == null || contract.getCostCenter() == null) {
+						// 取出第一条发票
+						ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
+						ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+						// 取出第一条费用
+						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService
+								.findByContractInvoice(contractInvoice).get(0);
+						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						// 取出合同
+						Contract contract = contractCost.getContract();
+						// 取出Team
+						costCenterCode = contract.getCostCenter().getCostCenterCode();
+						profitCenter = contract.getProfitCenter();
+					} else {
+						costCenterCode = contract.getCostCenter().getCostCenterCode();
+						profitCenter = contract.getProfitCenter();
+					}
+					
+					String flowName = "";
+					if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+								"LCPaymentConfirm");
+					} else {
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+								"TTPaymentConfirm");
+					}
+					
+					processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey(flowName).latestVersion().singleResult();
+				
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", costCenterCode);
+					variables.put("eventType", "Payment");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(contractPayment.getId()).toString());
+
+					formService.submitStartFormData(processDefintition.getId(), variables);
+				}
 			}
 
 			commitAfter();
@@ -1131,8 +1213,33 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				taskService.complete(task.getId());
 			}
 
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
-					"LCPaymentConfirm");
+			CompanyTeam profitCenter = null;
+			if (contract == null) {
+				List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
+				// 取出第一条发票
+				ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
+				ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+				// 取出第一条费用
+				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService
+						.findByContractInvoice(contractInvoice).get(0);
+				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				// 取出合同
+				Contract contract = contractCost.getContract();
+				// 取出Team
+				profitCenter = contract.getProfitCenter();
+			} else {
+				profitCenter = contract.getProfitCenter();
+			}
+			
+			String flowName = "";
+			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+						"LCPaymentConfirm");
+			} else {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
+						"TTPaymentConfirm");
+			}
+			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
@@ -1267,7 +1374,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			detailValue.setValue(contractPayment.getDetail());
 		}
 
-		List<Letterofcredit> lcValueList = new ArrayList<>();
+		lcValueList = new ArrayList<>();
 
 		int paymentId = contractPayment == null ? 0 : contractPayment.getId();
 		List<ContractCost> costList = contractCostService.findByPayment(paymentId);
@@ -1573,9 +1680,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		lcValueContainer.removeAllItems();
 		lcValueContainer.addAll(lcValueList);
-
-		if (lcValueList.size() > 0)
-			LCValue.select(lcValueList.get(0));
 	}
 
 	// 提交后关闭

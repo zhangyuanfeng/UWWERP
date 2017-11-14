@@ -77,7 +77,6 @@ public class SinaInterface {
 			String productCode = derivativeProduct.getProductCode();
 			if(derivativeProduct.getExchangeId()==1188){
 				productCode = productCode.substring(0, productCode.length()-3)+"1"+productCode.substring(productCode.length()-3);
-				logger.debug("ProductCode:"+productCode);
 			}
 			
 			// 如果商品的编号为空则跳过
@@ -143,7 +142,13 @@ public class SinaInterface {
 		while (productCodeMatcher.find()) {
 			String value = productCodeMatcher.group(0).replace("hq_str_", "").replace("=", "");
 			// 这个地方应该是对应的
-			if (derivativeProduct.getProductCode().equalsIgnoreCase(value)) {
+			
+			String productCode = derivativeProduct.getProductCode();
+			if(derivativeProduct.getExchangeId()==1188){
+				productCode = productCode.substring(0, productCode.length()-3)+"1"+productCode.substring(productCode.length()-3);
+			}
+			
+			if (productCode.equalsIgnoreCase(value)) {
 				productInfo.setDerivativeProduct(derivativeProduct);
 				break;
 			}

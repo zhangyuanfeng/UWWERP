@@ -37,6 +37,10 @@ public class BLResourceMappingService {
 	public void delete(BLResourceMapping blm) {
 		blResourceMappingRepository.delete(blm);
 	}
+	
+	public void deleteByContractResource(Contractresource contractresource) {
+		blResourceMappingRepository.deleteByContractResource(contractresource);
+	}
 
 	public BigDecimal getLoadTotalQty(Contractresource contractresource) {
 		return blResourceMappingRepository.getLoadTotalQty(contractresource);

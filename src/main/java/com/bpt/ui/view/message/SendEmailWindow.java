@@ -128,7 +128,6 @@ public class SendEmailWindow extends Window {
 		}			
 		
 		contentBuffer.append("<br>").append("------------------").append("<br>");
-		contentBuffer.append("顺祝商祺！").append("<br>");
 		contentBuffer.append(getCurrentUser().getUserid());
 		
 		if(emailDataSource.getLinkId()!=null){

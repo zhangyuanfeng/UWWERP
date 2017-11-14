@@ -245,6 +245,42 @@ public class ResourceComponentService {
 		return componentNameList;
 	}
 	
+	public List<String> buildDeclearComponentList(Contractresource resourceItem) {
+		List<String> componentNameList = new ArrayList<>();
+
+		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resourceItem);
+
+		for (Ladingbill ladingbill : bllist) {
+			// 合同类型：买盘、卖盘
+			Boolean isSell = resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+			if (isSell) {// 卖盘
+				List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+				for (BLDDMapping bLDDMapping : bLDDMappings) {
+					String DDpropertyName = ladingbill.getBlRef() + "|Declare|"
+							+ bLDDMapping.getDisportDeclaration().getPort().getName();
+					// 卸港宣港
+					componentNameList.add(DDpropertyName);
+				}
+			} else {// 买盘
+				// 获取买盘提单对应的出口提单
+				List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+				for (Ladingbill templadingbill : ladingbills) {
+					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
+
+					for (BLDDMapping bLDDMapping : bLDDMappings) {
+						String DDpropertyName = templadingbill.getBlRef() + "|Declare|"
+								+ bLDDMapping.getDisportDeclaration().getPort().getName();
+						// 卸港宣港
+						componentNameList.add(DDpropertyName);
+					}
+				}
+			}
+
+		}
+
+		return componentNameList;
+	}
+	
 	public String getSeparatorByQuantityPeriod(String quantityPeriod) {
 		switch (quantityPeriod) {
 		case StringConstants.ALL_LOAD:

@@ -15,6 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
 import com.bpt.util.NotificationUtil;
 import com.constant.ContractStatusEnum;
@@ -42,7 +43,7 @@ public class RequestLCView extends Window {
 	private TextField intentionRefField;
 	private DateField resourceMonthDateField;
 	
-	private ConfirmButton submit;
+	private Button submit;
 	private Button cancel;
 	
 	public RequestLCView(@Autowired ApplicationContext context) {
@@ -91,7 +92,7 @@ public class RequestLCView extends Window {
 		operationLayout.addStyleName("erp-pb-20");
 		mainLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_CENTER);
 		
-		submit = new ConfirmButton(StringConstants.SUBMIT, StringConstants.SUBMIT);
+		submit = new Button(StringConstants.SUBMIT);
 		operationLayout.addComponent(submit);
 		submit.addStyleName("erp-btn erp-secondary erp-mr-5");
 		
@@ -126,9 +127,7 @@ public class RequestLCView extends Window {
 	
 	private void commitAfter() {
 		close();
-		
-		ContractDetailMainView view = (ContractDetailMainView) UI.getCurrent().getNavigator().getCurrentView();
-		
-		view.refreshCommodity();
+		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+		view.getMainSheet().refreshCommodity();
 	}
 }

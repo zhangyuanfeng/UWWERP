@@ -38,6 +38,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.EnglishNumberUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -349,7 +350,7 @@ public class ApproveFile {
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
 		
 		// **PCT OF SHIPMENT VALUE
-		if (partShipmentValue.compareTo(new BigDecimal(0)) != 1) {
+		if (partShipmentValue.compareTo(new BigDecimal(0)) != 0) {
 			Map<String, String> costTmp = new HashMap<String, String>();
 			costTmpList.add(costTmp);
 
@@ -418,6 +419,7 @@ public class ApproveFile {
 
 		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
 
+		main.put("${englishAmount}", "(Say Total U.S. Dollars "+EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00")));
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
 

@@ -901,6 +901,7 @@ public class StringConstants {
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
 	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
+	public static final String ContractExecute = "reportSql" + File.separator + "contract_exe.sql";
 
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 

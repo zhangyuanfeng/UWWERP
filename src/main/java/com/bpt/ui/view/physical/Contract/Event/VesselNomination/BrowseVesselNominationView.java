@@ -9,9 +9,12 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ship;
+import com.bpt.service.CompanyService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
@@ -49,14 +52,17 @@ public class BrowseVesselNominationView extends Window {
 	private Label insuredAmountLabel;
 	private Label insuranceCoverLabel;
 	private Label uponOBLLabel;
+	private Label needLOA;
 	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private FtpService ftpService;
-
+	private CompanyService companyService;
+	
 	public BrowseVesselNominationView(@Autowired ApplicationContext context) {
 		ftpService = context.getBean(FtpService.class);
+		companyService = context.getBean(CompanyService.class);
 		this.context = context;
 		initUI();
 
@@ -107,7 +113,7 @@ public class BrowseVesselNominationView extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout gridLayout = new GridLayout(2, 10);
+		GridLayout gridLayout = new GridLayout(2, 11);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
@@ -182,14 +188,20 @@ public class BrowseVesselNominationView extends Window {
 		uponOBLLabel = new Label();
 		uponOBLLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(uponOBLLabel, 1, 8);
+		
+		needLOA = new Label();
+		needLOA.addStyleName("erp-control-label");
+		gridLayout.addComponent(needLOA, 0, 9);
+		gridLayout.setComponentAlignment(needLOA, Alignment.MIDDLE_CENTER);
+
 
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("erp-control-label");
-		gridLayout.addComponent(operator, 0, 9);
+		gridLayout.addComponent(operator, 0, 10);
 		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(operatorLabel, 1, 9);
+		gridLayout.addComponent(operatorLabel, 1, 10);
 
 		return gridLayout;
 
@@ -220,6 +232,14 @@ public class BrowseVesselNominationView extends Window {
 			insuranceCoverLabel.setValue(contractShipmentEvent.getInsuranceCover().getName());
 		if (contractShipmentEvent.getUponObl() != null && !contractShipmentEvent.getUponObl().equals(""))
 			uponOBLLabel.setValue(contractShipmentEvent.getUponObl());
+		
+		Ship ship = contractShipmentEvent.getVessel();
+		Company oldendorff = companyService.findByCode("OLDENDORFF");
+		if(ship!=null&&oldendorff!=null&&ship.getOwnerId().intValue()==oldendorff.getId().intValue()){
+			needLOA.setValue("Need LOA");
+		}else{
+			needLOA.setValue("");
+		}
 
 		// 设置船信息
 		shipInfoCard.init(contractShipmentEvent.getVessel());

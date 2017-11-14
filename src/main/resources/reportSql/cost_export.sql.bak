@@ -3,6 +3,8 @@ SELECT distinct
 	cr.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.Regard_As,
+	ev.export_inv_warning AS exportInvWarning,
+	ev.export_inv_due_date AS exportInvDueDate,
 	CASE
 WHEN final.counterparty IS NOT NULL THEN
 	final.counterparty
@@ -171,7 +173,8 @@ LEFT JOIN (
 			advance1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -211,6 +214,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 252
+			GROUP BY contract_invoice.id
 		) advance2
 	GROUP BY
 		advance2.contractresource_id
@@ -243,7 +247,8 @@ LEFT JOIN (
 			pro1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -283,6 +288,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
+			GROUP BY contract_invoice.id
 		) pro2
 	GROUP BY
 		pro2.contractresource_id
@@ -315,7 +321,8 @@ LEFT JOIN (
 			pa1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -355,6 +362,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 142
+			GROUP BY contract_invoice.id
 		) pa2
 	GROUP BY
 		pa2.contractresource_id
@@ -395,7 +403,8 @@ LEFT JOIN (
 			final1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_invoice_detail
+					contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		RIGHT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -435,6 +444,7 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 144
+			GROUP BY contract_invoice.id
 		) final2
 	GROUP BY
 		final2.contractresource_id
@@ -734,6 +744,57 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
+--
+LEFT JOIN (
+	SELECT 
+		it.resource_id,
+		GROUP_CONCAT(DISTINCT it.export_inv_status SEPARATOR ' / ') AS export_inv_warning,
+		GROUP_CONCAT(DISTINCT it.export_inv_due_date SEPARATOR ' / ') AS export_inv_due_date
+	FROM (
+		SELECT
+			ii.resource_id,
+			ii.export_inv_due_date,
+			CASE WHEN ii.export_inv_due_date IS NULL OR today <= ii.export_inv_due_date THEN
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'In OF Date Not Completed' ELSE 'In OF Date Completed' END
+					ELSE
+						CASE WHEN ii.inv_complete_date IS NULL THEN 'Out OF Date Not Completed'
+						ELSE
+							CASE WHEN ii.inv_complete_date > ii.export_inv_due_date  THEN 'Out OF Date Completed' ELSE 'In OF Date Completed' END
+						END
+					END export_inv_status
+		FROM  (
+			SELECT
+				r.id AS resource_id,
+				DATE_ADD(iah.inv_approve_date ,INTERVAL 6 DAY) AS export_inv_due_date,
+				CURDATE() as today,
+				ich.inv_complete_date
+			FROM contract c
+			LEFT JOIN contractresource r ON  c.id = r.contract_id
+			LEFT JOIN contract_cost co ON CASE WHEN co.contractresource_id IS NULL THEN co.contract_id = c.id ELSE co.contractresource_id = r.id END
+			LEFT JOIN contract_invoice_detail d ON co.id = d.cost_id
+			LEFT JOIN  contract_invoice i ON d.invoice_id = i.id AND i.invoice_type_id in(155, 156)
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					DATE(MAX(h.update_time)) AS inv_approve_date
+				FROM contract_invoice_history h			
+				WHERE h.invoice_status_id = 62
+				GROUP BY h.contract_invoice_id
+			) iah ON iah.contract_invoice_id = i.id
+			LEFT JOIN (
+				SELECT 
+					h.contract_invoice_id,
+					DATE(MAX(h.update_time)) AS inv_complete_date
+				FROM contract_invoice_history h
+				WHERE h.invoice_status_id = 64 OR h.invoice_status_id = 154
+				GROUP BY h.contract_invoice_id
+			) ich ON ich.contract_invoice_id = i.id
+			WHERE c.role_id = 2 
+		) ii
+	)it
+	GROUP BY it.resource_id
+) ev ON ev.resource_id = contractresource.id
+--
 WHERE
 	contractall.role_id = 2
 AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,24,25) 
