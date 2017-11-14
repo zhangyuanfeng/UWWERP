@@ -232,7 +232,7 @@ public class SelectLBwindow extends Window {
 			// 由资源查询出提单，在blresourcemaping中
 			// List<Ladingbill> ladingbillList =
 			// blResourceMappingService.findBLByResource(contractresource);
-			List<Ladingbill> ladingbillList = bLPoolService.findUsableBLFromBLPoolByResource(contractresource);
+			List<Ladingbill> ladingbillList = bLPoolService.findReceivedBLFromBLPoolByResource(contractresource);
 
 			Ship vessel = null;
 			List<ContractShipmentEvent> mvList = contractShipmentEventService

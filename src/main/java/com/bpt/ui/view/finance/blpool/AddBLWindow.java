@@ -174,9 +174,10 @@ public class AddBLWindow extends Window {
 		submitBtn.setWidth("300px");
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
-
-			List<BLPool> bLPools = new ArrayList<>();
-			Item status = ItemEnum.getInstance().BL_USABLE.getItem();
+			
+			Item status = ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getItem();
+			
+			List<BLPool> bLPools = new ArrayList<>();			
 			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
 				if (bLPoolResponse.isSelected()) {
 					BLPool bLPool = new BLPool();
@@ -209,7 +210,7 @@ public class AddBLWindow extends Window {
 
 	private void updateData() {
 		container.removeAllItems();
-		bLPoolResponses = bLPoolService.findUsableBL(bLPoolRequest);
+		bLPoolResponses = bLPoolService.findReadyForCollectionBL(bLPoolRequest);
 		container.addAll(bLPoolResponses);
 	}
 }
