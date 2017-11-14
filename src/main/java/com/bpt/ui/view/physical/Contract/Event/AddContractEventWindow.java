@@ -1636,11 +1636,32 @@ public class AddContractEventWindow extends Window {
 					}
 				}
 			} else {
-				sum = sumLP.add(sumCIQ);
-				count = countLP + countCIQ;
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+					// 重量指标：|CIQ QUANTITY-BL QUANTITY|/BL QUANTITY
+					// >0.005时取平均，小于等于0.005时取CIQ值
+					if (sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP)
+							.compareTo(new BigDecimal("0.005")) > 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
 
-				if (count > 0)
-					ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else {
+						ave = sumCIQ;
+					}
+
+				} else {
+					// 其他指标：当CIQ与LOADPORT RESULT的差距>0.5时取平均，小于等于0.5时，取CIQ值；
+					if (sumLP.subtract(sumCIQ).abs().compareTo(new BigDecimal("0.5")) > 0) {
+						sum = sumLP.add(sumCIQ);
+						count = countLP + countCIQ;
+
+						if (count > 0)
+							ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+					} else {
+						ave = sumCIQ;
+					}
+				}
 			}
 			break;
 		case "CIQ VS SGS":
