@@ -212,15 +212,16 @@ public class PaymentContact {
         deleteChar(countractRef);
         deleteChar(departmentName);
         
-        List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
-        
+
+        // 下家
+        List<String> regardAsList = new ArrayList<>();
         Set<String> dateSet = new HashSet<String>();
         Set<String> resourceRefSet = new HashSet<String>();
         Set<String> refSet = new HashSet<String>();
         for (Contractresource contractresource : resourceList) {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
-        	
+            List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
         	cpresourceList.addAll(contractresourceService.findByCounterpartyResource(contractresource));
         	
             if (!ObjectUtils.isEmpty(events)) {
@@ -282,85 +283,87 @@ public class PaymentContact {
             		resourceRef.append(contractresource.getResourceRef()).append("/");
             	}
         	}
+        	
+        	Letterofcredit letterofcredit = contractPayment.getLc();
+        	if (letterofcredit!=null&&letterofcredit.getStatus() != null
+        				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)
+        	) {
+            		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
+            			lcNO.append(letterofcredit.getLcReference()).append("/");
+            		}
+            		
+            		if (letterofcredit.getIssueBank() != null) {
+            			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
+            	}
+        	}
+        	
+            for (Contractresource resource : cpresourceList) {
+            	if (resource != null) {
+            		StringBuffer regardAs = new StringBuffer();
+            		
+            		String u = "WMT";
+                	if (resource.getUint() != null)
+                		u = resource.getUint().getName();
+                	
+            		regardAs.append(regardAs.length() == 0 ? "" : "\r\n")
+            		.append(contractresource.getResourceRef()).append(" ");
+            		
+            		resourceRefSet.add(resource.getResourceRef());
+            		
+					if (resource.getContract() != null && resource.getContract().getRegardCounterpartyId() != null)
+						regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode())
+								.append(" "+resource.getContract().getContractId()+" ");
+            		
+            		BigDecimal totalQty = billLadingService.getLoadTotalQty(resource);
+            		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
+            		
+            		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
+            		if (ObjectUtils.isEmpty(mapList)) {
+            			regardAs.append("未开证");
+            			regardAsList.add(regardAs.toString());
+            		} else {
+            			boolean issuing = false;
+            			for (LcResourceMapping map : mapList) {
+                    		if (map.getLetterofcredit() == null) 
+                    			continue;
+                    		
+                    		letterofcredit = map.getLetterofcredit();
+                    		if (letterofcredit.getStatus() != null
+                    				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
+                    			issuing = true;
+                    			break;
+                    		}
+                    	}
+            			
+            			regardAs.append(issuing ? "已开证" : "未开证");
+            			
+            			regardAsList.add(regardAs.toString());
+            		}
+            	}
+            }
+            
+			if(cpresourceList.size()==0){
+				StringBuffer regardAs = new StringBuffer();
+				regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
+				regardAsList.add(regardAs.toString());
+			}
         }
        
-    		
-    	Letterofcredit letterofcredit = contractPayment.getLc();
-    	if (letterofcredit!=null&&letterofcredit.getStatus() != null
-    				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
-    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
-    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
-    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)
-    	) {
-        		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
-        			lcNO.append(letterofcredit.getLcReference()).append("/");
-        		}
-        		
-        		if (letterofcredit.getIssueBank() != null) {
-        			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
-        	}
-    	}
-    
-        
+      
         deleteChar(shipName);
         deleteChar(resourceRef);
         deleteChar(commodityName);
         deleteChar(priceShortForm);
         deleteChar(lcNO);
         deleteChar(bankName);
-       
-        
-        // 下家
-        List<String> regardAsList = new ArrayList<>();
-        
-        System.out.println("cpresourceList:"+cpresourceList.size());
-        for (Contractresource resource : cpresourceList) {
-        	if (resource != null) {
-        		StringBuffer regardAs = new StringBuffer();
-        		
-        		String u = "WMT";
-            	if (resource.getUint() != null)
-            		u = resource.getUint().getName();
-            	
-        		regardAs.append(regardAs.length() == 0 ? "" : "\r\n")
-        		.append(resource.getResourceRef()).append(" ");
-        		
-        		resourceRefSet.add(resource.getResourceRef());
-        		
-        		if (resource.getContract() != null 
-            			&& resource.getContract().getRegardCounterpartyId() != null)
-        			regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode()).append(" ");
-        		
-        		BigDecimal totalQty = billLadingService.getLoadTotalQty(resource);
-        		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
-        		
-        		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
-        		if (ObjectUtils.isEmpty(mapList)) {
-        			regardAs.append("未开证");
-        			regardAsList.add(regardAs.toString());
-        		} else {
-        			boolean issuing = false;
-        			for (LcResourceMapping map : mapList) {
-                		if (map.getLetterofcredit() == null) 
-                			continue;
-                		
-                		letterofcredit = map.getLetterofcredit();
-                		if (letterofcredit.getStatus() != null
-                				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
-                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
-                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
-                				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
-                			issuing = true;
-                			break;
-                		}
-                	}
-        			
-        			regardAs.append(issuing ? "已开证" : "未开证");
-        			
-        			regardAsList.add(regardAs.toString());
-        		}
-        	}
-        }
+      
+
         
         // BE-349 公司名称统一为 PSU付款联系单
         contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());

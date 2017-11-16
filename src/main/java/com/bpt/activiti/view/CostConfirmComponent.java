@@ -347,7 +347,7 @@ public class CostConfirmComponent extends CustomComponent {
 				if (costDetail.getCalculateUnitValue() == null) {
 					return null;
 				}
-				return new Label(FormatUtil.formatBigDecimal(costDetail.getCalculateUnitValue()));
+				return new Label(costDetail.getCalculateUnitValue().toString());
 
 			}
 		});

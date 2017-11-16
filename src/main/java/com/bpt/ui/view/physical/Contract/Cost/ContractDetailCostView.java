@@ -804,6 +804,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		// 隐藏addCost按钮
 		if (this.contract != null && edit) {
 			switch (this.contract.getStatusId().getId()) {
+			case ItemConstants.CONTRACT_STATUS_ContractDraft:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
 			case ItemConstants.CONTRACT_STATUS_ContractPosted:
 				addCost.setVisible(true);
 				addOtherCost.setVisible(true);

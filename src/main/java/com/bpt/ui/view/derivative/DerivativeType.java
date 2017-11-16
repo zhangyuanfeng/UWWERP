@@ -6,6 +6,7 @@ import com.bpt.ui.view.derivative.derivativeBalance.DerivativeBalanceManageView;
 import com.bpt.ui.view.derivative.derivativeProductPrice.DerivativeProductPriceManageView;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionExcelView;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionManageView;
+import com.bpt.ui.view.derivative.teamPorfit.DerivativeTeamProfitView;
 import com.bpt.ui.view.derivative.trust.DerivativeTrustView;
 import com.bpt.ui.view.report.ContractExecute.ContractExecuteView;
 import com.bpt.ui.view.report.Position.PositionView;
@@ -25,7 +26,8 @@ public enum DerivativeType {
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "利润表"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "头寸表"),
 	ContractExecute_VIEW("Contract Execute Report", ContractExecuteView.ContractExecuteView, "合同执行表"),
-	RiskResource_View("ResourceReport", RiskResourceView.RiskResourceView, "资源表");
+	RiskResource_View("ResourceReport", RiskResourceView.RiskResourceView, "资源表"),
+	TeamProfit_View("TeamProfitReport", DerivativeTeamProfitView.DERIVATIVE_TRUST_VIEW, "团队损益表");
 	/**
 	 * 模块
 	 */

@@ -106,7 +106,10 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getCounterparty().getCompanyName());
+				if(elementData.getCounterparty()!=null)
+					return new Label(elementData.getCounterparty().getCompanyName());
+				else
+					return new Label();
 
 			}
 		});

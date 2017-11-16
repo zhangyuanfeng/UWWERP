@@ -262,14 +262,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		deleteChar(countractRef);
 		deleteChar(departmentName);
 
-		List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
-
 		Set<String> dateSet = new HashSet<String>();
 		Set<String> resourceRefSet = new HashSet<String>();
+		
 		for (Contractresource contractresource : resourceList) {
 			List<ContractShipmentEvent> events = contractShipmentEventService
 					.findByContractresourceAndEventId(contractresource, eventType);
-
+			List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
 			if (!ObjectUtils.isEmpty(events)) {
 				for (ContractShipmentEvent event : events) {
 					if (event.getVessel() != null) {
@@ -344,6 +343,48 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 					}
 				}
 			}
+			
+			for (Contractresource resource : cpresourceList) {
+				if (resource != null) {
+					String u = "WMT";
+					if (resource.getUint() != null)
+						u = resource.getUint().getName();
+
+					regardAs.append(regardAs.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" ");
+
+					if (resource.getContract() != null && resource.getContract().getRegardCounterpartyId() != null)
+						regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode())
+								.append(" "+resource.getContract().getContractId()+" ");
+
+					BigDecimal totalQty = blResourceMappingService.getLoadTotalQty(resource);
+					regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
+
+					List<LcResourceMapping> lcmapList = lcResourceService.findByResource(resource);
+					if (ObjectUtils.isEmpty(lcmapList)) {
+						regardAs.append("未开证");
+					} else {
+						boolean issuing = false;
+						for (LcResourceMapping map : lcmapList) {
+							if (map.getLetterofcredit() == null)
+								continue;
+
+							Letterofcredit letterofcredit = map.getLetterofcredit();
+							if (letterofcredit.getStatus() != null
+									&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
+											|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+											|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
+								issuing = true;
+								break;
+							}
+						}
+
+						regardAs.append(issuing ? "已开证" : "未开证");
+					}
+				}
+			}
+			if(cpresourceList.size()==0){
+				regardAs.append(regardAs.length() == 0 ? "" : "\r\n").append(contractresource.getResourceRef()).append(" 暂无销售");
+			}
 		}
 
 		deleteChar(shipName);
@@ -353,44 +394,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		deleteChar(lcNO);
 		deleteChar(bankName);
 
-		for (Contractresource resource : cpresourceList) {
-			if (resource != null) {
-				String u = "WMT";
-				if (resource.getUint() != null)
-					u = resource.getUint().getName();
 
-				regardAs.append(regardAs.length() == 0 ? "" : "\r\n").append(resource.getResourceRef()).append(" ");
-
-				if (resource.getContract() != null && resource.getContract().getRegardCounterpartyId() != null)
-					regardAs.append("销售").append(resource.getContract().getRegardCounterpartyId().getCompanyCode())
-							.append(" ");
-
-				BigDecimal totalQty = blResourceMappingService.getLoadTotalQty(resource);
-				regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
-
-				List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
-				if (ObjectUtils.isEmpty(mapList)) {
-					regardAs.append("未开证");
-				} else {
-					boolean issuing = false;
-					for (LcResourceMapping map : mapList) {
-						if (map.getLetterofcredit() == null)
-							continue;
-
-						Letterofcredit letterofcredit = map.getLetterofcredit();
-						if (letterofcredit.getStatus() != null
-								&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Approved
-										|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
-										|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
-							issuing = true;
-							break;
-						}
-					}
-
-					regardAs.append(issuing ? "已开证" : "未开证");
-				}
-			}
-		}
 
 		// BE-349 公司名称统一为 PSU付款联系单
 		contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());

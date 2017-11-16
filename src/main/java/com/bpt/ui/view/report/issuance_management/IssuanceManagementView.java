@@ -105,7 +105,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tabsMap.put("contract_ref", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
-		tabsMap.put("price", String.class.getName());
+		tabsMap.put("price", BigDecimal.class.getName());
 		tabsMap.put("amount", BigDecimal.class.getName());
 		tabsMap.put("tolerance", String.class.getName());
 		tabsMap.put("vessel_mov", String.class.getName());
