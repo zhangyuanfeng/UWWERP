@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.DerivativeAccount;
@@ -43,6 +44,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.ReportService;
 import com.bpt.service.ScheduleService;
 import com.bpt.ui.component.ErpIndexedContainer;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.NumberUtils;
@@ -171,8 +173,10 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		Table stockPosTable = buildStockPosTable();
 		verticalLayout.addComponent(stockPosTable);
 		
-		Table commodityPosTable = buildComodityPosTable();
+		ErpPagedFilterTable commodityPosTable = buildComodityPosTable();
 		verticalLayout.addComponent(commodityPosTable);
+		verticalLayout.setExpandRatio(commodityPosTable, 1.0f);
+		verticalLayout.addComponent(commodityPosTable.createControls(new PagedFilterControlConfig()));
 		
 		HorizontalLayout charttableLayout = new HorizontalLayout();
 		verticalLayout.addComponent(charttableLayout);
@@ -742,17 +746,18 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		return futurePosTable;
 	}
 	
-	private Table buildComodityPosTable() {
-		Table comodityPosTable = new Table();
-		
-		Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
-		comodityPosTable.setContainerDataSource(container);
+	private ErpPagedFilterTable buildComodityPosTable() {
+		ErpPagedFilterTable comodityPosTable = context.getBean(ErpPagedFilterTable.class,
+				"b02842af-ca81-11e7-9a79-0894ef04d72b");
+		comodityPosTable.setCaption("待处理现货");	
+		comodityPosTable.setWidth("100%");
+		comodityPosTable.addStyleName("erp-table erp-table-striped");
+		comodityPosTable.setFilterBarVisible(false);
 		Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 		List<Map<String, Object>> datas = null;
 		
-		tabsMap.put("ContractId", String.class.getName());
-		tabsMap.put("Department", String.class.getName());
+		Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
+		
 		tabsMap.put("ResourceRef", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
 		tabsMap.put("Buy", String.class.getName());
@@ -766,8 +771,6 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		tabsMap.put("SellPrice", String.class.getName());
 		tabsMap.put("SellLC", String.class.getName());
 		
-		headerEndatas.put("ContractId", "合同号");
-		headerEndatas.put("Department", "部门");
 		headerEndatas.put("Buy", "上家");
 		headerEndatas.put("ResourceRef", "资源号");
 		headerEndatas.put("ResourceName", "品名");
@@ -783,6 +786,9 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		headerEndatas.put("Disport", "卸港");
 		headerEndatas.put("IMPORT_QTY", "总量");
 		
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		comodityPosTable.setContainerDataSource(container);
+		
 		String sql = reportService.getSQL(StringConstants.RiskResource);
 		
 		sql += " WHERE contractall.profit_center_id = 15 "
@@ -794,7 +800,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		}
 		
 		container.addAll(datas);
-		
+		comodityPosTable.setPageLength(datas.size());
 		return comodityPosTable;
 	}
 	
@@ -953,7 +959,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
         configuration.getTitle().setText("损益结构");
         
         XAxis xAxis = new XAxis();
-        xAxis.setCategories(new String[] { "期货", "股票", "逆回购"});
+        xAxis.setCategories(new String[] { "期货", "股票", "现货"});
         configuration.addxAxis(xAxis);
 
         configuration.getLegend().setEnabled(false);
@@ -1002,10 +1008,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
         ls.add(stockItem);
         
         BigDecimal divide = new BigDecimal(0);
-	    if (trustDetail != null && trustDetail.getGcAmount() != null 
-	    		&& stockBalance != null && stockBalance.getUnrealProfitAmount() != null)
-	    	divide = trustDetail.getGcAmount().divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
-        DataSeriesItem gcItem = new DataSeriesItem("逆回购", divide);
+	    divide = new BigDecimal("12313");
+        DataSeriesItem gcItem = new DataSeriesItem("现货", divide);
         ls.add(gcItem);
         
         configuration.addSeries(ls);
