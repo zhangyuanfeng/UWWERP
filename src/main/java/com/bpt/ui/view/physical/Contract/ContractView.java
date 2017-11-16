@@ -185,7 +185,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
 
-		contractFilterGenerator.setSelectFilterColumns("commodity", "commodityNameCn");
+		contractFilterGenerator.setSelectFilterColumns("profitCenter","commodity", "commodityNameCn");
 
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
@@ -193,6 +193,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		filterTable.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
 		filterTable.setColumnHeader("statusName", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("statusId", StringConstants.Contract_Status_id);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
@@ -492,7 +493,7 @@ public class ContractView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+		filterTable.setVisibleColumns("contractRef","profitCenter", "statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName", "action");
 		return filterTable;
@@ -658,7 +659,7 @@ public class ContractView extends ExtendedBaseView {
 	}
 
 	public void pageSort() {
-		pagedFilterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+		pagedFilterTable.setVisibleColumns("contractRef", "profitCenter","statusName", "contractResourceRef", "roleName", "shipName",
 				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
 				"lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName", "action");
 	}

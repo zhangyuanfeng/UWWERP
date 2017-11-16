@@ -351,7 +351,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns("SCTRREF","GRADE");
+		rfg.setSelectFilterColumns("EXPORT_LC", "IMPORT_LC","BUYER","SELLER","COST_CONTER","SCTRREF","GRADE");
 		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 

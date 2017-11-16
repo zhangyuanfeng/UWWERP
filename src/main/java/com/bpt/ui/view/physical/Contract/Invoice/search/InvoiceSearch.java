@@ -295,17 +295,6 @@ public class InvoiceSearch extends CustomComponent {
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 				}
-
-				// cancel按钮
-				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
-					Button cancelButton = new Button(StringConstants.Cancel);
-					cancelButton.addStyleName("link erp-txt-blue");
-					operationLayout.addComponents(cancelButton);
-					cancelButton.addClickListener(e -> {
-						CancelOperation(invoiceResponse);
-					});
-				}
-
 				return operationLayout;
 			}
 		});

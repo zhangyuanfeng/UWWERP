@@ -290,7 +290,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 					operationLayout.addComponents(editButton);
 
 					// cancle按钮
-					Button cancelButton = new Button(StringConstants.Cancel);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 					cancelButton.addClickListener(e -> {
@@ -323,15 +323,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 						CancelOperation(elementData);
 					});
 					operationLayout.addComponents(completeButton, cancelButton);
-				}
-				// cancel按钮
-				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
-					Button cancelButton = new Button(StringConstants.Cancel);
-					cancelButton.addStyleName("link erp-txt-blue");
-					operationLayout.addComponents(cancelButton);
-					cancelButton.addClickListener(e -> {
-						CancelOperation(elementData);
-					});
 				}
 				return operationLayout;
 			}

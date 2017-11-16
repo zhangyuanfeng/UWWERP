@@ -13,6 +13,8 @@ public class NoticeArrivalResponse {
 	private String lcReference;
 
 	private String loadValue;
+	
+	private String vesselName;
 
 	private String paymentStatusName;
 
@@ -39,6 +41,22 @@ public class NoticeArrivalResponse {
 	}
 
 	
+
+	public String getVesselName() {
+		return vesselName;
+	}
+
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
+	}
+
+	public String getNotice() {
+		return notice;
+	}
+
+	public void setNotice(String notice) {
+		this.notice = notice;
+	}
 
 	public String getContractRef() {
 		return contractRef;

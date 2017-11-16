@@ -111,7 +111,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
 		table.setColumnHeader("loadValue", StringConstants.LOAD_PORT_SPEC_FE);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
-
+		table.setColumnHeader("vesselName", StringConstants.VESSEL_NAME);
 		table.setColumnHeader("paymentStatusName", StringConstants.PAYMENT_STATUS);
 		table.setColumnHeader("contractOperatorUserName", StringConstants.CONTRACT_OPERATOR);
 		table.setColumnHeader("noticeUserName", StringConstants.ACK_ED_BY);
@@ -195,7 +195,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("resourceRef", "lcReference", "loadValue", "paymentDueDate", "paymentStatusName",
+		table.setVisibleColumns("resourceRef", "lcReference","vesselName", "loadValue", "paymentDueDate", "paymentStatusName",
 				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate",
 				"action");
 
