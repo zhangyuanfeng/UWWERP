@@ -209,10 +209,14 @@ public class InvPostingEntryService {
 			
 			try {
 				if(d.getRoleId()==2){ //  sale - get the counterparty_resource
-					Contractresource cr= crSvc.findById(Integer.parseInt(d.getResourceNo()));
-					if(cr!=null){
-						d.setResourceNo(cr.getResourceRef());
-					} // Counter party resource number
+					//skipping records that does not have matching counter party resource - from the old migrating records , this will phase out automatically.
+					if(d.getResourceNo()!=null){
+						Contractresource cr= crSvc.findById(Integer.parseInt(d.getResourceNo()));
+						if(cr!=null){
+							d.setResourceNo(cr.getResourceRef());
+						}
+					}
+					 // Counter party resource number
 				}
 				
 //				String qtyPName = cc.getQuantityPeriodName();
