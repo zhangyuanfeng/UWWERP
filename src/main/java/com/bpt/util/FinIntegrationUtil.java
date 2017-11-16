@@ -9,7 +9,6 @@ import java.util.List;
 import com.bpt.entity.ArApIntegrationData;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.FinIntegrationInvOppositeAccountCode;
 import com.bpt.entity.Item;
@@ -17,16 +16,14 @@ import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationExceptionNoPaymentTerm;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.service.CompanyService;
-import com.bpt.service.ContractInvoiceOffsetService;
-import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
-import com.bpt.service.InvPostingEntryService;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 
@@ -52,8 +49,12 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
-	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
+	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
 		String ret = "";
+		// payment term is not defined. mostly from credit/debit note
+		if(cp.getPaymentTerm() == null){
+			throw new FinIntegrationExceptionNoPaymentTerm();
+		}
 		//import
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){

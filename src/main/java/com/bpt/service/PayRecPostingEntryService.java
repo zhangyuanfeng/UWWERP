@@ -24,6 +24,7 @@ import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDescriptionNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationExceptionNoPaymentTerm;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
@@ -153,9 +154,9 @@ public class PayRecPostingEntryService {
 			
 				} catch (FinIntegrationTRNotDefinedException|FinIntegrationBankAccountNotDefinedException|FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 						| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException 
-						| FinIntegrationDescriptionNotDefinedException e ) {
+						| FinIntegrationDescriptionNotDefinedException | FinIntegrationExceptionNoPaymentTerm e ) {
 					data.setPostFlag(e.getErrorCode());
-				}
+				} 
 				try{
 					save(data);
 				}catch(DataIntegrityViolationException de){
