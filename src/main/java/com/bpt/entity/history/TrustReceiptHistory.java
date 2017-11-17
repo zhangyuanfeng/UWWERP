@@ -63,8 +63,17 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 	@Column(name = "update_date")
 	private Date updateDate;
 
+	@Column(name = "contract_payment_id")
+	private Integer contractPaymentId;
+
+	@Column(name = "settled_amt")
+	private BigDecimal settledAmt;
+
 	@Column(name = "operation_type")
 	private Integer operationType;
+
+	@Column(name = "settle_date")
+	private Date settleDate;
 
 	public Integer getId() {
 		return id;
@@ -202,6 +211,30 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Integer getContractPaymentId() {
+		return contractPaymentId;
+	}
+
+	public void setContractPaymentId(Integer contractPaymentId) {
+		this.contractPaymentId = contractPaymentId;
+	}
+
+	public BigDecimal getSettledAmt() {
+		return settledAmt;
+	}
+
+	public void setSettledAmt(BigDecimal settledAmt) {
+		this.settledAmt = settledAmt;
+	}
+
+	public Date getSettleDate() {
+		return settleDate;
+	}
+
+	public void setSettleDate(Date settleDate) {
+		this.settleDate = settleDate;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		TrustReceipt trustReceipt = (TrustReceipt) obj;
@@ -229,6 +262,14 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 		}
 		this.updateTime = trustReceipt.getUpdateDate();
 		this.trustReceiptId = trustReceipt.getId();
+		this.settledAmt = trustReceipt.getSettledAmt();
+
+		if (trustReceipt.getContractPayment() == null)
+			this.contractPaymentId = null;
+		else
+			this.contractPaymentId = trustReceipt.getContractPayment().getId();
+
+		this.settleDate = trustReceipt.getSettleDate();
 	}
 
 }

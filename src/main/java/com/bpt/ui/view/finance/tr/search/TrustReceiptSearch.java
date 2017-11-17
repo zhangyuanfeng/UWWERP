@@ -18,7 +18,6 @@ import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptSearchService;
 import com.bpt.service.TrustReceiptService;
-import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
@@ -108,7 +107,7 @@ public class TrustReceiptSearch extends CustomComponent {
 	}
 
 	// 可过滤表格
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "unchecked", "deprecation" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
@@ -204,8 +203,7 @@ public class TrustReceiptSearch extends CustomComponent {
 			}
 
 		});
-		
-		
+
 		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
 
 			@Override
@@ -279,23 +277,23 @@ public class TrustReceiptSearch extends CustomComponent {
 
 				});
 
-				ConfirmButton editBtn = new ConfirmButton("Settle");
-
-				horLayout.addComponent(editBtn);
+				Button editBtn = new Button("Settle");
 				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);
 				if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
 					editBtn.setVisible(true);
 				} else {
 					editBtn.setVisible(false);
 				}
 				editBtn.addClickListener(e -> {
-					DecimalFormat decimalFormat = new DecimalFormat("###,###,##0.###");
-					String input = decimalFormat
-							.format(table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue());
-
-					editBtn.setInfo("Are you settling : " + input + " ?");
-					updateStatus(trustReceipt);
-
+					Window window = context.getBean(TrustReceiptSettleWindow.class, trustReceipt);
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							updateTable();
+						}
+					});
+					UI.getCurrent().addWindow(window);
 				});
 
 				return horLayout;
@@ -312,42 +310,6 @@ public class TrustReceiptSearch extends CustomComponent {
 		}
 
 		return table;
-	}
-
-	// 更新状态
-	private void updateStatus(TrustReceiptResponse trustReceipt) {
-
-		// settled, partial settled
-		if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
-			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt().add(trustReceipt.getSettlingAmt()));
-
-			if (validate(trustReceipt)) {
-
-				if (trustReceipt.getAmount().equals(trustReceipt.getSettledAmt())) {
-					trustReceipt.setStatusName(StringConstants.Settled);
-				}
-				TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
-				tr.setSettledAmt(trustReceipt.getSettledAmt());
-				tr.setStatus(itemService.findByItemName(trustReceipt.getStatusName(),
-						ItemConstants.GROUP_TRUST_RECEIPT_STATUS));
-				trustReceiptService.save(tr);
-			} else {
-				NotificationUtil.errorRedCenter("Settling Amount More Than Remaining Amount");
-			}
-			updateTable();
-		}
-
-	}
-
-	private boolean validate(TrustReceiptResponse tr) {
-		boolean valid = false;
-
-		// settled cannot be greater that amount
-		if (tr.getSettledAmt().compareTo(tr.getAmount()) <= 0) {
-			valid = true;
-		}
-
-		return valid;
 	}
 
 	// 刷新Table
