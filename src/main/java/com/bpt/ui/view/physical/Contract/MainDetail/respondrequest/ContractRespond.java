@@ -46,6 +46,8 @@ public class ContractRespond {
 	// 装期时间
 	private String laycan;
 	
+	private String profitCenter;
+	
 	private Date laycanMonth;
 	// 合同录入日期
 	private Date createDate;
@@ -79,6 +81,16 @@ public class ContractRespond {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
+	}
+	
+	
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 
 	public String getContractRef() {

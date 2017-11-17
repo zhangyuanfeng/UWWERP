@@ -23,6 +23,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.Label;
@@ -44,6 +45,7 @@ public class CommodityMarketValueWindow extends Window {
 	private TextField premiumValue;
 	private TextField discountValue;
 	private TextField lpDiscountValue;
+	private TextField rmbValue;
 	private ComboBox mainQPValue;
 	private ComboBox lpQPValue;
 
@@ -61,7 +63,7 @@ public class CommodityMarketValueWindow extends Window {
 		mainLayout.setMargin(true);
 		setContent(mainLayout);
 
-		GridLayout gridLayout = new GridLayout(2, 7);
+		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.setSpacing(true);
 		mainLayout.addComponent(gridLayout);
 		mainLayout.setComponentAlignment(gridLayout, Alignment.MIDDLE_CENTER);
@@ -159,6 +161,18 @@ public class CommodityMarketValueWindow extends Window {
 		lpQPValue.addStyleName("erp-form-control");
 		lpQPValue.setWidth("300px");
 		gridLayout.addComponent(lpQPValue, 1, 6);
+		
+		// rmbValue
+		Label rmbLabel = new Label("人民币市值");
+		lpDiscountLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(lpDiscountLabel, 0, 7);
+
+		rmbValue = new TextField();
+		rmbValue.addStyleName("erp-form-control");
+		rmbValue.setWidth("300px");
+		rmbValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Quantity is a BigDecimal and has 1-3 decimal places."));
+		gridLayout.addComponent(rmbValue, 1, 7);
 
 		Button sumbitBtn = new Button(StringConstants.SUBMIT);
 		sumbitBtn.setWidth("100%");
@@ -204,6 +218,11 @@ public class CommodityMarketValueWindow extends Window {
 			else
 				commodityMarketValue.setLpQP(lpQPValue.getValue().toString());
 
+			if(rmbValue.getValue() !=null)
+				commodityMarketValue.setRmbPrice(new BigDecimal(rmbValue.getValue()));
+			else
+				commodityMarketValue.setRmbPrice(null);
+			
 			// save
 			commodityMarketValueService.save(commodityMarketValue);
 			NotificationUtil.success("Commodity Market Value save success!");
@@ -223,6 +242,8 @@ public class CommodityMarketValueWindow extends Window {
 			discountValue.setValue(commodityMarketValue.getDiscount().toString());
 		if (commodityMarketValue.getLpDiscount() != null)
 			lpDiscountValue.setValue(commodityMarketValue.getLpDiscount().toString());
+		if(commodityMarketValue.getRmbPrice()!=null)
+			rmbValue.setValue(commodityMarketValue.getRmbPrice().toString());
 
 		mainQPValue.setValue(commodityMarketValue.getMainQP());
 		lpQPValue.setValue(commodityMarketValue.getLpQP());

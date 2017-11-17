@@ -695,7 +695,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 			TextField payAmount = new TextField();
 			payAmount.setEnabled(false);
-			payAmount.setValue(df.format(invoiceDetail.getAmount()));
+			if(invoiceDetail.getAmount()!=null)
+				payAmount.setValue(df.format(invoiceDetail.getAmount()));
 
 			Object costId = null;
 			Button btn = new Button(contractCost.getId().toString());

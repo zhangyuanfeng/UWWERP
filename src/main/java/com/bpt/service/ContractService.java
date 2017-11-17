@@ -80,6 +80,9 @@ public class ContractService {
 	public String findContractSequeue(Item contractRole) {
 
 		String contract_ref = new String("P");
+		if(bptSettings.getOwnCompanyCode()!=null){
+			contract_ref = bptSettings.getOwnCompanyCode();
+		}
 		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");

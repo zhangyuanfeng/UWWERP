@@ -266,6 +266,7 @@ public class PaymentSearch extends CustomComponent {
 				}
 
 				if (paymentResponse.getStatusId() != null
+						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_COMPLETED
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_CANCEL
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_REQUEST) {
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,

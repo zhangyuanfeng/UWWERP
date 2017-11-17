@@ -58,12 +58,8 @@ public class ContractDetailParameterView extends CustomComponent {
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 		// 根据合同状况控制是否可以操作
-		Boolean isVisible = false;
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-			isVisible = false;
-		} else {
-			isVisible = true;
-		}
+		Boolean isVisible = true;
+
 		List<Contractresource> resources = contractresourceService.findByContract(contract);
 		for (Contractresource resource : resources) {
 			ResourceParameter resourceParameter = context.getBean(ResourceParameter.class);

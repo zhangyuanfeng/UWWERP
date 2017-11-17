@@ -194,10 +194,11 @@ public class CommodityMarketValueView extends CustomComponent implements BaseVie
 		filterTable.setColumnHeader("lpDiscount", "LP Discount");
 		filterTable.setColumnHeader("mainQP", "Main QP");
 		filterTable.setColumnHeader("lpQP", "LP QP");
+		filterTable.setColumnHeader("rmbPrice", "人民币市值");
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
 		filterTable.setVisibleColumns("commodityName","commodityCNName", "priceFormule", "premium", "discount", "lpDiscount", "mainQP",
-				"lpQP", "action");
+				"lpQP","rmbPrice", "action");
 
 		return filterTable;
 	}

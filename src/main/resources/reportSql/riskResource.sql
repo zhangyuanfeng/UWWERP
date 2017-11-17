@@ -87,7 +87,7 @@ INNER JOIN (
     WHERE
         contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
-LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
+LEFT JOIN commodity ON commodity.id = contractresource.commodity_id 
 LEFT JOIN (
     SELECT
         issue_date,
@@ -215,3 +215,5 @@ LEFT JOIN (SELECT
     LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
     GROUP BY
         contractresource.counterparty_resource) disport ON disport.counterparty_resource = contractresource.id 
+
+WHERE sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%'

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
@@ -16,6 +17,7 @@ import com.bpt.repository.ArrivalNoticeRepository;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
+import com.constant.ItemEnum;
 import com.vaadin.server.VaadinSession;
 
 @Service
@@ -27,7 +29,9 @@ public class ArrivalNoticeService {
 	private LCResourceRepository lcResourceRepository;
 	@Autowired
 	private UserMemeberRepository userMemberRepository;
-
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	
 	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
 
@@ -83,10 +87,23 @@ public class ArrivalNoticeService {
 				response.setLcReference(item.getLcId().getLcReference());
 				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
 				StringJoiner result = new StringJoiner("/");
+				StringJoiner vessel = new StringJoiner("/");
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
+					
+					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+							.findByContractresourceAndEventId(lcmap.getResource(),
+									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+
+					if (contractShipmentEvents.size() > 0) {
+						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+						if (contractShipmentEvent.getVessel() != null) {
+							vessel.add(contractShipmentEvent.getVessel().getName());
+						}
+					}
 				}
 				response.setResourceRef(result.toString());
+				response.setVesselName(vessel.toString());
 			}
 			if (item.getOperatorId() != null) {
 				response.setNoticeOperatorUserName(item.getOperatorId().getUserid());
