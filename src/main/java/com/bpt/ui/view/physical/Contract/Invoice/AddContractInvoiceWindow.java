@@ -2448,12 +2448,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		BigDecimal apAmount = new BigDecimal(0);
 		BigDecimal arTotalAmount = new BigDecimal(0);
 		BigDecimal apTotalAmount = new BigDecimal(0);
+		
+		BigDecimal percentage = new BigDecimal("0");
+		if (!percentageValue.isEmpty()) {
+			percentage = new BigDecimal(percentageValue.getValue());
+		}
 
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
 
 			BigDecimal value = invoiceDetail.getAmount() == null ? new BigDecimal("0") : invoiceDetail.getAmount();
-
+			value = value.multiply(percentage).divide(new BigDecimal("100"));
+						
 			int paymentRoleId = 0;
 			if (contractCost.getPaymentRole() != null) {
 				paymentRoleId = contractCost.getPaymentRole().getId().intValue();
@@ -2526,14 +2532,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			paymentRoleValue.setValue(paymentRole);
 		}
 
-		amount = amount.abs();
-
-		BigDecimal percentage = new BigDecimal("0");
-		if (!percentageValue.isEmpty()) {
-			percentage = new BigDecimal(percentageValue.getValue());
-		}
-
-		amount = amount.multiply(percentage).divide(new BigDecimal("100"));
+		amount = amount.abs();	
 
 		AmountValue.setValue(df.format(amount));
 
