@@ -421,11 +421,14 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionalQuantityPeriod.addItem(name);
 				provisionalparameterPeriod.addItem(name);
 			}
+			
 			// 在数量类型上添加按总提单量类型
-//			provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
-//			provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
-//			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
-//			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){
+				provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+				provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+				provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+				provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			}
 			for (String name : ComponentDelearNamelist) {
 				provisionalQuantityPeriod.addItem(name);
 			}

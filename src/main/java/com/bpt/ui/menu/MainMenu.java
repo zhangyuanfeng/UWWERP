@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
+
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
@@ -73,6 +75,8 @@ public final class MainMenu extends CustomComponent {
 	private ContractService contractService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	// 当前选中菜单
 	private MenuItemButton selectedButton;
@@ -87,6 +91,7 @@ public final class MainMenu extends CustomComponent {
 		context.getBean(UserMemeberService.class);
 		ftpConfiguration = context.getBean(FtpConfiguration.class);
 		ftpService = context.getBean(FtpService.class);
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
@@ -250,13 +255,9 @@ public final class MainMenu extends CustomComponent {
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			title.setValue("ERP-UAT");
-		}
-		if (ftpConfiguration.getStage() != null
-				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
-			title.setValue("BP ERP");
-		} else {
-			title.setValue("PSU ERP");
-		}
+		}else{
+			title.setValue(applicationConfiguration.getDefaultIntLE().getCompanyCode()+" ERP");
+		} 
 		title.addStyleName("erp-sidebar-header");
 		return title;
 	}

@@ -4,7 +4,7 @@ SELECT
 	contractresource.resource_ref,
 	contract.contract_id AS 'contract_ref',
 	beneficiarycompany.company_code AS 'bene',
-	contractresource.price_short_form AS 'price',
+	crf.pricecenter_pro AS 'price',
 	loc.lc_amount AS 'amount',
 	TRIM(
 		CONCAT(
@@ -53,6 +53,7 @@ LEFT JOIN (
 ) lrm ON lrm.resource_id = contractresource.id
 LEFT JOIN letterofcredit loc ON loc.id = lrm.lc_id
 LEFT JOIN item ON item.id = loc.status_id
+LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
 LEFT JOIN company issuingBankcompany ON issuingBankcompany.id = loc.issue_bank_id
 LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = loc.counterparty_id
 LEFT JOIN (
