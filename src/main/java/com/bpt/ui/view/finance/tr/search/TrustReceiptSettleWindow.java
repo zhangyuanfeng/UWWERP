@@ -139,7 +139,7 @@ public class TrustReceiptSettleWindow extends Window {
 				tr.setStatus(itemService.findByItemName(trustReceiptResponse.getStatusName(),
 						ItemConstants.GROUP_TRUST_RECEIPT_STATUS));
 				tr.setSettleDate(settleDateDateField.getValue());
-
+				tr.setUpdateDate(new Date());
 				trustReceiptService.save(tr);
 			} else {
 				NotificationUtil.errorRedCenter("Settling Amount More Than Remaining Amount");
