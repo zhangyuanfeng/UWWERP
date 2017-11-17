@@ -86,11 +86,11 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private LCResourceService lcResourceService;
 	@Autowired
 	private BLTransferMappingService bLTransferMappingService;
-	
+
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
 	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
-	
+
 	private String counterparty;
 	private List<Ladingbill> blList;
 
@@ -113,7 +113,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-		
+
 		blList = new ArrayList<>();
 	}
 
@@ -146,38 +146,39 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		table.setColumnHeader("dhl", StringConstants.DHL_NO);
 		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
-		
+
 		table.addGeneratedColumn("isSeleted", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				
-				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())) {
 					CheckBox checkBox = new CheckBox();
 					operationLayout.addComponent(checkBox);
-					
+
 					checkBox.addValueChangeListener((e) -> {
 						Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
 						if (checkBox.getValue()) {
 							String tmp = StringUtils.ObjectToString(bLPoolResponse.getCounterparty());
-							
+
 							if (counterparty == null) {
 								counterparty = tmp;
 							} else {
 								if (!counterparty.equals(tmp)) {
-									NotificationUtil.error("Please select the same Counterparty("+counterparty+").");
-									
+									NotificationUtil
+											.error("Please select the same Counterparty(" + counterparty + ").");
+
 									checkBox.setValue(false);
 									return;
 								}
 							}
-							
+
 							blList.add(bl);
 						} else {
 							blList.remove(bl);
-							
+
 							if (blList.isEmpty()) {
 								counterparty = null;
 							}
@@ -188,19 +189,18 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 				return operationLayout;
 			}
 		});
-	
-		
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				
-				int status = ItemEnum.getInstance().BL_USABLE.getId();
-				
+
+				int status = ItemEnum.getInstance().BL_RECEIVED.getId();
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				
+
 				/** 编辑cost */
-				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())) {
 					Button editButton = new Button(StringConstants.Apply);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
@@ -211,8 +211,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 						UI.getCurrent().addWindow(window);
 					});
 				}
-				
-				if (!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_USABLE.getName())) {
+
+				if (!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())) {
 					Button viewButton = new Button(StringConstants.View);
 					operationLayout.addComponent(viewButton);
 					viewButton.addStyleName("link erp-txt-blue");
@@ -223,7 +223,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 						UI.getCurrent().addWindow(window);
 					});
 				}
-				
+
 				return operationLayout;
 			}
 		});
@@ -233,10 +233,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
-				if(resource!=null){
+				if (resource != null) {
 					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
-					for(Letterofcredit lc:lcList){
-						if(lc.getIssueBank()!=null){
+					for (Letterofcredit lc : lcList) {
+						if (lc.getIssueBank() != null) {
 							return new Label(lc.getIssueBank().getCompanyName());
 						}
 					}
@@ -244,7 +244,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 				return new Label("");
 			}
 		});
-		
+
 		table.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
@@ -261,8 +261,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 
-		table.setVisibleColumns("isSeleted", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight","issueBank","createDate", "counterparty","dhl","deliverDate","action");
+		table.setVisibleColumns("isSeleted", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel",
+				"issueDate", "weight", "issueBank", "createDate", "counterparty", "dhl", "deliverDate", "action");
 
 		return table;
 	}
@@ -279,7 +279,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		for (Item lcStatus : statusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}
-		
+
 		Button applyBtn = new Button("Batch Apply");
 		mainLayout.addComponent(applyBtn);
 		applyBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -289,13 +289,13 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 				return;
 			}
-			
+
 			if (StringUtils.isTrimEmpty(counterparty)) {
 				NotificationUtil.error("Please select Counterparty.");
 
 				return;
 			}
-			
+
 			ApplyBLTransferWindow window = context.getBean(ApplyBLTransferWindow.class);
 			window.initData(blList);
 			window.setWidth("1200");
