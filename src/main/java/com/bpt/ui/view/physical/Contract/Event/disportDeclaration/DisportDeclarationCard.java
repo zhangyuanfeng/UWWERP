@@ -64,7 +64,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	private ComboBox DisportDeclarationValue;
 	private BeanItemContainer<Port> DisportDeclarationContainer;
 	private ComboBox DisportAgentValue;
-//	private BeanItemContainer<Company> DisportAgentContainer;
+	private BeanItemContainer<Company> DisportAgentContainer;
 	private ComboBox AgentNominatorValue;
 	private BeanItemContainer<Company> AgentNominatorContainer;
 	private TextField QtyDeclaredValue;
@@ -118,11 +118,8 @@ public class DisportDeclarationCard extends CustomComponent {
 		// 代理AgentNominator
 		List<Company> agencys = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_PORT_AGENCY.getId());
 		
-		if (!ObjectUtils.isEmpty(agencys))
-		for (Company company : agencys) {
-			DisportAgentValue.addItem(company);
-			DisportAgentValue.setItemCaption(company, company.getCompanyNameCn());
-		}
+		DisportAgentContainer.removeAllItems();
+		DisportAgentContainer.addAll(agencys);		
 
 		// 提名
 		List<Company> nominators = new ArrayList<Company>();
@@ -233,11 +230,11 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new ComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
-//		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
-//		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
-		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
+		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
+		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		DisportAgentValue.setNewItemsAllowed(true);
-//		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
+		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
 		
 		Label AgentNominator = new Label(StringConstants.Agent_Nominator);
 		AgentNominator.addStyleName("erp-control-label");

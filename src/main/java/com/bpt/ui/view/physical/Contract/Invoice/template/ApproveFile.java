@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice.template;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -285,7 +284,6 @@ public class ApproveFile {
 		// StringUtils.ObjectToString(invoice.getPaymentRole().getName());
 
 		BigDecimal totalShipmentValue = new BigDecimal(0);
-		BigDecimal partShipmentValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 
@@ -308,37 +306,26 @@ public class ApproveFile {
 
 				BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0)
 						: contractCost.getPayedAmount();
+				
+				BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0)
+						: contractCost.getAmount();
 
-				if (contractCost.getCostType() != null && contractCost.getCostType().getItemGroup() != null
-						&& contractCost.getCostType().getItemGroup()
-								.getId() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-					if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-						partShipmentValue = partShipmentValue.add(amountOdd);
-					else
-						partShipmentValue = partShipmentValue.subtract(amountOdd);
+				Map<String, String> tmp = new HashMap<String, String>();
+				costTmpList.add(tmp);
 
-					BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0)
-							: contractCost.getAmount();
-					if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-						totalShipmentValue = totalShipmentValue.add(amountTmp);
-					else
-						totalShipmentValue = totalShipmentValue.subtract(amountTmp);
-				} else {
-					Map<String, String> tmp = new HashMap<String, String>();
-					costTmpList.add(tmp);
-
-					String symbol = "Plus:";
-					if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-						symbol = "Less:";
-					tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
-					tmp.put("${costCurrency}", currency);
-					tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
-				}
+				String symbol = "Plus:";
+				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
+					symbol = "Less:";
+				tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
+				tmp.put("${costCurrency}", currency);
+				tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
-					costAmount = costAmount.add(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
+					totalShipmentValue = totalShipmentValue.add(amountTmp);
+					costAmount = costAmount.add(amountOdd);
 				} else {
-					costAmount = costAmount.subtract(amountOdd).setScale(2, BigDecimal.ROUND_HALF_UP);
+					totalShipmentValue = totalShipmentValue.subtract(amountTmp);
+					costAmount = costAmount.subtract(amountOdd);
 				}
 			}
 		}
@@ -348,9 +335,13 @@ public class ApproveFile {
 			incotermsName = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
 
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0 
+				&& costAmount.compareTo(new BigDecimal(0)) != 0) {
+			costAmount = costAmount.multiply(partShipmentPCT).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		}
 		
 		// **PCT OF SHIPMENT VALUE
-		if (partShipmentValue.compareTo(new BigDecimal(0)) != 0) {
+		if (costAmount.compareTo(new BigDecimal(0)) != 0) {
 			Map<String, String> costTmp = new HashMap<String, String>();
 			costTmpList.add(costTmp);
 
@@ -359,11 +350,12 @@ public class ApproveFile {
 			else
 				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
-			costTmp.put("${costAmount}", NumberUtils.toString(partShipmentValue, "#0.00###"));
+			
+			costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
 		}
 
 		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
-		main.put("${cargoValue}", NumberUtils.toString(costAmount, "#0.00###"));
+		main.put("${cargoValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
 
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();

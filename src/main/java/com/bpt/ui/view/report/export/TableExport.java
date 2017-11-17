@@ -16,16 +16,20 @@ public class TableExport extends TablesExport {
 	public TableExport() {
 		super();
 	}
+	
+	public void initData(List<String> tableNames, List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables) {
+		super.initData(tableNames, pagedFilterTables);
+	}
 
 	public void initData(String tableName, ErpPagedFilterTable<IndexedContainer> pagedFilterTable) {
+
 		List<String> tableNames = new ArrayList<>();
 		tableNames.add(tableName);
-
-		super.setTableNames(tableNames);
 
 		List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables = new ArrayList<>();
 		pagedFilterTables.add(pagedFilterTable);
 
-		super.setPagedFilterTables(pagedFilterTables);
+		super.initData(tableNames, pagedFilterTables);
+
 	}
 }
