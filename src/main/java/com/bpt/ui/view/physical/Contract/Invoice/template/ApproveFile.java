@@ -335,6 +335,10 @@ public class ApproveFile {
 			incotermsName = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
 
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0 
+				&& costAmount.compareTo(new BigDecimal(0)) != 0) {
+			costAmount = costAmount.multiply(partShipmentPCT).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		}
 		
 		// **PCT OF SHIPMENT VALUE
 		if (costAmount.compareTo(new BigDecimal(0)) != 0) {
@@ -346,6 +350,7 @@ public class ApproveFile {
 			else
 				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
+			
 			costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
 		}
 
