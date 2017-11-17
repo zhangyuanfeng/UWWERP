@@ -216,4 +216,4 @@ LEFT JOIN (SELECT
     GROUP BY
         contractresource.counterparty_resource) disport ON disport.counterparty_resource = contractresource.id 
 
-WHERE sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%'
+WHERE (sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%')

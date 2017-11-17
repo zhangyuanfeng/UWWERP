@@ -769,8 +769,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		
 		String sql = reportService.getSQL(StringConstants.RiskResource);
 		
-		sql += " WHERE contractall.profit_center_id = 15 "
-				+"AND (sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%')";
+		sql += " AND contractall.profit_center_id = 15 ";
 		datas = reportService.findMapObjBySQL(sql);
 		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
