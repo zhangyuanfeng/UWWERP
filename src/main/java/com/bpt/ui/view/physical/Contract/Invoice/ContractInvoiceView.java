@@ -4,11 +4,18 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -17,8 +24,10 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -56,6 +65,9 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 	private ContractInvoiceService contractInvoiceService;
 
 	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	
+	@Autowired
 	private ItemService itemService;
 
 	@Autowired
@@ -63,6 +75,13 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 	@Autowired
 	private ContractPaymentService contractPaymentService;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
+	@Autowired
+	private TaskService taskService;
 
 	private BeanItemContainer<ContractInvoice> container;
 
@@ -323,6 +342,18 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 						CancelOperation(elementData);
 					});
 					operationLayout.addComponents(completeButton, cancelButton);
+				}
+				
+				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
+					// cancel按钮
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+
+					cancelButton.addClickListener(e -> {
+						CancelOperation(elementData);
+					});
+					operationLayout.addComponents(cancelButton);
 				}
 				return operationLayout;
 			}

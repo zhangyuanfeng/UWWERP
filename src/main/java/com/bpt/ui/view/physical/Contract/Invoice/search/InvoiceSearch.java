@@ -2,24 +2,34 @@ package com.bpt.ui.view.physical.Contract.Invoice.search;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
 import org.activiti.engine.HistoryService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.history.HistoricProcessInstance;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -80,6 +90,14 @@ public class InvoiceSearch extends CustomComponent {
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private HistoryService historyService;
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
+	@Autowired
+	private TaskService taskService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 
 	private MenuBar statusMenuBar;
 	private Button setRequest;
@@ -294,6 +312,39 @@ public class InvoiceSearch extends CustomComponent {
 						viewContractInvoiceWindow.initEditData(contractInvoice);
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
+				}
+				
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
+					ContractInvoice contractInvoice = contractInvoiceService
+							.findById(invoiceResponse.getInvoiceId());
+					// cancel按钮
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+
+					cancelButton.addClickListener(e -> {
+//						ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+//								.processDefinitionKey("CancelInvoiceConfirm").latestVersion().singleResult();
+//
+//						List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+//								.findByContractInvoice(contractInvoice);
+//						
+//						if(contractInvoiceDetails.size() > 0){
+//						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+//						ContractCost contractCost = contractInvoiceDetail.getContractCost();
+//						
+//							Map<String, String> variables = new HashMap<String, String>();
+//							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+//							variables.put("eventType", "Invoice");
+//							variables.put("eventAction", "Submit");
+//							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+//	
+//							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+//									variables);
+//						}
+						CancelOperation(invoiceResponse);
+					});
+					operationLayout.addComponents(cancelButton);
 				}
 				return operationLayout;
 			}

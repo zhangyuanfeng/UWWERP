@@ -33,6 +33,9 @@ public class CommodityMarketValue {
 	@Column(name = "lp_discount")
 	private BigDecimal lpDiscount;
 
+	@Column(name = "rmb_price")
+	private BigDecimal rmbPrice;
+	
 	@Column(name = "main_qp")
 	private String mainQP;
 
@@ -102,8 +105,17 @@ public class CommodityMarketValue {
 		return lpQP;
 	}
 
+	public BigDecimal getRmbPrice() {
+		return rmbPrice;
+	}
+
+	public void setRmbPrice(BigDecimal rmbPrice) {
+		this.rmbPrice = rmbPrice;
+	}
+
 	public void setLpQP(String lpQP) {
 		this.lpQP = lpQP;
 	}
 
+	
 }

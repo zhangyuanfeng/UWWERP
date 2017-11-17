@@ -45,7 +45,7 @@
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Cancelled]]></activiti:string>
+            <activiti:string><![CDATA[Cancel]]></activiti:string>
           </activiti:field>
         </activiti:executionListener>
       </extensionElements>

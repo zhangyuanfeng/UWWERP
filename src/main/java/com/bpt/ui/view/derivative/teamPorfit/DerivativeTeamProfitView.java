@@ -21,6 +21,8 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
@@ -32,6 +34,7 @@ import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativePositionService;
@@ -49,6 +52,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.addon.charts.Chart;
 import com.vaadin.addon.charts.model.AxisTitle;
@@ -74,6 +78,7 @@ import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.DateField;
@@ -83,6 +88,7 @@ import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -115,6 +121,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	private CompanyService comanyService;
 	@Autowired
 	private ReportService reportService;
+	@Autowired
+	private CompanyTeamService companyTeamService;
 	
 	private List<Label> nameLabels = new Vector();
 	private List<Label> yestProfitLabels= new Vector();
@@ -132,7 +140,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	
 	private DerivativeAccount account;
 	
-	private DateField tradeDateValue;
+	private ComboBox teamValue;
 	
 	private VerticalLayout verticalLayout;
 	
@@ -156,7 +164,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		mainLayout.setCaption(StringConstants.Derivative_Trust);
 		
 		CssLayout actionLayout = actionLayout();
-		//mainLayout.addComponent(actionLayout);
+		mainLayout.addComponent(actionLayout);
 		
 		verticalLayout = new VerticalLayout();
 		mainLayout.addComponent(verticalLayout);
@@ -204,51 +212,21 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		actionLayout.addComponent(export);
 		export.addStyleName("erp-btn erp-primary erp-pull-right erp-mr-5");
 		
-		tradeDateValue = new DateField();
-		actionLayout.addComponent(tradeDateValue);
-		tradeDateValue.setDateFormat("yyyy-MM-dd");
-		tradeDateValue.setValue(new Date());
-		tradeDateValue.addStyleName("erp-pull-right erp-mr-10");
+		teamValue = new ComboBox();
+		actionLayout.addComponent(teamValue);
 
-		tradeDateValue.addValueChangeListener(e -> {
-			if (tradeDateValue.getValue() != null) {
-				tradeDate = tradeDateValue.getValue();
-			}
-		});
-		
-		export.addClickListener(e -> {
-			if (tradeDateValue.getValue() != null) {
-				verticalLayout.removeAllComponents();
-				
-				GridLayout turstInfo = buildTrustGrid();
-				verticalLayout.addComponent(turstInfo);
-
-				GridLayout mainInfo = buildFutureGrid();
-				verticalLayout.addComponent(mainInfo);
-				
-				Table futurePosTable = buildFuturePosTable();
-				verticalLayout.addComponent(futurePosTable);
-				
-				Table stockPosTable = buildStockPosTable();
-				verticalLayout.addComponent(stockPosTable);
-				
-				HorizontalLayout charttableLayout = new HorizontalLayout();
-				verticalLayout.addComponent(charttableLayout);
-				
-				Chart leverageChart = leverageChart();
-				charttableLayout.addComponent(leverageChart);
-				Chart unitPriceChart = unitPriceChart();
-				charttableLayout.addComponent(unitPriceChart);
-				
-				HorizontalLayout charttableLayout2 = new HorizontalLayout();
-				verticalLayout.addComponent(charttableLayout2);
-				
-				Chart profitChart = profitChart();
-				charttableLayout2.addComponent(profitChart);
-				Chart profitDetailChart = profitDetailChart();
-				charttableLayout2.addComponent(profitDetailChart);
-			}
-		});
+		teamValue.addStyleName("erp-pull-right erp-mr-10");
+		teamValue.addStyleName("erp-form-control");
+		CompanyDepartment department = new CompanyDepartment();
+		department.setId(ItemConstants.Business_Department);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(department);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
+				CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		teamValue.setNullSelectionAllowed(false);
+		teamValue.setContainerDataSource(priceCenterValueContainer);
+		teamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		teamValue.setItemCaptionPropertyId("name");
 
 		return actionLayout;
 	}
@@ -256,7 +234,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	private GridLayout buildTrustGrid(){
 		GridLayout mainInfo = new GridLayout(8,5);
 		mainInfo.setWidth("100%");
-		mainInfo.setCaption(StringConstants.Derivative_Trust);
+		mainInfo.setCaption("团队损益详情");
 		mainInfo.setSpacing(true);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");

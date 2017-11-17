@@ -14,7 +14,8 @@ SELECT DISTINCT
     END AS 'IMPORT_QTY',
     CONCAT(shipevent.eventName,shipevent.eventTime) AS 'VesselMov',
     commodity.description AS 'ResourceGrp',
-	CASE WHEN adjustment_payment.final_unit_price > 10 THEN adjustment_payment.final_unit_price ELSE adjustment_payment.pro_unit_price END AS 'BuyPrice',
+	CASE WHEN adjustment_payment.pricecenter_final > 10 THEN adjustment_payment.pricecenter_final
+	WHEN adjustment_payment.final_unit_price > 10 THEN adjustment_payment.final_unit_price ELSE adjustment_payment.pro_unit_price END AS 'BuyPrice',
 	adjustment_payment.market_amount AS 'MktPrice',
 	CASE
 	WHEN sell.LC_STATUS is NULL
@@ -131,7 +132,8 @@ LEFT JOIN (  SELECT
                 contractresource.counterparty_resource,
                 company.company_name AS username,
                 contractresource.price_short_form AS buyPSF,
-								CASE WHEN crf.final_unit_price > 10 THEN crf.final_unit_price ELSE crf.pro_unit_price END AS 'PRICE',
+								CASE WHEN crf.pricecenter_final > 10 THEN crf.pricecenter_final
+								WHEN crf.final_unit_price > 10 THEN crf.final_unit_price ELSE crf.pro_unit_price END AS 'PRICE',
 								CASE WHEN export_lc.id is not null AND contract.payment_term_id in ('12','277')
 								THEN 'Issued'
 								WHEN export_lc.id is null AND contract.payment_term_id in ('12','277')
