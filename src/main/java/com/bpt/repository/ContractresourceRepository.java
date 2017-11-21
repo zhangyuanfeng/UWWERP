@@ -38,11 +38,14 @@ public interface ContractresourceRepository
 	public List<Contractresource> findByCommodity(Commodity commodity);
 
 	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
+	
+	@Query("select c from Contractresource c where c.counterpartyResourceId = ?1 AND c.contract.statusId in ?2 ")
+	public List<Contractresource> findByCounterpartyActiveResourceId(Integer contractresourceId,List<ContractStatus> statusList);
 
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity);
 
-	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.contract.statusId in ?3 ")
 	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity,
 			List<ContractStatus> statusList);
 

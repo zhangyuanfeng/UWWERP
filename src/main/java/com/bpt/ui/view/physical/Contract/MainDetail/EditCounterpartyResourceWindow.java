@@ -1,15 +1,22 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.repository.ContractStatusRepository;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
@@ -32,6 +39,10 @@ public class EditCounterpartyResourceWindow extends Window {
 
 	private ContractresourceService contractresourceService;
 
+	private ContractStatusService contractStatusService;
+	
+	private BLResourceMappingService blResourceMappingService;
+	
 	private Label Commodity;
 
 	private Label Barnd;;
@@ -48,6 +59,8 @@ public class EditCounterpartyResourceWindow extends Window {
 		setHeight("800");
 		
 		contractresourceService = context.getBean(ContractresourceService.class);	
+		contractStatusService = context.getBean(ContractStatusService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();			
 		setContent(mainLayout);
@@ -77,6 +90,10 @@ public class EditCounterpartyResourceWindow extends Window {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("2"));
 
 		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
@@ -86,6 +103,46 @@ public class EditCounterpartyResourceWindow extends Window {
 					return new Label(elementData.getContract().getCounterpartyId().getCompanyCode());
 				} else
 					return new Label();
+			}
+		});
+		
+		table.addGeneratedColumn("quantity", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contractresource elementData = (Contractresource) itemId;
+				BigDecimal importBLQty =  blResourceMappingService.getLoadTotalQty(elementData);
+				if(importBLQty==null||importBLQty.compareTo(new BigDecimal("0"))<=0){
+					importBLQty = elementData.getQuantity();
+				}
+				
+				return new Label(importBLQty.toString());
+
+			}
+		});
+		
+		table.addGeneratedColumn("balQty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contractresource elementData = (Contractresource) itemId;
+				BigDecimal importBLQty =  blResourceMappingService.getLoadTotalQty(elementData);
+				if(importBLQty==null||importBLQty.compareTo(new BigDecimal("0"))<=0){
+					importBLQty = elementData.getQuantity();
+				}
+				
+				List<Contractresource> exportresoucreList =  contractresourceService.findByCounterpartyActiveResourceId(elementData.getId(),activeStatusList);
+				
+				BigDecimal exportTotalQty =  new BigDecimal("0");
+				for(Contractresource exportItem:exportresoucreList){
+					BigDecimal exportQty =  blResourceMappingService.getLoadTotalQty(exportItem);
+					if(exportQty==null||exportQty.compareTo(new BigDecimal("0"))<=0){
+						exportTotalQty = exportTotalQty.add(exportItem.getQuantity());
+					}else{
+						exportTotalQty = exportTotalQty.add(exportQty);
+					}	
+				}
+				
+				return new Label(importBLQty.subtract(exportTotalQty).toString());
+
 			}
 		});
 

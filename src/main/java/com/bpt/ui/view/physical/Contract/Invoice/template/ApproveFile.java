@@ -32,6 +32,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
@@ -56,6 +57,8 @@ public class ApproveFile {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ContractCostDetailService contractCostDetailService;
+	@Autowired
+	private ContractCostService contractCostService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	@Autowired
@@ -264,7 +267,15 @@ public class ApproveFile {
 		
 		// Price List
 		setPriceList(currency, contractCostList, map);
-
+		
+		if(invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_ADJUSTMENT || invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_FINAL){
+			List<ContractCost> proCostList = contractCostService.findByContractresourceAndCostType(contractresource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem(),
+					ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getItem());
+			proCostList.addAll(contractCostService.findByContractresourceAndCostType(contractresource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem(),
+					ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem()));
+			setPriceList(currency, proCostList, map);
+		}
+		
 		main.put("${unitPrice}", "");
 
 		if (contractresource.getPriceUint() != null)
@@ -284,10 +295,29 @@ public class ApproveFile {
 		// StringUtils.ObjectToString(invoice.getPaymentRole().getName());
 
 		BigDecimal totalShipmentValue = new BigDecimal(0);
+		BigDecimal totalCargomentValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 
 			for (ContractCost contractCost : contractCostList) {
+				if(contractCost.getCostType() != null&&contractCost.getCostType().getItemGroup().getId() != ItemConstants.GROUP_COST_TYPE){
+					totalCargomentValue = totalCargomentValue.add(contractCost.getAmount());
+					if (contractCost.getPaymentRole() != null)
+						cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
+					BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0)
+							: contractCost.getPayedAmount();
+					
+					BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0)
+							: contractCost.getAmount();
+					if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
+						totalShipmentValue = totalShipmentValue.add(amountTmp);
+						costAmount = costAmount.add(amountOdd);
+					} else {
+						totalShipmentValue = totalShipmentValue.subtract(amountTmp);
+						costAmount = costAmount.subtract(amountOdd);
+					}
+					continue;
+				}
 				String type = "";
 				if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
 					type = StringUtils.ObjectToString(contractCost.getCostType().getName());
@@ -321,10 +351,10 @@ public class ApproveFile {
 				tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
 
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
-					totalShipmentValue = totalShipmentValue.add(amountTmp);
+					//totalShipmentValue = totalShipmentValue.add(amountTmp);
 					costAmount = costAmount.add(amountOdd);
 				} else {
-					totalShipmentValue = totalShipmentValue.subtract(amountTmp);
+					//totalShipmentValue = totalShipmentValue.subtract(amountTmp);
 					costAmount = costAmount.subtract(amountOdd);
 				}
 			}
@@ -355,7 +385,7 @@ public class ApproveFile {
 		}
 
 		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
-		main.put("${cargoValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
+		main.put("${cargoValue}", NumberUtils.toString(totalCargomentValue, "#0.00###"));
 
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
@@ -407,11 +437,11 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceCurrency}", currency);
 		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
-		balanceAmount = costAmount.add(offsetAmount);
+//		balanceAmount = costAmount.add(offsetAmount);
 
 		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
-
-		main.put("${englishAmount}", "(Say Total U.S. Dollars "+EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00")));
+		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));
+		main.put("${englishAmount}", "(Say Total U.S. Dollars "+englishAmount);
 		// 计算Price
 		unitPrice(contractresource, componentNameList, main);
 
@@ -436,8 +466,8 @@ public class ApproveFile {
 
 			if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost)
 				currentName = "provisionalPriceList";
-			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Adjustment)
-				currentName = "adjustedPriceList";
+			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost)
+				currentName = "finalPriceList";
 			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)
 				currentName = "finalPriceList";
 			else
@@ -460,6 +490,7 @@ public class ApproveFile {
 				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
 				tmp.put("${priceCurrency}", currency);
 				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), precision));
+				tmp.put("${priceCal}", StringUtils.ObjectToString(detail.getCalculateFormula()));
 
 				if (detail != null && detail.getUomType() != null)
 					tmp.put("${UOM}", "per " + StringUtils.ObjectToString(detail.getUomType().getName()));
@@ -467,6 +498,8 @@ public class ApproveFile {
 					tmp.put("${UOM}", "");
 			}
 		}
+		
+		
 
 		map.putAll(analysisList);
 

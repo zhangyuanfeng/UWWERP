@@ -8,8 +8,6 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,7 +31,6 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.mysql.jdbc.Connection;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.v7.data.util.IndexedContainer;
 

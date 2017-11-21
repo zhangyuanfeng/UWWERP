@@ -199,6 +199,27 @@ public class ContractresourceService {
 		List<Contractresource> resultList = new Vector();
 		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
 		for(Contractresource resourceItem:resoucreList){
+			BigDecimal importBLQty =  blResourceMappingService.getLoadTotalQty(resourceItem);
+			if(importBLQty==null||importBLQty.compareTo(new BigDecimal("0"))<=0){
+				importBLQty = resourceItem.getQuantity();
+			}
+			
+			List<Contractresource> exportresoucreList =  contractresourceRepository.findByCounterpartyActiveResourceId(resourceItem.getId(),activeStatusList);
+			
+			BigDecimal exportTotalQty =  new BigDecimal("0");
+			for(Contractresource exportItem:exportresoucreList){
+				BigDecimal exportQty =  blResourceMappingService.getLoadTotalQty(exportItem);
+				if(exportQty==null||exportQty.compareTo(new BigDecimal("0"))<=0){
+					exportTotalQty = exportTotalQty.add(exportItem.getQuantity());
+				}else{
+					exportTotalQty = exportTotalQty.add(exportQty);
+				}	
+			}
+			
+			if(importBLQty.compareTo(exportTotalQty)<=0){
+				continue;
+			}
+			
 			CompanyTeam profitTeam = resourceItem.getContract().getProfitCenter();
 			CompanyTeam operateTeam = resourceItem.getContract().getCostCenter();
 			UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user,profitTeam);
@@ -216,6 +237,10 @@ public class ContractresourceService {
 
 	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource) {
 		return contractresourceRepository.findByCounterpartyResourceId(contractresource.getId());
+	}
+	
+	public List<Contractresource> findByCounterpartyActiveResourceId(Integer contractresourceId,List<ContractStatus> statusList){
+		return contractresourceRepository.findByCounterpartyActiveResourceId(contractresourceId, statusList);
 	}
 
 	public List<Contractresource> queryByCondition(List<Condition> conditionList) {
