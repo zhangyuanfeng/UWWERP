@@ -17,6 +17,8 @@ public class CommodityMarketValueResponse {
 	private BigDecimal discount;
 
 	private BigDecimal lpDiscount;
+	
+	private BigDecimal rmbPrice;
 
 	private String mainQP;
 
@@ -92,6 +94,14 @@ public class CommodityMarketValueResponse {
 
 	public void setCommodityCNName(String commodityCNName) {
 		this.commodityCNName = commodityCNName;
+	}
+
+	public BigDecimal getRmbPrice() {
+		return rmbPrice;
+	}
+
+	public void setRmbPrice(BigDecimal rmbPrice) {
+		this.rmbPrice = rmbPrice;
 	}
 
 	

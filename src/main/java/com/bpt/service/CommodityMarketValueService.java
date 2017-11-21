@@ -44,7 +44,7 @@ public class CommodityMarketValueService {
 
 	public List<CommodityMarketValueResponse> findByCommodityMarketValueRequest(CommodityMarketValueRequest request) {
 		String sql = "SELECT cmv.id, cmv.discount,	cmv.lp_discount AS lpDiscount, cmv.lp_qp lpQP,	cmv.main_qp AS mainQP, cmv.premium,"
-				+ "cmv.price_formule AS priceFormule, c.`name` AS commodityName, c.cn_name AS commodityCNName FROM commodity_market_value cmv "
+				+ "cmv.price_formule AS priceFormule, c.`name` AS commodityName, c.cn_name AS commodityCNName, cmv.rmb_price AS rmbPrice FROM commodity_market_value cmv "
 				+ "LEFT JOIN commodity c ON c.id = cmv.commodity_id WHERE 1=1 ";
 		if (request.getCommodity() != null)
 			sql += " AND cmv.commodity_id = " + request.getCommodity().getId().toString();

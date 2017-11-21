@@ -164,8 +164,8 @@ public class CommodityMarketValueWindow extends Window {
 		
 		// rmbValue
 		Label rmbLabel = new Label("人民币市值");
-		lpDiscountLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(lpDiscountLabel, 0, 7);
+		rmbLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(rmbLabel, 0, 7);
 
 		rmbValue = new TextField();
 		rmbValue.addStyleName("erp-form-control");

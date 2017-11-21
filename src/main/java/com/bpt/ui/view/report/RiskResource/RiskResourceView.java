@@ -121,6 +121,7 @@ public class RiskResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("VesselMov", String.class.getName());
 		tabsMap.put("BuyPrice", BigDecimal.class.getName());
 		tabsMap.put("MktPrice", BigDecimal.class.getName());
+		tabsMap.put("RMBPrice", BigDecimal.class.getName());
 		tabsMap.put("Sell", String.class.getName());
 		tabsMap.put("SellPrice", String.class.getName());
 		tabsMap.put("SellLC", String.class.getName());
@@ -139,6 +140,7 @@ public class RiskResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("Laycan_Date", "船期");
 		headerEndatas.put("BuyPrice", "采购价");
 		headerEndatas.put("MktPrice", "市值");
+		headerEndatas.put("RMBPrice", "人民币市值");
 		headerEndatas.put("SellLC", "下家开证");
 		headerEndatas.put("SellPrice", "销售价");
 		headerEndatas.put("BuyPriceForm", "定价模式_S");
@@ -188,7 +190,6 @@ public class RiskResourceView extends CustomComponent implements BaseView {
 		});
 
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {

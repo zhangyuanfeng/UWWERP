@@ -273,7 +273,11 @@ public class ApproveFile {
 					ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getItem());
 			proCostList.addAll(contractCostService.findByContractresourceAndCostType(contractresource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem(),
 					ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem()));
-			setPriceList(currency, proCostList, map);
+			if(proCostList.size()>0){
+				List<ContractCost> proCostAddList = new Vector();
+				proCostAddList.add(proCostList.get(0));
+				setPriceList(currency, proCostAddList, map);
+			}
 		}
 		
 		main.put("${unitPrice}", "");
@@ -437,7 +441,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceCurrency}", currency);
 		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
 
-//		balanceAmount = costAmount.add(offsetAmount);
+		balanceAmount = costAmount.add(offsetAmount);
 
 		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
 		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));
