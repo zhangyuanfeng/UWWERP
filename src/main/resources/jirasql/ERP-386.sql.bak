@@ -1,0 +1,4 @@
+-- 更新状态
+UPDATE item SET name = 'Received', description = '收到的' WHERE group_id = 80 AND name = 'Usable';
+-- 新增状态
+INSERT INTO item (`group_id`, `name`, `description`) VALUES ('80', 'Ready For Collection', '等待揽收');

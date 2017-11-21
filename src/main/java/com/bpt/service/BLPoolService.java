@@ -25,6 +25,10 @@ public class BLPoolService {
 	private BLPoolRepository bLPoolRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
+	public BLPool findById(Integer id) {
+		return bLPoolRepository.findOne(id);
+	}
 
 	public BLPool save(BLPool bLPool) {
 		return bLPoolRepository.save(bLPool);
@@ -48,7 +52,7 @@ public class BLPoolService {
 
 	public List<BLPoolResponse> findByBLPoolRequest(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
-		String sql = " SELECT bp.id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
+		String sql = " SELECT bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
 				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, cy.company_code counterparty,"
 				+ " bp.create_date AS createDate, bt.create_time AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
@@ -77,7 +81,7 @@ public class BLPoolService {
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
-	public List<BLPoolResponse> findUsableBL(BLPoolRequest bLPoolRequest) {
+	public List<BLPoolResponse> findReadyForCollectionBL(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
 		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
 				+ "	lp. NAME AS loadingPort, cc.contract_id AS contractRef, pcr.resource_ref AS resourceRef, cm. NAME AS commodity,"
@@ -108,13 +112,13 @@ public class BLPoolService {
 		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(resource, status);
 	}
 
-	public List<Ladingbill> findUsableBLFromBLPoolByResource(Contractresource contractresource) {
+	public List<Ladingbill> findReceivedBLFromBLPoolByResource(Contractresource contractresource) {
 		return bLPoolRepository.findBLFromBLPoolByResourceAndStatus(contractresource,
-				ItemEnum.getInstance().BL_USABLE.getItem());
+				ItemEnum.getInstance().BL_RECEIVED.getItem());
 	}
 	
 	public List<Ladingbill> findBLFromBLPoolByCounterparty(Company counterparty) {
-		return bLPoolRepository.findBLFromBLPoolByCounterpartyAndStatus(counterparty, ItemEnum.getInstance().BL_USABLE.getItem());
+		return bLPoolRepository.findBLFromBLPoolByCounterpartyAndStatus(counterparty, ItemEnum.getInstance().BL_RECEIVED.getItem());
 	}
 
 	public BLPool findByLadingbill(Ladingbill bl) {
