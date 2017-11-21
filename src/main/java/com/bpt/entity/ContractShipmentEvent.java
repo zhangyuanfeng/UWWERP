@@ -138,6 +138,18 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Column(name = "dhl")
 	private String dhl;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "confirm_lc_bank_id")
+	private Company confirmLcBank;
+
+	public Company getConfirmLcBank() {
+		return confirmLcBank;
+	}
+
+	public void setConfirmLcBank(Company confirmLcBank) {
+		this.confirmLcBank = confirmLcBank;
+	}
+
 	public Set<ContractEventFile> getContractEventFileList() {
 		return contractEventFileList;
 	}
