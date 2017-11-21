@@ -66,7 +66,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	
+
 	@Autowired
 	private ItemService itemService;
 
@@ -75,7 +75,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 	@Autowired
 	private ContractPaymentService contractPaymentService;
-	
+
 	@Autowired
 	private RepositoryService repositoryService;
 	@Autowired
@@ -141,7 +141,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -154,7 +153,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 			}
 		});
-
 
 		table.addGeneratedColumn("paymentRole", new ColumnGenerator() {
 			@Override
@@ -169,7 +167,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-
 		table.addGeneratedColumn("percentage", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -181,7 +178,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				}
 			}
 		});
-		
+
 		table.addGeneratedColumn("amount", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -194,7 +191,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				}
 			}
 		});
-
 
 		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
@@ -209,8 +205,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-
-		table.addGeneratedColumn("currency", new ColumnGenerator() { 
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -222,7 +217,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 			}
 		});
-
 
 		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
@@ -265,7 +259,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		table.addGeneratedColumn("createDate", new ColumnGenerator() { 
+		table.addGeneratedColumn("createDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -277,8 +271,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-
-		table.addGeneratedColumn("Action", new ColumnGenerator() { 
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -294,6 +287,12 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
 				operationLayout.addComponents(browseButton);
+
+				//判断当前发票是否可以Cancel
+				List<ContractPayment> contractPayments = contractPaymentDetailService
+						.findContractPaymentByInvoice(elementData);
+				boolean isCanceled = contractPayments.size() == 0;
+				
 				// 编辑按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
@@ -309,9 +308,11 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 					operationLayout.addComponents(editButton);
 
 					// cancle按钮
-					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(elementData);
 					});
@@ -324,7 +325,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				 */
 				// Complete按钮及Cancel按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED) {
-					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete, StringConstants.CONFIRM_COMPLETE);
+					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete,
+							StringConstants.CONFIRM_COMPLETE);
 					completeButton.addStyleName("link erp-txt-blue");
 					completeButton.addClickListener(e -> {
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
@@ -334,22 +336,24 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 					// cancel按钮
-					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(elementData);
 					});
 					operationLayout.addComponents(completeButton, cancelButton);
 				}
-				
+
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
 					// cancel按钮
-					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(elementData);
 					});
@@ -359,9 +363,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-
-		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount", "currency",
-				"status", "PaymentStatus", "createDate", "detail", "Action");
+		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+				"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
 	}
@@ -410,18 +413,18 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 	// 利用java8Stream排序Invoice，Cancel放在最后,杀鸡焉用宰牛刀
 	private List<ContractInvoice> sortInvoice(List<ContractInvoice> invoices) {
 		List<ContractInvoice> newInvoices = new ArrayList<>();
-		
-		newInvoices.addAll(invoices.stream().filter(
-				(e) -> !e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
+
+		newInvoices.addAll(invoices.stream()
+				.filter((e) -> !e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
 				.sorted(new Comparator<ContractInvoice>() {
 					@Override
 					public int compare(ContractInvoice o1, ContractInvoice o2) {
 						return o1.getInvoiceStatusId().getId().compareTo(o2.getInvoiceStatusId().getId());
 					}
 				}).collect(Collectors.toList()));
-		
-		newInvoices.addAll(invoices.stream().filter(
-				(e) -> e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
+
+		newInvoices.addAll(invoices.stream()
+				.filter((e) -> e.getInvoiceStatusId().getId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getId()))
 				.collect(Collectors.toList()));
 		return newInvoices;
 	}

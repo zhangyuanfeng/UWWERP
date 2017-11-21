@@ -206,19 +206,25 @@ public class InvoiceSearch extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
+				ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览按钮
 				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
-					ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
 					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context,
 							invoiceView);
 					viewContractInvoiceWindow.initEditData(contractInvoice);
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
 
+				//判断当前发票是否可以Cancel
+				List<ContractPayment> contractPayments = contractPaymentDetailService
+						.findContractPaymentByInvoice(contractInvoice);
+				boolean isCanceled = contractPayments.size() == 0;
+				
 				// 编辑按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_REJECTED) {
@@ -226,8 +232,7 @@ public class InvoiceSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 					editButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService
-								.findById(invoiceResponse.getInvoiceId());
+					
 						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
 								invoiceView);
 						addContractInvoiceWindow.initEditData(contractInvoice);
@@ -239,7 +244,7 @@ public class InvoiceSearch extends CustomComponent {
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
 					});
@@ -300,13 +305,11 @@ public class InvoiceSearch extends CustomComponent {
 							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
 					});
 					completeButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService
-								.findById(invoiceResponse.getInvoiceId());
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
 								invoiceView);
 						viewContractInvoiceWindow.initEditData(contractInvoice);
@@ -315,13 +318,12 @@ public class InvoiceSearch extends CustomComponent {
 				}
 				
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
-					ContractInvoice contractInvoice = contractInvoiceService
-							.findById(invoiceResponse.getInvoiceId());
+					
 					// cancel按钮
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 //						ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 //								.processDefinitionKey("CancelInvoiceConfirm").latestVersion().singleResult();
