@@ -345,10 +345,10 @@ public class ContractInvoiceService {
 	public ContractInvoice findByResourceAndAmountAndVessel(String resourceRef, BigDecimal amount, Ship vessel) {
 		resourceRef = StringUtils.isTrimEmpty(resourceRef) ? null : resourceRef.trim().toLowerCase();
 		
-		if (resourceRef == null && amount == null && vessel == null)
+		if (amount == null) 
 			return null;
 		
-		if (amount == null) 
+		if (resourceRef == null && vessel == null)
 			return null;
 		
 		String sql = "select distinct ci.id "

@@ -240,18 +240,9 @@ public class AddInvoiceWindow extends Window {
 		setWidth("1200px");
 	}
 	
-	private ContractInvoice getExistsInvoice() {
-		Ship vessel = null;
-		if (vesselNameValue.getValue() != null)
-			vessel = (Ship) vesselNameValue.getValue();
-		
-		BigDecimal amount = null;
-		if (!StringUtils.isTrimEmpty(amountValue.getValue()))
-			amount = NumberUtils.toBigDecimal(amountValue.getValue());
-		
+	private ContractInvoice getExistsInvoice(String resourceRef, BigDecimal amount, Ship vessel) {
 		ContractInvoice invoice = 
-				contractInvoiceService.findByResourceAndAmountAndVessel(
-						resourceRefValue.getValue(), amount, vessel);
+				contractInvoiceService.findByResourceAndAmountAndVessel(resourceRef, amount, vessel);
 		
 		return invoice;
 	}
@@ -356,17 +347,11 @@ public class AddInvoiceWindow extends Window {
 			return false;
 		}
 		
-		Ship vessel = null;
-		if (vesselNameValue.getValue() != null)
-			vessel = (Ship) vesselNameValue.getValue();
-		
-		BigDecimal amount = null;
-		if (!StringUtils.isTrimEmpty(amountValue.getValue()))
-			amount = NumberUtils.toBigDecimal(amountValue.getValue());
-		
 		ContractInvoice invoice = 
-				contractInvoiceService.findByResourceAndAmountAndVessel(
-						invoiceRefValue.getValue(), amount, vessel);
+				getExistsInvoice(resourceRefValue.getValue(), amountValue.getBigDecimalValue(), null);
+		if (invoice == null) {
+			invoice = getExistsInvoice(null, amountValue.getBigDecimalValue(), (Ship) vesselNameValue.getValue());
+		}
 		
 		if (invoice != null) {
 			NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
@@ -507,13 +492,18 @@ public class AddInvoiceWindow extends Window {
 			}
 		});
 		resourceRefValue.addBlurListener(e -> {
-			ContractInvoice invoice = getExistsInvoice();;
-			if (invoice != null) {
-				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
-				invoiceRefValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-				return;
+			if (!StringUtils.isTrimEmpty(resourceRefValue.getValue())) {
+				BigDecimal amount = null;
+				if (!StringUtils.isTrimEmpty(amountValue.getValue()))
+					amount = NumberUtils.toBigDecimal(amountValue.getValue());
+				ContractInvoice invoice = getExistsInvoice(resourceRefValue.getValue(), amount, null);
+				if (invoice != null) {
+					NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+					invoiceRefValue.setValidationVisible(true);
+					save.setEnabled(false);
+					submit.setEnabled(false);
+					return;
+				}
 			}
 			
 			resource = null;
@@ -641,13 +631,19 @@ public class AddInvoiceWindow extends Window {
 			}
 		});
 		vesselNameValue.addBlurListener(e -> {
-			ContractInvoice invoice = getExistsInvoice();
-			if (invoice != null) {
-				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
-				vesselNameValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-				return;
+			if (vesselNameValue.getValue() != null) {
+				Ship vessel = (Ship) vesselNameValue.getValue();
+				BigDecimal amount = null;
+				if (!StringUtils.isTrimEmpty(amountValue.getValue()))
+					amount = NumberUtils.toBigDecimal(amountValue.getValue());
+				ContractInvoice invoice = getExistsInvoice(null, amount, vessel);
+				if (invoice != null) {
+					NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+					vesselNameValue.setValidationVisible(true);
+					save.setEnabled(false);
+					submit.setEnabled(false);
+					return;
+				}
 			}
 		});
 		
@@ -796,13 +792,20 @@ public class AddInvoiceWindow extends Window {
 			}
 		});
 		amountValue.addBlurListener(e -> {
-			ContractInvoice invoice = getExistsInvoice();;
-			if (invoice != null) {
-				NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
-				amountValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-				return;
+			if (amountValue.getBigDecimalValue() != null) {
+				ContractInvoice invoice = 
+						getExistsInvoice(resourceRefValue.getValue(), amountValue.getBigDecimalValue(), null);
+				if (invoice == null && vesselNameValue.getValue() != null) {
+					Ship vessel = (Ship) vesselNameValue.getValue();
+					invoice = getExistsInvoice(null, amountValue.getBigDecimalValue(), vessel);
+				}
+				if (invoice != null) {
+					NotificationUtil.show("Resource Ref., Amount, Vessel Name to determine the Invoice already exists.");
+					amountValue.setValidationVisible(true);
+					save.setEnabled(false);
+					submit.setEnabled(false);
+					return;
+				}
 			}
 		});
 
