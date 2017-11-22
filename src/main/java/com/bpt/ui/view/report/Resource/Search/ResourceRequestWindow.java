@@ -142,7 +142,7 @@ public class ResourceRequestWindow extends Window {
 			resourceReportRespond.setSold((String) soldValue.getValue());
 			resourceReportRespond.setDeclearDisport((String) ddValue.getValue());
 			panel.setResourceReportRespond(resourceReportRespond);
-			
+
 			close();
 			panel.updateData();
 		});
@@ -331,7 +331,7 @@ public class ResourceRequestWindow extends Window {
 		grid.addComponent(ddValue, 3, 4);
 
 		// 资源
-		Label monthLabel = new Label(StringConstants.Resource_Month);
+		Label monthLabel = new Label(StringConstants.Resource_Month + ":from");
 		monthLabel.addStyleName("erp-form-label");
 		grid.addComponent(monthLabel, 0, 5);
 
@@ -361,7 +361,7 @@ public class ResourceRequestWindow extends Window {
 		Label layvanLabel = new Label(StringConstants.LAYCAN + ":from");
 		layvanLabel.addStyleName("erp-form-label");
 		grid.addComponent(layvanLabel, 0, 6);
-		startLaycanValue = new DateField();		
+		startLaycanValue = new DateField();
 		startLaycanValue.addStyleName("erp-form-control");
 		laycanLayout.addComponent(startLaycanValue);
 		Label tooLabel = new Label(" to ");
