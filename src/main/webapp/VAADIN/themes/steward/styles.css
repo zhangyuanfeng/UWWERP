@@ -13616,6 +13616,11 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-table .v-table-footer td, .steward .erp-table td.v-table-cell-content {
 	background: #fff;
+	height: 25px;
+}
+
+.steward .v-table-cell-content .v-button {
+	padding: 0px;
 }
 
 .steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap, .steward .erp-table .v-table-header-drag, .steward .erp-table .v-table-header td {

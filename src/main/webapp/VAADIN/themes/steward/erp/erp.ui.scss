@@ -893,10 +893,18 @@ color:red;
 .erp-table .v-table-footer-wrap {
   border: none;
 }
+/*这里控制了表格中单元格的高度*/
 .erp-table .v-table-footer td,
 .erp-table td.v-table-cell-content {
   background: #fff;
+  height: 25px;
 }
+
+/*去掉表格中按钮默认的内边距*/
+.v-table-cell-content .v-button {
+  padding:0px;
+}
+
 .erp-table .v-table-header-wrap,
 .erp-table .v-table-footer-wrap,
 .erp-table .v-table-header-drag,
