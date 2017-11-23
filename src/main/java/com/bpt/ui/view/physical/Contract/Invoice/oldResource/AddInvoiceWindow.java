@@ -243,7 +243,6 @@ public class AddInvoiceWindow extends Window {
 	private ContractInvoice getExistsInvoice(String resourceRef, BigDecimal amount, Ship vessel) {
 		ContractInvoice invoice = 
 				contractInvoiceService.findByResourceAndAmountAndVessel(resourceRef, amount, vessel);
-		
 		return invoice;
 	}
 
