@@ -101,6 +101,7 @@ INNER JOIN (
     WHERE
         contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN contract crt ON crt.id = contractresource.contract_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (select id,'1' as LC_STATUS
 from contractresource as import_res WHERE
