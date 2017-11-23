@@ -1,10 +1,11 @@
 SELECT
 	STR_TO_DATE(lc.last_day,"%Y-%m-%d") AS 'due_date',
-	STR_TO_DATE(contractresource.request_lc_issue_date,"%Y-%m-%d") AS 'request_latest_issue_date',
+	lcq.latest_issue_date AS 'request_latest_issue_date',
+	lcq.request_date AS 'request_date',
 	contractresource.resource_ref,
 	contract.contract_id AS 'contract_ref',
+	lcq.comment AS 'comment',
 	beneficiarycompany.company_code AS 'bene',
-	crf.pricecenter_pro AS 'price',
 	loc.lc_amount AS 'amount',
 	TRIM(
 		CONCAT(
@@ -39,7 +40,8 @@ END AS 'buyer',
  issuingBankcompany.company_code AS 'issuingBank',
  item.`name` AS 'status'
 FROM
-	contractresource
+lc_request lcq
+LEFT JOIN	contractresource ON lcq.resource_id = contractresource.id
 LEFT JOIN contract ON contractresource.contract_id = contract.id
 LEFT JOIN company sc ON sc.id = contract.counterparty_id
 LEFT JOIN `user` ON `user`.id = contract.operation_user_id
@@ -55,7 +57,7 @@ LEFT JOIN letterofcredit loc ON loc.id = lrm.lc_id
 LEFT JOIN item ON item.id = loc.status_id
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
 LEFT JOIN company issuingBankcompany ON issuingBankcompany.id = loc.issue_bank_id
-LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = loc.counterparty_id
+LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = contract.ship_counterparty_id
 LEFT JOIN (
 	SELECT DISTINCT
 		(

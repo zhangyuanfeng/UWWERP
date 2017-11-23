@@ -106,7 +106,7 @@ public class ScheduleService {
 	 * @throws Exception
 	 */
 	// @Scheduled(cron = "0 */3 * * * ?")
-	@Scheduled(cron = "0 0 16 * * ?")
+	@Scheduled(cron = "0 55 15 * * ?")
 	public void ReadSwapLocalData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
@@ -145,7 +145,7 @@ public class ScheduleService {
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			logger.info("RMBUSDInterface...start");
-			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
+			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
 			logger.info("RMBUSDInterface...end");
 		}
 	}

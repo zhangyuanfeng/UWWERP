@@ -58,7 +58,7 @@ public class BigExcelOrXMLAnalysis extends DefaultHandler {
 		InputSource sheetSource = new InputSource(sheet);
 		parser.parse(sheetSource);
 		sheet.close();
-		
+		pkg.close();
 		logger.info("BigExcelOrXMLAnalysis.processOneSheet("+ filename +", "+sheetId+")...end");
 	}
 
@@ -87,7 +87,7 @@ public class BigExcelOrXMLAnalysis extends DefaultHandler {
 				sheet.close();
 			}
 		}
-		
+		pkg.close();
 		logger.info("BigExcelOrXMLAnalysis.processOneSheet("+ filename +", "+sheetName+")...end");
 	}
 
@@ -116,7 +116,7 @@ public class BigExcelOrXMLAnalysis extends DefaultHandler {
 				sheet.close();
 			}
 		}
-		
+		pkg.close();
 		logger.info("BigExcelOrXMLAnalysis.processOneSheet(ByteArrayOutputStream, "+sheetName+")...end");
 	}
 
@@ -142,7 +142,7 @@ public class BigExcelOrXMLAnalysis extends DefaultHandler {
 			parser.parse(sheetSource);
 			sheet.close();
 		}
-		
+		pkg.close();
 		logger.info("BigExcelOrXMLAnalysis.processAllSheets("+filename+")...end");
 	}
 

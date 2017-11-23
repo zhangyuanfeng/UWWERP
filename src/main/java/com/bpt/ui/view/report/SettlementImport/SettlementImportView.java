@@ -115,6 +115,8 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 			container.removeAllItems();
 			datas = reportService.findMapObj(StringConstants.Settlement_IMPORT);
 			container.addAll(datas);
+			pagedFilterTable.refreshRowCache();
+			
 		});
 
 		pagedFilterTable = buildPagedFilterTable();

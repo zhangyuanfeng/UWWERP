@@ -107,8 +107,6 @@ public final class MainMenu extends CustomComponent {
 			setStyleName("erp-sidebar");
 		}
 
-		logger.info(ftpConfiguration.getStage());
-
 		setSizeUndefined();
 		// 为菜单页添加内容
 		setCompositionRoot(buildMenuContent());

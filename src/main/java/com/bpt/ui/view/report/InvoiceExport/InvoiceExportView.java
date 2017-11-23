@@ -95,7 +95,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{
 			container.removeAllItems();
-			String sql = reportService.getSQL(StringConstants.INVOICE_IMPORT);
+			String sql = reportService.getSQL(StringConstants.INVOICE_EXPORT);
 			
 			sql += " where ( t.trader_id = '" + getCurrentUser().getId() + "' OR "
 					+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
@@ -126,7 +126,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
-		String sql = reportService.getSQL(StringConstants.INVOICE_IMPORT);
+		String sql = reportService.getSQL(StringConstants.INVOICE_EXPORT);
 		
 		sql += " where ( t.trader_id = '" + getCurrentUser().getId() + "' OR "
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "

@@ -45,6 +45,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LCRequest;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -70,6 +71,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCRequestService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.PortService;
 import com.bpt.service.PriceIndexService;
@@ -193,6 +195,8 @@ public class ContractDetailMainView extends CustomComponent {
 	
 	private BLResourceMappingService blResourceMappingService;
 
+	private LCRequestService lcRequestService;
+	
 	private VerticalLayout commodityLayout;
 
 	private TabSheet resourceTabSheet;
@@ -367,6 +371,7 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermContractService = context.getBean(LongTermContractService.class);
 		contractresourcePriceForecastService = context.getBean(ContractresourcePriceForecastService.class);
 		acService = context.getBean(ActivityControlService.class);
+		lcRequestService = context.getBean(LCRequestService.class);
 				
 		setCaption(StringConstants.Main);
 
@@ -4119,20 +4124,32 @@ public class ContractDetailMainView extends CustomComponent {
 			commEdit.setVisible(false);
 			commDel.setVisible(false);
 		}
-
-		// Request LC
-		if ((resourceItem.getIsRequestLc()==null || resourceItem.getIsRequestLc().booleanValue() == false) && contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
-			Button requestLc = new Button(StringConstants.REQUEST_LC);
-			requestLc.addStyleName("erp-btn erp-secondary");
-			commodityInfoPanel.addHeaderComponents(requestLc);
-			requestLc.addClickListener(e -> {
-				RequestLCView lcrequestView = new RequestLCView(context);	
-				lcrequestView.initData(resourceItem);
-				lcrequestView.setWidth("400px");			
-				UI.getCurrent().addWindow(lcrequestView);
-			});
+		
+		if(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+			LCRequest lcrequest = lcRequestService.findByResource(resourceItem);
+			// Request LC
+			if (lcrequest==null) {
+				Button requestLc = new Button(StringConstants.REQUEST_LC);
+				requestLc.addStyleName("erp-btn erp-secondary");
+				commodityInfoPanel.addHeaderComponents(requestLc);
+				requestLc.addClickListener(e -> {
+					RequestLCView lcrequestView = new RequestLCView(context);	
+					lcrequestView.initData(resourceItem);
+					lcrequestView.setWidth("400px");			
+					UI.getCurrent().addWindow(lcrequestView);
+				});
+			}else{
+				Button requestLc = new Button(StringConstants.EDIT_LC);
+				requestLc.addStyleName("erp-btn erp-secondary");
+				commodityInfoPanel.addHeaderComponents(requestLc);
+				requestLc.addClickListener(e -> {
+					EditLCView lcrequestView = new EditLCView(context);	
+					lcrequestView.initData(lcrequest);
+					lcrequestView.setWidth("400px");			
+					UI.getCurrent().addWindow(lcrequestView);
+				});
+			}
 		}
-
 		return resourceLayout;
 	}
 

@@ -153,6 +153,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{ 
 			updateData();
+			pagedFilterTable.refreshRowCache();
 		});
 		mainLayout.addComponent(refreshBtn);
 

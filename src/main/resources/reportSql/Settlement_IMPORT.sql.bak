@@ -256,7 +256,7 @@ LEFT JOIN (
 		contractresource_id,
 		sum(
 			CASE
-			WHEN contract_payment.payment_role_id = 191 THEN
+			WHEN contract_payment.payment_role_id = 192 THEN
 				0 - IFNULL(
 					contract_payment_detail.amount,
 					0
@@ -278,7 +278,6 @@ LEFT JOIN (
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38
-	AND contract_payment.payment_role_id = 192
 	GROUP BY
 		invoiceResource.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id

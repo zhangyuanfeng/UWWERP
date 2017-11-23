@@ -1667,5 +1667,7 @@ public class StringConstants {
 	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
 
 	public static final String REQUEST_LC = "Request LC";
+	
+	public static final String EDIT_LC = "Edit LC";
 
 }

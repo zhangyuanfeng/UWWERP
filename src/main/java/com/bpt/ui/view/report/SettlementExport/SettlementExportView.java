@@ -112,8 +112,9 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{
 			container.removeAllItems();
-			datas = reportService.findMapObj(StringConstants.Settlement_IMPORT);
+			datas = reportService.findMapObj(StringConstants.Settlement_EXPORT);
 			container.addAll(datas);
+			pagedFilterTable.refreshRowCache();
 		});
 
 		pagedFilterTable = buildPagedFilterTable();

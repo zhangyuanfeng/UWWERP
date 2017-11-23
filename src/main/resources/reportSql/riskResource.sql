@@ -7,7 +7,7 @@ SELECT DISTINCT
     contractresource.price_short_form AS 'BuyPriceForm',
     contractall.ship_name AS 'VESSEL_NAME',
 CASE WHEN cmv.rmb_price IS NOT NULL AND rmb.middle_rate IS NOT NULL THEN 
-		(((cmv.rmb_price - 35)/1.17)/rmb.middle_rate)*100/(100-WATER.`VALUE`) 
+		(((cmv.rmb_price - 35)/1.17)/rmb.middle_rate)*10000/(100-WATER.`VALUE`) 
 ELSE 0 END AS 'RMBPrice',
      CASE
 	WHEN bls.issue_date IS NOT NULL THEN

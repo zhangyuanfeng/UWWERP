@@ -58,8 +58,10 @@ public class BLTransferService {
 		List<BLTransferMapping> bLTransferMappings = bLTransferMappingService.findByBLTransferMapping(bLTransfer);
 		for (BLTransferMapping bLTransferMapping : bLTransferMappings) {
 			BLPool bLPool = bLPoolService.findByLadingbill(bLTransferMapping.getLadingBillId());
-			bLPool.setStatus(bLPoolStatus);
-			bLPoolService.save(bLPool);
+			if(bLPool!=null){
+				bLPool.setStatus(bLPoolStatus);
+				bLPoolService.save(bLPool);
+			}
 		}
 	}
 

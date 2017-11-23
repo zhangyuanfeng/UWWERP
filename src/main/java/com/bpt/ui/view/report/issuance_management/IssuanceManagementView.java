@@ -14,7 +14,11 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.LCRequest;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.LCRequestService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpFilterGenerator;
@@ -22,14 +26,17 @@ import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
+import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -40,8 +47,11 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -54,8 +64,14 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
-
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCRequestService lcRequestService;
+	
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
+	private ErpIndexedContainer container ;
 
 	/**
 	 * 列名
@@ -102,10 +118,11 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("due_date", Date.class.getName());
 		tabsMap.put("request_latest_issue_date", Date.class.getName());
+		tabsMap.put("request_date", Date.class.getName());
 		tabsMap.put("contract_ref", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
-		tabsMap.put("price", BigDecimal.class.getName());
+		tabsMap.put("lcprice", Label.class.getName());
 		tabsMap.put("amount", BigDecimal.class.getName());
 		tabsMap.put("tolerance", String.class.getName());
 		tabsMap.put("vessel_mov", String.class.getName());
@@ -115,23 +132,27 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tabsMap.put("buyer", String.class.getName());
 		tabsMap.put("issuingBank", String.class.getName());
 		tabsMap.put("status", String.class.getName());
+		tabsMap.put("comment", String.class.getName());
+		tabsMap.put("action", Label.class.getName());
 		
-		headerEndatas.put("request_latest_issue_date", "L/C REQUEST LATEST ISSUE DATE");
-		headerEndatas.put("due_date", "L/C DUE DATE");
+		headerEndatas.put("request_latest_issue_date", "LC REQUEST LATEST ISSUE DATE");
+		headerEndatas.put("request_date", "REQUEST DATE");
+		headerEndatas.put("due_date", "LC DUE DATE");
 		headerEndatas.put("contract_ref", "CONTRACT ID");
 		headerEndatas.put("resource_ref", "RESOURCES REF");
-		headerEndatas.put("bene", "L/C BENEFICIARY");
-		headerEndatas.put("price", "PRICE");
+		headerEndatas.put("bene", "LC BENEFICIARY");
+		headerEndatas.put("lcprice", "PRICE");
 		headerEndatas.put("amount", "AMOUNT");
-		headerEndatas.put("tolerance", "L/C TOLERANCE");
+		headerEndatas.put("tolerance", "LC TOLERANCE");
 		headerEndatas.put("vessel_name", "VSL NAME");
 		headerEndatas.put("vessel_mov", "VSL MOVEMENT");
 		headerEndatas.put("quantity", "QUANTITY");
 		headerEndatas.put("userid", "OPERATOR");
 		headerEndatas.put("buyer", "BUYER");
 		headerEndatas.put("issuingBank", "BANK");
-		headerEndatas.put("status", "L/C STATUS");
-		
+		headerEndatas.put("status", "LC STATUS");
+		headerEndatas.put("comment", "COMMENT");
+		headerEndatas.put("action", "ACTION");
 	}
 
 	/**
@@ -152,9 +173,55 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("B/L Issuance Management", pagedFilterTable);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
 		xlsxDownloader.extend(export);
-
+		
+		pagedFilterTable.addGeneratedColumn("lcprice", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+				LCRequest lcRequest = lcRequestService.findByResource(resourceItem);
+				
+				if(lcRequest.getLcPrice()!=null){
+					Label price = new Label(lcRequest.getLcPrice().toString());
+					if(lcRequest.getEditStatus()==1){
+						price.addStyleName("erp-txt-red");
+					}
+					return price;
+				}else{
+					return new Label();
+				}
+			}
+		});
+		
+		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+				LCRequest lcRequest = lcRequestService.findByResource(resourceItem);
+				
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				if(lcRequest.getEditStatus()==1){
+					Button btn = new Button(StringConstants.Complete);
+					btnLayout.addComponent(btn);
+					btn.addStyleName("link erp-txt-blue");
+					btn.addClickListener(e -> {
+						lcRequest.setEditStatus(0);
+						lcRequestService.save(lcRequest);
+						datas = reportService.findMapObj(StringConstants.ISSUANCE_MANAGEMENT_Query);
+						container = new ErpIndexedContainer(tabsMap);
+						container.addAll(datas);
+						pagedFilterTable.refreshRowCache();
+					});
+				}
+				return btnLayout;
+			}
+		});
+		
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -171,7 +238,6 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		});
 
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
@@ -199,7 +265,7 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		ErpFilterGenerator blFilterGenerator = new ErpFilterGenerator();
 		blFilterGenerator.setSelectFilterColumns("resource_ref","buyer","userid","vessel_name", "issuingBank","status");
 		filterTable.setFilterGenerator(blFilterGenerator);
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());

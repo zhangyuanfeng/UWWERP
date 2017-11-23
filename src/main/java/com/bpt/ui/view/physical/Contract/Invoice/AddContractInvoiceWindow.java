@@ -713,11 +713,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						String finalInvoiceConfirmFlowName = activityControlService
-								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
+						String RGLInvoiceConfirmFlowName = activityControlService
+								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "RGLInvoiceConfirm");
 						
 						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
+								.processDefinitionKey(RGLInvoiceConfirmFlowName).latestVersion().singleResult();
 
 						Map<String, String> variables = new HashMap<String, String>();
 						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
@@ -949,6 +949,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							.findByTeamIdAndProcessName(contract.getProfitCenter(), "ImportInvoiceConfirm");
 					String exportInvoiceConfirmFlowName = activityControlService
 							.findByTeamIdAndProcessName(contract.getProfitCenter(), "FinalInvoiceConfirm");
+					String RGLInvoiceConfirmFlowName = activityControlService
+							.findByTeamIdAndProcessName(contract.getProfitCenter(), "RGLInvoiceConfirm");
 
 					if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
 							&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
@@ -963,7 +965,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 							contractInvoice = contractInvoiceService.save(contractInvoice);
 						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
+									.processDefinitionKey(RGLInvoiceConfirmFlowName).latestVersion().singleResult();
 							Map<String, String> variables = new HashMap<String, String>();
 							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 							variables.put("eventType", "Invoice");

@@ -60,6 +60,7 @@ LEFT JOIN (
 		contract.id,
 		contract.contract_id,
 		contract.role_id,
+		contract.status_id,
 		company.company_code AS 'counterparty_name',
 		shipcse.ship_name AS 'ship_name'
 	FROM
@@ -290,4 +291,4 @@ LEFT JOIN (
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
 WHERE
-	contractall.role_id = 1
+	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24
