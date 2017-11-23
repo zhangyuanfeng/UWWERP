@@ -1,20 +1,29 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -44,19 +53,23 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private BeanItemContainer<ContractPayment> container;
 
 	private ERPPanel panel;
+	private ContractPaymentDetailService contractPaymentDetailService;
+	private ContractInvoiceService contractInvoiceService;
 
 	private AddContractPaymentWindow addContractPaymentWindow;
+
+	private List<ContractInvoice> contractInvoices = new ArrayList<>();
 
 	public ContractPaymentView(@Autowired ApplicationContext context) {
 		// this.context = context;
 		contract = new Contract();
 		setCaption("Payment");
-
+		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		itemService = context.getBean(ItemService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		//
 		setSizeFull();
-
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -106,7 +119,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getCounterparty()!=null)
+				if (elementData.getCounterparty() != null)
 					return new Label(elementData.getCounterparty().getCompanyName());
 				else
 					return new Label();
@@ -120,6 +133,16 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				ContractPayment elementData = (ContractPayment) itemId;
 				return new Label(elementData.getPaymentStatus().getName());
 
+			}
+		});
+
+		// 这里显示的金额并不是付款本身的总额，而是付款中，涉及到本合同相关发票的金额。
+		table.addGeneratedColumn("amount", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractPayment contractPayment = (ContractPayment) itemId;
+				return new Label(getAmountAboutContractByPayment(contractPayment));
 			}
 		});
 
@@ -258,9 +281,50 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 	}
 
+	protected String getAmountAboutContractByPayment(ContractPayment contractPayment) {
+		DecimalFormat decimalFormater = new DecimalFormat(",##0.00");
+
+		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
+				.findByPayment(contractPayment);
+		// 如果当前Payment没有发票明细，则使用Payment的金额
+		if (contractPaymentDetails.size() == 0) {
+			return decimalFormater.format(contractPayment.getAmount() == null ? new BigDecimal("0") : contractPayment.getAmount());
+		}
+
+		// 如果当前Payment有发票明细，则使用当前合同的发票来计算金额。
+		List<ContractInvoice> currentInvoices = new ArrayList<>();
+
+		// 遍历当前Payment的Invoice，找出其中属于当前合同的发票。
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+			if (contractInvoices.contains(contractInvoice)) {
+				currentInvoices.add(contractInvoice);
+			}
+		}
+
+		// 根据发票的类型来计算金额
+		BigDecimal amount = new BigDecimal("0");
+		for (ContractInvoice contractInvoice : currentInvoices) {
+			if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+				amount = amount.add(contractInvoice.getAmount());
+			} else {
+				amount = amount.subtract(contractInvoice.getAmount());
+			}
+		}
+		// 取绝对值
+		amount = amount.abs();
+
+		return decimalFormater.format(amount);
+	}
+
 	public void initDate(Contract contract) {
 		this.contract = contract;
 		panel.setHeader("Contract Reference: " + contract.getContractId());
+
+		// 先获取当前合同的发票
+		contractInvoices.clear();
+		contractInvoices.addAll(contractInvoiceService.findByContract(contract));
+
 		container.removeAllItems();
 		container.addAll(contractPaymentService.findByContract(contract));
 	}
