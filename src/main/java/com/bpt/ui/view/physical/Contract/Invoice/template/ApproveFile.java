@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Invoice.template;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,6 +75,8 @@ public class ApproveFile {
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
 
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		
 		// 主项
 		Map<String, String> main = new HashMap<>();
 		map.put("main", main);
@@ -245,12 +248,11 @@ public class ApproveFile {
 			case "CFR":
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
 					main.put("${incoterms}", contractresource.getIncoterms().getName() + " "
-							+ StringUtils.ObjectToString(main.get("${dischargePort}")));
+							+ (contractresource.getBasisPort()!=null?contractresource.getBasisPort().getShortname():""));
 				break;
 			case "CIF":
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName() + " "
-							+ StringUtils.ObjectToString(main.get("${dischargePort}")));
+					main.put("${incoterms}", contractresource.getIncoterms().getName());
 				break;
 			default:
 				break;
@@ -286,7 +288,7 @@ public class ApproveFile {
 			main.put("${priceUint}", StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
 
 		BigDecimal amount = invoice.getAmount();
-		main.put("${grossValue}", NumberUtils.toString(amount, "#0.00###"));
+		main.put("${grossValue}", decimalFormat.format(amount));
 
 		// Cost
 		List<Map<String, String>> costTmpList = new ArrayList<>();
@@ -352,7 +354,10 @@ public class ApproveFile {
 					symbol = "Less:";
 				tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
 				tmp.put("${costCurrency}", currency);
-				tmp.put("${costAmount}", NumberUtils.toString(amountOdd, "#0.00###"));
+				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
+					tmp.put("${costAmount}", decimalFormat.format(amountOdd.multiply(new BigDecimal(-1))));
+				else
+					tmp.put("${costAmount}", decimalFormat.format(amountOdd));
 
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
 					//totalShipmentValue = totalShipmentValue.add(amountTmp);
@@ -385,11 +390,11 @@ public class ApproveFile {
 				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
 			
-			costTmp.put("${costAmount}", NumberUtils.toString(costAmount, "#0.00###"));
+			costTmp.put("${costAmount}", decimalFormat.format(costAmount));
 		}
 
-		main.put("${totalShipmentValue}", NumberUtils.toString(totalShipmentValue, "#0.00###"));
-		main.put("${cargoValue}", NumberUtils.toString(totalCargomentValue, "#0.00###"));
+		main.put("${totalShipmentValue}", decimalFormat.format(totalShipmentValue));
+		main.put("${cargoValue}", decimalFormat.format(totalCargomentValue));
 
 		// Offset Invoice
 		List<Map<String, String>> offsetTmpList = new ArrayList<>();
@@ -417,7 +422,11 @@ public class ApproveFile {
 
 				tmp.put("${offsetInvoiceRef}", type);
 				tmp.put("${offsetInvoiceCurrency}", currency);
-				tmp.put("${offsetInvoiceValue}", NumberUtils.toString(amountLess, "#0.00###"));
+				String offRole = link.getPaymentRole().getName();
+				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), offRole))
+					tmp.put("${offsetInvoiceValue}", decimalFormat.format(amountLess));
+				else
+					tmp.put("${offsetInvoiceValue}", decimalFormat.format(amountLess.multiply(new BigDecimal(-1))));
 
 				int paymentRoleId = 0;
 				if (link.getPaymentRole() != null) {
@@ -439,11 +448,12 @@ public class ApproveFile {
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
 		offsetTmp.put("${offsetInvoiceCurrency}", currency);
-		offsetTmp.put("${offsetInvoiceValue}", NumberUtils.toString(offsetAmount, "#0.00###"));
+		offsetTmp.put("${offsetInvoiceValue}", decimalFormat.format(offsetAmount));
 
 		balanceAmount = costAmount.add(offsetAmount);
 
-		main.put("${balanceAmount}", NumberUtils.toString(balanceAmount, "#0.00###"));
+		main.put("${balanceAmount}", decimalFormat.format(balanceAmount));
+		System.out.println("Bal:"+decimalFormat.format(balanceAmount));
 		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));
 		main.put("${englishAmount}", "(Say Total U.S. Dollars "+englishAmount);
 		// 计算Price
@@ -1099,7 +1109,7 @@ public class ApproveFile {
 
 		// 计算 Unit Price
 		String uint = StringUtils.ObjectToString(main.get("${priceUint}"));
-		BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}"));
+		BigDecimal amount = new BigDecimal(main.get("${totalShipmentValue}").replaceAll(",", ""));
 		if (uint.toLowerCase().equals("dmt")) {
 			if (quantityDry.compareTo(new BigDecimal(0)) > 0) {
 				BigDecimal price = amount;

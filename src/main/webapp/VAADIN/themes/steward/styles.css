@@ -13620,7 +13620,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-cell-content .v-button {
-	padding: 0px;
+	padding: 3px;
 }
 
 .steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap, .steward .erp-table .v-table-header-drag, .steward .erp-table .v-table-header td {

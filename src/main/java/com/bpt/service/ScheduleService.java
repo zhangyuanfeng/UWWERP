@@ -109,15 +109,15 @@ public class ScheduleService {
 	@Scheduled(cron = "0 55 15 * * ?")
 	public void ReadSwapLocalData() throws Exception {
 		// 文件默认在本地
-		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
-		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
-
-			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
-					StringConstants.TSI_Swap_Data_Column_End);
-
-			tsiSwapTmpService.save(list);
-		}
+//		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
+//		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+//			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
+//
+//			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+//					StringConstants.TSI_Swap_Data_Column_End);
+//
+//			tsiSwapTmpService.save(list);
+//		}
 
 		marketValueListinerInterface.savefutureValue();
 	}
@@ -125,21 +125,21 @@ public class ScheduleService {
 	@Scheduled(cron = "0 0 4 * * ?")
 	public void AMReadSwapLocalData() throws Exception {
 		// 文件默认在本地
-		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
-		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
-
-			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
-					StringConstants.TSI_Swap_Data_Column_End);
-
-			tsiSwapTmpService.save(list);
-		}
+//		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
+//		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
+//			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
+//
+//			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+//					StringConstants.TSI_Swap_Data_Column_End);
+//
+//			tsiSwapTmpService.save(list);
+//		}
 
 		marketValueListinerInterface.savefutureValue();
 	}
 	
 	// 读取美元外汇数据
-	@Scheduled(cron = "0 0 16 * * ?")
+	//@Scheduled(cron = "0 0 16 * * ?")
 	public void RMBUSDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
@@ -194,6 +194,7 @@ public class ScheduleService {
 		logger.info("FutureGroupBalanceInterface...start");
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
+		
 		newFutureBalanceInterface.readData(path);
 		
 		logger.info("trustDetailInterface...start");
