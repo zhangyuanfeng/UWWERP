@@ -18,7 +18,7 @@ END
 END AS 'Invoice_Party',
  commodity.cn_name AS 'Commodity_CN',
  commodity.short_name AS 'Commodity',
- contractall.ship_name AS 'Vesl',
+ shipcse.ship_name AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  bls.issue_weight AS 'BL_Qty',
  CASE
@@ -685,16 +685,16 @@ LEFT JOIN (
 		contract.role_id,
 		contract.status_id,
 		cc.company_code AS 'counterparty_name',
-		rc.company_code AS 'Regard_As',
-		shipcse.ship_name AS 'ship_name'
+		rc.company_code AS 'Regard_As'
 	FROM
 		contract
 	LEFT JOIN company cc ON cc.id = contract.counterparty_id
 	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
-	LEFT JOIN (
+) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN (
 		SELECT DISTINCT
 			(
-				contract_shipment_event.contract_id
+				contract_shipment_event.contractresource_id
 			),
 			ship.`name` AS 'ship_name'
 		FROM
@@ -702,8 +702,7 @@ LEFT JOIN (
 		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
 		WHERE
 			contract_shipment_event.event_id = 170
-	) AS shipcse ON contract.id = shipcse.contract_id
-) contractall ON contractresource.contract_id = contractall.id
+	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
 	SELECT

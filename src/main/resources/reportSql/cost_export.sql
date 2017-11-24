@@ -12,8 +12,14 @@ ELSE
 	CASE
 WHEN pa.counterparty IS NOT NULL THEN
 	pa.counterparty
-ELSE
+WHEN pro.counterparty IS NOT NULL THEN
 	pro.counterparty
+WHEN fd.counterparty IS NOT NULL THEN
+	fd.counterparty
+WHEN laytime.counterparty IS NOT NULL THEN
+	laytime.counterparty
+ELSE
+	other.counterparty
 END
 END AS 'Invoice_Party',
  commodity.cn_name AS 'Commodity_CN',
