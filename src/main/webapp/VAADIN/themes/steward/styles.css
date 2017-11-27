@@ -13623,7 +13623,11 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 3px;
 }
 
-.steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap, .steward .erp-table .v-table-header-drag, .steward .erp-table .v-table-header td {
+.steward .erp-table .v-table-header td {
+	background: #CCCCCC;
+}
+
+.steward .erp-table .v-table-header .filterwrapper-first {
 	background: #fff;
 }
 
