@@ -75,7 +75,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private EditLCWindow editLCWindow;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
-	
+
 	private String imported;
 
 	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
@@ -132,9 +132,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-		if(imported.equals("Import")){
+		if (imported.equals("Import")) {
 			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-		}else{
+		} else {
 			table.setColumnHeader("beneficiary", StringConstants.Applicant);
 		}
 		// table.setColumnHeader("imported", StringConstants.Import_Export);
@@ -146,15 +146,16 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("lcType", StringConstants.LC_Type);
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("operator", StringConstants.Operater);
+		table.setColumnHeader("createTime", StringConstants.Create_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
-		
+
 		table.addGeneratedColumn("beneficiary", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCPendingUpdateResponse elementData = (LCPendingUpdateResponse) itemId;
-				if(imported.equals("Import")){
+				if (imported.equals("Import")) {
 					return elementData.getBeneficiary();
-				}else{
+				} else {
 					return elementData.getApplicant();
 				}
 			}
@@ -195,7 +196,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		});
 
 		table.setVisibleColumns("lcRef", "resourceRef", "lcDate", "beneficiary", "statusName", "issuingBank",
-				"lcAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "action");
+				"lcAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "createTime", "action");
 
 		return table;
 	}
@@ -255,7 +256,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 	private void refreshData(Item it) {
 
 		container.removeAllItems();
-		logger.debug("Item:" + it);
+		// logger.debug("Item:" + it);
 		if (it == null) {
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
@@ -331,6 +332,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
 
+		// order by create time desc
+		container.sort(new Object[] { "createTime" }, new boolean[] { false });
 	}
 
 	@Override
