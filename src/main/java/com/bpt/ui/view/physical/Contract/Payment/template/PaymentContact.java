@@ -446,6 +446,17 @@ public class PaymentContact {
                     // 数据主键
                     .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         }
+        
+        if (ObjectUtils.isEmpty(historicProcessInstances)) {
+        	historicProcessInstances = historyService
+                    .createHistoricProcessInstanceQuery()
+                    // 流程定义名称
+                    .processDefinitionKey("BPTPaymentConfirm")
+                    // 数据类型
+                    .variableValueEquals("eventType", "Payment")
+                    // 数据主键
+                    .variableValueEquals("eventId", contractPayment.getId().toString()).list();
+        }
  
         for (HistoricProcessInstance hpi : historicProcessInstances) {
             String userName = (String) historyService.createHistoricVariableInstanceQuery()

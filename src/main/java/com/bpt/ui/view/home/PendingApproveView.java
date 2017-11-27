@@ -487,6 +487,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Payment
 				ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+				if(contractPayment!=null){
 				List<ContractPaymentDetail> contractPaymentDetailsList = contractPaymentDetailService
 						.findByPayment(contractPayment);
 				for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetailsList) {
@@ -545,59 +546,61 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				String amount = "";
 				amount = contractPayment.getPayRole().getName()+": "+contractPayment.getAmount();
 				taskRespond.setAmount(amount);
+				}
 			} else if (costType.equals("Invoice")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
-
 				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
 				// 资源编号-Invoice
 				ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
-						.findByContractInvoice(contractInvoice);
-				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
-					if (contractInvoiceDetail.getContractCost().getContractresource() != null) {
-						Contractresource tmp;
-						if (contractInvoiceDetail.getContractCost().getContractresource()
-								.getCounterpartyResource() == null)
-							tmp = contractInvoiceDetail.getContractCost().getContractresource();
-						else
-							tmp = contractInvoiceDetail.getContractCost().getContractresource()
-									.getCounterpartyResource();
-
-						if (!resourceNoSet.contains(tmp.getResourceRef())) {
-							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
-
-							resourceNoSet.add(tmp.getResourceRef());
-						}
-
-						// 货种-LC
-						commidityName = tmp.getCommodity().getShortName();
-						// 船名-LC
-
-						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
-								.findByContractresourceAndEventId(tmp,
-										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-
-						if (contractShipmentEvents.size() > 0) {
-							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-							if (contractShipmentEvent.getVessel() != null) {
-								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-									vessel.append(vesselSet.size() > 0 ? "/" : "")
-											.append(contractShipmentEvent.getVessel().getName());
-
-									vesselSet.add(contractShipmentEvent.getVessel().getName());
+				if(contractInvoice!=null){
+					List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+							.findByContractInvoice(contractInvoice);
+					for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+						if (contractInvoiceDetail.getContractCost().getContractresource() != null) {
+							Contractresource tmp;
+							if (contractInvoiceDetail.getContractCost().getContractresource()
+									.getCounterpartyResource() == null)
+								tmp = contractInvoiceDetail.getContractCost().getContractresource();
+							else
+								tmp = contractInvoiceDetail.getContractCost().getContractresource()
+										.getCounterpartyResource();
+	
+							if (!resourceNoSet.contains(tmp.getResourceRef())) {
+								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
+	
+								resourceNoSet.add(tmp.getResourceRef());
+							}
+	
+							// 货种-LC
+							commidityName = tmp.getCommodity().getShortName();
+							// 船名-LC
+	
+							List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+									.findByContractresourceAndEventId(tmp,
+											ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+	
+							if (contractShipmentEvents.size() > 0) {
+								ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+								if (contractShipmentEvent.getVessel() != null) {
+									if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+										vessel.append(vesselSet.size() > 0 ? "/" : "")
+												.append(contractShipmentEvent.getVessel().getName());
+	
+										vesselSet.add(contractShipmentEvent.getVessel().getName());
+									}
 								}
 							}
 						}
 					}
+					if (resourceNo.length() > 0)
+						resourceRefNo = resourceNo.toString();
+					if (vessel.length() > 0)
+						vesselName = vessel.toString();
+					String amount = "";
+					amount = contractInvoice.getPaymentRole().getName()+": "+contractInvoice.getAmount();
+					taskRespond.setAmount(amount);
 				}
-				if (resourceNo.length() > 0)
-					resourceRefNo = resourceNo.toString();
-				if (vessel.length() > 0)
-					vesselName = vessel.toString();
-				String amount = "";
-				amount = contractInvoice.getPaymentRole().getName()+": "+contractInvoice.getAmount();
-				taskRespond.setAmount(amount);
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
