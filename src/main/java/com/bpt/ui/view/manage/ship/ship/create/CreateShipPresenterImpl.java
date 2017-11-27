@@ -1,5 +1,8 @@
 package com.bpt.ui.view.manage.ship.ship.create;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -37,8 +40,15 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 	@Override
 	public void init() {
 		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
+		List<Item> shipTypeList = itemService.findByItemGroup(itemGroup);
 		
-		view.setShipTypeOwnerList(itemService.findByItemGroup(itemGroup), companyService.findByCompanyTypeId(47));
+		Company unknownCompany = companyService.findByCode("Unknown");
+		List<Company> companys = companyService.findByCompanyTypeId(47);
+		companys.remove(unknownCompany);		
+		List<Company> shipOwnerList = new ArrayList<>();		
+		shipOwnerList.add(unknownCompany);
+		shipOwnerList.addAll(companys);		
+		view.setShipTypeOwnerList(shipTypeList, shipOwnerList);
 		
 		view.setClassSocietyList(itemService.findByGroup(52));
 				
