@@ -46,6 +46,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -186,7 +187,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
 
-		contractFilterGenerator.setSelectFilterColumns("profitCenter","commodity", "commodityNameCn");
+		contractFilterGenerator.setSelectFilterColumns("profitCenter", "commodity", "commodityNameCn");
 
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
@@ -216,6 +217,37 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("updateDate", StringConstants.update_time);
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
+
+		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				String shipName = contractRespond.getShipName();
+				if (shipName == null || shipName.isEmpty())
+					return null;
+
+				StringBuffer buffer = new StringBuffer();
+
+				String[] ships = shipName.split("/");
+				for (int i = 0; i < ships.length; i++) {
+					String ship = ships[i];
+					String[] shipInfo = ship.split("#");
+					if (shipInfo[1].equals("1")) {
+						buffer.append("<font style=\"color:red;\">");
+						buffer.append(shipInfo[0]);
+						buffer.append("</font>");
+					} else {
+						buffer.append(shipInfo[0]);
+					}
+
+					if (i < (ships.length - 1)) {
+						buffer.append("/");
+					}
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
 
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
@@ -494,9 +526,10 @@ public class ContractView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.setVisibleColumns("contractRef","profitCenter", "statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
-				"lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName", "action");
+		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "roleName",
+				"shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity",
+				"laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName",
+				"action");
 		return filterTable;
 	}
 
@@ -660,9 +693,10 @@ public class ContractView extends ExtendedBaseView {
 	}
 
 	public void pageSort() {
-		pagedFilterTable.setVisibleColumns("contractRef", "profitCenter","statusName", "contractResourceRef", "roleName", "shipName",
-				"counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity", "laycan", "price",
-				"lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName", "action");
+		pagedFilterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef",
+				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
+				"quantity", "laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate",
+				"teamName", "action");
 	}
 
 }

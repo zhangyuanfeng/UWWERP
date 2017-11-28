@@ -29,8 +29,10 @@ public class ContractRequest {
 				+ "	 left join  company  bc on bc.id=c.broker_id"
 				+ "	 left join company_team ct on ct.id =c.cost_center"
 				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
-				+ "	 left join (select contract_id,group_concat(s.name separator '/')  as name from contract_shipment_event con "
-				+ "	 left join ship   s on s.id=con.vessel_id"
+				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
+				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
+				+ "	 else null end SEPARATOR '/') AS NAME from contract_shipment_event con "
+				+ "	 left join ship   s on s.id=con.vessel_id LEFT JOIN company sc ON sc.id = s.owner_id"
 				+ "	 where con.event_id=170 group by contract_id ) cse on cse.contract_id=c.id "
 				+ "	 left join item ie on ie.id=c.contract_type_id LEFT JOIN  ("
 				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
@@ -59,14 +61,14 @@ public class ContractRequest {
 		}
 		// 查装期to
 		if (contractRespond.getLaycanToDate() != null) {
-			sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"+ " where r.laycan_end_date<='" 
+			sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_end_date<='"
 					+ sdf.format(contractRespond.getLaycanToDate()) + "'" + " GROUP BY r.contract_id ) ";
 		}
 		// 按月份查询
-		if(contractRespond.getLaycanMonth() !=null){
+		if (contractRespond.getLaycanMonth() != null) {
 			SimpleDateFormat sdfMonth = new SimpleDateFormat("yyMM");
 			String date = sdfMonth.format(contractRespond.getLaycanMonth());
-			sql = sql +" and SUBSTRING(rr.resourceRef FROM 2 FOR 4) ='" + date + "'";
+			sql = sql + " and SUBSTRING(rr.resourceRef FROM 2 FOR 4) ='" + date + "'";
 		}
 		if (contractRespond.getStatusName() != null) {
 			sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
@@ -117,6 +119,7 @@ public class ContractRequest {
 		}
 
 		sql = sql + " order by c.update_time desc ";
+
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
 		return query.query(sql, rm);
 
