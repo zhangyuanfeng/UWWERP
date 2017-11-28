@@ -80,6 +80,8 @@ public class PaymentSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and p.payment_date = '" + format.format(request.getReceivingDate()) + "'";
 		}
+		
+		sql += " ORDER BY p.create_time DESC";
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

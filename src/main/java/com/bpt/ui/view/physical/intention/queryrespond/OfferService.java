@@ -84,6 +84,8 @@ public class OfferService {
 		if (offerRequest.getToDate() != null) {
 			sql = sql + " and c.offer_date <='" + sdf.format(offerRequest.getToDate()) + "'";
 		}
+		
+		sql = sql + " ORDER BY c.create_time DESC";
 
 		RowMapper<OfferResponse> rm = new BeanPropertyRowMapper<>(OfferResponse.class);
 		

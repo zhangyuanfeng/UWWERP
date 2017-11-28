@@ -14,7 +14,7 @@ public class LCPendingUpdateResponse {
 	private Date lcDate;
 
 	private String beneficiary;
-	
+
 	private String applicant;
 
 	private String imported;
@@ -36,6 +36,16 @@ public class LCPendingUpdateResponse {
 	private String operator;
 
 	private Integer statusId;
+
+	private Date createTime;
+
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
 
 	public Integer getLcId() {
 		return lcId;
@@ -165,5 +175,4 @@ public class LCPendingUpdateResponse {
 		this.applicant = applicant;
 	}
 
-	
 }

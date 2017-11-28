@@ -172,7 +172,7 @@ public class LCService {
 			sql.append(" and AResourceR.commodity_name like '%" + request.getCommodity().getName() + "'%");
 		}
 
-		sql.append(" order by letterofcredit.update_time desc ");
+		sql.append(" order by letterofcredit.create_time desc ");
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 

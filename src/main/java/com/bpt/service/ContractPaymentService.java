@@ -61,7 +61,7 @@ public class ContractPaymentService {
 	}
 
 	public List<ContractPayment> findByPaymentStatus(Item status) {
-		return contractPaymentRepository.findByPaymentStatus(status);
+		return contractPaymentRepository.findByPaymentStatusOrderByCreateTimeDesc(status);
 	}
 
 	public List<ContractPayment> findAll() {
