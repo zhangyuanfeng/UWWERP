@@ -243,7 +243,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TaskRespond taskRespond = (TaskRespond) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
 				Button Approve = new Button("Action");
+				btnLayout.addComponent(Approve);
 				if (taskRespond.isAction()) {
 					Approve.setCaption("Action");
 				} else {
@@ -262,7 +264,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						view.initData(elementData);
 					}
 				});
-				return Approve;
+				return btnLayout;
 			}
 		});
 

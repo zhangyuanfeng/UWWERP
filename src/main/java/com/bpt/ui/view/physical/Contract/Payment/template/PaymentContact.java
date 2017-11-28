@@ -511,11 +511,11 @@ public class PaymentContact {
         	 contractPaymentMap.put("${SubmitTime}", "");
         }
         
-        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
-            contractPaymentMap.put("${TeamLeaderApproveOperator}", "");
-            contractPaymentMap.put("${TeamLeaderApproveTime}", "");
-            contractPaymentMap.put("${TeamLeaderApproveResult}", "");
-            contractPaymentMap.put("${TeamLeaderApproveComment}", "");
+        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${BizMgrApproveOperator}") != null){
+        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveOperator}"));
+        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveTime}"));
+        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveResult}"));
+        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveComment}"));
         }
         
         if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {

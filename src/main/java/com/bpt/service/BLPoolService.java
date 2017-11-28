@@ -61,7 +61,7 @@ public class BLPoolService {
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
 				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
 				+ " LEFT JOIN company cy ON cy.id = cc.counterparty_id"
-				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
+				+ " LEFT JOIN bl_mapping bm ON (bm.c_bl_id = cbl.id OR bm.p_bl_id = cbl.id) LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm on pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id"
 				+ " LEFT JOIN (SELECT r.id, s.`name` FROM contractresource r LEFT JOIN contract_shipment_event e on e.contractresource_id = r.id"
@@ -84,18 +84,18 @@ public class BLPoolService {
 	public List<BLPoolResponse> findReadyForCollectionBL(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
 		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
-				+ "	lp. NAME AS loadingPort, cc.contract_id AS contractRef, pcr.resource_ref AS resourceRef, cm. NAME AS commodity,"
-				+ "	ve. NAME AS vessel, cy.company_code counterparty "
+				+ "	lp.NAME AS loadingPort, cc.contract_id AS contractRef, ccr.resource_ref AS resourceRef, cm.NAME AS commodity,"
+				+ "	ve.NAME AS vessel, cy.company_code counterparty "
 				+ " FROM ladingbill cbl LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
 				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
 				+ " LEFT JOIN company cy ON cy.id = cc.counterparty_id"
 				+ " LEFT JOIN bl_mapping bm ON bm.c_bl_id = cbl.id LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm ON pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
-				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id LEFT JOIN (SELECT r.id, 	s.`name` FROM contractresource r "
+				+ " LEFT JOIN commodity cm ON cm.id = ccr.commodity_id LEFT JOIN (SELECT r.id, 	s.`name` FROM contractresource r "
 				+ " LEFT JOIN contract_shipment_event e ON e.contractresource_id = r.id LEFT JOIN ship s ON s.id = e.vessel_id "
-				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' GROUP BY	r.id ) ve ON ve.id = pcr.id"
-				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 2";
+				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' GROUP BY	r.id ) ve ON ve.id = ccr.id"
+				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 1";
 
 		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {
 			sql += " AND pcr.resource_ref like '%" + bLPoolRequest.getResourceRef() + "%'";
