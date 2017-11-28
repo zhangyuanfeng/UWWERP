@@ -1,0 +1,1 @@
+insert into personalize_table (code) values ("9406253f-d0f8-11e7-8868-005056be5fdf")
