@@ -69,12 +69,14 @@ public class ERPPanel extends VerticalLayout {
 	private void initEvent() {
 		// 为标题区域添加点击事件，控制body内容是否显示
 		panelHeader.addLayoutClickListener(e -> {
-			if (isHidden) {
-				panelBody.removeStyleName("erp-hidden");
-				isHidden = false;
-			} else {
-				panelBody.addStyleName("erp-hidden");
-				isHidden = true;
+			if (isHiddenEnable) {
+				if (isHidden) {
+					panelBody.removeStyleName("erp-hidden");
+					isHidden = false;
+				} else {
+					panelBody.addStyleName("erp-hidden");
+					isHidden = true;
+				}
 			}
 		});
 	}
@@ -160,5 +162,15 @@ public class ERPPanel extends VerticalLayout {
 	}
 
 	private boolean isHidden = false;
+
+	private boolean isHiddenEnable = true;
+
+	public boolean isHiddenEnable() {
+		return isHiddenEnable;
+	}
+
+	public void setHiddenEnable(boolean isHiddenEnable) {
+		this.isHiddenEnable = isHiddenEnable;
+	}
 
 }
