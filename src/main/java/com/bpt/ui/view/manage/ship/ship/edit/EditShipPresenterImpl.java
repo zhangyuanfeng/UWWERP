@@ -1,5 +1,8 @@
 package com.bpt.ui.view.manage.ship.ship.edit;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -36,24 +39,32 @@ public class EditShipPresenterImpl implements EditShipPresenter {
 
 	public void findOne(Integer id) {
 		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
-		
-		editShipView.initShipTypeOwnerCombox(itemService.findByItemGroup(itemGroup), companyService.findByCompanyTypeId(47));
+		List<Item> shipTypeList = itemService.findByItemGroup(itemGroup);
+
+		Company unknownCompany = companyService.findByCode("Unknown");
+		List<Company> companys = companyService.findByCompanyTypeId(47);
+		companys.remove(unknownCompany);
+		List<Company> shipOwnerList = new ArrayList<>();
+		shipOwnerList.add(unknownCompany);
+		shipOwnerList.addAll(companys);
+		editShipView.initShipTypeOwnerCombox(shipTypeList, shipOwnerList);
+
 		editShipView.setClassSocietyList(itemService.findByGroup(52));
-		
+
 		ship = shipService.findById(id);
 		Item type = ship.getShipTypeId() == null ? null : itemService.findById(ship.getShipTypeId());
 		Company owner = ship.getOwnerId() == null ? null : companyService.findById(ship.getOwnerId());
-		
+
 		editShipView.initShip(ship, type, owner);
 	}
 
 	public boolean isExist() {
 		Ship temp = shipService.findByName(ship.getName());
-		
+
 		if (temp != null && temp.getId() != temp.getId()) {
 			return false;
 		}
-		
+
 		return true;
 	}
 
