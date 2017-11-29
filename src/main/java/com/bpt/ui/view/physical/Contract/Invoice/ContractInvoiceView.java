@@ -136,10 +136,21 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getPaymentMode() != null)
+					return new Label(elementData.getPaymentMode().getName());
+				return null;
+			}
+		});
 
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
@@ -288,11 +299,11 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				});
 				operationLayout.addComponents(browseButton);
 
-				//判断当前发票是否可以Cancel
+				// 判断当前发票是否可以Cancel
 				List<ContractPayment> contractPayments = contractPaymentDetailService
 						.findContractPaymentByInvoice(elementData);
 				boolean isCanceled = contractPayments.size() == 0;
-				
+
 				// 编辑按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
@@ -364,7 +375,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		});
 
 		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
-				"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
+				"currency", "status", "paymentMode", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
 	}
