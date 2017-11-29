@@ -513,9 +513,14 @@ public class PaymentContact {
         
         if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${BizMgrApproveOperator}") != null){
         	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveOperator}"));
-        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveTime}"));
-        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveResult}"));
-        	contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveComment}"));
+        	contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${BizMgrApproveTime}"));
+        	contractPaymentMap.put("${TeamLeaderApproveResult}",contractPaymentMap.get("${BizMgrApproveResult}"));
+        	contractPaymentMap.put("${TeamLeaderApproveComment}",contractPaymentMap.get("${BizMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
+        	contractPaymentMap.put("${TeamLeaderApproveOperator}","");
+        	contractPaymentMap.put("${TeamLeaderApproveTime}","");
+        	contractPaymentMap.put("${TeamLeaderApproveResult}","");
+        	contractPaymentMap.put("${TeamLeaderApproveComment}","");
         }
         
         if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {

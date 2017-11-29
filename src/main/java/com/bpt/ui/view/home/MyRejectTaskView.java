@@ -550,6 +550,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
 
+						if(tmp==null){
+							tmp = bLResourceMappingService
+							.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource();
+						}
+						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 

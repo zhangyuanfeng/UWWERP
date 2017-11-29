@@ -637,6 +637,10 @@ public class ContractPriceCenterView extends CustomComponent {
 				finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
 			}
 
+			for (String name : ComponentDelearNamelist) {
+				finalQuantityPeriod.addItem(name);
+			}
+			
 			// 搴曢儴甯冨眬
 			VerticalLayout finalsummaryLayout = new VerticalLayout();
 			finalsummaryLayout.setWidth("100%");

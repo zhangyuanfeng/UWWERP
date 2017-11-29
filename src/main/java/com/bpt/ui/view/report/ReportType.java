@@ -53,7 +53,7 @@ public enum ReportType {
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
 	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
-	FINAL_PAYMENT_SUMMARY_VIEW("FinalPayment Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,"");
+	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,"");
 	/**
 	 * 模块
 	 */

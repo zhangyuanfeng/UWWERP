@@ -1,4 +1,4 @@
--- 新增公司Unknown
+
 INSERT INTO company (
 	`company_code`,
 	`company_type_id`,
@@ -11,7 +11,7 @@ VALUES
 		'Unknown',
 		'47',
 		'Unknown',
-		'未知',
+		'Unknown',
 		'317'
 	);
 

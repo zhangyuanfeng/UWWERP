@@ -314,6 +314,10 @@ public class StringConstants {
 	public static final String SUBMIT = "Submit";
 	public static final String EditPenalty = "Edit Penalty";
 
+	public static final String BLTT = "Process TT BL";
+	public static final String BLDA = "Process DA BL";
+	public static final String BLDP = "Process DP BL";
+	
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
 	public static final String NAME = "Name";

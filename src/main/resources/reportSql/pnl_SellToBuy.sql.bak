@@ -1,15 +1,19 @@
 select buy_id,GROUP_CONCAT(Sell_To SEPARATOR '\/') AS 'Sell_To',GROUP_CONCAT(Sell_Price SEPARATOR '\/') AS 'Sell_Price',
-SUM(ExportAmount) AS 'ExportAmount' FROM
+SUM(ExportAmount) AS 'ExportAmount',
+GROUP_CONCAT(DATE_FORMAT(qp_start_time,'%Y-%m-%d') SEPARATOR '\/') AS 'qp_start_time_sell',
+GROUP_CONCAT(DATE_FORMAT(qp_end_time,'%Y-%m-%d') SEPARATOR '\/') AS 'qp_end_time_sell',
+GROUP_CONCAT(final_unit_price SEPARATOR '\/') AS 'SellForcast',
+GROUP_CONCAT(pricecenter_mtd SEPARATOR '\/') AS 'SellMTD'
+FROM
 (SELECT
 		cr.buy_id AS 'buy_id',
 		cr.id AS 'sell_id',
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
-		contractresource.price_short_form AS 'Buy_Price',
-		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount'
+		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount',
+crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd
 	FROM
-	contractresource cr
-	LEFT JOIN	(
+	(
 			SELECT
 				cr.id AS 'id',
 				contractresource.id AS 'buy_id',
@@ -76,7 +80,7 @@ LEFT JOIN (
 		pro2.contractresource_id
 	ORDER BY
 		pro2.contractresource_id
-) pro ON pro.contractresource_id = contractresource.id /*二次发票*/
+) pro ON pro.contractresource_id = cr.id /*二次发票*/
 LEFT JOIN (
 	SELECT
 		pa2.contractresource_id,
@@ -123,7 +127,7 @@ LEFT JOIN (
 		pa2.contractresource_id
 	ORDER BY
 		pa2.contractresource_id
-) pa ON pa.contractresource_id = contractresource.id /*尾款发票*/
+) pa ON pa.contractresource_id = cr.id /*尾款发票*/
 LEFT JOIN (
 	SELECT
 		final2.contractresource_id,
@@ -170,7 +174,7 @@ LEFT JOIN (
 		final2.contractresource_id
 	ORDER BY
 		final2.contractresource_id
-) final ON final.contractresource_id = contractresource.id
+) final ON final.contractresource_id = cr.id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
 WHERE
 contractall.role_id = 2 AND

@@ -128,6 +128,14 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 						blPool = blPoolService.findByLadingbill(blMapping.getParentBL());
 					}
 				}
+				if(blPool==null){
+					List<Ladingbill> blList = blMappingService.findByParentBL(elementData);
+					for(Ladingbill bl:blList){
+						blPool = blPoolService.findByLadingbill(bl);
+						if(blPool!=null)
+							break;
+					}
+				}
 				if (blPool != null) {
 					return new Label(blPool.getStatus().getName());
 				} else {

@@ -848,10 +848,14 @@ public class ViewContractInvoiceWindow extends Window {
 				
 				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
-				DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_F_Approve.xlsx");
-				FApproveDownloader.extend(invoiceDownload);
+				try{
+					excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
+					DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_F_Approve.xlsx");
+					FApproveDownloader.extend(invoiceDownload);
+				}catch(Exception e){
+					e.printStackTrace();
+				}
 				
 				// Copy
 				copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");

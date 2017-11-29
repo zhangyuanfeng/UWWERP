@@ -669,8 +669,13 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						Contractresource tmp = bLResourceMappingService
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
+						
+						if(tmp==null){
+							tmp = bLResourceMappingService
+							.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource();
+						}
 
-						if (refNo.equals("")) {
+						if (refNo.equals("")&&tmp!=null&&tmp.getContract().getCounterpartyId()!=null) {
 							refNo = tmp.getContract().getCounterpartyId().getCompanyCode();
 						}
 						
