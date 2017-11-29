@@ -1424,9 +1424,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentRoleValue.setNullSelectionItemId("");
 
 		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
-		List<Item> paymentModeList = new ArrayList<>();
-		paymentModeList.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getItem());
-		paymentModeList.add(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getItem());
+		ItemGroup exportPaymentTypeGroup = new ItemGroup();
+		exportPaymentTypeGroup.setId(ItemConstants.Export_Payment_Type);
+		List<Item> paymentModeList = itemService.findByItemGroup(exportPaymentTypeGroup);
 		BeanItemContainer<Item> paymentModeContainer = new BeanItemContainer<Item>(Item.class);
 		paymentModeContainer.addAll(paymentModeList);
 		paymentModeValue = new ComboBox();
