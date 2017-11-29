@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
@@ -41,6 +43,7 @@ import com.bpt.service.ActivityControlService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
@@ -58,33 +61,33 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.OptionGroup;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddLCWindow extends Window implements AddLC {
@@ -127,6 +130,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
 	private ComboBox availableByBankValue;
+	private Label lcBankValue;
 
 	private ApplicationContext context;
 	/* 文件上传 */
@@ -138,6 +142,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	private ContractShipmentEventService contractShipmentEventService;
+	private ContractresourceService contractresourceService;
 
 	private Button save;
 	private Button submit;
@@ -189,7 +194,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private ApplicationConfiguration appConfig;
 	@Autowired
 	private ActivityControlService activityControlService;
-	
+
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
 		center();
@@ -198,7 +203,7 @@ public class AddLCWindow extends Window implements AddLC {
 		this.lcRefresh = lcRefresh;
 		activityControlService = context.getBean(ActivityControlService.class);
 		itemService = context.getBean(ItemService.class);
-
+		contractresourceService = context.getBean(ContractresourceService.class);
 		companyService = context.getBean(CompanyService.class);
 
 		placeService = context.getBean(PlaceService.class);
@@ -218,9 +223,9 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		appConfig = context.getBean(ApplicationConfiguration.class);
-		
+
 		ftpService = context.getBean(FtpService.class);
 		eu = context.getBean(EnumUtil.class);
 
@@ -243,7 +248,7 @@ public class AddLCWindow extends Window implements AddLC {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 5);
+		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -535,6 +540,12 @@ public class AddLCWindow extends Window implements AddLC {
 			}
 		});
 
+		// LC Bank
+		Label lcBank = new Label(StringConstants.LC_BANK);
+		lcBank.addStyleName("erp-form-label");
+
+		lcBankValue = new Label();
+		//
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
 		detailsLayout.setWidth("100%");
@@ -876,6 +887,9 @@ public class AddLCWindow extends Window implements AddLC {
 		gridLayout.addComponent(ExpiryDateLayout, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
+		gridLayout.addComponent(lcBank, 0, 5);
+		gridLayout.addComponent(lcBankValue, 1, 5, 5,5);
+		gridLayout.setComponentAlignment(lcBankValue, Alignment.MIDDLE_CENTER);
 
 		GridLayout gridUnderLayout = new GridLayout(6, 6);
 		gridUnderLayout.addStyleName("erp-form");
@@ -1053,19 +1067,20 @@ public class AddLCWindow extends Window implements AddLC {
 	private void initEvent() {
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
-				
+
 				Company intLe = appConfig.getDefaultIntLE();
-				List<Company> companyList = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				List<Company> companyList = companyService
+						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(intLe);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
 					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addItem(intLe);
-					for(String x : appConfig.getEquivalentIntLe()){
+					for (String x : appConfig.getEquivalentIntLe()) {
 						ApplicantValueContainer.addItem(companyService.findByCode(x));
 					}
-					
+
 					ApplicantValue.setValue(intLe);
 
 					BeneficiaryValueContainer.removeAllItems();
@@ -1153,7 +1168,8 @@ public class AddLCWindow extends Window implements AddLC {
 			saveData();
 
 			if (lc.getImported().equals("Import")) {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCConfirm");
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+						"LCConfirm");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey(flowName).latestVersion().singleResult();
 
@@ -1211,7 +1227,8 @@ public class AddLCWindow extends Window implements AddLC {
 				taskService.complete(task.getId());
 			}
 
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCConfirm");
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"LCConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
@@ -1628,7 +1645,11 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileListt);
 
-		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT || lc.getStatus().getId() == ItemConstants.ITEM_Bank_Rejected) {
+		// init lcBank
+		updateLcBankValue();
+
+		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT
+				|| lc.getStatus().getId() == ItemConstants.ITEM_Bank_Rejected) {
 			save.setVisible(true);
 			submit.setVisible(true);
 			resubmit.setVisible(false);
@@ -1684,6 +1705,74 @@ public class AddLCWindow extends Window implements AddLC {
 			}
 		}
 
+		updateLcBankValue();
+	}
+
+	/**
+	 * 根据资源显示LC的银行
+	 */
+	private void updateLcBankValue() {
+		StringBuffer lcBankValueStringBuffer = new StringBuffer();
+
+		for (LcResourceMapping lcResourceMapping : LcResourceMappingList) {
+
+			// 如果是进口资源，需要显示出口资源LC的Advance Bannk,出口显示进口的的Issue Bank如果没有开证，就看有没有Confirm LC
+			// Bank的事件，如果有就显示事件中的银行名。如果有多个就一起显示、
+			Contractresource resource = lcResourceMapping.getResource();
+
+			List<Company> banks = new ArrayList<>();
+			if (resource.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				// 获取进口资源对应的出口资源
+				List<Contractresource> exportResources = contractresourceService.findByCounterpartyResource(resource);
+				for (Contractresource exportResource : exportResources) {
+					List<Letterofcredit> lcs = lcResourceService.findLCByResource(exportResource);
+					for (Letterofcredit lc : lcs) {
+						if (lc.getAdvisingBank() != null)
+							banks.add(lc.getAdvisingBank());
+					}
+
+					if (banks.size() == 0) {
+						List<ContractShipmentEvent> confirmLcBanks = contractShipmentEventService
+								.findByContractresourceAndEventId(exportResource,
+										ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getItem());
+						
+						for (ContractShipmentEvent confirmLcBank : confirmLcBanks) {
+							banks.add(confirmLcBank.getConfirmLcBank());
+						}
+					}
+				}
+
+			} else {
+				if (resource.getCounterpartyResource() == null)
+					continue;
+				List<Letterofcredit> lcs = lcResourceService.findLCByResource(resource.getCounterpartyResource());
+				for (Letterofcredit lc : lcs) {
+					if (lc.getIssueBank() != null)
+						banks.add(lc.getIssueBank());
+				}
+
+				if (banks.size() == 0) {
+					List<ContractShipmentEvent> confirmLcBanks = contractShipmentEventService
+							.findByContractresourceAndEventId(resource.getCounterpartyResource(),
+									ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getItem());
+					for (ContractShipmentEvent confirmLcBank : confirmLcBanks) {
+						banks.add(confirmLcBank.getConfirmLcBank());
+					}
+				}
+			}
+
+			// 将当前资源的相关银行拼接起来
+			for (Company bank : banks) {
+				lcBankValueStringBuffer.append(bank.getCompanyCode()).append("/");
+			}
+
+		}
+
+		// 去掉末尾分隔符
+		if (lcBankValueStringBuffer.length() > 0)
+			lcBankValueStringBuffer = lcBankValueStringBuffer.replace(lcBankValueStringBuffer.length() - 1,
+					lcBankValueStringBuffer.length(), "");
+		lcBankValue.setValue(lcBankValueStringBuffer.toString());
 	}
 
 	public AddLCDetailWindow getAddLCDetailWindow() {

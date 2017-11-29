@@ -105,6 +105,17 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 	@Column(name = "dhl")
 	private String dhl;
 
+	@Column(name = "confirm_lc_bank_id")
+	private Integer confirmLcBankId;
+
+	public Integer getConfirmLcBankId() {
+		return confirmLcBankId;
+	}
+
+	public void setConfirmLcBankId(Integer confirmLcBankId) {
+		this.confirmLcBankId = confirmLcBankId;
+	}
+
 	public ContractShipmentEventHistory() {
 	}
 
@@ -398,6 +409,11 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		}
 
 		this.dhl = contractShipmentEvent.getDhl();
+
+		if (contractShipmentEvent.getConfirmLcBank() == null)
+			this.confirmLcBankId = null;
+		else
+			this.confirmLcBankId = contractShipmentEvent.getConfirmLcBank().getId();
 	}
 
 }

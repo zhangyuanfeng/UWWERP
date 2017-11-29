@@ -1089,6 +1089,7 @@ public class StringConstants {
 	public static final String Insurance_Cover = "Insurance Cover";
 	public static final String Upon_OBL = "Upon OBL";
 	public static final String DHL = "DHL";
+	public static final String CONFIRM_LC_BANK = "Confirm LC Bank";
 	// EditVesselNominationCard
 	public static final String Add_Ship = "Add Ship";
 	// EditVesselNominationWindow
@@ -1671,6 +1672,8 @@ public class StringConstants {
 	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
 
 	public static final String REQUEST_LC = "Request LC";
+	
+	public static final String LC_BANK = "LC Bank";
 	
 	public static final String EDIT_LC = "Edit LC";
 
