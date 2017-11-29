@@ -1,7 +1,7 @@
 package com.bpt.fin.integration;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -105,7 +105,10 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	}
 	
 	private String getFilePath(ArApIntegrationData data){
-		return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
+		Date d = new Date();
+		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		return "d:/ARAP_Inoivce/Invoice/"+sdf.format(d)+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
+		//return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {

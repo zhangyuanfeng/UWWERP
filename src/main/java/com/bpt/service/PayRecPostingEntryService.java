@@ -114,6 +114,11 @@ public class PayRecPostingEntryService {
 					dc = "C";
 				}
 				data.setDc(dc);
+				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
+					System.out.println(ci.getId());
+					//There are cases that the CI does not have the invoice details. (under investigation)
+					continue;
+				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 				String resourceNo =cc.getContractresource().getResourceRef();
 				Company c = cp.getCounterparty();
