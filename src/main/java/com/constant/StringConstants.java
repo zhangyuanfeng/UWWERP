@@ -948,6 +948,7 @@ public class StringConstants {
 	public static final String Payment_Ref = "Payment Ref";
 	public static final String Currency = "Currency";
 	public static final String Payment_Role = "Payment Role";
+	public static final String PAYMENT_MODE = "Payment Mode";
 	public static final String Bank = "Bank";
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
@@ -1672,7 +1673,7 @@ public class StringConstants {
 	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
 
 	public static final String REQUEST_LC = "Request LC";
-	
+
 	public static final String LC_BANK = "LC Bank";
 	
 	public static final String EDIT_LC = "Edit LC";

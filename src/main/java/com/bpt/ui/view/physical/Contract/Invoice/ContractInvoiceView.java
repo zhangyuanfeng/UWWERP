@@ -163,10 +163,21 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
+
+		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getPaymentMode() != null)
+					return new Label(elementData.getPaymentMode().getName());
+				return null;
+			}
+		});
 
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
@@ -321,18 +332,19 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				boolean isCanceled = contractPayments.size() == 0;
 
 				// 编辑按钮
+				Button editButton = new Button(StringConstants.EDIT);
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+					addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
+					addContractInvoiceWindow.initEditData(elementData);
+					addContractInvoiceWindow.setContract(contract);
+					addContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
+				});
+				operationLayout.addComponents(editButton);
+
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
-					Button editButton = new Button(StringConstants.EDIT);
-					editButton.setStyleName("link");
-					editButton.addClickListener(e -> {
-						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
-						addContractInvoiceWindow.initEditData(elementData);
-						addContractInvoiceWindow.setContract(contract);
-						addContractInvoiceWindow.setWidth("1500");
-						UI.getCurrent().addWindow(addContractInvoiceWindow);
-					});
-					operationLayout.addComponents(editButton);
 
 					// cancle按钮
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
@@ -391,7 +403,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		});
 
 		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
-				"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
+				"currency", "status", "paymentMode", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
 	}

@@ -89,11 +89,23 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
-	
+
 	@Column(name = "no_need_fd")
 	private Integer noNeedFd;
 
 	private BigDecimal percentage;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "payment_mode_id")
+	private Item paymentMode;
+
+	public Item getPaymentMode() {
+		return paymentMode;
+	}
+
+	public void setPaymentMode(Item paymentMode) {
+		this.paymentMode = paymentMode;
+	}
 
 	public ContractInvoice() {
 	}
@@ -242,7 +254,6 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.percentage = percentage;
 	}
 
-	
 	public Integer getNoNeedFd() {
 		return noNeedFd;
 	}
@@ -360,13 +371,19 @@ public class ContractInvoice implements Serializable, BaseEntity {
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
 			return false;
-		
+
 		if (percentage == null) {
 			if (other.percentage != null)
 				return false;
 		} else if (!percentage.equals(other.percentage))
 			return false;
-		
+
+		if (paymentMode == null) {
+			if (other.paymentMode != null)
+				return false;
+		} else if (!paymentMode.equals(other.paymentMode))
+			return false;
+
 		return true;
 	}
 

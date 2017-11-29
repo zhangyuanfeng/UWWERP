@@ -94,6 +94,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Component;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
@@ -129,6 +130,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private ComboBox LCValue;
 	private BeanItemContainer<Letterofcredit> lcContainer;
 	private ComboBox paymentRoleValue;
+	private ComboBox paymentModeValue;
 
 	private Button save;
 	private Button submit;
@@ -149,6 +151,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
 
+	private VerticalLayout mainLayout;
 	private ApplicationContext context;
 
 	private ItemService itemService;
@@ -196,6 +199,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	@Autowired
 	private ActivityControlService activityControlService;
 
+	private VerticalLayout filelayout;
+	private Button addLinkVoice;
+	private Button addCost;
+
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
 		center();
@@ -224,7 +231,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
 
-		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
@@ -253,7 +260,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		costDetailGridLayout.addComponent(costDetail, 0, 0);
 
-		Button addCost = new Button(StringConstants.Add_Cost);
+		addCost = new Button(StringConstants.Add_Cost);
 		addCost.setIcon(FontAwesome.PLUS);
 		addCost.addStyleName("erp-btn erp-primary erp-pull-left");
 		costDetailGridLayout.addComponent(addCost, 3, 0);
@@ -298,7 +305,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label linkVoice = new Label(StringConstants.Offset_Invoice);
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
-		Button addLinkVoice = new Button(StringConstants.Add_Offset_Invoice);
+		addLinkVoice = new Button(StringConstants.Add_Offset_Invoice);
 		addLinkVoice.setIcon(FontAwesome.PLUS);
 		addLinkVoice.addStyleName("erp-btn erp-primary erp-pull-left");
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
@@ -315,7 +322,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(linkInvoiceTable);
 
 		// 附件的表格
-		VerticalLayout filelayout = buildFileTable();
+		filelayout = buildFileTable();
 		mainLayout.addComponent(filelayout);
 
 		// 提交
@@ -516,11 +523,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 
+			if (paymentModeValue.getValue() == null)
+				contractInvoice.setPaymentMode(null);
+			else
+				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
+
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
+
+			if (contractInvoice.getInvoiceStatusId() == null) {
+				Item invoiceStatus = new Item();
+				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
+				contractInvoice.setInvoiceStatusId(invoiceStatus);
+			}
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
@@ -692,7 +707,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
-			
+
+			if (paymentModeValue.getValue() == null)
+				contractInvoice.setPaymentMode(null);
+			else
+				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
+
 			// 如果不是RPO、 PA、 FIN直接审批通过
 			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
 					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
@@ -713,9 +733,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						String RGLInvoiceConfirmFlowName = activityControlService
-								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "RGLInvoiceConfirm");
-						
+						String RGLInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
+								contractCost.getContract().getProfitCenter(), "RGLInvoiceConfirm");
+
 						processDefintition = repositoryService.createProcessDefinitionQuery()
 								.processDefinitionKey(RGLInvoiceConfirmFlowName).latestVersion().singleResult();
 
@@ -741,11 +761,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						String finalInvoiceConfirmFlowName = activityControlService
-								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
-						
-						String exportInvoiceConfirmFlowName = activityControlService
-								.findByTeamIdAndProcessName(contractCost.getContract().getProfitCenter(), "FinalInvoiceConfirm");
+						String finalInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
+								contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
+
+						String exportInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
+								contractCost.getContract().getProfitCenter(), "FinalInvoiceConfirm");
 
 						if (role.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -930,6 +950,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
+
+			if (paymentModeValue.getValue() == null)
+				contractInvoice.setPaymentMode(null);
+			else
+				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
+
 			Item invoiceStatus = new Item();
 			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -1219,7 +1245,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label name = new Label("Invoice Info");
 		leftlayout.addComponent(name);
 
-		GridLayout mainInfo = new GridLayout(6, 4);
+		GridLayout mainInfo = new GridLayout(6, 5);
 		leftlayout.addComponent(mainInfo);
 		mainInfo.setSpacing(true);
 
@@ -1397,6 +1423,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentRoleValue.setItemCaptionPropertyId("name");
 		paymentRoleValue.setNullSelectionItemId("");
 
+		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
+		ItemGroup exportPaymentTypeGroup = new ItemGroup();
+		exportPaymentTypeGroup.setId(ItemConstants.Export_Payment_Type);
+		List<Item> paymentModeList = itemService.findByItemGroup(exportPaymentTypeGroup);
+		BeanItemContainer<Item> paymentModeContainer = new BeanItemContainer<Item>(Item.class);
+		paymentModeContainer.addAll(paymentModeList);
+		paymentModeValue = new ComboBox();
+		paymentModeValue.setContainerDataSource(paymentModeContainer);
+		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentModeValue.setItemCaptionPropertyId("name");
+		paymentModeValue.setNullSelectionItemId("");
+
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);
 		mainInfo.addComponent(CounterParty, 2, 0);
@@ -1424,6 +1462,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainInfo.addComponent(percentageValue, 3, 3);
 		mainInfo.addComponent(paymentRole, 4, 3);
 		mainInfo.addComponent(paymentRoleValue, 5, 3);
+
+		mainInfo.addComponent(paymentMode, 0, 4);
+		mainInfo.addComponent(paymentModeValue, 1, 4);
 
 		return leftlayout;
 	}
@@ -2026,6 +2067,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole());
 		}
+		if (contractInvoice.getPaymentMode() != null) {
+			paymentModeValue.setValue(contractInvoice.getPaymentMode());
+		}
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
@@ -2076,6 +2120,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			submit.setVisible(false);
 			resubmit.setVisible(true);
 			cancel.setVisible(true);
+		} else if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED
+				|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED) {
+			save.setVisible(true);
+			save.setCaption("Save");
+			submit.setVisible(false);
+			resubmit.setVisible(false);
+			cancel.setVisible(false);
+			inputControlWithoutPaymentMode();
 		} else {
 			save.setVisible(false);
 			submit.setVisible(false);
@@ -2450,7 +2502,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		BigDecimal apAmount = new BigDecimal(0);
 		BigDecimal arTotalAmount = new BigDecimal(0);
 		BigDecimal apTotalAmount = new BigDecimal(0);
-		
+
 		BigDecimal percentage = new BigDecimal("0");
 		if (!percentageValue.isEmpty()) {
 			percentage = new BigDecimal(percentageValue.getValue());
@@ -2461,7 +2513,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			BigDecimal value = invoiceDetail.getAmount() == null ? new BigDecimal("0") : invoiceDetail.getAmount();
 			value = value.multiply(percentage).divide(new BigDecimal("100"));
-						
+
 			int paymentRoleId = 0;
 			if (contractCost.getPaymentRole() != null) {
 				paymentRoleId = contractCost.getPaymentRole().getId().intValue();
@@ -2534,7 +2586,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			paymentRoleValue.setValue(paymentRole);
 		}
 
-		amount = amount.abs();	
+		amount = amount.abs();
 
 		AmountValue.setValue(df.format(amount));
 
@@ -2756,6 +2808,29 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		InvoiceTypeValue.setValue(invoiceType);
+	}
+
+	private void inputControlWithoutPaymentMode() {
+		rightlayout.setEnabled(false);
+		filelayout.setEnabled(false);
+		linkInvoiceTable.setEditable(false);
+		addLinkVoice.setEnabled(false);
+		fdcheckbox.setEnabled(false);
+		table.setEnabled(false);
+		addCost.setEnabled(false);
+
+		InvoiceRefValue.setEnabled(false);
+		CounterpartyValue.setEnabled(false);
+		CounterpartyRefValue.setEnabled(false);
+		InvoiceTypeValue.setEnabled(false);
+		AmountValue.setEnabled(false);
+		CurrencyValue.setEnabled(false);
+		StatusValue.setEnabled(false);
+		InvoiceDateValue.setEnabled(false);
+		detailValue.setEnabled(false);
+		LCValue.setEnabled(false);
+		paymentRoleValue.setEnabled(false);
+		percentageValue.setEnabled(false);
 	}
 
 }
