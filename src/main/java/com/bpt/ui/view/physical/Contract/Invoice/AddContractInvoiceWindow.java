@@ -94,6 +94,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Component;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
@@ -150,6 +151,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
 
+	private VerticalLayout mainLayout;
 	private ApplicationContext context;
 
 	private ItemService itemService;
@@ -197,6 +199,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	@Autowired
 	private ActivityControlService activityControlService;
 
+	private VerticalLayout filelayout;
+	private Button addLinkVoice;
+	private Button addCost;
+
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
 		center();
@@ -225,7 +231,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
 
-		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
@@ -254,7 +260,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		costDetailGridLayout.addComponent(costDetail, 0, 0);
 
-		Button addCost = new Button(StringConstants.Add_Cost);
+		addCost = new Button(StringConstants.Add_Cost);
 		addCost.setIcon(FontAwesome.PLUS);
 		addCost.addStyleName("erp-btn erp-primary erp-pull-left");
 		costDetailGridLayout.addComponent(addCost, 3, 0);
@@ -299,7 +305,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label linkVoice = new Label(StringConstants.Offset_Invoice);
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
-		Button addLinkVoice = new Button(StringConstants.Add_Offset_Invoice);
+		addLinkVoice = new Button(StringConstants.Add_Offset_Invoice);
 		addLinkVoice.setIcon(FontAwesome.PLUS);
 		addLinkVoice.addStyleName("erp-btn erp-primary erp-pull-left");
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
@@ -316,7 +322,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(linkInvoiceTable);
 
 		// 附件的表格
-		VerticalLayout filelayout = buildFileTable();
+		filelayout = buildFileTable();
 		mainLayout.addComponent(filelayout);
 
 		// 提交
@@ -524,9 +530,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
+
+			if (contractInvoice.getInvoiceStatusId() == null) {
+				Item invoiceStatus = new Item();
+				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
+				contractInvoice.setInvoiceStatusId(invoiceStatus);
+			}
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
@@ -698,7 +707,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
-			
 
 			if (paymentModeValue.getValue() == null)
 				contractInvoice.setPaymentMode(null);
@@ -947,7 +955,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoice.setPaymentMode(null);
 			else
 				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
-			
+
 			Item invoiceStatus = new Item();
 			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -2059,7 +2067,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole());
 		}
-		if( contractInvoice.getPaymentMode()!=null) {
+		if (contractInvoice.getPaymentMode() != null) {
 			paymentModeValue.setValue(contractInvoice.getPaymentMode());
 		}
 		if (contractInvoice.getCounterpartyId() != null) {
@@ -2112,6 +2120,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			submit.setVisible(false);
 			resubmit.setVisible(true);
 			cancel.setVisible(true);
+		} else if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED
+				|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED) {
+			save.setVisible(true);
+			save.setCaption("Save");
+			submit.setVisible(false);
+			resubmit.setVisible(false);
+			cancel.setVisible(false);
+			inputControlWithoutPaymentMode();
 		} else {
 			save.setVisible(false);
 			submit.setVisible(false);
@@ -2793,9 +2809,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		InvoiceTypeValue.setValue(invoiceType);
 	}
-	
-	public void inputControlWithoutPaymentMode() {
-		
+
+	private void inputControlWithoutPaymentMode() {
+		rightlayout.setEnabled(false);
+		filelayout.setEnabled(false);
+		linkInvoiceTable.setEditable(false);
+		addLinkVoice.setEnabled(false);
+		fdcheckbox.setEnabled(false);
+		table.setEnabled(false);
+		addCost.setEnabled(false);
+
+		InvoiceRefValue.setEnabled(false);
+		CounterpartyValue.setEnabled(false);
+		CounterpartyRefValue.setEnabled(false);
+		InvoiceTypeValue.setEnabled(false);
+		AmountValue.setEnabled(false);
+		CurrencyValue.setEnabled(false);
+		StatusValue.setEnabled(false);
+		InvoiceDateValue.setEnabled(false);
+		detailValue.setEnabled(false);
+		LCValue.setEnabled(false);
+		paymentRoleValue.setEnabled(false);
+		percentageValue.setEnabled(false);
 	}
 
 }

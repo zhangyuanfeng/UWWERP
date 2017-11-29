@@ -305,18 +305,19 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				boolean isCanceled = contractPayments.size() == 0;
 
 				// 编辑按钮
+				Button editButton = new Button(StringConstants.EDIT);
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+					addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
+					addContractInvoiceWindow.initEditData(elementData);
+					addContractInvoiceWindow.setContract(contract);
+					addContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
+				});
+				operationLayout.addComponents(editButton);
+
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
-					Button editButton = new Button(StringConstants.EDIT);
-					editButton.setStyleName("link");
-					editButton.addClickListener(e -> {
-						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
-						addContractInvoiceWindow.initEditData(elementData);
-						addContractInvoiceWindow.setContract(contract);
-						addContractInvoiceWindow.setWidth("1500");
-						UI.getCurrent().addWindow(addContractInvoiceWindow);
-					});
-					operationLayout.addComponents(editButton);
 
 					// cancle按钮
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
