@@ -98,6 +98,10 @@ public class ContractPaymentDetailService {
 	public List<ContractPayment> findContractPaymentByInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findPaymentByContractInvoice(contractInvoice);
 	}
+	
+	public List<ContractPayment> findActivePaymentByContractInvoice(ContractInvoice contractInvoice, Item Status) {
+		return contractPaymentDetailRepository.findActivePaymentByContractInvoice(contractInvoice,Status);
+	}
 
 	public List<ContractPayment> findPaymentByContractCost(ContractCost cost) {
 		return contractPaymentDetailRepository.findPaymentByContractCost(cost);

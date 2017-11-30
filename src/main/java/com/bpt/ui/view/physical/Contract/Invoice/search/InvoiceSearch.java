@@ -48,6 +48,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -222,7 +223,7 @@ public class InvoiceSearch extends CustomComponent {
 
 				//判断当前发票是否可以Cancel
 				List<ContractPayment> contractPayments = contractPaymentDetailService
-						.findContractPaymentByInvoice(contractInvoice);
+						.findActivePaymentByContractInvoice(elementData,ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
 				boolean isCanceled = contractPayments.size() == 0;
 				
 				// 编辑按钮
