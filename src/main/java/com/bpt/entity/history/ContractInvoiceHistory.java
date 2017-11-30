@@ -84,6 +84,9 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 
 	private BigDecimal percentage;
 
+	@Column(name = "supplier_invoice_number")
+	private String supplierInvoiceNumber;
+
 	@Column(name = "payment_mode_id")
 	private Integer paymentModeId;
 
@@ -258,6 +261,15 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 		this.percentage = percentage;
 	}
 
+	public String getSupplierInvoiceNumber() {
+		return supplierInvoiceNumber;
+	}
+
+	public void setSupplierInvoiceNumber(String supplierInvoiceNumber) {
+		this.supplierInvoiceNumber = supplierInvoiceNumber;
+	}
+
+
 	public Integer getPaymentModeId() {
 		return paymentModeId;
 	}
@@ -309,6 +321,7 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 		this.updateTime = contractInvoice.getUpdateTime();
 
 		this.percentage = contractInvoice.getPercentage();
+		this.supplierInvoiceNumber = contractInvoice.getSupplierInvoiceNumber();
 		if (contractInvoice.getPaymentMode() != null)
 			this.paymentModeId = contractInvoice.getPaymentMode().getId();
 	}

@@ -102,7 +102,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Label paymentModeValue;
 	private Label costAmountValue;
 	private Label lcAmountValue;
-
+	private Label supplierInvoiceNumber;
+	private Label supplierInvoiceNumberValue;
 	private Label percentageValue;
 	// private ItemService itemService;
 
@@ -274,11 +275,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
-		gridLayout.addComponent(detail, 0, 4);
+		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailValue, 1, 4, 5, 4);
+		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
 
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRole.addStyleName("erp-control-label");
@@ -318,6 +319,15 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		InvoiceDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(InvoiceDate, 4, 3);
 		gridLayout.addComponent(InvoiceDateValue, 5, 3);
+
+		supplierInvoiceNumber = new Label(StringConstants.SUPPLIER_INVOICE_NUMBER);
+		supplierInvoiceNumber.addStyleName("erp-control-label");
+		supplierInvoiceNumber.setVisible(false);
+		supplierInvoiceNumberValue = new Label();
+		supplierInvoiceNumberValue.addStyleName("erp-form-control");
+		supplierInvoiceNumberValue.setVisible(false);
+		gridLayout.addComponent(supplierInvoiceNumber, 0, 4);
+		gridLayout.addComponent(supplierInvoiceNumberValue, 1, 4);
 
 		Label costDetail = new Label(StringConstants.Cost_Detail);
 		mainLayout.addComponents(costDetail);
@@ -800,8 +810,32 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
 
 		}
+		
+		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+				.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			supplierInvoiceNumber.setVisible(true);
+			supplierInvoiceNumberValue.setVisible(true);
+			if (contractInvoice.getSupplierInvoiceNumber() != null) {
+				supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+			}
+		}else {
+			supplierInvoiceNumber.setVisible(false);
+			supplierInvoiceNumberValue.setVisible(false);
+		}
 		if (contractInvoice.getPaymentMode() != null) {
 			paymentModeValue.setValue(contractInvoice.getPaymentMode().getName());
+		}
+
+		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+				.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			supplierInvoiceNumber.setVisible(true);
+			supplierInvoiceNumberValue.setVisible(true);
+			if (contractInvoice.getSupplierInvoiceNumber() != null) {
+				supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+			}
+		} else {
+			supplierInvoiceNumber.setVisible(false);
+			supplierInvoiceNumberValue.setVisible(false);
 		}
 
 		if (contractInvoice.getCounterpartyId() != null) {

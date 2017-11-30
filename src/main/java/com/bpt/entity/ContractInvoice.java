@@ -95,6 +95,9 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	private BigDecimal percentage;
 
+	@Column(name = "supplier_invoice_number")
+	private String supplierInvoiceNumber;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "payment_mode_id")
 	private Item paymentMode;
@@ -262,6 +265,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.noNeedFd = noNeedFd;
 	}
 
+	public String getSupplierInvoiceNumber() {
+		return supplierInvoiceNumber;
+	}
+
+	public void setSupplierInvoiceNumber(String supplierInvoiceNumber) {
+		this.supplierInvoiceNumber = supplierInvoiceNumber;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -377,6 +388,12 @@ public class ContractInvoice implements Serializable, BaseEntity {
 				return false;
 		} else if (!percentage.equals(other.percentage))
 			return false;
+		if (supplierInvoiceNumber == null) {
+			if (other.supplierInvoiceNumber != null)
+				return false;
+		} else if (!supplierInvoiceNumber.equals(other.supplierInvoiceNumber))
+			return false;
+
 
 		if (paymentMode == null) {
 			if (other.paymentMode != null)

@@ -170,6 +170,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
+		table.setColumnHeader("supplierInvoiceNumber", StringConstants.SUPPLIER_INVOICE_NUMBER);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -526,6 +527,14 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(sortInvoice(contractInvoiceService.findByContract(contract)));
+
+		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+					"currency", "status", "PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
+		} else {
+			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+					"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
+		}
 
 		//
 		fileTemplateContainer.removeAllItems();

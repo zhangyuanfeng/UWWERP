@@ -85,6 +85,9 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label percentageValue;
 	private Label createUserValue;
 	private Label updateUserValue;
+	private Label supplierInvoiceNumber;
+	private Label supplierInvoiceNumberValue;
+
 	private Label paymentModeValue;
 	private Label needFDValue;
 
@@ -298,6 +301,13 @@ public class ViewContractInvoiceWindow extends Window {
 		updateUserValue = new Label();
 		updateUserValue.addStyleName("erp-form-control");
 
+		supplierInvoiceNumber = new Label(StringConstants.SUPPLIER_INVOICE_NUMBER);
+		supplierInvoiceNumber.addStyleName("erp-control-label");
+		supplierInvoiceNumber.setVisible(false);
+		supplierInvoiceNumberValue = new Label();
+		supplierInvoiceNumberValue.addStyleName("erp-form-control");
+		supplierInvoiceNumberValue.setVisible(false);
+
 		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
 		paymentMode.addStyleName("erp-control-label");
 		paymentModeValue = new Label();
@@ -330,8 +340,11 @@ public class ViewContractInvoiceWindow extends Window {
 		mainInfo.addComponent(updateUser, 4, 3);
 		mainInfo.addComponent(updateUserValue, 5, 3);
 
-		mainInfo.addComponent(detail, 0, 4);
-		mainInfo.addComponent(detailValue, 1, 4, 5, 4);
+		mainInfo.addComponent(supplierInvoiceNumber, 0, 4);
+		mainInfo.addComponent(supplierInvoiceNumberValue, 1, 4);
+
+		mainInfo.addComponent(detail, 2, 4);
+		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
 
 		return leftlayout;
 	}
@@ -744,6 +757,18 @@ public class ViewContractInvoiceWindow extends Window {
 
 		if (contractInvoice.getUpdateBy() != null) {
 			updateUserValue.setValue(contractInvoice.getUpdateBy().getName());
+		}
+
+		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+				.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			supplierInvoiceNumber.setVisible(true);
+			supplierInvoiceNumberValue.setVisible(true);
+			if (contractInvoice.getSupplierInvoiceNumber() != null) {
+				supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+			}
+		}else {
+			supplierInvoiceNumber.setVisible(false);
+			supplierInvoiceNumberValue.setVisible(false);
 		}
 
 		if (contractInvoice.getCounterpartyId() != null) {

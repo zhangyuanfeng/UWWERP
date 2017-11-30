@@ -1678,5 +1678,6 @@ public class StringConstants {
 	public static final String LC_BANK = "LC Bank";
 	
 	public static final String EDIT_LC = "Edit LC";
+	public static final String SUPPLIER_INVOICE_NUMBER = "Supplier Invoice Number";
 
 }

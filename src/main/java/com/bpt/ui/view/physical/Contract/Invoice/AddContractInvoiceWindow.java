@@ -143,6 +143,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private ComboBox fileTemplateComboBox;
 	private Button createFileBtn;
 	private TextField percentageValue;
+	private TextField supplierInvoiceNumberValue;
+	private Label supplierInvoiceNumberLabel;
 	private Contract contract;
 	private CheckBox fdcheckbox = new CheckBox("No Need Freight Differential Cost or Laytime Cost");
 
@@ -438,6 +440,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			// supplierInvoiceNumber
+			if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				try {
+					supplierInvoiceNumberValue.validate();
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					supplierInvoiceNumberValue.setValidationVisible(true);
+					save.setEnabled(true);
+					return;
+				}
+			}
+
 			/*
 			 * if (!checkCostByType()) { save.setEnabled(true); return; }
 			 */
@@ -531,6 +546,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 
+			if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				contractInvoice.setSupplierInvoiceNumber(supplierInvoiceNumberValue.getValue());
+			} else {
+				contractInvoice.setSupplierInvoiceNumber(null);
+			}
+
 			if (contractInvoice.getInvoiceStatusId() == null) {
 				Item invoiceStatus = new Item();
 				invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
@@ -621,6 +643,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			// supplierInvoiceNumber
+			if (contractInvoiceDetails.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				try {
+					supplierInvoiceNumberValue.validate();
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					supplierInvoiceNumberValue.setValidationVisible(true);
+					submit.setEnabled(true);
+					return;
+				}
+			}
+
 			if (!checkCostByType()) {
 				submit.setEnabled(true);
 				return;
@@ -707,6 +742,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
+
+			if (contractInvoiceDetails.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				contractInvoice.setSupplierInvoiceNumber(supplierInvoiceNumberValue.getValue());
+			} else {
+				contractInvoice.setSupplierInvoiceNumber(null);
+			}
+
 
 			if (paymentModeValue.getValue() == null)
 				contractInvoice.setPaymentMode(null);
@@ -870,6 +913,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 
+			// supplierInvoiceNumber
+			if (contractInvoiceDetails.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				try {
+					supplierInvoiceNumberValue.validate();
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					supplierInvoiceNumberValue.setValidationVisible(true);
+					resubmit.setEnabled(true);
+					return;
+				}
+			}
+
 			if (!checkCostByType()) {
 				resubmit.setEnabled(true);
 				return;
@@ -959,6 +1015,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Item invoiceStatus = new Item();
 			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
+
+			if (contractInvoiceDetails.get(0).getContractCost().getContract().getRoleId()
+					.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+				contractInvoice.setSupplierInvoiceNumber(supplierInvoiceNumberValue.getValue());
+			} else {
+				contractInvoice.setSupplierInvoiceNumber(null);
+			}
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
@@ -1423,6 +1486,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentRoleValue.setItemCaptionPropertyId("name");
 		paymentRoleValue.setNullSelectionItemId("");
 
+		// supplier_invoice_number
+		supplierInvoiceNumberLabel = new Label(StringConstants.SUPPLIER_INVOICE_NUMBER);
+		supplierInvoiceNumberLabel.setVisible(false);
+		supplierInvoiceNumberValue = new TextField();
+		supplierInvoiceNumberValue.setVisible(false);
+		supplierInvoiceNumberValue.setRequired(true);
+		supplierInvoiceNumberValue.setRequiredError("The Supplier Invoice Number can be null for import resource.");
+
 		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
 		ItemGroup exportPaymentTypeGroup = new ItemGroup();
 		exportPaymentTypeGroup.setId(ItemConstants.Export_Payment_Type);
@@ -1463,8 +1534,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainInfo.addComponent(paymentRole, 4, 3);
 		mainInfo.addComponent(paymentRoleValue, 5, 3);
 
-		mainInfo.addComponent(paymentMode, 0, 4);
-		mainInfo.addComponent(paymentModeValue, 1, 4);
+		mainInfo.addComponent(supplierInvoiceNumberLabel, 0, 4);
+		mainInfo.addComponent(supplierInvoiceNumberValue, 1, 4);
+
+		mainInfo.addComponent(paymentMode, 2, 4);
+		mainInfo.addComponent(paymentModeValue, 3, 4);
 
 		return leftlayout;
 	}
@@ -1804,6 +1878,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		j = 1;
 	}
 
+	private void inputControlByContract() {
+		Contract contract = null;
+		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+			if (invoiceDetail.getContractCost() != null) {
+				contract = invoiceDetail.getContractCost().getContract();
+				break;
+			}
+		}
+		if (contract != null && contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			supplierInvoiceNumberValue.setVisible(true);
+			supplierInvoiceNumberLabel.setVisible(true);
+		} else {
+			supplierInvoiceNumberValue.setVisible(false);
+			supplierInvoiceNumberLabel.setVisible(false);
+		}
+	}
+
 	public void initNewEventByCost(ContractCost contractCost) {
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
@@ -2076,6 +2167,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (contractInvoice.getPercentage() != null) {
 			percentageValue.setValue(contractInvoice.getPercentage().toString());
 		}
+		if (contractInvoice.getSupplierInvoiceNumber() != null) {
+			supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+		}
 
 		calculateAmount();
 
@@ -2134,6 +2228,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			resubmit.setVisible(false);
 			cancel.setVisible(false);
 		}
+
+		inputControlByContract();
 	}
 
 	// 提交后关闭
@@ -2214,6 +2310,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (InvoiceDetailList.size() == 0) {
 			rightlayout.setVisible(false);
 		}
+		inputControlByContract();
 	}
 
 	public class offsetRowDeleteListener implements Button.ClickListener {
@@ -2407,6 +2504,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				rightlayout.setVisible(true);
 			}
 		}
+
+		inputControlByContract();
 	}
 
 	// 关联发票数据
