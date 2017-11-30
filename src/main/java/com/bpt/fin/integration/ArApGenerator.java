@@ -1,7 +1,7 @@
 package com.bpt.fin.integration;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -62,12 +62,15 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 	}
 	
 	private void generateFile(List<ArApIntegrationData> list){
+		Date da = new Date();
+		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		String subDateFolder = sdf.format(da);
 		
 		for(ArApIntegrationData d: list){
 			//only process the rows that is ready for xml generation
 			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
 				try{
-					generateFile(getFilePath(d),new FinIntegrationConst(),"InvoiceList","Invoice",d);
+					generateFile(getFilePath(subDateFolder,d),new FinIntegrationConst(),"InvoiceList","Invoice",d);
 					
 					d.setPostFlag(PostFlagConst.File_Gen_Success);
 					d.setPostTime(new Date());
@@ -104,8 +107,12 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		return result;
 	}
 	
-	private String getFilePath(ArApIntegrationData data){
-		return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
+	private String getFilePath(String subDateFolder, ArApIntegrationData data){
+//		Date d = new Date();
+//		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		return "d:/ARAP_Inoivce/Invoice/"+subDateFolder+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
+		//return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
+		
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
