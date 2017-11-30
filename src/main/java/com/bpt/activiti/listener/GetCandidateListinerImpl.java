@@ -1,11 +1,15 @@
 package com.bpt.activiti.listener;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
+import org.activiti.engine.IdentityService;
 import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
+import org.activiti.engine.identity.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +42,10 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.ScheduleService;
+import com.bpt.service.UserMemeberService;
+import com.bpt.service.email.Email;
+import com.bpt.service.email.SystemEmailService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 
@@ -75,6 +83,9 @@ public class GetCandidateListinerImpl implements TaskListener {
     @Autowired
     public ContractInvoiceDetailService contractInvoiceDetailService;
     
+    @Autowired
+    public ContractInvoiceService contractInvoiceService;
+    
 	@Autowired
 	public ContractPaymentService contractPaymentService;
 
@@ -83,6 +94,12 @@ public class GetCandidateListinerImpl implements TaskListener {
 	
 	@Autowired
 	public LongTermContractService longTermContractService;
+	
+	@Autowired
+	public SystemEmailService systemEmailService;
+	
+	@Autowired
+	private IdentityService identityService;
 
 	
 	private final Logger logger = LoggerFactory.getLogger(GetCandidateListinerImpl.class);
@@ -103,11 +120,14 @@ public class GetCandidateListinerImpl implements TaskListener {
 		
 		CompanyTeam departmentValue = new CompanyTeam();
 		
+		String approveDetail = "";
+		
     	if(costType.equals("LongTermContract")){
     		
     		LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
 	        if(contract !=null){
 	        	departmentValue = contract.getIntBu();
+	        	approveDetail = contract.getLtContractRef();
 	        }
     	}
     	
@@ -116,6 +136,7 @@ public class GetCandidateListinerImpl implements TaskListener {
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 	        if(contract !=null){
 	        	departmentValue = contract.getProfitCenter();
+	        	approveDetail = contract.getContractId();
 	        }
     	}
     	
@@ -126,6 +147,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 	        	if(lcmappingList.size()>0){
 	        		LcResourceMapping lcmapping = lcmappingList.get(0);
 	        		departmentValue = lcmapping.getResource().getContract().getProfitCenter();
+	        		approveDetail = lcmapping.getResource().getResourceRef();
 	        	}
 	        }
     	}
@@ -144,11 +166,20 @@ public class GetCandidateListinerImpl implements TaskListener {
 	        			departmentValue = cost.getContract().getProfitCenter();
 	        		}
 	        	}
+	        	approveDetail = contractPayment.getPaymentRef();
 	        }
     	}
 		
+		if(costType.equals("Invoice")){	
+			ContractInvoice contractInovice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
+			if(contractInovice!=null)
+				approveDetail = contractInovice.getInvoiceRef();
+		}
+		
+		String candidateGroup = "";
 		if(departmentValue.getCostCenterCode()!=null &&  department.getValue(delegateTask).toString().equalsIgnoreCase("Business Department")){
-			delegateTask.addCandidateGroup(departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString());
+			candidateGroup = departmentValue.getCostCenterCode() + role.getValue(delegateTask).toString();
+			delegateTask.addCandidateGroup(candidateGroup);
 		}else{
 			if(team!=null && team.getValue(delegateTask)!=null && team.getValue(delegateTask).toString().length() > 1){
 				logger.info("team:"+team.getValue(delegateTask).toString());
@@ -156,25 +187,52 @@ public class GetCandidateListinerImpl implements TaskListener {
 				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName
 						(team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
 				if(assignTeam!=null){
-					delegateTask.addCandidateGroup(assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString());
+					candidateGroup = assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString();
+					delegateTask.addCandidateGroup(candidateGroup);
 				}else{
 					CompanyTeam assignTeam2 = companyTeamService.findByTeamName(team.getValue(delegateTask).toString());
 					if(assignTeam2!=null&&department.getValue(delegateTask).toString().equalsIgnoreCase("Middle Office")){
-						delegateTask.addCandidateGroup(assignTeam2.getCostCenterCode() + role.getValue(delegateTask).toString());
+						candidateGroup = assignTeam2.getCostCenterCode() + role.getValue(delegateTask).toString();
+						delegateTask.addCandidateGroup(candidateGroup);
 					}else{
 						CompanyDepartment olddepartment = companyDepartmentService
 								.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), department.getValue(delegateTask).toString());
-						delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+						candidateGroup = olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString();
+						delegateTask.addCandidateGroup(candidateGroup);
 					}
 				}
 			}else if(departmentValue.getCostCenterCode()!=null){
 				CompanyDepartment olddepartment = companyDepartmentService
 						.findByCompanyAndName(departmentValue.getDepartment().getCompany(), department.getValue(delegateTask).toString());
-				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+				candidateGroup = olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString();
+				delegateTask.addCandidateGroup(candidateGroup);
 			}else{
 				CompanyDepartment olddepartment = companyDepartmentService
 						.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), department.getValue(delegateTask).toString());
-				delegateTask.addCandidateGroup(olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString());
+				candidateGroup = olddepartment.getDepartmentCode() + role.getValue(delegateTask).toString();
+				delegateTask.addCandidateGroup(candidateGroup);
+			}
+		}
+		
+		if(!candidateGroup.equals("")){
+			List<User> userList =  identityService.createUserQuery().memberOfGroup(candidateGroup).list();
+			List<String> addressesList  = new Vector();
+			
+			for(User user:userList ){
+				if(user.getEmail()!=null){
+					addressesList.add(user.getEmail());
+				}
+			}
+			
+			if(addressesList.size()>0){
+				try {
+					Email email = new Email();
+					email.setSubject("There is a "+costType+" task "+approveDetail+" pending your approve");
+					email.setContent("There is a "+costType+" task "+approveDetail+" pending your approve. Pls login system to approve.");
+					systemEmailService.sendEmail(email, addressesList);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
 			}
 		}
 	}

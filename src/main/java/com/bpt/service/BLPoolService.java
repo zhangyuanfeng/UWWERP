@@ -98,7 +98,7 @@ public class BLPoolService {
 				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 1";
 
 		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {
-			sql += " AND pcr.resource_ref like '%" + bLPoolRequest.getResourceRef() + "%'";
+			sql += " AND ccr.resource_ref like '%" + bLPoolRequest.getResourceRef() + "%'";
 		}
 
 		if (bLPoolRequest.getbLRef() != null && !bLPoolRequest.getbLRef().isEmpty()) {

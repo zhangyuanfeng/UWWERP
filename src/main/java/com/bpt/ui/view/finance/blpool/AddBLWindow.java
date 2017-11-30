@@ -248,7 +248,7 @@ public class AddBLWindow extends Window {
 	}
 
 	private Button buildDPBtn() {
-		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLDA);
+		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLDP);
 		submitBtn.setInfo("Do you want to Insert these bls into the DP BL Pool?");
 		submitBtn.setWidth("300px");
 		submitBtn.addStyleName("erp-btn erp-primary");

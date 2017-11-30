@@ -37,7 +37,10 @@ public class EmailService {
 		properties.put("password", emailConfiguration.getPassword());
 
 		// SSL 安全套接字连接
-		//properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+		if(emailConfiguration.getHost().contains("qq.com")){
+			properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+		}
+		
 		properties.setProperty("mail.smtp.socketFactory.port", emailConfiguration.getPort());
 		properties.setProperty("mail.smtp.socketFactory.fallback", "false");
 	}

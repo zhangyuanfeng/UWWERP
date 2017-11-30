@@ -1527,6 +1527,7 @@ public class StringConstants {
 
 	public static final String SERVER_UAT = "UAT";
 	public static final String SERVER_BP = "BP";
+	public static final String SERVER_BPT = "BPT";
 
 	public static final String Remaining_Amount = "Remaining Amount";
 	public static final String Settling_Amt = "Settling Amt";
