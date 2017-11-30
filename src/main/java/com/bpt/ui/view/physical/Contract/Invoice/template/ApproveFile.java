@@ -456,8 +456,14 @@ public class ApproveFile {
 		System.out.println("Bal:"+decimalFormat.format(balanceAmount));
 		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));
 		main.put("${englishAmount}", "(Say Total U.S. Dollars "+englishAmount);
-		// 计算Price
-		unitPrice(contractresource, componentNameList, main);
+		
+		try{
+			// 计算Price
+			unitPrice(contractresource, componentNameList, main);
+		}catch(Exception e){
+			e.printStackTrace();
+			return map;
+		}
 
 		return map;
 	}
