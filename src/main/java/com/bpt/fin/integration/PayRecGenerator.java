@@ -1,6 +1,7 @@
 package com.bpt.fin.integration;
 
 import java.lang.reflect.InvocationTargetException;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -32,7 +33,9 @@ public class PayRecGenerator implements FinGenerator {
 	private final Logger logger = LoggerFactory.getLogger(PayRecGenerator.class);
 
 	public void process(Date startDate, Date endDate) {
-		
+		Date da = new Date();
+		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		String subDateFolder = sdf.format(da);
 		
 		List<PayRecIntegrationData>list = svc.findByInvDate(startDate,endDate);
 		
@@ -52,7 +55,7 @@ public class PayRecGenerator implements FinGenerator {
 			//only process the rows that is ready for xml generation
 			if(isReady){
 				try{
-					generateFile(getFilePath(id),new FinIntegrationPayRecConst(),"Pay_RecList","Pay_Rec",listData.toArray());
+					generateFile(getFilePath(subDateFolder,id),new FinIntegrationPayRecConst(),"Pay_RecList","Pay_Rec",listData.toArray());
 					
 					for (PayRecIntegrationData d : listData){
 						d.setPostFlag(PostFlagConst.File_Gen_Success);
@@ -72,8 +75,11 @@ public class PayRecGenerator implements FinGenerator {
 		}
 	}
 
-	private String getFilePath(String data){
-		return "d:/ARAP_Inoivce/"+data.replaceAll("/", "-")+".xml";
+	private String getFilePath(String subDateFolder, String data){
+//		Date d = new Date();
+//		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		return "d:/ARAP_Inoivce/Payrec/"+subDateFolder+"/"+data.replaceAll("/", "-")+".xml";
+//		return "d:/ARAP_Inoivce/"+data.replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
