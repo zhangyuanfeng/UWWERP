@@ -81,8 +81,11 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
-	
+
 	private BigDecimal percentage;
+
+	@Column(name = "supplier_invoice_number")
+	private String supplierInvoiceNumber;
 
 	public ContractInvoiceHistory() {
 	}
@@ -254,7 +257,15 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 	public void setPercentage(BigDecimal percentage) {
 		this.percentage = percentage;
 	}
-	
+
+	public String getSupplierInvoiceNumber() {
+		return supplierInvoiceNumber;
+	}
+
+	public void setSupplierInvoiceNumber(String supplierInvoiceNumber) {
+		this.supplierInvoiceNumber = supplierInvoiceNumber;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractInvoice contractInvoice = (ContractInvoice) obj;
@@ -296,8 +307,9 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 			this.updateBy = null;
 		}
 		this.updateTime = contractInvoice.getUpdateTime();
-		
+
 		this.percentage = contractInvoice.getPercentage();
+		this.supplierInvoiceNumber = contractInvoice.getSupplierInvoiceNumber();
 	}
 
 }

@@ -138,6 +138,7 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
+		table.setColumnHeader("supplierInvoiceNumber", StringConstants.SUPPLIER_INVOICE_NUMBER);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -288,11 +289,11 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 				});
 				operationLayout.addComponents(browseButton);
 
-				//判断当前发票是否可以Cancel
+				// 判断当前发票是否可以Cancel
 				List<ContractPayment> contractPayments = contractPaymentDetailService
 						.findContractPaymentByInvoice(elementData);
 				boolean isCanceled = contractPayments.size() == 0;
-				
+
 				// 编辑按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT
 						|| elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
@@ -363,8 +364,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 			}
 		});
 
-		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
-				"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
 	}
@@ -408,6 +407,14 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(sortInvoice(contractInvoiceService.findByContract(contract)));
+
+		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+					"currency", "status", "PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
+		} else {
+			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+					"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
+		}
 	}
 
 	// 利用java8Stream排序Invoice，Cancel放在最后,杀鸡焉用宰牛刀
