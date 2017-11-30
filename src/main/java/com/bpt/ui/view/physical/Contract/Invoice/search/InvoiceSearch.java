@@ -223,7 +223,7 @@ public class InvoiceSearch extends CustomComponent {
 
 				//判断当前发票是否可以Cancel
 				List<ContractPayment> contractPayments = contractPaymentDetailService
-						.findActivePaymentByContractInvoice(elementData,ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
+						.findActivePaymentByContractInvoice(contractInvoice,ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
 				boolean isCanceled = contractPayments.size() == 0;
 				
 				// 编辑按钮
