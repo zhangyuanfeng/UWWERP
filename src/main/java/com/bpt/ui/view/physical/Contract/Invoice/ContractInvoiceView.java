@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.math.BigDecimal;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.text.DecimalFormat;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -75,7 +77,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractInvoiceView extends CustomComponent implements View, InvoiceRefresh {
+public class ContractInvoiceView extends CustomComponent implements InvoiceRefresh {
 
 	private Contract contract;
 
@@ -114,6 +116,8 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 	private AddContractInvoiceWindow addContractInvoiceWindow;
 
 	private ERPPanel panel;
+
+	private DecimalFormat decimalFormater = new DecimalFormat(",##0.00#");
 
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -271,27 +275,51 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 		table.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractInvoice elementData = (ContractInvoice) itemId;
+				ContractInvoice contractInvoice = (ContractInvoice) itemId;
+				List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
+						.findByContractInvoice(contractInvoice);
+				if (contractPaymentDetails.size() == 0)
+					return null;
 
-				List<ContractPayment> list = contractPaymentDetailService.findContractPaymentByInvoice(elementData);
-
-				StringBuffer sb = new StringBuffer();
-				if (ObjectUtils.isEmpty(list)) {
-					return new Label();
-				} else {
-					for (ContractPayment tmp : list) {
-
-						if (tmp.getPaymentStatus() == null) {
-							continue;
-						} else {
-							sb.append(sb.toString().equals("") ? "" : "/ ").append(tmp.getPaymentRef()).append(": ")
-									.append(tmp.getPaymentStatus().getName());
-						}
+				// 汇总付款
+				BigDecimal allPaymentAmount = new BigDecimal("0");
+				Map<Integer, BigDecimal> paymentMap = new HashMap<>();
+				for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+					// 计算每个付款总额
+					Integer paymentId = contractPaymentDetail.getPaymentId();
+					if (paymentMap.containsKey(paymentId)) {
+						BigDecimal paymentAmount = paymentMap.get(paymentId);
+						paymentAmount = paymentAmount.add(contractPaymentDetail.getAmount());
+						paymentMap.put(paymentId, paymentAmount);
+					} else {
+						paymentMap.put(paymentId, contractPaymentDetail.getAmount());
 					}
+					// 计算所有付款总额
+					allPaymentAmount = allPaymentAmount.add(contractPaymentDetail.getAmount());
 				}
 
-				return new Label(sb.toString());
+				StringBuffer buffer = new StringBuffer();
+				buffer.append(allPaymentAmount.equals(contractInvoice.getAmount()) ? "AllSettled " : "PartialSettled ");
 
+				for (Entry<Integer, BigDecimal> entry : paymentMap.entrySet()) {
+					BigDecimal paymentAmount = entry.getValue();
+					ContractPayment payment = contractPaymentService.findById(entry.getKey());
+					if (payment.getPaymentRef() == null || payment.getPaymentRef().isEmpty()) {
+						buffer.append("未知编号");
+					} else {
+						buffer.append(payment.getPaymentRef());
+					}
+					buffer.append(":已结算").append(decimalFormater.format(paymentAmount)).append("金额");
+					buffer.append(" ").append(payment.getPaymentStatus().getName());
+					buffer.append("/ ");
+				}
+
+				String result = buffer.toString();
+				// 去掉最后面的斜杠
+				if (result.lastIndexOf("/") == result.length() - 2) {
+					result = result.subSequence(0, buffer.length() - 3).toString();
+				}
+				return new Label(result);
 			}
 		});
 
@@ -560,12 +588,6 @@ public class ContractInvoiceView extends CustomComponent implements View, Invoic
 	public void refresh() {
 		// TODO Auto-generated method stub
 		initDate(contract);
-	}
-
-	@Override
-	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
-
 	}
 
 }
