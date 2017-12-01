@@ -105,52 +105,60 @@ public class PNLView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
-		List<Object> temp=new ArrayList<Object>();
-		List<Object> tempSum=new ArrayList<Object>();
-		List<Map<String,Object>> tempPNL = new ArrayList<Map<String,Object>>();
-		for(Map<String,Object> data:datas){		
+		List<Object> temp = new ArrayList<Object>();
+		List<Object> tempSum = new ArrayList<Object>();
+		List<Map<String, Object>> tempPNL = new ArrayList<Map<String, Object>>();
+		for (Map<String, Object> data : datas) {
 			BigDecimal ex;
 			BigDecimal im;
-			if(data.get("ExportAmount")!=null&&(new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0"))>0){
-				ex=new BigDecimal(data.get("ExportAmount").toString());
-			}else if(data.get("Market_Amount")!=null){
-				ex=new BigDecimal(data.get("Market_Amount").toString()); 
-			}else{
+			if (data.get("ExportAmount") != null
+					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
+				ex = new BigDecimal(data.get("ExportAmount").toString());
+			} else if (data.get("Market_Amount") != null) {
+				ex = new BigDecimal(data.get("Market_Amount").toString());
+			} else {
 				data.put("PNL", null);
 				continue;
 			}
-			
-			if(data.get("Sell_Weight")!=null&&data.get("BL_Weight")!=null){
-				if(data.get("ImportAmount")!=null){
-					BigDecimal immportAmount =new BigDecimal(data.get("ImportAmount").toString()); 
-					immportAmount = immportAmount.multiply((new BigDecimal(data.get("Sell_Weight").toString())).divide(new BigDecimal(data.get("BL_Weight").toString()),8,RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+
+			if (data.get("Sell_Weight") != null && data.get("BL_Weight") != null) {
+				if (data.get("ImportAmount") != null) {
+					BigDecimal immportAmount = new BigDecimal(data.get("ImportAmount").toString());
+					immportAmount = immportAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
 					data.put("ImportAmount", immportAmount);
 				}
-				if(data.get("ImportAmount_Forcast")!=null){
-					BigDecimal ImportAmountForcast =new BigDecimal(data.get("ImportAmount_Forcast").toString()); 
-					ImportAmountForcast = ImportAmountForcast.multiply((new BigDecimal(data.get("Sell_Weight").toString())).divide(new BigDecimal(data.get("BL_Weight").toString()),8,RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+				if (data.get("ImportAmount_Forcast") != null) {
+					BigDecimal ImportAmountForcast = new BigDecimal(data.get("ImportAmount_Forcast").toString());
+					ImportAmountForcast = ImportAmountForcast
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
 					data.put("ImportAmount_Forcast", ImportAmountForcast);
 				}
-				if(data.get("Market_Amount")!=null){
-					BigDecimal MarketAmount =new BigDecimal(data.get("Market_Amount").toString()); 
-					MarketAmount = MarketAmount.multiply((new BigDecimal(data.get("Sell_Weight").toString())).divide(new BigDecimal(data.get("BL_Weight").toString()),8,RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+				if (data.get("Market_Amount") != null) {
+					BigDecimal MarketAmount = new BigDecimal(data.get("Market_Amount").toString());
+					MarketAmount = MarketAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
 					data.put("Market_Amount", MarketAmount);
 				}
 			}
-			
-			if(data.get("ImportAmount")!=null){
-				im=new BigDecimal(data.get("ImportAmount").toString());
-			}else if(data.get("ImportAmount_Forcast")!=null){
-				im=new BigDecimal(data.get("ImportAmount_Forcast").toString());
-			} else{
+
+			if (data.get("ImportAmount") != null) {
+				im = new BigDecimal(data.get("ImportAmount").toString());
+			} else if (data.get("ImportAmount_Forcast") != null) {
+				im = new BigDecimal(data.get("ImportAmount_Forcast").toString());
+			} else {
 				data.put("PNL", null);
 				continue;
 			}
-			
-				
+
 			data.put("PNL", ex.subtract(im));
 		}
-
 
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
@@ -175,6 +183,9 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("Market_Amount", BigDecimal.class.getName());
 		tabsMap.put("ExportAmount", BigDecimal.class.getName());
 		tabsMap.put("PNL", BigDecimal.class.getName());
+		tabsMap.put("CommodityName", String.class.getName());
+		tabsMap.put("CommodityDescription", String.class.getName());
+		tabsMap.put("LoadMoisture", BigDecimal.class.getName());
 
 		headerEndatas.put("resource_ref", "Ref");
 		headerEndatas.put("ship_name", "Ship Name");
@@ -199,6 +210,9 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("Market_Amount", "Market_Amount");
 		headerEndatas.put("ExportAmount", "ExportAmount");
 		headerEndatas.put("PNL", "PNL");
+		headerEndatas.put("CommodityName", "Resource Name");
+		headerEndatas.put("CommodityDescription", "Resource Group");
+		headerEndatas.put("LoadMoisture", "H2O");
 	}
 
 	/**
@@ -219,8 +233,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("PNL Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(
-				new StreamResource(tableExport, "PNL Report.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "PNL Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTable.addValueChangeListener(e -> {
@@ -234,11 +247,10 @@ public class PNLView extends CustomComponent implements BaseView {
 			tableExport.clear();
 			tableExport.initData("PNL Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tableExport, "PNL Report.xlsx"));
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "PNL Report.xlsx"));
 			downloader.extend(exportBT);
 		});
-		
+
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
@@ -264,7 +276,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	@SuppressWarnings({ "unchecked"})
+	@SuppressWarnings({ "unchecked" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
 				"0f9e4c25-897a-11e7-8868-005056be5fdf");
@@ -273,7 +285,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		// 设置多选查询列
 		filterGenerator.setSelectFilterColumns("resource_ref", "ship_name", "Regard_As", "Sell_To");
 		// 设置计算列
-		filterGenerator.setCalFilterColumns("ImportAmount", "ExportAmount","PNL");
+		filterGenerator.setCalFilterColumns("ImportAmount", "ExportAmount", "PNL");
 		filterTable.setFilterGenerator(filterGenerator);
 
 		filterTable.setFilterBarVisible(true);
