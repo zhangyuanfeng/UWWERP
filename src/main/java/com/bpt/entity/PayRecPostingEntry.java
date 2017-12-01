@@ -5,17 +5,24 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 @Entity(name = "payrec_posting_entry")
-public class PayRecIntegrationData {//extends FinIntegrationBase {
+public class PayRecPostingEntry {//extends FinIntegrationBase {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	@Column(name="id")
 	private Integer id;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "log_id")
+	private FinPostingLog log;
+	
 	@Column(name = "doc_type")
 	private String docType ;
 	@Temporal(TemporalType.DATE)
@@ -96,11 +103,12 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 	private String dc;
 	
 	
-	public PayRecIntegrationData(){
+	public PayRecPostingEntry(){
 
 	}
 
-	public PayRecIntegrationData(String docType,
+	public PayRecPostingEntry(FinPostingLog log, 
+			String docType,
 			Date payRecDate,
 			String payRecNo,
 			String ccy,
@@ -108,6 +116,7 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 			BigDecimal originalAMT ,
 			BigDecimal localAMT ,
 			String action){
+		setLogId(log);
 		setDocType(docType);
 		setPayRecDate(payRecDate);
 		setPayRecNo(payRecNo);
@@ -119,7 +128,7 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 
 	}
 	//generate class instance without description, arap account and phase. These 3 fields will be filled later
-	public PayRecIntegrationData(String docType,
+	public PayRecPostingEntry(String docType,
 			Date payRecDate,
 			String payRecNo,
 			String resourceNo,
@@ -288,6 +297,14 @@ public class PayRecIntegrationData {//extends FinIntegrationBase {
 
 	public void setPostFlag(Integer postFlag) {
 		this.postFlag = postFlag;
+	}
+
+	public FinPostingLog getLog() {
+		return log;
+	}
+
+	public void setLogId(FinPostingLog log) {
+		this.log = log;
 	}
 
 }

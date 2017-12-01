@@ -5,18 +5,24 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 @Entity(name = "inv_posting_entry")
-public class ArApIntegrationData extends FinIntegrationBase {
+public class InvPostingEntry extends FinIntegrationBase {
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	@Column(name="id")
 	private Integer id;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "log_id")
+	private FinPostingLog log;
 	@Column(name = "doc_type")
 	private String docType ;
 	@Temporal(TemporalType.DATE)
@@ -82,11 +88,11 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	@Column(name = "post_flag")
 	private Integer postFlag;
 	
-	public ArApIntegrationData(){
+	public InvPostingEntry(){
 		
 	}
 	//generate class instance without description, arap account and phase. These 3 fields will be filled later
-	public ArApIntegrationData(String docType,
+	public InvPostingEntry(String docType,
 			Date invDate,
 			String invNo,
 			String resourceNo,
@@ -334,6 +340,12 @@ public class ArApIntegrationData extends FinIntegrationBase {
 	}
 	public void setCompanyId(Integer companyId) {
 		this.companyId = companyId;
+	}
+	public FinPostingLog getLog() {
+		return log;
+	}
+	public void setLogId(FinPostingLog log) {
+		this.log = log;
 	}
 	
 }

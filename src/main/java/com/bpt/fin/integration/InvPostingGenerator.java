@@ -16,34 +16,38 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
-import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.InvPostingEntry;
+import com.bpt.entity.FinPostingLog;
 import com.bpt.service.FinPostingLogService;
 import com.bpt.service.InvPostingEntryService;
 import com.constant.FinIntegrationConst;
-import com.constant.FinPostingTypeConst;
 import com.constant.ItemEnum;
 import com.constant.PostFlagConst;
 @Configuration
-public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
+public class InvPostingGenerator implements FinGenerator{// implements JavaDelegate {
 	
 	@Autowired
 	private InvPostingEntryService svc;
 	@Autowired
 	private FinPostingLogService finPostingLogSvc;
-	private final Logger logger = LoggerFactory.getLogger(ArApGenerator.class);
+	private final Logger logger = LoggerFactory.getLogger(InvPostingGenerator.class);
 	
 	// an invoice should only appear twice at most - confirmed and cancel (if there is any)
 	
 	public void process(Date startDate, Date endDate){
+		// starting a log
+		FinPostingLog log = finPostingLogSvc.startNewLog("INVOICE", startDate, endDate);
+		
+		
 		//process the confirmed
-		List<ArApIntegrationData>confirmedList = svc.findByInvDate(startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
+		List<InvPostingEntry>confirmedList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
 		svc.save(confirmedList);
 		//process the failed
- 		List<ArApIntegrationData>failedList = svc.findByPostFlagFailed();
+ 		List<InvPostingEntry>failedList = svc.findByPostFlagFailed();
  		//find latest info for failed list
- 		List<ArApIntegrationData>updateFailedList = svc.findByInvDate(null,null,failedList,null);
+ 		List<InvPostingEntry>updateFailedList = svc.findByInvDate(log,null,null,failedList,null);
 		//update everything except id
- 		for(ArApIntegrationData toSave : updateFailedList){
+ 		for(InvPostingEntry toSave : updateFailedList){
  			toSave.setId(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getId());
  			toSave.setAction(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getAction());
  			svc.save(toSave);
@@ -51,22 +55,25 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
  		//generate file
  		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
 		
- 		//process the cancel
-		List<ArApIntegrationData>cancelList = svc.findByInvDate(startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Cancel.getId());
-		cancelList = processCancel(cancelList);
+ 		//process the cancel - if invoice is cancel in the system. 
+ 		
+		List<InvPostingEntry>cancelList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Cancel.getId());
+		
 		svc.save(cancelList);
-		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+		cancelList = processCancel(cancelList);
 		
 		// generate file at last
- 				
+		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+		
+		finPostingLogSvc.updateEndTime(log);
 	}
 	
-	private void generateFile(List<ArApIntegrationData> list){
+	private void generateFile(List<InvPostingEntry> list){
 		Date da = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
 		String subDateFolder = sdf.format(da);
 		
-		for(ArApIntegrationData d: list){
+		for(InvPostingEntry d: list){
 			//only process the rows that is ready for xml generation
 			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
 				try{
@@ -89,13 +96,13 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 
 	//for cancelled, if will needed to generate a reversal if the file if it is previously generated
 	//if not posted before mark with 
-	private List<ArApIntegrationData> processCancel(List<ArApIntegrationData> list){
-		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
+	private List<InvPostingEntry> processCancel(List<InvPostingEntry> list){
+		List<InvPostingEntry> result = new ArrayList<InvPostingEntry>();
 		
-		for(ArApIntegrationData d:list){
+		for(InvPostingEntry d:list){
 			
 			//for all cancellation the reversal should be filed
-			ArApIntegrationData prevPost = svc.findByInvNoAndAction(d.getInvNo(),"M");
+			InvPostingEntry prevPost = svc.findByInvNoAndAction(d.getInvNo(),"M");
 			
 			if(prevPost == null){
 				
@@ -107,12 +114,8 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		return result;
 	}
 	
-	private String getFilePath(String subDateFolder, ArApIntegrationData data){
-//		Date d = new Date();
-//		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+	private String getFilePath(String subDateFolder, InvPostingEntry data){
 		return "d:/ARAP_Inoivce/Invoice/"+subDateFolder+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
-		//return "d:/ARAP_Inoivce/"+data.getInvNo().replaceAll("/", "-")+".xml";
-		
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {
@@ -126,9 +129,7 @@ public class ArApGenerator implements FinGenerator{// implements JavaDelegate {
 		Date startDate = cal.getTime();
 		try{
 			logger.info("------------------ Activit Timer Task Called ------------------------");
-			int logId = finPostingLogSvc.createLog(FinPostingTypeConst.PayRec_Posting, startDate);
 			process(startDate,endDate);
-			finPostingLogSvc.updateEndTime(logId);
 			logger.info("------------------ Activit Timer Task Succeed ------------------------");
 		}catch(Exception e){
 			e.printStackTrace();

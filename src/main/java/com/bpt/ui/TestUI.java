@@ -2,8 +2,8 @@ package com.bpt.ui;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.bpt.fin.integration.ArApGenerator;
-import com.bpt.fin.integration.PayRecGenerator;
+import com.bpt.fin.integration.InvPostingGenerator;
+import com.bpt.fin.integration.PayRecPostingGenerator;
 import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
@@ -17,9 +17,9 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class TestUI extends UI {
 
 	@Autowired
-	private ArApGenerator arapGen;
+	private InvPostingGenerator arapGen;
 	@Autowired
-	private PayRecGenerator payRecGen;
+	private PayRecPostingGenerator payRecGen;
 	@Override
 	protected void init(VaadinRequest request) {
 		// TODO Auto-generated method stub
