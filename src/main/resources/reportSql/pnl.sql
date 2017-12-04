@@ -29,9 +29,13 @@ sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
 sell.ExportAmount,
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD'
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+cm.cn_name 'CommodityName',
+cm.description 'CommodityDescription',
+lm.`value` 'LoadMoisture'
 FROM
 	contractresource /*上家、船名*/
+LEFT JOIN commodity cm ON cm.id = contractresource.commodity_id
 LEFT JOIN (
 	SELECT
 		contract.id,
@@ -91,6 +95,15 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) dmt ON dmt.contractresource_id = contractresource.id /*首款费用*/
+LEFT JOIN (
+	SELECT
+		rc.contractresource_id,
+		rc.`value` 
+	FROM
+		resource_component rc
+	WHERE rc.component_id = 9 AND rc.component_value_stage LIKE '%|Load|%'
+	GROUP BY rc.contractresource_id
+) lm ON lm.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pro2.contractresource_id,
