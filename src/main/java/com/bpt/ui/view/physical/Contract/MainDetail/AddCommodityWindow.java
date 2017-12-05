@@ -1835,7 +1835,7 @@ public class AddCommodityWindow extends Window {
 								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourceComponentService.save(resourcecomponentWMT);
 
-			} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
+			} else {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				Item contractEvent = new Item();

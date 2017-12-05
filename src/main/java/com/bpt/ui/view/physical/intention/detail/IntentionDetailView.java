@@ -1033,7 +1033,7 @@ public class IntentionDetailView extends CustomComponent {
 								.divide(new BigDecimal("100")));
 				resourceComponentService.save(resourcecomponentWMT);
 
-			} else if (resourceItem.getUint().getName().equals("WMT")) {
+			} else {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
