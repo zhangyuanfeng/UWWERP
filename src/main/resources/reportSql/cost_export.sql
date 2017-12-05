@@ -192,7 +192,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -215,7 +215,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id = 140 AND invoice_status_id IN (63, 64, 152, 153)
+			invoice_type_id = 140 AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) advance1 ON advance1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
@@ -266,7 +266,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -289,7 +289,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id = 141 AND invoice_status_id IN (63, 64, 152, 153)
+			invoice_type_id = 141 AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
@@ -340,7 +340,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -363,7 +363,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id = 155 AND invoice_status_id IN (63, 64, 152, 153)
+			invoice_type_id = 155 AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) pa1 ON pa1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
@@ -422,7 +422,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -445,7 +445,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id = 156 AND invoice_status_id IN (63, 64, 152, 153)
+			invoice_type_id = 156 AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) final1 ON final1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
@@ -497,7 +497,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -574,7 +574,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'
@@ -655,7 +655,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 				CASE
-			WHEN contract_invoice.invoice_status_id IN (63, 64, 152, 153) THEN
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'
 			ELSE
 				'未出票'

@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.bpt.BPTSettings;
 import com.bpt.entity.Item;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketElementTmp;
@@ -56,6 +57,8 @@ public class MarketElementTmpService {
 	private MarketElementTmpService marketElementTmpService;
 	@Autowired
 	private UserService userService;
+    @Autowired
+    BPTSettings bptSettings;
 	
 	private final Logger logger = LoggerFactory.getLogger(MarketElementTmpService.class);
 
@@ -297,6 +300,13 @@ public class MarketElementTmpService {
 	// 每天早上10点运行一次
 	@Scheduled(cron = "0 0 10 * * ?")
 	public void uploadTask() {
+		
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("cronJob turnon");
+		}else{
+			logger.info("cronJob turnoff");
+			return;
+		}
 		logger.info("MarketElementUploadService Start....");
 
 		// 根据指定路径读取文件列表

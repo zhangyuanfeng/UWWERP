@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.bpt.BPTSettings;
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
@@ -63,6 +64,8 @@ public class ScheduleService {
 	private RMBUSDInterface rmbUSDInterface;
 	@Autowired
 	private RMBHKDInterface rmbHKDInterface;
+    @Autowired
+    BPTSettings bptSettings;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	@Autowired
@@ -70,35 +73,27 @@ public class ScheduleService {
 
 	@Scheduled(cron = "0 0 0 * * ?")
 	public void contractRemind() throws Exception {
-
-		logger.info("ScheduleServoce...");
-		contractRemindServiceDelegate.execute(null);
-		logger.info("ScheduleServoce...end");
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("ScheduleServoce...");
+			contractRemindServiceDelegate.execute(null);
+			logger.info("ScheduleServoce...end");
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 
 	// 新浪期货数据
 	@Scheduled(cron = "0 30 16 * * ?")
 	public void sinaData() throws Exception {
-		logger.info("SinaInterface...start");
-		sinaInterface.synchronousData();
-		logger.info("SinaInterface...end");
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("SinaInterface...start");
+			sinaInterface.synchronousData();
+			logger.info("SinaInterface...end");
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 
-	/**
-	 * 读取远程Swap数据
-	 * 
-	 * @throws Exception
-	 */
-	// @Scheduled(cron = "0 */5 * * * ?")// (cron = "0 0 22 * * ?")
-	// public void ReadSwapRemoteData() throws Exception {
-	// TsiSwapRemoteExcel tsiSwapRemoteExcel = new TsiSwapRemoteExcel();
-	// ByteArrayInputStream inputStream = (ByteArrayInputStream)
-	// tsiSwapRemoteExcel.getStream();
-	//
-	// List<TSISwap> list = tsiSwapRemoteExcel.readData(inputStream, 2, 6);
-	//
-	// tsiSwapTmpService.save(list);
-	// }
 
 	/**
 	 * 读取本地Swap数据
@@ -118,8 +113,11 @@ public class ScheduleService {
 //
 //			tsiSwapTmpService.save(list);
 //		}
-
-		marketValueListinerInterface.savefutureValue();
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			marketValueListinerInterface.savefutureValue();
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 	
 	@Scheduled(cron = "0 0 4 * * ?")
@@ -134,8 +132,11 @@ public class ScheduleService {
 //
 //			tsiSwapTmpService.save(list);
 //		}
-
-		marketValueListinerInterface.savefutureValue();
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			marketValueListinerInterface.savefutureValue();
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 	
 	// 读取美元外汇数据
@@ -172,16 +173,24 @@ public class ScheduleService {
 
 	@Scheduled(cron = "0 00 08 * * ?")
 	public void resouceCheck() throws Exception {
-		logger.info("ResourceBalance...start");
-		contractresourceService.resourceBalance();
-		logger.info("ResourceBalance...end");
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 	
 	@Scheduled(cron = "0 00 12 * * ?")
 	public void resouceCheckIntraDay() throws Exception {
-		logger.info("ResourceBalance...start");
-		contractresourceService.resourceBalance();
-		logger.info("ResourceBalance...end");
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
+		}else{
+			logger.info("cronJob turnoff");
+		}
 	}
 
 	// 股票资金

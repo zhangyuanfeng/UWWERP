@@ -797,7 +797,7 @@ LEFT JOIN (
 --
 WHERE
 	contractall.role_id = 1
-AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,24,25) 
+AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 
 ORDER BY
 	contractall.contract_id DESC
 

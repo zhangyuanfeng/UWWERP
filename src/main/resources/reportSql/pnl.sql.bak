@@ -29,9 +29,13 @@ sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
 sell.ExportAmount,
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD'
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+cm.cn_name 'CommodityName',
+cm.description 'CommodityDescription',
+lm.`value` 'LoadMoisture'
 FROM
 	contractresource /*上家、船名*/
+LEFT JOIN commodity cm ON cm.id = contractresource.commodity_id
 LEFT JOIN (
 	SELECT
 		contract.id,
@@ -84,13 +88,43 @@ LEFT JOIN (
 				resource_component rc
 			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9
+				rc.component_id = 9 and rc.bl is not null and rc.event_id is null and rc.dd_id is null
 			ORDER BY
 				rch.update_date DESC
 		) t
 	GROUP BY
 		t.contractresource_id
 ) dmt ON dmt.contractresource_id = contractresource.id /*首款费用*/
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		t.`value` AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`,
+				rch.update_date
+			FROM
+				resource_component rc
+			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
+			WHERE
+				rc.component_id = 9 and rc.bl is null and rc.event_id is not null and rc.dd_id is null
+			ORDER BY
+				rch.update_date DESC
+		) t
+	GROUP BY
+		t.contractresource_id
+) dmt_contract ON dmt.contractresource_id = contractresource.id /*首款费用*/
+LEFT JOIN (
+	SELECT
+		rc.contractresource_id,
+		rc.`value` 
+	FROM
+		resource_component rc
+	WHERE rc.component_id = 9 AND rc.component_value_stage LIKE '%|Load|%'
+	GROUP BY rc.contractresource_id
+) lm ON lm.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pro2.contractresource_id,

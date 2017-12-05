@@ -1208,6 +1208,11 @@ public class ContractDetailMainView extends CustomComponent {
 			formService.submitStartFormData(processDefintition.getId(), variables);
 		}
 
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		for(Contractresource resource:resourceList){
+			blResourceMappingService.cancelResource(resource);
+		}
+		
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 		ContractStatus cs = new ContractStatus();
@@ -1288,6 +1293,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
+		
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		for(Contractresource resource:resourceList){
+			blResourceMappingService.cancelResource(resource);
+		}
 
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
@@ -1303,6 +1313,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
+		
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		for(Contractresource resource:resourceList){
+			blResourceMappingService.cancelResource(resource);
+		}
 
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();

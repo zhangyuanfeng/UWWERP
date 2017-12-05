@@ -178,7 +178,7 @@ public class SelectInvoiceWindow extends Window {
 
 		table.setVisibleColumns("select", "id","invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount", "balAmount",
 				"currency");
-
+		table.setPageLength(5);
 		mainLayout.addComponent(table);
 
 		// 提交

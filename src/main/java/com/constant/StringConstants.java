@@ -1636,6 +1636,8 @@ public class StringConstants {
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
 	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
+	
+	public static final String CONFIRM_PREINSURANCE = "Do you want to confirm perinsurance this vessel!";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";

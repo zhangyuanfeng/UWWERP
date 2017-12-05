@@ -133,9 +133,9 @@ public class ExpressionCalculateService {
 			public int compare(String a, String b) {
 				a.compareTo(b);
 				if (a.length() >= b.length()) {
-					return 1;
-				} else {
 					return -1;
+				} else {
+					return 1;
 				}
 			}
 		});
@@ -351,6 +351,18 @@ public class ExpressionCalculateService {
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
 
+			// 按照字符串长度倒序排序
+			Collections.sort(elements, new Comparator<String>() {
+				public int compare(String a, String b) {
+					a.compareTo(b);
+					if (a.length() >= b.length()) {
+						return -1;
+					} else {
+						return 1;
+					}
+				}
+			});
+			
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
 					expreessionString = expreessionString + elements.get(i);
@@ -363,6 +375,8 @@ public class ExpressionCalculateService {
 				parameters.addParameter((String) elements.get(i), elementValue);
 			}
 
+			userexpression = userexpression.replaceAll(",-", ",0-");
+			
 			expreessionString = expreessionString + ")=" + userexpression;
 
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
@@ -463,6 +477,18 @@ public class ExpressionCalculateService {
 
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
+			
+			// 按照字符串长度倒序排序
+			Collections.sort(elements, new Comparator<String>() {
+				public int compare(String a, String b) {
+					a.compareTo(b);
+					if (a.length() >= b.length()) {
+						return -1;
+					} else {
+						return 1;
+					}
+				}
+			});
 
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
@@ -480,9 +506,10 @@ public class ExpressionCalculateService {
 					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
 				parameters.addParameter((String) elements.get(i), elementValue);
-
 			}
 
+			userexpression = userexpression.replaceAll(",-", ",0-");
+			
 			expreessionString = expreessionString + ")=" + userexpression;
 
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,

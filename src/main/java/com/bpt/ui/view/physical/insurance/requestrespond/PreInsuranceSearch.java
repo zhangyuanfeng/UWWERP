@@ -8,9 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.PreInsurance;
+import com.bpt.entity.Ship;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.service.PreInsuranceService;
+import com.bpt.service.ShipService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -39,6 +44,10 @@ public class PreInsuranceSearch extends CustomComponent {
 	private PreInsuranceService preInsuranceService;
 	@Autowired
 	private PreInsuranceSearchService preInsuranceSearchService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ShipService shipService;
 
 	private Button searchBtn;
 
@@ -101,7 +110,7 @@ public class PreInsuranceSearch extends CustomComponent {
 				if (StringUtils.isTrimEmpty(response.getPreInsuranced())) {
 					// 按钮
 					ConfirmButton confirmButton = new ConfirmButton(StringConstants.Confirm,
-							StringConstants.CONFIRM_CONFIRM);
+							StringConstants.CONFIRM_PREINSURANCE);
 					confirmButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(confirmButton);
 
@@ -136,12 +145,16 @@ public class PreInsuranceSearch extends CustomComponent {
 	}
 
 	private void ConfirmOperation(PreInsuranceResponse response) {
-		PreInsurance preInsurance = preInsuranceService.findById(response.getPreInsuranceId());
-
-		preInsurance.setPreInsuranced("Yes");
-
-		preInsuranceService.save(preInsurance);
-
+		Contractresource resource = contractresourceService.findByResourceRef(response.getResourceRef());
+		Ship ship = shipService.findByName(response.getVesselName());
+		if(resource!=null && ship!=null ){
+			List<PreInsurance> preInsuranceList = preInsuranceService.findByContractAndVessel(resource.getContract(), ship);
+			
+			for(PreInsurance preInsurance:preInsuranceList){
+				preInsurance.setPreInsuranced("Yes");
+				preInsuranceService.save(preInsurance);
+			}
+		}
 		updateData();
 	}
 

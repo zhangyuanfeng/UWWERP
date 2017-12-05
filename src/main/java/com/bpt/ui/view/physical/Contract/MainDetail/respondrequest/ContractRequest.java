@@ -19,14 +19,15 @@ public class ContractRequest {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		String sql = " select c.id as contractId, c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
-				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_code as broker,"
-				+ "  co.company_code as counterparty, cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
+				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
+				+ "  co.company_name as counterparty, cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
 				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan"
 				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
 				+ "	 left join  company  bc on bc.id=c.broker_id"
+				+ "	 left join  company  rc on rc.id=c.regard_counterparty_id"
 				+ "	 left join company_team ct on ct.id =c.cost_center"
 				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
 				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "

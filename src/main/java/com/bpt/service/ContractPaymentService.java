@@ -7,10 +7,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.bpt.BPTSettings;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -40,6 +43,11 @@ public class ContractPaymentService {
 	
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
+	
+    @Autowired
+    BPTSettings bptSettings;
+
+	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
 	public ContractPayment findById(Integer id) {
 		return contractPaymentRepository.findById(id);
@@ -171,6 +179,12 @@ public class ContractPaymentService {
 	
 	@Scheduled(cron = "0 00 12 * * ?")
 	public void autoLinkLCPayment(){
+		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+			logger.info("cronJob turnon");
+		}else{
+			logger.info("cronJob turnoff");
+			return;
+		}
 		List<ContractPayment> paymentList = contractPaymentRepository.findByPendingLCPayment();
 		for(ContractPayment payment:paymentList){
 			System.out.println("paymentId"+payment.getId());
