@@ -30,6 +30,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -256,15 +257,14 @@ public class PaymentSearch extends CustomComponent {
 								// 数据主键
 								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list();
 
-						paymentHistoricProcessInstances.addAll(historyService
-						.createHistoricProcessInstanceQuery()
-						// 流程定义名称
-						.processDefinitionKey("TTPaymentConfirm")
-						// 数据类型
-						.variableValueEquals("eventType", "Payment")
-						// 数据主键
-						.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list());
-						
+						paymentHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("TTPaymentConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Payment")
+								// 数据主键
+								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list());
+
 						for (HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
@@ -302,6 +302,24 @@ public class PaymentSearch extends CustomComponent {
 					});
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
+				}
+
+				// 目前只针对付款
+				if (contractPayment.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())
+						&& (contractPayment.getPaymentStatus()
+								.equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
+								|| contractPayment.getPaymentStatus()
+										.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
+					ConfirmButton pendingCancelButton = new ConfirmButton(StringConstants.PENDING_Cancel);
+					pendingCancelButton.setInfo("Do you want to pending cancel this payment?");
+					pendingCancelButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(pendingCancelButton);
+					pendingCancelButton.addClickListener(e -> {
+						// 开启审批流程
+						contractPaymentService.pendingCancelPayment(contractPayment);
+						// 刷新数据
+						updateData();
+					});
 				}
 				return operationLayout;
 			}
