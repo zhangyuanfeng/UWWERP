@@ -682,7 +682,6 @@ LEFT JOIN (
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31)
 		AND contract_cost.cost_status IN (129,374)
-		AND other1.invoice_type_id NOT IN (140,141,155,156,370)
 		) other2
 	GROUP BY
 		other2.contractresource_id
