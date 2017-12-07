@@ -482,7 +482,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			} else if (costType.equals("Payment")) {
+			} else if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();

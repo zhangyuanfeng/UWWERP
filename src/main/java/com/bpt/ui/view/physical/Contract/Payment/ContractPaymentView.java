@@ -271,6 +271,24 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 				}
+
+				// 目前只针对付款
+				if (elementData.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem()) && (elementData
+						.getPaymentStatus().equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
+						|| elementData.getPaymentStatus()
+								.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
+					ConfirmButton pendingCancelButton = new ConfirmButton(StringConstants.PENDING_Cancel);
+					pendingCancelButton.setInfo("Do you want to pending cancel this payment?");
+					pendingCancelButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(pendingCancelButton);
+					pendingCancelButton.addClickListener(e -> {
+						// 开启审批流程
+						contractPaymentService.pendingCancelPayment(elementData);
+						// 刷新数据
+						refresh();
+					});
+				}
+
 				return operationLayout;
 			}
 		});
@@ -288,7 +306,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				.findByPayment(contractPayment);
 		// 如果当前Payment没有发票明细，则使用Payment的金额
 		if (contractPaymentDetails.size() == 0) {
-			return decimalFormater.format(contractPayment.getAmount() == null ? new BigDecimal("0") : contractPayment.getAmount());
+			return decimalFormater
+					.format(contractPayment.getAmount() == null ? new BigDecimal("0") : contractPayment.getAmount());
 		}
 
 		// 如果当前Payment有发票明细，则使用当前合同的发票来计算金额。
