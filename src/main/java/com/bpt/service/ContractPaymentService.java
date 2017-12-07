@@ -25,6 +25,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractPaymentService {
@@ -34,18 +35,18 @@ public class ContractPaymentService {
 
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
-	
+
 	@Autowired
 	private LCResourceService lcResourceService;
-	
+
 	@Autowired
 	private ContractresourceService contractResourceService;
-	
+
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
-	
-    @Autowired
-    BPTSettings bptSettings;
+
+	@Autowired
+	BPTSettings bptSettings;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
@@ -55,9 +56,9 @@ public class ContractPaymentService {
 
 	public String findPaymentRefById(Integer id) {
 		ContractPayment contractPayment = contractPaymentRepository.findById(id);
-		if(contractPayment!=null){
+		if (contractPayment != null) {
 			return contractPayment.getPaymentRef();
-		}else{
+		} else {
 			return "";
 		}
 	}
@@ -81,7 +82,7 @@ public class ContractPaymentService {
 	}
 
 	public ContractPayment save(ContractPayment contractPayment) {
-		if(contractPayment.getAmount()==null)
+		if (contractPayment.getAmount() == null)
 			contractPayment.setAmount(new BigDecimal("0"));
 		return contractPaymentRepository.save(contractPayment);
 	}
@@ -90,14 +91,13 @@ public class ContractPaymentService {
 		contractPaymentRepository.delete(contract);
 	}
 
-	public ContractPayment findByPaymentRef(String paymentRef){
+	public ContractPayment findByPaymentRef(String paymentRef) {
 		return contractPaymentRepository.findByPaymentRef(paymentRef);
 	}
 
 	/**
-	 * PaymentRef自动生成
-	 * 生成规则如下
-		日期+流水号
+	 * PaymentRef自动生成 生成规则如下 日期+流水号
+	 * 
 	 * @return
 	 */
 	public String findPaymentRef() {
@@ -110,38 +110,38 @@ public class ContractPaymentService {
 		return sdf.format(new Date()) + df.format(number);
 	}
 
-	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item ... status){
+	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item... status) {
 		return contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
 	}
-	
-	
-	public void autoLinkLCPayment(ContractPayment payment){
+
+	public void autoLinkLCPayment(ContractPayment payment) {
 		List<Contractresource> resouceItemList = new Vector();
-		if(payment.getLc()!=null){
-			 Letterofcredit lc =  payment.getLc();
-			 List<LcResourceMapping> lcresourceList = lcResourceService.findByLetterofcredit(lc);
-			 for(LcResourceMapping lcresource:lcresourceList){
-				 resouceItemList.add(lcresource.getResource());
-			 }
-		}else if(payment.getPaymentRef()!=null){
+		if (payment.getLc() != null) {
+			Letterofcredit lc = payment.getLc();
+			List<LcResourceMapping> lcresourceList = lcResourceService.findByLetterofcredit(lc);
+			for (LcResourceMapping lcresource : lcresourceList) {
+				resouceItemList.add(lcresource.getResource());
+			}
+		} else if (payment.getPaymentRef() != null) {
 			Contractresource contractresource = contractResourceService.findByResourceRef(payment.getPaymentRef());
-			if(contractresource!=null){
-				List<Contractresource> newcontractresource = contractResourceService.findByCounterpartyResource(contractresource);
+			if (contractresource != null) {
+				List<Contractresource> newcontractresource = contractResourceService
+						.findByCounterpartyResource(contractresource);
 				resouceItemList.addAll(newcontractresource);
 				resouceItemList.add(contractresource);
 			}
 		}
-		
-		if(resouceItemList.size()>0){
+
+		if (resouceItemList.size() > 0) {
 			List<ContractInvoice> invoiceList = new Vector();
-			for(Contractresource resourceItem:resouceItemList){
+			for (Contractresource resourceItem : resouceItemList) {
 				invoiceList.addAll(contractInvoiceService.findUnPayInvoiceByContractresouce(resourceItem));
 			}
-			if(invoiceList.size()>0){
+			if (invoiceList.size() > 0) {
 				Boolean match = false;
-				for(ContractInvoice invoice:invoiceList){
-					if(invoice.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_DEBET){
-						if(invoice.getAmount().compareTo(payment.getAmount()) == 0){
+				for (ContractInvoice invoice : invoiceList) {
+					if (invoice.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+						if (invoice.getAmount().compareTo(payment.getAmount()) == 0) {
 							ContractPaymentDetail newDetail = new ContractPaymentDetail();
 							newDetail.setContractInvoice(invoice);
 							newDetail.setPaymentId(payment.getId());
@@ -153,17 +153,18 @@ public class ContractPaymentService {
 						}
 					}
 				}
-				if(!match){
+				if (!match) {
 					BigDecimal invoiceAmount = new BigDecimal("0");
-					for(ContractInvoice invoice:invoiceList){
-						if(invoice.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_DEBET){
-							invoiceAmount = invoiceAmount.add(invoice.getAmount());	
-						}else{
-							invoiceAmount = invoiceAmount.subtract(invoice.getAmount());	
+					for (ContractInvoice invoice : invoiceList) {
+						if (invoice.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+							invoiceAmount = invoiceAmount.add(invoice.getAmount());
+						} else {
+							invoiceAmount = invoiceAmount.subtract(invoice.getAmount());
 						}
 					}
-					if(invoiceAmount.compareTo(payment.getAmount()) >= 0 && invoiceAmount.compareTo(payment.getAmount().add(new BigDecimal(100))) < 0){
-						for(ContractInvoice invoice:invoiceList){
+					if (invoiceAmount.compareTo(payment.getAmount()) >= 0
+							&& invoiceAmount.compareTo(payment.getAmount().add(new BigDecimal(100))) < 0) {
+						for (ContractInvoice invoice : invoiceList) {
 							ContractPaymentDetail newDetail = new ContractPaymentDetail();
 							newDetail.setContractInvoice(invoice);
 							newDetail.setPaymentId(payment.getId());
@@ -176,44 +177,45 @@ public class ContractPaymentService {
 			}
 		}
 	}
-	
+
 	@Scheduled(cron = "0 00 12 * * ?")
-	public void autoLinkLCPayment(){
-		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
+	public void autoLinkLCPayment() {
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			logger.info("cronJob turnon");
-		}else{
+		} else {
 			logger.info("cronJob turnoff");
 			return;
 		}
 		List<ContractPayment> paymentList = contractPaymentRepository.findByPendingLCPayment();
-		for(ContractPayment payment:paymentList){
-			System.out.println("paymentId"+payment.getId());
+		for (ContractPayment payment : paymentList) {
+			System.out.println("paymentId" + payment.getId());
 			List<Contractresource> resouceItemList = new Vector();
-			if(payment.getLc()!=null){
-				 Letterofcredit lc =  payment.getLc();
-				 List<LcResourceMapping> lcresourceList = lcResourceService.findByLetterofcredit(lc);
-				 for(LcResourceMapping lcresource:lcresourceList){
-					 resouceItemList.add(lcresource.getResource());
-				 }
-			}else if(payment.getPaymentRef()!=null){
+			if (payment.getLc() != null) {
+				Letterofcredit lc = payment.getLc();
+				List<LcResourceMapping> lcresourceList = lcResourceService.findByLetterofcredit(lc);
+				for (LcResourceMapping lcresource : lcresourceList) {
+					resouceItemList.add(lcresource.getResource());
+				}
+			} else if (payment.getPaymentRef() != null) {
 				Contractresource contractresource = contractResourceService.findByResourceRef(payment.getPaymentRef());
-				if(contractresource!=null){
-					List<Contractresource> newcontractresource = contractResourceService.findByCounterpartyResource(contractresource);
+				if (contractresource != null) {
+					List<Contractresource> newcontractresource = contractResourceService
+							.findByCounterpartyResource(contractresource);
 					resouceItemList.addAll(newcontractresource);
 				}
 			}
-			
-			if(resouceItemList.size()>0){
+
+			if (resouceItemList.size() > 0) {
 				List<ContractInvoice> invoiceList = new Vector();
-				for(Contractresource resourceItem:resouceItemList){
+				for (Contractresource resourceItem : resouceItemList) {
 					invoiceList.addAll(contractInvoiceService.findUnPayInvoiceByContractresouce(resourceItem));
 				}
-				if(invoiceList.size()>0){
+				if (invoiceList.size() > 0) {
 					Boolean match = false;
-					for(ContractInvoice invoice:invoiceList){
-						System.out.println("Invoice:"+invoice.getAmount());
-						if(invoice.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_DEBET){
-							if(invoice.getAmount().compareTo(payment.getAmount()) == 0){
+					for (ContractInvoice invoice : invoiceList) {
+						System.out.println("Invoice:" + invoice.getAmount());
+						if (invoice.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+							if (invoice.getAmount().compareTo(payment.getAmount()) == 0) {
 								ContractPaymentDetail newDetail = new ContractPaymentDetail();
 								newDetail.setContractInvoice(invoice);
 								newDetail.setPaymentId(payment.getId());
@@ -225,17 +227,18 @@ public class ContractPaymentService {
 							}
 						}
 					}
-					if(!match){
+					if (!match) {
 						BigDecimal invoiceAmount = new BigDecimal("0");
-						for(ContractInvoice invoice:invoiceList){
-							if(invoice.getPaymentRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_DEBET){
-								invoiceAmount = invoiceAmount.add(invoice.getAmount());	
-							}else{
-								invoiceAmount = invoiceAmount.subtract(invoice.getAmount());	
+						for (ContractInvoice invoice : invoiceList) {
+							if (invoice.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+								invoiceAmount = invoiceAmount.add(invoice.getAmount());
+							} else {
+								invoiceAmount = invoiceAmount.subtract(invoice.getAmount());
 							}
 						}
-						if(invoiceAmount.compareTo(payment.getAmount()) >= 0 && invoiceAmount.compareTo(payment.getAmount().add(new BigDecimal(100))) < 0){
-							for(ContractInvoice invoice:invoiceList){
+						if (invoiceAmount.compareTo(payment.getAmount()) >= 0
+								&& invoiceAmount.compareTo(payment.getAmount().add(new BigDecimal(100))) < 0) {
+							for (ContractInvoice invoice : invoiceList) {
 								ContractPaymentDetail newDetail = new ContractPaymentDetail();
 								newDetail.setContractInvoice(invoice);
 								newDetail.setPaymentId(payment.getId());
@@ -248,5 +251,10 @@ public class ContractPaymentService {
 				}
 			}
 		}
+	}
+
+	public List<ContractPayment> findReceivePaymentByAmount(BigDecimal amount) {
+		return contractPaymentRepository.findByPayRoleAndAmount(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem(),
+				amount);
 	}
 }
