@@ -86,7 +86,7 @@ public class SelectCommodityWindow extends Window{
 				public Object generateCell(final Table source, final Object itemId, Object columnId) {
 					Contractresource elementData = (Contractresource) itemId;
 					if (elementData.getContract().getCounterpartyId() != null) {
-						return new Label(elementData.getContract().getCounterpartyId().getCompanyCode());
+						return new Label(elementData.getContract().getCounterpartyId().getCompanyName());
 					} else
 						return new Label();
 				}

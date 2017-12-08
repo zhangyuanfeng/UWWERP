@@ -25,7 +25,7 @@ public class LongTermContractSearchService {
 	public List<LongTermContractResponse> findLongTermContractBySql(LongTermContractRequest request) {
 		RowMapper<LongTermContractResponse> rowMappernew = new BeanPropertyRowMapper<LongTermContractResponse>(LongTermContractResponse.class);
 		String sql = "SELECT ltc.id longTermContractId, ltc.lt_contract_ref ltContractRef, "
-				+ "ib.team_name intBu, s.company_code counterparty, cs.status_name statusName, "
+				+ "ib.team_name intBu, s.company_name counterparty, cs.status_name statusName, "
 				+ "t.userid traderUser, o.userid operatorUser, b.company_code brokerCompany, "
 				+ "ltc.contract_create_date contractCreateDate,  ltc.contract_date contractDate, "
 				+ "ltc.contract_expired_date contractExpiredDate, ltc.quantity quantity, q.name quantityUnit, "

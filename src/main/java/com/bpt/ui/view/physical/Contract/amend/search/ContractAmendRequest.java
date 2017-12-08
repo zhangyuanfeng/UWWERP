@@ -21,7 +21,7 @@ public class ContractAmendRequest {
 
 		String sql = " select c.id contractId, c.status_id statusId, c.contract_id contractRef, c.offer_date offerDate, c.create_time, "
 				+ "itm.name roleName, cs.status_name statusName, u.userid operationUser,rr.resourceRef contractResourceRef, "
-				+ "co.company_code counterparty, cr.commodityName commodity, cr.commodityNameCn, cr.quantity, "
+				+ "co.company_name counterparty, cr.commodityName commodity, cr.commodityNameCn, cr.quantity, "
 				+ "cr.priceShortForm price, cr.name origin, "
 				+ "ct.team_name teamName, cse.`name` shipName, ie.`name` contractType, c.contract_date , cr.laycan" 
 				+ "	from contract_amend c"

@@ -20,7 +20,7 @@ public class NoticeDebetSearchService {
 	public List<NoticeDebetResponse> findNoticeDebetBySql(){
 		RowMapper<NoticeDebetResponse> rowMappernew = new BeanPropertyRowMapper<>(NoticeDebetResponse.class);
 		String sql = "SELECT nd.id AS debetNoticeId,nd.debet_notice_ref AS debetNoticeRef,it.`name` AS noticeType,"
-				+ "nd.amount AS amount,cp.company_code AS counterParty,"
+				+ "nd.amount AS amount,cp.company_name AS counterParty,"
 				+ "CONCAT(us.lastname,us.firstname) AS creatBy,nd.notice_date AS noticeDate"
 				+ " FROM notice_debet nd"
 				+ " LEFT JOIN item it ON nd.notice_type = it.id"

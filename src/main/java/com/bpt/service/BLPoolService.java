@@ -54,7 +54,7 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
 		String sql = " SELECT distinct bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
-				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, cy.company_code counterparty,"
+				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, cy.company_name counterparty,"
 				+ " bp.create_date AS createDate, bt.create_time AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
 				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"

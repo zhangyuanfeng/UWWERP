@@ -579,7 +579,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
-			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyName());
 			Label amount = new Label(df.format(paymentDetail.getContractInvoice().getAmount()));
 
 			BigDecimal payment = contractPaymentDetailService
