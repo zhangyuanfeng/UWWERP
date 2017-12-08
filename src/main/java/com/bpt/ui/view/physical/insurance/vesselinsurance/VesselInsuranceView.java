@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
@@ -75,6 +76,7 @@ public class VesselInsuranceView extends CustomComponent {
 		ErpPagedFilterTable table = buildPagedFilterTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		contentLayout.setExpandRatio(table, 1.0f);
 
 		setSizeFull();
