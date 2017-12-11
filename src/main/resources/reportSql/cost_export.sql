@@ -47,7 +47,7 @@ END AS 'Qty(DMT)',
  fd.`status` AS 'fd_Inv_Status',
  laytime.amount AS 'laytime_Inv',
  laytime.`status` AS 'laytime_Inv_Status',
- other.amount AS 'OTHERCOST',
+ other.invoiceamount AS 'OTHERCOST',
  IFNULL(
 	CASE
 	WHEN other.`status` NOT LIKE '%已结算' THEN
@@ -82,19 +82,19 @@ END AS 'Qty(DMT)',
 ) + IFNULL(
 	CASE
 	WHEN fd.`status` LIKE '%已结算' THEN
-		fd.amount
+		fd.invoiceamount
 	END,
 	0
 ) + IFNULL(
 	CASE
 	WHEN laytime.`status` LIKE '%已结算' THEN
-		laytime.amount
+		laytime.invoiceamount
 	END,
 	0
 ) + IFNULL(
 	CASE
 	WHEN other.`status` LIKE '%已结算' THEN
-		other.amount
+		other.invoiceamount
 	END,
 	0
 ) AS 'TotalSettled_Value',
@@ -125,19 +125,19 @@ END AS 'Qty(DMT)',
 ) + IFNULL(
 	CASE
 	WHEN fd.`status` NOT LIKE '%已结算' THEN
-		fd.amount
+		fd.invoiceamount
 	END,
 	0
 ) + IFNULL(
 	CASE
 	WHEN laytime.`status` NOT LIKE '%已结算' THEN
-		laytime.amount
+		laytime.invoiceamount
 	END,
 	0
 ) + IFNULL(
 	CASE
 	WHEN other.`status` NOT LIKE '%已结算' THEN
-		other.amount
+		other.invoiceamount
 	END,
 	0
 ) AS 'Outstanding',crf.qp_start_time AS 'QPStartTime',crf.qp_end_time AS 'QPEndTime'
@@ -312,10 +312,10 @@ LEFT JOIN (
 	FROM
 		(
 			SELECT
-				contract_cost.contractresource_id,
-				CASE WHEN pa1.payment_role=191 THEN 0-pa1.amount
-				ELSE pa1.amount END AS 'amount',
-				CASE
+			contract_cost.contractresource_id,
+			CASE WHEN pa1.payment_role=191 THEN 0-pa1.amount
+			ELSE pa1.amount END AS 'amount',
+			CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', pa1.`status`)
 			WHEN contract_cost.cost_status = 374 THEN
@@ -461,6 +461,7 @@ LEFT JOIN (
 	SELECT
 		fd2.contractresource_id,
 		SUM(fd2.amount) AS 'amount',
+		SUM(fd2.invoiceamount) AS 'invoiceamount',
 		GROUP_CONCAT(
 			fd2.`status` SEPARATOR '\\'
 		) AS 'status',
@@ -473,6 +474,9 @@ LEFT JOIN (
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
+				CASE WHEN fd1.invoice_type_id IN (141,155,156) THEN 0
+				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
+				ELSE contract_cost.amount END END AS 'invoiceamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(fd1.`status` is not null,fd1.`status`,'未出票'))
@@ -491,6 +495,7 @@ LEFT JOIN (
 			SELECT
 				contract_invoice.id,
 				contract_invoice.amount,
+				contract_invoice.invoice_type_id,
 				contract_invoice.update_time,
 				CASE
 			WHEN payment.amount IS NOT NULL THEN
@@ -538,6 +543,7 @@ LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
 		SUM(laytime2.amount) AS 'amount',
+		SUM(laytime2.invoiceamount) AS 'invoiceamount',
 		GROUP_CONCAT(
 			laytime2.`status` SEPARATOR '\\'
 		) AS 'status',
@@ -550,6 +556,9 @@ LEFT JOIN (
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
+				CASE WHEN laytime1.invoice_type_id IN (141,155,156) THEN 0
+				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
+				ELSE contract_cost.amount END END AS 'invoiceamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(laytime1.`status` is not null,laytime1.`status`,'未出票'))
@@ -568,6 +577,7 @@ LEFT JOIN (
 			SELECT
 				contract_invoice.id,
 				contract_invoice.amount,
+				contract_invoice.invoice_type_id,
 				contract_invoice.update_time,
 				CASE
 			WHEN payment.amount IS NOT NULL THEN
@@ -612,6 +622,7 @@ LEFT JOIN (
 	SELECT
 		other2.contractresource_id,
 		SUM(other2.amount) AS 'amount',
+		SUM(other2.invoiceamount) AS 'invoiceamount',
 		GROUP_CONCAT(
 			other2.`status` SEPARATOR '\\'
 		) AS 'status',
@@ -624,6 +635,9 @@ LEFT JOIN (
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
+				CASE WHEN other1.invoice_type_id IN (141,155,156) THEN 0
+				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
+				ELSE contract_cost.amount END END AS 'invoiceamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT(
