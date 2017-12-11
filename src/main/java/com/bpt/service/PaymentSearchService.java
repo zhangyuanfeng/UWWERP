@@ -24,9 +24,9 @@ public class PaymentSearchService {
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
 		String sql = " SELECT p.id AS paymentId,	p.payment_ref AS paymentRef, si.id AS statusId,	si.`name` AS statusName, cc.resourceRef,"
-				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_code AS counterCompanyCode, sp.company_code AS settlementCompanyCode,"
+				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_name AS counterCompanyCode, sp.company_name AS settlementCompanyCode,"
 				+ "	pi.`name` AS paymentTermsName, 	p.amount AS amount, concat(ru.lastname, ru.firstname) AS operationUserName,"
-				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_code AS bankCompanyCode,"
+				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_name AS bankCompanyCode,"
 				+ "	p.payment_date AS paymentDate, 	p.update_time AS updateTime, p.create_time AS inputDate, p.payment_due_date AS paymentDueDate,"
 				+ "	p.payment_role_id AS paymentRoleId ,  CASE WHEN mt.fileCount>0 THEN 'Y' ELSE ''END AS MT"
 				+ " FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"

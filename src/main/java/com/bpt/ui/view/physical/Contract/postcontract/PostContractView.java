@@ -146,7 +146,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Contract contract=(Contract) itemId;
-				return new Label(contract.getCounterpartyId().getCompanyCode());
+				return new Label(contract.getCounterpartyId().getCompanyName());
 			}
 		});
 
