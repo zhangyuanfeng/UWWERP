@@ -6,10 +6,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.BLMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
+import com.bpt.repository.BLMappingRepository;
 import com.bpt.repository.BLResourceMappingRepository;
 
 @Service
@@ -17,6 +19,9 @@ public class BLResourceMappingService {
 
 	@Autowired
 	private BLResourceMappingRepository blResourceMappingRepository;
+	
+	@Autowired
+	private BLMappingRepository blMappingRepository;
 
 	public BLResourceMapping findById(Integer id) {
 		return blResourceMappingRepository.findById(id);
@@ -64,5 +69,14 @@ public class BLResourceMappingService {
 
 	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef) {
 		return blResourceMappingRepository.findBLByContractResourceAndBLRef(contractresource, BLRef);
+	}
+	
+	public void cancelResource(Contractresource resource){
+		List<Ladingbill> blList = findBLByResource(resource);
+		for(Ladingbill bl:blList){
+			//dislink child bl and parent bl
+			BLMapping blmap = blMappingRepository.findByChildBL(bl);
+			blMappingRepository.delete(blmap);
+		}
 	}
 }

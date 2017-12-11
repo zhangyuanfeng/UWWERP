@@ -70,6 +70,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 	private Table infoTable;
 	private Button addinvoiceBtn;
 	private Button submitBtn;
+	private Button draftBtn;
 	private List<ContractPaymentDetail> paymentDetailList;
 	private int j = 1;
 
@@ -126,11 +127,20 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		// 显示发票详细的table
 		Table table = buildTable();
 		mainLayout.addComponent(table);
+		
+		//保存草稿
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		draftBtn = new Button(StringConstants.Save_Draft);
+		draftBtn.addStyleName("erp-btn erp-secondy");
+		mainLayout.addComponent(actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+		actionLayout.addComponent(draftBtn);
+		actionLayout.setComponentAlignment(draftBtn, Alignment.MIDDLE_CENTER);
 		// 提交按钮
 		submitBtn = new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-primary");
-		mainLayout.addComponent(submitBtn);
-		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
+		actionLayout.addComponent(submitBtn);
+		actionLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
 		setContent(panel);
 	}
 
@@ -266,6 +276,19 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			UI.getCurrent().addWindow(window);
 		});
 		// 提交按钮
+		draftBtn.addClickListener(e -> {
+			// 检查公司以否一样，金额是否相等,不想等返回null
+			List<ContractPaymentDetail> contractPaymentDetails = getDetailTable();
+			if (contractPaymentDetails == null) {
+				return;
+			}
+			for (ContractPaymentDetail tmp : contractPaymentDetails) {
+				tmp.setPaymentId(contractPayment.getId());
+			}
+			contractPaymentDetailService.save(contractPaymentDetails);
+			submitAfter();
+		});
+		// 提交按钮
 		submitBtn.addClickListener(e -> {
 			// 检查公司以否一样，金额是否相等,不想等返回null
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
@@ -349,7 +372,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 						return;
 					}
 
-					payAmount.validate();
+					//payAmount.validate();
 					BigDecimal totalAmount = new BigDecimal("0.0");
 					for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
@@ -407,6 +430,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			TextField payAmount = new TextField();
+			payAmount.setValue(bal.toString());
 			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			payAmount.addValueChangeListener(e -> {
@@ -419,7 +443,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 						return;
 					}
 
-					payAmount.validate();
+					//payAmount.validate();
 					BigDecimal totalAmount = new BigDecimal("0.0");
 					for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
@@ -500,6 +524,62 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	private List<ContractPaymentDetail> getDetailTable() {
+
+		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
+
+		String companyName = "";
+		BigDecimal totalAmount = new BigDecimal("0.0"); // 用来存放总的付款金额
+		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			com.vaadin.v7.data.Item item = infoTable.getItem(iid);
+
+			Label counterParty = (Label) item.getItemProperty("counterParty").getValue();
+			Label paymentRole = (Label) item.getItemProperty("paymentRole").getValue();
+			
+			companyName = counterParty.getValue();
+			// 判断付款上的公司是否与发票的公司一致
+			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
+				NotificationUtil.error("Counter Party is not same");
+				return null;
+			}
+			// 取出表格中输入的付款金额,进行相加
+			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
+
+			if (payAmountSelect.getValue().equals("")) {
+				NotificationUtil.error("Please input a number in pay amount");
+				return null;
+			}
+			if(paymentRole.getValue().equals("AR")){
+				totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
+			}else{
+				totalAmount = totalAmount.subtract(new BigDecimal(payAmountSelect.getValue()));
+			}
+
+			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
+
+			// 根据发票Id得到发票
+			ContractInvoice invoice = contractInvoiceService.findById(new Integer(invoiceid.getValue()).intValue());
+			// 根据发票和公司得到付款详细
+			ContractPaymentDetail paymentDetail = contractPaymentDetailService.findByContractInvoiceAndPayment(invoice,
+					contractPayment);
+			// 如果已有付款详细，则金额更新，没有则新建
+			if (paymentDetail != null) {
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
+				paymentDetail.setCurrency(invoice.getCurrency());
+			} else {
+				paymentDetail = new ContractPaymentDetail();
+				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
+				paymentDetail.setContractInvoice(invoice);
+				paymentDetail.setPaymentId(contractPayment.getId());
+				paymentDetail.setCurrency(invoice.getCurrency());
+			}
+			contractPaymentDetails.add(paymentDetail);
+		}
+		return contractPaymentDetails;
+	}
+	
 	private List<ContractPaymentDetail> checkDetailTable() {
 
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();

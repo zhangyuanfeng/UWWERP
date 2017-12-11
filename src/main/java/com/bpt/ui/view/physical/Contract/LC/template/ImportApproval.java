@@ -267,6 +267,14 @@ public class ImportApproval {
 				.variableValueEquals("eventType", "LC")
 				// 数据主键
 				.variableValueEquals("eventId", lc.getId().toString()).list();
+		
+		historicProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
+		// 流程定义名称
+		.processDefinitionKey("BPTLCConfirm")
+		// 数据类型
+		.variableValueEquals("eventType", "LC")
+		// 数据主键
+		.variableValueEquals("eventId", lc.getId().toString()).list());
 
 		for (HistoricProcessInstance hpi : historicProcessInstances) {
 			List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
@@ -320,37 +328,32 @@ public class ImportApproval {
 			lcMain.put("${BizDeptMgrApproveTime}", "");
 			lcMain.put("${BizDeptMgrApproveResult}", "");
 			lcMain.put("${BizDeptMgrApproveComment}", "");
+			
+			if(lcMain.get("${BizMgrApproveOperator}") != null){
+				lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${BizMgrApproveOperator}"));
+				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${BizMgrApproveTime}"));
+				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${BizMgrApproveResult}"));
+				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${BizMgrApproveComment}"));
+			} else if(lcMain.get("${MOMgrApproveOperator}")!=null){
+				lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${MOMgrApproveOperator}"));
+				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOMgrApproveTime}"));
+				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOMgrApproveResult}"));
+				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOMgrApproveComment}"));
+			}
 		}
 
-		if (lcMain.get("${MOBillMgrApproveOperator}") == null) {
-			lcMain.put("${BizDeptMgrApproveOperator}", "");
-			lcMain.put("${BizDeptMgrApproveTime}", "");
-			lcMain.put("${BizDeptMgrApproveResult}", "");
-			lcMain.put("${BizDeptMgrApproveComment}", "");
-		} else {
-			lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${MOBillMgrApproveOperator}"));
-			lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOBillMgrApproveTime}"));
-			lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOBillMgrApproveResult}"));
-			lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOBillMgrApproveComment}"));
-		}
-		
 		if (lcMain.get("${RiskDeptMgrApproveOperator}") == null) {
 			lcMain.put("${RiskDeptMgrApproveOperator}", "");
 			lcMain.put("${RiskDeptMgrApproveTime}", "");
 			lcMain.put("${RiskDeptMgrApproveResult}", "");
 			lcMain.put("${RiskDeptMgrApproveComment}", "");
-		}
-
-		if (lcMain.get("${MOMgrApproveOperator}") == null) {
-			lcMain.put("${RiskDeptMgrApproveOperator}", "");
-			lcMain.put("${RiskDeptMgrApproveTime}", "");
-			lcMain.put("${RiskDeptMgrApproveResult}", "");
-			lcMain.put("${RiskDeptMgrApproveComment}", "");
-		} else {
-			lcMain.put("${RiskDeptMgrApproveOperator}", lcMain.get("${MOMgrApproveOperator}"));
-			lcMain.put("${RiskDeptMgrApproveTime}", lcMain.get("${MOMgrApproveTime}"));
-			lcMain.put("${RiskDeptMgrApproveResult}", lcMain.get("${MOMgrApproveResult}"));
-			lcMain.put("${RiskDeptMgrApproveComment}", lcMain.get("${MOMgrApproveComment}"));
+			
+			if(lcMain.get("${MOBillMgrApproveOperator}") != null) {
+				lcMain.put("${RiskDeptMgrApproveOperator}", lcMain.get("${MOBillMgrApproveOperator}"));
+				lcMain.put("${RiskDeptMgrApproveTime}", lcMain.get("${MOBillMgrApproveTime}"));
+				lcMain.put("${RiskDeptMgrApproveResult}", lcMain.get("${MOBillMgrApproveResult}"));
+				lcMain.put("${RiskDeptMgrApproveComment}", lcMain.get("${MOBillMgrApproveComment}"));
+			}
 		}
 
 		if (lcMain.get("${FinDeptMgrApproveOperator}") == null) {

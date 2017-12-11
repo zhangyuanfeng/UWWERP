@@ -33,6 +33,7 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Port;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
@@ -48,6 +49,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -135,6 +137,7 @@ public class AddContractEventWindow extends Window {
 	private BLMappingService blMappingService;
 	private DisportDeclarationService disportDeclarationService;
 	private CompanyService companyService;
+	private PortService portService;
 
 	private FileTemplateService fileTemplateService;
 
@@ -159,6 +162,8 @@ public class AddContractEventWindow extends Window {
 	private TextField dhlField;
 	private GridLayout confirmLcBankLayout;
 	private ComboBox confirmLcBankComboBox;
+	private GridLayout ftzportLayout;
+	private ComboBox ftzportComboBox;
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
@@ -180,7 +185,8 @@ public class AddContractEventWindow extends Window {
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 		companyService = context.getBean(CompanyService.class);
-
+		portService = context.getBean(PortService.class);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
@@ -319,6 +325,29 @@ public class AddContractEventWindow extends Window {
 		confirmLcBankComboBox.setNullSelectionAllowed(false);
 
 		confirmLcBankLayout.addComponent(confirmLcBankComboBox);
+		
+		// confirm ftz port
+		ftzportLayout = new GridLayout(2, 1);
+		ftzportLayout.setSpacing(true);
+		ftzportLayout.setWidth("400px");
+		ftzportLayout.setVisible(false);
+		leftlayout.addComponent(ftzportLayout);
+
+		Label ftzportLayoutLabel = new Label(StringConstants.FTZ_PORT);
+		ftzportLayout.addComponent(ftzportLayoutLabel);
+
+		ftzportComboBox = new ComboBox();
+		ftzportComboBox.setRequired(true);
+
+		List<Port> ports = portService.findAll();
+		BeanItemContainer<Port> ftzPortContainer = new BeanItemContainer<>(Port.class);
+		ftzPortContainer.addAll(ports);
+		ftzportComboBox.setContainerDataSource(ftzPortContainer);
+		ftzportComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ftzportComboBox.setItemCaptionPropertyId("name");
+		ftzportComboBox.setNullSelectionAllowed(false);
+
+		ftzportLayout.addComponent(ftzportComboBox);
 
 		return leftlayout;
 	}
@@ -558,6 +587,9 @@ public class AddContractEventWindow extends Window {
 				confirmLcBankLayout.setVisible(false);
 				confirmLcBankComboBox.setValue(null);
 
+				ftzportLayout.setVisible(false);
+				ftzportComboBox.setValue(null);
+				
 				submit.setCaption("Submit");
 
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()
@@ -586,6 +618,9 @@ public class AddContractEventWindow extends Window {
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
 						.getId()) {
 					confirmLcBankLayout.setVisible(true);
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT
+						.getId()) {
+					ftzportLayout.setVisible(true);
 				}
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
@@ -718,6 +753,7 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
 					else
 						contractShipmentEvent.setConfirmLcBank(null);
+					
 					ContractConfirmedTransfer contractConfirmedTransfer = transferCard.getContractConfirmedTransfer();
 
 					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
@@ -869,6 +905,10 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 						contractShipmentEvent.setEventTime(eventDateValue.getValue());
 						contractShipmentEvent.setCreateBy(getCurrentUser());
+						
+						if(ftzportComboBox.getValue()!=null){
+							contractShipmentEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+						}
 
 						if (confirmLcBankComboBox.getValue() != null)
 							contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());

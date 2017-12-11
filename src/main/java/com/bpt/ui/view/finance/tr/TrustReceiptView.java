@@ -1,8 +1,7 @@
 package com.bpt.ui.view.finance.tr;
- 
- 
+
 import javax.annotation.PostConstruct;
- 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -20,66 +19,64 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.VerticalLayout;
- 
+
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = TrustReceiptView.TRUST_RECEIPT_VIEW)
 public class TrustReceiptView extends CustomComponent implements BaseView {
 	public final static String TRUST_RECEIPT_VIEW = "trustReceiptView";
-		
+
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private TrustReceiptSearch activeTRSearch;
 	private TrustReceiptSearch settledTRSearch;
-	
+	private TabSheet tabSheet;
+
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 	}
-
-	//查询数据
-	private void initData() {
-		activeTRSearch.updateData();
-		settledTRSearch.updateData();
-	}
-
 
 	private void initUI() {
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
 		// 选项卡
-		TabSheet tabSheet = new TabSheet();
+		tabSheet = new TabSheet();
 		tabSheet.addStyleName("erp-tabs2");
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
-		// active 
+		// active
 		Item activeTR = new Item();
 		activeTR.setId(ItemConstants.ITEM_TR_STATUS_ACTIVE);
-		activeTRSearch = context.getBean(TrustReceiptSearch.class, activeTR,TrustReceiptView.this);
+		activeTRSearch = context.getBean(TrustReceiptSearch.class, activeTR, TrustReceiptView.this);
 		tabSheet.addTab(activeTRSearch, StringConstants.Active);
-		
+
 		// settled
 		Item settledTR = new Item();
 		settledTR.setId(ItemConstants.ITEM_TR_STATUS_SETTLED);
-		settledTRSearch = context.getBean(TrustReceiptSearch.class, settledTR,TrustReceiptView.this);
+		settledTRSearch = context.getBean(TrustReceiptSearch.class, settledTR, TrustReceiptView.this);
 		tabSheet.addTab(settledTRSearch, StringConstants.Settled);
+
+		tabSheet.addSelectedTabChangeListener((e) -> {
+			TrustReceiptSearch trustReceiptSearch = (TrustReceiptSearch) tabSheet.getSelectedTab();
+			trustReceiptSearch.updateData();
+		});
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
-	
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
+		TrustReceiptSearch trustReceiptSearch = (TrustReceiptSearch) tabSheet.getSelectedTab();
+		trustReceiptSearch.updateData();
 	}
 
 	@Override

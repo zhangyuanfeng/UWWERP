@@ -156,15 +156,15 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	}
 
 	/*
-	 * private VerticalLayout buildTitleLayout() { VerticalLayout mainLayout =
-	 * new VerticalLayout(); mainLayout.setMargin(new MarginInfo(true, false));
-	 * // 标题 titleLabel = new Label("Document Approval");
-	 * titleLabel.setWidthUndefined(); mainLayout.addComponent(titleLabel);
+	 * private VerticalLayout buildTitleLayout() { VerticalLayout mainLayout = new
+	 * VerticalLayout(); mainLayout.setMargin(new MarginInfo(true, false)); // 标题
+	 * titleLabel = new Label("Document Approval"); titleLabel.setWidthUndefined();
+	 * mainLayout.addComponent(titleLabel);
 	 * mainLayout.setComponentAlignment(titleLabel, Alignment.MIDDLE_CENTER);
 	 * 
 	 * Label line = new
-	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">"
-	 * , ContentMode.HTML); mainLayout.addComponent(line); return mainLayout; }
+	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">" ,
+	 * ContentMode.HTML); mainLayout.addComponent(line); return mainLayout; }
 	 */
 	/**
 	 * 初始化数据
@@ -214,22 +214,22 @@ public class TaskView extends CustomComponent implements BaseView, View {
 	}
 
 	/*
-	 * private CustomComponent buildOperationLayout() { //VerticalLayout
-	 * mainLayout = new VerticalLayout();
+	 * private CustomComponent buildOperationLayout() { //VerticalLayout mainLayout
+	 * = new VerticalLayout();
 	 * 
 	 * //Label line = new
-	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">"
-	 * , ContentMode.HTML); //mainLayout.addComponent(line); CustomComponent
-	 * component = null;
+	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">" ,
+	 * ContentMode.HTML); //mainLayout.addComponent(line); CustomComponent component
+	 * = null;
 	 * 
 	 * String formKey = formService.getTaskFormData(task.getId()).getFormKey();
 	 * switch (formKey) { case "approve": component = (CustomComponent)
 	 * context.getBean(ApproveOperation.class, task); break; case "rejected":
-	 * component = (CustomComponent) context.getBean(RejectedOperation.class,
-	 * task); break; default: break; }
+	 * component = (CustomComponent) context.getBean(RejectedOperation.class, task);
+	 * break; default: break; }
 	 * 
-	 * component = (CustomComponent) context.getBean(ApproveOperation.class,
-	 * task); //mainLayout.addComponent(component);
+	 * component = (CustomComponent) context.getBean(ApproveOperation.class, task);
+	 * //mainLayout.addComponent(component);
 	 * 
 	 * return component; }
 	 */
@@ -313,7 +313,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 			}
 		}
 
-		if (costType.equals("Payment")) {
+		if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 			ContractPayment payment = contractPaymentService.findById(NumberUtils.parseInt(costId));
 			if (payment != null) {
 				PaymentApproveView mainView = context.getBean(PaymentApproveView.class);
@@ -402,7 +402,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 			}
 		}
 
-		if (costType.equals("Payment")) {
+		if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 			ContractPayment payment = contractPaymentService.findById(NumberUtils.parseInt(costId));
 			if (payment != null) {
 				PaymentApproveView mainView = context.getBean(PaymentApproveView.class);
@@ -433,7 +433,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 
 		if (costType.equals("BLTransfer")) {
 
-			BLTransfer  blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
+			BLTransfer blTransfer = bLTransferService.findById(NumberUtils.parseInt(costId));
 			if (blTransfer != null) {
 				ConfirmBLTransferView mainView = context.getBean(ConfirmBLTransferView.class);
 				mainView.initData(blTransfer);

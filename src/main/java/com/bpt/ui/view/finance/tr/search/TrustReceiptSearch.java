@@ -129,7 +129,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("usageDate", StringConstants.Usage_Date);
 		table.setColumnHeader("expireDate", StringConstants.Expire_Date);
-		table.setColumnHeader("action", StringConstants.ACTION);
+		table.setColumnHeader("activeAction", StringConstants.ACTION);
 
 		table.setColumnHeader("jobNo", StringConstants.Job_No);
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
@@ -144,7 +144,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.setColumnHeader("usageDate", StringConstants.Usage_Date);
 		table.setColumnHeader("expireDate", StringConstants.Expire_Date);
 		table.setColumnHeader("settlingAmt", StringConstants.Settling_Amt);
-		table.setColumnHeader("action", StringConstants.ACTION);
+		table.setColumnHeader("settledAction", StringConstants.ACTION);
 
 		table.addGeneratedColumn("settledAmt", new ColumnGenerator() {
 
@@ -226,7 +226,7 @@ public class TrustReceiptSearch extends CustomComponent {
 			}
 		});
 
-		table.addGeneratedColumn("action", new ColumnGenerator() {
+		table.addGeneratedColumn("activeAction", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -290,7 +290,33 @@ public class TrustReceiptSearch extends CustomComponent {
 					window.addCloseListener(new CloseListener() {
 						@Override
 						public void windowClose(CloseEvent e) {
-							updateTable();
+							updateData();
+						}
+					});
+					UI.getCurrent().addWindow(window);
+				});
+
+				return horLayout;
+			}
+
+		});
+
+		table.addGeneratedColumn("settledAction", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				TrustReceiptResponse trustReceiptResponse = (TrustReceiptResponse) itemId;
+
+				HorizontalLayout horLayout = new HorizontalLayout();
+				Button editBtn = new Button("Reverse");
+				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);
+				editBtn.addClickListener(e -> {
+					Window window = context.getBean(ReverseWindow.class, trustReceiptResponse);
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							updateData();
 						}
 					});
 					UI.getCurrent().addWindow(window);
@@ -303,22 +329,13 @@ public class TrustReceiptSearch extends CustomComponent {
 
 		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
 			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "statusName", "account", "bankName", "amount",
-					"currency", "usageDate", "expireDate");
+					"currency", "usageDate", "expireDate", "settledAction");
 		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
 			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "statusName", "account", "bankName", "amount",
-					"settledAmt", "remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt", "action");
+					"settledAmt", "remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt", "activeAction");
 		}
 
 		return table;
-	}
-
-	// 刷新Table
-	private void updateTable() {
-		Item status = itemService.findById(ItemConstants.ITEM_TR_STATUS_ACTIVE);
-		container.removeAllItems();
-		trustReceiptRequest.setStatus(status);
-		container.addAll(trustReceiptSearchService.findTRBySql(trustReceiptRequest));
-
 	}
 
 }

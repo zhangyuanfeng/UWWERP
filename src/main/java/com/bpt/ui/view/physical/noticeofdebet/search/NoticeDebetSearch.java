@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
@@ -90,6 +92,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		// 表格
 		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 	}
 

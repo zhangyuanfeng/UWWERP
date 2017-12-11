@@ -17,6 +17,7 @@ public class BPTSettings {
 	private String excelTitle;
 	private String exportTitle;
 	private String ownCompanyCode;
+	private String cronJob;
 
 	public String getExcelTitle() {
 		return excelTitle;
@@ -33,6 +34,15 @@ public class BPTSettings {
 
 	public void setOwnCompanyCode(String ownCompanyCode) {
 		this.ownCompanyCode = ownCompanyCode;
+	}
+
+	
+	public String getCronJob() {
+		return cronJob;
+	}
+
+	public void setCronJob(String cronJob) {
+		this.cronJob = cronJob;
 	}
 
 	/**

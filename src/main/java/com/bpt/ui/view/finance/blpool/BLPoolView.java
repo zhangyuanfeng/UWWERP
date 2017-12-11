@@ -10,11 +10,15 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
@@ -70,6 +74,10 @@ public class BLPoolView extends CustomComponent implements BaseView {
 	private BLPoolService bLPoolService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCResourceService lcResourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
@@ -118,6 +126,7 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("counterparty", StringConstants.Receiver);
 		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
@@ -140,6 +149,23 @@ public class BLPoolView extends CustomComponent implements BaseView {
 				return checkBox;
 			}
 		});
+		
+		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
+				if (resource != null) {
+					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+					for (Letterofcredit lc : lcList) {
+						if (lc.getIssueBank() != null) {
+							return new Label(lc.getIssueBank().getCompanyName());
+						}
+					}
+				}
+				return new Label("");
+			}
+		});
 
 		table.addItemClickListener(new ItemClickListener() {
 
@@ -159,7 +185,7 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		});
 
 		table.setVisibleColumns("isSelected", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel",
-				"issueDate", "weight", "counterparty", "deliverDate", "createDate", "operator");
+				"issueDate", "weight", "counterparty","issueBank", "deliverDate", "createDate", "operator");
 
 		return table;
 	}

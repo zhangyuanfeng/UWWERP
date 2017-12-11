@@ -122,6 +122,14 @@ public class PNLView extends CustomComponent implements BaseView {
 			}
 
 			if (data.get("Sell_Weight") != null && data.get("BL_Weight") != null) {
+				if (data.get("BL_DMT") != null) {
+					BigDecimal BL_DMTAmount = new BigDecimal(data.get("BL_DMT").toString());
+					BL_DMTAmount = BL_DMTAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
+					data.put("BL_DMT", BL_DMTAmount);
+				}
 				if (data.get("ImportAmount") != null) {
 					BigDecimal immportAmount = new BigDecimal(data.get("ImportAmount").toString());
 					immportAmount = immportAmount

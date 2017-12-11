@@ -348,11 +348,15 @@ public class PaymentContact {
             	}
             }
             
-			if(cpresourceList.size()==0){
-				StringBuffer regardAs = new StringBuffer();
-				regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
-				regardAsList.add(regardAs.toString());
-			}
+            if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+				if(cpresourceList.size()==0){
+					StringBuffer regardAs = new StringBuffer();
+					regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
+					regardAsList.add(regardAs.toString());
+				}
+            }else{
+            	regardAsList.add("销售合同");
+            }
         }
        
       

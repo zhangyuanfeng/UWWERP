@@ -317,7 +317,7 @@ public class StringConstants {
 	public static final String BLTT = "Process TT BL";
 	public static final String BLDA = "Process DA BL";
 	public static final String BLDP = "Process DP BL";
-	
+
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
 	public static final String NAME = "Name";
@@ -982,6 +982,7 @@ public class StringConstants {
 	public static final String Apply_To_Date = "Apply to date";
 	// CostSearch
 	public static final String Cancel = "Cancel";
+	public static final String PENDING_Cancel = "Pending Cancel";
 	public static final String Cost_status = "Cost status";
 	public static final String Ctr_No = "Ctr No.";
 	public static final String Apply_date = "Apply date";
@@ -1091,6 +1092,7 @@ public class StringConstants {
 	public static final String Upon_OBL = "Upon OBL";
 	public static final String DHL = "DHL";
 	public static final String CONFIRM_LC_BANK = "Confirm LC Bank";
+	public static final String FTZ_PORT = "FTZ Port";
 	// EditVesselNominationCard
 	public static final String Add_Ship = "Add Ship";
 	// EditVesselNominationWindow
@@ -1625,6 +1627,7 @@ public class StringConstants {
 	public static final String CONFIRM_REJECT = "Do you want to Reject this？";
 	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
 	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
+	public static final String CONFIRM_REVOKE = "Do You Want to Revoke this？";
 	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
 	public static final String CONFIRM_SIGNED = "Do You Want to signed this？";
 	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
@@ -1636,6 +1639,8 @@ public class StringConstants {
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
 	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
+
+	public static final String CONFIRM_PREINSURANCE = "Do you want to confirm perinsurance this vessel!";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
@@ -1675,8 +1680,8 @@ public class StringConstants {
 
 	public static final String REQUEST_LC = "Request LC";
 
-	public static final String LC_BANK = "LC Bank";
-	
+	public static final String LC_BANK = "Import/Export LC Bank";
+
 	public static final String EDIT_LC = "Edit LC";
 	public static final String SUPPLIER_INVOICE_NUMBER = "Supplier Invoice Number";
 

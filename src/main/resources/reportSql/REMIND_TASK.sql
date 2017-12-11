@@ -1,4 +1,4 @@
-SELECT
+﻿SELECT
 	c.id,
 	c.contract_id as contractRef,
 	cr.resourceRef,
@@ -154,7 +154,7 @@ LEFT JOIN (
 		LEFT JOIN item t ON t.id = i.invoice_type_id
 		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
 		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
-		WHERE t.name = 'Final Invoice'
+		WHERE t.name = 'Final Invoice' AND i.invoice_status_id NOT IN (61,67) 
 		ORDER BY i.create_date
 	)i
 	GROUP BY i.contract_id
@@ -178,7 +178,6 @@ LEFT JOIN (
 					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
 				END
 			END final_inv_status
-
 		FROM(
 			SELECT
 				c.id AS contract_id,
@@ -219,8 +218,9 @@ LEFT JOIN (
 				GROUP BY contract_resource_id
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
-				SELECT					
-					DATE(MAX(h.update_time)) AS final_inv_date,
+				SELECT		
+					CASE WHEN h.update_time is not NULL
+					THEN DATE(MIN(h.update_time)) ELSE i.update_time END AS final_inv_date,
 					c.contractresource_id
 				FROM contract_invoice i
 				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
@@ -259,4 +259,4 @@ LEFT JOIN(
     LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
     GROUP BY
         contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
-WHERE c.status_id NOT IN ('8','9','10','11','12','13')
+WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')

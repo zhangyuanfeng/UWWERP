@@ -2,6 +2,7 @@ SELECT
 	contractall.contract_id AS 'Crt_No.',
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
+	contractall.regardAs AS 'RegardAs',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
 	pro.Invoice_Party
@@ -61,11 +62,13 @@ LEFT JOIN (
 		contract.contract_id,
 		contract.role_id,
 		contract.status_id,
-		company.company_code AS 'counterparty_name',
+		company.company_name AS 'counterparty_name',
+		regardCompany.company_name AS 'regardAs',		
 		shipcse.ship_name AS 'ship_name'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
+  LEFT JOIN company AS regardCompany ON company.id = contract.regard_counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT
 			(

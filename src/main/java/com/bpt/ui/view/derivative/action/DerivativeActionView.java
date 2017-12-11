@@ -109,26 +109,85 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
 		
-		Button action = new Button("Get Account Balance");
-		
-		contentLayout.addComponent(action);
-		
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
 		
+		Button trustaction = new Button("Trust Balance");
+		contentLayout.addComponent(trustaction);
+		trustaction.addClickListener(e->{
+			try {
+				ScheduleServoce.derivativeStockBalance();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button action = new Button("Contract Remind");
+		contentLayout.addComponent(action);
 		action.addClickListener(e->{
 			try {
-				//stockInterface.readData(path);
-				ScheduleServoce.derivativeStockBalance();
-				//contractPaymentService.autoLinkLCPayment();
-				//contractresourceService.resourceMktPrice();
-				//marketElementTmpService.uploadTask();
+				ScheduleServoce.contractRemind();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
 			}
 		});
 
+		Button sinaaction = new Button("Sina Data");
+		contentLayout.addComponent(sinaaction);
+		sinaaction.addClickListener(e->{
+			try {
+				ScheduleServoce.sinaData();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button mktdataaction = new Button("Market Data");
+		contentLayout.addComponent(mktdataaction);
+		mktdataaction.addClickListener(e->{
+			try {
+				ScheduleServoce.ReadSwapLocalData();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button resourceaction = new Button("Resource Data");
+		contentLayout.addComponent(resourceaction);
+		resourceaction.addClickListener(e->{
+			try {
+				ScheduleServoce.resouceCheck();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button paymentaction = new Button("Payment Data");
+		contentLayout.addComponent(paymentaction);
+		paymentaction.addClickListener(e->{
+			try {
+				contractPaymentService.autoLinkLCPayment();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button shipaction = new Button("Shipment Data");
+		contentLayout.addComponent(shipaction);
+		shipaction.addClickListener(e->{
+			try {
+				marketElementTmpService.uploadTask();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}

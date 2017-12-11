@@ -632,15 +632,15 @@ public class ContractApproveView extends CustomComponent {
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
-			String txt = contract.getRegardCounterpartyId().getCompanyCode();
+			String txt = contract.getRegardCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyCode();
+				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
 			} else {
 				regardCounterparty.setValue(txt);
 				if (StringUtils.isTrimEmpty(txt)) {
-					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyCode());
+					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
 				}
 			}
 		}

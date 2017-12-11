@@ -39,6 +39,8 @@ public class ContractRespond {
 	private String shipName;
 	// 合同方
 	private String counterParty;
+	
+	private String regardAs;
 	// 代理
 	private String broker;
 	// 合同类型
@@ -111,6 +113,16 @@ public class ContractRespond {
 
 	public String getStatusName() {
 		return statusName;
+	}
+	
+	
+
+	public String getRegardAs() {
+		return regardAs;
+	}
+
+	public void setRegardAs(String regardAs) {
+		this.regardAs = regardAs;
 	}
 
 	public void setStatusName(String statusName) {

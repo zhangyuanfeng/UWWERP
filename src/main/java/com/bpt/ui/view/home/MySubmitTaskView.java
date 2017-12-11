@@ -409,7 +409,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			} else if (costType.equals("Payment")) {
+			} else if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
@@ -530,12 +530,12 @@ public class MySubmitTaskView extends CustomComponent implements BaseView, LCFin
 						Contractresource tmp = bLResourceMappingService
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
-						
-						if(tmp==null){
-							tmp = bLResourceMappingService
-							.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource();
+
+						if (tmp == null) {
+							tmp = bLResourceMappingService.findByLadingbill(blTransferMap.getLadingBillId())
+									.getContractResource();
 						}
-						
+
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 
