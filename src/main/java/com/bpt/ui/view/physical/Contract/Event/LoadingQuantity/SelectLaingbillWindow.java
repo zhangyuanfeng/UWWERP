@@ -14,23 +14,28 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.User;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
-import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextField;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -46,6 +51,8 @@ public class SelectLaingbillWindow extends Window {
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private BLMappingService bLMappingService;
+	@Autowired
+	private UserMemeberService userMemeberService;
 
 	// 选择的提单，及其选择量
 	private Map<Ladingbill, BigDecimal> tempMap = new HashMap<>();
@@ -53,6 +60,8 @@ public class SelectLaingbillWindow extends Window {
 	private List<Ladingbill> parentLadingbills;
 	// 资源的提单，以及提单的剩余量
 	private Map<Ladingbill, BigDecimal> ladingMap;
+	
+	private boolean isMoManager = false;
 
 	public SelectLaingbillWindow(LadingbillSelect select) {
 		this.select = select;
@@ -116,6 +125,16 @@ public class SelectLaingbillWindow extends Window {
 
 		ladingbillContainer.removeAllItems();
 		ladingbillContainer.addAll(parentLadingbills);
+		
+		isMoManager = false;
+		//  判断是否MO Manager
+		List<CompanyTeam> teams = userMemeberService.findTeamByUser(getCurrentUser());
+		for (CompanyTeam team : teams) {
+			if (StringUtils.equals(team.getName(), StringConstants.MO_MANAGEMENT_TEAM)) {
+				isMoManager = true;
+				break;
+			}
+		}
 	}
 
 	private void initEvent() {
@@ -126,6 +145,13 @@ public class SelectLaingbillWindow extends Window {
 				if (entry.getValue().compareTo(new BigDecimal("0")) == 0) {
 					NotificationUtil.error("Weight can not be zero!");
 					return;
+				}
+				
+				if (!isMoManager) {
+					if (entry.getKey().getWeight().compareTo(entry.getValue()) != 0) {
+						NotificationUtil.error("只有MO Manager可以分拆提单!");
+						return;
+					}
 				}
 			}
 			// 回传选择的值
@@ -292,13 +318,26 @@ public class SelectLaingbillWindow extends Window {
 					}
 					weightValue.setValue(value.toString());
 					tempMap.put(ladingbill, value);
+					
+					// 不是MO Manager, 不可以分拆提单
+					if (!isMoManager) {
+						if (value.compareTo(new BigDecimal("0")) != 0
+								&& ladingbill.getWeight().compareTo(value) != 0) {
+							NotificationUtil.error("只有MO Manager可以分拆提单!");
+						}
+					}
 				});
+				
 				return weightValue;
 			}
 		});
 		templeTable.setVisibleColumns("select", "id", "blRef", "issueDate", "issuedPlace", "weight", "remainingWeight",
 				"selectWeight");
 		return templeTable;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 }

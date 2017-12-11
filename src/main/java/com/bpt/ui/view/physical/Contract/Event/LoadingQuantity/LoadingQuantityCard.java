@@ -489,6 +489,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setBlRef(null);
 				});
+				
+				blRefValue.setReadOnly(true);
+				
 				return blRefValue;
 			}
 		});
@@ -511,6 +514,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setIssueDate(null);
 				});
+				
+				issueDateValue.setReadOnly(true);
+				
 				return issueDateValue;
 			}
 		});
@@ -532,7 +538,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setIssuedPlace(null);
 				});
-
+				
+				placeValue.setReadOnly(true);
+				
 				return placeValue;
 			}
 		});
@@ -570,6 +578,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					view.updateLadingbill();
 				});
 
+				weightValue.setReadOnly(true);
+				
 				return weightValue;
 			}
 		});
@@ -1005,6 +1015,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				newChild.setIssueDate(parent.getIssueDate());
 			}
 			newChild.setIssuedPlace(parent.getIssuedPlace());
+			newChild.setBlRef(parent.getBlRef());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(newChild);
