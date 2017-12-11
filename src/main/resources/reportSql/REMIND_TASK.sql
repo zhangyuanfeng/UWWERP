@@ -1,5 +1,4 @@
-﻿SELECT
-	c.id,
+SELECT c.id,
 	c.contract_id as contractRef,
 	cr.resourceRef,
 	cr.exportContractRef,
@@ -18,7 +17,7 @@ FROM
 	contract c
 LEFT JOIN company ON company.id = c.counterparty_id
 LEFT JOIN (	
-	-- 获取资源编号(出口资源取对应的进口资源编号)、出口合同编号、合同的资源的提单日、合同的资源的船只
+	-- ??????(??????????????)??????????????????????????
 	SELECT
 		c.id AS contractId,
 		GROUP_CONCAT(DISTINCT (CASE WHEN i.`name` = 'Buy' THEN r.resource_ref ELSE cr.resource_ref END) SEPARATOR ' / ') resourceRef,
@@ -111,7 +110,7 @@ LEFT JOIN (
 						END other_date,
 						commodity_country_name
 					FROM (
-						-- Nor事件
+						-- Nor??
 						SELECT
 							c.id AS contract_id,
 							r.id AS resource_id,
@@ -154,7 +153,7 @@ LEFT JOIN (
 		LEFT JOIN item t ON t.id = i.invoice_type_id
 		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
 		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
-		WHERE t.name = 'Final Invoice' AND i.invoice_status_id NOT IN (61,67) 
+		WHERE t.name = 'Final Invoice'
 		ORDER BY i.create_date
 	)i
 	GROUP BY i.contract_id
@@ -171,11 +170,11 @@ LEFT JOIN (
 			rd.today,
 			rd.inv_due_date,	
 			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
-				CASE WHEN rd.final_inv_date IS NULL THEN '未开票' ELSE '正常开票' END 
+				CASE WHEN rd.final_inv_date IS NULL THEN '???' ELSE '????' END 
 			ELSE
-				CASE WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
+				CASE WHEN rd.final_inv_date IS NULL THEN '?????' 
 				ELSE
-					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
+					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '????' ELSE '????' END
 				END
 			END final_inv_status
 		FROM(
@@ -202,7 +201,7 @@ LEFT JOIN (
 			FROM contractresource r
 			LEFT JOIN contract c ON c.id = r.contract_id
 			LEFT JOIN (
-				-- 资源的CIQ情况
+				-- ???CIQ??
 				SELECT
 					contractresource_id,
 					DATE(MAX(update_date)) AS ciq_date
@@ -218,7 +217,7 @@ LEFT JOIN (
 				GROUP BY contract_resource_id
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
-				SELECT		
+				SELECT					
 					CASE WHEN h.update_time is not NULL
 					THEN DATE(MIN(h.update_time)) ELSE i.update_time END AS final_inv_date,
 					c.contractresource_id

@@ -21,10 +21,10 @@ spring:
       validationQuery: SELECT 1
 ftp:
   root: ERP
-  address: 10.0.1.212
+  address: 172.16.128.27
   port: 21
-  username: esteel
-  password: esteel123
+  username: ftp
+  password: 12345!@#$%
   maxConnections: 5
   timeout: 2000
   stage: develop
