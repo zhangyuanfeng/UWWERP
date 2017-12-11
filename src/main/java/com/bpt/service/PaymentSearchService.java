@@ -34,7 +34,7 @@ public class PaymentSearchService {
 				+ " LEFT JOIN bank_account ba ON ba.id = p.bank_account LEFT JOIN company b ON b.id = ba.bank"
 				+ " LEFT JOIN USER AS ru ON ru.id = p.request_user LEFT JOIN USER AS cu ON cu.id = p.create_by"
 				+ " LEFT JOIN (	SELECT cp.id, c.id AS contract_id, c.contract_id AS contractRef,"
-				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
+				+ " GROUP_CONCAT(CASE WHEN cr.resource_ref is null THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
 				+ "	FROM contract_payment cp LEFT JOIN contract_payment_detail cpd ON cpd.payment_id = cp.id"
 				+ "	LEFT JOIN contract_invoice ci ON ci.id = cpd.contract_invoice_id"
 				+ "	LEFT JOIN contract_invoice_detail cid ON cid.invoice_id = ci.id"
