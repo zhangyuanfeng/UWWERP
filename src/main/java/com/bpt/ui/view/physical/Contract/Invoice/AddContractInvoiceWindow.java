@@ -1505,6 +1505,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentModeValue.setItemCaptionPropertyId("name");
 		paymentModeValue.setNullSelectionItemId("");
+		paymentModeValue.setRequired(true);
 
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);
