@@ -24,6 +24,7 @@ import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.EmailLogService;
 import com.bpt.service.FtpService;
@@ -53,14 +54,19 @@ public class EmailDataSourceHelper {
 	private ApplicationConfiguration applicationConfiguration;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
-	// 用于意向、合同中的资源
+	// 用于意向、合同中的资源，同船的放到一起
 	public EmailDataSource buildEmailDataSource(Contractresource resource) {
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 		String vessel = events.size() == 0 ? "" : events.get(0).getVessel().getName();
+
+		//
+		List<Contractresource> sameShipResources = contractresourceService.findSameVesselResourceByResource(resource);
 
 		return new EmailDataSource() {
 
@@ -72,13 +78,21 @@ public class EmailDataSourceHelper {
 				// 船名，如果有
 				if (!vessel.equals("")) {
 					buffer.append(vessel);
-					buffer.append("/");
+					buffer.append("	");
 				}
-				// 商品
-				buffer.append(resource.getCommodity().getCnName());
-				// 资源号
-				buffer.append("/");
-				buffer.append(resource.getResourceRef());
+
+				for (Contractresource sameShipResource : sameShipResources) {
+					// 商品
+					buffer.append(sameShipResource.getCommodity().getCnName());
+					// 资源号
+					buffer.append("/");
+					buffer.append(sameShipResource.getResourceRef());
+					buffer.append("; ");
+				}
+
+				int index = buffer.lastIndexOf(";");
+				buffer.replace(index, index + 1, "");
+
 				return buffer.toString();
 			}
 
@@ -86,75 +100,83 @@ public class EmailDataSourceHelper {
 			public List<String> getContent() {
 
 				List<String> content = new ArrayList<>();
-				// 资源号
-				content.add("1.资源编号：" + resource.getResourceRef());
-				// 船舶名称
-				content.add("2.船舶名称：" + vessel);
-				// 货物名称
-				content.add(
-						"3.货物名称：" + resource.getCommodity().getName() + "	" + resource.getCommodity().getCnName());
-				// 典型值
-				List<CommodityTypicalValue> typicalValues = commodityTypicalValueService
-						.findByCommodity(resource.getCommodity());
-				StringBuffer typicalValueBuffer = new StringBuffer();
-				for (CommodityTypicalValue typicalValue : typicalValues) {
-					typicalValueBuffer.append(typicalValue.getPriceComponent().getComponentName());
-					typicalValueBuffer.append(": ");
-					typicalValueBuffer.append(typicalValue.getStandardValue());
-					typicalValueBuffer.append("; ");
-				}
-				content.add("4.典型数值：" + typicalValueBuffer.toString());
-				// 货物重量
-				StringBuffer weight = new StringBuffer();
-				weight.append("5.货物重量：");
-				weight.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
-				weight.append(resource.getUint().getName());
-				weight.append("(");
-				// 如果相等
-				if (resource.getToleranceMinus().compareTo(resource.getTolerancePlus()) == 0) {
-					weight.append("+/-");
-					weight.append(resource.getTolerancePlus().toString());
-				} else {
-					weight.append("+");
-					weight.append(resource.getTolerancePlus().toString());
-					weight.append("%/-");
-					weight.append(resource.getToleranceMinus().toString());
-				}
 
-				weight.append("%)");
-				content.add(weight.toString());
-				// 装货港口
-				content.add("6.装货港口：" + resource.getLoadPort().getName());
-				// 卸货港口
-				content.add("7.卸货港口：" + resource.getDischargingPort().getName());
-				// 预计船期
-				SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-				StringBuffer vesselDate = new StringBuffer("8.预计船期：");
+				for (Contractresource sameShipResource : sameShipResources) {
+					// 资源号
+					content.add("1.资源编号：" + sameShipResource.getResourceRef());
+					// 船舶名称
+					content.add("2.船舶名称：" + vessel);
+					// 货物名称
+					content.add("3.货物名称：" + sameShipResource.getCommodity().getName() + "	"
+							+ sameShipResource.getCommodity().getCnName());
+					// 典型值
+					List<CommodityTypicalValue> typicalValues = commodityTypicalValueService
+							.findByCommodity(sameShipResource.getCommodity());
+					StringBuffer typicalValueBuffer = new StringBuffer();
+					for (CommodityTypicalValue typicalValue : typicalValues) {
+						typicalValueBuffer.append(typicalValue.getPriceComponent().getComponentName());
+						typicalValueBuffer.append(": ");
+						typicalValueBuffer.append(typicalValue.getStandardValue());
+						typicalValueBuffer.append("; ");
+					}
+					content.add("4.典型数值：" + typicalValueBuffer.toString());
+					// 货物重量
+					StringBuffer weight = new StringBuffer();
+					weight.append("5.货物重量：");
+					weight.append(FormatUtil.formatBigDecimal(sameShipResource.getQuantity()));
+					weight.append(sameShipResource.getUint().getName());
+					weight.append("(");
+					// 如果相等
+					if (resource.getToleranceMinus().compareTo(sameShipResource.getTolerancePlus()) == 0) {
+						weight.append("+/-");
+						weight.append(sameShipResource.getTolerancePlus().toString());
+					} else {
+						weight.append("+");
+						weight.append(sameShipResource.getTolerancePlus().toString());
+						weight.append("%/-");
+						weight.append(sameShipResource.getToleranceMinus().toString());
+					}
 
-				if (resource.getLaycanStartDate() != null && resource.getLaycanEndDate() != null) {
-					// 优先取Laycan
-					vesselDate.append("Laycan ");
-					vesselDate.append(dateFormat.format(resource.getLaycanStartDate()) + "	to	"
-							+ dateFormat.format(resource.getLaycanEndDate()));
-				} else if (resource.getLatestShipmentDate() != null) {
-					// 最晚装期
-					vesselDate.append("Latest Shipment ");
-					vesselDate.append(dateFormat.format(resource.getLatestShipmentDate()));
+					weight.append("%)");
+					content.add(weight.toString());
+					// 装货港口
+					content.add("6.装货港口：" + sameShipResource.getLoadPort().getName());
+					// 卸货港口
+					content.add("7.卸货港口：" + sameShipResource.getDischargingPort().getName());
+					// 预计船期
+					SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+					StringBuffer vesselDate = new StringBuffer("8.预计船期：");
+
+					if (sameShipResource.getLaycanStartDate() != null && sameShipResource.getLaycanEndDate() != null) {
+						// 优先取Laycan
+						vesselDate.append("Laycan ");
+						vesselDate.append(dateFormat.format(sameShipResource.getLaycanStartDate()) + "	to	"
+								+ dateFormat.format(sameShipResource.getLaycanEndDate()));
+					} else if (sameShipResource.getLatestShipmentDate() != null) {
+						// 最晚装期
+						vesselDate.append("Latest Shipment ");
+						vesselDate.append(dateFormat.format(sameShipResource.getLatestShipmentDate()));
+					}
+					content.add(vesselDate.toString());
+					// 卸货条款
+					String dem = sameShipResource.getDemurrageRate() == null ? ""
+							: "dem=" + sameShipResource.getDemurrageRate() + "; ";
+					String tt = sameShipResource.getTurntime() == null ? ""
+							: "tt=" + sameShipResource.getTurntime() + "; ";
+					content.add("9.卸货条款：" + dem + tt);
+					// 上家
+					if (sameShipResource.getContract().getCounterpartyId() == null)
+						content.add(
+								"10.上家单位：" + sameShipResource.getContract().getOfferCounterparty().getCompanyCode());
+					else
+						content.add("10.上家单位：" + sameShipResource.getContract().getCounterpartyId().getCompanyCode());
+					// 结算
+					String settlement = sameShipResource.getSettlement() == null ? ""
+							: sameShipResource.getSettlement().getName();
+					content.add("11.结算方式：" + settlement);
+
+					content.add(" ");
 				}
-				content.add(vesselDate.toString());
-				// 卸货条款
-				String dem = resource.getDemurrageRate() == null ? "" : "dem=" + resource.getDemurrageRate() + "; ";
-				String tt = resource.getTurntime() == null ? "" : "tt=" + resource.getTurntime() + "; ";
-				content.add("9.卸货条款：" + dem + tt);
-				// 上家
-				if (resource.getContract().getCounterpartyId() == null)
-					content.add("10.上家单位：" + resource.getContract().getOfferCounterparty().getCompanyCode());
-				else
-					content.add("10.上家单位：" + resource.getContract().getCounterpartyId().getCompanyCode());
-				// 结算
-				String settlement = resource.getSettlement() == null ? "" : resource.getSettlement().getName();
-				content.add("11.结算方式：" + settlement);
-
 				return content;
 			}
 
@@ -309,7 +331,7 @@ public class EmailDataSourceHelper {
 				content.add("12.结算方式：" + settlement);
 				// 是否Oldendorff船
 				String isOldendorff = "未知";
-				//OLDENDORFF
+				// OLDENDORFF
 				Company oldendorffCompany = companyService.findByCode("OLDENDORFF");
 				if (event.getVessel() != null && event.getVessel().getOwnerId() != null && oldendorffCompany != null) {
 					isOldendorff = event.getVessel().getOwnerId()
