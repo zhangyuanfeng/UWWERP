@@ -1258,7 +1258,8 @@ public class ContractPriceCenterView extends CustomComponent {
 						// 干吨情况取干吨值
 						for (Entry<String, ResourceComponent> entry : resourceDMTComponents.entrySet()) {
 							ResourceComponent resourceComponentValue = entry.getValue();
-							quantity = quantity.add(resourceComponentValue.getValue());
+							if(resourceComponentValue!=null&&resourceComponentValue.getValue()!=null)
+								quantity = quantity.add(resourceComponentValue.getValue());
 						}
 					}
 				}

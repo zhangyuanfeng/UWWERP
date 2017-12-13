@@ -216,7 +216,7 @@ public class ContractresourceService {
 				}	
 			}
 			
-			if(importBLQty.compareTo(exportTotalQty)<=0){
+			if(importBLQty.compareTo(exportTotalQty) <= 0){
 				continue;
 			}
 			

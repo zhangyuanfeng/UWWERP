@@ -68,21 +68,21 @@ public class QuantityPeriodSelectWindow extends Window {
 		for (Object itemId : itemIds) {
 			String item = (String) itemId;
 
-			// 出口没有All
-			if (isExport && item.contains("All")) {
-				continue;
-			}
+//			// 出口没有All
+//			if (isExport && item.contains("All")) {
+//				continue;
+//			}
 
 			if (item.contains(CONTRACT)) {
 				map.get(CONTRACT).add(item);
 			} else if (item.contains(LOAD)) {
 				map.get(LOAD).add(item);
-			} else if (item.contains(CIQ) || item.contains(DISPORT)) {
-				map.get(DISPORT).add(item);
 			} else if (item.contains(DECLARE)) {
 				map.get(DECLARE).add(item);
 			} else if (item.contains(SGS)) {
 				map.get(SGS).add(item);
+			} else if (item.contains(CIQ) || item.contains(DISPORT)) {
+				map.get(DISPORT).add(item);
 			} else if (item.contains(ACTUAL)) {
 				map.get(ACTUAL).add(item);
 			}

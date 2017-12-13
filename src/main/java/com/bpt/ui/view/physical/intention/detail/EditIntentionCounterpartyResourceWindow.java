@@ -1,15 +1,21 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -31,6 +37,9 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 	
 	private ContractresourceService contractresourceService;
 	
+	private ContractStatusService contractStatusService;
+	
+	private BLResourceMappingService blResourceMappingService;
 	
 	private Label Commodity;
 	
@@ -48,6 +57,13 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		center();
 		
 		contractresourceService = context.getBean(ContractresourceService.class);
+		contractStatusService = context.getBean(ContractStatusService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
+		
+		
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("2"));
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -83,6 +99,32 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		    		return new Label(elementData.getContract().getCounterpartyId().getCompanyCode());
 		    	}else return new Label();
 		    }
+		});
+		
+		table.addGeneratedColumn("balQty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contractresource elementData = (Contractresource) itemId;
+				BigDecimal importBLQty =  blResourceMappingService.getLoadTotalQty(elementData);
+				if(importBLQty==null||importBLQty.compareTo(new BigDecimal("0"))<=0){
+					importBLQty = elementData.getQuantity();
+				}
+				
+				List<Contractresource> exportresoucreList =  contractresourceService.findByCounterpartyActiveResourceId(elementData.getId(),activeStatusList);
+				
+				BigDecimal exportTotalQty =  new BigDecimal("0");
+				for(Contractresource exportItem:exportresoucreList){
+					BigDecimal exportQty =  blResourceMappingService.getLoadTotalQty(exportItem);
+					if(exportQty==null||exportQty.compareTo(new BigDecimal("0"))<=0){
+						exportTotalQty = exportTotalQty.add(exportItem.getQuantity());
+					}else{
+						exportTotalQty = exportTotalQty.add(exportQty);
+					}	
+				}
+				
+				return new Label(importBLQty.subtract(exportTotalQty).toString());
+
+			}
 		});
 		
 		table.addGeneratedColumn("loadPeriod", new ColumnGenerator()
