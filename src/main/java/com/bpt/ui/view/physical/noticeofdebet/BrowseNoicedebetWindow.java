@@ -213,7 +213,7 @@ public class BrowseNoicedebetWindow extends Window{
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeDebetDetail noticeDebetDetail=(NoticeDebetDetail) itemId;
-				return new Label(noticeDebetDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+				return new Label(noticeDebetDetail.getContractInvoice().getCounterpartyId().getCompanyName());
 			}
 		});
 

@@ -552,7 +552,7 @@ public class ViewContractInvoiceWindow extends Window {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
 				if (contractInvoice.getCounterpartyId() == null)
 					return null;
-				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+				return new Label(contractInvoice.getCounterpartyId().getCompanyName());
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {
@@ -669,7 +669,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 
 			Label costDetail = new Label(contractCost.getDetail());
-			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
+			Label counterParty = new Label(contractCost.getCompany().getCompanyName());
 
 			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));

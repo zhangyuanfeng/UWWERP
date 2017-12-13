@@ -490,7 +490,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setBlRef(null);
 				});
-				return blRefValue;
+								
+			return blRefValue;
 			}
 		});
 
@@ -512,6 +513,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssueDate(null);
 				});
+							
 				return issueDateValue;
 			}
 		});
@@ -533,7 +535,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssuedPlace(null);
 				});
-
+				
 				return placeValue;
 			}
 		});
@@ -569,7 +571,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					actionValue(mapping, value);
 					weightValue.setValue(df.format(value));
 				});
-
+				
 				return weightValue;
 			}
 		});
@@ -1066,6 +1068,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				child.setIssueDate(parent.getIssueDate());
 			}
 			child.setIssuedPlace(parent.getIssuedPlace());
+			child.setBlRef(parent.getBlRef());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);

@@ -50,7 +50,7 @@ public class LCService {
 						+ " statusitem. NAME AS 'lxStatus', 	settlementitem. NAME AS 'settlementTimes', "
 						+ "	beneficiarycompany.company_code AS 'beneficiary', "
 						+ " applicantcompany.company_code AS 'applicant', "
-						+ " counterCompanyCodecompany.company_code AS 'counterCompanyCode', "
+						+ " counterCompanyCodecompany.company_name AS 'counterCompanyCode', "
 						+ "	issuingBankcompany.company_code AS 'issuingBank', AResourceR.commodity_name AS 'commodity', "
 						+ "	AResourceR.resource_ref AS 'resourceRef', AResourceR.provisional_price AS 'price', "
 						+ "	AResourceR.presented_docs_action_date AS presentedDocsActionDate,"

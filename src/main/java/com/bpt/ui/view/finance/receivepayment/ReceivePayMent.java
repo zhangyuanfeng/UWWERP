@@ -9,8 +9,10 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
@@ -43,12 +45,14 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private ApplicationContext context;
 	private ContractPaymentService contractPaymentService;
+	private ContractPaymentDetailService contractPaymentDetailService;
 	private ContractService contractService;
 	private Button addBtn;
 
 	public ReceivePayMent(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		contractService = context.getBean(ContractService.class);
 		initUI();
 		initData();
@@ -257,6 +261,23 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 					BrowseReceivePayMent window = context.getBean(BrowseReceivePayMent.class);
 					window.initData(elementData);
 					UI.getCurrent().addWindow(window);
+				});
+				Button editBtn = new Button("Eidt");
+				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);
+				editBtn.addClickListener(e -> {
+					EditReceivePayMent window = context.getBean(EditReceivePayMent.class);
+					window.initData(elementData);
+					UI.getCurrent().addWindow(window);
+				});
+				ConfirmButton cancelBtn = new ConfirmButton(StringConstants.Cancel,
+						StringConstants.CONFIRM_CANCEL);
+				cancelBtn.addStyleName("link");
+				horLayout.addComponent(cancelBtn);
+				cancelBtn.addClickListener(e -> {
+					contractPaymentDetailService.deleteByPayment(elementData);
+					contractPaymentService.delete(elementData);
+					initData();
 				});
 				return horLayout;
 			}

@@ -104,13 +104,15 @@ public class FinalPaymentSummaryView extends CustomComponent implements BaseView
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 
-		tabsMap.put("invoiceParty", String.class.getName());
-		tabsMap.put("importOutstanding", BigDecimal.class.getName());
-		tabsMap.put("exportOutstanding", BigDecimal.class.getName());
+		tabsMap.put("counterparty", String.class.getName());
+		tabsMap.put("totalAmount", BigDecimal.class.getName());
+		tabsMap.put("totalSettle", BigDecimal.class.getName());
+		tabsMap.put("balance", BigDecimal.class.getName());
 
-		headerEndatas.put("invoiceParty", "Invoice Party");
-		headerEndatas.put("importOutstanding", "Import Outstanding");
-		headerEndatas.put("exportOutstanding", "Export Outstanding");
+		headerEndatas.put("counterparty", "Invoice Party");
+		headerEndatas.put("totalAmount", "Total Invoice Amount");
+		headerEndatas.put("totalSettle", "Total Settle Amount");
+		headerEndatas.put("balance", "Total Balance");
 	}
 
 	/**
@@ -159,15 +161,15 @@ public class FinalPaymentSummaryView extends CustomComponent implements BaseView
 		filterTable.setSizeFull();
 		ErpFilterGenerator finalPaymentFilterGenerator = new ErpFilterGenerator();
 		// 设置多选查询列
-		finalPaymentFilterGenerator.setSelectFilterColumns("invoiceParty");
+		finalPaymentFilterGenerator.setSelectFilterColumns("counterparty");
 		// 设置计算列
-		finalPaymentFilterGenerator.setCalFilterColumns("importOutstanding", "exportOutstanding");
+		finalPaymentFilterGenerator.setCalFilterColumns("totalAmount", "totalSettle" , "balance");
 		filterTable.setFilterGenerator(finalPaymentFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);
 		filterTable.setFooterVisible(true);
 		// Summary标志
-		filterTable.setColumnFooter("invoiceParty", "Summary");
+		filterTable.setColumnFooter("counterparty", "Summary");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

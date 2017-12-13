@@ -273,11 +273,9 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				}
 
 				// 目前只针对付款
-				if (elementData.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem()) && (elementData
-						.getPaymentStatus().equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
-						|| elementData.getPaymentStatus()
-								.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
-					ConfirmButton pendingCancelButton = new ConfirmButton(StringConstants.PENDING_Cancel);
+				if (elementData.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem()) &&  elementData.getPaymentStatus()
+								.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem())) {
+					ConfirmButton pendingCancelButton = new ConfirmButton(StringConstants.CANCEL);
 					pendingCancelButton.setInfo("Do you want to pending cancel this payment?");
 					pendingCancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(pendingCancelButton);

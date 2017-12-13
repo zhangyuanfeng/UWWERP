@@ -237,11 +237,11 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
 					for (Letterofcredit lc : lcList) {
 						if (lc.getIssueBank() != null) {
-							return new Label(lc.getIssueBank().getCompanyName());
+							return lc.getIssueBank().getCompanyName();
 						}
 					}
 				}
-				return new Label("");
+				return "";
 			}
 		});
 

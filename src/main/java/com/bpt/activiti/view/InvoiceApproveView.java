@@ -442,7 +442,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
 				if (contractInvoice.getCounterpartyId() == null)
 					return null;
-				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+				return new Label(contractInvoice.getCounterpartyId().getCompanyName());
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {

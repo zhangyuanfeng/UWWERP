@@ -26,7 +26,7 @@ public class CostSearchService {
 				+ " cc.amount AS amount,si.id AS statusId,si.`name` AS statusName,"
 				+ " ti.id AS costTypeId, ti.group_id as costTypeGroupId, ti.`name` AS costTypeName,pi.`name` AS paymentRoleName,r.resource_ref AS resourceRef,"
 				+ " c.contract_id AS contractRef,ri.id AS costRoleId,ri.`name` AS costRoleName,"
-				+ " cp.company_code AS counterCompanyCode,sp.company_code AS settlementCompanyCode,"
+				+ " cp.company_name AS counterCompanyCode,sp.company_name AS settlementCompanyCode,"
 				+ " vs.`name` AS vesselName,concat(us.lastname, us.firstname) AS operationUserName,pt.`name` AS dischargePort"
 				+ " FROM contract_cost AS cc" + " LEFT JOIN item AS si ON cc.cost_status = si.id"
 				+ " LEFT JOIN item AS ti ON cc.cost_type = ti.id" + " LEFT JOIN item AS pi ON cc.payment_role = pi.id"

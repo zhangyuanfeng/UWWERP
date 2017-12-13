@@ -11,14 +11,22 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ConfirmPaymentSearchService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.view.ExtendedBaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentWindow;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.shared.ui.MarginInfo;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
@@ -31,7 +39,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class ConfirmPaymentSearch extends CustomComponent {
+public class ConfirmPaymentSearch extends ExtendedBaseView {
 
 	@Autowired
 	private ApplicationContext context;
@@ -39,6 +47,8 @@ public class ConfirmPaymentSearch extends CustomComponent {
 	private ConfirmPaymentSearchService confirmPaymentSearchService;
 	@Autowired
 	private ContractPaymentService contractPaymentService;
+	
+	private TableExport tableExport;
 
 	private ConfirmPaymentView confirmPaymentView;
 	private BeanItemContainer<ConfirmPaymentResponse> container;
@@ -71,23 +81,27 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		setSizeFull();
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
+		mainLayout.setSpacing(true);
 
 		// 表格
 		table = buildPagedFilterTable();
+		mainLayout.setMargin(true);
+		mainLayout.setSpacing(true);
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
+		
+		setSizeFull();
+		setCompositionRoot(mainLayout);
 
 	}
 
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		table = context.getBean(ErpPagedFilterTable.class, "2b069c1d-896e-11e7-8868-005056be5fdf");
-
-		table.setWidth("100%");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 
@@ -159,4 +173,63 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		return table;
 	}
 
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("ConfirmPayment Report", table);
+
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "ConfirmPayment_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("ConfirmPayment Report", table);
+
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "ConfirmPayment_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
+
+	@Override
+	public String getPathName() {
+		return "Fund Receive Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return ConfirmPaymentView.CONFIRMPAYMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
+	}
 }

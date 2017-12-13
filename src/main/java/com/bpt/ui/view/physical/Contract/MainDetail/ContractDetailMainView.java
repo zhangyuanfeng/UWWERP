@@ -1163,6 +1163,57 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void contactCancel() {
+		String invoiceMsg = "";
+		String paymentMsg = "";
+
+		List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(invoiceList)) {
+
+			for (ContractInvoice contractInvoice : invoiceList) {
+
+				if (contractInvoice.getInvoiceStatusId() != null && (contractInvoice.getInvoiceStatusId()
+						.getId() == ItemConstants.ITEM_INVOICE_CANCEL
+						|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED)) {
+					continue;
+				} else {
+					invoiceMsg = "Some of invoices related to the Contract have not been canceled or have not been completed and can not be canceled.";
+					break;
+				}
+			}
+		}
+
+		List<ContractPayment> paymentList = contractPaymentService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(paymentList)) {
+			for (ContractPayment contractPayment : paymentList) {
+
+				if (contractPayment.getPaymentStatus() != null && (contractPayment.getPaymentStatus()
+						.getId() == ItemConstants.ITEM_PAYMENT_CANCEL
+						|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_COMPLETED)) {
+					continue;
+				} else {
+					paymentMsg = "Some of payments related to the Contract have not been canceled or have not been completed and can not be canceled.";
+
+					break;
+				}
+			}
+		}
+
+		if (!invoiceMsg.equals("") || !paymentMsg.equals("")) {
+			if (!invoiceMsg.equals("") && !paymentMsg.equals("")) {
+				NotificationUtil.error(
+						"Some of payments and invoices related to the Contract have not been canceled or have not been completed and can not be canceled.");
+			} else {
+				if (!invoiceMsg.equals("")) {
+					NotificationUtil.error(invoiceMsg);
+				}
+
+				if (!paymentMsg.equals("")) {
+					NotificationUtil.error(paymentMsg);
+				}
+			}
+
+			return;
+		}
 
 		ProcessDefinition processDefintition;
 		
@@ -1288,7 +1339,58 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	public void ContactTerminateMessagBox() {
+		String invoiceMsg = "";
+		String paymentMsg = "";
 
+		List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(invoiceList)) {
+
+			for (ContractInvoice contractInvoice : invoiceList) {
+
+				if (contractInvoice.getInvoiceStatusId() != null && (contractInvoice.getInvoiceStatusId()
+						.getId() == ItemConstants.ITEM_INVOICE_CANCEL
+						|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED)) {
+					continue;
+				} else {
+					invoiceMsg = "Some of invoices related to the Contract have not been canceled or have not been completed and can not be terminated.";
+					break;
+				}
+			}
+		}
+
+		List<ContractPayment> paymentList = contractPaymentService.findByContract(contract);
+		if (!ObjectUtils.isEmpty(paymentList)) {
+			for (ContractPayment contractPayment : paymentList) {
+
+				if (contractPayment.getPaymentStatus() != null && (contractPayment.getPaymentStatus()
+						.getId() == ItemConstants.ITEM_PAYMENT_CANCEL
+						|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_COMPLETED)) {
+					continue;
+				} else {
+					paymentMsg = "Some of payments related to the Contract have not been canceled or have not been completed and can not be terminated.";
+
+					break;
+				}
+			}
+		}
+
+		if (!invoiceMsg.equals("") || !paymentMsg.equals("")) {
+			if (!invoiceMsg.equals("") && !paymentMsg.equals("")) {
+				NotificationUtil.error(
+						"Some of payments and invoices related to the Contract have not been canceled or have not been completed and can not be terminated.");
+			} else {
+				if (!invoiceMsg.equals("")) {
+					NotificationUtil.error(invoiceMsg);
+				}
+
+				if (!paymentMsg.equals("")) {
+					NotificationUtil.error(paymentMsg);
+				}
+			}
+
+			return;
+		}
+		
 		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Terminated.getStatus();
 		contract.setStatusId(cs);
 		contract.setUpdateBy(getCurrentUser());

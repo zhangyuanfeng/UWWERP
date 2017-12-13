@@ -18,7 +18,7 @@ public class OfferService {
 	public List<OfferResponse> queryOffer(OfferRequest offerRequest) {
 		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef," + "cs.status_name AS statusName,"
 				+ "it.name AS roleName,"
-				+ "co.company_code AS offerCounterparty, rr.resourceRef as contractResourceRef, "
+				+ "co.company_name AS offerCounterparty, rr.resourceRef as contractResourceRef, "
 				+ "cr.commodity, cr.commodityNameCn, cr.quantity, cu.userid AS createBy,"
 				+ "cr.priceShortForm as price, c.offer_date AS offerDate,c.create_time AS createDate, "
 				+ "u.userid AS operationUser ,	ro.company_code AS regardCounterparty,	ct.team_name AS profitCenter"

@@ -231,6 +231,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		LCIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(LCIdLabel, 4, 2);
 
+		LCIdValueLabel = new Label();
 		LCIdValueLabel.addStyleName("erp-form-control");
 		editGrid.addComponent(LCIdValueLabel, 5, 2);
 
@@ -418,6 +419,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	public void selectAfter(LcResourceMapping lcResourceMapping) {
 		contractContainer.removeAllItems();
 		contractContainer.addItem(lcResourceMapping.getResource().getContract());
+		paymentRef.setValue(lcResourceMapping.getResource().getResourceRef());
 		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
 		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
 		lc = lcResourceMapping.getLetterofcredit();
