@@ -5,14 +5,14 @@ import java.util.List;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.ArApIntegrationData;
-import com.bpt.entity.PayRecIntegrationData;
+import com.bpt.entity.InvPostingEntry;
+import com.bpt.entity.PayRecPostingEntry;
 
 @Repository
-public interface PayRecPostingEntryRepo extends CrudRepository<PayRecIntegrationData, Integer> {
-	public PayRecIntegrationData findById(Integer id);
+public interface PayRecPostingEntryRepo extends CrudRepository<PayRecPostingEntry, Integer> {
+	public PayRecPostingEntry findById(Integer id);
 	
-	public List<PayRecIntegrationData> findByPostFlag(Integer x);
+	public List<PayRecPostingEntry> findByPostFlag(Integer x);
 	
-	public PayRecIntegrationData findByPayRecNo(String payRecNo);
+	public PayRecPostingEntry findByPayRecNo(String payRecNo);
 }

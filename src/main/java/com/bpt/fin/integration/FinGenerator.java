@@ -62,7 +62,7 @@ public interface FinGenerator extends JavaDelegate {
 	
 				if(valObj == null){
 					
-				}else if(valObj instanceof String){
+				}else if(valObj instanceof String && !methodname.equals("getExInvAmt")){
 					element.appendChild(doc.createCDATASection(valObj.toString()));
 				}else{
 					element.appendChild(doc.createTextNode(valObj.toString()));

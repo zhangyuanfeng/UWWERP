@@ -16,9 +16,10 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.FinPostingLog;
 import com.bpt.entity.Item;
 //import com.bpt.entity.ArApIntegrationData;
-import com.bpt.entity.PayRecIntegrationData;
+import com.bpt.entity.PayRecPostingEntry;
 import com.bpt.entity.Ship;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
@@ -61,15 +62,15 @@ public class PayRecPostingEntryService {
 	@Autowired
 	private TrustReceiptService trSvc;
 
-	public void save(PayRecIntegrationData data) {
+	public void save(PayRecPostingEntry data) {
 		payRecPostingEntryRepo.save(data);
 	}
-	public void save(List<PayRecIntegrationData> data) {
+	public void save(List<PayRecPostingEntry> data) {
 		payRecPostingEntryRepo.save(data);
 	}
 	
-	public List<PayRecIntegrationData> findByPostFlag(Integer ... x){
-		List<PayRecIntegrationData> ret = new ArrayList<PayRecIntegrationData>();
+	public List<PayRecPostingEntry> findByPostFlag(Integer ... x){
+		List<PayRecPostingEntry> ret = new ArrayList<PayRecPostingEntry>();
 		for(Integer y :x){
 			ret.addAll(payRecPostingEntryRepo.findByPostFlag(y));
 		}
@@ -77,9 +78,9 @@ public class PayRecPostingEntryService {
 	}
 
 	
-	public List<PayRecIntegrationData> findByInvDate(Date startDate, Date endDate){
+	public List<PayRecPostingEntry> findByInvDate(FinPostingLog logId, Date startDate, Date endDate){
 		
-		List<PayRecIntegrationData> result = new ArrayList<PayRecIntegrationData>();
+		List<PayRecPostingEntry> result = new ArrayList<PayRecPostingEntry>();
 
 		List<ContractPayment> cps = ctrPymtSvc.findByPaymentDateRangeStatus(startDate, endDate, ItemEnum.getInstance().PAYMENT_STATUS_RECEIVED.getItem(),ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
 		
@@ -104,7 +105,8 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				
-				PayRecIntegrationData data = new PayRecIntegrationData(FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
 				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){

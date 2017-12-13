@@ -14,13 +14,13 @@ public class FinPostingLogService {
 	private FinPostingLogRepo finPostingLogRepo;
 	
 	// returns the id of the created entry
-	public Integer createLog(String postingType, Date targetDate){
-		FinPostingLog log = new FinPostingLog(postingType,new Date(),targetDate);
+	public FinPostingLog startNewLog(String postingType, Date queryStartTime, Date queryEndTime){
+		FinPostingLog log = new FinPostingLog(postingType,new Date(),queryStartTime,queryEndTime);
 		finPostingLogRepo.save(log);
-		return log.getId();
+		return log;
 	}
-	public void updateEndTime(Integer id){
-		FinPostingLog log = finPostingLogRepo.findById(id);
+	public void updateEndTime(FinPostingLog log){
+		//FinPostingLog log = finPostingLogRepo.findById(id);
 		log.setRunEndTime(new Date());
 		finPostingLogRepo.save(log);
 	}
