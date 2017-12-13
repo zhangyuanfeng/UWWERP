@@ -448,13 +448,12 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionalparameterPeriod.addItem(name);
 			}
 
-			// 在数量类型上添加按总提单量类型
-			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
-				provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
-				provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
-				provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
-				provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
-			}
+
+			provisionalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+			provisionalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+			provisionalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+
 			for (String name : ComponentDelearNamelist) {
 				provisionalQuantityPeriod.addItem(name);
 			}
@@ -1192,19 +1191,15 @@ public class ContractPriceCenterView extends CustomComponent {
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
 
-		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent moistureResourceComponent = resourceComponentService
-				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
-						provisionalparameterPeriod.getValue().toString(), moistureIndex);
-
 		for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
 			ResourceComponent resourceComponentValue = entry.getValue();
-			WMTamount = WMTamount.add(resourceComponentValue.getValue());
+			if (resourceComponentValue!=null&&resourceComponentValue.getValue() != null)
+				WMTamount = WMTamount.add(resourceComponentValue.getValue());
 		}
 
 		for (Entry<String, ResourceComponent> entry : resourceDMTComponents.entrySet()) {
 			ResourceComponent resourceComponentValue = entry.getValue();
-			if (resourceComponentValue.getValue() != null)
+			if (resourceComponentValue!=null&&resourceComponentValue.getValue() != null)
 				DMTamount = DMTamount.add(resourceComponentValue.getValue());
 		}
 

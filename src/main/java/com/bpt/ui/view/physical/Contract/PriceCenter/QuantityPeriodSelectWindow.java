@@ -77,7 +77,7 @@ public class QuantityPeriodSelectWindow extends Window {
 				map.get(CONTRACT).add(item);
 			} else if (item.contains(LOAD)) {
 				map.get(LOAD).add(item);
-			} else if (item.contains(CIQ) || item.contains("|" + DISPORT + "|")) {
+			} else if (item.contains(CIQ) || item.contains(DISPORT)) {
 				map.get(DISPORT).add(item);
 			} else if (item.contains(DECLARE)) {
 				map.get(DECLARE).add(item);
