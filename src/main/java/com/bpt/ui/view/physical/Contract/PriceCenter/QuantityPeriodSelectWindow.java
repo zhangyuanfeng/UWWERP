@@ -14,6 +14,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
@@ -21,14 +22,16 @@ public class QuantityPeriodSelectWindow extends Window {
 
 	private ComboBox comboBox;
 	private Contract contract;
+	private Button button;
 
-	public QuantityPeriodSelectWindow(ComboBox comboBox, Contract contract) {
+	public QuantityPeriodSelectWindow(Button button, ComboBox comboBox, Contract contract) {
 		setCaption("Select Quantity Period");
 		center();
 		setModal(true);
 
 		this.comboBox = comboBox;
 		this.contract = contract;
+		this.button = button;
 
 		HorizontalLayout mainLayout = new HorizontalLayout();
 		mainLayout.setMargin(true);
@@ -108,8 +111,9 @@ public class QuantityPeriodSelectWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("name", entry.getKey());
 		table.setSortEnabled(false);
-		//table.setPageLength(8);
+		// table.setPageLength(8);
 		table.setHeight("300px");
+		table.setWidth("220px");
 
 		BeanItemContainer<Period> container = new BeanItemContainer<>(Period.class);
 		table.setContainerDataSource(container);
@@ -119,10 +123,12 @@ public class QuantityPeriodSelectWindow extends Window {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Period period = (Period) itemId;
 				Button btn = new Button(period.getName());
-				btn.setWidth("100%");
+				btn.setWidth("200px");
+				btn.setDescription(period.getValue());
 				btn.addStyleName("erp-btn link");
 				btn.addClickListener((e) -> {
 					comboBox.setValue(period.getValue());
+					button.setCaption(period.getValue());
 					QuantityPeriodSelectWindow.this.close();
 				});
 				return btn;
@@ -151,13 +157,13 @@ public class QuantityPeriodSelectWindow extends Window {
 					|| value.equals("All Actual")) {
 				this.name = "All";
 			} else if (value.contains("Load|")) {
-				this.name = value.replaceAll("Load|", "");
+				this.name = value.replace("Load|", "");
 			} else if (value.contains("Disport|")) {
-				this.name = value.replaceAll("Disport|", "");
+				this.name = value.replace("Disport|", "");
 			} else if (value.contains("Declare|")) {
-				this.name = value.replaceAll("Declare|", "");
+				this.name = value.replace("Declare|", "");
 			} else if (value.contains("Actual Results|")) {
-				this.name = value.replaceAll("Actual Results|", "");
+				this.name = value.replace("Actual Results|", "");
 			} else {
 				this.name = value;
 			}

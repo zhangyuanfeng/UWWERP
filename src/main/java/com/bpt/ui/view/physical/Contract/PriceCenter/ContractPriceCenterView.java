@@ -412,26 +412,37 @@ public class ContractPriceCenterView extends CustomComponent {
 			CssLayout pppLayout = new CssLayout();
 			pppLayout.addStyleName("erp-form-group erp-mb-0");
 			panel.addHeaderComponents(pppLayout);
-			
-			//
-			Label provisionalQuantityPeriodLabel = new Label("Choose Quantity Period: ");
-			pppLayout.addComponent(provisionalQuantityPeriodLabel);
-			
-			Button provisionalQuantityPeriodSeletctBtn = new Button("Seletct Quantity Period");
-			provisionalQuantityPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
-			pppLayout.addComponent(provisionalQuantityPeriodSeletctBtn);		
 
 			ComboBox provisionalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
-			provisionalQuantityPeriod.setVisible(true);
+			provisionalQuantityPeriod.setVisible(false);
 			pppLayout.addComponent(provisionalQuantityPeriod);
-						
+
+			//
+			Button provisionalQuantityPeriodSeletctBtn = new Button("Seletct Quantity Period");
+			provisionalQuantityPeriodSeletctBtn.setWidth("400px");
+			provisionalQuantityPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			pppLayout.addComponent(provisionalQuantityPeriodSeletctBtn);
 			provisionalQuantityPeriodSeletctBtn.addClickListener((e) -> {
-				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow( provisionalQuantityPeriod, contract);				
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(provisionalQuantityPeriodSeletctBtn,
+						provisionalQuantityPeriod, contract);
 				UI.getCurrent().addWindow(window);
 			});
 
 			ComboBox provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
+			provisionalparameterPeriod.setVisible(false);
 			pppLayout.addComponent(provisionalparameterPeriod);
+
+			//
+			Button provisionalparameterPeriodSeletctBtn = new Button("Seletct Parameter Period");
+			provisionalparameterPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			provisionalparameterPeriodSeletctBtn.setWidth("400px");
+			pppLayout.addComponent(provisionalparameterPeriodSeletctBtn);
+			provisionalparameterPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(provisionalparameterPeriodSeletctBtn,
+						provisionalparameterPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
 			for (String name : ComponentNamelist) {
 				provisionalQuantityPeriod.addItem(name);
 				provisionalparameterPeriod.addItem(name);
@@ -635,10 +646,35 @@ public class ContractPriceCenterView extends CustomComponent {
 			fppLayout.addStyleName("erp-form-group erp-mb-0");
 			Fppanel.addHeaderComponents(fppLayout);
 
-			ComboBox finalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
+			ComboBox finalQuantityPeriod = new ComboBox("Choose Quantity Period: ");			
+			finalQuantityPeriod.setVisible(false);
 			fppLayout.addComponent(finalQuantityPeriod);
-			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");
+
+			Button finalQuantityPeriodSeletctBtn = new Button("Seletct Quantity Period");
+			finalQuantityPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			finalQuantityPeriodSeletctBtn.setWidth("400px");
+			fppLayout.addComponent(finalQuantityPeriodSeletctBtn);
+			finalQuantityPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(finalQuantityPeriodSeletctBtn,
+						finalQuantityPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
+			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");			
+			finalparameterPeriod.setVisible(false);
 			fppLayout.addComponent(finalparameterPeriod);
+
+			//
+			Button finalparameterPeriodSeletctBtn = new Button("Seletct Parameter Period");
+			finalparameterPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			finalparameterPeriodSeletctBtn.setWidth("400px");
+			fppLayout.addComponent(finalparameterPeriodSeletctBtn);
+			finalparameterPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(finalparameterPeriodSeletctBtn,
+						finalparameterPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
 			for (String name : ComponentNamelist) {
 				finalQuantityPeriod.addItem(name);
 				finalparameterPeriod.addItem(name);
