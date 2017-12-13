@@ -80,47 +80,23 @@ public class DerivativeStockBalanceService {
 				 
 				 for(DerivativeStockBalanceDetail lastDetail:lastList){
 					 Boolean has = false;
+					 
 					 for(DerivativeStockBalanceDetail todayDetail:todayList){
 						 if(lastDetail.getProduct().getProductCode().equalsIgnoreCase(todayDetail.getProduct().getProductCode())){
 							 has = true;
 							 break;
 						 }
 					 }
+					 
 					 if(has){
 						 continue;
 					 }else{
-						 DerivativeStockSettle settle = 
-								 derivativeStockSettleRepository.findLastTradeDateByProductAndAccount(lastDetail.getAccount().getId(), lastDetail.getProduct().getId());
-						 List<DerivativeTransaction> tranList;
-						 if(settle!=null){
-							String startTime = sdfDate.format(settle.getSettleDate());
-							Date lastDateEnd = new Date(settle.getSettleDate().getTime() + 24*60*60*1000);
-							Date currentEnd = new Date();
-							try {
-								lastDateEnd = sdf.parse(startTime.trim()+" 15:59:59");
-								currentEnd = sdf.parse(sdfDate.format(new Date()).trim()+" 15:59:59");
-							} catch (ParseException e) {
-								e.printStackTrace();
-							}
-							tranList = derivativeTransactionRepository.findByAccountAndProductAndStartTradeDate(lastDetail.getAccount(),lastDetail.getProduct(),lastDateEnd,currentEnd);
-						 }else{
-							tranList =  derivativeTransactionRepository.findByDerivativeAccountAndProduct(lastDetail.getAccount(), lastDetail.getProduct());
-						 }
-						 
-						 BigDecimal profit = new BigDecimal("0");
-						 for(DerivativeTransaction tran:tranList){
-							 if(tran.getTradeType().getId() == 379){
-								 profit = profit.subtract(tran.getPrice().multiply(new BigDecimal(tran.getProduct().getLotVolume())).multiply(new BigDecimal(tran.getLot())));
-							 }else{
-								 profit = profit.add(tran.getPrice().multiply(new BigDecimal(tran.getProduct().getLotVolume())).multiply(new BigDecimal(tran.getLot())));
-							 }
-						 }
-						 realProfit = realProfit.add(profit);
+						 realProfit = realProfit.add(lastDetail.getProfitAmount());
 						 DerivativeStockSettle newSettle = new DerivativeStockSettle();
 						 newSettle.setAccount(lastDetail.getAccount());
 						 newSettle.setSettleDate(new Date());
 						 newSettle.setProduct(lastDetail.getProduct());
-						 newSettle.setProfitAmount(profit);
+						 newSettle.setProfitAmount(lastDetail.getProfitAmount());
 						 derivativeStockSettleRepository.save(newSettle);
 					 }
 				 }

@@ -358,7 +358,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
 				contractPayment.setPaymentTerm(paymentTerm);
 			}
-			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+
 			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);
 			
