@@ -13605,6 +13605,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: red;
 }
 
+.steward .erp-table .v-table-header-cell {
+	text-align: center;
+}
+
 .steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
 	-webkit-box-shadow: 0 0 0 1px #dddddd;
 	box-shadow: 0 0 0 1px #ddd;
