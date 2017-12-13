@@ -241,9 +241,21 @@ public class InvPostingEntryService {
 				if(linkedInvs.size()>0){ // has reversal
 					// reversal are the ones need to fill in the exinvno and exinvamt
 					for(ContractInvoiceOffset offsetInv : linkedInvs){
+						
+						if(offsetInv.getContractInvoice().getInvoiceRef().contains("P1708028SSF")){
+							System.out.println("XX");
+						}
+						
 						ContractInvoice offsetInvoice = offsetInv.getLinkContractInvoice();
-						// due to current structure, if the offset invoice has a sub invoice, 
-						if(cioSvc.findByContractInvoice(offsetInvoice).size()>0){
+						//if the invoice at this level appeared at any further deeper level, should be removed
+						List<ContractInvoice> otherLinkedInvs = new ArrayList<ContractInvoice>();
+						otherLinkedInvs = linkedInvs.stream().filter(x->!x.getId().equals(offsetInv.getId())).map(x->x.getLinkContractInvoice()).collect(Collectors.toList());
+						
+						boolean chk = false;
+						for(ContractInvoice other : otherLinkedInvs){
+							 chk = chk||checkIfAppearInOthers(offsetInv.getLinkContractInvoice(), other);
+						}
+						if(chk){
 							rmInvs.add(offsetInv);
 						}
 						
@@ -320,8 +332,23 @@ public class InvPostingEntryService {
 	}
 	
 	
+	private boolean checkIfAppearInOthers(ContractInvoice searchInvoice, ContractInvoice otherInvs){
+		boolean ret = false;
+		
+		if(searchInvoice.getId().equals(otherInvs.getId())){
+			ret = true;
+		}else if(cioSvc.findByContractInvoice(otherInvs).size()==0){
+			ret = false;
+		}else{
+			for(ContractInvoice s :cioSvc.findByContractInvoice(otherInvs).stream().map(x->x.getLinkContractInvoice()).collect(Collectors.toList())){
+				ret = ret||checkIfAppearInOthers(searchInvoice,s);
+			}
+		}
+		
+		return ret;
+	}
 	
-	
+
 	
 	public InvPostingEntry findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
