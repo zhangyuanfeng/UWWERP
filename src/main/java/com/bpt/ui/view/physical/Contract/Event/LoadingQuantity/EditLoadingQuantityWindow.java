@@ -490,10 +490,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setBlRef(null);
 				});
-				
-				blRefValue.setReadOnly(true);
-				
-				return blRefValue;
+								
+			return blRefValue;
 			}
 		});
 
@@ -515,9 +513,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssueDate(null);
 				});
-				
-				issueDateValue.setReadOnly(true);
-				
+							
 				return issueDateValue;
 			}
 		});
@@ -540,8 +536,6 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						ladingbill.setIssuedPlace(null);
 				});
 				
-				placeValue.setReadOnly(true);
-
 				return placeValue;
 			}
 		});
@@ -578,8 +572,6 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					weightValue.setValue(df.format(value));
 				});
 				
-				weightValue.setReadOnly(true);
-
 				return weightValue;
 			}
 		});

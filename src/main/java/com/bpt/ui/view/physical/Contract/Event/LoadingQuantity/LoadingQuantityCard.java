@@ -489,9 +489,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setBlRef(null);
 				});
-				
-				blRefValue.setReadOnly(true);
-				
+							
 				return blRefValue;
 			}
 		});
@@ -514,9 +512,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setIssueDate(null);
 				});
-				
-				issueDateValue.setReadOnly(true);
-				
+			
 				return issueDateValue;
 			}
 		});
@@ -538,9 +534,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					else
 						ladingbill.setIssuedPlace(null);
 				});
-				
-				placeValue.setReadOnly(true);
-				
+					
 				return placeValue;
 			}
 		});
@@ -576,10 +570,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 					weightValue.setValue(df.format(value));
 					view.updateLadingbill();
-				});
-
-				weightValue.setReadOnly(true);
-				
+				});				
 				return weightValue;
 			}
 		});

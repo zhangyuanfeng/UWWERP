@@ -70,7 +70,7 @@ public class BLPoolService {
 				+ " LEFT JOIN (SELECT r.id, s.`name` FROM contractresource r LEFT JOIN contract_shipment_event e on e.contractresource_id = r.id"
 				+ " LEFT JOIN ship s ON s.id = e.vessel_id LEFT JOIN item t on t.id = e.event_id "
 				+ " WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY r.id)ve on ve.id = pcr.id "
-				+ " LEFT JOIN ( SELECT bm.lading_bill_id, b.create_time, b.dhl_no FROM bl_transfer b LEFT JOIN bl_transfer_mapping bm "
+				+ " LEFT JOIN ( SELECT bm.lading_bill_id, b.send_date, b.dhl_no FROM bl_transfer b LEFT JOIN bl_transfer_mapping bm "
 				+ " ON bm.bl_transfer_id = b.id GROUP BY bm.lading_bill_id) bt ON bt.lading_bill_id = bp.bl_id"
 				+ " LEFT JOIN user ou ON ou.id = bp.operator_user_id"
 				+ " WHERE 1=1 ";
