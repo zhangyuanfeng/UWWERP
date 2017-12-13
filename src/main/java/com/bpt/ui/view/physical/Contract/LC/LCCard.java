@@ -33,11 +33,14 @@ import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
+import com.bpt.util.downloader.WaterRemarkContract;
+import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
@@ -46,11 +49,14 @@ import com.vaadin.server.StreamResource;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.shared.ui.label.ContentMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -101,6 +107,8 @@ public class LCCard extends CustomComponent {
 	private Table table;
 	private Button lcApplicationDownload;
 	private Button importApprovalDownload;
+	private CssLayout downloadLayout;
+	
 	private BeanItemContainer<LcResourceGroup> LcResourceMappingContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
@@ -143,21 +151,23 @@ public class LCCard extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addComponents(buildFile());
 
-		HorizontalLayout ActionLayout = new HorizontalLayout();
-		ActionLayout.addStyleName("erp-mb-15");
-		ActionLayout.setWidth("100%");
-		mainLayout.addComponent(ActionLayout);
-
+		// 下载布局
+		downloadLayout = new CssLayout();
+		downloadLayout.setSizeFull();
+		mainLayout.addComponent(downloadLayout);
+		
+		CssLayout actionLayout = new CssLayout();
+		downloadLayout.addComponent(actionLayout);
+		actionLayout.addStyleName("erp-pull-right");
+		
 		lcApplicationDownload = new Button("Download : LC Application");
 		lcApplicationDownload.setVisible(false);
-		ActionLayout.addComponent(lcApplicationDownload);
-		ActionLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_RIGHT);
+		actionLayout.addComponent(lcApplicationDownload);
 		lcApplicationDownload.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		importApprovalDownload = new Button("Download : Import Approval");
 		importApprovalDownload.setVisible(false);
-		ActionLayout.addComponent(importApprovalDownload);
-		ActionLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_LEFT);
+		actionLayout.addComponent(importApprovalDownload);
 		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
 
 		return mainLayout;
@@ -1284,10 +1294,8 @@ public class LCCard extends CustomComponent {
 		}
 
 		// Lc Ref
-		String lcRef = "";
-		if (before.getLcReference() != null) {
-			lcRef = before.getLcReference();
-		}
+		String lcRef = StringUtils.isTrimEmpty(before.getLcReference()) ? "" : before.getLcReference() + " ";
+		
 		// 数据转换
 		Letterofcredit lc = buildLetterofcredit(before);
 		List<LcResourceMapping> lcResourceList = buildLcResourceMappings(before);
@@ -1298,22 +1306,91 @@ public class LCCard extends CustomComponent {
 		// 根据合同数据以及模板文件，进行初始化
 		lcApplicationTemplate.initData(lcApplication.getConfig(lc, lcResourceList), "LC_Application.xlsx");
 		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate,
-				lcRef + "_LC_Application.xlsx");
+				lcRef + "LC_Application.xlsx");
 		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
 		lcApplicationDownloader.extend(lcApplicationDownload);
 		lcApplicationDownload.setVisible(true);
 
-		//
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		ImportApproval importApproval = context.getBean(ImportApproval.class);
-		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
+		
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(importApproval.getConfig(lc, lcResourceList), "Import_Approval_201705.docx");
+		wordTemplate.initData(importApproval.getConfig(lc), StringConstants.ImportApprovalWordTemplateName);
 
-		StreamResource importApprovalResource = new StreamResource(wordTemplate, lcRef + "_Import_Approval.docx");
-		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource);
+		DownloaderUtil importApprovalDownloader = new DownloaderUtil(wordTemplate,
+				lcRef + "Import_Approval.docx");
 		importApprovalDownloader.extend(importApprovalDownload);
 		importApprovalDownload.setVisible(true);
+		
+		// ERP-407
+		if (before.getCounterparty() != null 
+				&& StringUtils.equals(before.getCounterparty().getCompanyCode(), CompanyEnum.getInstance().CHICHESTER.getCode())) {
+			// 这个摸版只限于LC Beneficiary CHICHESTER METALS PTY LTD。可以让选择 3种开证方式 1. 固定价  2. 指数价不含二次   3.指数价含二次
+			CssLayout chichesterLayout = new CssLayout();
+			downloadLayout.addComponent(chichesterLayout);
+			chichesterLayout.addStyleName("erp-pull-right erp-mr-5");
+			
+			ComboBox issuingMethod = new ComboBox();
+			downloadLayout.addComponent(issuingMethod);
+			issuingMethod.addStyleName("erp-pull-right");
+			
+			issuingMethod.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+			
+			// 指数价不含二次
+			issuingMethod.addItem("95 pct CFR");
+			issuingMethod.setItemCaption("95 pct CFR", "95 pct of the CFR shipment value");
+			
+			Button download_95_CFR = new Button("Download :CHICHESTER LC");
+			chichesterLayout.addComponent(download_95_CFR);
+			download_95_CFR.addStyleName("erp-btn erp-primary");
+			
+			StreamSourceAsWordTemplate wordTemplate_95_CFR = context.getBean(StreamSourceAsWordTemplate.class);
+			wordTemplate_95_CFR.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT_CER);
 
+			DownloaderUtil downloader_95_CFR = new DownloaderUtil(wordTemplate_95_CFR," 95 pct CFR.docx");
+			downloader_95_CFR.extend(download_95_CFR);
+			
+			// 指数价含二次
+			issuingMethod.addItem("95 pct");
+			issuingMethod.setItemCaption("95 pct", "95 pct of the shipment value");
+			
+			Button download_95 = new Button("Download :CHICHESTER LC");
+			download_95.addStyleName("erp-btn erp-primary");
+			
+			StreamSourceAsWordTemplate wordTemplate_95 = context.getBean(StreamSourceAsWordTemplate.class);
+			wordTemplate_95.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT);
+
+			DownloaderUtil downloader_95 = new DownloaderUtil(wordTemplate_95, "95 pct.docx");
+			downloader_95.extend(download_95);
+			
+			// 固定价
+			issuingMethod.addItem("100 pct");
+			issuingMethod.setItemCaption("100 pct", "100 pct of the shipment value");
+			
+			Button download_100 = new Button("Download :CHICHESTER LC");
+			download_100.addStyleName("erp-btn erp-primary");
+			
+			StreamSourceAsWordTemplate wordTemplate_100 = context.getBean(StreamSourceAsWordTemplate.class);
+			wordTemplate_100.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_100_PCT);
+
+			DownloaderUtil downloader_100 = new DownloaderUtil(wordTemplate_100, lcRef + "100 pct.docx");
+			downloader_100.extend(download_100);
+			
+			issuingMethod.addValueChangeListener(e -> {
+				chichesterLayout.removeAllComponents();
+
+				if (issuingMethod.getValue() != null) {
+					if (StringUtils.equals((String) issuingMethod.getValue(), "95 pct CFR"))
+						chichesterLayout.addComponent(download_95_CFR);
+					else if (StringUtils.equals((String) issuingMethod.getValue(), "95 pct"))
+						chichesterLayout.addComponent(download_95);
+					else if (StringUtils.equals((String) issuingMethod.getValue(), "100 pct"))
+						chichesterLayout.addComponent(download_100);
+				}
+			});
+			
+		}
+		
 	}
 
 	private List<LcResourceMapping> buildLcResourceMappings(LetterofcreditHist before) {

@@ -25,17 +25,16 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.FtpService;
 import com.bpt.service.LCResourceHistService;
-import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
-import com.bpt.ui.view.physical.Contract.LC.template.WordTemplate;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -44,12 +43,13 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
-import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -202,15 +202,15 @@ public class AmendLcInfoCard extends CustomComponent {
 		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
 		lcApplicationDownloader.extend(lcApplicationDownload);
 
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		ImportApproval importApproval = context.getBean(ImportApproval.class);
-
-		WordTemplate wordTemplate = context.getBean(WordTemplate.class);
+		
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval_201705.docx");
+		wordTemplate.initData(importApproval.getConfig(letterofcredit), StringConstants.ImportApprovalWordTemplateName);
 
-		StreamResource importApprovalResource = new StreamResource(wordTemplate,
-				letterofcredit.getLcReference() + "_Import_Approval.docx");
-		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource);
+		String lcRef = StringUtils.isTrimEmpty(letterofcredit.getLcReference()) ? "" : letterofcredit.getLcReference() + "_";
+		DownloaderUtil importApprovalDownloader = new DownloaderUtil(wordTemplate,
+				lcRef + "Import_Approval.docx");
 		importApprovalDownloader.extend(importApprovalDownload);
 
 		List<ContractEventFile> contractEventFileListt = contractEventFileService

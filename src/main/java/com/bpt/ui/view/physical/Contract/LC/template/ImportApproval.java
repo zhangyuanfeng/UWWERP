@@ -40,19 +40,19 @@ public class ImportApproval {
 	@Autowired
 	private HistoryService historyService;
 
-	public Map<String, String> getConfig(Letterofcredit lc) {
+	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
 		return getConfig(lc, lcResourceList);
 	}
 
-	public Map<String, String> getConfig(Letterofcredit lc, List<LcResourceMapping> lcResourceList) {
+	public Map<String, Object> getConfig(Letterofcredit lc, List<LcResourceMapping> lcResourceList) {
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("#############.00###");
 
 		// 将信息转换称Map
-		Map<String, String> lcMain = new HashMap<>();
+		Map<String, Object> lcMain = new HashMap<>();
 		if (ObjectUtils.isEmpty(lcResourceList)) {
 			return lcMain;
 		}
