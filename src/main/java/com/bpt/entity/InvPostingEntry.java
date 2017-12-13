@@ -79,7 +79,7 @@ public class InvPostingEntry extends FinIntegrationBase {
 	@Column(name = "ex_inv_no")
 	private String exInvNo;
 	@Column(name = "ex_inv_amt")
-	private BigDecimal exInvAmt;
+	private String exInvAmt;
 	@Column(name = "action")
 	private String action;
 	@Temporal(TemporalType.TIMESTAMP)
@@ -117,7 +117,7 @@ public class InvPostingEntry extends FinIntegrationBase {
 			String oppositeAccount,
 			Integer phase,
 			String exInvNo,
-			BigDecimal exInvAmt,
+			String exInvAmt,
 			String action
 			){
 		setDocType(docType);
@@ -275,10 +275,10 @@ public class InvPostingEntry extends FinIntegrationBase {
 	public void setExInvNo(String exInvNo) {
 		this.exInvNo = exInvNo;
 	}
-	public BigDecimal getExInvAmt() {
+	public String getExInvAmt() {
 		return exInvAmt;
 	}
-	public void setExInvAmt(BigDecimal exInvAmt) {
+	public void setExInvAmt(String exInvAmt) {
 		this.exInvAmt = exInvAmt;
 	}
 	public String getAction() {
@@ -344,7 +344,7 @@ public class InvPostingEntry extends FinIntegrationBase {
 	public FinPostingLog getLog() {
 		return log;
 	}
-	public void setLogId(FinPostingLog log) {
+	public void setLog(FinPostingLog log) {
 		this.log = log;
 	}
 	

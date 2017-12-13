@@ -37,7 +37,9 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 	public void process(Date startDate, Date endDate){
 		// starting a log
 		FinPostingLog log = finPostingLogSvc.startNewLog("INVOICE", startDate, endDate);
-		
+		Date da = new Date();
+		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		String subDateFolder = sdf.format(da);
 		
 		//process the confirmed
 		List<InvPostingEntry>confirmedList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
@@ -53,7 +55,7 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
  			svc.save(toSave);
  		}
  		//generate file
- 		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+ 		generateFile(subDateFolder,svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
 		
  		//process the cancel - if invoice is cancel in the system. 
  		
@@ -63,15 +65,13 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 		cancelList = processCancel(cancelList);
 		
 		// generate file at last
-		generateFile(svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+		generateFile(subDateFolder,svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
 		
 		finPostingLogSvc.updateEndTime(log);
 	}
 	
-	private void generateFile(List<InvPostingEntry> list){
-		Date da = new Date();
-		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
-		String subDateFolder = sdf.format(da);
+	private void generateFile(String subDateFolder, List<InvPostingEntry> list){
+		
 		
 		for(InvPostingEntry d: list){
 			//only process the rows that is ready for xml generation

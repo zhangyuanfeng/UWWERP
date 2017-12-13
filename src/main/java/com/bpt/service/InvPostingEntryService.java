@@ -105,7 +105,7 @@ public class InvPostingEntryService {
 		}
 		
 		return "SELECT "+
-			"pr.name as doc_type, "+
+			"'' as doc_type, "+
 			"ci.create_date as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
 			"res_ref.resource_ref as resource_no, "+
@@ -138,14 +138,14 @@ public class InvPostingEntryService {
 			"contract_invoice ci "+ 
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
-			"join item pr on pr.id = ci.payment_role "+
+//			"join item pr on pr.id = ci.payment_role "+
 			"left join (select ci.id, "+
 			//"cr.resource_ref, "+ 
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
 			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
-			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cc.amount*-1 else cc.amount end)) as inv_amount "+
+			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cid.amount*-1 else cid.amount end)) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
@@ -195,9 +195,9 @@ public class InvPostingEntryService {
 		RowMapper<InvPostingEntry> rm = new BeanPropertyRowMapper<InvPostingEntry>(InvPostingEntry.class);
 		result = query.query(qSql,rm);
 		logger.debug(qSql);
-		for(InvPostingEntry d : result){
+		for(InvPostingEntry d:result){
 			//set Log id
-			d.setLogId(log);
+			d.setLog(log);
 			
 			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),statusIds);
 			
@@ -223,6 +223,13 @@ public class InvPostingEntryService {
 					 // Counter party resource number
 				}
 				
+				if(d.getRoleId()==1){//buy
+					d.setDocType("AP");
+				}else{//sell
+					d.setDocType("AR");
+				}
+				
+				
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d,cc)); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
@@ -230,74 +237,92 @@ public class InvPostingEntryService {
 				
 				// get the posted record that need to be reversed
 				List<ContractInvoiceOffset> linkedInvs = cioSvc.findByContractInvoice(ci);
-				
+				List<ContractInvoiceOffset> rmInvs = new ArrayList<ContractInvoiceOffset> ();
 				if(linkedInvs.size()>0){ // has reversal
-					
-					ContractInvoiceOffset invReversal = null;
-					if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).count()>0){
-						invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).findFirst().get();
-					}
-					if(invReversal == null){ // not found - look for provisional else using adjustment invoice
-						if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).count()>0){
-							invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).findFirst().get();
+					// reversal are the ones need to fill in the exinvno and exinvamt
+					for(ContractInvoiceOffset offsetInv : linkedInvs){
+						ContractInvoice offsetInvoice = offsetInv.getLinkContractInvoice();
+						// due to current structure, if the offset invoice has a sub invoice, 
+						if(cioSvc.findByContractInvoice(offsetInvoice).size()>0){
+							rmInvs.add(offsetInv);
 						}
 						
 					}
 					
-					if(invReversal!=null){
-
-						InvPostingEntry reversalData = invPostingEntryRepo.findByInvNoAndAction(invReversal.getLinkContractInvoice().getInvoiceRef(), "M");
-						if(reversalData!=null){
-							d.setExInvNo(reversalData.getInvNo());
-							d.setExInvAmt(reversalData.getOriginalAMT());
-							
-							// adjust amount by looking at the linked invoice - finance require linked invoice amount to be added.
-							BigDecimal original = FinIntegrationUtil.getOriginalAmount(d, reversalData);
-							
-							if(original.compareTo(new BigDecimal("0"))<0){ // negative
-								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName());
-								BigDecimal originalPos = original.negate();
-								d.setOriginalAMT(originalPos);
-								d.setOriginalAMTExTax(originalPos);
-								d.setLocalAMT(originalPos);
-								d.setLocalAMTExTax(originalPos);
-							}else{
-								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName());
-								d.setOriginalAMT(original);
-								d.setOriginalAMTExTax(original);
-								d.setLocalAMT(original);
-								d.setLocalAMTExTax(original);
-							}
-						}else{
-							//possible that the reversal data is not recorded in the system yet.
-							throw new FinIntegrationReveralInvNotPostedBeforeException();
-						}
-						
-					}else{
-						throw new FinIntegrationReveralInvNotPostedBeforeException();
-					}
+					// remove invoices -  the offset is only apply to the latest invoice
+					linkedInvs.removeAll(rmInvs);
 				}
+				
+				if(linkedInvs.size()>0){
+				
+					String[] exInvsNo = new String[linkedInvs.size()];
+					
+					BigDecimal[] exInvsAmt = new BigDecimal[linkedInvs.size()];
+					
+				
+					for(int i = 0; i< linkedInvs.size();i++){
+						exInvsNo[i]=linkedInvs.get(i).getLinkContractInvoice().getInvoiceRef();
+					
+						BigDecimal amt = getOffsetAmt(linkedInvs.get(i));
+						
+						exInvsAmt[i] = amt;	
+					
+					}
+					StringJoiner invNoSj = new StringJoiner(";");
+					StringJoiner amtNoSj = new StringJoiner(";");
+					for(String invRef : exInvsNo){
+						invNoSj.add(invRef);
+					}
+					
+					for(BigDecimal amt : exInvsAmt){
+						amtNoSj.add(amt.toString());
+					}
+					
+					d.setExInvNo(invNoSj.toString());
+					d.setExInvAmt(amtNoSj.toString());
+					
+				}
+					
 				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 				
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
-					| FinIntegrationReveralInvNotPostedBeforeException
+					//| FinIntegrationReveralInvNotPostedBeforeException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException e) {
 				d.setPostFlag(e.getErrorCode());
 			} catch (NoSuchMethodException | SecurityException ex){
 				d.setPostFlag(PostFlagConst.UNDEFINED);
 			}
-//			try{
-//				invPostingEntryRepo.save(d);
-//			}catch(DataIntegrityViolationException de){
-//				de.printStackTrace();
-//			}
 			
 		}
 		
 		return result;
 	}
+	
+	private BigDecimal getOffsetAmt(ContractInvoiceOffset cio){
+		BigDecimal amt = cio.getAmount();
 		
+		ContractInvoice ci = cio.getLinkContractInvoice();
+		
+		List<ContractInvoiceOffset> subOffset = cioSvc.findByContractInvoice(ci);
+		if(subOffset != null && subOffset.size()>0){
+			
+			for(ContractInvoiceOffset sub : subOffset){
+				amt = amt.add(sub.getAmount());
+			}
+			
+			
+		}
+		
+		return amt;
+		
+		
+	}
+	
+	
+	
+	
+	
 	public InvPostingEntry findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
 
