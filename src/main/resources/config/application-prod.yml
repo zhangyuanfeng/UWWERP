@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://172.16.128.25:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: psuadmin
       driver-class-name: com.mysql.jdbc.Driver
@@ -11,7 +11,7 @@ spring:
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
     secondary:
-      url: jdbc:mysql://localhost:3306/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://172.16.128.25:3306/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: psuadmin
       driver-class-name: com.mysql.jdbc.Driver
