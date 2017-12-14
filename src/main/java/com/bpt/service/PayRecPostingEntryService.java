@@ -123,6 +123,11 @@ public class PayRecPostingEntryService {
 				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 				String resourceNo =cc.getContractresource().getResourceRef();
+				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
+					if(cc.getContractresource().getCounterpartyResource()!=null){
+						resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();
+					}
+				}
 				Company c = cp.getCounterparty();
 				Item contractRole = cc.getContract().getRoleId();
 				String customerCode = null;
