@@ -1,33 +1,22 @@
 package com.bpt.ui.view.physical.Contract.LC.template;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringTokenizer;
-import java.util.Vector;
 
-import org.activiti.engine.HistoryService;
-import org.activiti.engine.history.HistoricProcessInstance;
-import org.activiti.engine.history.HistoricTaskInstance;
-import org.activiti.engine.history.HistoricVariableInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.ResourceComponent;
-import com.bpt.entity.Ship;
-import com.bpt.entity.User;
-import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
@@ -54,7 +43,6 @@ public class CHICHESTER_LC {
 	public Map<String, Object> getConfig(Letterofcredit lc, List<LcResourceMapping> lcResourceList) {
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#############.00###");
 
 		// 将信息转换称Map
 		Map<String, Object> lcMain = new HashMap<>();
@@ -62,16 +50,9 @@ public class CHICHESTER_LC {
 			return lcMain;
 		}
 
-		StringBuffer sb_commodity = new StringBuffer();
-		StringBuffer sb_qty = new StringBuffer();
-		StringBuffer sb_lcPrice = new StringBuffer();
-
-		// 设置船信息
-		Item eventType = new Item();
-		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		List<String> resourceDescList = new ArrayList<>();
 
 		Contract contract = new Contract();
-		Contractresource contractresource = new Contractresource();
 
 		for (LcResourceMapping lcResource : lcResourceList) {
 			if (lcResource.getResource() == null) {
@@ -80,106 +61,68 @@ public class CHICHESTER_LC {
 
 			Contractresource resource = lcResource.getResource();
 
-			if (contractresource.getId() == null) {
-				contractresource = lcResource.getResource();
-			}
-
 			if (contract.getId() == null) {
 				contract = resource.getContract();
 			}
-
-			String commodityName = "";
-			if (resource.getCommodity() != null) {
-				commodityName = resource.getCommodity().getShortName();
-
-				sb_commodity.append(sb_commodity.toString().equals("") ? "" : ", ").append(commodityName);
+			
+			if (resourceDescList.size() > 0) {
+				String title = "　　";
+				resourceDescList.add(title);
 			}
+			
+			// 组装数据
+			String title = "Covering Shipment of Goods:";
+			resourceDescList.add(title);
+			
+			String desc = "　　Commodity: " + resource.getCommodity().getName();
+			resourceDescList.add(desc);
 
-//			String uint = "WMT";
-//			if (resource.getUint() != null) {
-//				uint = resource.getUint().getName();
-//			}
+			desc= "　　Quantity: "+NumberUtils.toString(lcResource.getQunatity(), true)+"WMT (+/-10pct at seller’s option)";
+			resourceDescList.add(desc);
 
-			if (sb_qty.length() > 0)
-				sb_qty.append(", ");
-
-			sb_qty.append(NumberUtils.toString(lcResource.getQunatity(), true));
-//			sb_qty.append(uint);
-
-//			String currency = "USD";
-//			if (resource.getCurrency() != null) {
-//				currency = resource.getCurrency().getName();
-//			}
-
-			String uintSettlement = "DMT";
-			if (resource.getPriceUint() != null) {
-				uintSettlement = resource.getPriceUint().getName();
-			}
-
-			if (sb_lcPrice.length() > 0)
-				sb_lcPrice.append(", ");
-
-			sb_lcPrice.append(NumberUtils.toString(lcResource.getProvisionalPrice(), true));
-//			sb_lcPrice.append(currency).append("/").append(uintSettlement);
+			desc= "　　The Provisional Price: USD "+NumberUtils.toString(lcResource.getProvisionalPrice(), true)+"/DMT CFR Qingdao, China on basis of 56.7 pct Fe";
+			resourceDescList.add(desc);
+			
+			desc= "　　Packing: Iron Ore in Bulk";
+			resourceDescList.add(desc);
+			
+			desc= "　　Origin of Goods: Australia";
+			resourceDescList.add(desc);
+			
+			title= "Specifications:";
+			resourceDescList.add(title);
+			
+			title= "　　Chemical Composition (On Dry Basis)";
+			resourceDescList.add(title);
+			
+			// Chemical Analysis
+			setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, resource, resourceDescList);
+			
+			title= "　　Physical size (On Wet Basis)";
+			resourceDescList.add(title);
+			
+			// Chemical Analysis
+			setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, resource, resourceDescList);
+			
+			desc= "-------------------------------------------------------------------------------------------------------";
+			resourceDescList.add(desc);
+			
+			desc= "L/C amount calculation for reference only, does not show in the L/C;";
+			resourceDescList.add(desc);
+			
+			desc= "USD "+ NumberUtils.toString(lcResource.getProvisionalPrice(), true) +"/DMT"
+					+ " × "+ NumberUtils.toString(lcResource.getQunatity(), true) +"WMT×(1-9%) "
+					+ "= USD"+ NumberUtils.toString(lcResource.getAmount(), true);
+			resourceDescList.add(desc);
 		}
-
-		lcMain.put("${contractNo}", StringUtils.ObjectToString(contract.getContractId()));
+		
+		lcMain.put("${resourceDescList}", resourceDescList	);
 
 		if (contract.getCounterpartyId() != null) {
 			lcMain.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
 		} else {
 			lcMain.put("${counterparty}", "");
 		}
-
-		String lcCurrency = "USD";
-		if (lc.getLcCurrency() != null) {
-			lcCurrency = lc.getLcCurrency().getName();
-		}
-
-		if (lc.getLcAmount() != null) {
-
-			StringBuffer sb = new StringBuffer();
-
-			sb.append(lcCurrency).append(" ");
-
-			sb.append(df.format(lc.getLcAmount())).append(" ");
-
-			BigDecimal positive = lc.getPositiveTolerance() == null ? new BigDecimal("0") : lc.getPositiveTolerance();
-			BigDecimal negative = lc.getNegativeTolerance() == null ?  new BigDecimal("0") : lc.getNegativeTolerance();
-
-			if (positive == negative) {
-				if (positive.compareTo(new BigDecimal("0")) > 0) {
-					sb.append("+/-").append(df.format(positive)).append("%");
-				}
-			} else {
-				if (positive.compareTo(new BigDecimal("0")) > 0)
-					sb.append("+").append(df.format(positive));
-				if (negative.compareTo(new BigDecimal("0")) > 0)
-					sb.append(positive.compareTo(new BigDecimal("0")) > 0 ? "" : "/").append("-").append(df.format(negative));
-
-				if (positive.compareTo(new BigDecimal("0")) > 0 || negative.compareTo(new BigDecimal("0")) > 0)
-					sb.append("%");
-			}
-
-			lcMain.put("${issuingAmount}", sb.toString());
-		} else {
-			lcMain.put("${issuingAmount}", "");
-		}
-
-		if (!sb_commodity.toString().equals(""))
-			lcMain.put("${commodityName}", sb_commodity.toString());
-		else
-			lcMain.put("${commodityName}", "");
-
-		if (!sb_qty.toString().equals(""))
-			lcMain.put("${issuingqunatity}", sb_qty.toString());
-		else
-			lcMain.put("${issuingqunatity}", "");
-
-		if (!sb_lcPrice.toString().equals(""))
-			lcMain.put("${issuingPrice}", sb_lcPrice.toString());
-		else
-			lcMain.put("${issuingPrice}", "");
 
 		// ERP-407
 		// 这个摸版只限于LC Beneficiary CHICHESTER METALS PTY LTD。可以让选择 3种开证方式 1. 固定价  2. 指数价不含二次   3.指数价含二次
@@ -218,26 +161,22 @@ public class CHICHESTER_LC {
 		return lcMain;
 	}
 
-	protected void setParameterList(int componentType, Contractresource contractresource, Map<String, Object> map,
-			Map<String, String> main, String superName) {
-		if (map == null)
-			return;
-
+	protected void setParameterList(int componentType, Contractresource contractresource, List<String> resourceDescList) {
 		String currentName = "";
 
 		Map<String, List<Map<String, String>>> analysisList = new HashMap<>();
 
 		switch (componentType) {
 		case ItemConstants.ITEM_COMMODITY_COMPONENT:
-			currentName = "chemicalAnalysisList";
+			currentName = "chemical";
 			break;
 		case ItemConstants.ITEM_PHYSICAL_COMPONENT:
-			currentName = "physicalAnalysisList";
+			currentName = "physical";
 			break;
-		case ItemConstants.ITEM_QUANTITY_COMPONENT:
+/*		case ItemConstants.ITEM_QUANTITY_COMPONENT:
 			currentName = "quantityAnalysisList";
 			break;
-		default:
+*/		default:
 			return;
 		}
 
@@ -274,7 +213,7 @@ public class CHICHESTER_LC {
 				blRef = "contract";
 				mark = 4;
 			} else {
-				StringTokenizer st = new StringTokenizer(componentName, "|");
+/*				StringTokenizer st = new StringTokenizer(componentName, "|");
 				Vector<String> elements = new Vector<>();
 				while (st.hasMoreElements()) {
 					elements.addElement(st.nextToken().trim());
@@ -291,12 +230,14 @@ public class CHICHESTER_LC {
 						mark = 3;
 					}
 				}
+*/			
+				continue;	
 			}
 
 			if (mark == 0)
 				continue;
 
-			String listName = superName + "_" + currentName + "_" + blRef;
+			String listName = currentName + "_" + blRef;
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 			
@@ -326,12 +267,6 @@ public class CHICHESTER_LC {
 		if (arrList.size() != count.size())
 			return;
 
-		String contractCode = "";
-		int contractIndex = 0;
-
-		List<BigDecimal> contractArr = null;
-		List<Integer> contractMrk = null;
-
 		// 循环计数
 		index = 0;
 		for (List<BigDecimal> arr : arrList) {
@@ -341,94 +276,41 @@ public class CHICHESTER_LC {
 			if (code == null)
 				continue;
 
-			if (code.split("#").length < 2)
-				continue;
-
-			// superName + "_" + currentName + "_" + blRef
-			String name = code.split("#")[0];
-
-			if (name.split("_").length < 3)
-				continue;
-
 			// 获取List<参数类型>
 			List<Integer> mrk = mrkList.get(count.get(code));
-
-			// 记录合同参数code
-			contractCode = superName + "_" + currentName + "_contract" + "#" + code.split("#")[1];
-			// 记录合同List<参数>的下标
-			contractIndex = count.get(contractCode) == null ? -1 : count.get(contractCode);
-
-			// 在记录提单List<参数>加入合同List<参数>
-			if (contractIndex != -1 && contractIndex != index) {
-				// 获取合同List<参数>
-				contractArr = arrList.get(contractIndex);
-				contractMrk = mrkList.get(contractIndex);
-
-				// 加入合同List<参数>
-				arr.addAll(contractArr);
-				mrk.addAll(contractMrk);
-			}
 
 			if (ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
 				continue;
 
 			// 计算平均值
 			BigDecimal[] value = average(arr, mrk);
-			if (ObjectUtils.isEmpty(value) || value.length < 4)
+			if (ObjectUtils.isEmpty(value) || value.length < 6)
 				continue;
 
-			String componentCode = key.get(index).split("#")[1];
-
-			List<Map<String, String>> list = analysisList.get(name);
-			Map<String, String> tmp = new HashMap<String, String>();
-			list.add(tmp);
-
-			switch (componentType) {
-			case ItemConstants.ITEM_COMMODITY_COMPONENT:
-				tmp.put("${chemicalParam}", componentCode);
-				tmp.put("${chemicalValueLP}", value[0].toString());
-				tmp.put("${chemicalValueCIQ}", value[1].toString());
-				tmp.put("${chemicalValueStt}", value[2].toString());
-				tmp.put("${chemicalValue}", value[3].toString());
-				
-				tmp.put("${chemicalValueMin}", 
-						value[4].compareTo(new BigDecimal("0")) == 0 ? "" : value[4].toString());
-				tmp.put("${chemicalValueMax}", 
-						value[5].compareTo(new BigDecimal("0")) == 0 ? "" : value[5].toString());
-				break;
-			case ItemConstants.ITEM_PHYSICAL_COMPONENT:
-				tmp.put("${physicalParam}", componentCode);
-				tmp.put("${physicalValueLP}", value[0].toString());
-				tmp.put("${physicalValueCIQ}", value[1].toString());
-				tmp.put("${physicalValueStt}", value[2].toString());
-				tmp.put("${physicalValue}", value[3].toString());
-				tmp.put("${physicalValueMin}", 
-						value[4].compareTo(new BigDecimal("0")) == 0 ? "" : value[4].toString());
-				tmp.put("${physicalValueMax}", 
-						value[5].compareTo(new BigDecimal("0")) == 0 ? "" : value[5].toString());
-			case ItemConstants.ITEM_QUANTITY_COMPONENT:
-				tmp.put("${quantityParam}", componentCode);
-				if (componentCode.toLowerCase().equals("dmt")) {
-					tmp.put("${quantityDryLP}", value[0].toString());
-					tmp.put("${quantityDryCIQ}", value[1].toString());
-					tmp.put("${quantityDryStt}", value[2].toString());
-					tmp.put("${quantityDry}", value[3].toString());
-				} else {
-					// WMT MT
-					tmp.put("${quantityLP}", value[0].toString());
-					tmp.put("${quantityCIQ}", value[1].toString());
-					tmp.put("${quantityStt}", value[2].toString());
-					tmp.put("${quantity}", value[3].toString());
-				}
-				break;
-			default:
-				break;
+			boolean flag = false;
+			String desc = "　　"+ key.get(index).split("#")[1] + ": ";
+			
+			if (value[4].compareTo(new BigDecimal("0")) != 0) {
+				flag = true;
+				desc += value[4].toString() + "% minimum/ ";
+			}
+			
+			if (value[5].compareTo(new BigDecimal("0")) != 0) {
+				flag = true;
+				desc += value[5].toString() + "% maximum/ ";
+			}
+			
+			if (value[3].compareTo(new BigDecimal("0")) != 0) {
+				flag = true;
+				desc += value[3].toString() + "% Typical";
+			}
+			
+			if (flag) {
+				resourceDescList.add(desc);
 			}
 
-			index++;
+			index ++;
 		}
-
-		map.putAll(analysisList);
 
 		return;
 	}

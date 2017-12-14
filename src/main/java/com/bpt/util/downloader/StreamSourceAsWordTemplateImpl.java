@@ -31,6 +31,14 @@ import com.bpt.service.FtpService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 
+/**
+ * 支持变量:
+ * String 字符串替换；
+ * List<String> 建立1列多(list.size)行表格替换；
+ * List<String[]> 建立多(length)列多(list.size-1)行表格替换，第一列String[]是定义表格宽度(宽度总值：9000)；
+ * @author wyf
+ *
+ */
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")

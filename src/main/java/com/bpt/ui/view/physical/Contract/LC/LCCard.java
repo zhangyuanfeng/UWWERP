@@ -30,6 +30,7 @@ import com.bpt.service.FtpService;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.physical.Contract.LC.template.CHICHESTER_LC;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
@@ -39,7 +40,6 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
-import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.CompanyEnum;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -1326,6 +1326,8 @@ public class LCCard extends CustomComponent {
 		if (before.getCounterparty() != null 
 				&& StringUtils.equals(before.getCounterparty().getCompanyCode(), CompanyEnum.getInstance().CHICHESTER.getCode())) {
 			// 这个摸版只限于LC Beneficiary CHICHESTER METALS PTY LTD。可以让选择 3种开证方式 1. 固定价  2. 指数价不含二次   3.指数价含二次
+			CHICHESTER_LC lc_CHICHESTER = context.getBean(CHICHESTER_LC.class);
+			
 			CssLayout chichesterLayout = new CssLayout();
 			downloadLayout.addComponent(chichesterLayout);
 			chichesterLayout.addStyleName("erp-pull-right erp-mr-5");
@@ -1345,9 +1347,9 @@ public class LCCard extends CustomComponent {
 			download_95_CFR.addStyleName("erp-btn erp-primary");
 			
 			StreamSourceAsWordTemplate wordTemplate_95_CFR = context.getBean(StreamSourceAsWordTemplate.class);
-			wordTemplate_95_CFR.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT_CER);
+			wordTemplate_95_CFR.initData(lc_CHICHESTER.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT_CER);
 
-			DownloaderUtil downloader_95_CFR = new DownloaderUtil(wordTemplate_95_CFR," 95 pct CFR.docx");
+			DownloaderUtil downloader_95_CFR = new DownloaderUtil(wordTemplate_95_CFR,"CHICHESTER LC 95 pct CFR.docx");
 			downloader_95_CFR.extend(download_95_CFR);
 			
 			// 指数价含二次
@@ -1358,9 +1360,9 @@ public class LCCard extends CustomComponent {
 			download_95.addStyleName("erp-btn erp-primary");
 			
 			StreamSourceAsWordTemplate wordTemplate_95 = context.getBean(StreamSourceAsWordTemplate.class);
-			wordTemplate_95.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT);
+			wordTemplate_95.initData(lc_CHICHESTER.getConfig(lc), StringConstants.CHICHESTER_LC_95_PCT);
 
-			DownloaderUtil downloader_95 = new DownloaderUtil(wordTemplate_95, "95 pct.docx");
+			DownloaderUtil downloader_95 = new DownloaderUtil(wordTemplate_95, "CHICHESTER LC 95 pct.docx");
 			downloader_95.extend(download_95);
 			
 			// 固定价
@@ -1371,9 +1373,9 @@ public class LCCard extends CustomComponent {
 			download_100.addStyleName("erp-btn erp-primary");
 			
 			StreamSourceAsWordTemplate wordTemplate_100 = context.getBean(StreamSourceAsWordTemplate.class);
-			wordTemplate_100.initData(importApproval.getConfig(lc), StringConstants.CHICHESTER_LC_100_PCT);
+			wordTemplate_100.initData(lc_CHICHESTER.getConfig(lc), StringConstants.CHICHESTER_LC_100_PCT);
 
-			DownloaderUtil downloader_100 = new DownloaderUtil(wordTemplate_100, lcRef + "100 pct.docx");
+			DownloaderUtil downloader_100 = new DownloaderUtil(wordTemplate_100, lcRef + "CHICHESTER LC 100 pct.docx");
 			downloader_100.extend(download_100);
 			
 			issuingMethod.addValueChangeListener(e -> {
@@ -1389,8 +1391,8 @@ public class LCCard extends CustomComponent {
 				}
 			});
 			
+			issuingMethod.select("95 pct CFR");
 		}
-		
 	}
 
 	private List<LcResourceMapping> buildLcResourceMappings(LetterofcreditHist before) {
