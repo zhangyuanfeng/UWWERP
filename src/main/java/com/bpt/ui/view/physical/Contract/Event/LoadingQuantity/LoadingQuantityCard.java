@@ -490,7 +490,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						ladingbill.setBlRef(null);
 				});
 				
-				blRefValue.setReadOnly(true);
+				blRefValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return blRefValue;
 			}
@@ -515,7 +515,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						ladingbill.setIssueDate(null);
 				});
 				
-				issueDateValue.setReadOnly(true);
+				issueDateValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return issueDateValue;
 			}
@@ -539,7 +539,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						ladingbill.setIssuedPlace(null);
 				});
 				
-				placeValue.setReadOnly(true);
+				placeValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return placeValue;
 			}
@@ -578,7 +578,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					view.updateLadingbill();
 				});
 
-				weightValue.setReadOnly(true);
+				weightValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return weightValue;
 			}
@@ -886,11 +886,21 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		}
 
 		// 卸港
-		if (contractShipmentEvent.getUnloadingPort() != null) {
-			portOfDischargeValue.setValue(contractShipmentEvent.getUnloadingPort());
+		// 卖盘
+		if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+			List<Ladingbill> blList = bLResourceMappingService.findBLByResource(resource.getCounterpartyResource());
+			if (!com.bpt.util.ObjectUtils.isEmpty(blList)) {
+				portOfDischargeValue.setValue(blList.get(0).getDischargePort());
+			}
+		
 		} else {
-			portOfDischargeValue.setValue(resource.getDischargingPort());
+			if (contractShipmentEvent.getUnloadingPort() != null) {
+				portOfDischargeValue.setValue(contractShipmentEvent.getUnloadingPort());
+			} else {
+				portOfDischargeValue.setValue(resource.getDischargingPort());
+			}
 		}
+		
 
 		// 资源-提单
 		bLResourceMappings = bLResourceMappingService.findByContractResource(resource);

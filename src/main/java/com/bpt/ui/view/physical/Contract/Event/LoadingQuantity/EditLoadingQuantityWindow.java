@@ -491,7 +491,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						ladingbill.setBlRef(null);
 				});
 				
-				blRefValue.setReadOnly(true);
+				blRefValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return blRefValue;
 			}
@@ -516,7 +516,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						ladingbill.setIssueDate(null);
 				});
 				
-				issueDateValue.setReadOnly(true);
+				issueDateValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 				
 				return issueDateValue;
 			}
@@ -540,7 +540,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						ladingbill.setIssuedPlace(null);
 				});
 				
-				placeValue.setReadOnly(true);
+				placeValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return placeValue;
 			}
@@ -578,7 +578,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					weightValue.setValue(df.format(value));
 				});
 				
-				weightValue.setReadOnly(true);
+				weightValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return weightValue;
 			}
