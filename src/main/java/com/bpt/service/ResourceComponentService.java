@@ -18,6 +18,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 @Service
@@ -189,11 +190,13 @@ public class ResourceComponentService {
 
 		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resourceItem);
 		List<ContractShipmentEvent> actualEvents = new ArrayList<>();
+		List<ContractShipmentEvent> ftzEvents = new ArrayList<>();
 
 		Item SGSItem = itemService.findById(ItemConstants.ITEM_SGS_RESULTS);
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, SGSItem));
 		Item actualItem = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, actualItem));
+		ftzEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem()));
 
 		for (Ladingbill ladingbill : bllist) {
 			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
@@ -221,6 +224,17 @@ public class ResourceComponentService {
 			} else {// 买盘
 				// 获取买盘提单对应的出口提单
 				List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+				for (ContractShipmentEvent ftzEvent : ftzEvents) {
+					String ftzpropertyName = ladingbill.getBlRef() + "|FTZPort|"
+							+ ftzEvent.getUnloadingPort().getName();
+					componentNameList.add(ftzpropertyName);
+					// 卸港SGS和结算
+					for (ContractShipmentEvent actualEvent : actualEvents) {
+						String EventpropertyName = ladingbill.getBlRef() + "|FTZ" + actualEvent.getEventName() + "|"
+								+ ftzEvent.getUnloadingPort().getName();
+						componentNameList.add(EventpropertyName);
+					}
+				}
 				for (Ladingbill templadingbill : ladingbills) {
 					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
 

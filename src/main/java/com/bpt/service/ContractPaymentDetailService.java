@@ -19,6 +19,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractPaymentDetailRepository;
+import com.bpt.repository.ContractPaymentRepository;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
@@ -29,6 +30,8 @@ public class ContractPaymentDetailService {
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	@Autowired
+	private ContractPaymentRepository contractPaymentRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
@@ -92,6 +95,19 @@ public class ContractPaymentDetailService {
 
 	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findByContractInvoice(contractInvoice);
+
+	}
+	
+	public List<ContractPaymentDetail> findActiveByContractInvoice(ContractInvoice contractInvoice) {
+		List<ContractPaymentDetail> list = contractPaymentDetailRepository.findByContractInvoice(contractInvoice);
+		List<ContractPaymentDetail> newlist = new Vector();
+		for(ContractPaymentDetail paymentDetail:list){
+			ContractPayment payment = contractPaymentRepository.findById(paymentDetail.getPaymentId());
+			if(payment!=null&&payment.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getId()){
+				newlist.add(paymentDetail);
+			}
+		}
+		return newlist;
 
 	}
 

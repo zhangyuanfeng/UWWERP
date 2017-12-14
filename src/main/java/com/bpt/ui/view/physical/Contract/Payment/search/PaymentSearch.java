@@ -273,11 +273,41 @@ public class PaymentSearch extends CustomComponent {
 					});
 
 				}
+				
+				if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET
+						&& paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_COMPLETED) {
+					ConfirmButton revokeButton = new ConfirmButton(StringConstants.REVOKE,
+							StringConstants.CONFIRM_REVOKE);
+
+					revokeButton.addClickListener(e -> {
+						if (paymentResponse.getPaymentId() == null) {
+							NotificationUtil.error("PaymentId is null.");
+
+							return;
+						}
+						ContractPayment payment = contractPaymentService.findById(paymentResponse.getPaymentId());
+						if (payment == null) {
+							NotificationUtil.error("The Payment is null or not find.");
+							return;
+						} else {
+							Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_RECEIEVED);
+							ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
+							p.setPaymentStatus(item);
+							contractPaymentService.save(p);
+
+							refresh(item);
+						}
+					});
+					
+					revokeButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(revokeButton);
+				}
 
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_COMPLETED
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_CANCEL
-						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_REQUEST) {
+						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_REQUEST
+						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_RECEIEVED) {
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
 							StringConstants.CONFIRM_CANCEL);
 

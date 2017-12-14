@@ -12,7 +12,10 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLMapping;
 import com.bpt.entity.BLPool;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.service.BLDDMappingService;
@@ -20,6 +23,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -50,6 +54,8 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 	private BLMappingService blMappingService;
 	
 	private BLDDMappingService blDDMappingService;
+	
+	private ContractInvoiceService contracctInvoiceService;
 		
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
@@ -95,6 +101,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setColumnHeader("blRef", StringConstants.BL_Ref);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("blStatus", StringConstants.BL_STATUS);
+		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		table.setColumnHeader("dischargePort", StringConstants.DISCHARGING_PORT);
@@ -113,6 +120,22 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 					return new Label();
 				}
 
+			}
+		});
+		
+		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Ladingbill elementData = (Ladingbill) itemId;
+				BLResourceMapping blmaping = blResourceMappingService.findByLadingbill(elementData);
+				if(blmaping!=null){
+					Contractresource resource = blmaping.getContractResource();
+					ContractInvoice invoice = contracctInvoiceService.findByResourceProPaymentMode(resource);
+					if(invoice!=null)
+						return new Label(invoice.getPaymentMode().getName());
+				} 
+				
+				return new Label();
 			}
 		});
 		

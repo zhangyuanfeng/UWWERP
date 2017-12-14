@@ -93,6 +93,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("currency", StringConstants.LC_Currency);
 		table.setColumnHeader("type", StringConstants.LC_Type);
 		table.setColumnHeader("expiryDateDesc", StringConstants.Expiry_Date);
+		table.setColumnHeader("requestor", StringConstants.Request_By);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -102,6 +103,18 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				Letterofcredit elementData = (Letterofcredit) itemId;
 				if(elementData.getLcDate()!=null)
 					return new Label(sdf.format(elementData.getLcDate()));
+				else
+					return new Label();
+
+			}
+		});
+		
+		table.addGeneratedColumn("requestor", new ColumnGenerator() { // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if(elementData.getCreateBy()!=null)
+					return new Label(elementData.getCreateBy().getName());
 				else
 					return new Label();
 
@@ -255,7 +268,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		});
 
 		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDateDesc", "action");
+				"currency", "type", "expiryDateDesc","requestor", "action");
 		table.setWidth("100%");
 		table.setPageLength(14);
 

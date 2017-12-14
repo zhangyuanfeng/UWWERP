@@ -52,7 +52,7 @@ public class BLPoolService {
 
 	public List<BLPoolResponse> findByBLPoolRequest(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
-		String sql = " SELECT bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
+		String sql = " SELECT distinct bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
 				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, cy.company_code counterparty,"
 				+ " bp.create_date AS createDate, bt.create_time AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
@@ -83,7 +83,7 @@ public class BLPoolService {
 
 	public List<BLPoolResponse> findReadyForCollectionBL(BLPoolRequest bLPoolRequest) {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<>(BLPoolResponse.class);
-		String sql = "SELECT cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
+		String sql = "SELECT distinct cbl.id AS bLId, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate, cbl.weight, dp. NAME AS dischargePort,"
 				+ "	lp.NAME AS loadingPort, cc.contract_id AS contractRef, ccr.resource_ref AS resourceRef, cm.NAME AS commodity,"
 				+ "	ve.NAME AS vessel, cy.company_code counterparty "
 				+ " FROM ladingbill cbl LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"

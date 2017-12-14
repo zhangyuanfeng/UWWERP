@@ -140,6 +140,20 @@ public class ContractInvoiceService {
 		
 		return contractInvoiceRepository.findByInvoiceByCompanyAndContract(companyCode, contractId);
 	}
+	
+	public ContractInvoice findByResourceProPaymentMode(Contractresource resource) {
+		List<ContractInvoice> invoiceList =  contractInvoiceRepository.findByInvoiceByresourceRef(resource.getResourceRef());
+		for(ContractInvoice invoice:invoiceList){
+			if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()){
+				if(invoice.getInvoiceStatusId().getId().intValue() != ItemEnum.getInstance().INV_STATUS_Cancel.getId()){
+					if(invoice.getPaymentMode()!=null){
+						return invoice;
+					}
+				}
+			}
+		}
+		return null;
+	}
 
 	public List<ContractInvoice> findByStatusId(Item itemstatusId) {
 		return contractInvoiceRepository.findByInvoiceStatusId(itemstatusId);

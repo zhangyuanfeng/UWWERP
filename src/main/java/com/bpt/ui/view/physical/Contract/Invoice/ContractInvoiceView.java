@@ -278,7 +278,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = (ContractInvoice) itemId;
 				List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
-						.findByContractInvoice(contractInvoice);
+						.findActiveByContractInvoice(contractInvoice);
 				if (contractPaymentDetails.size() == 0)
 					return null;
 

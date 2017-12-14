@@ -112,6 +112,17 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
 		
+		Button trustaction = new Button("Trust Balance");
+		contentLayout.addComponent(trustaction);
+		trustaction.addClickListener(e->{
+			try {
+				ScheduleServoce.derivativeStockBalance();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
 		Button action = new Button("Contract Remind");
 		contentLayout.addComponent(action);
 		action.addClickListener(e->{
