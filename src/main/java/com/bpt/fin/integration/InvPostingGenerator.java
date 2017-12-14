@@ -102,13 +102,13 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 		for(InvPostingEntry d:list){
 			
 			//for all cancellation the reversal should be filed
-			InvPostingEntry prevPost = svc.findByInvNoAndAction(d.getInvNo(),"M");
+//			InvPostingEntry prevPost = svc.findByInvNoAndAction(d.getInvNo(),"M");
 			
-			if(prevPost == null){
-				
-			}else {
-				result.add(d);
-			}
+//			if(prevPost == null){
+//				
+//			}else {
+			result.add(d);
+//			}
 		}
 		
 		return result;
