@@ -134,8 +134,10 @@ public class PayRecPostingEntryService {
 				String vendorCode = null;
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
+					data.setOppositeAccount("220105");
 				}else{
 					customerCode = c.getCustomerCode();
+					data.setOppositeAccount("120105");
 				}
 				
 				String invType = ci.getInvoiceType().getName();
@@ -153,7 +155,7 @@ public class PayRecPostingEntryService {
 				data.setCustomerCode(customerCode);
 				data.setVendorCode(vendorCode);
 				data.setVessel(vessel);
-				data.setOppositeAccount(null);
+//				data.setOppositeAccount(null);
 				data.setInvType(invType);
 				
 				try{
