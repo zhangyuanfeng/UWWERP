@@ -4,8 +4,6 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -19,10 +17,12 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.activiti.engine.delegate.JavaDelegate;
+import org.w3c.dom.CDATASection;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-import com.google.common.io.Files;
+import com.bpt.entity.PayRecPostingEntry;
+import com.constant.FinIntegrationPayRecConst;
 
 public interface FinGenerator extends JavaDelegate {
 	
@@ -36,6 +36,11 @@ public interface FinGenerator extends JavaDelegate {
 																	InvocationTargetException,
 																	TransformerException,
 																	NullPointerException{
+		boolean isGenPayRec = false;
+		if(constClass.getClass().getName().equals(FinIntegrationPayRecConst.class.getName())){
+			isGenPayRec = true;
+		}
+		
 		SimpleDateFormat sdf = new SimpleDateFormat("YYYY-MM-DD");
 		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
 		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
@@ -70,6 +75,20 @@ public interface FinGenerator extends JavaDelegate {
 				baseElement.appendChild(element);
 			}
 			parent.appendChild(baseElement);
+			
+			
+			// for pay rec , generate a duplicate record, without oppsite account field, but replace account value with oppsiteaccount
+			if(isGenPayRec){
+				Element baseElement2 = (Element) baseElement.cloneNode(true);
+				Element el = ((Element)baseElement2.getElementsByTagName("Account").item(0));
+				CDATASection oldNode = (CDATASection)el.getFirstChild();
+				oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
+//				oldNode.setNodeValue("![CDATA["+((PayRecPostingEntry)data).getOppositeAccount()+"]]");
+				
+				parent.appendChild(baseElement2);
+			}
+			
+			
 		}
 		
 		TransformerFactory transformerFactory = TransformerFactory.newInstance();

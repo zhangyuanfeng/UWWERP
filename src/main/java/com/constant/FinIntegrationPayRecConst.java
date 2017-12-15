@@ -16,6 +16,6 @@ public class FinIntegrationPayRecConst {
 	public static String localAMT = "LocalAMT";
 	public static String quantity = "Quantity";
 	public static String account = "Account";
-	public static String oppositeAccount = "OppositeAccount";
+//	public static String oppositeAccount = "OppositeAccount";
 	public static String action = "Action";
 }
