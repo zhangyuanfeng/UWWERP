@@ -1,6 +1,8 @@
-package com.bpt.ui.view.report.issuance_management;
+package com.bpt.ui.view.report.lcmanagement;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LCRequest;
 import com.bpt.service.ContractService;
@@ -27,9 +30,12 @@ import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
+import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -50,13 +56,14 @@ import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW)
-public class IssuanceManagementView extends CustomComponent implements BaseView {
+@SpringView(name = LCManagementView.ISSUANCE_MANAGEMENT_VIEW)
+public class LCManagementView extends CustomComponent implements BaseView {
 	public final static String ISSUANCE_MANAGEMENT_VIEW = "L/C Management View";
 	@Autowired
 	private ReportService reportService;
@@ -68,6 +75,8 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private LCRequestService lcRequestService;
+	@Autowired
+	private com.bpt.service.ContractShipmentEventService contractShipmentEventService;
 	
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
@@ -116,12 +125,14 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
+		tabsMap.put("picComment", String.class.getName());
 		tabsMap.put("due_date", Date.class.getName());
 		tabsMap.put("request_latest_issue_date", Date.class.getName());
 		tabsMap.put("request_date", Date.class.getName());
 		tabsMap.put("contract_ref", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
+		tabsMap.put("counter_ref", String.class.getName());
 		tabsMap.put("lcprice", Label.class.getName());
 		tabsMap.put("amount", BigDecimal.class.getName());
 		tabsMap.put("tolerance", String.class.getName());
@@ -135,11 +146,13 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		tabsMap.put("comment", String.class.getName());
 		tabsMap.put("action", Label.class.getName());
 		
+		headerEndatas.put("picComment", "PIC Comment");
 		headerEndatas.put("request_latest_issue_date", "LC REQUEST LATEST ISSUE DATE");
 		headerEndatas.put("request_date", "REQUEST DATE");
 		headerEndatas.put("due_date", "LC DUE DATE");
 		headerEndatas.put("contract_ref", "CONTRACT ID");
 		headerEndatas.put("resource_ref", "RESOURCES REF");
+		headerEndatas.put("counter_ref", "COUNTER REF");
 		headerEndatas.put("bene", "LC BENEFICIARY");
 		headerEndatas.put("lcprice", "PRICE");
 		headerEndatas.put("amount", "AMOUNT");
@@ -171,9 +184,9 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		tableExport = context.getBean(TableExport.class);
-		tableExport.initData("B/L Issuance Management", pagedFilterTable);
+		tableExport.initData("LC Management", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC Management.xlsx"));
 		xlsxDownloader.extend(export);
 		
 		pagedFilterTable.addGeneratedColumn("lcprice", new ColumnGenerator() {
@@ -196,6 +209,193 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 			}
 		});
 		
+		pagedFilterTable.addGeneratedColumn("bene", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String bene = (String) item.getItemProperty("bene").getValue();
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				if(bene!=null){
+					return bene;
+				}else{
+					Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+					if(resourceItem!=null){
+						return resourceItem.getContract().getShipCounterpartyId().getCompanyName();
+					}else
+						return "";
+				}
+			}
+		});
+		
+		pagedFilterTable.addGeneratedColumn("counter_ref", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+				if(resourceItem!=null){
+					return resourceItem.getContract().getCounterpartyRef();
+				}else
+					return "";
+			}
+		});
+		
+		pagedFilterTable.addGeneratedColumn("due_date", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+				
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				Contract contract = resourceItem.getContract();
+				String paymentDueDatevalue = contract.getPaymentDueDate();
+				if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
+					return new Label("Unfilled");
+				else {
+					String preName = paymentDueDatevalue.substring(0, 2);
+					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
+					String txt = "";
+					if (preName.startsWith("LD")) {
+						// after B/L Issue，取最早提单事件日期后几天
+
+						if (!lastName.equals("")) {
+							Integer lastDay = 0;
+							try {
+								lastDay = Integer.valueOf(lastName);
+							} catch (NumberFormatException e) {
+								e.printStackTrace();
+							}
+							if (lastDay >= 0) {
+								List<ContractShipmentEvent> events = contractShipmentEventService
+										.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+								if (events.size() != 0) {
+									ContractShipmentEvent event = events.get(0);
+									Calendar lastTime = Calendar.getInstance();
+									lastTime.setTime(event.getEventTime());
+									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+									txt = format.format(lastTime.getTime());
+								}
+							}
+						} else {
+							List<ContractShipmentEvent> events = contractShipmentEventService
+									.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+							if (events.size() != 0) {
+								ContractShipmentEvent event = events.get(0);
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, 0);
+								txt = format.format(lastTime.getTime());
+							}
+						}
+					} else if (preName.startsWith("CD")) {
+						// after Contract，取合同签订日期后几天
+						if (!lastName.equals("")) {
+							Integer lastDay = 0;
+							try {
+								lastDay = Integer.valueOf(lastName);
+							} catch (NumberFormatException e) {
+								e.printStackTrace();
+							}
+							if (lastDay >= 0) {
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(contract.getContractDate());
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+								txt = format.format(lastTime.getTime());
+							}
+						} else {
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(contract.getContractDate());
+							lastTime.add(Calendar.DAY_OF_YEAR, 0);
+							txt = format.format(lastTime.getTime());
+						}
+					} else if (preName.startsWith("DD")) {
+						// Determine the date，取准确日期
+						txt = lastName;
+
+					} else if (preName.startsWith("BD")) {
+						// days before Laycan Start
+						Integer lastDay = 0;
+						if (!lastName.equals("")) {
+							try {
+								lastDay = Integer.valueOf(lastName);
+							} catch (NumberFormatException e) {
+								e.printStackTrace();
+							}
+							if (lastDay >= 0) {
+								Calendar date = Calendar.getInstance();
+								date.setTime(resourceItem.getLaycanStartDate());
+								date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
+								txt = format.format(date.getTime());
+							}
+						} else {
+							Calendar date = Calendar.getInstance();
+							date.setTime(resourceItem.getLaycanStartDate());
+							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
+							txt = format.format(date.getTime());
+						}
+					} else if (preName.startsWith("SD")) {
+						// after Vessel Pass SG，取经过新加坡的船移动事件后几天
+						if (!lastName.equals("")) {
+							Integer lastDay = 0;
+							try {
+								lastDay = Integer.valueOf(lastName);
+							} catch (NumberFormatException e) {
+								e.printStackTrace();
+							}
+							if (lastDay >= 0) {
+								List<ContractShipmentEvent> events = contractShipmentEventService
+										.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
+								if (events.size() != 0) {
+									ContractShipmentEvent event = events.get(0);
+									Calendar lastTime = Calendar.getInstance();
+									lastTime.setTime(event.getEventTime());
+									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+									txt = format.format(lastTime.getTime());
+								}
+							}
+						} else {
+							List<ContractShipmentEvent> events = contractShipmentEventService
+									.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
+							if (events.size() != 0) {
+								ContractShipmentEvent event = events.get(0);
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, 0);
+								txt = format.format(lastTime.getTime());
+							}
+						}
+					}
+					return txt;
+				}
+			}
+		});
+		
+		pagedFilterTable.addGeneratedColumn("picComment", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String picComment = (String) item.getItemProperty("picComment").getValue();
+				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
+				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+				
+				if(picComment==null){
+					picComment = "Click Add";
+				}
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button btn = new Button(picComment);
+				btnLayout.addComponent(btn);
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(e -> {
+					UpdatePICCommentWindow window = context.getBean(UpdatePICCommentWindow.class);
+					window.initData(resourceItem,LCManagementView.this);
+					UI.getCurrent().addWindow(window);
+				});
+				return btnLayout;
+			}
+		});
+		
+		
 		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -212,12 +412,19 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 					btn.addClickListener(e -> {
 						lcRequest.setEditStatus(0);
 						lcRequestService.save(lcRequest);
-						datas = reportService.findMapObj(StringConstants.ISSUANCE_MANAGEMENT_Query);
-						container = new ErpIndexedContainer(tabsMap);
-						container.addAll(datas);
-						pagedFilterTable.refreshRowCache();
+						refresh();
+					});			
+				}else{
+					Button btn = new Button(StringConstants.DELETE);
+					btnLayout.addComponent(btn);
+					btn.addStyleName("link erp-txt-blue");
+					btn.addClickListener(e -> {
+						lcRequest.setEditStatus(2);
+						lcRequestService.save(lcRequest);
+						refresh();
 					});
 				}
+				
 				return btnLayout;
 			}
 		});
@@ -231,9 +438,9 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
 			tableExport.clear();
-			tableExport.initData("B/L Issuance Management", pagedFilterTable);
+			tableExport.initData("LC Management", pagedFilterTable);
 
-			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "L/C Issuance Management.xlsx"));
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "LC Management.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -275,6 +482,14 @@ public class IssuanceManagementView extends CustomComponent implements BaseView 
 	}
 
 
+	public void refresh(){
+		datas = reportService.findMapObj(StringConstants.ISSUANCE_MANAGEMENT_Query);
+		container.removeAllItems();
+		container = new ErpIndexedContainer(tabsMap);
+		container.addAll(datas);
+		pagedFilterTable.setContainerDataSource(container);
+		pagedFilterTable.refreshRowCache();
+	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

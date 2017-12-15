@@ -133,6 +133,8 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_OBL_RETURN = new Content("OBL Return", "Contract Event");
 	public Content CONTRACT_EVENT_CONFIRM_LC_BANK = new Content("Confirm LC Bank", "Contract Event");
 	public Content CONTRACT_EVENT_FTZ_PORT = new Content("FreeTradeZone Disport", "Contract Event");
+	
+	public Content CONTRACT_EVENT_SG_ETA = new Content("Singapore ETA","Vessel Movement Type");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");

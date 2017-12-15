@@ -170,11 +170,11 @@ LEFT JOIN (
 			rd.today,
 			rd.inv_due_date,	
 			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
-				CASE WHEN rd.final_inv_date IS NULL THEN '???' ELSE '????' END 
+				CASE WHEN rd.final_inv_date IS NULL THEN '未开票' ELSE '正常开票' END 
 			ELSE
-				CASE WHEN rd.final_inv_date IS NULL THEN '?????' 
+				CASE WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
 				ELSE
-					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '????' ELSE '????' END
+					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
 				END
 			END final_inv_status
 		FROM(

@@ -94,7 +94,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 @UIScope
 @SpringView(name = DerivativeTeamProfitView.DERIVATIVE_TRUST_VIEW)
 public class DerivativeTeamProfitView extends CustomComponent implements BaseView {
-	public final static String DERIVATIVE_TRUST_VIEW = "derivativeTrustView";
+	public final static String DERIVATIVE_TRUST_VIEW = "derivativeTeamView";
 	
 	@Autowired
 	private ApplicationContext context;

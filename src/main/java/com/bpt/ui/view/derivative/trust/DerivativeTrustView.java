@@ -684,20 +684,28 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Map<Integer, Integer> title = new HashMap<Integer, Integer>();
 		
 		for(Item type : typeList) {
-			DerivativePosition elementData = 
-					derivativePositionService.findByTradeDateAndAccountAndFutureType(validTradeDate, account, type.getId());
+			//按期货种类查找头寸
+			List<DerivativePosition> elementDataList = 
+					derivativePositionService.findListByTradeDateAndAccountAndFutureType(validTradeDate, account, type.getId());
 			
-			if (elementData == null)
-				continue;
+			Integer qty = 0;
 			
-			if (elementData.getLot() != null) {
-				lot.put(type.getId(), elementData.getLot());
+			//logger.info("ListSize:"+elementDataList.size()+"|TypeId:"+type.getId());
+			
+			for(DerivativePosition elementData:elementDataList){
+				//单个品种头寸
+				//logger.info("Product:"+elementData.getProduct().getProductName());
+				if (elementData.getLot() != null) {
+					lot.put(elementData.getProduct().getId(), elementData.getLot());
+				}
+				
+				if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
+						&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
+					qty = qty + new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
+				}
 			}
 			
-			if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
-					&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
-				Integer qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
-				
+			if(elementDataList.size() > 0){
 				title.put(type.getId(), qty);
 			}
 		}
@@ -722,6 +730,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		futurePosTable.setVisibleColumns(visible.toArray());
 		
+		logger.info("LotData:"+lot.toString());
+		
 		List<String> monthList = derivativePositionService.getMonthList(tradeDate);
 		for (int j = 0; j < monthList.size(); j ++) {
 			Object[] linesTypical = new Object[visible.size()];
@@ -733,12 +743,14 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			int i = 1;
 			for(Item type : typeList) {
 				month = month.replace("年", "").replace("月", "");
+				//logger.info("Code:"+month.substring(2)+"Type:"+type.getId());
 				DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month.substring(2), type.getId());
 				
 				BigDecimal qty  = null;
-				if (lot.get(type.getId()) != null 
+
+				if (product!=null&&lot.get(product.getId()) != null 
 						&& product != null && product.getLotVolume() != 0) {
-					qty = new BigDecimal(lot.get(type.getId())).multiply(new BigDecimal(product.getLotVolume()));
+					qty = new BigDecimal(lot.get(product.getId())).multiply(new BigDecimal(product.getLotVolume()));
 				}
 				
 				Label label = new Label("-");
@@ -901,7 +913,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		String sPattern = "^-(\\d+,)*\\d+(\\.\\d*)?$";
 		String txt = label.getValue();
 		
-		if (Pattern.matches(sPattern, txt)) {
+		if (txt.startsWith("-")) {
 			label.setValue("(" + txt.substring(1) + ")");
 		}
 	}

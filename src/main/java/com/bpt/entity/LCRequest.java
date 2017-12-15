@@ -53,6 +53,9 @@ public class LCRequest implements Serializable {
 
 	@Column(name = "comment")
 	private String comment;
+	
+	@Column(name = "pic_comment")
+	private String picComment;
 
 	@Column(name = "edit_status")
 	private Integer editStatus;
@@ -145,6 +148,15 @@ public class LCRequest implements Serializable {
 
 	public void setEditStatus(Integer editStatus) {
 		this.editStatus = editStatus;
+	}
+
+	
+	public String getPicComment() {
+		return picComment;
+	}
+
+	public void setPicComment(String picComment) {
+		this.picComment = picComment;
 	}
 
 	@Override

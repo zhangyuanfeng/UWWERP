@@ -22,7 +22,7 @@ import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
-import com.bpt.ui.view.report.issuance_management.IssuanceManagementView;
+import com.bpt.ui.view.report.lcmanagement.LCManagementView;
 import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 
@@ -52,7 +52,7 @@ public enum ReportType {
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
-	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",IssuanceManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
+	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",LCManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
 	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,"");
 	/**
 	 * 模块

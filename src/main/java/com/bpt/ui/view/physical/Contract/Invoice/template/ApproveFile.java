@@ -306,7 +306,12 @@ public class ApproveFile {
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 
 			for (ContractCost contractCost : contractCostList) {
-				if(contractCost.getCostType() != null&&contractCost.getCostType().getItemGroup().getId() != ItemConstants.GROUP_COST_TYPE){
+				if(contractCost.getCostType() != null&&
+						(contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()||
+						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_ADVANCE_PAYMENT.getId()||
+						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()||
+						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()
+						)){
 					totalCargomentValue = totalCargomentValue.add(contractCost.getAmount());
 					if (contractCost.getPaymentRole() != null)
 						cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());

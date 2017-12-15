@@ -5,7 +5,8 @@ SELECT
 	contractresource.resource_ref,
 	contract.contract_id AS 'contract_ref',
 	lcq.comment AS 'comment',
-	beneficiarycompany.company_code AS 'bene',
+	lcq.pic_comment AS 'picComment',
+	beneficiarycompany.company_name AS 'bene',
 	loc.lc_amount AS 'amount',
 	TRIM(
 		CONCAT(
@@ -24,24 +25,24 @@ SELECT
 		END
 		)
 	) AS 'tolerance',
-	CONCAT(
+	IFNULL(CONCAT(
 		shipevent.eventName,
 		shipevent.eventTime
-	) AS 'vessel_mov',
+	),CONCAT('Laycan ',DATE_FORMAT(contractresource.laycan_start_date,'%y%m%d'),'-',DATE_FORMAT(contractresource.laycan_end_date,'%y%m%d'))) AS 'vessel_mov',
 	shipcse.ship_name AS 'vessel_name',
 	contractresource.quantity,
 	`user`.userid,
-	CASE
+	IFNULL(CASE
 WHEN contract.role_id = 1 THEN
 	bc.counterparty_name
 WHEN contract.role_id = 2 THEN
-	sc.company_code
-END AS 'buyer',
+	sc.company_name
+END,'未销售') AS 'buyer',
  issuingBankcompany.company_code AS 'issuingBank',
  item.`name` AS 'status'
 FROM
 lc_request lcq
-LEFT JOIN	contractresource ON lcq.resource_id = contractresource.id
+LEFT JOIN contractresource ON lcq.resource_id = contractresource.id
 LEFT JOIN contract ON contractresource.contract_id = contract.id
 LEFT JOIN company sc ON sc.id = contract.counterparty_id
 LEFT JOIN `user` ON `user`.id = contract.operation_user_id
@@ -95,7 +96,7 @@ LEFT JOIN (
 	LEFT JOIN (
 		SELECT
 			contract.id,
-			company.company_code AS 'counterparty_name'
+			company.company_name AS 'counterparty_name'
 		FROM
 			contract
 		LEFT JOIN company ON company.id = contract.counterparty_id
@@ -296,4 +297,4 @@ LEFT JOIN (
 		last_day IS NOT NULL
 ) lc ON lc.id = contractresource.contract_id
 WHERE
-	contract.payment_term_id IS NOT NULL AND contractresource.is_request_lc = true
+	contract.payment_term_id IS NOT NULL AND contractresource.is_request_lc = true AND lcq.edit_status IN (0,1)

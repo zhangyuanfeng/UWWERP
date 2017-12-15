@@ -247,7 +247,7 @@ public class TrustDetailInterface {
 		
 		// 遍历每一行数据
 		for (int i = row + 1; i < list.size(); i++) {
-			// 获取指定数据行
+			// 获取指定数据行解析标题数据空
 			String[] arr = list.get(i);
 			// 允许为空
 			if (ObjectUtils.isEmpty(arr))

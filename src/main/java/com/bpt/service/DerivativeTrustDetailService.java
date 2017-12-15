@@ -32,7 +32,9 @@ public class DerivativeTrustDetailService {
 	}
 	
 	public DerivativeTrustDetail findOneByTradeDateAndTrustAndTotalAmount(Date TradeDate, Integer account){
-		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndTotalAmount(TradeDate, account);
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(TradeDate);
+		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndTotalAmount(date, account);
 	}
 	
 	public DerivativeTrustDetail findLastTradeDateLeverageByTrust(Integer account){
