@@ -33,10 +33,12 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.FileTemplate;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -91,7 +93,8 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 	@Autowired
 	private ItemService itemService;
-
+	@Autowired
+	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
 
@@ -357,7 +360,8 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 				// 判断当前发票是否可以Cancel
 				List<ContractPayment> contractPayments = contractPaymentDetailService
-						.findActivePaymentByContractInvoice(elementData,ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
+						.findActivePaymentByContractInvoice(elementData,
+								ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
 				boolean isCanceled = contractPayments.size() == 0;
 
 				// 编辑按钮
@@ -506,13 +510,26 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		}
 		if (conList.size() > 0) { // 该发票有关联 非Cancel状态的Payment 不能修改
 			NotificationUtil.error("Payment has not been canceled, can not be canceled.");
+			return;
 
-		} else { // 没有关联非Cancel的payment
-			elementData.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
-			contractInvoiceService.save(elementData);
-			// 修改完成之后需刷新Table
-			updateData();
 		}
+
+		// 校验offset
+		List<ContractInvoiceOffset> contractInvoiceOffsets = contractInvoiceOffsetService
+				.findByLinkContractInvoice(elementData);
+		for (ContractInvoiceOffset contractInvoiceOffset : contractInvoiceOffsets) {
+			if (!contractInvoiceOffset.getContractInvoice().getInvoiceStatusId()
+					.equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem())) {
+				NotificationUtil.error("Offset Invoice has not been canceled, can not be canceled.");
+				return;
+			}
+		}
+
+		// 没有关联非Cancel的payment
+		elementData.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
+		contractInvoiceService.save(elementData);
+		// 修改完成之后需刷新Table
+		updateData();
 
 	}
 
