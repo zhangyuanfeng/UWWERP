@@ -61,6 +61,7 @@ public class EmailDataSourceHelper {
 
 	// 用于意向、合同中的资源，同船的放到一起
 	public EmailDataSource buildEmailDataSource(Contractresource resource) {
+		
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 		String vessel = events.size() == 0 ? "" : events.get(0).getVessel().getName();

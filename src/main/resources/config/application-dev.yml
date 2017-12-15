@@ -33,3 +33,11 @@ application:
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP
+email:
+  host: smtp.exmail.qq.com
+  port: 587
+  auth: true
+  userName: service@esteel.com
+  password: Es2015@0512
+  systemuserName: erp_system@psu.com.sg
+  systempassword: ErpS_PSU!2007

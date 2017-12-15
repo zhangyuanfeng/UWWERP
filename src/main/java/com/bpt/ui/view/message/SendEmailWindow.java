@@ -16,8 +16,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.EmailLog;
 import com.bpt.entity.User;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.EmailLogService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.EmailService;
@@ -65,13 +67,15 @@ public class SendEmailWindow extends Window {
 	private EmailService emailService;
 	@Autowired
 	private EmailLogService emailLogService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private EmailDataSource emailDataSource;
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-	
+
 	private final Logger logger = LoggerFactory.getLogger(SendEmailWindow.class);
-	
-	//控制是否显示
+
+	// 控制是否显示
 	private HorizontalLayout btnLayout;
 	private Upload upload;
 
@@ -120,27 +124,27 @@ public class SendEmailWindow extends Window {
 
 		emailAddresses.setValue(ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription());
 
-		List<String> content = emailDataSource.getContent();
 		StringBuffer contentBuffer = new StringBuffer();
+
+		List<String> content = emailDataSource.getContent();
 		for (String line : content) {
 			contentBuffer.append(line);
 			contentBuffer.append("<br>");
-		}			
-		
-		contentBuffer.append("<br>").append("------------------").append("<br>");
-		contentBuffer.append(getCurrentUser().getUserid());
-		
-		if(emailDataSource.getLinkId()!=null){
+		}
+
+		contentBuffer.append("------------------").append("<br>");
+		contentBuffer.append(getCurrentUser().getUserid()).append("<br>").append("<br>");
+
+		if (emailDataSource.getLinkId() != null) {
 			List<EmailLog> emailLogs = emailLogService.findByLinkId(emailDataSource.getLinkId());
 			for (EmailLog emailLog : emailLogs) {
 				contentBuffer.append(emailLog.getContent());
 			}
-		}	
-		
+		}
+
 		emailContent.setValue(contentBuffer.toString());
-	
-		
-		//附件
+
+		// 附件
 		container.addAll(emailDataSource.getAttachments());
 	}
 
@@ -153,7 +157,7 @@ public class SendEmailWindow extends Window {
 		// 发送按钮
 		sendBtn = new Button(StringConstants.SEND);
 		sendBtn.setWidth(width);
-//		sendBtn.setImmediate(true);
+		// sendBtn.setImmediate(true);
 		mainLayout.addComponent(sendBtn);
 		mainLayout.setComponentAlignment(sendBtn, Alignment.MIDDLE_CENTER);
 		sendBtn.setIcon(FontAwesome.SEND_O);
@@ -268,8 +272,8 @@ public class SendEmailWindow extends Window {
 		attachmentTable.setVisibleColumns("fileName", "action");
 		attachmentTable.setPageLength(2);
 	}
-	
-	public void setAddress(String address){
+
+	public void setAddress(String address) {
 		emailAddresses.setValue(address);
 	}
 
@@ -312,15 +316,34 @@ public class SendEmailWindow extends Window {
 			email.setContent(content);
 			email.addAttachments(container.getItemIds());
 			emailService.sendEmail(email, addressesList);
+
 			// 生成日志
-			EmailLog emailLog = new EmailLog();
-			emailLog.setContent(content);
-			emailLog.setSubject(subject);
-			emailLog.setSendTime(new Date());
-			emailLog.setSendUser(getCurrentUser());
-			emailLog.setLinkType(emailDataSource.getLinkType());
-			emailLog.setLinkId(emailDataSource.getLinkId());
-			emailLogService.save(emailLog);
+			Date sendDate = new Date();
+			User sendUser = getCurrentUser();
+			String linkType = emailDataSource.getLinkType();
+
+			List<Integer> linkIds = new ArrayList<>();
+			if (linkType.equals("Resource")) {
+				// 对于Resource，将该邮件存储到关联的每一个资源上
+				Contractresource resource = contractresourceService.findById(emailDataSource.getLinkId());
+				List<Contractresource> contractresources = contractresourceService
+						.findSameVesselResourceByResource(resource);
+				for (Contractresource contractresource : contractresources)
+					linkIds.add(contractresource.getId());
+			} else {
+				linkIds.add(emailDataSource.getLinkId());
+			}
+
+			for (Integer linkId : linkIds) {
+				EmailLog emailLog = new EmailLog();
+				emailLog.setContent(content);
+				emailLog.setSubject(subject);
+				emailLog.setSendTime(sendDate);
+				emailLog.setSendUser(sendUser);
+				emailLog.setLinkType(linkType);
+				emailLog.setLinkId(linkId);
+				emailLogService.save(emailLog);
+			}
 			NotificationUtil.success("Send success!");
 			close();
 		} catch (Exception e) {
@@ -355,9 +378,9 @@ public class SendEmailWindow extends Window {
 			return null;
 		}
 	}
-	
-	public void setReadOnly(boolean isReadOnly){
-		if(isReadOnly){
+
+	public void setReadOnly(boolean isReadOnly) {
+		if (isReadOnly) {
 			btnLayout.setVisible(false);
 			upload.setVisible(false);
 			attachmentTable.setVisible(false);

@@ -1204,13 +1204,15 @@ public class ContractresourceService {
 		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
 				ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-		String sql = "select DISTINCT r.id from contractresource r  left join contract_shipment_event e on r.id = e.contractresource_id"
+		// 因为只有买盘才可以这么做，如果要实现卖盘就需要重新调整逻辑了
+		String sql = "select DISTINCT r.id from contractresource r  "
+				+ " left join contract_shipment_event e on r.id = e.contractresource_id and e.event_id = 170"
 				+ " where r.contract_id = " + resource.getContract().getId().toString() + " and ( e.vessel_id is null";
 		if (events.size() > 0 && events.get(0).getVessel() != null) {
 			sql += " OR e.vessel_id = " + events.get(0).getVessel().getId().toString();
 		}
 		sql += ")";
-
+		
 		List<Integer> resourceIds = jdbcTemplate.queryForList(sql, Integer.class);
 
 		List<Contractresource> resources = contractresourceRepository.findByIds(resourceIds);
