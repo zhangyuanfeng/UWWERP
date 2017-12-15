@@ -28,7 +28,9 @@ public class ReportService {
 	@Autowired
 	private ReportRepository reportRepository;
 //	@Autowired
-//	private JdbcTemplate jdbcTemplate;
+//	private JdbcTemplate jdbcTemplate;	
+	
+	
 	/**
 	 * sql语句存放路径
 	 */

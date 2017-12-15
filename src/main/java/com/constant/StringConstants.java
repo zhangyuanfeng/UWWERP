@@ -27,6 +27,8 @@ public class StringConstants {
 	public static final String LC_DUE_DATE = "LC Due Date";
 	public static final String CIQ_STATUS = "CIQ Status";
 	public static final String CIQ_DUE_DATE = "CIQ Due Date";
+	public static final String IV_STATUS = "Invoice Status";
+	public static final String IV_DUE_DATE = "Invoice Due Date";
 
 	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
 	public static final String CONTRACT_OPERATOR = "Contract Operator";
@@ -861,9 +863,9 @@ public class StringConstants {
 	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
-	
+
 	public static final String MO_MANAGEMENT_TEAM = "MO Management";
-	
+
 	public static final String MARKET_APPROVAL = "市场数据审批";
 	public static final String SHIP_APPROVAL = "航运数据审批";
 
