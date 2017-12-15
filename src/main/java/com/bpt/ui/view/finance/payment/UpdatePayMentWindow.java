@@ -328,6 +328,7 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox = new ComboBox();
 		paymentTermsLayout.addComponent(paymentTermsBox);
 		paymentTermsBox.setWidth("100px");
+		paymentTermsBox.setRequired(true);
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -379,6 +380,8 @@ public class UpdatePayMentWindow extends Window {
 		PaymentDate.addStyleName("erp-form-label");
 		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");
+		paymentDateField.setRequired(true);
+		paymentDateField.setRequiredError("Please input the payment date.");
 		grid.addComponent(PaymentDate, 0, 1);
 		grid.addComponent(paymentDateField, 1, 1);
 
@@ -487,6 +490,11 @@ public class UpdatePayMentWindow extends Window {
 				NotificationUtil.error("PaymentTerms can not be null");
 				return;
 			}
+			
+			if(paymentDateField.getValue()==null) {
+				NotificationUtil.error("Payment Date can not be null");
+				return;
+			}
 
 			contractPayment = getContractPayment();
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
@@ -549,6 +557,8 @@ public class UpdatePayMentWindow extends Window {
 		
 		Item accountType = new Item();
 		Item ptSel = (Item)paymentTermsBox.getValue();
+		if(ptSel==null)
+			return;
 		//accountType item
 		Item atItem = new Item();
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
