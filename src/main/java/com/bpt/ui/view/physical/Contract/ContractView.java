@@ -440,7 +440,7 @@ public class ContractView extends ExtendedBaseView {
 
 						}
 					}
-					return new Label(txt);
+					return new Label(txt, ContentMode.HTML);
 				}
 			}
 		});
