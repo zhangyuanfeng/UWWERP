@@ -149,7 +149,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Inv_Type", String.class.getName());
 		tabsMap.put("Inv_Date", Date.class.getName());
 		tabsMap.put("Status", String.class.getName());
-		tabsMap.put("Inv_Value", String.class.getName());
+		tabsMap.put("Inv_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Date", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());

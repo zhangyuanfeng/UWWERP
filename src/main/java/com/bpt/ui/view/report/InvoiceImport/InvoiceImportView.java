@@ -141,6 +141,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Crt_Party", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
+		tabsMap.put("Supplier_Inv", String.class.getName());
 		tabsMap.put("Commodity_CN", String.class.getName());
 		tabsMap.put("Commodity", String.class.getName());
 		tabsMap.put("Vesl", String.class.getName());
@@ -151,7 +152,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Inv_Type", String.class.getName());
 		tabsMap.put("Inv_Date", Date.class.getName());
 		tabsMap.put("Status", String.class.getName());
-		tabsMap.put("Inv_Value", String.class.getName());
+		tabsMap.put("Inv_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Date", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
@@ -163,6 +164,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Crt_Party", "Crt Party");
 		headerEndatas.put("Regard_As", "Regard As");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
+		headerEndatas.put("Supplier_Inv", "Supplier Inv No");
 		headerEndatas.put("Commodity_CN", "Commodity CN");
 		headerEndatas.put("Commodity", "Commodity");
 		headerEndatas.put("Vesl", "Vesl");

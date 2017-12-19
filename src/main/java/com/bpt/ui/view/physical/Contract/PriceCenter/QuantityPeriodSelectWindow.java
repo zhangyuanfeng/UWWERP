@@ -53,6 +53,7 @@ public class QuantityPeriodSelectWindow extends Window {
 	private static String DECLARE = "Declare";
 	private static String SGS = "SGS";
 	private static String ACTUAL = "Actual";
+	private static String FTZPort = "FTZPort";
 
 	private LinkedHashMap<String, List<String>> praseData(Collection<?> itemIds) {
 		LinkedHashMap<String, List<String>> map = new LinkedHashMap<>();
@@ -81,7 +82,7 @@ public class QuantityPeriodSelectWindow extends Window {
 				map.get(DECLARE).add(item);
 			} else if (item.contains(SGS)) {
 				map.get(SGS).add(item);
-			} else if (item.contains(CIQ) || item.contains(DISPORT)) {
+			} else if (item.contains(CIQ) || item.contains(DISPORT) || item.contains(FTZPort)) {
 				map.get(DISPORT).add(item);
 			} else if (item.contains(ACTUAL)) {
 				map.get(ACTUAL).add(item);

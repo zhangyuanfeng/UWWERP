@@ -68,7 +68,7 @@ LEFT JOIN (
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
-  LEFT JOIN company AS regardCompany ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT
 			(

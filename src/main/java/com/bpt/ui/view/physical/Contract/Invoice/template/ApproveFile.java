@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
@@ -29,8 +30,11 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostService;
@@ -38,6 +42,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.EnglishNumberUtil;
 import com.bpt.util.NumberUtils;
@@ -64,6 +69,12 @@ public class ApproveFile {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
+	@Autowired
+	private PriceIndexService priceComponentService;
 
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
@@ -307,10 +318,10 @@ public class ApproveFile {
 
 			for (ContractCost contractCost : contractCostList) {
 				if(contractCost.getCostType() != null&&
-						(contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()||
-						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_ADVANCE_PAYMENT.getId()||
-						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()||
-						contractCost.getCostType().getItemGroup().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()
+						(contractCost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()||
+						contractCost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_ADVANCE_PAYMENT.getId()||
+						contractCost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()||
+						contractCost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()
 						)){
 					totalCargomentValue = totalCargomentValue.add(contractCost.getAmount());
 					if (contractCost.getPaymentRole() != null)
@@ -1095,23 +1106,52 @@ public class ApproveFile {
 		BigDecimal quantityDry = new BigDecimal(0);
 
 		for (String componentName : componentNameList) {
-			List<ResourceComponent> resourceComponentList = resourceComponentService
+			List<ResourceComponent> resourceComponentList = new Vector();
+			if(!componentName.contains("|Declare|")){
+				resourceComponentList = resourceComponentService
 					.findByContractresourceAndComponentTypeAndComponentName(contractresource, type, componentName);
+				if (!ObjectUtils.isEmpty(resourceComponentList)) {
+					for (ResourceComponent component : resourceComponentList) {
+						if (component.getPriceComponent() == null)
+							continue;
 
-			if (!ObjectUtils.isEmpty(resourceComponentList)) {
-				for (ResourceComponent component : resourceComponentList) {
-					if (component.getPriceComponent() == null)
-						continue;
-
-					String componentCode = component.getPriceComponent().getComponentCode();
-					BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
-					if (componentCode.toLowerCase().equals("dmt")) {
-						quantityDry = quantityDry.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
-					} else if (componentCode.toLowerCase().equals("wmt")) {
-						// WMT MT
-						quantity = quantity.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
+						String componentCode = component.getPriceComponent().getComponentCode();
+						BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
+						if (componentCode.toLowerCase().equals("dmt")) {
+							quantityDry = quantityDry.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
+						} else if (componentCode.toLowerCase().equals("wmt")) {
+							// WMT MT
+							quantity = quantity.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
+						}
 					}
 				}
+			}else{
+				List<Ladingbill> bllist = blResourceMappingService.findBLByResource(contractresource);
+				for (Ladingbill ladingbill : bllist) {
+					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+					for (BLDDMapping bLDDMapping : bLDDMappings) {
+						if (componentName.contains(ladingbill.getBlRef()) && componentName
+								.contains(bLDDMapping.getDisportDeclaration().getPort().getName())) {
+							quantity = bLDDMapping.getAmount();
+							break;
+						}
+					}
+					if(quantity.compareTo(new BigDecimal(0))>0){
+						PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
+						ResourceComponent water = 
+								resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+						(contractresource, ladingbill, null, priceIndexWater, null);
+						
+						if(water!=null){
+							quantityDry = quantity
+									.multiply(new BigDecimal("100").subtract(water.getValue()))
+									.divide(new BigDecimal("100"), 3, BigDecimal.ROUND_HALF_UP);
+						}else{
+							quantityDry = quantity;
+						}
+						break;
+					}
+				}	
 			}
 		}
 
