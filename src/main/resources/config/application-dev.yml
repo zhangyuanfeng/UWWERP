@@ -33,3 +33,10 @@ application:
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP
+api:  
+  database:
+    current.name: PSU
+    target:
+      name: BP
+      ip: 10.0.1.3
+    

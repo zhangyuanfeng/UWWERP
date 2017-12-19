@@ -35,6 +35,11 @@ public class ContractShipmentEventService {
 	@Autowired
 	private ContractConfirmedTransferRepository contractConfirmedTransferRepository;
 
+	public ContractShipmentEvent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractShipmentEventRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+
+	}
+
 	public ContractShipmentEvent findById(int id) {
 		return contractShipmentEventRepository.findById(id);
 	}
@@ -46,7 +51,7 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContractOrderById(Contract type) {
 		return contractShipmentEventRepository.findByContractOrderById(type);
 	}
-	
+
 	public List<ContractShipmentEvent> findByContractCounterpartyOrderById(Company counterpartyId) {
 		return contractShipmentEventRepository.findByContractCounterpartyIdOrderById(counterpartyId);
 	}
@@ -123,12 +128,12 @@ public class ContractShipmentEventService {
 		return contractShipmentEvent;
 
 	}
-	
-	public ContractShipmentEvent saveForTransfer(ContractShipmentEvent contractShipmentEvent, 
+
+	public ContractShipmentEvent saveForTransfer(ContractShipmentEvent contractShipmentEvent,
 			ContractConfirmedTransfer contractConfirmedTransfer, Set<ContractEventFile> contractEventFileLis) {
 		if (contractConfirmedTransfer.getContract() == null)
 			return null;
-		
+
 		if (contractConfirmedTransfer.getTrader() == null && contractConfirmedTransfer.getProfitCenter() == null)
 			return null;
 
@@ -156,29 +161,29 @@ public class ContractShipmentEventService {
 
 			contractShipmentEvent.setContractEventFileList(NewcontractEventFileLis);
 		}
-		
+
 		Contract contract = contractRepository.findById(contractConfirmedTransfer.getContract().getId());
-		
+
 		if (contractConfirmedTransfer.getTrader() == null)
 			contractConfirmedTransfer.setTrader(contract.getTraderId());
 		else
 			contract.setTraderId(contractConfirmedTransfer.getTrader());
-		
+
 		if (contractConfirmedTransfer.getProfitCenter() == null)
 			contractConfirmedTransfer.setProfitCenter(contract.getProfitCenter());
-		else 
+		else
 			contract.setProfitCenter(contractConfirmedTransfer.getProfitCenter());
-		
+
 		contractConfirmedTransfer.setContractShipmentEvent(contractShipmentEvent);
-		
+
 		// 记录转让前信息
 		contractConfirmedTransfer.setLatestTrader(contract.getTraderId());
 		contractConfirmedTransfer.setLatestProfitCenter(contract.getProfitCenter());
-		
+
 		contractShipmentEvent = save(contractShipmentEvent);
-		
+
 		contractConfirmedTransferRepository.save(contractConfirmedTransfer);
-		
+
 		contractRepository.save(contract);
 
 		contractEventFileRepository.save(NewcontractEventFileLis);
@@ -201,20 +206,20 @@ public class ContractShipmentEventService {
 
 	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {
 		// TODO Auto-generated method stub
-		if(contractresource == null){
+		if (contractresource == null) {
 			return null;
 		}
-		List<ContractShipmentEvent> list = contractShipmentEventRepository.findByContractresourceIdAndEventName(contractresource.getContract(),
-				contractresource.getId(), string);
-		if(list.size() > 0){
+		List<ContractShipmentEvent> list = contractShipmentEventRepository
+				.findByContractresourceIdAndEventName(contractresource.getContract(), contractresource.getId(), string);
+		if (list.size() > 0) {
 			return list.get(0);
-		}else
+		} else
 			return null;
 	}
 
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventType(Contractresource resource,
 			Item subeventType) {
-		if(resource == null){
+		if (resource == null) {
 			return new Vector();
 		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventType(resource.getId(), subeventType);
@@ -227,7 +232,7 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,
 			Item subeventType) {
-		if(resource == null){
+		if (resource == null) {
 			return new Vector();
 		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(),

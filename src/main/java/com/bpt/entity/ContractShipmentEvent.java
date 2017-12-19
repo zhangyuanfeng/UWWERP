@@ -142,6 +142,28 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "confirm_lc_bank_id")
 	private Company confirmLcBank;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public Company getConfirmLcBank() {
 		return confirmLcBank;
 	}

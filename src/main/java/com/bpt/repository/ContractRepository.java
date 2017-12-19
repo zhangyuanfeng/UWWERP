@@ -26,6 +26,8 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	public Contract findByContractId(String contractid);
 
+	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
 	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm, ContractStatus statusId);
 
 	public List<Contract> findAll();
@@ -37,20 +39,19 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	@Query("select c from Contract c where c.statusId.id != :statusId")
 	public List<Contract> findByNotStatusId(@Param("statusId") Integer statusId);
-	
+
 	@Query("select c from Contract c where c.statusId.id in (:statusIds)")
 	public List<Contract> findByStatusIds(@Param("statusIds") List<Integer> statusIds);
 
 	@Query("select c,cr from Contract c,Contractresource cr where c.id=cr.contract ")
 	public List<Contract> findByContractId();
-	
+
 	public List<Contract> findByRoleId(Item roleId);
 
 	public List<Contract> findByCounterpartyId(Company counterpartyId);
-	
-	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId,Item roleId);
+
+	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId, Item roleId);
 
 	public List<Contract> findByCounterpartyIdAndRoleId(String id, Item roleId);
 
-	
 }

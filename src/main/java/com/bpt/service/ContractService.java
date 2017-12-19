@@ -26,9 +26,13 @@ public class ContractService {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
-	
-    @Autowired
-    BPTSettings bptSettings;
+
+	@Autowired
+	BPTSettings bptSettings;
+
+	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public Contract findById(Integer id) {
 		return contractRepository.findById(id);
@@ -36,8 +40,8 @@ public class ContractService {
 
 	public String findContractIdById(Integer id) {
 		return contractRepository.findContractIdById(id);
-		
-		//return contractRepository.findById(id).getContractId();
+
+		// return contractRepository.findById(id).getContractId();
 	}
 
 	public Contract findByContractId(String contractid) {
@@ -68,7 +72,7 @@ public class ContractService {
 	public List<Contract> findByNotStatusId(Integer statusId) {
 		return contractRepository.findByNotStatusId(statusId);
 	}
-	
+
 	public List<Contract> findByStatusIds(List<Integer> statusIds) {
 		return contractRepository.findByStatusIds(statusIds);
 	}
@@ -80,23 +84,23 @@ public class ContractService {
 	public String findContractSequeue(Item contractRole) {
 
 		String contract_ref = new String("P");
-		if(bptSettings.getOwnCompanyCode()!=null){
+		if (bptSettings.getOwnCompanyCode() != null) {
 			contract_ref = bptSettings.getOwnCompanyCode();
 		}
-		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
-	
+
 			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {
 				number = "0" + number;
 			}
-	
+
 			contract_ref = contract_ref + number;
-		}else{
+		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");
 			contract_ref = contract_ref + sdf.format(current);
@@ -105,36 +109,37 @@ public class ContractService {
 				number = "000" + number;
 			} else if (number.length() == 2) {
 				number = "00" + number;
-			}else if (number.length() == 3) {
+			} else if (number.length() == 3) {
 				number = "0" + number;
 			}
-			contract_ref = contract_ref + number+"-S";
+			contract_ref = contract_ref + number + "-S";
 		}
 		return contract_ref;
 	}
 
-	public String findOfferSequeue(Item contractRole,Date resourceMonth){
-		
+	public String findOfferSequeue(Item contractRole, Date resourceMonth) {
+
 		String contract_ref = new String("P");
-		if(bptSettings.getOwnCompanyCode()!=null){
+		if (bptSettings.getOwnCompanyCode() != null) {
 			contract_ref = bptSettings.getOwnCompanyCode();
 		}
-		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 
 			contract_ref = contract_ref + sdf.format(current);
-			
-			String number = jdbcTemplate.queryForObject("select nextval4('C','"+sdf.format(current)+"')", String.class);
+
+			String number = jdbcTemplate.queryForObject("select nextval4('C','" + sdf.format(current) + "')",
+					String.class);
 
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {
 				number = "0" + number;
 			}
-	
+
 			contract_ref = contract_ref + number;
-		}else{
+		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");
 			contract_ref = contract_ref + sdf.format(current);
@@ -143,37 +148,37 @@ public class ContractService {
 				number = "000" + number;
 			} else if (number.length() == 2) {
 				number = "00" + number;
-			}else if (number.length() == 3) {
+			} else if (number.length() == 3) {
 				number = "0" + number;
 			}
-			contract_ref = contract_ref + number+"-S";
+			contract_ref = contract_ref + number + "-S";
 		}
 		return contract_ref;
 	}
-	
+
 	public List<Contract> findByContractId() {
 		return contractRepository.findByContractId();
 
 	}
-	
-	public List<Contract> findByRoleId(Item roleId){
+
+	public List<Contract> findByRoleId(Item roleId) {
 		return contractRepository.findByRoleId(roleId);
-		
+
 	}
-	
-	public List<Contract> findByCounterpartyId(Company counterpartyId){
+
+	public List<Contract> findByCounterpartyId(Company counterpartyId) {
 		return contractRepository.findByCounterpartyId(counterpartyId);
-		
+
 	}
-	
-	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId,Item roleId){
+
+	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId, Item roleId) {
 		return contractRepository.findByCounterpartyIdAndRoleId(counterpartyId, roleId);
-		
+
 	}
-	
-	public List<Contract> findByContractIdAndRoleId(String Id,Item roleId){
+
+	public List<Contract> findByContractIdAndRoleId(String Id, Item roleId) {
 		return contractRepository.findByCounterpartyIdAndRoleId(Id, roleId);
-		
+
 	}
 
 }
