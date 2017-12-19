@@ -100,7 +100,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 	private TableExport tableExport;
 
 	@PostConstruct
-	public void OperationView() {
+	public void OperationView() { 
 		// 查询处理数据
 		ProcessingData(StringConstants.ISSUANCE_MANAGEMENT_Query);
 
@@ -125,15 +125,17 @@ public class LCManagementView extends CustomComponent implements BaseView {
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
-		tabsMap.put("picComment", String.class.getName());
-		tabsMap.put("due_date", Date.class.getName());
+		processData();
+		
+		tabsMap.put("picCommentlabel", HorizontalLayout.class.getName());
+		tabsMap.put("due_date", String.class.getName());
 		tabsMap.put("request_latest_issue_date", Date.class.getName());
 		tabsMap.put("request_date", Date.class.getName());
 		tabsMap.put("contract_ref", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("bene", String.class.getName());
 		tabsMap.put("counter_ref", String.class.getName());
-		tabsMap.put("lcprice", Label.class.getName());
+		tabsMap.put("lcpricelabel", Label.class.getName());
 		tabsMap.put("amount", BigDecimal.class.getName());
 		tabsMap.put("tolerance", String.class.getName());
 		tabsMap.put("vessel_mov", String.class.getName());
@@ -144,9 +146,9 @@ public class LCManagementView extends CustomComponent implements BaseView {
 		tabsMap.put("issuingBank", String.class.getName());
 		tabsMap.put("status", String.class.getName());
 		tabsMap.put("comment", String.class.getName());
-		tabsMap.put("action", Label.class.getName());
+		tabsMap.put("actionLabel", HorizontalLayout.class.getName());
 		
-		headerEndatas.put("picComment", "PIC Comment");
+		headerEndatas.put("picCommentlabel", "PIC Comment");
 		headerEndatas.put("request_latest_issue_date", "LC REQUEST LATEST ISSUE DATE");
 		headerEndatas.put("request_date", "REQUEST DATE");
 		headerEndatas.put("due_date", "LC DUE DATE");
@@ -154,7 +156,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 		headerEndatas.put("resource_ref", "RESOURCES REF");
 		headerEndatas.put("counter_ref", "COUNTER REF");
 		headerEndatas.put("bene", "LC BENEFICIARY");
-		headerEndatas.put("lcprice", "PRICE");
+		headerEndatas.put("lcpricelabel", "PRICE");
 		headerEndatas.put("amount", "AMOUNT");
 		headerEndatas.put("tolerance", "LC TOLERANCE");
 		headerEndatas.put("vessel_name", "VSL NAME");
@@ -165,7 +167,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 		headerEndatas.put("issuingBank", "BANK");
 		headerEndatas.put("status", "LC STATUS");
 		headerEndatas.put("comment", "COMMENT");
-		headerEndatas.put("action", "ACTION");
+		headerEndatas.put("actionLabel", "ACTION");
 	}
 
 	/**
@@ -185,250 +187,9 @@ public class LCManagementView extends CustomComponent implements BaseView {
 
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("LC Management", pagedFilterTable);
+		
+		
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC Management.xlsx"));
-		xlsxDownloader.extend(export);
-		
-		pagedFilterTable.addGeneratedColumn("lcprice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-				LCRequest lcRequest = lcRequestService.findByResource(resourceItem);
-				
-				if(lcRequest.getLcPrice()!=null){
-					Label price = new Label(lcRequest.getLcPrice().toString());
-					if(lcRequest.getEditStatus()==1){
-						price.addStyleName("erp-txt-red");
-					}
-					return price;
-				}else{
-					return new Label();
-				}
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("bene", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String bene = (String) item.getItemProperty("bene").getValue();
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				if(bene!=null){
-					return bene;
-				}else{
-					Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-					if(resourceItem!=null){
-						return resourceItem.getContract().getShipCounterpartyId().getCompanyName();
-					}else
-						return "";
-				}
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("counter_ref", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-				if(resourceItem!=null){
-					return resourceItem.getContract().getCounterpartyRef();
-				}else
-					return "";
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("due_date", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-				
-				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-				Contract contract = resourceItem.getContract();
-				String paymentDueDatevalue = contract.getPaymentDueDate();
-				if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
-					return new Label("Unfilled");
-				else {
-					String preName = paymentDueDatevalue.substring(0, 2);
-					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
-					String txt = "";
-					if (preName.startsWith("LD")) {
-						// after B/L Issue，取最早提单事件日期后几天
-
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
-							if (events.size() != 0) {
-								ContractShipmentEvent event = events.get(0);
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-						}
-					} else if (preName.startsWith("CD")) {
-						// after Contract，取合同签订日期后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(contract.getContractDate());
-								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-								txt = format.format(lastTime.getTime());
-							}
-						} else {
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(contract.getContractDate());
-							lastTime.add(Calendar.DAY_OF_YEAR, 0);
-							txt = format.format(lastTime.getTime());
-						}
-					} else if (preName.startsWith("DD")) {
-						// Determine the date，取准确日期
-						txt = lastName;
-
-					} else if (preName.startsWith("BD")) {
-						// days before Laycan Start
-						Integer lastDay = 0;
-						if (!lastName.equals("")) {
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Calendar date = Calendar.getInstance();
-								date.setTime(resourceItem.getLaycanStartDate());
-								date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
-								txt = format.format(date.getTime());
-							}
-						} else {
-							Calendar date = Calendar.getInstance();
-							date.setTime(resourceItem.getLaycanStartDate());
-							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
-							txt = format.format(date.getTime());
-						}
-					} else if (preName.startsWith("SD")) {
-						// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
-							if (events.size() != 0) {
-								ContractShipmentEvent event = events.get(0);
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-						}
-					}
-					return txt;
-				}
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("picComment", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String picComment = (String) item.getItemProperty("picComment").getValue();
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-				
-				if(picComment==null){
-					picComment = "Click Add";
-				}
-				HorizontalLayout btnLayout = new HorizontalLayout();
-				Button btn = new Button(picComment);
-				btnLayout.addComponent(btn);
-				btn.addStyleName("link erp-txt-blue");
-				btn.addClickListener(e -> {
-					UpdatePICCommentWindow window = context.getBean(UpdatePICCommentWindow.class);
-					window.initData(resourceItem,LCManagementView.this);
-					UI.getCurrent().addWindow(window);
-				});
-				return btnLayout;
-			}
-		});
-		
-		
-		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				com.vaadin.v7.data.Item item = source.getItem(itemId);
-				String resourceRef = (String) item.getItemProperty("resource_ref").getValue();
-				Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
-				LCRequest lcRequest = lcRequestService.findByResource(resourceItem);
-				
-				HorizontalLayout btnLayout = new HorizontalLayout();
-				if(lcRequest.getEditStatus()==1){
-					Button btn = new Button(StringConstants.Complete);
-					btnLayout.addComponent(btn);
-					btn.addStyleName("link erp-txt-blue");
-					btn.addClickListener(e -> {
-						lcRequest.setEditStatus(0);
-						lcRequestService.save(lcRequest);
-						refresh();
-					});			
-				}else{
-					Button btn = new Button(StringConstants.DELETE);
-					btnLayout.addComponent(btn);
-					btn.addStyleName("link erp-txt-blue");
-					btn.addClickListener(e -> {
-						lcRequest.setEditStatus(2);
-						lcRequestService.save(lcRequest);
-						refresh();
-					});
-				}
-				
-				return btnLayout;
-			}
-		});
-		
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -443,7 +204,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "LC Management.xlsx"));
 			downloader.extend(exportBT);
 		});
-
+		
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 			@Override
 			public void itemClick(ItemClickEvent event) {
@@ -459,7 +220,9 @@ public class LCManagementView extends CustomComponent implements BaseView {
 
 			}
 		});
-
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC Management.xlsx"));
+		xlsxDownloader.extend(export);
 		return ActionLayout;
 	}
 
@@ -470,6 +233,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		ErpFilterGenerator blFilterGenerator = new ErpFilterGenerator();
+		
 		blFilterGenerator.setSelectFilterColumns("resource_ref","buyer","userid","vessel_name", "issuingBank","status");
 		filterTable.setFilterGenerator(blFilterGenerator);
 		container = new ErpIndexedContainer(tabsMap);
@@ -482,8 +246,202 @@ public class LCManagementView extends CustomComponent implements BaseView {
 	}
 
 
+	private void processData(){
+		for (Map<String, Object> dMap : datas) {			
+			String resourceRef = (String) dMap.get("resource_ref");
+			Contractresource resourceItem  = contractresourceService.findByResourceRef(resourceRef);
+			LCRequest lcRequest = lcRequestService.findByResource(resourceItem);
+			
+			if(lcRequest.getLcPrice()!=null){
+				Label price = new Label(lcRequest.getLcPrice().toString());
+				if(lcRequest.getEditStatus()==1){
+					price.addStyleName("erp-txt-red");
+				}
+				dMap.put("lcpricelabel", price);
+			}else{
+				dMap.put("lcpricelabel", new Label());
+			}
+			
+			String bene = (String) dMap.get("bene");
+			if(bene==null){
+				if(resourceItem!=null){
+					dMap.put("bene", resourceItem.getContract().getShipCounterpartyId().getCompanyName());
+				}else
+					dMap.put("bene", "");
+			}
+			
+			if(resourceItem!=null){
+				dMap.put("counter_ref",resourceItem.getContract().getCounterpartyRef());
+			}
+			
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+			Contract contract = resourceItem.getContract();
+			String paymentDueDatevalue = contract.getPaymentDueDate();
+			if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
+				dMap.put("due_date","Unfilled");
+			else {
+				String preName = paymentDueDatevalue.substring(0, 2);
+				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
+				String txt = "";
+				if (preName.startsWith("LD")) {
+					// after B/L Issue，取最早提单事件日期后几天
+
+					if (!lastName.equals("")) {
+						Integer lastDay = 0;
+						try {
+							lastDay = Integer.valueOf(lastName);
+						} catch (NumberFormatException e) {
+							e.printStackTrace();
+						}
+						if (lastDay >= 0) {
+							List<ContractShipmentEvent> events = contractShipmentEventService
+									.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+							if (events.size() != 0) {
+								ContractShipmentEvent event = events.get(0);
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+								txt = format.format(lastTime.getTime());
+							}
+						}
+					} else {
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, 0);
+							txt = format.format(lastTime.getTime());
+						}
+					}
+				} else if (preName.startsWith("CD")) {
+					// after Contract，取合同签订日期后几天
+					if (!lastName.equals("")) {
+						Integer lastDay = 0;
+						try {
+							lastDay = Integer.valueOf(lastName);
+						} catch (NumberFormatException e) {
+							e.printStackTrace();
+						}
+						if (lastDay >= 0) {
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(contract.getContractDate());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							txt = format.format(lastTime.getTime());
+						}
+					} else {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getContractDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, 0);
+						txt = format.format(lastTime.getTime());
+					}
+				} else if (preName.startsWith("DD")) {
+					// Determine the date，取准确日期
+					txt = lastName;
+
+				} else if (preName.startsWith("BD")) {
+					// days before Laycan Start
+					Integer lastDay = 0;
+					if (!lastName.equals("")) {
+						try {
+							lastDay = Integer.valueOf(lastName);
+						} catch (NumberFormatException e) {
+							e.printStackTrace();
+						}
+						if (lastDay >= 0) {
+							Calendar date = Calendar.getInstance();
+							date.setTime(resourceItem.getLaycanStartDate());
+							date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
+							txt = format.format(date.getTime());
+						}
+					} else {
+						Calendar date = Calendar.getInstance();
+						date.setTime(resourceItem.getLaycanStartDate());
+						date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
+						txt = format.format(date.getTime());
+					}
+				} else if (preName.startsWith("SD")) {
+					// after Vessel Pass SG，取经过新加坡的船移动事件后几天
+					if (!lastName.equals("")) {
+						Integer lastDay = 0;
+						try {
+							lastDay = Integer.valueOf(lastName);
+						} catch (NumberFormatException e) {
+							e.printStackTrace();
+						}
+						if (lastDay >= 0) {
+							List<ContractShipmentEvent> events = contractShipmentEventService
+									.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
+							if (events.size() != 0) {
+								ContractShipmentEvent event = events.get(0);
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+								txt = format.format(lastTime.getTime());
+							}
+						}
+					} else {
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndSubeventTypeOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_SG_ETA.getItem());
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, 0);
+							txt = format.format(lastTime.getTime());
+						}
+					}
+				}
+				dMap.put("due_date",txt);
+			}
+			
+			String picComment = (String) dMap.get("picComment");
+					
+			if(picComment==null){
+				picComment = "Click Add";
+			}
+			
+			HorizontalLayout btnLayout = new HorizontalLayout();
+			Button btn = new Button(picComment);
+			btnLayout.addComponent(btn);
+			btn.addStyleName("link erp-txt-blue");
+			btn.addClickListener(e -> {
+				UpdatePICCommentWindow window = context.getBean(UpdatePICCommentWindow.class);
+				window.initData(resourceItem,LCManagementView.this);
+				UI.getCurrent().addWindow(window);
+			});
+			dMap.put("picCommentlabel", btnLayout);
+							
+			HorizontalLayout btnActionLayout = new HorizontalLayout();
+			if(lcRequest.getEditStatus()==1){
+				Button editbtn = new Button(StringConstants.Complete);
+				btnActionLayout.addComponent(editbtn);
+				editbtn.addStyleName("link erp-txt-blue");
+				editbtn.addClickListener(e -> {
+					lcRequest.setEditStatus(0);
+					lcRequestService.save(lcRequest);
+					refresh();
+				});			
+			}else{
+				Button delbtn = new Button(StringConstants.DELETE);
+				btnActionLayout.addComponent(delbtn);
+				delbtn.addStyleName("link erp-txt-blue");
+				delbtn.addClickListener(e -> {
+					lcRequest.setEditStatus(2);
+					lcRequestService.save(lcRequest);
+					refresh();
+				});
+			}
+					
+			dMap.put("actionLabel",btnActionLayout);
+		}
+	}
+	
 	public void refresh(){
 		datas = reportService.findMapObj(StringConstants.ISSUANCE_MANAGEMENT_Query);
+		processData();
+		
 		container.removeAllItems();
 		container = new ErpIndexedContainer(tabsMap);
 		container.addAll(datas);

@@ -137,7 +137,7 @@ public class AddBankAccountWindow extends Window {
 		bankaccountContainer.removeAllItems();
 		bankaccountContainer.addAll(banks);
 		// 所有的公司
-		List<Company> companys = companyService.findActiveAll();
+		List<Company> companys = companyService.findActiveExcludeChinese();
 		companyContainer.removeAllItems();
 		companyContainer.addAll(companys);
 	}

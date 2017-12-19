@@ -52,6 +52,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
@@ -237,11 +238,11 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
 					for (Letterofcredit lc : lcList) {
 						if (lc.getIssueBank() != null) {
-							return lc.getIssueBank().getCompanyName();
+							return new Label(lc.getIssueBank().getCompanyName(),ContentMode.HTML);
 						}
 					}
 				}
-				return "";
+				return new Label("",ContentMode.HTML);
 			}
 		});
 

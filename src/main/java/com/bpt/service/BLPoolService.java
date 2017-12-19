@@ -54,7 +54,8 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
 		String sql = " SELECT distinct bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
-				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, case when cc.role_id = 1 then scy.company_name else cy.company_name end counterparty,"
+				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, "
+				+ " case when cc.role_id = 1 then scy.company_name else cy.company_name end counterparty,"
 				+ " bp.create_date AS createDate, bt.send_date AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
 				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
@@ -64,7 +65,7 @@ public class BLPoolService {
 				+ " LEFT JOIN bl_mapping bm ON (bm.c_bl_id = cbl.id OR bm.p_bl_id = cbl.id) LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm on pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
 				+ " LEFT JOIN bl_resource_mapping sbrm on sbrm.bl_id = bm.c_bl_id LEFT JOIN contractresource scr ON scr.id = sbrm.resource_id"
-				+ " LEFT JOIN contract scc ON cc.id = scr.contract_id"
+				+ " LEFT JOIN contract scc ON scc.id = scr.contract_id"
 				+ " LEFT JOIN company scy ON scy.id = scc.counterparty_id"
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id"
 				+ " LEFT JOIN (SELECT r.id, s.`name` FROM contractresource r LEFT JOIN contract_shipment_event e on e.contractresource_id = r.id"

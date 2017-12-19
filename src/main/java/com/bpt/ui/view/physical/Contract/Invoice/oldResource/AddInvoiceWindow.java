@@ -735,7 +735,7 @@ public class AddInvoiceWindow extends Window {
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError(StringConstants.COUNTER_PARTY + " can not be null.");
 		counterpartyValue.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findActiveAll();
+		List<Company> CounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyValue.setContainerDataSource(CounterpartyValueContainer);

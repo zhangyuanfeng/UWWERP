@@ -277,7 +277,7 @@ public class ContractView extends ExtendedBaseView {
 				Contract contract = contractService.findById(contractRespond.getContractId());
 				String paymentDueDatevalue = contract.getPaymentDueDate();
 				if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
-					return new Label("Unfilled");
+					return new Label("Unfilled", ContentMode.HTML);
 				else {
 					String preName = paymentDueDatevalue.substring(0, 2);
 					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
@@ -440,7 +440,7 @@ public class ContractView extends ExtendedBaseView {
 
 						}
 					}
-					return new Label(txt);
+					return new Label(txt, ContentMode.HTML);
 				}
 			}
 		});

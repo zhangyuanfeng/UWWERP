@@ -40,6 +40,8 @@ public class BLPoolResponse {
 	private Date deliverDate;
 
 	private String dhl;
+	
+	private String issueBank;
 
 	public Integer getId() {
 		return id;
@@ -185,4 +187,13 @@ public class BLPoolResponse {
 		this.dhl = dhl;
 	}
 
+	public String getIssueBank() {
+		return issueBank;
+	}
+
+	public void setIssueBank(String issueBank) {
+		this.issueBank = issueBank;
+	}
+
+	
 }

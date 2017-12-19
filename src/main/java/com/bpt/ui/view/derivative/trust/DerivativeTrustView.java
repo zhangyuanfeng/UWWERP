@@ -296,7 +296,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		DerivativeTrustDetail leverageDetail = 
 				derivativeTrustDetailService.findOneByTradeDateAndTrustAndLeverage(validTradeDate, trust.getId());
 
-		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
+		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByDateAndTrust(validTradeDate, trust.getId());
 		if (totalMagFee == null)
 			totalMagFee = new BigDecimal(0);
 		

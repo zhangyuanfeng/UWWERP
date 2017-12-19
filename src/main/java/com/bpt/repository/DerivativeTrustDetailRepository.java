@@ -32,6 +32,9 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumManageFeeByTrust(Integer account);
 	
+	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where trade_date < str_to_date(?1,'%Y%m%d') and p.trust_id = ?2", nativeQuery = true)
+	public BigDecimal findSumManageFeeByDateTrust(String TradeDate, Integer account);
+	
 	@Query(value="SELECT SUM(trust_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumTrustFeeByTrust(Integer account);
 	

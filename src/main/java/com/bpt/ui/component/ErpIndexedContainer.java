@@ -56,7 +56,7 @@ public class ErpIndexedContainer extends IndexedContainer {
 				} else if (value instanceof Date) {
 					getContainerProperty(i, property).setValue(value);
 				} else {
-					getContainerProperty(i, property).setValue(value.toString());
+					getContainerProperty(i, property).setValue(value);
 				}
 			}
 			i++;

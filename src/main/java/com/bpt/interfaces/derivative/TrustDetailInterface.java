@@ -135,12 +135,12 @@ public class TrustDetailInterface {
 	protected String analyzeFile(String path, DerivativeAccount account, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
 		File directory = new File(path);
-		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if ((file.getName().endsWith(".xls")
-						||file.getName().endsWith(".csv") )&& file.getName().indexOf(format.format(new Date())+"_") != -1
+						||file.getName().endsWith(".csv") )&& file.getName().indexOf("-"+format.format(new Date())) != -1
 						&& file.getName().indexOf(StringConstants.Transaction_File_Name) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future_Group) == -1
@@ -276,6 +276,7 @@ public class TrustDetailInterface {
 						DerivativeBalance futureBalance = derivativeBalanceService.findByAccountAndTradeDate(trust.getDerivativeAccount(),data.getTradeDate());
 											
 						has.setTrustTotalAmount(data.getTrustTotalAmount());
+						System.out.println("TotalAmount"+data.getTrustTotalAmount());
 						has.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setOutsourcingFee(data.getTrustTotalAmount().multiply(trust.getOutsourcingFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
@@ -404,6 +405,11 @@ public class TrustDetailInterface {
 				return null;
 			}
 		}
+		
+		if(derivativeTrsutDetail.getDerivativeTrust()==null){
+			DerivativeTrust trust = derivativeTrustService.findById(1);
+			derivativeTrsutDetail.setDerivativeTrust(trust);
+		}
 			
 		return derivativeTrsutDetail;
 	}
@@ -440,7 +446,9 @@ public class TrustDetailInterface {
 	
 	private String setNumberColumn(DerivativeTrustDetail trustDetail, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = data;
+		String criteria = data.replaceAll(",", "");
+		System.out.println("Num"+criteria);
+		System.out.println("Name"+excelColumn.get("name"));
 		switch (excelColumn.get("name")) {
 		case "totalAmount":
 			BigDecimal totalCost = null;
