@@ -9,10 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.User;
 import com.bpt.ui.view.finance.LC.search.LCPendingUpdateRequest;
 import com.bpt.ui.view.finance.LC.search.LCPendingUpdateResponse;
-import com.vaadin.server.VaadinSession;
 
 @Service
 public class LCSearchService {
@@ -66,7 +64,5 @@ public class LCSearchService {
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
+
 }

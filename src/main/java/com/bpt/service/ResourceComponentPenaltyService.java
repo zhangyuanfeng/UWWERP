@@ -15,6 +15,10 @@ public class ResourceComponentPenaltyService {
 	@Autowired
 	private ResourceComponentPenaltyRepository  resourceComponentPenaltyRepository;
 	
+	public ResourceComponentPenalty findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return resourceComponentPenaltyRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+	
 	public List<ResourceComponentPenalty> findByResourceComponent(ResourceComponent resourceComponent){
 		return resourceComponentPenaltyRepository.findByResourceComponent(resourceComponent);
 		

@@ -95,7 +95,7 @@ public class ContractShipmentEventService {
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent,
 			Set<ContractEventFile> contractEventFileLis) {
 
-		Set<ContractEventFile> NewcontractEventFileLis = new HashSet();
+		Set<ContractEventFile> NewcontractEventFileLis = new HashSet<>();
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {
 				ContractEventFile contractEventFile = new ContractEventFile();
@@ -220,7 +220,7 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventType(Contractresource resource,
 			Item subeventType) {
 		if (resource == null) {
-			return new Vector();
+			return new Vector<>();
 		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventType(resource.getId(), subeventType);
 	}
@@ -233,7 +233,7 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventTypeOrderByEventTime(Contractresource resource,
 			Item subeventType) {
 		if (resource == null) {
-			return new Vector();
+			return new Vector<>();
 		}
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(),
 				subeventType);

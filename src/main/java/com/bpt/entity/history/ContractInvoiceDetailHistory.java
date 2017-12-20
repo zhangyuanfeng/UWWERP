@@ -49,8 +49,30 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
-	
+
 	private BigDecimal percentage;
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public ContractInvoiceDetailHistory() {
 	}
@@ -164,6 +186,9 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 			this.currencyId = null;
 		}
 		this.percentage = contractInvoiceDetail.getPercentage();
+
+		this.databaseId = contractInvoiceDetail.getDatabaseId();
+		this.databaseName = contractInvoiceDetail.getDatabaseName();
 	}
 
 }

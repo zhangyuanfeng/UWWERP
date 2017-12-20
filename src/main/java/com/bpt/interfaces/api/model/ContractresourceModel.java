@@ -3,21 +3,6 @@ package com.bpt.interfaces.api.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Transient;
-
-import com.bpt.entity.Commodity;
-import com.bpt.entity.Contract;
-import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
-import com.bpt.entity.Port;
-
 public class ContractresourceModel {
 
 	private String databaseName;

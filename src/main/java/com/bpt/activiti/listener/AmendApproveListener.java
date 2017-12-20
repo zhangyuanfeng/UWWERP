@@ -6,20 +6,17 @@ import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.ExecutionListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
-import com.bpt.entity.ContractStatus;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractService;
-import com.bpt.util.NumberUtils;
 
 /**
  * amend合同审批通过的类
  * @author zhangxiuzhi
  *
  */
+@SuppressWarnings("serial")
 @Component
 public class AmendApproveListener implements ExecutionListener {
 

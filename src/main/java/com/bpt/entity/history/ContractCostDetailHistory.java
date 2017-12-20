@@ -19,28 +19,28 @@ public class ContractCostDetailHistory implements BaseEntityHistory {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@Column(name = "cost_id")
 	private Integer costId;
-	
+
 	@Column(name = "price_component_name")
 	private String componentName;
-	
+
 	@Column(name = "price_component_detail")
 	private String componentDetail;
-	
+
 	@Column(name = "price_cal_formula")
 	private String calculateFormula;
-	
+
 	@Column(name = "price_cal_value")
 	private BigDecimal calculateUnitValue;
-	
+
 	@Column(name = "price_cal_total_value")
 	private BigDecimal calculateTotalValue;
-	
+
 	@Column(name = "contract_cost_detail_id")
 	private Integer contractCostDetailId;
-	
+
 	private Integer version;
 
 	@Column(name = "update_user_id")
@@ -51,6 +51,28 @@ public class ContractCostDetailHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public Integer getId() {
 		return id;
@@ -159,5 +181,7 @@ public class ContractCostDetailHistory implements BaseEntityHistory {
 		this.calculateFormula = detail.getCalculateFormula();
 		this.calculateUnitValue = detail.getCalculateUnitValue();
 		this.calculateTotalValue = detail.getCalculateTotalValue();
+		this.databaseId = detail.getDatabaseId();
+		this.databaseName = detail.getDatabaseName();
 	}
 }

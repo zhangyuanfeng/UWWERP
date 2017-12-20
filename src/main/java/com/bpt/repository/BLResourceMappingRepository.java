@@ -21,6 +21,8 @@ import com.bpt.entity.Ladingbill;
 public interface BLResourceMappingRepository extends CrudRepository<BLResourceMapping, Integer> {
 
 	public BLResourceMapping findById(Integer id);
+	
+	public BLResourceMapping findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
 	@Query("select i.bl from BLResourceMapping i where i.contractResource = ?1")
 	public List<Ladingbill> findBLByResource(Contractresource contractresource);

@@ -37,7 +37,6 @@ import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
-import com.bpt.util.analysis.ComCSVAnalysis;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;

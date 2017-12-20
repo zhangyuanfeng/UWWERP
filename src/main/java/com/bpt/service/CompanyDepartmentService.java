@@ -33,7 +33,7 @@ public class CompanyDepartmentService {
 	
 	public List<CompanyDepartment> findByCompanyAndBiz(Company company){
 		List<CompanyDepartment> list =  departmentRepository.findByCompany(company);
-		List<CompanyDepartment> deplist = new Vector(); 
+		List<CompanyDepartment> deplist = new Vector<>(); 
 		for(CompanyDepartment department:list){
 			if(department.getName()!=null){
 				if(department.getName().startsWith("Biz")){

@@ -3,8 +3,6 @@ package com.bpt.interfaces.api.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
-import com.bpt.entity.Item;
-
 public class ContractModel {
 
 	private String databaseName;

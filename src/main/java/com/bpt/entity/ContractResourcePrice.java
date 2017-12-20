@@ -70,6 +70,28 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 	@Transient
 	private String calculateExpress;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public BigDecimal getValue() {
 		return value;
 	}
@@ -174,16 +196,16 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 
 	/*
 	 * @Override public int hashCode() { final int prime = 62; int result = 1;
-	 * result = prime * result + ((id == null) ? 0 : id.hashCode()); return
-	 * result; }
+	 * result = prime * result + ((id == null) ? 0 : id.hashCode()); return result;
+	 * }
 	 */
 
 	/*
-	 * @Override public boolean equals(Object obj) { if (this == obj) return
-	 * true; if (obj == null) return false; if (getClass() != obj.getClass())
-	 * return false; ContractResourcePrice other = (ContractResourcePrice) obj;
-	 * if (id == null) { if (other.id != null) return false; } else if
-	 * (!id.equals(other.id)) return false; return true; }
+	 * @Override public boolean equals(Object obj) { if (this == obj) return true;
+	 * if (obj == null) return false; if (getClass() != obj.getClass()) return
+	 * false; ContractResourcePrice other = (ContractResourcePrice) obj; if (id ==
+	 * null) { if (other.id != null) return false; } else if (!id.equals(other.id))
+	 * return false; return true; }
 	 */
 
 	public String getCalculateExpress() {
@@ -247,6 +269,16 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 			if (other.uomType != null)
 				return false;
 		} else if (!uomType.equals(other.uomType))
+			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
 			return false;
 		return true;
 	}

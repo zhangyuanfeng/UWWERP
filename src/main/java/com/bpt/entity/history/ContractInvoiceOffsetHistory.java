@@ -48,6 +48,28 @@ public class ContractInvoiceOffsetHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public Integer getId() {
 		return id;
 	}
@@ -135,6 +157,8 @@ public class ContractInvoiceOffsetHistory implements BaseEntityHistory {
 			this.linkContractInvoiceId = null;
 		}
 		this.amount = contractInvoiceOffset.getAmount();
+		this.databaseId = contractInvoiceOffset.getDatabaseId();
+		this.databaseName = contractInvoiceOffset.getDatabaseName();
 	}
 
 }

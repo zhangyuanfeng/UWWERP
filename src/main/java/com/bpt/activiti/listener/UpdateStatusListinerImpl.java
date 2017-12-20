@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLPool;
 import com.bpt.entity.BLTransfer;
-import com.bpt.entity.BLTransferDetail;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -29,11 +28,9 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.service.BLPoolService;
-import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -48,7 +45,6 @@ import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
-import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")

@@ -19,9 +19,13 @@ public class BLResourceMappingService {
 
 	@Autowired
 	private BLResourceMappingRepository blResourceMappingRepository;
-	
+
 	@Autowired
 	private BLMappingRepository blMappingRepository;
+
+	public BLResourceMapping findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return blResourceMappingRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public BLResourceMapping findById(Integer id) {
 		return blResourceMappingRepository.findById(id);
@@ -35,14 +39,14 @@ public class BLResourceMappingService {
 		return blResourceMappingRepository.findBLByContractResource(contractresource);
 	}
 
-	public void save(BLResourceMapping blm) {
-		blResourceMappingRepository.save(blm);
+	public BLResourceMapping save(BLResourceMapping blm) {
+		return blResourceMappingRepository.save(blm);
 	}
 
 	public void delete(BLResourceMapping blm) {
 		blResourceMappingRepository.delete(blm);
 	}
-	
+
 	public void deleteByContractResource(Contractresource contractresource) {
 		blResourceMappingRepository.deleteByContractResource(contractresource);
 	}
@@ -54,7 +58,7 @@ public class BLResourceMappingService {
 	public List<BLResourceMapping> findByContractResource(Contractresource contractresource) {
 		return blResourceMappingRepository.findByContractResource(contractresource);
 	}
-	
+
 	public List<BLResourceMapping> findByContract(Contract contract) {
 		return blResourceMappingRepository.findByContract(contract);
 	}
@@ -70,11 +74,11 @@ public class BLResourceMappingService {
 	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef) {
 		return blResourceMappingRepository.findBLByContractResourceAndBLRef(contractresource, BLRef);
 	}
-	
-	public void cancelResource(Contractresource resource){
+
+	public void cancelResource(Contractresource resource) {
 		List<Ladingbill> blList = findBLByResource(resource);
-		for(Ladingbill bl:blList){
-			//dislink child bl and parent bl
+		for (Ladingbill bl : blList) {
+			// dislink child bl and parent bl
 			BLMapping blmap = blMappingRepository.findByChildBL(bl);
 			blMappingRepository.delete(blmap);
 		}

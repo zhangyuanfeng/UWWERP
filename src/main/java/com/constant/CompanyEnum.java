@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceIndex;
 import com.bpt.listener.AutowireHelper;
 import com.bpt.service.CompanyService;
 

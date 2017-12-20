@@ -13,5 +13,7 @@ public interface ContractCostDetailRepository extends CrudRepository<ContractCos
 	public ContractCostDetail findById(Integer id);
 
 	public List<ContractCostDetail> findByCost(ContractCost cost);
+	
+	public ContractCostDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
 }

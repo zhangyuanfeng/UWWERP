@@ -22,7 +22,7 @@ import com.bpt.service.UserService;
 
 @RestController
 @RequestMapping(value = "/api/contract", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
-public class ContractRestController {
+public class ContractController {
 
 	@Autowired
 	private ContractService contractService;
@@ -44,7 +44,7 @@ public class ContractRestController {
 	private LongTermContractService longTermContractService;
 
 	@RequestMapping(value = "/receive")
-	public SaveResultMessage receiveContract(@RequestBody ContractModel contractModel) {
+	public SaveResultMessage receiveContractModel(@RequestBody ContractModel contractModel) {
 		// 省略对属性值的验证
 
 		// 判断是否已经存在

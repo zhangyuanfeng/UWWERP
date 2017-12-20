@@ -21,6 +21,10 @@ public class MarketElementService {
 	@Autowired
 	private MarketElementRepository marketElementRepository;
 
+	public MarketElement findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return marketElementRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
 	public MarketElement findById(int id) {
 		return marketElementRepository.findById(id);
 	}
@@ -71,30 +75,32 @@ public class MarketElementService {
 	public BigDecimal findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		List<BigDecimal> ret = marketElementRepository.findByElementAndPeriod(element, Start, End);
 		BigDecimal sum = new BigDecimal("0");
-		for(BigDecimal b:ret){
+		for (BigDecimal b : ret) {
 			sum = sum.add(b);
 		}
 
-		if(ret.size()==0){
+		if (ret.size() == 0) {
 			return new BigDecimal("0");
-		}else{
-//			sum.setScale(9, RoundingMode.HALF_EVEN);
-//			sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
-			return sum.divide(new BigDecimal(ret.size()),SysConst.DEFAULT_SCALE,RoundingMode.HALF_EVEN);
+		} else {
+			// sum.setScale(9, RoundingMode.HALF_EVEN);
+			// sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
+			return sum.divide(new BigDecimal(ret.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_EVEN);
 		}
 	}
-	
-	public BigDecimal findValueByElementAndUnContinuePeriod(PriceIndex element,Date Start1, Date End1,Date eventDay,Date eventNextDay){
-		List<BigDecimal> ret = marketElementRepository.findValueByElementAndUnContinuePeriod(element, Start1, End1, eventDay, eventNextDay);
+
+	public BigDecimal findValueByElementAndUnContinuePeriod(PriceIndex element, Date Start1, Date End1, Date eventDay,
+			Date eventNextDay) {
+		List<BigDecimal> ret = marketElementRepository.findValueByElementAndUnContinuePeriod(element, Start1, End1,
+				eventDay, eventNextDay);
 		BigDecimal sum = new BigDecimal("0");
-		for(BigDecimal b:ret){
+		for (BigDecimal b : ret) {
 			sum = sum.add(b);
 		}
 
-		if(ret.size()==0){
+		if (ret.size() == 0) {
 			return new BigDecimal("0");
-		}else{
-			return sum.divide(new BigDecimal(ret.size()),SysConst.DEFAULT_SCALE,RoundingMode.HALF_EVEN);
+		} else {
+			return sum.divide(new BigDecimal(ret.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_EVEN);
 		}
 	}
 
@@ -113,10 +119,12 @@ public class MarketElementService {
 	public MarketElement findByDateAndAlement(String date, PriceIndex element) {
 		return marketElementRepository.findByDateAndAlement(date, element);
 	}
-	public List<MarketElement> findByDate(Date before,Date now, int eId){
+
+	public List<MarketElement> findByDate(Date before, Date now, int eId) {
 		return marketElementRepository.findByDate(before, now, eId);
 	}
-	public List<MarketElement> findCurrnetMonthDataByElement(Integer element_id,String Month){
+
+	public List<MarketElement> findCurrnetMonthDataByElement(Integer element_id, String Month) {
 		return marketElementRepository.findCurrnetMonthDataByElement(element_id, Month);
 
 	}

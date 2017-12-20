@@ -32,6 +32,7 @@ import com.bpt.service.ResourcePriceQpAmendService;
  * @author zhangxiuzhi
  *
  */
+@SuppressWarnings("serial")
 @Component
 public class AmendCancelListener implements ExecutionListener {
 
@@ -74,7 +75,7 @@ public class AmendCancelListener implements ExecutionListener {
 				contract.setId(new Integer(contractId));
 				contractService.save(contract);
 				// 删除amend表中的所有的信息
-				List<Contractresource> resources = this.contractresourceService.findByContract(contract);
+				//List<Contractresource> resources = this.contractresourceService.findByContract(contract);
 				List<ContractresourceAmend> resourceAmends = this.contractresourceAmendService.findByContractId(amendContract);
 				
 				// 覆盖资源价格 价格QP信息

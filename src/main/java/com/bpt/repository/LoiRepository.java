@@ -19,7 +19,7 @@ public interface LoiRepository extends CrudRepository<Loi, Integer> {
 	public Loi findById(Integer id);
 	
 	@Query("select distinct ld.loi FROM LoiDetail ld where ld.resource = ?1")
-	public Loi findByResource(Contractresource resource);
+	public Loi findByContractresource(Contractresource resource);
 
 	public List<Loi> findByStatus(Item status);
 

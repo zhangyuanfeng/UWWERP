@@ -2,7 +2,6 @@ package com.bpt.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -40,22 +39,17 @@ import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
-import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
-import com.bpt.repository.BillLadingRepository;
-import com.bpt.repository.CompanyTeamRepository;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
 import com.bpt.repository.ItemRepository;
-import com.bpt.repository.PriceComponentDetailRepository;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.repository.UserMemeberRepository;
@@ -67,11 +61,6 @@ import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 
 import com.constant.ItemEnum;
-import com.constant.StringConstants;
-import com.vaadin.v7.ui.Label;
-
-import fr.expression4j.basic.MathematicalElement;
-import fr.expression4j.factory.NumberFactory;
 
 @Service
 public class ContractresourceService {
@@ -103,8 +92,6 @@ public class ContractresourceService {
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 
-	@Autowired
-	private PriceComponentDetailRepository priceComponentDetailRepository;
 
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
@@ -128,8 +115,6 @@ public class ContractresourceService {
 	@Autowired
 	private ItemRepository itemService;
 
-	@Autowired
-	private BillLadingRepository billLadingService;
 
 	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
@@ -200,7 +185,7 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		List<Contractresource> resultList = new Vector();
+		List<Contractresource> resultList = new Vector<>();
 		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity,
 				activeStatusList);
 		for (Contractresource resourceItem : resoucreList) {
@@ -690,7 +675,7 @@ public class ContractresourceService {
 	}
 
 	private Date getQPQPEventDate(ResourcePriceQp elementData) {
-		List<ContractShipmentEvent> contractShipmentEvent = new Vector();
+		List<ContractShipmentEvent> contractShipmentEvent = new Vector<>();
 		Date LabelValue = null;
 
 		if (elementData.getReferenceEventId() == null) {
@@ -747,7 +732,7 @@ public class ContractresourceService {
 	}
 
 	private Date getForcastQPEventDate(ResourcePriceQp elementData) {
-		List<ContractShipmentEvent> contractShipmentEvent = new Vector();
+		List<ContractShipmentEvent> contractShipmentEvent = new Vector<>();
 		Date LabelValue = new Date();
 		if (elementData.getReferenceEventId() == null) {
 			return null;
@@ -858,7 +843,7 @@ public class ContractresourceService {
 		BigDecimal WMTamount = new BigDecimal("0");
 		BigDecimal DMTamount = new BigDecimal("0");
 		BigDecimal BLamount = new BigDecimal("0");
-		BigDecimal moisture = new BigDecimal("0");
+		//BigDecimal moisture = new BigDecimal("0");
 
 		PriceIndex priceIndex = priceIndexRepository.findByComponentCode("WMT");
 		List<ResourceComponent> componentList = resourceComponentService
@@ -897,7 +882,7 @@ public class ContractresourceService {
 			if (component.getComponentValueStage() != null
 					&& component.getComponentValueStage().contains(parameterPeriod) && component.getValue() != null
 					&& component.getValue().compareTo(new BigDecimal("0")) > 0) {
-				moisture = new BigDecimal("100").subtract(component.getValue());
+				//moisture = new BigDecimal("100").subtract(component.getValue());
 				unitComponent = component;
 				break;
 			}
@@ -1016,7 +1001,7 @@ public class ContractresourceService {
 
 		if (!ObjectUtils.isEmpty(provisionaltypicalValueList))
 			for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
-				String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
+				//String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
@@ -1136,7 +1121,7 @@ public class ContractresourceService {
 
 		if (!ObjectUtils.isEmpty(provisionaltypicalValueList))
 			for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
-				String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
+				//String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 

@@ -1,7 +1,5 @@
 package com.bpt.activiti.listener;
 
-import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
@@ -24,14 +22,10 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
-import com.bpt.entity.ContractStatus;
-import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LongTermContract;
 import com.bpt.service.CompanyDepartmentService;
-import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
@@ -41,13 +35,9 @@ import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LongTermContractService;
-import com.bpt.service.ScheduleService;
-import com.bpt.service.UserMemeberService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.SystemEmailService;
-import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
 
 /**
  * 指定组任务办理人
@@ -60,9 +50,6 @@ import com.constant.ItemConstants;
 public class GetCandidateListinerImpl implements TaskListener {
 
 	private static final long serialVersionUID = -3323445775884905692L;
-
-	@Autowired
-	private CompanyService companyService;
 
 	@Autowired
 	private CompanyTeamService companyTeamService;
@@ -115,7 +102,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 		String costType = (String) delegateTask.getVariable("eventType");
 
-		String value = (String) delegateTask.getVariable("costCenter");
+		//String value = (String) delegateTask.getVariable("costCenter");
 
 		CompanyTeam departmentValue = new CompanyTeam();
 
@@ -221,7 +208,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 		if (!candidateGroup.equals("")) {
 			List<User> userList = identityService.createUserQuery().memberOfGroup(candidateGroup).list();
-			List<String> addressesList = new Vector();
+			List<String> addressesList = new Vector<>();
 
 			for (User user : userList) {
 				if (user.getEmail() != null) {

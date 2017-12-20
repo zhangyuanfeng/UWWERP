@@ -1,9 +1,8 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
-import java.util.Vector;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,7 +30,7 @@ public class ArrivalNoticeService {
 	private UserMemeberRepository userMemberRepository;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
 
@@ -48,7 +47,7 @@ public class ArrivalNoticeService {
 
 	public List<NoticeArrivalResponse> findAllResponse() {
 		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
-		List<NoticeArrivalResponse> responseList = new Vector();
+		List<NoticeArrivalResponse> responseList = new ArrayList<>();
 		User user = getCurrentUser();
 		CompanyTeam financeTeam = new CompanyTeam();
 		financeTeam.setId(3);
@@ -90,7 +89,7 @@ public class ArrivalNoticeService {
 				StringJoiner vessel = new StringJoiner("/");
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
-					
+
 					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
 							.findByContractresourceAndEventId(lcmap.getResource(),
 									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());

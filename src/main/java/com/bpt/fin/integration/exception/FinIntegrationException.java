@@ -1,5 +1,6 @@
 package com.bpt.fin.integration.exception;
 
+@SuppressWarnings("serial")
 public class FinIntegrationException extends Exception {
 	protected Integer errorCode;
 

@@ -11,11 +11,9 @@ import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractShipmentEventModel;
-import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PortService;
@@ -26,15 +24,11 @@ import com.bpt.service.UserService;
 @RequestMapping(value = "/api/contractShipmentEvent", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class ContractShipmentEventController {
 	@Autowired
-	private ContractresourceService contractresourceService;
-	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
 	private ContractService contractService;
-	@Autowired
-	private CommodityService commodityService;
 	@Autowired
 	private PortService portService;
 	@Autowired
@@ -49,7 +43,7 @@ public class ContractShipmentEventController {
 	private CompanyService companyService;
 
 	@RequestMapping(value = "/receive")
-	public SaveResultMessage receiveContractShipmentEvent(
+	public SaveResultMessage receiveContractShipmentEventModel(
 			@RequestBody ContractShipmentEventModel contractShipmentEventModel) {
 		// 省略对属性值的验证
 
@@ -65,7 +59,7 @@ public class ContractShipmentEventController {
 		// save操作
 		contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent);
 
-		return new SaveResultMessage("3000", "Save Contract successfully!", contractShipmentEvent.getId(),
+		return new SaveResultMessage("3000", "Save ContractShipmentEvent successfully!", contractShipmentEvent.getId(),
 				apiConfiguration.getCurrentDatabaseName());
 
 	}

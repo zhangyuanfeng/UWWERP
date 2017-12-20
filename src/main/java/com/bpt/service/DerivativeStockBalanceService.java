@@ -1,28 +1,19 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Vector;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.DerivativeAccount;
-import com.bpt.entity.DerivativePosition;
-import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeStockBalanceDetail;
 import com.bpt.entity.DerivativeStockSettle;
-import com.bpt.entity.DerivativeTransaction;
-import com.bpt.entity.DerivativeTrust;
-import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.repository.DerivativeStockBalanceDetailRepository;
 import com.bpt.repository.DerivativeStockBalanceRepository;
 import com.bpt.repository.DerivativeStockSettleRepository;
-import com.bpt.repository.DerivativeTransactionRepository;
 
 @Service
 public class DerivativeStockBalanceService {
@@ -32,8 +23,6 @@ public class DerivativeStockBalanceService {
 	private DerivativeStockBalanceDetailRepository derivativeStockBalanceDetailRepository;
 	@Autowired
 	private DerivativeStockSettleRepository derivativeStockSettleRepository;
-	@Autowired
-	private DerivativeTransactionRepository derivativeTransactionRepository;
 	
 	public DerivativeStockBalance findByLastTradeDateAndAccount(Integer account){
 		return derivativeStockBalanceRepository.findByLastTradeDateAndAccount(account);
@@ -65,8 +54,8 @@ public class DerivativeStockBalanceService {
 	
 	public void SetDerivativeStockBalance(){
 		List<DerivativeStockBalance> stockBalanceList = derivativeStockBalanceRepository.findByTradeDate(new Date());
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd");
+		//SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		//SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd");
 		for(DerivativeStockBalance stockBalance:stockBalanceList){	 
 			 DerivativeStockBalance lastBalance = derivativeStockBalanceRepository.findByLastTradeDateAndAccount(stockBalance.getAccount().getId());
 			 if(lastBalance!=null){

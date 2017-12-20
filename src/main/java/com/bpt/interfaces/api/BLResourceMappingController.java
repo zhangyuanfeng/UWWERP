@@ -1,0 +1,94 @@
+package com.bpt.interfaces.api;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
+
+import com.bpt.configuration.ApiConfiguration;
+import com.bpt.entity.BLResourceMapping;
+import com.bpt.interfaces.api.message.SaveResultMessage;
+import com.bpt.interfaces.api.model.BLResourceMappingModel;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BillLadingService;
+import com.bpt.service.ContractresourceService;
+
+@RestController
+@RequestMapping(value = "/api/bLResourceMapping", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
+public class BLResourceMappingController {
+
+	@Autowired
+	private ApiConfiguration apiConfiguration;
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private BillLadingService billLadingService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+
+	@RequestMapping(value = "/receive")
+	public SaveResultMessage receiveBLResourceMappingModel(@RequestBody BLResourceMappingModel bLResourceMappingModel) {
+		// 省略对属性值的验证
+
+		// 判断是否已经存在
+		BLResourceMapping bLResourceMapping = bLResourceMappingService.findByDatabaseNameAndDatabaseId(
+				bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getDatabaseId());
+		if (bLResourceMapping == null) {
+			bLResourceMapping = new BLResourceMapping();
+		}
+		// 开始赋值
+		buildBLResourceMapping(bLResourceMapping, bLResourceMappingModel);
+
+		// save操作
+		bLResourceMapping = bLResourceMappingService.save(bLResourceMapping);
+
+		return new SaveResultMessage("1000", "Save BLResourceMapping successfully!", bLResourceMapping.getId(),
+				apiConfiguration.getCurrentDatabaseName());
+	}
+
+	public void sendBLResourceMapping(BLResourceMapping bLResourceMapping) {
+		// 转换成请求对象
+		BLResourceMappingModel bLResourceMappingModel = buildBLResourceMappingModel(bLResourceMapping);
+
+		// 拼接URL
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/bLResourceMapping/receive";
+
+		RestTemplate restTemplate = new RestTemplate();
+		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, bLResourceMappingModel,
+				SaveResultMessage.class);
+
+		if (!saveResultMessage.getCode().equals("1000")) {
+			throw new RuntimeException("api: BLResourceMapping Send Exception");
+		}
+
+		// 调用成功
+		bLResourceMapping.setDatabaseName(saveResultMessage.getDatabaseName());
+		bLResourceMapping.setDatabaseId(saveResultMessage.getDatabaseId());
+		bLResourceMappingService.save(bLResourceMapping);
+	}
+
+	private BLResourceMappingModel buildBLResourceMappingModel(BLResourceMapping bLResourceMapping) {
+		BLResourceMappingModel bLResourceMappingModel = new BLResourceMappingModel();
+
+		bLResourceMappingModel.setDatabaseId(bLResourceMapping.getId());
+		bLResourceMappingModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		if (bLResourceMapping.getContractResource() != null)
+			bLResourceMappingModel.setContractResourceId(bLResourceMapping.getContractResource().getId());
+		if (bLResourceMapping.getBl() != null)
+			bLResourceMappingModel.setBlId(bLResourceMapping.getBl().getId());
+
+		return bLResourceMappingModel;
+	}
+
+	private void buildBLResourceMapping(BLResourceMapping bLResourceMapping,
+			BLResourceMappingModel bLResourceMappingModel) {
+		bLResourceMapping.setDatabaseId(bLResourceMappingModel.getDatabaseId());
+		bLResourceMapping.setDatabaseName(bLResourceMappingModel.getDatabaseName());
+		bLResourceMapping.setBl(billLadingService.findById(bLResourceMappingModel.getBlId()));
+		bLResourceMapping
+				.setContractResource(contractresourceService.findById(bLResourceMappingModel.getContractResourceId()));
+
+	}
+}

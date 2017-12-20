@@ -1,0 +1,102 @@
+package com.bpt.interfaces.api;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
+
+import com.bpt.configuration.ApiConfiguration;
+import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.interfaces.api.message.SaveResultMessage;
+import com.bpt.interfaces.api.model.ContractCostPriceDetailModel;
+import com.bpt.service.ContractCostPriceDetailService;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.PriceIndexService;
+
+@RestController
+@RequestMapping(value = "/api/contractCostPriceDetail", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
+public class ContractCostPriceDetailController {
+	@Autowired
+	private ApiConfiguration apiConfiguration;
+	@Autowired
+	private ContractCostPriceDetailService contractCostPriceDetailService;
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
+	private PriceIndexService priceIndexService;
+
+	@RequestMapping(value = "/receive")
+	public SaveResultMessage receiveContractCostPriceDetailModel(
+			@RequestBody ContractCostPriceDetailModel contractCostPriceDetailModel) {
+		// 省略对属性值的验证
+
+		// 判断是否已经存在
+		ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
+				.findByDatabaseNameAndDatabaseId(contractCostPriceDetailModel.getDatabaseName(),
+						contractCostPriceDetailModel.getDatabaseId());
+		if (contractCostPriceDetail == null) {
+			contractCostPriceDetail = new ContractCostPriceDetail();
+		}
+		// 开始赋值
+		buildContractresource(contractCostPriceDetail, contractCostPriceDetailModel);
+
+		// save操作
+		contractCostPriceDetail = contractCostPriceDetailService.save(contractCostPriceDetail);
+
+		return new SaveResultMessage("5000", "Save ContractCostPriceDetail successfully!",
+				contractCostPriceDetail.getId(), apiConfiguration.getCurrentDatabaseName());
+
+	}
+
+	public void sendContractCostPriceDetail(ContractCostPriceDetail contractCostPriceDetail) {
+		// 转换成请求对象
+		ContractCostPriceDetailModel contractCostPriceDetailModel = buildContractCostPriceDetailModel(
+				contractCostPriceDetail);
+
+		// 拼接URL
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP()
+				+ ":8080/erp/api/contractCostPriceDetail/receive";
+
+		RestTemplate restTemplate = new RestTemplate();
+		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractCostPriceDetailModel,
+				SaveResultMessage.class);
+
+		if (!saveResultMessage.getCode().equals("5000")) {
+			throw new RuntimeException("api: ContractCostPriceDetail Send Exception");
+		}
+
+		// 调用成功
+		contractCostPriceDetail.setDatabaseName(saveResultMessage.getDatabaseName());
+		contractCostPriceDetail.setDatabaseId(saveResultMessage.getDatabaseId());
+		contractCostPriceDetailService.save(contractCostPriceDetail);
+	}
+
+	private ContractCostPriceDetailModel buildContractCostPriceDetailModel(
+			ContractCostPriceDetail contractCostPriceDetail) {
+
+		ContractCostPriceDetailModel contractCostPriceDetailModel = new ContractCostPriceDetailModel();
+		contractCostPriceDetailModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		contractCostPriceDetailModel.setDatabaseId(contractCostPriceDetail.getId());
+		contractCostPriceDetailModel.setResourcePriceId(contractCostPriceDetail.getResourcePrice().getId());
+		contractCostPriceDetailModel.setPriceIndexId(contractCostPriceDetail.getPriceIndex().getId());
+		contractCostPriceDetailModel.setPriceIndexCalValue(contractCostPriceDetail.getPriceIndexCalValue());
+		contractCostPriceDetailModel.setPriceIndexValue(contractCostPriceDetail.getPriceIndexValue());
+		return contractCostPriceDetailModel;
+	}
+
+	private void buildContractresource(ContractCostPriceDetail contractCostPriceDetail,
+			ContractCostPriceDetailModel contractCostPriceDetailModel) {
+
+		contractCostPriceDetail.setDatabaseId(contractCostPriceDetailModel.getDatabaseId());
+		contractCostPriceDetail.setDatabaseName(contractCostPriceDetailModel.getDatabaseName());
+		contractCostPriceDetail.setResourcePrice(
+				contractresourcePriceService.findById(contractCostPriceDetailModel.getResourcePriceId()));
+		contractCostPriceDetail
+				.setPriceIndex(priceIndexService.findById(contractCostPriceDetailModel.getPriceIndexId()));
+		contractCostPriceDetail.setPriceIndexCalValue(contractCostPriceDetailModel.getPriceIndexCalValue());
+		contractCostPriceDetail.setPriceIndexValue(contractCostPriceDetailModel.getPriceIndexValue());
+
+	}
+}

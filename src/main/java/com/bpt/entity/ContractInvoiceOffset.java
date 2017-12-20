@@ -41,6 +41,28 @@ public class ContractInvoiceOffset implements Serializable, BaseEntity {
 
 	private BigDecimal amount;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public Integer getId() {
 		return id;
 	}
@@ -73,42 +95,44 @@ public class ContractInvoiceOffset implements Serializable, BaseEntity {
 		this.amount = amount;
 	}
 
-//	@Override
-//	public int hashCode() {
-//		final int prime = 31;
-//		int result = 1;
-//		result = prime * result + ((contractInvoice == null) ? 0 : contractInvoice.hashCode());
-//		result = prime * result + ((id == null) ? 0 : id.hashCode());
-//		result = prime * result + ((linkContractInvoice == null) ? 0 : linkContractInvoice.hashCode());
-//		return result;
-//	}
-//暫別重寫
-//	@Override
-//	public boolean equals(Object obj) {
-//		if (this == obj)
-//			return true;
-//		if (obj == null)
-//			return false;
-//		if (getClass() != obj.getClass())
-//			return false;
-//		ContractInvoiceOffset other = (ContractInvoiceOffset) obj;
-//		if (contractInvoice == null) {
-//			if (other.contractInvoice != null)
-//				return false;
-//		} else if (!contractInvoice.equals(other.contractInvoice))
-//			return false;
-//		if (id == null) {
-//			if (other.id != null)
-//				return false;
-//		} else if (!id.equals(other.id))
-//			return false;
-//		if (linkContractInvoice == null) {
-//			if (other.linkContractInvoice != null)
-//				return false;
-//		} else if (!linkContractInvoice.equals(other.linkContractInvoice))
-//			return false;
-//		return true;
-//	}
+	// @Override
+	// public int hashCode() {
+	// final int prime = 31;
+	// int result = 1;
+	// result = prime * result + ((contractInvoice == null) ? 0 :
+	// contractInvoice.hashCode());
+	// result = prime * result + ((id == null) ? 0 : id.hashCode());
+	// result = prime * result + ((linkContractInvoice == null) ? 0 :
+	// linkContractInvoice.hashCode());
+	// return result;
+	// }
+	// 暫別重寫
+	// @Override
+	// public boolean equals(Object obj) {
+	// if (this == obj)
+	// return true;
+	// if (obj == null)
+	// return false;
+	// if (getClass() != obj.getClass())
+	// return false;
+	// ContractInvoiceOffset other = (ContractInvoiceOffset) obj;
+	// if (contractInvoice == null) {
+	// if (other.contractInvoice != null)
+	// return false;
+	// } else if (!contractInvoice.equals(other.contractInvoice))
+	// return false;
+	// if (id == null) {
+	// if (other.id != null)
+	// return false;
+	// } else if (!id.equals(other.id))
+	// return false;
+	// if (linkContractInvoice == null) {
+	// if (other.linkContractInvoice != null)
+	// return false;
+	// } else if (!linkContractInvoice.equals(other.linkContractInvoice))
+	// return false;
+	// return true;
+	// }
 
 	@Override
 	public boolean entityEqual(Object obj) {
@@ -138,6 +162,16 @@ public class ContractInvoiceOffset implements Serializable, BaseEntity {
 			if (other.linkContractInvoice != null)
 				return false;
 		} else if (!linkContractInvoice.equals(other.linkContractInvoice))
+			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
 			return false;
 		return true;
 	}

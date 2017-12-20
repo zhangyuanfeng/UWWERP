@@ -554,6 +554,16 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 				return false;
 		} else if (!dhl.equals(other.dhl))
 			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
+			return false;
 		return true;
 	}
 

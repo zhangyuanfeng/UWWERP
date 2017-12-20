@@ -13,41 +13,24 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Vector;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
-import com.bpt.entity.DerivativeFutureGroupBalance;
-import com.bpt.entity.DerivativePosition;
-import com.bpt.entity.DerivativeProduct;
-import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
-import com.bpt.entity.Item;
-import com.bpt.repository.DerivativePositionRepository;
-import com.bpt.repository.DerivativeProductPriceRepository;
 import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeBalanceService;
-import com.bpt.service.DerivativeFutureGroupBalanceService;
-import com.bpt.service.DerivativePositionService;
-import com.bpt.service.DerivativeProductPriceService;
-import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
-import com.bpt.service.ItemGroupService;
-import com.bpt.service.ItemService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
-import com.bpt.util.analysis.ComCSVAnalysis;
-import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 
 @Component
@@ -65,17 +48,6 @@ public class TrustDetailInterface {
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
-	@Autowired
-	private ItemService itemService;
-    @Autowired
-    private ItemGroupService itemGrpSvc;
-	@Autowired
-	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
-	@Autowired
-	private DerivativePositionRepository derivativePositionRepository;
-	@Autowired
-	private DerivativeProductPriceRepository derivativeProductPriceRepository;
-	
 	public void readData(String path) {
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");

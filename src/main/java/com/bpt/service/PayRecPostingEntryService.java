@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Company;
@@ -39,22 +38,12 @@ import com.constant.PostFlagConst;
 @Service
 public class PayRecPostingEntryService {
 
-	@Autowired
-	private JdbcTemplate query;
 	@Autowired 
 	private PayRecPostingEntryRepo payRecPostingEntryRepo;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
 	private ContractPaymentService ctrPymtSvc;
 	@Autowired
-	private ItemService itemSvc;
-	@Autowired
-	private ItemGroupService itemGrpSvc;
-	@Autowired
 	private ContractPaymentDetailService cpdSvc;
-	@Autowired
-	private ContractInvoiceService ciSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
 	@Autowired

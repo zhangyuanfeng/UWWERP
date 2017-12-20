@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -36,41 +35,44 @@ public class ContractCostService {
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 
-	List<ContractCost> rsList = new ArrayList<ContractCost> (); 
-	
+	List<ContractCost> rsList = new ArrayList<ContractCost>();
+
+	public ContractCost findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractCostRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
 	@Cacheable(key = "#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
-	
-	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource, Ladingbill ladingBill,Item costType){
+
+	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource,
+			Ladingbill ladingBill, Item costType) {
 		return contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType);
 	}
+
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
 
 			Contractresource contractResource, Item costType, String quantityPeriodName, String parameterPeriodName) {
-		if (contractResource == null || contractResource.getId() == null
-				|| costType == null || costType.getId() == null 
-				|| StringUtils.isTrimEmpty(quantityPeriodName)
-				|| StringUtils.isTrimEmpty(parameterPeriodName))
+		if (contractResource == null || contractResource.getId() == null || costType == null || costType.getId() == null
+				|| StringUtils.isTrimEmpty(quantityPeriodName) || StringUtils.isTrimEmpty(parameterPeriodName))
 			return null;
-			
+
 		quantityPeriodName = StringUtils.formatSpaces(quantityPeriodName).toLowerCase();
 		parameterPeriodName = StringUtils.formatSpaces(parameterPeriodName).toLowerCase();
-		
+
 		Item status = new Item();
 		status.setId(ItemConstants.ITEM_COST_CANCEL);
-		
-		List<ContractCost> list = 
-				contractCostRepository.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
-						contractResource, costType, quantityPeriodName, parameterPeriodName, status);
-		
+
+		List<ContractCost> list = contractCostRepository
+				.findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(contractResource, costType,
+						quantityPeriodName, parameterPeriodName, status);
+
 		if (ObjectUtils.isEmpty(list))
 			return null;
-				
+
 		return list.get(0);
 	}
-
 
 	public String findContractContractIdById(Integer id) {
 		return contractCostRepository.findContractContractIdById(id);
@@ -97,8 +99,9 @@ public class ContractCostService {
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType) {
 		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType);
 	}
-	
-	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType, Item status) {
+
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType,
+			Item status) {
 		return contractCostRepository.findByContractresourceAndCostTypeAndStatus(contractresource, costType, status);
 	}
 
@@ -116,8 +119,8 @@ public class ContractCostService {
 
 	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
 		/*
-		 * if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
-		 * return new ArrayList<ContractCost>(); }
+		 * if (companyId == null && StringUtils.isTrimEmpty(contractId)) { return new
+		 * ArrayList<ContractCost>(); }
 		 * 
 		 * if (companyId == null) { contractId =
 		 * StringUtils.trimSpaces(contractId).toLowerCase();
@@ -172,9 +175,9 @@ public class ContractCostService {
 		}
 
 		int statusId = ItemConstants.ITEM_COST_CONFIRM;
-		
+
 		int unconfirmstatusId = ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getId();
-		
+
 		Set<Integer> statusIds = new HashSet<>();
 		statusIds.add(statusId);
 		statusIds.add(unconfirmstatusId);
@@ -182,9 +185,9 @@ public class ContractCostService {
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 			List<ContractCost> ccList = contractCostRepository.findByContractIdAndStatuses(contractId, statusIds);
-			//查询发票为空或者为cancel状态下的contractCost
+			// 查询发票为空或者为cancel状态下的contractCost
 			loadContractCostList(ccList);
-			
+
 			return rsList;
 		}
 
@@ -192,33 +195,35 @@ public class ContractCostService {
 			Item status = new Item();
 			status.setId(statusId);
 			List<ContractCost> ccList = contractCostRepository.findByCompanyIdAndStatuses(companyId, statusIds);
-			//查询发票为空或者为cancel状态下的contractCost
+			// 查询发票为空或者为cancel状态下的contractCost
 			loadContractCostList(ccList);
-			
+
 			return rsList;
 		}
 
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-		List<ContractCost> ccList = contractCostRepository.findByCompanyAndContractAndStatuses(companyId, contractId, statusIds);
+		List<ContractCost> ccList = contractCostRepository.findByCompanyAndContractAndStatuses(companyId, contractId,
+				statusIds);
 		loadContractCostList(ccList);
 		return rsList;
 	}
 
 	private void loadContractCostList(List<ContractCost> ccList) {
 		rsList.clear();
-		for(ContractCost contractCost : ccList){
-			List<ContractInvoice> cidList = contractInvoiceDetailRepository.findContractInvoiceByContractCost(contractCost);
-			if(cidList==null || cidList.size()==0) {
+		for (ContractCost contractCost : ccList) {
+			List<ContractInvoice> cidList = contractInvoiceDetailRepository
+					.findContractInvoiceByContractCost(contractCost);
+			if (cidList == null || cidList.size() == 0) {
 				rsList.add(contractCost);
 			} else {
 				boolean flag = true;
-				for(ContractInvoice contractInvoice : cidList){
-					if(contractInvoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL){
+				for (ContractInvoice contractInvoice : cidList) {
+					if (contractInvoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL) {
 						flag = false;
-					}	
+					}
 				}
-				if(flag) {
+				if (flag) {
 					rsList.add(contractCost);
 				}
 			}
@@ -233,11 +238,11 @@ public class ContractCostService {
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill) {
 		return contractCostRepository.findByContractresourceAndBl(contractresource, ladingBill);
 	}
-	
+
 	public List<ContractCost> findByInvoice(ContractInvoice invoice) {
 		return contractCostRepository.findByInvoice(invoice);
 	}
-	
+
 	public List<ContractCost> findByPayment(Integer paymentId) {
 		return contractCostRepository.findByPayment(paymentId);
 	}

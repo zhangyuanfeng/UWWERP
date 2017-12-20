@@ -3,29 +3,6 @@ package com.bpt.interfaces.api.model;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Date;
-import java.util.Set;
-
-import javax.persistence.Column;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.persistence.Transient;
-
-import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractEventFile;
-import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
-import com.bpt.entity.Place;
-import com.bpt.entity.Port;
-import com.bpt.entity.Ship;
-import com.bpt.entity.User;
 
 public class ContractShipmentEventModel {
 

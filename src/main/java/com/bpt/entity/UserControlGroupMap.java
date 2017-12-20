@@ -12,6 +12,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
+@SuppressWarnings("serial")
 @Entity
 @Table(name = "user_control_group_map")
 public class UserControlGroupMap implements Serializable, BaseEntity {

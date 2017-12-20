@@ -35,7 +35,7 @@ public class ContractresourceController {
 	private PortService portService;
 
 	@RequestMapping(value = "/receive")
-	public SaveResultMessage receiveContractresource(@RequestBody ContractresourceModel contractresourceModel) {
+	public SaveResultMessage receiveContractresourceModel(@RequestBody ContractresourceModel contractresourceModel) {
 		// 省略对属性值的验证
 
 		// 判断是否已经存在
@@ -50,7 +50,7 @@ public class ContractresourceController {
 		// save操作
 		contractresource = contractresourceService.save(contractresource);
 
-		return new SaveResultMessage("2000", "Save Contract successfully!", contractresource.getId(),
+		return new SaveResultMessage("2000", "Save Contractresource successfully!", contractresource.getId(),
 				apiConfiguration.getCurrentDatabaseName());
 
 	}
