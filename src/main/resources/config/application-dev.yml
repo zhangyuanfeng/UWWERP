@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://10.0.1.235:13308/erp_20171106?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/erp_20171220?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -33,11 +33,14 @@ application:
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP
+server:
+  context-path: /erp
+  port: 8080
 api:  
   database:
     current.name: PSU
     target:
       name: BP
       ip: 10.0.1.3
-      port: 8080
+      port: 8081
     

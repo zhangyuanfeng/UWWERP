@@ -45,43 +45,55 @@ public class ContractController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractModel(@RequestBody ContractModel contractModel) {
-		// 省略对属性值的验证
+		Contract contract = null;
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		Contract contract = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
-				contractModel.getDatabaseId());
-		if (contract == null) {
-			contract = new Contract();
+			// 判断是否已经存在
+			contract = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
+					contractModel.getDatabaseId());
+			if (contract == null) {
+				contract = new Contract();
+			}
+			// 开始赋值
+			buildContract(contract, contractModel);
+
+			// save操作
+			contract = contractService.save(contract);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive Contract unsuccessfully!");
 		}
-		// 开始赋值
-		buildContract(contract, contractModel);
 
-		// save操作
-		contract = contractService.save(contract);
-
-		return new SaveResultMessage("1000", "Save Contract successfully!", contract.getId(),
+		return new SaveResultMessage("1000", "Receive Contract successfully!", contract.getId(),
 				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContract(Contract contract) {
-		// 转换成请求对象
-		ContractModel contractModel = buildContractModel(contract);
+		ContractModel contractModel = null;
+		try {
+			// 转换成请求对象
+			contractModel = buildContractModel(contract);
 
-		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
-		+ "/erp/api/contract/receive";
+			// 拼接URL
+			String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":"
+					+ apiConfiguration.getTargetDatabasePort() + "/erp/api/contract/receive";
 
-		RestTemplate restTemplate = new RestTemplate();
-		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractModel, SaveResultMessage.class);
+			RestTemplate restTemplate = new RestTemplate();
+			SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractModel,
+					SaveResultMessage.class);
+			if (!saveResultMessage.getCode().equals("1000")) {
+				throw new RuntimeException("api: Contract Send Exception");
+			}
 
-		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: Contract Send Exception");
+			// 调用成功
+			contract.setDatabaseName(saveResultMessage.getDatabaseName());
+			contract.setDatabaseId(saveResultMessage.getDatabaseId());
+			contractService.save(contract);
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
-		// 调用成功
-		contract.setDatabaseName(saveResultMessage.getDatabaseName());
-		contract.setDatabaseId(saveResultMessage.getDatabaseId());
-		contractService.save(contract);
 	}
 
 	private ContractModel buildContractModel(Contract contract) {
@@ -160,37 +172,57 @@ public class ContractController {
 	private void buildContract(Contract contract, ContractModel contractModel) {
 		contract.setContractDate(contractModel.getContractDate());
 		contract.setContractId(contractModel.getContractId());
-		contract.setContractTypeId(itemService.findById(contractModel.getContractTypeId()));
-		contract.setCounterpartyId(companyService.findById(contractModel.getCounterpartyId()));
-		contract.setRegardCounterpartyId(companyService.findById(contractModel.getRegardCounterpartyId()));
+		if (contractModel.getContractTypeId() != null)
+			contract.setContractTypeId(itemService.findById(contractModel.getContractTypeId()));
+		if (contractModel.getCounterpartyId() != null)
+			contract.setCounterpartyId(companyService.findById(contractModel.getCounterpartyId()));
+		if (contractModel.getRegardCounterpartyId() != null)
+			contract.setRegardCounterpartyId(companyService.findById(contractModel.getRegardCounterpartyId()));
 		contract.setPaymentDueDate(contractModel.getPaymentDueDate());
-		contract.setCurrencyId(itemService.findById(contractModel.getCurrencyId()));
-		contract.setInvoiceCounterpartyId(companyService.findById(contractModel.getInvoiceCounterpartyId()));
+		if (contractModel.getCurrencyId() != null)
+			contract.setCurrencyId(itemService.findById(contractModel.getCurrencyId()));
+		if (contractModel.getInvoiceCounterpartyId() != null)
+			contract.setInvoiceCounterpartyId(companyService.findById(contractModel.getInvoiceCounterpartyId()));
 		contract.setLastUpdateTime(contractModel.getLastUpdateTime());
-		contract.setOperationUserId(userService.findById(contractModel.getOperationUserId()));
-		contract.setPaymentTermId(itemService.findById(contractModel.getPaymentTermId()));
+		if (contractModel.getOperationUserId() != null)
+			contract.setOperationUserId(userService.findById(contractModel.getOperationUserId()));
+		if (contractModel.getPaymentTermId() != null)
+			contract.setPaymentTermId(itemService.findById(contractModel.getPaymentTermId()));
 		contract.setPaymentTermsRemarks(contractModel.getPaymentTermsRemarks());
-		contract.setRoleId(itemService.findById(contractModel.getRoleId()));
-		contract.setShipCounterpartyId(companyService.findById(contractModel.getShipCounterpartyId()));
-		contract.setStatusId(contractStatusService.findById(contractModel.getStatusId()));
-		contract.setBroker(companyService.findById(contractModel.getBrokerId()));
-		contract.setTraderId(userService.findById(contractModel.getTraderId()));
+		if (contractModel.getRoleId() != null)
+			contract.setRoleId(itemService.findById(contractModel.getRoleId()));
+		if (contractModel.getShipCounterpartyId() != null)
+			contract.setShipCounterpartyId(companyService.findById(contractModel.getShipCounterpartyId()));
+		if (contractModel.getStatusId() != null)
+			contract.setStatusId(contractStatusService.findById(contractModel.getStatusId()));
+		if (contractModel.getBrokerId() != null)
+			contract.setBroker(companyService.findById(contractModel.getBrokerId()));
+		if (contractModel.getTraderId() != null)
+			contract.setTraderId(userService.findById(contractModel.getTraderId()));
 		contract.setIoNumber(contractModel.getIoNumber());
 		contract.setCounterpartyRef(contractModel.getCounterpartyRef());
-		contract.setLoadLocation(portService.findById(contractModel.getLoadLocationId()));
-		contract.setUnloadLocation(portService.findById(contractModel.getUnloadLocationId()));
+		if (contractModel.getLoadLocationId() != null)
+			contract.setLoadLocation(portService.findById(contractModel.getLoadLocationId()));
+		if (contractModel.getUnloadLocationId() != null)
+			contract.setUnloadLocation(portService.findById(contractModel.getUnloadLocationId()));
 		contract.setLatestUnloadDate(contractModel.getLatestUnloadDate());
 		contract.setLoadEndDate(contractModel.getLoadEndDate());
 		contract.setLoadStartDate(contractModel.getLoadStartDate());
-		contract.setIncorterms(itemService.findById(contractModel.getIncortermsTypeId()));
-		contract.setCreateBy(userService.findById(contractModel.getCreateBy()));
+		if (contractModel.getIncortermsTypeId() != null)
+			contract.setIncorterms(itemService.findById(contractModel.getIncortermsTypeId()));
+		if (contractModel.getCreateBy() != null)
+			contract.setCreateBy(userService.findById(contractModel.getCreateBy()));
 		contract.setCreateTime(contractModel.getCreateTime());
 		contract.setUpdateTime(contractModel.getUpdateTime());
-		contract.setUpdateBy(userService.findById(contractModel.getUpdateBy()));
-		contract.setCostCenter(companyTeamService.findById(contractModel.getCostCenter()));
-		contract.setOfferType(itemService.findById(contractModel.getOfferTypeId()));
+		if (contractModel.getUpdateBy() != null)
+			contract.setUpdateBy(userService.findById(contractModel.getUpdateBy()));
+		if (contractModel.getCostCenter() != null)
+			contract.setCostCenter(companyTeamService.findById(contractModel.getCostCenter()));
+		if (contractModel.getOfferTypeId() != null)
+			contract.setOfferType(itemService.findById(contractModel.getOfferTypeId()));
 		contract.setOfferDate(contractModel.getOfferDate());
-		contract.setOfferCounterparty(companyService.findById(contractModel.getOfferCounterpartyId()));
+		if (contractModel.getOfferCounterpartyId() != null)
+			contract.setOfferCounterparty(companyService.findById(contractModel.getOfferCounterpartyId()));
 		contract.setStrategy(contractModel.getStrategy());
 		contract.setCiqDueDate(contractModel.getCiqDueDate());
 		contract.setTurntime(contractModel.getTurntime());
@@ -198,8 +230,10 @@ public class ContractController {
 		contract.setAdditionalRemarks(contractModel.getAdditionalRemarks());
 		contract.setOfferConfirmationDate(contractModel.getOfferConfirmationDate());
 		contract.setLongTermAmount(contractModel.getLongTermAmount());
-		contract.setProfitCenter(companyTeamService.findById(contractModel.getProfitCenterId()));
-		contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
+		if (contractModel.getProfitCenterId() != null)
+			contract.setProfitCenter(companyTeamService.findById(contractModel.getProfitCenterId()));
+		if (contractModel.getLongTermContractId() != null)
+			contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
 		contract.setSignedDate(contractModel.getSignedDate());
 		contract.setDatabaseId(contractModel.getDatabaseId());
 		contract.setDatabaseName(contractModel.getDatabaseName());

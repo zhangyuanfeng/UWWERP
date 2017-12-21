@@ -2,6 +2,10 @@ package com.bpt.interfaces.api.message;
 
 public class SaveResultMessage extends BaseMessage {
 
+	public SaveResultMessage() {
+
+	}
+
 	public SaveResultMessage(String code, String description) {
 		super(code, description);
 	}

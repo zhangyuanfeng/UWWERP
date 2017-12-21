@@ -2,12 +2,17 @@ package com.bpt.ui;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.bpt.entity.Contract;
 import com.bpt.fin.integration.InvPostingGenerator;
 import com.bpt.fin.integration.PayRecPostingGenerator;
+import com.bpt.interfaces.api.ContractController;
+import com.bpt.service.ContractService;
+import com.google.gwt.dom.client.Text;
 import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.VerticalLayout;
@@ -20,6 +25,11 @@ public class TestUI extends UI {
 	private InvPostingGenerator arapGen;
 	@Autowired
 	private PayRecPostingGenerator payRecGen;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private ContractController contractController;
+	
 	@Override
 	protected void init(VaadinRequest request) {
 		// TODO Auto-generated method stub
@@ -45,6 +55,20 @@ public class TestUI extends UI {
 		
 		vl.setMargin(true);
 		vl.setSpacing(true);
+		
+		TextField contractTextField = new TextField();
+		vl.addComponent(contractTextField);
+		Button sendButton = new Button("Send");
+		vl.addComponent(sendButton);
+		sendButton.addClickListener((e)->{
+			if(contractTextField.getValue().isEmpty())
+				return;
+			
+			String id = contractTextField.getValue();
+			Contract  contract = contractService.findById(Integer.parseInt(id));
+			contractController.sendContract(contract);
+			
+		});
 		
 		setContent(vl);
 	}
