@@ -37,7 +37,7 @@ public class ContractCostPriceDetailController {
 			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 					.findByDatabaseNameAndDatabaseId(contractCostPriceDetailModel.getDatabaseName(),
 							contractCostPriceDetailModel.getDatabaseId());
-			System.out.println(contractCostPriceDetail);
+			
 			if (contractCostPriceDetail == null) {
 				contractCostPriceDetail = new ContractCostPriceDetail();
 			}
