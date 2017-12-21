@@ -36,22 +36,27 @@ public class ContractInvoiceController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractInvoiceModel(@RequestBody ContractInvoiceModel contractInvoiceModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractInvoice contractInvoice = contractInvoiceService.findByDatabaseNameAndDatabaseId(
-				contractInvoiceModel.getDatabaseName(), contractInvoiceModel.getDatabaseId());
-		if (contractInvoice == null) {
-			contractInvoice = new ContractInvoice();
+			// 判断是否已经存在
+			ContractInvoice contractInvoice = contractInvoiceService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceModel.getDatabaseName(), contractInvoiceModel.getDatabaseId());
+			if (contractInvoice == null) {
+				contractInvoice = new ContractInvoice();
+			}
+			// 开始赋值
+			buildContractInvoice(contractInvoice, contractInvoiceModel);
+
+			// save操作
+			contractInvoice = contractInvoiceService.save(contractInvoice);
+
+			return new SaveResultMessage("1000", "Receive ContractInvoice successfully!", contractInvoice.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractInvoice unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractInvoice(contractInvoice, contractInvoiceModel);
-
-		// save操作
-		contractInvoice = contractInvoiceService.save(contractInvoice);
-
-		return new SaveResultMessage("1000", "Save ContractInvoice successfully!", contractInvoice.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContractInvoice(ContractInvoice contractInvoice) {
@@ -79,26 +84,35 @@ public class ContractInvoiceController {
 	private ContractInvoiceModel buildContractInvoiceModel(ContractInvoice contractInvoice) {
 		ContractInvoiceModel contractInvoiceModel = new ContractInvoiceModel();
 		contractInvoiceModel.setDatabaseId(contractInvoice.getId());
-		contractInvoiceModel.setDatabaseName(contractInvoice.getDatabaseName());
+		contractInvoiceModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		contractInvoiceModel.setAmount(contractInvoice.getAmount());
 		contractInvoiceModel.setInvoiceRef(contractInvoice.getInvoiceRef());
-		contractInvoiceModel.setCounterpartyId(contractInvoice.getCounterpartyId().getId());
+		if (contractInvoice.getCounterpartyId() != null)
+			contractInvoiceModel.setCounterpartyId(contractInvoice.getCounterpartyId().getId());
 		contractInvoiceModel.setCreateDate(contractInvoice.getCreateDate());
 		contractInvoiceModel.setDetail(contractInvoice.getDetail());
-		contractInvoiceModel.setInvoiceStatusId(contractInvoice.getInvoiceStatusId().getId());
-		contractInvoiceModel.setCurrencyId(contractInvoice.getCurrency().getId());
-		contractInvoiceModel.setInvoiceTypeId(contractInvoice.getInvoiceType().getId());
-		contractInvoiceModel.setCreateById(contractInvoice.getCreateBy().getId());
+		if (contractInvoice.getInvoiceStatusId() != null)
+			contractInvoiceModel.setInvoiceStatusId(contractInvoice.getInvoiceStatusId().getId());
+		if (contractInvoice.getCurrency() != null)
+			contractInvoiceModel.setCurrencyId(contractInvoice.getCurrency().getId());
+		if (contractInvoice.getInvoiceType() != null)
+			contractInvoiceModel.setInvoiceTypeId(contractInvoice.getInvoiceType().getId());
+		if (contractInvoice.getCreateBy() != null)
+			contractInvoiceModel.setCreateById(contractInvoice.getCreateBy().getId());
 		contractInvoiceModel.setCreateTime(contractInvoice.getCreateTime());
-		contractInvoiceModel.setUpdateById(contractInvoice.getUpdateBy().getId());
-		contractInvoiceModel.setLcId(contractInvoice.getLc().getId());
+		if (contractInvoice.getUpdateBy() != null)
+			contractInvoiceModel.setUpdateById(contractInvoice.getUpdateBy().getId());
+		if (contractInvoice.getLc() != null)
+			contractInvoiceModel.setLcId(contractInvoice.getLc().getId());
 		contractInvoiceModel.setUpdateTime(contractInvoice.getUpdateTime());
 		contractInvoiceModel.setCounterpartyRef(contractInvoice.getCounterpartyRef());
-		contractInvoiceModel.setPaymentRoleId(contractInvoice.getPaymentRole().getId());
+		if (contractInvoice.getPaymentRole() != null)
+			contractInvoiceModel.setPaymentRoleId(contractInvoice.getPaymentRole().getId());
 		contractInvoiceModel.setNoNeedFd(contractInvoice.getNoNeedFd());
 		contractInvoiceModel.setPercentage(contractInvoice.getPercentage());
 		contractInvoiceModel.setSupplierInvoiceNumber(contractInvoice.getSupplierInvoiceNumber());
-		contractInvoiceModel.setPaymentModeId(contractInvoice.getPaymentMode().getId());
+		if (contractInvoice.getPaymentMode() != null)
+			contractInvoiceModel.setPaymentModeId(contractInvoice.getPaymentMode().getId());
 
 		return contractInvoiceModel;
 	}
@@ -108,23 +122,32 @@ public class ContractInvoiceController {
 		contractInvoice.setDatabaseName(contractInvoiceModel.getDatabaseName());
 		contractInvoice.setAmount(contractInvoiceModel.getAmount());
 		contractInvoice.setInvoiceRef(contractInvoiceModel.getInvoiceRef());
-		contractInvoice.setCounterpartyId(companyService.findById(contractInvoiceModel.getCounterpartyId()));
+		if (contractInvoiceModel.getCounterpartyId() != null)
+			contractInvoice.setCounterpartyId(companyService.findById(contractInvoiceModel.getCounterpartyId()));
 		contractInvoice.setCreateDate(contractInvoiceModel.getCreateDate());
 		contractInvoice.setDetail(contractInvoiceModel.getDetail());
-		contractInvoice.setInvoiceStatusId(itemService.findById(contractInvoiceModel.getInvoiceStatusId()));
-		contractInvoice.setCurrency(itemService.findById(contractInvoiceModel.getCurrencyId()));
-		contractInvoice.setInvoiceType(itemService.findById(contractInvoiceModel.getInvoiceTypeId()));
-		contractInvoice.setCreateBy(userService.findById(contractInvoiceModel.getCreateById()));
+		if (contractInvoiceModel.getInvoiceStatusId() != null)
+			contractInvoice.setInvoiceStatusId(itemService.findById(contractInvoiceModel.getInvoiceStatusId()));
+		if (contractInvoiceModel.getCurrencyId() != null)
+			contractInvoice.setCurrency(itemService.findById(contractInvoiceModel.getCurrencyId()));
+		if (contractInvoiceModel.getInvoiceTypeId() != null)
+			contractInvoice.setInvoiceType(itemService.findById(contractInvoiceModel.getInvoiceTypeId()));
+		if (contractInvoiceModel.getCreateById() != null)
+			contractInvoice.setCreateBy(userService.findById(contractInvoiceModel.getCreateById()));
 		contractInvoice.setCreateTime(contractInvoiceModel.getCreateTime());
-		contractInvoice.setUpdateBy(userService.findById(contractInvoiceModel.getUpdateById()));
-		contractInvoice.setLc(lCService.findById(contractInvoiceModel.getLcId()));
+		if (contractInvoiceModel.getUpdateById() != null)
+			contractInvoice.setUpdateBy(userService.findById(contractInvoiceModel.getUpdateById()));
+		if (contractInvoiceModel.getLcId() != null)
+			contractInvoice.setLc(lCService.findById(contractInvoiceModel.getLcId()));
 		contractInvoice.setUpdateTime(contractInvoiceModel.getUpdateTime());
 		contractInvoice.setCounterpartyRef(contractInvoiceModel.getCounterpartyRef());
-		contractInvoice.setPaymentRole(itemService.findById(contractInvoiceModel.getPaymentRoleId()));
+		if (contractInvoiceModel.getPaymentRoleId() != null)
+			contractInvoice.setPaymentRole(itemService.findById(contractInvoiceModel.getPaymentRoleId()));
 		contractInvoice.setNoNeedFd(contractInvoiceModel.getNoNeedFd());
 		contractInvoice.setPercentage(contractInvoiceModel.getPercentage());
 		contractInvoice.setSupplierInvoiceNumber(contractInvoiceModel.getSupplierInvoiceNumber());
-		contractInvoice.setPaymentMode(itemService.findById(contractInvoiceModel.getPaymentModeId()));
+		if (contractInvoiceModel.getPaymentModeId() != null)
+			contractInvoice.setPaymentMode(itemService.findById(contractInvoiceModel.getPaymentModeId()));
 
 	}
 }

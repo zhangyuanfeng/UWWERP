@@ -36,22 +36,27 @@ public class LadingbillController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveLadingbillModel(@RequestBody LadingbillModel ladingbillModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		Ladingbill ladingbill = billLadingService.findByDatabaseNameAndDatabaseId(ladingbillModel.getDatabaseName(),
-				ladingbillModel.getDatabaseId());
-		if (ladingbill == null) {
-			ladingbill = new Ladingbill();
+			// 判断是否已经存在
+			Ladingbill ladingbill = billLadingService.findByDatabaseNameAndDatabaseId(ladingbillModel.getDatabaseName(),
+					ladingbillModel.getDatabaseId());
+			if (ladingbill == null) {
+				ladingbill = new Ladingbill();
+			}
+			// 开始赋值
+			buildContract(ladingbill, ladingbillModel);
+
+			// save操作
+			ladingbill = billLadingService.save(ladingbill);
+
+			return new SaveResultMessage("1000", "Receive ladingbill successfully!", ladingbill.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ladingbill unsuccessfully!");
 		}
-		// 开始赋值
-		buildContract(ladingbill, ladingbillModel);
-
-		// save操作
-		ladingbill = billLadingService.save(ladingbill);
-
-		return new SaveResultMessage("1000", "Save ladingbill successfully!", ladingbill.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendLadingbill(Ladingbill ladingbill) {
@@ -81,14 +86,19 @@ public class LadingbillController {
 		ladingbillModel.setDatabaseId(ladingbill.getId());
 		ladingbillModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		ladingbillModel.setWeight(ladingbill.getWeight());
-		ladingbillModel.setResourceId(ladingbill.getResource().getId());
+		if (ladingbill.getResource() != null)
+			ladingbillModel.setResourceId(ladingbill.getResource().getId());
 		ladingbillModel.setBlRef(ladingbill.getBlRef());
 		ladingbillModel.setIssueDate(ladingbill.getIssueDate());
 		ladingbillModel.setIssuedPlace(ladingbill.getIssuedPlace());
-		ladingbillModel.setVesselId(ladingbill.getVessel().getId());
-		ladingbillModel.setLoadingPortId(ladingbill.getLoadingPort().getId());
-		ladingbillModel.setDischargePortId(ladingbill.getDischargePort().getId());
-		ladingbillModel.setEventId(ladingbill.getEvent().getId());
+		if (ladingbill.getVessel() != null)
+			ladingbillModel.setVesselId(ladingbill.getVessel().getId());
+		if (ladingbill.getLoadingPort() != null)
+			ladingbillModel.setLoadingPortId(ladingbill.getLoadingPort().getId());
+		if (ladingbill.getDischargePort() != null)
+			ladingbillModel.setDischargePortId(ladingbill.getDischargePort().getId());
+		if (ladingbill.getEvent() != null)
+			ladingbillModel.setEventId(ladingbill.getEvent().getId());
 		ladingbillModel.setStatus(ladingbill.getStatus());
 		ladingbillModel.setDetail(ladingbill.getDetail());
 
@@ -99,14 +109,19 @@ public class LadingbillController {
 		ladingbill.setDatabaseId(ladingbillModel.getDatabaseId());
 		ladingbill.setDatabaseName(ladingbillModel.getDatabaseName());
 		ladingbill.setWeight(ladingbillModel.getWeight());
-		ladingbill.setResource(contractresourceService.findById(ladingbillModel.getResourceId()));
+		if (ladingbillModel.getResourceId() != null)
+			ladingbill.setResource(contractresourceService.findById(ladingbillModel.getResourceId()));
 		ladingbill.setBlRef(ladingbillModel.getBlRef());
 		ladingbill.setIssueDate(ladingbillModel.getIssueDate());
 		ladingbill.setIssuedPlace(ladingbillModel.getIssuedPlace());
-		ladingbill.setVessel(shipService.findById(ladingbillModel.getVesselId()));
-		ladingbill.setLoadingPort(portService.findById(ladingbillModel.getLoadingPortId()));
-		ladingbill.setDischargePort(portService.findById(ladingbillModel.getDischargePortId()));
-		ladingbill.setEvent(contractShipmentEventService.findById(ladingbillModel.getEventId()));
+		if (ladingbillModel.getVesselId() != null)
+			ladingbill.setVessel(shipService.findById(ladingbillModel.getVesselId()));
+		if (ladingbillModel.getLoadingPortId() != null)
+			ladingbill.setLoadingPort(portService.findById(ladingbillModel.getLoadingPortId()));
+		if (ladingbillModel.getDischargePortId() != null)
+			ladingbill.setDischargePort(portService.findById(ladingbillModel.getDischargePortId()));
+		if (ladingbillModel.getEventId() != null)
+			ladingbill.setEvent(contractShipmentEventService.findById(ladingbillModel.getEventId()));
 		ladingbill.setStatus(ladingbillModel.getStatus());
 		ladingbill.setDetail(ladingbillModel.getDetail());
 	}

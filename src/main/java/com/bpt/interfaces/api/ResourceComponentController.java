@@ -40,22 +40,27 @@ public class ResourceComponentController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveResourceComponentModel(@RequestBody ResourceComponentModel resourceComponentModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ResourceComponent resourceComponent = resourceComponentService.findByDatabaseNameAndDatabaseId(
-				resourceComponentModel.getDatabaseName(), resourceComponentModel.getDatabaseId());
-		if (resourceComponent == null) {
-			resourceComponent = new ResourceComponent();
+			// 判断是否已经存在
+			ResourceComponent resourceComponent = resourceComponentService.findByDatabaseNameAndDatabaseId(
+					resourceComponentModel.getDatabaseName(), resourceComponentModel.getDatabaseId());
+			if (resourceComponent == null) {
+				resourceComponent = new ResourceComponent();
+			}
+			// 开始赋值
+			buildResourceComponent(resourceComponent, resourceComponentModel);
+
+			// save操作
+			resourceComponent = resourceComponentService.save(resourceComponent);
+
+			return new SaveResultMessage("1000", "Receive ResourceComponent successfully!", resourceComponent.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ResourceComponent unsuccessfully!");
 		}
-		// 开始赋值
-		buildResourceComponent(resourceComponent, resourceComponentModel);
-
-		// save操作
-		resourceComponent = resourceComponentService.save(resourceComponent);
-
-		return new SaveResultMessage("1000", "Save ResourceComponent successfully!", resourceComponent.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendResourceComponent(ResourceComponent resourceComponent) {
@@ -89,11 +94,16 @@ public class ResourceComponentController {
 		resourceComponentModel.setComponentValueStage(resourceComponent.getComponentValueStage());
 		resourceComponentModel.setMinValue(resourceComponent.getMinValue());
 		resourceComponentModel.setValue(resourceComponent.getValue());
-		resourceComponentModel.setPriceComponentId(resourceComponent.getPriceComponent().getId());
-		resourceComponentModel.setContractresourceId(resourceComponent.getContractresource().getId());
-		resourceComponentModel.setEventId(resourceComponent.getEvent().getId());
-		resourceComponentModel.setBlId(resourceComponent.getBl().getId());
-		resourceComponentModel.setDisportDeclarationId(resourceComponent.getDisportDeclaration().getId());
+		if (resourceComponent.getPriceComponent() != null)
+			resourceComponentModel.setPriceComponentId(resourceComponent.getPriceComponent().getId());
+		if (resourceComponent.getContractresource() != null)
+			resourceComponentModel.setContractresourceId(resourceComponent.getContractresource().getId());
+		if (resourceComponent.getEvent() != null)
+			resourceComponentModel.setEventId(resourceComponent.getEvent().getId());
+		if (resourceComponent.getBl() != null)
+			resourceComponentModel.setBlId(resourceComponent.getBl().getId());
+		if (resourceComponent.getDisportDeclaration() != null)
+			resourceComponentModel.setDisportDeclarationId(resourceComponent.getDisportDeclaration().getId());
 
 		return resourceComponentModel;
 	}
@@ -107,13 +117,19 @@ public class ResourceComponentController {
 		resourceComponent.setComponentValueStage(resourceComponentModel.getComponentValueStage());
 		resourceComponent.setMinValue(resourceComponentModel.getMinValue());
 		resourceComponent.setValue(resourceComponentModel.getValue());
-		resourceComponent.setPriceComponent(priceIndexService.findById(resourceComponentModel.getPriceComponentId()));
-		resourceComponent
-				.setContractresource(contractresourceService.findById(resourceComponentModel.getContractresourceId()));
-		resourceComponent.setEvent(contractShipmentEventService.findById(resourceComponentModel.getEventId()));
-		resourceComponent.setBl(billLadingService.findById(resourceComponentModel.getBlId()));
-		resourceComponent.setDisportDeclaration(
-				disportDeclarationService.findById(resourceComponentModel.getDisportDeclarationId()));
+		if (resourceComponentModel.getPriceComponentId() != null)
+			resourceComponent
+					.setPriceComponent(priceIndexService.findById(resourceComponentModel.getPriceComponentId()));
+		if (resourceComponentModel.getContractresourceId() != null)
+			resourceComponent.setContractresource(
+					contractresourceService.findById(resourceComponentModel.getContractresourceId()));
+		if (resourceComponentModel.getEventId() != null)
+			resourceComponent.setEvent(contractShipmentEventService.findById(resourceComponentModel.getEventId()));
+		if (resourceComponentModel.getBlId() != null)
+			resourceComponent.setBl(billLadingService.findById(resourceComponentModel.getBlId()));
+		if (resourceComponentModel.getDisportDeclarationId() != null)
+			resourceComponent.setDisportDeclaration(
+					disportDeclarationService.findById(resourceComponentModel.getDisportDeclarationId()));
 
 	}
 }

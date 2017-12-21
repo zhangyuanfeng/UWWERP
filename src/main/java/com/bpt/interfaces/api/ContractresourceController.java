@@ -36,22 +36,27 @@ public class ContractresourceController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractresourceModel(@RequestBody ContractresourceModel contractresourceModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		Contractresource contractresource = contractresourceService.findByDatabaseNameAndDatabaseId(
-				contractresourceModel.getDatabaseName(), contractresourceModel.getDatabaseId());
-		if (contractresource == null) {
-			contractresource = new Contractresource();
+			// 判断是否已经存在
+			Contractresource contractresource = contractresourceService.findByDatabaseNameAndDatabaseId(
+					contractresourceModel.getDatabaseName(), contractresourceModel.getDatabaseId());
+			if (contractresource == null) {
+				contractresource = new Contractresource();
+			}
+			// 开始赋值
+			buildContractresource(contractresource, contractresourceModel);
+
+			// save操作
+			contractresource = contractresourceService.save(contractresource);
+
+			return new SaveResultMessage("1000", "Receive Contractresource successfully!", contractresource.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive Contractresource unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractresource(contractresource, contractresourceModel);
-
-		// save操作
-		contractresource = contractresourceService.save(contractresource);
-
-		return new SaveResultMessage("1000", "Save Contractresource successfully!", contractresource.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 
 	}
 
@@ -142,39 +147,53 @@ public class ContractresourceController {
 		contractresource.setDatabaseId(contractresourceModel.getDatabaseId());
 		contractresource.setDatabaseName(contractresourceModel.getDatabaseName());
 		contractresource.setQuantity(contractresourceModel.getQuantity());
-		contractresource.setUint(itemService.findById(contractresourceModel.getUintId()));
-		contractresource.setPriceUint(itemService.findById(contractresourceModel.getPriceUintId()));
+		if (contractresourceModel.getUintId() != null)
+			contractresource.setUint(itemService.findById(contractresourceModel.getUintId()));
+		if (contractresourceModel.getPriceUintId() != null)
+			contractresource.setPriceUint(itemService.findById(contractresourceModel.getPriceUintId()));
 		contractresource.setBalQty(contractresourceModel.getBalQty());
-		contractresource.setContract(contractService.findById(contractresourceModel.getContractId()));
-		contractresource.setCommodity(commodityService.findById(contractresourceModel.getCommodityId()));
+		if (contractresourceModel.getContractId() != null)
+			contractresource.setContract(contractService.findById(contractresourceModel.getContractId()));
+		if (contractresourceModel.getCommodityId() != null)
+			contractresource.setCommodity(commodityService.findById(contractresourceModel.getCommodityId()));
 		contractresource.setToleranceMinus(contractresourceModel.getToleranceMinus());
 		contractresource.setTolerancePlus(contractresourceModel.getTolerancePlus());
 		contractresource.setPriceDetail(contractresourceModel.getPriceDetail());
 		contractresource.setPriceFormula(contractresourceModel.getPriceFormula());
 		contractresource.setResourceRef(contractresourceModel.getResourceRef());
 		contractresource.setCounterpartyResourceId(contractresourceModel.getCounterpartyResourceId());
-		contractresource.setCounterpartyResource(
-				contractresourceService.findById(contractresourceModel.getCounterpartyResourceId()));
-		contractresource.setCurrency(itemService.findById(contractresourceModel.getCurrencyId()));
+		if (contractresourceModel.getCounterpartyResourceId() != null)
+			contractresource.setCounterpartyResource(
+					contractresourceService.findById(contractresourceModel.getCounterpartyResourceId()));
+		if (contractresourceModel.getCurrencyId() != null)
+			contractresource.setCurrency(itemService.findById(contractresourceModel.getCurrencyId()));
 		contractresource.setProvisionalQPRemarks(contractresourceModel.getProvisionalQPRemarks());
 		contractresource.setFinalQPRemarks(contractresourceModel.getFinalQPRemarks());
 		contractresource.setLaycanStartDate(contractresourceModel.getLaycanStartDate());
 		contractresource.setLaycanEndDate(contractresourceModel.getLaycanEndDate());
 		contractresource.setLatestShipmentDate(contractresourceModel.getLatestShipmentDate());
 		contractresource.setLatestArrivalPeriodDate(contractresourceModel.getLatestArrivalPeriodDate());
-		contractresource.setLoadPort(portService.findById(contractresourceModel.getLoadPortId()));
-		contractresource.setDischargingPort(portService.findById(contractresourceModel.getDischargingPortId()));
-		contractresource.setBasisPort(portService.findById(contractresourceModel.getBasisPortId()));
-		contractresource.setIncoterms(itemService.findById(contractresourceModel.getIncotermsId()));
+		if (contractresourceModel.getLoadPortId() != null)
+			contractresource.setLoadPort(portService.findById(contractresourceModel.getLoadPortId()));
+		if (contractresourceModel.getDischargingPortId() != null)
+			contractresource.setDischargingPort(portService.findById(contractresourceModel.getDischargingPortId()));
+		if (contractresourceModel.getBasisPortId() != null)
+			contractresource.setBasisPort(portService.findById(contractresourceModel.getBasisPortId()));
+		if (contractresourceModel.getIncotermsId() != null)
+			contractresource.setIncoterms(itemService.findById(contractresourceModel.getIncotermsId()));
 		contractresource.setMemo(contractresourceModel.getMemo());
-		contractresource.setSettlement(itemService.findById(contractresourceModel.getSettlementId()));
+		if (contractresourceModel.getSettlementId() != null)
+			contractresource.setSettlement(itemService.findById(contractresourceModel.getSettlementId()));
 		contractresource.setIsFloorPrice(contractresourceModel.getIsFloorPrice());
 		contractresource.setFloorPriceDetails(contractresourceModel.getFloorPriceDetails());
 		contractresource.setLoadDateStart(contractresourceModel.getLoadDateStart());
 		contractresource.setLoadDateEnd(contractresourceModel.getLoadDateEnd());
 		contractresource.setUnloadDateEnd(contractresourceModel.getUnloadDateEnd());
-		contractresource.setFeSettlement(itemService.findById(contractresourceModel.getFeSettlementId()));
-		contractresource.setChemicalSettlement(itemService.findById(contractresourceModel.getFeSettlementId()));
+		if (contractresourceModel.getFeSettlementId() != null)
+			contractresource.setFeSettlement(itemService.findById(contractresourceModel.getFeSettlementId()));
+		if (contractresourceModel.getChemicalSettlementId() != null)
+			contractresource
+					.setChemicalSettlement(itemService.findById(contractresourceModel.getChemicalSettlementId()));
 		contractresource.setTurntime(contractresourceModel.getTurntime());
 		contractresource.setDemurrageRate(contractresourceModel.getDemurrageRate());
 		contractresource.setLatestLcDate(contractresourceModel.getLatestLcDate());

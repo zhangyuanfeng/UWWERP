@@ -31,23 +31,28 @@ public class ResourceComponentPenaltyController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveResourceComponentPenaltyModel(
 			@RequestBody ResourceComponentPenaltyModel resourceComponentPenaltyModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ResourceComponentPenalty resourceComponentPenalty = resourceComponentPenaltyService
-				.findByDatabaseNameAndDatabaseId(resourceComponentPenaltyModel.getDatabaseName(),
-						resourceComponentPenaltyModel.getDatabaseId());
-		if (resourceComponentPenalty == null) {
-			resourceComponentPenalty = new ResourceComponentPenalty();
+			// 判断是否已经存在
+			ResourceComponentPenalty resourceComponentPenalty = resourceComponentPenaltyService
+					.findByDatabaseNameAndDatabaseId(resourceComponentPenaltyModel.getDatabaseName(),
+							resourceComponentPenaltyModel.getDatabaseId());
+			if (resourceComponentPenalty == null) {
+				resourceComponentPenalty = new ResourceComponentPenalty();
+			}
+			// 开始赋值
+			buildResourceComponentPenalty(resourceComponentPenalty, resourceComponentPenaltyModel);
+
+			// save操作
+			resourceComponentPenalty = resourceComponentPenaltyService.save(resourceComponentPenalty);
+
+			return new SaveResultMessage("1000", "Receive ResourceComponentPenalty successfully!",
+					resourceComponentPenalty.getId(), apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ResourceComponentPenalty unsuccessfully!");
 		}
-		// 开始赋值
-		buildResourceComponentPenalty(resourceComponentPenalty, resourceComponentPenaltyModel);
-
-		// save操作
-		resourceComponentPenalty = resourceComponentPenaltyService.save(resourceComponentPenalty);
-
-		return new SaveResultMessage("1000", "Save ResourceComponentPenalty successfully!",
-				resourceComponentPenalty.getId(), apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendResourceComponentPenalty(ResourceComponentPenalty resourceComponentPenalty) {
@@ -79,13 +84,16 @@ public class ResourceComponentPenaltyController {
 
 		resourceComponentPenaltyModel.setDatabaseId(resourceComponentPenalty.getId());
 		resourceComponentPenaltyModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
-		resourceComponentPenaltyModel.setResourceComponentId(resourceComponentPenalty.getResourceComponent().getId());
+		if (resourceComponentPenalty.getResourceComponent() != null)
+			resourceComponentPenaltyModel
+					.setResourceComponentId(resourceComponentPenalty.getResourceComponent().getId());
 		resourceComponentPenaltyModel.setGreaterThan(resourceComponentPenalty.getGreaterThan());
 		resourceComponentPenaltyModel.setLessThan(resourceComponentPenalty.getLessThan());
 		resourceComponentPenaltyModel.setDetail(resourceComponentPenalty.getDetail());
 		resourceComponentPenaltyModel.setAdjustUnit(resourceComponentPenalty.getAdjustUnit());
 		resourceComponentPenaltyModel.setAdjustFactorPrice(resourceComponentPenalty.getAdjustFactorPrice());
-		resourceComponentPenaltyModel.setAdjustFactorUnitId(resourceComponentPenalty.getAdjustFactorUnit().getId());
+		if (resourceComponentPenalty.getAdjustFactorUnit() != null)
+			resourceComponentPenaltyModel.setAdjustFactorUnitId(resourceComponentPenalty.getAdjustFactorUnit().getId());
 		resourceComponentPenaltyModel.setGreaterInclude(resourceComponentPenalty.getGreaterInclude());
 		resourceComponentPenaltyModel.setLessInclude(resourceComponentPenalty.getLessInclude());
 
@@ -96,15 +104,17 @@ public class ResourceComponentPenaltyController {
 			ResourceComponentPenaltyModel resourceComponentPenaltyModel) {
 		resourceComponentPenalty.setDatabaseId(resourceComponentPenaltyModel.getDatabaseId());
 		resourceComponentPenalty.setDatabaseName(resourceComponentPenaltyModel.getDatabaseName());
-		resourceComponentPenalty.setResourceComponent(
-				resourceComponentService.findById(resourceComponentPenaltyModel.getResourceComponentId()));
+		if (resourceComponentPenaltyModel.getResourceComponentId() != null)
+			resourceComponentPenalty.setResourceComponent(
+					resourceComponentService.findById(resourceComponentPenaltyModel.getResourceComponentId()));
 		resourceComponentPenalty.setGreaterThan(resourceComponentPenaltyModel.getGreaterThan());
 		resourceComponentPenalty.setLessThan(resourceComponentPenaltyModel.getLessThan());
 		resourceComponentPenalty.setDetail(resourceComponentPenaltyModel.getDetail());
 		resourceComponentPenalty.setAdjustUnit(resourceComponentPenaltyModel.getAdjustUnit());
 		resourceComponentPenalty.setAdjustFactorPrice(resourceComponentPenaltyModel.getAdjustFactorPrice());
-		resourceComponentPenalty
-				.setAdjustFactorUnit(itemService.findById(resourceComponentPenaltyModel.getAdjustFactorUnitId()));
+		if (resourceComponentPenaltyModel.getAdjustFactorUnitId() != null)
+			resourceComponentPenalty
+					.setAdjustFactorUnit(itemService.findById(resourceComponentPenaltyModel.getAdjustFactorUnitId()));
 		resourceComponentPenalty.setGreaterInclude(resourceComponentPenaltyModel.getGreaterInclude());
 		resourceComponentPenalty.setLessInclude(resourceComponentPenaltyModel.getLessInclude());
 

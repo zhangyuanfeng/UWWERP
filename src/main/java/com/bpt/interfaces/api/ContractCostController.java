@@ -42,22 +42,27 @@ public class ContractCostController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractCostModel(@RequestBody ContractCostModel contractCostModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractCost contractCost = contractCostService.findByDatabaseNameAndDatabaseId(
-				contractCostModel.getDatabaseName(), contractCostModel.getDatabaseId());
-		if (contractCost == null) {
-			contractCost = new ContractCost();
+			// 判断是否已经存在
+			ContractCost contractCost = contractCostService.findByDatabaseNameAndDatabaseId(
+					contractCostModel.getDatabaseName(), contractCostModel.getDatabaseId());
+			if (contractCost == null) {
+				contractCost = new ContractCost();
+			}
+			// 开始赋值
+			buildContractCost(contractCost, contractCostModel);
+
+			// save操作
+			contractCost = contractCostService.save(contractCost);
+
+			return new SaveResultMessage("1000", "Receive ContractCost successfully!", contractCost.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractCost unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractCost(contractCost, contractCostModel);
-
-		// save操作
-		contractCost = contractCostService.save(contractCost);
-
-		return new SaveResultMessage("1000", "Save ContractCost successfully!", contractCost.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContractCost(ContractCost contractCost) {
@@ -66,7 +71,7 @@ public class ContractCostController {
 
 		// 拼接URL
 		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
-		+ "/erp/api/contractCost/receive";
+				+ "/erp/api/contractCost/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractCostModel,
@@ -91,26 +96,38 @@ public class ContractCostController {
 		contractCostModel.setUnit_price(contractCost.getUnit_price());
 		contractCostModel.setPayedAmount(contractCost.getPayedAmount());
 		contractCostModel.setRequestedAmount(contractCost.getRequestedAmount());
-		contractCostModel.setCostTypeId(contractCost.getCostType().getId());
-		contractCostModel.setCurrencyId(contractCost.getCurrency().getId());
-		contractCostModel.setStatusId(contractCost.getStatus().getId());
+		if (contractCost.getCostType() != null)
+			contractCostModel.setCostTypeId(contractCost.getCostType().getId());
+		if (contractCost.getCurrency() != null)
+			contractCostModel.setCurrencyId(contractCost.getCurrency().getId());
+		if (contractCost.getStatus() != null)
+			contractCostModel.setStatusId(contractCost.getStatus().getId());
 		contractCostModel.setDate(contractCost.getDate());
 		contractCostModel.setDetail(contractCost.getDetail());
 		contractCostModel.setQuantityPeriodName(contractCost.getQuantityPeriodName());
 		contractCostModel.setParameterPeriodName(contractCost.getParameterPeriodName());
-		contractCostModel.setCompanyId(contractCost.getCompany().getId());
-		contractCostModel.setContractId(contractCost.getContract().getId());
-		contractCostModel.setContractresourceId(contractCost.getContractresource().getId());
-		contractCostModel.setCreateById(contractCost.getCreateBy().getId());
+		if (contractCost.getCompany() != null)
+			contractCostModel.setCompanyId(contractCost.getCompany().getId());
+		if (contractCost.getContract() != null)
+			contractCostModel.setContractId(contractCost.getContract().getId());
+		if (contractCost.getContractresource() != null)
+			contractCostModel.setContractresourceId(contractCost.getContractresource().getId());
+		if (contractCost.getCreateBy() != null)
+			contractCostModel.setCreateById(contractCost.getCreateBy().getId());
 		contractCostModel.setCreateTime(contractCost.getCreateTime());
-		contractCostModel.setUpdateById(contractCost.getUpdateBy().getId());
+		if (contractCost.getUpdateBy() != null)
+			contractCostModel.setUpdateById(contractCost.getUpdateBy().getId());
 		contractCostModel.setUpdateTime(contractCost.getUpdateTime());
 		contractCostModel.setQuantityPeriod(contractCost.getQuantityPeriod());
 		contractCostModel.setParameterPeriod(contractCost.getParameterPeriod());
-		contractCostModel.setPaymentTermId(contractCost.getPaymentTerm().getId());
-		contractCostModel.setBlId(contractCost.getBl().getId());
-		contractCostModel.setPaymentRoleId(contractCost.getPaymentRole().getId());
-		contractCostModel.setCostStageId(contractCost.getCostStage().getId());
+		if (contractCost.getPaymentTerm() != null)
+			contractCostModel.setPaymentTermId(contractCost.getPaymentTerm().getId());
+		if (contractCost.getBl() != null)
+			contractCostModel.setBlId(contractCost.getBl().getId());
+		if (contractCost.getPaymentRole() != null)
+			contractCostModel.setPaymentRoleId(contractCost.getPaymentRole().getId());
+		if (contractCost.getCostStage() != null)
+			contractCostModel.setCostStageId(contractCost.getCostStage().getId());
 
 		return contractCostModel;
 	}
@@ -123,26 +140,39 @@ public class ContractCostController {
 		contractCost.setUnit_price(contractCostModel.getUnit_price());
 		contractCost.setPayedAmount(contractCostModel.getPayedAmount());
 		contractCost.setRequestedAmount(contractCostModel.getRequestedAmount());
-		contractCost.setCostType(itemService.findById(contractCostModel.getCostTypeId()));
-		contractCost.setCurrency(itemService.findById(contractCostModel.getCurrencyId()));
-		contractCost.setStatus(itemService.findById(contractCostModel.getStatusId()));
+		if (contractCostModel.getCostTypeId() != null)
+			contractCost.setCostType(itemService.findById(contractCostModel.getCostTypeId()));
+		if (contractCostModel.getCurrencyId() != null)
+			contractCost.setCurrency(itemService.findById(contractCostModel.getCurrencyId()));
+		if (contractCostModel.getStatusId() != null)
+			contractCost.setStatus(itemService.findById(contractCostModel.getStatusId()));
 		contractCost.setDate(contractCostModel.getDate());
 		contractCost.setDetail(contractCostModel.getDetail());
 		contractCost.setQuantityPeriodName(contractCostModel.getQuantityPeriodName());
 		contractCost.setParameterPeriodName(contractCostModel.getParameterPeriodName());
-		contractCost.setCompany(companyService.findById(contractCostModel.getCompanyId()));
-		contractCost.setContract(contractService.findById(contractCostModel.getContractId()));
-		contractCost.setContractresource(contractresourceService.findById(contractCostModel.getContractresourceId()));
-		contractCost.setCreateBy(userService.findById(contractCostModel.getCreateById()));
+		if (contractCostModel.getCompanyId() != null)
+			contractCost.setCompany(companyService.findById(contractCostModel.getCompanyId()));
+		if (contractCostModel.getContractId() != null)
+			contractCost.setContract(contractService.findById(contractCostModel.getContractId()));
+		if (contractCostModel.getContractresourceId() != null)
+			contractCost
+					.setContractresource(contractresourceService.findById(contractCostModel.getContractresourceId()));
+		if (contractCostModel.getCreateById() != null)
+			contractCost.setCreateBy(userService.findById(contractCostModel.getCreateById()));
 		contractCost.setCreateTime(contractCostModel.getCreateTime());
-		contractCost.setUpdateBy(userService.findById(contractCostModel.getUpdateById()));
+		if (contractCostModel.getUpdateById() != null)
+			contractCost.setUpdateBy(userService.findById(contractCostModel.getUpdateById()));
 		contractCost.setUpdateTime(contractCostModel.getUpdateTime());
 		contractCost.setQuantityPeriod(contractCostModel.getQuantityPeriod());
 		contractCost.setParameterPeriod(contractCostModel.getParameterPeriod());
-		contractCost.setPaymentTerm(itemService.findById(contractCostModel.getPaymentTermId()));
-		contractCost.setBl(billLadingService.findById(contractCostModel.getBlId()));
-		contractCost.setPaymentRole(itemService.findById(contractCostModel.getPaymentRoleId()));
-		contractCost.setCostStage(itemService.findById(contractCostModel.getCostStageId()));
+		if (contractCostModel.getPaymentTermId() != null)
+			contractCost.setPaymentTerm(itemService.findById(contractCostModel.getPaymentTermId()));
+		if (contractCostModel.getBlId() != null)
+			contractCost.setBl(billLadingService.findById(contractCostModel.getBlId()));
+		if (contractCostModel.getPaymentRoleId() != null)
+			contractCost.setPaymentRole(itemService.findById(contractCostModel.getPaymentRoleId()));
+		if (contractCostModel.getCostStageId() != null)
+			contractCost.setCostStage(itemService.findById(contractCostModel.getCostStageId()));
 
 	}
 }

@@ -147,7 +147,8 @@ public class HistoryAspect {
 		// 完善历史记录中的数据
 		Integer version = baseHistoryRepository.countBySourceId(currentEntity.getId()) + 1;
 		historyObject.setVersion(version);
-		historyObject.setUpdateUserId(getCurrentUser().getId());
+		if (getCurrentUser() != null)
+			historyObject.setUpdateUserId(getCurrentUser().getId());
 		historyObject.setUpdateDate(new Date());
 		historyObject.setOperationType(operationType);
 		// 保存历史记录

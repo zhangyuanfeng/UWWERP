@@ -45,23 +45,27 @@ public class ContractShipmentEventController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractShipmentEventModel(
 			@RequestBody ContractShipmentEventModel contractShipmentEventModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByDatabaseNameAndDatabaseId(
-				contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getDatabaseId());
-		if (contractShipmentEvent == null) {
-			contractShipmentEvent = new ContractShipmentEvent();
+			// 判断是否已经存在
+			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByDatabaseNameAndDatabaseId(
+					contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getDatabaseId());
+			if (contractShipmentEvent == null) {
+				contractShipmentEvent = new ContractShipmentEvent();
+			}
+			// 开始赋值
+			buildContractShipmentEvent(contractShipmentEvent, contractShipmentEventModel);
+
+			// save操作
+			contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent);
+
+			return new SaveResultMessage("1000", "Receive ContractShipmentEvent successfully!",
+					contractShipmentEvent.getId(), apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractShipmentEvent unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractShipmentEvent(contractShipmentEvent, contractShipmentEventModel);
-
-		// save操作
-		contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent);
-
-		return new SaveResultMessage("1000", "Save ContractShipmentEvent successfully!", contractShipmentEvent.getId(),
-				apiConfiguration.getCurrentDatabaseName());
-
 	}
 
 	public void sendContractShipmentEvent(ContractShipmentEvent contractShipmentEvent) {
@@ -70,8 +74,8 @@ public class ContractShipmentEventController {
 
 		// 拼接URL
 		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
-				+ "/erp/api/contractresource/contractShipmentEvent";
-
+				+ "/erp/api/contractShipmentEvent/receive";
+		
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractShipmentEventModel,
 				SaveResultMessage.class);
@@ -139,33 +143,49 @@ public class ContractShipmentEventController {
 		contractShipmentEvent.setDatabaseName(contractShipmentEventModel.getDatabaseName());
 		contractShipmentEvent.setDetail(contractShipmentEventModel.getDetail());
 		contractShipmentEvent.setEventName(contractShipmentEventModel.getEventName());
-		contractShipmentEvent.setEventId(itemService.findById(contractShipmentEventModel.getEventId()));
+		if (contractShipmentEventModel.getEventId() != null)
+			contractShipmentEvent.setEventId(itemService.findById(contractShipmentEventModel.getEventId()));
 		contractShipmentEvent.setEventTime(contractShipmentEventModel.getEventTime());
-		contractShipmentEvent.setUpdatedBy(userService.findById(contractShipmentEventModel.getUpdatedById()));
+		if (contractShipmentEventModel.getUpdatedById() != null)
+			contractShipmentEvent.setUpdatedBy(userService.findById(contractShipmentEventModel.getUpdatedById()));
 		contractShipmentEvent.setUpdatedTime(contractShipmentEventModel.getUpdatedTime());
-		contractShipmentEvent.setContract(contractService.findById(contractShipmentEventModel.getContractId()));
+		if (contractShipmentEventModel.getContractId() != null)
+			contractShipmentEvent.setContract(contractService.findById(contractShipmentEventModel.getContractId()));
 		contractShipmentEvent.setContractresourceId(contractShipmentEventModel.getContractresourceId());
-		contractShipmentEvent.setVessel(shipService.findById(contractShipmentEventModel.getVesselId()));
-		contractShipmentEvent.setLocation(placeService.findById(contractShipmentEventModel.getLocationId()));
+		if (contractShipmentEventModel.getVesselId() != null)
+			contractShipmentEvent.setVessel(shipService.findById(contractShipmentEventModel.getVesselId()));
+		if (contractShipmentEventModel.getLocationId() != null)
+			contractShipmentEvent.setLocation(placeService.findById(contractShipmentEventModel.getLocationId()));
 		contractShipmentEvent.setParamenterUpdateNeed(contractShipmentEventModel.getParamenterUpdateNeed());
 		contractShipmentEvent.setDemurrageRate(contractShipmentEventModel.getDemurrageRate());
 		contractShipmentEvent.setDischargeRate(contractShipmentEventModel.getDischargeRate());
 		contractShipmentEvent.setInsuredAmount(contractShipmentEventModel.getInsuredAmount());
-		contractShipmentEvent.setInsuranceCover(itemService.findById(contractShipmentEventModel.getInsuranceCoverId()));
+		if (contractShipmentEventModel.getInsuranceCoverId() != null)
+			contractShipmentEvent
+					.setInsuranceCover(itemService.findById(contractShipmentEventModel.getInsuranceCoverId()));
 		contractShipmentEvent.setUponObl(contractShipmentEventModel.getUponObl());
-		contractShipmentEvent
-				.setAngetNominator(companyService.findById(contractShipmentEventModel.getAngetNominatorId()));
-		contractShipmentEvent.setDisportAgent(companyService.findById(contractShipmentEventModel.getDisportAgentId()));
-		contractShipmentEvent.setLoadingPort(portService.findById(contractShipmentEventModel.getLoadingPortId()));
-		contractShipmentEvent.setUnloadingPort(portService.findById(contractShipmentEventModel.getUnloadingPortId()));
-		contractShipmentEvent.setSubeventType(itemService.findById(contractShipmentEventModel.getSubeventTypeId()));
-		contractShipmentEvent.setCreateBy(userService.findById(contractShipmentEventModel.getCreateById()));
+		if (contractShipmentEventModel.getAngetNominatorId() != null)
+			contractShipmentEvent
+					.setAngetNominator(companyService.findById(contractShipmentEventModel.getAngetNominatorId()));
+		if (contractShipmentEventModel.getDisportAgentId() != null)
+			contractShipmentEvent
+					.setDisportAgent(companyService.findById(contractShipmentEventModel.getDisportAgentId()));
+		if (contractShipmentEventModel.getLoadingPortId() != null)
+			contractShipmentEvent.setLoadingPort(portService.findById(contractShipmentEventModel.getLoadingPortId()));
+		if (contractShipmentEventModel.getUnloadingPortId() != null)
+			contractShipmentEvent
+					.setUnloadingPort(portService.findById(contractShipmentEventModel.getUnloadingPortId()));
+		if (contractShipmentEventModel.getSubeventTypeId() != null)
+			contractShipmentEvent.setSubeventType(itemService.findById(contractShipmentEventModel.getSubeventTypeId()));
+		if (contractShipmentEventModel.getCreateById() != null)
+			contractShipmentEvent.setCreateBy(userService.findById(contractShipmentEventModel.getCreateById()));
 		contractShipmentEvent.setDischargeStart(contractShipmentEventModel.getDischargeStart());
 
 		contractShipmentEvent.setDischargeEnd(contractShipmentEventModel.getDischargeEnd());
 		contractShipmentEvent.setDhl(contractShipmentEventModel.getDhl());
-		contractShipmentEvent
-				.setConfirmLcBank(companyService.findById(contractShipmentEventModel.getConfirmLcBankId()));
+		if (contractShipmentEventModel.getConfirmLcBankId() != null)
+			contractShipmentEvent
+					.setConfirmLcBank(companyService.findById(contractShipmentEventModel.getConfirmLcBankId()));
 
 	}
 }

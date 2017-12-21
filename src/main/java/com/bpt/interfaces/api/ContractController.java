@@ -45,12 +45,11 @@ public class ContractController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractModel(@RequestBody ContractModel contractModel) {
-		Contract contract = null;
 		try {
 			// 省略对属性值的验证
 
 			// 判断是否已经存在
-			contract = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
+			Contract contract = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
 					contractModel.getDatabaseId());
 			if (contract == null) {
 				contract = new Contract();
@@ -60,13 +59,14 @@ public class ContractController {
 
 			// save操作
 			contract = contractService.save(contract);
+			return new SaveResultMessage("1000", "Receive Contract successfully!", contract.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new SaveResultMessage("0000", "Receive Contract unsuccessfully!");
 		}
 
-		return new SaveResultMessage("1000", "Receive Contract successfully!", contract.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContract(Contract contract) {

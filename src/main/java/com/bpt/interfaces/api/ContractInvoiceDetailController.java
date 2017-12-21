@@ -34,22 +34,27 @@ public class ContractInvoiceDetailController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractInvoiceDetailModel(
 			@RequestBody ContractInvoiceDetailModel contractInvoiceDetailModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService.findByDatabaseNameAndDatabaseId(
-				contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getDatabaseId());
-		if (contractInvoiceDetail == null) {
-			contractInvoiceDetail = new ContractInvoiceDetail();
+			// 判断是否已经存在
+			ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getDatabaseId());
+			if (contractInvoiceDetail == null) {
+				contractInvoiceDetail = new ContractInvoiceDetail();
+			}
+			// 开始赋值
+			buildContractInvoiceDetail(contractInvoiceDetail, contractInvoiceDetailModel);
+
+			// save操作
+			contractInvoiceDetail = contractInvoiceDetailService.save(contractInvoiceDetail);
+
+			return new SaveResultMessage("1000", "Receive ContractInvoiceDetail successfully!",
+					contractInvoiceDetail.getId(), apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractInvoiceDetail unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractInvoiceDetail(contractInvoiceDetail, contractInvoiceDetailModel);
-
-		// save操作
-		contractInvoiceDetail = contractInvoiceDetailService.save(contractInvoiceDetail);
-
-		return new SaveResultMessage("1000", "Save ContractInvoiceDetail successfully!", contractInvoiceDetail.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContractInvoiceDetail(ContractInvoiceDetail contractInvoiceDetail) {
@@ -95,10 +100,12 @@ public class ContractInvoiceDetailController {
 			ContractInvoiceDetailModel contractInvoiceDetailModel) {
 		contractInvoiceDetail.setDatabaseId(contractInvoiceDetailModel.getDatabaseId());
 		contractInvoiceDetail.setDatabaseName(contractInvoiceDetailModel.getDatabaseName());
-		contractInvoiceDetail
-				.setContractInvoice(contractInvoiceService.findById(contractInvoiceDetailModel.getContractInvoiceId()));
-		contractInvoiceDetail
-				.setContractCost(contractCostService.findById(contractInvoiceDetailModel.getContractCostId()));
+		if (contractInvoiceDetailModel.getContractInvoiceId() != null)
+			contractInvoiceDetail.setContractInvoice(
+					contractInvoiceService.findById(contractInvoiceDetailModel.getContractInvoiceId()));
+		if (contractInvoiceDetailModel.getContractCostId() != null)
+			contractInvoiceDetail
+					.setContractCost(contractCostService.findById(contractInvoiceDetailModel.getContractCostId()));
 		contractInvoiceDetail.setAmount(contractInvoiceDetailModel.getAmount());
 		contractInvoiceDetail.setCurrency(itemService.findById(contractInvoiceDetailModel.getCurrencyId()));
 		contractInvoiceDetail.setPercentage(contractInvoiceDetailModel.getPercentage());

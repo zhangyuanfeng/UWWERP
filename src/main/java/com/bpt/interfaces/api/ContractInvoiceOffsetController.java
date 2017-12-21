@@ -27,22 +27,27 @@ public class ContractInvoiceOffsetController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractInvoiceOffsetModel(
 			@RequestBody ContractInvoiceOffsetModel contractInvoiceOffsetModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractInvoiceOffset contractInvoiceOffset = contractInvoiceOffsetService.findByDatabaseNameAndDatabaseId(
-				contractInvoiceOffsetModel.getDatabaseName(), contractInvoiceOffsetModel.getDatabaseId());
-		if (contractInvoiceOffset == null) {
-			contractInvoiceOffset = new ContractInvoiceOffset();
+			// 判断是否已经存在
+			ContractInvoiceOffset contractInvoiceOffset = contractInvoiceOffsetService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceOffsetModel.getDatabaseName(), contractInvoiceOffsetModel.getDatabaseId());
+			if (contractInvoiceOffset == null) {
+				contractInvoiceOffset = new ContractInvoiceOffset();
+			}
+			// 开始赋值
+			buildContractInvoiceOffset(contractInvoiceOffset, contractInvoiceOffsetModel);
+
+			// save操作
+			contractInvoiceOffset = contractInvoiceOffsetService.save(contractInvoiceOffset);
+
+			return new SaveResultMessage("1000", "Receive ContractInvoiceOffset successfully!",
+					contractInvoiceOffset.getId(), apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractInvoiceOffset unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractInvoiceOffset(contractInvoiceOffset, contractInvoiceOffsetModel);
-
-		// save操作
-		contractInvoiceOffset = contractInvoiceOffsetService.save(contractInvoiceOffset);
-
-		return new SaveResultMessage("1000", "Save ContractInvoiceOffset successfully!", contractInvoiceOffset.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContractInvoiceOffset(ContractInvoiceOffset contractInvoiceOffset) {
@@ -86,10 +91,12 @@ public class ContractInvoiceOffsetController {
 			ContractInvoiceOffsetModel contractInvoiceOffsetModel) {
 		contractInvoiceOffset.setDatabaseId(contractInvoiceOffsetModel.getDatabaseId());
 		contractInvoiceOffset.setDatabaseName(contractInvoiceOffsetModel.getDatabaseName());
-		contractInvoiceOffset
-				.setContractInvoice(contractInvoiceService.findById(contractInvoiceOffsetModel.getContractInvoiceId()));
-		contractInvoiceOffset.setLinkContractInvoice(
-				contractInvoiceService.findById(contractInvoiceOffsetModel.getLinkContractInvoiceId()));
+		if (contractInvoiceOffsetModel.getContractInvoiceId() != null)
+			contractInvoiceOffset.setContractInvoice(
+					contractInvoiceService.findById(contractInvoiceOffsetModel.getContractInvoiceId()));
+		if (contractInvoiceOffsetModel.getLinkContractInvoiceId() != null)
+			contractInvoiceOffset.setLinkContractInvoice(
+					contractInvoiceService.findById(contractInvoiceOffsetModel.getLinkContractInvoiceId()));
 		contractInvoiceOffset.setAmount(contractInvoiceOffsetModel.getAmount());
 
 	}

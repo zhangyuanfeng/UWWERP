@@ -27,22 +27,27 @@ public class MarketElementController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveMarketElementModel(@RequestBody MarketElementModel marketElementModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		MarketElement marketElement = marketElementService.findByDatabaseNameAndDatabaseId(
-				marketElementModel.getDatabaseName(), marketElementModel.getDatabaseId());
-		if (marketElement == null) {
-			marketElement = new MarketElement();
+			// 判断是否已经存在
+			MarketElement marketElement = marketElementService.findByDatabaseNameAndDatabaseId(
+					marketElementModel.getDatabaseName(), marketElementModel.getDatabaseId());
+			if (marketElement == null) {
+				marketElement = new MarketElement();
+			}
+			// 开始赋值
+			buildMarketElement(marketElement, marketElementModel);
+
+			// save操作
+			marketElement = marketElementService.save(marketElement);
+
+			return new SaveResultMessage("1000", "Receive MarketElement successfully!", marketElement.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive MarketElement unsuccessfully!");
 		}
-		// 开始赋值
-		buildMarketElement(marketElement, marketElementModel);
-
-		// save操作
-		marketElement = marketElementService.save(marketElement);
-
-		return new SaveResultMessage("1000", "Save MarketElement successfully!", marketElement.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendMarketElement(MarketElement marketElement) {
@@ -67,22 +72,25 @@ public class MarketElementController {
 		marketElementService.save(marketElement);
 	}
 
-	private void buildMarketElement(MarketElement marketElement, MarketElementModel marketElementModel) {
-		marketElement.setDatabaseId(marketElementModel.getDatabaseId());
-		marketElement.setDatabaseName(marketElementModel.getDatabaseName());
-		marketElement.setElement(priceIndexService.findById(marketElementModel.getElementId()));
-		marketElement.setValue(marketElementModel.getValue());
-		marketElement.setDate(marketElementModel.getDate());
-	}
-
 	private MarketElementModel buildMarketElementModel(MarketElement marketElement) {
 		MarketElementModel marketElementModel = new MarketElementModel();
 		marketElementModel.setDatabaseId(marketElement.getId());
 		marketElementModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
-		marketElementModel.setElementId(marketElement.getElement().getId());
+		if (marketElement.getElement() != null)
+			marketElementModel.setElementId(marketElement.getElement().getId());
 		marketElementModel.setValue(marketElement.getValue());
 		marketElementModel.setDate(marketElement.getDate());
 
 		return marketElementModel;
 	}
+
+	private void buildMarketElement(MarketElement marketElement, MarketElementModel marketElementModel) {
+		marketElement.setDatabaseId(marketElementModel.getDatabaseId());
+		marketElement.setDatabaseName(marketElementModel.getDatabaseName());
+		if (marketElementModel.getElementId() != null)
+			marketElement.setElement(priceIndexService.findById(marketElementModel.getElementId()));
+		marketElement.setValue(marketElementModel.getValue());
+		marketElement.setDate(marketElementModel.getDate());
+	}
+
 }

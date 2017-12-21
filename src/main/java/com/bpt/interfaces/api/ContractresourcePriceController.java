@@ -30,23 +30,27 @@ public class ContractresourcePriceController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractresourcePriceModel(
 			@RequestBody ContractresourcePriceModel contractresourcePriceModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractResourcePrice contractResourcePrice = contractresourcePriceService.findByDatabaseNameAndDatabaseId(
-				contractresourcePriceModel.getDatabaseName(), contractresourcePriceModel.getDatabaseId());
-		if (contractResourcePrice == null) {
-			contractResourcePrice = new ContractResourcePrice();
+			// 判断是否已经存在
+			ContractResourcePrice contractResourcePrice = contractresourcePriceService.findByDatabaseNameAndDatabaseId(
+					contractresourcePriceModel.getDatabaseName(), contractresourcePriceModel.getDatabaseId());
+			if (contractResourcePrice == null) {
+				contractResourcePrice = new ContractResourcePrice();
+			}
+			// 开始赋值
+			buildContractResourcePrice(contractResourcePrice, contractresourcePriceModel);
+
+			// save操作
+			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
+
+			return new SaveResultMessage("1000", "Receive ContractresourcePrice successfully!",
+					contractResourcePrice.getId(), apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractresourcePrice unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractResourcePrice(contractResourcePrice, contractresourcePriceModel);
-
-		// save操作
-		contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
-
-		return new SaveResultMessage("1000", "Save ContractresourcePrice successfully!", contractResourcePrice.getId(),
-				apiConfiguration.getCurrentDatabaseName());
-
 	}
 
 	public void sendContractResourcePrice(ContractResourcePrice contractResourcePrice) {
@@ -93,12 +97,15 @@ public class ContractresourcePriceController {
 			ContractresourcePriceModel contractresourcePriceModel) {
 		contractResourcePrice.setDatabaseId(contractresourcePriceModel.getDatabaseId());
 		contractResourcePrice.setDatabaseName(contractresourcePriceModel.getDatabaseName());
-		contractResourcePrice.setContractResource(
-				contractresourceService.findById(contractresourcePriceModel.getContractResourceId()));
+		if (contractresourcePriceModel.getContractResourceId() != null)
+			contractResourcePrice.setContractResource(
+					contractresourceService.findById(contractresourcePriceModel.getContractResourceId()));
 		contractResourcePrice.setComponentDetail(contractresourcePriceModel.getComponentDetail());
 		contractResourcePrice.setComponentName(contractresourcePriceModel.getComponentName());
-		contractResourcePrice.setPriceType(itemService.findById(contractresourcePriceModel.getPriceTypeId()));
-		contractResourcePrice.setUomType(itemService.findById(contractresourcePriceModel.getUomTypeId()));
+		if (contractresourcePriceModel.getPriceTypeId() != null)
+			contractResourcePrice.setPriceType(itemService.findById(contractresourcePriceModel.getPriceTypeId()));
+		if (contractresourcePriceModel.getUomTypeId() != null)
+			contractResourcePrice.setUomType(itemService.findById(contractresourcePriceModel.getUomTypeId()));
 		contractResourcePrice.setPrecision(contractresourcePriceModel.getPrecision());
 		contractResourcePrice.setIsFloorPrice(contractresourcePriceModel.getIsFloorPrice());
 	}

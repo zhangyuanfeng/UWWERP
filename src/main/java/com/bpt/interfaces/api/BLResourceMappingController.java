@@ -30,22 +30,27 @@ public class BLResourceMappingController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveBLResourceMappingModel(@RequestBody BLResourceMappingModel bLResourceMappingModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		BLResourceMapping bLResourceMapping = bLResourceMappingService.findByDatabaseNameAndDatabaseId(
-				bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getDatabaseId());
-		if (bLResourceMapping == null) {
-			bLResourceMapping = new BLResourceMapping();
+			// 判断是否已经存在
+			BLResourceMapping bLResourceMapping = bLResourceMappingService.findByDatabaseNameAndDatabaseId(
+					bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getDatabaseId());
+			if (bLResourceMapping == null) {
+				bLResourceMapping = new BLResourceMapping();
+			}
+			// 开始赋值
+			buildBLResourceMapping(bLResourceMapping, bLResourceMappingModel);
+
+			// save操作
+			bLResourceMapping = bLResourceMappingService.save(bLResourceMapping);
+
+			return new SaveResultMessage("1000", "Receive BLResourceMapping successfully!", bLResourceMapping.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive BLResourceMapping unsuccessfully!");
 		}
-		// 开始赋值
-		buildBLResourceMapping(bLResourceMapping, bLResourceMappingModel);
-
-		// save操作
-		bLResourceMapping = bLResourceMappingService.save(bLResourceMapping);
-
-		return new SaveResultMessage("1000", "Save BLResourceMapping successfully!", bLResourceMapping.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendBLResourceMapping(BLResourceMapping bLResourceMapping) {
@@ -87,9 +92,11 @@ public class BLResourceMappingController {
 			BLResourceMappingModel bLResourceMappingModel) {
 		bLResourceMapping.setDatabaseId(bLResourceMappingModel.getDatabaseId());
 		bLResourceMapping.setDatabaseName(bLResourceMappingModel.getDatabaseName());
-		bLResourceMapping.setBl(billLadingService.findById(bLResourceMappingModel.getBlId()));
-		bLResourceMapping
-				.setContractResource(contractresourceService.findById(bLResourceMappingModel.getContractResourceId()));
+		if (bLResourceMappingModel.getBlId() != null)
+			bLResourceMapping.setBl(billLadingService.findById(bLResourceMappingModel.getBlId()));
+		if (bLResourceMappingModel.getContractResourceId() != null)
+			bLResourceMapping.setContractResource(
+					contractresourceService.findById(bLResourceMappingModel.getContractResourceId()));
 
 	}
 }

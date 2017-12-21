@@ -30,22 +30,27 @@ public class ContractCostDetailController {
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractCostDetailModel(
 			@RequestBody ContractCostDetailModel contractCostDetailModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ContractCostDetail contractCostDetail = contractCostDetailService.findByDatabaseNameAndDatabaseId(
-				contractCostDetailModel.getDatabaseName(), contractCostDetailModel.getDatabaseId());
-		if (contractCostDetail == null) {
-			contractCostDetail = new ContractCostDetail();
+			// 判断是否已经存在
+			ContractCostDetail contractCostDetail = contractCostDetailService.findByDatabaseNameAndDatabaseId(
+					contractCostDetailModel.getDatabaseName(), contractCostDetailModel.getDatabaseId());
+			if (contractCostDetail == null) {
+				contractCostDetail = new ContractCostDetail();
+			}
+			// 开始赋值
+			buildContractCostDetail(contractCostDetail, contractCostDetailModel);
+
+			// save操作
+			contractCostDetail = contractCostDetailService.save(contractCostDetail);
+
+			return new SaveResultMessage("1000", "Receive ContractCostDetail successfully!", contractCostDetail.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ContractCostDetail unsuccessfully!");
 		}
-		// 开始赋值
-		buildContractCostDetail(contractCostDetail, contractCostDetailModel);
-
-		// save操作
-		contractCostDetail = contractCostDetailService.save(contractCostDetail);
-
-		return new SaveResultMessage("1000", "Save ContractCostDetail successfully!", contractCostDetail.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendContractCostDetail(ContractCostDetail contractCostDetail) {
@@ -54,7 +59,7 @@ public class ContractCostDetailController {
 
 		// 拼接URL
 		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
-		+ "/erp/api/contractCostDetail/receive";
+				+ "/erp/api/contractCostDetail/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractCostDetailModel,
@@ -75,32 +80,38 @@ public class ContractCostDetailController {
 
 		contractCostDetailModel.setDatabaseId(contractCostDetail.getId());
 		contractCostDetailModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
-		contractCostDetailModel.setCostId(contractCostDetail.getCost().getId());
+		if (contractCostDetail.getCost() != null)
+			contractCostDetailModel.setCostId(contractCostDetail.getCost().getId());
 		contractCostDetailModel.setComponentName(contractCostDetail.getComponentName());
 		contractCostDetailModel.setComponentDetail(contractCostDetail.getComponentDetail());
 		contractCostDetailModel.setCalculateFormula(contractCostDetail.getCalculateFormula());
 		contractCostDetailModel.setCalculateUnitValue(contractCostDetail.getCalculateUnitValue());
 		contractCostDetailModel.setCalculateTotalValue(contractCostDetail.getCalculateTotalValue());
-		contractCostDetailModel.setUomTypeId(contractCostDetail.getUomType().getId());
+		if (contractCostDetail.getUomType() != null)
+			contractCostDetailModel.setUomTypeId(contractCostDetail.getUomType().getId());
 		contractCostDetailModel.setPrecision(contractCostDetail.getPrecision());
-		contractCostDetailModel.setPriceTypeId(contractCostDetail.getPriceType().getId());
+		if (contractCostDetail.getPriceType() != null)
+			contractCostDetailModel.setPriceTypeId(contractCostDetail.getPriceType().getId());
 
 		return contractCostDetailModel;
 	}
 
 	private void buildContractCostDetail(ContractCostDetail contractCostDetail,
 			ContractCostDetailModel contractCostDetailModel) {
-		
+
 		contractCostDetail.setDatabaseId(contractCostDetailModel.getDatabaseId());
 		contractCostDetail.setDatabaseName(contractCostDetailModel.getDatabaseName());
-		contractCostDetail.setCost(contractCostService.findById(contractCostDetailModel.getCostId()));
+		if (contractCostDetailModel.getCostId() != null)
+			contractCostDetail.setCost(contractCostService.findById(contractCostDetailModel.getCostId()));
 		contractCostDetail.setComponentName(contractCostDetailModel.getComponentName());
 		contractCostDetail.setComponentDetail(contractCostDetailModel.getComponentDetail());
 		contractCostDetail.setCalculateFormula(contractCostDetailModel.getCalculateFormula());
 		contractCostDetail.setCalculateUnitValue(contractCostDetailModel.getCalculateUnitValue());
 		contractCostDetail.setCalculateTotalValue(contractCostDetailModel.getCalculateTotalValue());
-		contractCostDetail.setUomType(itemService.findById(contractCostDetailModel.getUomTypeId()));
+		if (contractCostDetailModel.getUomTypeId() != null)
+			contractCostDetail.setUomType(itemService.findById(contractCostDetailModel.getUomTypeId()));
 		contractCostDetail.setPrecision(contractCostDetailModel.getPrecision());
-		contractCostDetail.setPriceType(itemService.findById(contractCostDetailModel.getPriceTypeId()));
+		if (contractCostDetailModel.getPriceTypeId() != null)
+			contractCostDetail.setPriceType(itemService.findById(contractCostDetailModel.getPriceTypeId()));
 	}
 }

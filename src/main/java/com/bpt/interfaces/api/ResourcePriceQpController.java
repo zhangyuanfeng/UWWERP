@@ -33,22 +33,27 @@ public class ResourcePriceQpController {
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveResourcePriceQpModel(@RequestBody ResourcePriceQpModel resourcePriceQpModel) {
-		// 省略对属性值的验证
+		try {
+			// 省略对属性值的验证
 
-		// 判断是否已经存在
-		ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByDatabaseNameAndDatabaseId(
-				resourcePriceQpModel.getDatabaseName(), resourcePriceQpModel.getDatabaseId());
-		if (resourcePriceQp == null) {
-			resourcePriceQp = new ResourcePriceQp();
+			// 判断是否已经存在
+			ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByDatabaseNameAndDatabaseId(
+					resourcePriceQpModel.getDatabaseName(), resourcePriceQpModel.getDatabaseId());
+			if (resourcePriceQp == null) {
+				resourcePriceQp = new ResourcePriceQp();
+			}
+			// 开始赋值
+			buildResourcePriceQp(resourcePriceQp, resourcePriceQpModel);
+
+			// save操作
+			resourcePriceQp = resourcePriceQPService.save(resourcePriceQp);
+
+			return new SaveResultMessage("1000", "Receive ResourcePriceQp successfully!", resourcePriceQp.getId(),
+					apiConfiguration.getCurrentDatabaseName());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new SaveResultMessage("0000", "Receive ResourcePriceQp unsuccessfully!");
 		}
-		// 开始赋值
-		buildResourcePriceQp(resourcePriceQp, resourcePriceQpModel);
-
-		// save操作
-		resourcePriceQp = resourcePriceQPService.save(resourcePriceQp);
-
-		return new SaveResultMessage("1000", "Save ResourcePriceQp successfully!", resourcePriceQp.getId(),
-				apiConfiguration.getCurrentDatabaseName());
 	}
 
 	public void sendResourcePriceQp(ResourcePriceQp resourcePriceQp) {
@@ -76,18 +81,22 @@ public class ResourcePriceQpController {
 	private ResourcePriceQpModel buildResourcePriceQpModel(ResourcePriceQp resourcePriceQp) {
 		ResourcePriceQpModel resourcePriceQpModel = new ResourcePriceQpModel();
 
-		resourcePriceQpModel.setDatabaseId(resourcePriceQp.getDatabaseId());
-		resourcePriceQpModel.setDatabaseName(resourcePriceQp.getDatabaseName());
+		resourcePriceQpModel.setDatabaseId(resourcePriceQp.getId());
+		resourcePriceQpModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		resourcePriceQpModel.setPrecisionValue(resourcePriceQp.getPrecisionValue());
 		resourcePriceQpModel.setDayAfter(resourcePriceQp.getDayAfter());
 		resourcePriceQpModel.setDayBefore(resourcePriceQp.getDayBefore());
 		resourcePriceQpModel.setStartDay(resourcePriceQp.getStartDay());
 		resourcePriceQpModel.setEndDay(resourcePriceQp.getEndDay());
-		resourcePriceQpModel.setPeriodTypeId(resourcePriceQp.getPeriodTypeId().getId());
-		resourcePriceQpModel.setPriceIndexNameId(resourcePriceQp.getPriceIndexNameId().getId());
+		if (resourcePriceQp.getPeriodTypeId() != null)
+			resourcePriceQpModel.setPeriodTypeId(resourcePriceQp.getPeriodTypeId().getId());
+		if (resourcePriceQp.getPriceIndexNameId() != null)
+			resourcePriceQpModel.setPriceIndexNameId(resourcePriceQp.getPriceIndexNameId().getId());
 		resourcePriceQpModel.setPriceIndexName(resourcePriceQp.getPriceIndexName());
-		resourcePriceQpModel.setReferenceEventId(resourcePriceQp.getReferenceEventId().getId());
-		resourcePriceQpModel.setContractResourcePriceId(resourcePriceQp.getContractResourcePrice().getId());
+		if (resourcePriceQp.getReferenceEventId() != null)
+			resourcePriceQpModel.setReferenceEventId(resourcePriceQp.getReferenceEventId().getId());
+		if (resourcePriceQp.getContractResourcePrice() != null)
+			resourcePriceQpModel.setContractResourcePriceId(resourcePriceQp.getContractResourcePrice().getId());
 
 		return resourcePriceQpModel;
 	}
@@ -100,12 +109,16 @@ public class ResourcePriceQpController {
 		resourcePriceQp.setDayBefore(resourcePriceQpModel.getDayBefore());
 		resourcePriceQp.setStartDay(resourcePriceQpModel.getStartDay());
 		resourcePriceQp.setEndDay(resourcePriceQpModel.getEndDay());
-		resourcePriceQp.setPeriodTypeId(itemService.findById(resourcePriceQpModel.getPeriodTypeId()));
-		resourcePriceQp.setPriceIndexNameId(priceIndexService.findById(resourcePriceQpModel.getPriceIndexNameId()));
+		if (resourcePriceQpModel.getPeriodTypeId() != null)
+			resourcePriceQp.setPeriodTypeId(itemService.findById(resourcePriceQpModel.getPeriodTypeId()));
+		if (resourcePriceQpModel.getPriceIndexNameId() != null)
+			resourcePriceQp.setPriceIndexNameId(priceIndexService.findById(resourcePriceQpModel.getPriceIndexNameId()));
 		resourcePriceQp.setPriceIndexName(resourcePriceQpModel.getPriceIndexName());
-		resourcePriceQp.setReferenceEventId(itemService.findById(resourcePriceQpModel.getReferenceEventId()));
-		resourcePriceQp.setContractResourcePrice(
-				contractresourcePriceService.findById(resourcePriceQpModel.getContractResourcePriceId()));
+		if (resourcePriceQpModel.getReferenceEventId() != null)
+			resourcePriceQp.setReferenceEventId(itemService.findById(resourcePriceQpModel.getReferenceEventId()));
+		if (resourcePriceQpModel.getContractResourcePriceId() != null)
+			resourcePriceQp.setContractResourcePrice(
+					contractresourcePriceService.findById(resourcePriceQpModel.getContractResourcePriceId()));
 	}
 
 }
