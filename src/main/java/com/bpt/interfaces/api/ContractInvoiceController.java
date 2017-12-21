@@ -1,8 +1,5 @@
 package com.bpt.interfaces.api;
 
-import java.math.BigDecimal;
-import java.util.Date;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,28 +8,19 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractInvoiceModel;
-import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
-import com.bpt.service.LongTermContractService;
-import com.bpt.service.PortService;
 import com.bpt.service.UserService;
 
 @RestController
 @RequestMapping(value = "/api/contractInvoice", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class ContractInvoiceController {
 
-	@Autowired
-	private ContractService contractService;
 	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
@@ -41,14 +29,6 @@ public class ContractInvoiceController {
 	private CompanyService companyService;
 	@Autowired
 	private UserService userService;
-	@Autowired
-	private ContractStatusService contractStatusService;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
@@ -79,7 +59,8 @@ public class ContractInvoiceController {
 		ContractInvoiceModel contractInvoiceModel = buildContractInvoiceModel(contractInvoice);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contractInvoice/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/contractInvoice/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractInvoiceModel,

@@ -59,7 +59,7 @@ public class ContractShipmentEventController {
 		// save操作
 		contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent);
 
-		return new SaveResultMessage("3000", "Save ContractShipmentEvent successfully!", contractShipmentEvent.getId(),
+		return new SaveResultMessage("1000", "Save ContractShipmentEvent successfully!", contractShipmentEvent.getId(),
 				apiConfiguration.getCurrentDatabaseName());
 
 	}
@@ -69,14 +69,14 @@ public class ContractShipmentEventController {
 		ContractShipmentEventModel contractShipmentEventModel = buildContractShipmentEventModel(contractShipmentEvent);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP()
-				+ ":8080/erp/api/contractresource/contractShipmentEvent";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/contractresource/contractShipmentEvent";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractShipmentEventModel,
 				SaveResultMessage.class);
 
-		if (!saveResultMessage.getCode().equals("3000")) {
+		if (!saveResultMessage.getCode().equals("1000")) {
 			throw new RuntimeException("api: ContractShipmentEvent Send Exception");
 		}
 

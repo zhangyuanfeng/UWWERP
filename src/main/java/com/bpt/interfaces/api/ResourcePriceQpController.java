@@ -8,48 +8,31 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.interfaces.api.message.SaveResultMessage;
-import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.interfaces.api.model.ResourcePriceQpModel;
-import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
-import com.bpt.service.PortService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
-import com.bpt.service.UserService;
 
 @RestController
 @RequestMapping(value = "/api/resourcePriceQp", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class ResourcePriceQpController {
 
 	@Autowired
-	private ContractService contractService;
-	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
-	private UserService userService;
-	@Autowired
-	private ContractStatusService contractStatusService;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
-	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
+	private PriceIndexService priceIndexService;
 
 	@RequestMapping(value = "/receive")
-	public SaveResultMessage receiveContractModel(@RequestBody ResourcePriceQpModel resourcePriceQpModel) {
+	public SaveResultMessage receiveResourcePriceQpModel(@RequestBody ResourcePriceQpModel resourcePriceQpModel) {
 		// 省略对属性值的验证
 
 		// 判断是否已经存在
@@ -73,14 +56,15 @@ public class ResourcePriceQpController {
 		ResourcePriceQpModel resourcePriceQpModel = buildResourcePriceQpModel(resourcePriceQp);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/resourcePriceQp/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/resourcePriceQp/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, resourcePriceQpModel,
 				SaveResultMessage.class);
 
 		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: Contract Send Exception");
+			throw new RuntimeException("api: ResourcePriceQp Send Exception");
 		}
 
 		// 调用成功
@@ -90,13 +74,38 @@ public class ResourcePriceQpController {
 	}
 
 	private ResourcePriceQpModel buildResourcePriceQpModel(ResourcePriceQp resourcePriceQp) {
-		// TODO Auto-generated method stub
-		return null;
+		ResourcePriceQpModel resourcePriceQpModel = new ResourcePriceQpModel();
+
+		resourcePriceQpModel.setDatabaseId(resourcePriceQp.getDatabaseId());
+		resourcePriceQpModel.setDatabaseName(resourcePriceQp.getDatabaseName());
+		resourcePriceQpModel.setPrecisionValue(resourcePriceQp.getPrecisionValue());
+		resourcePriceQpModel.setDayAfter(resourcePriceQp.getDayAfter());
+		resourcePriceQpModel.setDayBefore(resourcePriceQp.getDayBefore());
+		resourcePriceQpModel.setStartDay(resourcePriceQp.getStartDay());
+		resourcePriceQpModel.setEndDay(resourcePriceQp.getEndDay());
+		resourcePriceQpModel.setPeriodTypeId(resourcePriceQp.getPeriodTypeId().getId());
+		resourcePriceQpModel.setPriceIndexNameId(resourcePriceQp.getPriceIndexNameId().getId());
+		resourcePriceQpModel.setPriceIndexName(resourcePriceQp.getPriceIndexName());
+		resourcePriceQpModel.setReferenceEventId(resourcePriceQp.getReferenceEventId().getId());
+		resourcePriceQpModel.setContractResourcePriceId(resourcePriceQp.getContractResourcePrice().getId());
+
+		return resourcePriceQpModel;
 	}
 
 	private void buildResourcePriceQp(ResourcePriceQp resourcePriceQp, ResourcePriceQpModel resourcePriceQpModel) {
-		// TODO Auto-generated method stub
-
+		resourcePriceQp.setDatabaseId(resourcePriceQpModel.getDatabaseId());
+		resourcePriceQp.setDatabaseName(resourcePriceQpModel.getDatabaseName());
+		resourcePriceQp.setPrecisionValue(resourcePriceQpModel.getPrecisionValue());
+		resourcePriceQp.setDayAfter(resourcePriceQpModel.getDayAfter());
+		resourcePriceQp.setDayBefore(resourcePriceQpModel.getDayBefore());
+		resourcePriceQp.setStartDay(resourcePriceQpModel.getStartDay());
+		resourcePriceQp.setEndDay(resourcePriceQpModel.getEndDay());
+		resourcePriceQp.setPeriodTypeId(itemService.findById(resourcePriceQpModel.getPeriodTypeId()));
+		resourcePriceQp.setPriceIndexNameId(priceIndexService.findById(resourcePriceQpModel.getPriceIndexNameId()));
+		resourcePriceQp.setPriceIndexName(resourcePriceQpModel.getPriceIndexName());
+		resourcePriceQp.setReferenceEventId(itemService.findById(resourcePriceQpModel.getReferenceEventId()));
+		resourcePriceQp.setContractResourcePrice(
+				contractresourcePriceService.findById(resourcePriceQpModel.getContractResourcePriceId()));
 	}
 
 }

@@ -53,7 +53,8 @@ public class BLResourceMappingController {
 		BLResourceMappingModel bLResourceMappingModel = buildBLResourceMappingModel(bLResourceMapping);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/bLResourceMapping/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/bLResourceMapping/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, bLResourceMappingModel,

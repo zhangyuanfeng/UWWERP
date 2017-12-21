@@ -57,7 +57,8 @@ public class ContractInvoiceDetailController {
 		ContractInvoiceDetailModel contractInvoiceDetailModel = buildContractInvoiceDetailModel(contractInvoiceDetail);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contractInvoiceDetail/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/contractInvoiceDetail/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractInvoiceDetailModel,

@@ -44,7 +44,7 @@ public class ContractresourcePriceController {
 		// save操作
 		contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
 
-		return new SaveResultMessage("4000", "Save ContractresourcePrice successfully!", contractResourcePrice.getId(),
+		return new SaveResultMessage("1000", "Save ContractresourcePrice successfully!", contractResourcePrice.getId(),
 				apiConfiguration.getCurrentDatabaseName());
 
 	}
@@ -54,13 +54,14 @@ public class ContractresourcePriceController {
 		ContractresourcePriceModel contractresourcePriceModel = buildContractresourcePriceModel(contractResourcePrice);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contractresourcePrice/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/contractresourcePrice/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractresourcePriceModel,
 				SaveResultMessage.class);
 
-		if (!saveResultMessage.getCode().equals("4000")) {
+		if (!saveResultMessage.getCode().equals("1000")) {
 			throw new RuntimeException("api: ContractresourcePrice Send Exception");
 		}
 

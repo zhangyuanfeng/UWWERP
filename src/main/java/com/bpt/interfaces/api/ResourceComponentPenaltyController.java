@@ -8,48 +8,28 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ResourceComponentPenalty;
 import com.bpt.interfaces.api.message.SaveResultMessage;
-import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.interfaces.api.model.ResourceComponentPenaltyModel;
-import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
-import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentPenaltyService;
-import com.bpt.service.UserService;
+import com.bpt.service.ResourceComponentService;
 
 @RestController
 @RequestMapping(value = "/api/resourceComponentPenalty", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class ResourceComponentPenaltyController {
 
 	@Autowired
-	private ContractService contractService;
-	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
-	private CompanyService companyService;
-	@Autowired
-	private UserService userService;
-	@Autowired
-	private ContractStatusService contractStatusService;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
-	@Autowired
 	private ResourceComponentPenaltyService resourceComponentPenaltyService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	@RequestMapping(value = "/receive")
-	public SaveResultMessage receiveContractModel(
+	public SaveResultMessage receiveResourceComponentPenaltyModel(
 			@RequestBody ResourceComponentPenaltyModel resourceComponentPenaltyModel) {
 		// 省略对属性值的验证
 
@@ -76,14 +56,15 @@ public class ResourceComponentPenaltyController {
 				resourceComponentPenalty);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/resourceComponentPenalty/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/resourceComponentPenalty/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, resourceComponentPenaltyModel,
 				SaveResultMessage.class);
 
 		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: ResourceComponentPenaltyModel Send Exception");
+			throw new RuntimeException("api: ResourceComponentPenalty Send Exception");
 		}
 
 		// 调用成功
@@ -94,13 +75,38 @@ public class ResourceComponentPenaltyController {
 
 	private ResourceComponentPenaltyModel buildResourceComponentPenaltyModel(
 			ResourceComponentPenalty resourceComponentPenalty) {
-		// TODO Auto-generated method stub
-		return null;
+		ResourceComponentPenaltyModel resourceComponentPenaltyModel = new ResourceComponentPenaltyModel();
+
+		resourceComponentPenaltyModel.setDatabaseId(resourceComponentPenalty.getId());
+		resourceComponentPenaltyModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		resourceComponentPenaltyModel.setResourceComponentId(resourceComponentPenalty.getResourceComponent().getId());
+		resourceComponentPenaltyModel.setGreaterThan(resourceComponentPenalty.getGreaterThan());
+		resourceComponentPenaltyModel.setLessThan(resourceComponentPenalty.getLessThan());
+		resourceComponentPenaltyModel.setDetail(resourceComponentPenalty.getDetail());
+		resourceComponentPenaltyModel.setAdjustUnit(resourceComponentPenalty.getAdjustUnit());
+		resourceComponentPenaltyModel.setAdjustFactorPrice(resourceComponentPenalty.getAdjustFactorPrice());
+		resourceComponentPenaltyModel.setAdjustFactorUnitId(resourceComponentPenalty.getAdjustFactorUnit().getId());
+		resourceComponentPenaltyModel.setGreaterInclude(resourceComponentPenalty.getGreaterInclude());
+		resourceComponentPenaltyModel.setLessInclude(resourceComponentPenalty.getLessInclude());
+
+		return resourceComponentPenaltyModel;
 	}
 
 	private void buildResourceComponentPenalty(ResourceComponentPenalty resourceComponentPenalty,
 			ResourceComponentPenaltyModel resourceComponentPenaltyModel) {
-		// TODO Auto-generated method stub
+		resourceComponentPenalty.setDatabaseId(resourceComponentPenaltyModel.getDatabaseId());
+		resourceComponentPenalty.setDatabaseName(resourceComponentPenaltyModel.getDatabaseName());
+		resourceComponentPenalty.setResourceComponent(
+				resourceComponentService.findById(resourceComponentPenaltyModel.getResourceComponentId()));
+		resourceComponentPenalty.setGreaterThan(resourceComponentPenaltyModel.getGreaterThan());
+		resourceComponentPenalty.setLessThan(resourceComponentPenaltyModel.getLessThan());
+		resourceComponentPenalty.setDetail(resourceComponentPenaltyModel.getDetail());
+		resourceComponentPenalty.setAdjustUnit(resourceComponentPenaltyModel.getAdjustUnit());
+		resourceComponentPenalty.setAdjustFactorPrice(resourceComponentPenaltyModel.getAdjustFactorPrice());
+		resourceComponentPenalty
+				.setAdjustFactorUnit(itemService.findById(resourceComponentPenaltyModel.getAdjustFactorUnitId()));
+		resourceComponentPenalty.setGreaterInclude(resourceComponentPenaltyModel.getGreaterInclude());
+		resourceComponentPenalty.setLessInclude(resourceComponentPenaltyModel.getLessInclude());
 
 	}
 }

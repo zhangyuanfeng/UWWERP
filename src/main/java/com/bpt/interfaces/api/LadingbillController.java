@@ -8,45 +8,31 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
-import com.bpt.entity.Contract;
 import com.bpt.entity.Ladingbill;
 import com.bpt.interfaces.api.message.SaveResultMessage;
-import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.interfaces.api.model.LadingbillModel;
 import com.bpt.service.BillLadingService;
-import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
-import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.PortService;
-import com.bpt.service.UserService;
+import com.bpt.service.ShipService;
 
 @RestController
 @RequestMapping(value = "/api/ladingbill", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class LadingbillController {
 
 	@Autowired
-	private ContractService contractService;
-	@Autowired
 	private ApiConfiguration apiConfiguration;
-	@Autowired
-	private ItemService itemService;
-	@Autowired
-	private CompanyService companyService;
-	@Autowired
-	private UserService userService;
-	@Autowired
-	private ContractStatusService contractStatusService;
 	@Autowired
 	private PortService portService;
 	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
-	@Autowired
 	private BillLadingService billLadingService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ShipService shipService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveLadingbillModel(@RequestBody LadingbillModel ladingbillModel) {
@@ -73,13 +59,14 @@ public class LadingbillController {
 		LadingbillModel ladingbillModel = buildLadingbillModel(ladingbill);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contract/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/ladingbill/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, ladingbillModel, SaveResultMessage.class);
 
 		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: billLadingService Send Exception");
+			throw new RuntimeException("api: adingbill Send Exception");
 		}
 
 		// 调用成功
@@ -89,12 +76,38 @@ public class LadingbillController {
 	}
 
 	private LadingbillModel buildLadingbillModel(Ladingbill ladingbill) {
-		// TODO Auto-generated method stub
-		return null;
+		LadingbillModel ladingbillModel = new LadingbillModel();
+
+		ladingbillModel.setDatabaseId(ladingbill.getId());
+		ladingbillModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		ladingbillModel.setWeight(ladingbill.getWeight());
+		ladingbillModel.setResourceId(ladingbill.getResource().getId());
+		ladingbillModel.setBlRef(ladingbill.getBlRef());
+		ladingbillModel.setIssueDate(ladingbill.getIssueDate());
+		ladingbillModel.setIssuedPlace(ladingbill.getIssuedPlace());
+		ladingbillModel.setVesselId(ladingbill.getVessel().getId());
+		ladingbillModel.setLoadingPortId(ladingbill.getLoadingPort().getId());
+		ladingbillModel.setDischargePortId(ladingbill.getDischargePort().getId());
+		ladingbillModel.setEventId(ladingbill.getEvent().getId());
+		ladingbillModel.setStatus(ladingbill.getStatus());
+		ladingbillModel.setDetail(ladingbill.getDetail());
+
+		return ladingbillModel;
 	}
 
 	private void buildContract(Ladingbill ladingbill, LadingbillModel ladingbillModel) {
-		// TODO Auto-generated method stub
-
+		ladingbill.setDatabaseId(ladingbillModel.getDatabaseId());
+		ladingbill.setDatabaseName(ladingbillModel.getDatabaseName());
+		ladingbill.setWeight(ladingbillModel.getWeight());
+		ladingbill.setResource(contractresourceService.findById(ladingbillModel.getResourceId()));
+		ladingbill.setBlRef(ladingbillModel.getBlRef());
+		ladingbill.setIssueDate(ladingbillModel.getIssueDate());
+		ladingbill.setIssuedPlace(ladingbillModel.getIssuedPlace());
+		ladingbill.setVessel(shipService.findById(ladingbillModel.getVesselId()));
+		ladingbill.setLoadingPort(portService.findById(ladingbillModel.getLoadingPortId()));
+		ladingbill.setDischargePort(portService.findById(ladingbillModel.getDischargePortId()));
+		ladingbill.setEvent(contractShipmentEventService.findById(ladingbillModel.getEventId()));
+		ladingbill.setStatus(ladingbillModel.getStatus());
+		ladingbill.setDetail(ladingbillModel.getDetail());
 	}
 }

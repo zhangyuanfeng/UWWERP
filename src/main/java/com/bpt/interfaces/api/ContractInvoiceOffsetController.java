@@ -50,7 +50,8 @@ public class ContractInvoiceOffsetController {
 		ContractInvoiceOffsetModel contractInvoiceOffsetModel = buildContractInvoiceOffsetModel(contractInvoiceOffset);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contractInvoiceOffset/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/contractInvoiceOffset/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractInvoiceOffsetModel,

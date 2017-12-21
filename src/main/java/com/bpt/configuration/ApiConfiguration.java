@@ -15,6 +15,9 @@ public class ApiConfiguration {
 	@Value("${api.database.target.ip}")
 	private String targetDatabaseIP;
 
+	@Value("${api.database.target.port}")
+	private String targetDatabasePort;
+
 	public String getCurrentDatabaseName() {
 		return currentDatabaseName;
 	}
@@ -37,6 +40,14 @@ public class ApiConfiguration {
 
 	public void setTargetDatabaseIP(String targetDatabaseIP) {
 		this.targetDatabaseIP = targetDatabaseIP;
+	}
+
+	public String getTargetDatabasePort() {
+		return targetDatabasePort;
+	}
+
+	public void setTargetDatabasePort(String targetDatabasePort) {
+		this.targetDatabasePort = targetDatabasePort;
 	}
 
 }

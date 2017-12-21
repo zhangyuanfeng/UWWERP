@@ -53,7 +53,8 @@ public class ContractCostDetailController {
 		ContractCostDetailModel contractCostDetailModel = buildContractCostDetailModel(contractCostDetail);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contractCostDetail/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+		+ "/erp/api/contractCostDetail/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractCostDetailModel,

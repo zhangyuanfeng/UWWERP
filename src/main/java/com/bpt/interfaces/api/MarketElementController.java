@@ -8,45 +8,22 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
-import com.bpt.entity.Contract;
 import com.bpt.entity.MarketElement;
 import com.bpt.interfaces.api.message.SaveResultMessage;
-import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.interfaces.api.model.MarketElementModel;
-import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
-import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
 import com.bpt.service.MarketElementService;
-import com.bpt.service.PortService;
-import com.bpt.service.UserService;
+import com.bpt.service.PriceIndexService;
 
 @RestController
-@RequestMapping(value = "/api/narketElement", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
+@RequestMapping(value = "/api/marketElement", method = RequestMethod.POST, consumes = "application/json", produces = "application/json")
 public class MarketElementController {
 
 	@Autowired
-	private ContractService contractService;
-	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
-	private ItemService itemService;
-	@Autowired
-	private CompanyService companyService;
-	@Autowired
-	private UserService userService;
-	@Autowired
-	private ContractStatusService contractStatusService;
-	@Autowired
-	private PortService portService;
-	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
-	@Autowired
 	private MarketElementService marketElementService;
+	@Autowired
+	private PriceIndexService priceIndexService;
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveMarketElementModel(@RequestBody MarketElementModel marketElementModel) {
@@ -68,23 +45,20 @@ public class MarketElementController {
 				apiConfiguration.getCurrentDatabaseName());
 	}
 
-	private void buildMarketElement(MarketElement marketElement, MarketElementModel marketElementModel) {
-		// TODO Auto-generated method stub
-
-	}
-
 	public void sendMarketElement(MarketElement marketElement) {
 		// 转换成请求对象
 		MarketElementModel marketElementModel = buildMarketElementModel(marketElement);
 
 		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":8080/erp/api/contract/receive";
+		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
+				+ "/erp/api/marketElement/receive";
 
 		RestTemplate restTemplate = new RestTemplate();
-		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, marketElementModel, SaveResultMessage.class);
+		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, marketElementModel,
+				SaveResultMessage.class);
 
 		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: marketElementService Send Exception");
+			throw new RuntimeException("api: MarketElement Send Exception");
 		}
 
 		// 调用成功
@@ -93,8 +67,22 @@ public class MarketElementController {
 		marketElementService.save(marketElement);
 	}
 
+	private void buildMarketElement(MarketElement marketElement, MarketElementModel marketElementModel) {
+		marketElement.setDatabaseId(marketElementModel.getDatabaseId());
+		marketElement.setDatabaseName(marketElementModel.getDatabaseName());
+		marketElement.setElement(priceIndexService.findById(marketElementModel.getElementId()));
+		marketElement.setValue(marketElementModel.getValue());
+		marketElement.setDate(marketElementModel.getDate());
+	}
+
 	private MarketElementModel buildMarketElementModel(MarketElement marketElement) {
-		// TODO Auto-generated method stub
-		return null;
+		MarketElementModel marketElementModel = new MarketElementModel();
+		marketElementModel.setDatabaseId(marketElement.getId());
+		marketElementModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		marketElementModel.setElementId(marketElement.getElement().getId());
+		marketElementModel.setValue(marketElement.getValue());
+		marketElementModel.setDate(marketElement.getDate());
+
+		return marketElementModel;
 	}
 }

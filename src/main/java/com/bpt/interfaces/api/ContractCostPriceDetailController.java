@@ -45,7 +45,7 @@ public class ContractCostPriceDetailController {
 		// save操作
 		contractCostPriceDetail = contractCostPriceDetailService.save(contractCostPriceDetail);
 
-		return new SaveResultMessage("5000", "Save ContractCostPriceDetail successfully!",
+		return new SaveResultMessage("1000", "Save ContractCostPriceDetail successfully!",
 				contractCostPriceDetail.getId(), apiConfiguration.getCurrentDatabaseName());
 
 	}
@@ -63,7 +63,7 @@ public class ContractCostPriceDetailController {
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractCostPriceDetailModel,
 				SaveResultMessage.class);
 
-		if (!saveResultMessage.getCode().equals("5000")) {
+		if (!saveResultMessage.getCode().equals("1000")) {
 			throw new RuntimeException("api: ContractCostPriceDetail Send Exception");
 		}
 
