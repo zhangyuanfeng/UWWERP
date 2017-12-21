@@ -189,6 +189,8 @@ public class ApproveFile {
 			}
 
 			if (BL.getId() == null) {
+				blRef.append("This is the contract invoice.");
+				
 				Map<String, String> tmp = new HashMap<String, String>();
 				blTmpList.add(tmp);
 
