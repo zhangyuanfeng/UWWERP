@@ -50,6 +50,7 @@ import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -102,6 +103,13 @@ public class ApproveFile {
 
 		if (invoice.getCreateDate() != null)
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
+		
+		Set<String> quantityPeriod = new HashSet<String>();
+		quantityPeriod.add(StringConstants.Contract_Value);
+		quantityPeriod.add(StringConstants.ALL_ACTUAL);
+		quantityPeriod.add(StringConstants.ALL_LOAD);
+		quantityPeriod.add(StringConstants.ALL_DISPORT_CIQ);
+		quantityPeriod.add(StringConstants.ALL_DISPORT_SGS);
 
 		// BL
 		List<Map<String, String>> blTmpList = new ArrayList<>();
@@ -138,51 +146,51 @@ public class ApproveFile {
 					componentNameList.add(contractCost.getQuantityPeriodName());
 				}
 
+				List<Ladingbill> blList = new ArrayList<>();
 				if (contractCost.getBl() == null) {
+					String[] arr = StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
+					if (arr.length > 0) {
+						String ref = arr[0];
 
-					String periodName = "";
-					if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())
-							&& !contractCost.getQuantityPeriodName().toLowerCase().equals("contract value")) {
-						periodName = contractCost.getQuantityPeriodName();
+						// ERP-436
+						if (arr.length == 1 && quantityPeriod.contains(blRef)) {
+							blList.addAll(blService.findByResource(contractresource));
+						} else {
+							blList.add(blService.findByResourceAndBlRef(contractresource, ref));
+						}
 					}
 
-					if (periodName.equals("") && !StringUtils.isTrimEmpty(contractCost.getParameterPeriodName())
-							&& !contractCost.getParameterPeriodName().toLowerCase().equals("contract value")) {
-						periodName = contractCost.getParameterPeriodName();
-					}
-
-					StringTokenizer st = new StringTokenizer(periodName, "|");
-					Vector<String> elements = new Vector<>();
-					while (st.hasMoreElements()) {
-						elements.addElement(st.nextToken().trim());
-					}
-
-					if (elements.size() > 1) {
-						Ladingbill bl = blService.findByResourceAndBlRef(contractresource, (String) elements.get(0));
-
-						contractCost.setBl(bl);
+					arr = StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
+					if (arr.length > 0) {
+						blList.add(blService.findByResourceAndBlRef(contractresource, arr[0]));
 					}
 				}
 
-				if (contractCost.getBl() != null) {
-					if (BL.getId() == null)
-						BL = contractCost.getBl();
+				if (blList.size() > 0) {
+					for (Ladingbill bl : blList) {
+						if (bl == null) 
+							continue;
+						
+						BL = bl;
 
-					if (!blSet.contains(contractCost.getBl().getId())) {
-						blRef.append(blRef.toString().equals("") ? "" : ", ").append(contractCost.getBl().getBlRef());
+						if (!blSet.contains(bl.getId())) {
+							blRef.append(blRef.toString().equals("") ? "" : ", ").append(bl.getBlRef());
 
-						Map<String, String> tmp = new HashMap<String, String>();
-						blTmpList.add(tmp);
+							Map<String, String> tmp = new HashMap<String, String>();
+							blTmpList.add(tmp);
 
-						tmp.put("${blRef}", contractCost.getBl().getBlRef());
-						tmp.put("subiterator_name", contractCost.getBl().getBlRef());
+							tmp.put("${blRef}", bl.getBlRef());
+							tmp.put("subiterator_name", bl.getBlRef());
 
-						blSet.add(contractCost.getBl().getId());
+							blSet.add(bl.getId());
+						}
 					}
 				}
 			}
 
 			if (BL.getId() == null) {
+				blRef.append("This is the contract invoice.");
+				
 				Map<String, String> tmp = new HashMap<String, String>();
 				blTmpList.add(tmp);
 
