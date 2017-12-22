@@ -85,6 +85,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ConfirmDialog;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
@@ -258,20 +259,20 @@ public class ContractDetailMainView extends CustomComponent {
 	private DateField contractDateValue;
 	private ComboBox contractTypeValue;
 	private ComboBox longTermContractValue;
-	private ComboBox CounterpartyValue;
-	private ComboBox ICounterpartyValue;
-	private ComboBox SCounterpartyValue;
+	private ErpComboBox CounterpartyValue;
+	private ErpComboBox ICounterpartyValue;
+	private ErpComboBox SCounterpartyValue;
 	private ComboBox TraderValue;
 	private Label profitCenterLabel;
 	private ComboBox OperationUserValue;
-	private ComboBox BrokerValue;
+	private ErpComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox PaymentTermsValue;
 	private ComboBox regardCounterpartyValue;
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
 	private Label statusValue;
-	private ComboBox offerCounterpartyValue;
+	private ErpComboBox offerCounterpartyValue;
 	private DateField offerConfirmationDateValue;
 	private DateField createDateValue;
 	private DateField paymentDueDateDte;
@@ -1492,21 +1493,19 @@ public class ContractDetailMainView extends CustomComponent {
 		Label offerCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY + ":");
 		offerCounterparty.addStyleName("erp-form-label");
 
-		offerCounterpartyValue = new ComboBox();
+		offerCounterpartyValue = new ErpComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> offerCounterpartyValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
-		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
 		offerCounterpartyValue.setValue(contract.getOfferCounterparty());
 
 		// Contract Counterparty:
 		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY + ":");
 		Counterparty.addStyleName("erp-form-label");
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
@@ -1515,8 +1514,6 @@ public class ContractDetailMainView extends CustomComponent {
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		else
@@ -1545,30 +1542,26 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		Scounterparty.addStyleName("erp-form-label");
-		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue = new ErpComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> SCounterpartyValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
-		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
 		SCounterpartyValue.setValue(contract.getShipCounterpartyId());
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
 		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY + ":");
 		Icounterparty.addStyleName("erp-form-label");
-		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue = new ErpComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
 		List<Company> ICounterpartyValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
-		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
 
 		ICounterpartyValue.addValueChangeListener(e -> {
@@ -1612,15 +1605,13 @@ public class ContractDetailMainView extends CustomComponent {
 		// Broker
 		Label Broker = new Label(StringConstants.BROKER + ":");
 		Broker.addStyleName("erp-form-label");
-		BrokerValue = new ComboBox();
+		BrokerValue = new ErpComboBox();
 		BrokerValue.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
-		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BrokerValue.setItemCaptionPropertyId("companyCode");
 		BrokerValue.setValue(contract.getBroker());
 
 		// ****************************** Line 4 *****************************

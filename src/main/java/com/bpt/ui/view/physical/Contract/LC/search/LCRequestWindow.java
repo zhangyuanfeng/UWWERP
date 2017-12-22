@@ -18,6 +18,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -46,7 +47,7 @@ public class LCRequestWindow extends Window {
 	private ComboBox operationUserValue;
 	private BeanItemContainer<User> operationUserContainer;
 	// 客户Counter party
-	private ComboBox counterPartyValue;
+	private ErpComboBox counterPartyValue;
 	private BeanItemContainer<Company> counterPartyContainer;
 	// 制单日期从Key-in Date From
 	private DateField keyInDateFromValue;
@@ -66,7 +67,7 @@ public class LCRequestWindow extends Window {
 	// 信用证号 L/c No.
 	private TextField lcNoValue;
 	// 开证银行 Issuing bank
-	private ComboBox issuingBankValue;
+	private ErpComboBox issuingBankValue;
 	private BeanItemContainer<Company> issuingBankContainer;
 	// 财务经办 finace operater
 	private ComboBox finaceOperaterValue;
@@ -317,11 +318,9 @@ public class LCRequestWindow extends Window {
 		Label counterLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(counterLabel, 2, 1);
-		counterPartyValue = new ComboBox();
+		counterPartyValue = new ErpComboBox();
 		counterPartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterPartyValue.setContainerDataSource(counterPartyContainer);
-		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(counterPartyValue, 3, 1);
 		// 制单日期从Key-in Date From To
 		Label keyInDateFrom =new Label(StringConstants.Keyin_Date_From);
@@ -379,11 +378,9 @@ public class LCRequestWindow extends Window {
 		Label issuingBankLabel=new Label(StringConstants.Issuing_Bank);
 		issuingBankLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(issuingBankLabel,0,6);
-		issuingBankValue=new ComboBox();
+		issuingBankValue=new ErpComboBox();
 		issuingBankContainer=new BeanItemContainer<Company>(Company.class);
 		issuingBankValue.setContainerDataSource(issuingBankContainer);
-		issuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		issuingBankValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(issuingBankValue, 1, 6);
 		// 财务经办 finace operater
 		Label finaceOperaterLabel=new Label(StringConstants.Finance_Operater);

@@ -12,6 +12,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -38,7 +39,7 @@ public class InvoiceRequestWindow extends Window {
 	private TextField contractRefValue;
 	private TextField resourceRefValue;
 	private TextField invoiceRefValue;
-	private ComboBox counterPartyValue;
+	private ErpComboBox counterPartyValue;
 	private ComboBox operationUserValue;
 	private DateField applyDateFromValue;
 	private DateField applyDateToValue;
@@ -202,11 +203,9 @@ public class InvoiceRequestWindow extends Window {
 		// 合同方
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(counterPartyLabel, 0, 1);
-		counterPartyValue = new ComboBox();
+		counterPartyValue = new ErpComboBox();
 		counterPartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterPartyValue.setContainerDataSource(counterPartyContainer);
-		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(counterPartyValue, 1, 1);
 
 		// 申请日期From

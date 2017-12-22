@@ -12,6 +12,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.ui.component.FilteringCaption;
 
 /**
  * The persistent class for the port database table.
@@ -19,7 +20,7 @@ import com.bpt.aop.history.BaseEntity;
  */
 @Entity
 @NamedQuery(name = "Port.findAll", query = "SELECT p FROM Port p")
-public class Port implements Serializable, BaseEntity {
+public class Port implements Serializable, BaseEntity, FilteringCaption {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -30,7 +31,7 @@ public class Port implements Serializable, BaseEntity {
 	private String desc;
 
 	private String name;
-	
+
 	private String shortname;
 
 	// bi-directional many-to-one association to Place
@@ -71,8 +72,6 @@ public class Port implements Serializable, BaseEntity {
 	public void setPlace(Place place) {
 		this.place = place;
 	}
-	
-	
 
 	public String getShortname() {
 		return shortname;
@@ -137,6 +136,11 @@ public class Port implements Serializable, BaseEntity {
 		} else if (!place.equals(other.place))
 			return false;
 		return true;
+	}
+
+	@Override
+	public String getCaption() {
+		return shortname + " -- " + name;
 	}
 
 }

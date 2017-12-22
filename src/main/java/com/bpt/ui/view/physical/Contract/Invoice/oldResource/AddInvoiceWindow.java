@@ -56,6 +56,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
@@ -115,7 +116,7 @@ public class AddInvoiceWindow extends Window {
 	private ComboBox vesselNameValue;
 
 	private TextField invoiceRefValue;
-	private ComboBox counterpartyValue;
+	private ErpComboBox counterpartyValue;
 	private OptionGroup paymentRoleValue;
 
 	private ComboBox invoiceTypeValue;
@@ -731,7 +732,7 @@ public class AddInvoiceWindow extends Window {
 
 		Label counterParty = new Label(StringConstants.COUNTER_PARTY);
 		counterParty.addStyleName("erp-form-label");
-		counterpartyValue = new ComboBox();
+		counterpartyValue = new ErpComboBox();
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError(StringConstants.COUNTER_PARTY + " can not be null.");
 		counterpartyValue.addStyleName("erp-form-control");
@@ -739,8 +740,6 @@ public class AddInvoiceWindow extends Window {
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
 		counterpartyValue.addValueChangeListener(e -> {
 			try {

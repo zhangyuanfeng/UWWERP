@@ -26,6 +26,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -59,7 +60,7 @@ public class AddInsuranceWindow extends Window {
 	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private DateField issueDateValue;
-	private ComboBox companyValue;
+	private ErpComboBox companyValue;
 	private ComboBox resourceCostValue;
 	private BeanItemContainer<ContractCostVo> resourceCostContainer;
 	// private ComboBox insuranceCostValue;
@@ -123,13 +124,11 @@ public class AddInsuranceWindow extends Window {
 		issueDateValue = new DateField();
 
 		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
-		companyValue = new ComboBox();
+		companyValue = new ErpComboBox();
 		companyValue.setRequired(true);
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
-		companyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyValue.setItemCaptionPropertyId("companyCode");
 		companyValue.setNullSelectionAllowed(false);
 
 		Label resourceCost = new Label(StringConstants.Resource_Cost);

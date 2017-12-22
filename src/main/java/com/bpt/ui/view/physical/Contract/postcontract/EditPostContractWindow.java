@@ -20,6 +20,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -49,7 +50,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class EditPostContractWindow extends Window{
+public class EditPostContractWindow extends Window {
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
 	private TextField ContractRefValue;
@@ -58,13 +59,13 @@ public class EditPostContractWindow extends Window{
 	private DateField contractDateValue;
 	private DateField offerConfirmationDateValue;
 	private ComboBox contractTypeValue;
-	private ComboBox CounterpartyValue;
-	private ComboBox offerCounterpartyValue;
+	private ErpComboBox CounterpartyValue;
+	private ErpComboBox offerCounterpartyValue;
 	private ComboBox regardCounterpartyValue;
-	private ComboBox ICounterpartyValue;
-	private ComboBox SCounterpartyValue;
+	private ErpComboBox ICounterpartyValue;
+	private ErpComboBox SCounterpartyValue;
 	private ComboBox TraderValue;
-	private ComboBox BrokerValue;
+	private ErpComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox OperationUserValue;
 	private TextField ciqDueDateValue;
@@ -75,59 +76,58 @@ public class EditPostContractWindow extends Window{
 	private ComboBox TeamValue;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Button saveBtn;
-    @Autowired
+	@Autowired
 	private ItemService itemService;
-    @Autowired
+	@Autowired
 	private CompanyService companyService;
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private ContractService contractService;
-    @Autowired
-    private UserMemeberService userMemeberService;
-    
-    private Contract contract;
-	
+	@Autowired
+	private UserService userService;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private UserMemeberService userMemeberService;
+
+	private Contract contract;
+
 	@PostConstruct
-	public void init(){
+	public void init() {
 		initUI();
 		initEvent();
 	}
-	
-	public void initUI(){
+
+	public void initUI() {
 		setCaption(StringConstants.EDIT_CONTRACT);
 		center();
 		setModal(true);
-		Panel panel =new Panel();
+		Panel panel = new Panel();
 		setContent(panel);
-		
-		VerticalLayout mainLayout=new VerticalLayout();
+
+		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
-		
-		GridLayout gridInfo=buildGrid();
-		mainLayout.addComponent(gridInfo);	
-		
-		saveBtn=new Button(StringConstants.SAVE);
+
+		GridLayout gridInfo = buildGrid();
+		mainLayout.addComponent(gridInfo);
+
+		saveBtn = new Button(StringConstants.SAVE);
 		saveBtn.addStyleName("erp-btn erp-primary");
-		mainLayout.addComponent(saveBtn);	
+		mainLayout.addComponent(saveBtn);
 		mainLayout.setComponentAlignment(saveBtn, Alignment.MIDDLE_CENTER);
 	}
-	
-	public void initEvent(){
-		
+
+	public void initEvent() {
+
 		valueChangeEvent();
-		
-		
-		saveBtn.addClickListener(e->{
+
+		saveBtn.addClickListener(e -> {
 			if (!check())
 				return;
-             save();
+			save();
 		});
 	}
-	
-	//必输项判断
-	public  Boolean  check(){
+
+	// 必输项判断
+	public Boolean check() {
 		if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
 			NotificationUtil.error("Role can not be null");
 			return false;
@@ -155,9 +155,9 @@ public class EditPostContractWindow extends Window{
 
 		return true;
 	}
-	
-	//保存
-	public void save(){
+
+	// 保存
+	public void save() {
 		contract.setContractId(ContractRefValue.getValue());
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
@@ -220,7 +220,7 @@ public class EditPostContractWindow extends Window{
 		if (offerCounterpartyValue.getValue() != null)
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		if (paymentDueDatePre.getValue() == null )
+		if (paymentDueDatePre.getValue() == null)
 			contract.setPaymentDueDate(null);
 		else
 			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
@@ -232,16 +232,16 @@ public class EditPostContractWindow extends Window{
 		contract = contractService.save(contract);
 		saveAfter();
 	}
-	
-	public void saveAfter(){
-		close();		
-		PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+
+	public void saveAfter() {
+		close();
+		PostContractDetailView view = (PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(contract);
-		
+
 	}
-	
-	public GridLayout buildGrid(){
-		GridLayout grid=new GridLayout(6, 10);
+
+	public GridLayout buildGrid() {
+		GridLayout grid = new GridLayout(6, 10);
 		grid.setSpacing(true);
 		grid.addStyleName("erp-form");
 		// ****************************** Line 1 *****************************
@@ -280,19 +280,17 @@ public class EditPostContractWindow extends Window{
 		// Offer Counterparty
 		Label offerCounterparty = new Label(StringConstants.Offer_Counterparty);
 		offerCounterparty.addStyleName("erp-form-label");
-		offerCounterpartyValue = new ComboBox();
+		offerCounterpartyValue = new ErpComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> offerCounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
-		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// Contract Counterparty
 		Label Counterparty = new Label(StringConstants.Contract_Counterparty);
 		Counterparty.addStyleName("erp-form-label");
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
@@ -300,43 +298,37 @@ public class EditPostContractWindow extends Window{
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// LC issuer
 		Label Scounterparty = new Label(StringConstants.LC_Counterparty);
 		Scounterparty.addStyleName("erp-form-label");
-		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue = new ErpComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> SCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> SCounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
-		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
 		Label Icounterparty = new Label(StringConstants.Settlement_Counterparty);
 		Icounterparty.addStyleName("erp-form-label");
-		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue = new ErpComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
-		List<Company> ICounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> ICounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
-		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// Regard as Counterparty
 		Label regardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
 		regardCounterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> regardCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> regardCounterpartyValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -347,22 +339,21 @@ public class EditPostContractWindow extends Window{
 		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
 		for (Company company : companys) {
 			String caption = company.getCompanyNameCn() == null || company.getCompanyNameCn().equals("")
-					? company.getCompanyName() : company.getCompanyNameCn();
+					? company.getCompanyName()
+					: company.getCompanyNameCn();
 			regardCounterpartyValue.setItemCaption(company, caption);
 		}
 
 		// Broker
 		Label Broker = new Label(StringConstants.Broker);
 		Broker.addStyleName("erp-form-label");
-		BrokerValue = new ComboBox();
+		BrokerValue = new ErpComboBox();
 		BrokerValue.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+		List<Company> BrokerValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
-		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BrokerValue.setItemCaptionPropertyId("companyCode");
 
 		// ****************************** Line 4 *****************************
 		// Contract Date:
@@ -472,7 +463,7 @@ public class EditPostContractWindow extends Window{
 		paymentDueDatePre.setItemCaption("CD", StringConstants.CD);
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", StringConstants.DD);
-		
+
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("100px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
@@ -565,33 +556,33 @@ public class EditPostContractWindow extends Window{
 		grid.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 		return grid;
 	}
-	
-	public void initData(Contract contract){
-		this.contract =contract;
+
+	public void initData(Contract contract) {
+		this.contract = contract;
 		ContractRefValue.setValue(contract.getContractId());
 		roleValue.setValue(contract.getRoleId());
 		statusValue.setValue(contract.getStatusId().getStatusName());
 		offerCounterpartyValue.setValue(contract.getOfferCounterparty());
-		
-		if(contract.getCounterpartyId()!=null)
+
+		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		else
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
 
 		SCounterpartyValue.setValue(contract.getShipCounterpartyId());
-		
+
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
 
 		regardCounterpartyValue.select(contract.getRegardCounterpartyId());
 
 		BrokerValue.setValue(contract.getBroker());
-		
+
 		contractDateValue.setValue(contract.getContractDate());
-		
+
 		offerConfirmationDateValue.setValue(contract.getOfferConfirmationDate());
-		
+
 		contractTypeValue.setValue(contract.getContractTypeId());
-		
+
 		if (contract.getCounterpartyRef() != null && !contract.getCounterpartyRef().equals(""))
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 
@@ -599,15 +590,15 @@ public class EditPostContractWindow extends Window{
 			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
 
 		TraderValue.setValue(contract.getTraderId());
-		
+
 		TeamValue.setValue(contract.getCostCenter());
-		
+
 		OperationUserValue.setValue(contract.getOperationUserId());
-				
+
 		paymentDueDateTxt.setValue(contract.getPaymentDueDate());
-		
+
 		PaymentTermsValue.setValue(contract.getPaymentTermId());
-				
+
 		if (contract.getPaymentTermsRemarks() != null && !contract.getPaymentTermsRemarks().equals(""))
 			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
 
@@ -615,12 +606,10 @@ public class EditPostContractWindow extends Window{
 			strategyValue.setValue(contract.getStrategy());
 
 		if (contract.getAdditionalRemarks() != null && !contract.getAdditionalRemarks().equals(""))
-			additionalRemarksValue.setValue(contract.getAdditionalRemarks());		
+			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
 	}
-	
-	
-	
-	public void valueChangeEvent(){
+
+	public void valueChangeEvent() {
 		ContractRefValue.addValueChangeListener(e -> {
 			try {
 				ContractRefValue.validate();
@@ -661,32 +650,33 @@ public class EditPostContractWindow extends Window{
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
-				
+
 				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
 				if (teamList.size() <= 0) {
 					TeamValue.setValue(null);
 					TeamContainer.removeAllItems();
 				} else {
-					int i=0;
-					int j=0;
-					//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+					int i = 0;
+					int j = 0;
+					// 遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
+					// BU的container中
 					for (CompanyTeam companyTeam : teamList) {
 						if (TeamValue.getValue() != null) {
 							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
 							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
 								j++;
 								continue;
-							}else
+							} else
 								i++;
 						}
 					}
-					//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if(j>0 && i==0){
+					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+					if (j > 0 && i == 0) {
 						TeamValue.setValue(null);
 						TeamContainer.removeAllItems();
 						TeamContainer.addAll(teamList);
 					}
-					
+
 				}
 
 				// 设置标题

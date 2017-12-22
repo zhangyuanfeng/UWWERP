@@ -23,6 +23,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -52,10 +53,10 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 
 	private Button submitBtn;
 	private TextField paymentRef;
-	private ComboBox counterPartyBox;
+	private ErpComboBox counterPartyBox;
 	private TextField amount;
 	private ComboBox currencyBox;
-	private ComboBox bankBox;
+	private ErpComboBox bankBox;
 	private ComboBox accountBox;
 	private ComboBox modeBox;
 	private DateField paymentDate;
@@ -136,20 +137,16 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
-		counterPartyBox = new ComboBox();
+		counterPartyBox = new ErpComboBox();
 		counterPartyBox.setRequired(true);
 		counterPartyBox.setRequiredError("CounterParty can not be null");
 		List<Company> CounterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);	
-		counterPartyBox.setFilteringMode(FilteringMode.CONTAINS);
+
 		counterPartyBox.setNullSelectionAllowed(false);
 		counterPartyBox.addStyleName("erp-form-control");
-		for (Company company : CounterpartyValueList) {
-			counterPartyBox.setItemCaption(company, company.getCompanyCode() + " [" + company.getCompanyName() + "]");
-		}
 
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
@@ -183,7 +180,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
-		bankBox = new ComboBox();
+		bankBox = new ErpComboBox();
 		bankBox.setRequired(true);
 		bankBox.setRequiredError("Bank can not be null");
 		bankBox.addStyleName("erp-form-control");
@@ -194,8 +191,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
 		BankValueContainer.addAll(BankValueList);
 		bankBox.setContainerDataSource(BankValueContainer);
-		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		bankBox.setItemCaptionPropertyId("companyCode");
+
 		bankBox.setNullSelectionAllowed(false);
 
 		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);

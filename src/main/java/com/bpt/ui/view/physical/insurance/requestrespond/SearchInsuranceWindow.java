@@ -16,6 +16,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -43,7 +44,7 @@ public class SearchInsuranceWindow extends Window{
 	private TextField contractRefValue;
 	private TextField resourceRefValue;
 	private ComboBox operationUserValue;
-	private ComboBox counterPartyValue;
+	private ErpComboBox counterPartyValue;
 	private DateField startPayDateValue;
 	private DateField endPayDateValue;
 	private DateField startIssuDateValue;
@@ -294,14 +295,12 @@ public class SearchInsuranceWindow extends Window{
 		Label counteryPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(counteryPartyLabel, 0, 2);
-		counterPartyValue = new ComboBox();
+		counterPartyValue = new ErpComboBox();
 		List<Company> companyList = 
 				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId());
 		counterpartValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartValueContainer.addAll(companyList);
 		counterPartyValue.setContainerDataSource(counterpartValueContainer);
-		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		counterPartyValue.addStyleName("erp-form-control");
 		grid.addComponent(counterPartyValue, 1, 2);
 

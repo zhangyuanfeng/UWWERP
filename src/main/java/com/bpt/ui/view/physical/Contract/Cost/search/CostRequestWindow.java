@@ -16,6 +16,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -40,7 +41,7 @@ public class CostRequestWindow extends Window {
 	private TextField contractRefValue;
 	private ComboBox operationUserValue;
 	private ComboBox costTypeValue;
-	private ComboBox settlementPartyValue;
+	private ErpComboBox settlementPartyValue;
 	private DateField applyFromDateValue;
 	private DateField applyToDateValue;
 	private ComboBox vesselNameValue;
@@ -211,11 +212,9 @@ public class CostRequestWindow extends Window {
 		// 结算方
 		Label settlementPartyLabel = new Label(StringConstants.SETTLEMENT_PARTY);
 		gridLayout.addComponent(settlementPartyLabel, 0, 1);
-		settlementPartyValue = new ComboBox();
+		settlementPartyValue = new ErpComboBox();
 		settlementPartyContainer = new BeanItemContainer<Company>(Company.class);
 		settlementPartyValue.setContainerDataSource(settlementPartyContainer);
-		settlementPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		settlementPartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(settlementPartyValue, 1, 1);
 
 		// 业务员

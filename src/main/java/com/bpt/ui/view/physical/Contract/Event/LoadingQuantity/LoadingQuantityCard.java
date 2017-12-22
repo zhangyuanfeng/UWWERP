@@ -49,6 +49,7 @@ import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
@@ -127,8 +128,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private BeanItemContainer<Port> portOfLoadingContainer;
 	private BeanItemContainer<Port> portOfDischargeContainer;
 
-	private ComboBox portOfLoadingValue;
-	private ComboBox portOfDischargeValue;
+	private ErpComboBox portOfLoadingValue;
+	private ErpComboBox portOfDischargeValue;
 	private BeanItemContainer<BLResourceMapping> mappingContainer;
 	private Button addLadingbill;
 	private Table ladingBillTable;
@@ -673,13 +674,11 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
 
 		portOfLoadingContainer = new BeanItemContainer<Port>(Port.class);
-		portOfLoadingValue = new ComboBox();
+		portOfLoadingValue = new ErpComboBox();
 		portOfLoadingValue.setRequired(true);
 		portOfLoadingValue.setRequiredError("Port Of Loading can not be null.");
 		portOfLoadingValue.addStyleName("erp-form-control");
 		portOfLoadingValue.setContainerDataSource(portOfLoadingContainer);
-		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		portOfLoadingValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfLoadingValue, 1, 0);
 
 		// ****************************** Line 2 *****************************
@@ -689,11 +688,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		mainInfo.addComponent(portOfDischargeLabel, 0, 1);
 
 		portOfDischargeContainer = new BeanItemContainer<Port>(Port.class);
-		portOfDischargeValue = new ComboBox();
+		portOfDischargeValue = new ErpComboBox();
 		portOfDischargeValue.addStyleName("erp-form-control");
 		portOfDischargeValue.setContainerDataSource(portOfDischargeContainer);
-		portOfDischargeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		portOfDischargeValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfDischargeValue, 1, 1);
 
 		return mainInfo;

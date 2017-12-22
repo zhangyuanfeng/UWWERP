@@ -56,6 +56,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -96,7 +97,7 @@ import com.vaadin.ui.Window;
 public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private TextField PaymentRefValue;
-	private ComboBox CounterpartyValue;
+	private ErpComboBox CounterpartyValue;
 	private ComboBox OperationUserValue;
 	private TextField AmountValue;
 	private ComboBox CurrencyValue;
@@ -253,13 +254,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(CounterParty, 2, 0);
 
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
 		Label Requestor = new Label(StringConstants.Requestor);
