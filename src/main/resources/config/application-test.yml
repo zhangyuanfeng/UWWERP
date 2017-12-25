@@ -29,7 +29,7 @@ ftp:
   timeout: 2000
   stage: develop
 application:
-  defaultIntLE: PSU
+  defaultIntLE: BP
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP

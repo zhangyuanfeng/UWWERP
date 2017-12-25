@@ -92,11 +92,12 @@ public class ContractInvoiceOffsetController {
 		contractInvoiceOffset.setDatabaseId(contractInvoiceOffsetModel.getDatabaseId());
 		contractInvoiceOffset.setDatabaseName(contractInvoiceOffsetModel.getDatabaseName());
 		if (contractInvoiceOffsetModel.getContractInvoiceId() != null)
-			contractInvoiceOffset.setContractInvoice(
-					contractInvoiceService.findById(contractInvoiceOffsetModel.getContractInvoiceId()));
+			contractInvoiceOffset.setContractInvoice(contractInvoiceService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceOffsetModel.getDatabaseName(), contractInvoiceOffsetModel.getContractInvoiceId()));
 		if (contractInvoiceOffsetModel.getLinkContractInvoiceId() != null)
 			contractInvoiceOffset.setLinkContractInvoice(
-					contractInvoiceService.findById(contractInvoiceOffsetModel.getLinkContractInvoiceId()));
+					contractInvoiceService.findByDatabaseNameAndDatabaseId(contractInvoiceOffsetModel.getDatabaseName(),
+							contractInvoiceOffsetModel.getLinkContractInvoiceId()));
 		contractInvoiceOffset.setAmount(contractInvoiceOffsetModel.getAmount());
 
 	}

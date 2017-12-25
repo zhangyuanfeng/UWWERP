@@ -73,7 +73,8 @@ public class ContractInvoiceDetailController {
 			throw new RuntimeException("api: ContractInvoiceDetail Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractInvoiceDetail = contractInvoiceDetailService.findById(contractInvoiceDetail.getId());
 		contractInvoiceDetail.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractInvoiceDetail.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractInvoiceDetailService.save(contractInvoiceDetail);
@@ -101,11 +102,11 @@ public class ContractInvoiceDetailController {
 		contractInvoiceDetail.setDatabaseId(contractInvoiceDetailModel.getDatabaseId());
 		contractInvoiceDetail.setDatabaseName(contractInvoiceDetailModel.getDatabaseName());
 		if (contractInvoiceDetailModel.getContractInvoiceId() != null)
-			contractInvoiceDetail.setContractInvoice(
-					contractInvoiceService.findById(contractInvoiceDetailModel.getContractInvoiceId()));
+			contractInvoiceDetail.setContractInvoice(contractInvoiceService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getContractInvoiceId()));
 		if (contractInvoiceDetailModel.getContractCostId() != null)
-			contractInvoiceDetail
-					.setContractCost(contractCostService.findById(contractInvoiceDetailModel.getContractCostId()));
+			contractInvoiceDetail.setContractCost(contractCostService.findByDatabaseNameAndDatabaseId(
+					contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getContractCostId()));
 		contractInvoiceDetail.setAmount(contractInvoiceDetailModel.getAmount());
 		contractInvoiceDetail.setCurrency(itemService.findById(contractInvoiceDetailModel.getCurrencyId()));
 		contractInvoiceDetail.setPercentage(contractInvoiceDetailModel.getPercentage());

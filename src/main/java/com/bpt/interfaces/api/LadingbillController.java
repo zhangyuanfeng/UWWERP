@@ -74,7 +74,8 @@ public class LadingbillController {
 			throw new RuntimeException("api: adingbill Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		ladingbill = billLadingService.findById(ladingbill.getId());
 		ladingbill.setDatabaseName(saveResultMessage.getDatabaseName());
 		ladingbill.setDatabaseId(saveResultMessage.getDatabaseId());
 		billLadingService.save(ladingbill);
@@ -110,7 +111,8 @@ public class LadingbillController {
 		ladingbill.setDatabaseName(ladingbillModel.getDatabaseName());
 		ladingbill.setWeight(ladingbillModel.getWeight());
 		if (ladingbillModel.getResourceId() != null)
-			ladingbill.setResource(contractresourceService.findById(ladingbillModel.getResourceId()));
+			ladingbill.setResource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					ladingbillModel.getDatabaseName(), ladingbillModel.getResourceId()));
 		ladingbill.setBlRef(ladingbillModel.getBlRef());
 		ladingbill.setIssueDate(ladingbillModel.getIssueDate());
 		ladingbill.setIssuedPlace(ladingbillModel.getIssuedPlace());
@@ -121,7 +123,8 @@ public class LadingbillController {
 		if (ladingbillModel.getDischargePortId() != null)
 			ladingbill.setDischargePort(portService.findById(ladingbillModel.getDischargePortId()));
 		if (ladingbillModel.getEventId() != null)
-			ladingbill.setEvent(contractShipmentEventService.findById(ladingbillModel.getEventId()));
+			ladingbill.setEvent(contractShipmentEventService
+					.findByDatabaseNameAndDatabaseId(ladingbillModel.getDatabaseName(), ladingbillModel.getEventId()));
 		ladingbill.setStatus(ladingbillModel.getStatus());
 		ladingbill.setDetail(ladingbillModel.getDetail());
 	}

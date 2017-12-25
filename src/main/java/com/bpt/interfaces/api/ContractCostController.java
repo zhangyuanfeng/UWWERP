@@ -81,7 +81,8 @@ public class ContractCostController {
 			throw new RuntimeException("api: ContractCost Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractCost = contractCostService.findById(contractCost.getId());
 		contractCost.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractCost.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractCostService.save(contractCost);
@@ -153,10 +154,11 @@ public class ContractCostController {
 		if (contractCostModel.getCompanyId() != null)
 			contractCost.setCompany(companyService.findById(contractCostModel.getCompanyId()));
 		if (contractCostModel.getContractId() != null)
-			contractCost.setContract(contractService.findById(contractCostModel.getContractId()));
+			contractCost.setContract(contractService.findByDatabaseNameAndDatabaseId(
+					contractCostModel.getDatabaseName(), contractCostModel.getContractId()));
 		if (contractCostModel.getContractresourceId() != null)
-			contractCost
-					.setContractresource(contractresourceService.findById(contractCostModel.getContractresourceId()));
+			contractCost.setContractresource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					contractCostModel.getDatabaseName(), contractCostModel.getContractresourceId()));
 		if (contractCostModel.getCreateById() != null)
 			contractCost.setCreateBy(userService.findById(contractCostModel.getCreateById()));
 		contractCost.setCreateTime(contractCostModel.getCreateTime());
@@ -168,7 +170,8 @@ public class ContractCostController {
 		if (contractCostModel.getPaymentTermId() != null)
 			contractCost.setPaymentTerm(itemService.findById(contractCostModel.getPaymentTermId()));
 		if (contractCostModel.getBlId() != null)
-			contractCost.setBl(billLadingService.findById(contractCostModel.getBlId()));
+			contractCost.setBl(billLadingService.findByDatabaseNameAndDatabaseId(contractCostModel.getDatabaseName(),
+					contractCostModel.getBlId()));
 		if (contractCostModel.getPaymentRoleId() != null)
 			contractCost.setPaymentRole(itemService.findById(contractCostModel.getPaymentRoleId()));
 		if (contractCostModel.getCostStageId() != null)

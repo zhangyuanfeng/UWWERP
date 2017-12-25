@@ -37,7 +37,7 @@ public class ContractCostPriceDetailController {
 			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
 					.findByDatabaseNameAndDatabaseId(contractCostPriceDetailModel.getDatabaseName(),
 							contractCostPriceDetailModel.getDatabaseId());
-			
+
 			if (contractCostPriceDetail == null) {
 				contractCostPriceDetail = new ContractCostPriceDetail();
 			}
@@ -72,7 +72,8 @@ public class ContractCostPriceDetailController {
 			throw new RuntimeException("api: ContractCostPriceDetail Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractCostPriceDetail = contractCostPriceDetailService.findById(contractCostPriceDetail.getId());
 		contractCostPriceDetail.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractCostPriceDetail.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractCostPriceDetailService.save(contractCostPriceDetail);
@@ -99,8 +100,8 @@ public class ContractCostPriceDetailController {
 		contractCostPriceDetail.setDatabaseId(contractCostPriceDetailModel.getDatabaseId());
 		contractCostPriceDetail.setDatabaseName(contractCostPriceDetailModel.getDatabaseName());
 		if (contractCostPriceDetailModel.getResourcePriceId() != null)
-			contractCostPriceDetail.setResourcePrice(
-					contractresourcePriceService.findById(contractCostPriceDetailModel.getResourcePriceId()));
+			contractCostPriceDetail.setResourcePrice(contractresourcePriceService.findByDatabaseNameAndDatabaseId(
+					contractCostPriceDetailModel.getDatabaseName(), contractCostPriceDetailModel.getResourcePriceId()));
 		if (contractCostPriceDetailModel.getPriceIndexId() != null)
 			contractCostPriceDetail
 					.setPriceIndex(priceIndexService.findById(contractCostPriceDetailModel.getPriceIndexId()));

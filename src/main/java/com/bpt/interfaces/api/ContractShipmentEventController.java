@@ -9,11 +9,13 @@ import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractShipmentEventModel;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PortService;
@@ -41,6 +43,8 @@ public class ContractShipmentEventController {
 	private PlaceService placeService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractShipmentEventModel(
@@ -75,7 +79,7 @@ public class ContractShipmentEventController {
 		// 拼接URL
 		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
 				+ "/erp/api/contractShipmentEvent/receive";
-		
+
 		RestTemplate restTemplate = new RestTemplate();
 		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractShipmentEventModel,
 				SaveResultMessage.class);
@@ -84,7 +88,8 @@ public class ContractShipmentEventController {
 			throw new RuntimeException("api: ContractShipmentEvent Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractShipmentEvent = contractShipmentEventService.findById(contractShipmentEvent.getId());
 		contractShipmentEvent.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractShipmentEvent.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractShipmentEventService.save(contractShipmentEvent);
@@ -150,8 +155,15 @@ public class ContractShipmentEventController {
 			contractShipmentEvent.setUpdatedBy(userService.findById(contractShipmentEventModel.getUpdatedById()));
 		contractShipmentEvent.setUpdatedTime(contractShipmentEventModel.getUpdatedTime());
 		if (contractShipmentEventModel.getContractId() != null)
-			contractShipmentEvent.setContract(contractService.findById(contractShipmentEventModel.getContractId()));
-		contractShipmentEvent.setContractresourceId(contractShipmentEventModel.getContractresourceId());
+			contractShipmentEvent.setContract(contractService.findByDatabaseNameAndDatabaseId(
+					contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getContractId()));
+
+		if (contractShipmentEventModel.getContractresourceId() != null) {
+			Contractresource resource = contractresourceService.findByDatabaseNameAndDatabaseId(
+					contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getContractresourceId());
+			if (resource != null)
+				contractShipmentEvent.setContractresourceId(resource.getId());
+		}
 		if (contractShipmentEventModel.getVesselId() != null)
 			contractShipmentEvent.setVessel(shipService.findById(contractShipmentEventModel.getVesselId()));
 		if (contractShipmentEventModel.getLocationId() != null)

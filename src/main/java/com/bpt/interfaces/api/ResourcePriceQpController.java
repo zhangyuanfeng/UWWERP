@@ -72,7 +72,8 @@ public class ResourcePriceQpController {
 			throw new RuntimeException("api: ResourcePriceQp Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		resourcePriceQp = resourcePriceQPService.findById(resourcePriceQp.getId());
 		resourcePriceQp.setDatabaseName(saveResultMessage.getDatabaseName());
 		resourcePriceQp.setDatabaseId(saveResultMessage.getDatabaseId());
 		resourcePriceQPService.save(resourcePriceQp);
@@ -117,8 +118,8 @@ public class ResourcePriceQpController {
 		if (resourcePriceQpModel.getReferenceEventId() != null)
 			resourcePriceQp.setReferenceEventId(itemService.findById(resourcePriceQpModel.getReferenceEventId()));
 		if (resourcePriceQpModel.getContractResourcePriceId() != null)
-			resourcePriceQp.setContractResourcePrice(
-					contractresourcePriceService.findById(resourcePriceQpModel.getContractResourcePriceId()));
+			resourcePriceQp.setContractResourcePrice(contractresourcePriceService.findByDatabaseNameAndDatabaseId(
+					resourcePriceQpModel.getDatabaseName(), resourcePriceQpModel.getContractResourcePriceId()));
 	}
 
 }

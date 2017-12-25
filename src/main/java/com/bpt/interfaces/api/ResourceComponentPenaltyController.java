@@ -72,7 +72,8 @@ public class ResourceComponentPenaltyController {
 			throw new RuntimeException("api: ResourceComponentPenalty Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		resourceComponentPenalty = resourceComponentPenaltyService.findById(resourceComponentPenalty.getId());
 		resourceComponentPenalty.setDatabaseName(saveResultMessage.getDatabaseName());
 		resourceComponentPenalty.setDatabaseId(saveResultMessage.getDatabaseId());
 		resourceComponentPenaltyService.save(resourceComponentPenalty);
@@ -105,8 +106,9 @@ public class ResourceComponentPenaltyController {
 		resourceComponentPenalty.setDatabaseId(resourceComponentPenaltyModel.getDatabaseId());
 		resourceComponentPenalty.setDatabaseName(resourceComponentPenaltyModel.getDatabaseName());
 		if (resourceComponentPenaltyModel.getResourceComponentId() != null)
-			resourceComponentPenalty.setResourceComponent(
-					resourceComponentService.findById(resourceComponentPenaltyModel.getResourceComponentId()));
+			resourceComponentPenalty.setResourceComponent(resourceComponentService.findByDatabaseNameAndDatabaseId(
+					resourceComponentPenaltyModel.getDatabaseName(),
+					resourceComponentPenaltyModel.getResourceComponentId()));
 		resourceComponentPenalty.setGreaterThan(resourceComponentPenaltyModel.getGreaterThan());
 		resourceComponentPenalty.setLessThan(resourceComponentPenaltyModel.getLessThan());
 		resourceComponentPenalty.setDetail(resourceComponentPenaltyModel.getDetail());

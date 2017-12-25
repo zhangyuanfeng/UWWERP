@@ -66,7 +66,8 @@ public class MarketElementController {
 			throw new RuntimeException("api: MarketElement Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		marketElement = marketElementService.findById(marketElement.getId());
 		marketElement.setDatabaseName(saveResultMessage.getDatabaseName());
 		marketElement.setDatabaseId(saveResultMessage.getDatabaseId());
 		marketElementService.save(marketElement);

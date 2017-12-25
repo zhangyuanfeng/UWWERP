@@ -69,7 +69,8 @@ public class ContractresourcePriceController {
 			throw new RuntimeException("api: ContractresourcePrice Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractResourcePrice = contractresourcePriceService.findById(contractResourcePrice.getId());
 		contractResourcePrice.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractResourcePrice.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractresourcePriceService.save(contractResourcePrice);
@@ -98,8 +99,8 @@ public class ContractresourcePriceController {
 		contractResourcePrice.setDatabaseId(contractresourcePriceModel.getDatabaseId());
 		contractResourcePrice.setDatabaseName(contractresourcePriceModel.getDatabaseName());
 		if (contractresourcePriceModel.getContractResourceId() != null)
-			contractResourcePrice.setContractResource(
-					contractresourceService.findById(contractresourcePriceModel.getContractResourceId()));
+			contractResourcePrice.setContractResource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					contractresourcePriceModel.getDatabaseName(), contractresourcePriceModel.getContractResourceId()));
 		contractResourcePrice.setComponentDetail(contractresourcePriceModel.getComponentDetail());
 		contractResourcePrice.setComponentName(contractresourcePriceModel.getComponentName());
 		if (contractresourcePriceModel.getPriceTypeId() != null)

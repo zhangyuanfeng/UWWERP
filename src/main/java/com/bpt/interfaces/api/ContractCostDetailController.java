@@ -69,7 +69,8 @@ public class ContractCostDetailController {
 			throw new RuntimeException("api: ContractCostDetail Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractCostDetail = contractCostDetailService.findById(contractCostDetail.getId());
 		contractCostDetail.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractCostDetail.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractCostDetailService.save(contractCostDetail);
@@ -102,7 +103,8 @@ public class ContractCostDetailController {
 		contractCostDetail.setDatabaseId(contractCostDetailModel.getDatabaseId());
 		contractCostDetail.setDatabaseName(contractCostDetailModel.getDatabaseName());
 		if (contractCostDetailModel.getCostId() != null)
-			contractCostDetail.setCost(contractCostService.findById(contractCostDetailModel.getCostId()));
+			contractCostDetail.setCost(contractCostService.findByDatabaseNameAndDatabaseId(
+					contractCostDetailModel.getDatabaseName(), contractCostDetailModel.getCostId()));
 		contractCostDetail.setComponentName(contractCostDetailModel.getComponentName());
 		contractCostDetail.setComponentDetail(contractCostDetailModel.getComponentDetail());
 		contractCostDetail.setCalculateFormula(contractCostDetailModel.getCalculateFormula());

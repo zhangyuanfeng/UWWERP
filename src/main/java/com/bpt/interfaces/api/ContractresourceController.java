@@ -61,25 +61,31 @@ public class ContractresourceController {
 	}
 
 	public void sendContractresource(Contractresource contractresource) {
-		// 转换成请求对象
-		ContractresourceModel contractresourceModel = buildContractresourceModel(contractresource);
+		try {
+			// 转换成请求对象
+			ContractresourceModel contractresourceModel = buildContractresourceModel(contractresource);
 
-		// 拼接URL
-		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
-				+ "/erp/api/contractresource/receive";
+			// 拼接URL
+			String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":"
+					+ apiConfiguration.getTargetDatabasePort() + "/erp/api/contractresource/receive";
 
-		RestTemplate restTemplate = new RestTemplate();
-		SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractresourceModel,
-				SaveResultMessage.class);
+			RestTemplate restTemplate = new RestTemplate();
+			SaveResultMessage saveResultMessage = restTemplate.postForObject(url, contractresourceModel,
+					SaveResultMessage.class);
 
-		if (!saveResultMessage.getCode().equals("1000")) {
-			throw new RuntimeException("api: Contractresource Send Exception");
+			if (!saveResultMessage.getCode().equals("1000")) {
+				throw new RuntimeException("api: Contractresource Send Exception");
+			}
+
+			// 调用成功后更新数据，需要再查询一遍
+			contractresource = contractresourceService.findById(contractresource.getId());
+			contractresource.setDatabaseName(saveResultMessage.getDatabaseName());
+			contractresource.setDatabaseId(saveResultMessage.getDatabaseId());
+			contractresourceService.save(contractresource);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw new RuntimeException("Send Contractresource  Exception");
 		}
-
-		// 调用成功
-		contractresource.setDatabaseName(saveResultMessage.getDatabaseName());
-		contractresource.setDatabaseId(saveResultMessage.getDatabaseId());
-		contractresourceService.save(contractresource);
 	}
 
 	private ContractresourceModel buildContractresourceModel(Contractresource contractresource) {
@@ -100,7 +106,6 @@ public class ContractresourceController {
 		contractresourceModel.setTolerancePlus(contractresource.getTolerancePlus());
 		contractresourceModel.setPriceDetail(contractresource.getPriceDetail());
 		contractresourceModel.setPriceFormula(contractresource.getPriceFormula());
-		contractresourceModel.setResourceRef(contractresource.getResourceRef());
 		contractresourceModel.setCounterpartyResourceId(contractresource.getCounterpartyResourceId());
 		if (contractresource.getCurrency() != null)
 			contractresourceModel.setCurrencyId(contractresource.getCurrency().getId());
@@ -146,25 +151,31 @@ public class ContractresourceController {
 	private void buildContractresource(Contractresource contractresource, ContractresourceModel contractresourceModel) {
 		contractresource.setDatabaseId(contractresourceModel.getDatabaseId());
 		contractresource.setDatabaseName(contractresourceModel.getDatabaseName());
+
 		contractresource.setQuantity(contractresourceModel.getQuantity());
 		if (contractresourceModel.getUintId() != null)
 			contractresource.setUint(itemService.findById(contractresourceModel.getUintId()));
 		if (contractresourceModel.getPriceUintId() != null)
 			contractresource.setPriceUint(itemService.findById(contractresourceModel.getPriceUintId()));
 		contractresource.setBalQty(contractresourceModel.getBalQty());
-		if (contractresourceModel.getContractId() != null)
-			contractresource.setContract(contractService.findById(contractresourceModel.getContractId()));
+		// 查询出本地的合同
+		if (contractresource.getContract() == null)
+			contractresource.setContract(contractService.findByDatabaseNameAndDatabaseId(
+					contractresourceModel.getDatabaseName(), contractresourceModel.getContractId()));
+
 		if (contractresourceModel.getCommodityId() != null)
 			contractresource.setCommodity(commodityService.findById(contractresourceModel.getCommodityId()));
+		if (contractresource.getResourceRef() == null)
+			contractresource.setResourceRef(contractresourceService.findResourceRef(contractresource.getContract(),
+					contractresource.getCommodity()));
 		contractresource.setToleranceMinus(contractresourceModel.getToleranceMinus());
 		contractresource.setTolerancePlus(contractresourceModel.getTolerancePlus());
 		contractresource.setPriceDetail(contractresourceModel.getPriceDetail());
 		contractresource.setPriceFormula(contractresourceModel.getPriceFormula());
-		contractresource.setResourceRef(contractresourceModel.getResourceRef());
 		contractresource.setCounterpartyResourceId(contractresourceModel.getCounterpartyResourceId());
 		if (contractresourceModel.getCounterpartyResourceId() != null)
-			contractresource.setCounterpartyResource(
-					contractresourceService.findById(contractresourceModel.getCounterpartyResourceId()));
+			contractresource.setCounterpartyResource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					contractresourceModel.getDatabaseName(), contractresourceModel.getCounterpartyResourceId()));
 		if (contractresourceModel.getCurrencyId() != null)
 			contractresource.setCurrency(itemService.findById(contractresourceModel.getCurrencyId()));
 		contractresource.setProvisionalQPRemarks(contractresourceModel.getProvisionalQPRemarks());

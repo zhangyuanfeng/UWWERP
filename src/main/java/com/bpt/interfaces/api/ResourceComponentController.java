@@ -79,7 +79,8 @@ public class ResourceComponentController {
 			throw new RuntimeException("api: ResourceComponent Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		resourceComponent = resourceComponentService.findById(resourceComponent.getId());
 		resourceComponent.setDatabaseName(saveResultMessage.getDatabaseName());
 		resourceComponent.setDatabaseId(saveResultMessage.getDatabaseId());
 		resourceComponentService.save(resourceComponent);
@@ -121,15 +122,17 @@ public class ResourceComponentController {
 			resourceComponent
 					.setPriceComponent(priceIndexService.findById(resourceComponentModel.getPriceComponentId()));
 		if (resourceComponentModel.getContractresourceId() != null)
-			resourceComponent.setContractresource(
-					contractresourceService.findById(resourceComponentModel.getContractresourceId()));
+			resourceComponent.setContractresource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					resourceComponentModel.getDatabaseName(), resourceComponentModel.getContractresourceId()));
 		if (resourceComponentModel.getEventId() != null)
-			resourceComponent.setEvent(contractShipmentEventService.findById(resourceComponentModel.getEventId()));
+			resourceComponent.setEvent(contractShipmentEventService.findByDatabaseNameAndDatabaseId(
+					resourceComponentModel.getDatabaseName(), resourceComponentModel.getEventId()));
 		if (resourceComponentModel.getBlId() != null)
-			resourceComponent.setBl(billLadingService.findById(resourceComponentModel.getBlId()));
-		if (resourceComponentModel.getDisportDeclarationId() != null)
-			resourceComponent.setDisportDeclaration(
-					disportDeclarationService.findById(resourceComponentModel.getDisportDeclarationId()));
+			resourceComponent.setBl(billLadingService.findByDatabaseNameAndDatabaseId(
+					resourceComponentModel.getDatabaseName(), resourceComponentModel.getBlId()));
+		// if (resourceComponentModel.getDisportDeclarationId() != null)
+		// resourceComponent.setDisportDeclaration(
+		// disportDeclarationService.findById(resourceComponentModel.getDisportDeclarationId()));
 
 	}
 }

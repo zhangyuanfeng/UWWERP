@@ -75,7 +75,8 @@ public class ContractInvoiceController {
 			throw new RuntimeException("api: ContractInvoice Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractInvoice = contractInvoiceService.findById(contractInvoice.getId());
 		contractInvoice.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractInvoice.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractInvoiceService.save(contractInvoice);
@@ -137,8 +138,8 @@ public class ContractInvoiceController {
 		contractInvoice.setCreateTime(contractInvoiceModel.getCreateTime());
 		if (contractInvoiceModel.getUpdateById() != null)
 			contractInvoice.setUpdateBy(userService.findById(contractInvoiceModel.getUpdateById()));
-		if (contractInvoiceModel.getLcId() != null)
-			contractInvoice.setLc(lCService.findById(contractInvoiceModel.getLcId()));
+		// if (contractInvoiceModel.getLcId() != null)
+		// contractInvoice.setLc(lCService.findById(contractInvoiceModel.getLcId()));
 		contractInvoice.setUpdateTime(contractInvoiceModel.getUpdateTime());
 		contractInvoice.setCounterpartyRef(contractInvoiceModel.getCounterpartyRef());
 		if (contractInvoiceModel.getPaymentRoleId() != null)

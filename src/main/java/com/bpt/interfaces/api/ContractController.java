@@ -16,7 +16,6 @@ import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LongTermContractService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserService;
 
@@ -40,8 +39,6 @@ public class ContractController {
 	private PortService portService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
-	@Autowired
-	private LongTermContractService longTermContractService;
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractModel(@RequestBody ContractModel contractModel) {
@@ -86,12 +83,14 @@ public class ContractController {
 				throw new RuntimeException("api: Contract Send Exception");
 			}
 
-			// 调用成功
+			// 调用成功后更新数据，需要再查询一遍
+			contract = contractService.findById(contract.getId());
 			contract.setDatabaseName(saveResultMessage.getDatabaseName());
 			contract.setDatabaseId(saveResultMessage.getDatabaseId());
 			contractService.save(contract);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw new RuntimeException("Send Contract  Exception");
 		}
 
 	}
@@ -100,7 +99,6 @@ public class ContractController {
 		ContractModel contractModel = new ContractModel();
 
 		contractModel.setContractDate(contract.getContractDate());
-		contractModel.setContractId(contract.getContractId());
 		if (contract.getContractTypeId() != null)
 			contractModel.setContractTypeId(contract.getContractTypeId().getId());
 		if (contract.getCounterpartyId() != null)
@@ -171,7 +169,9 @@ public class ContractController {
 
 	private void buildContract(Contract contract, ContractModel contractModel) {
 		contract.setContractDate(contractModel.getContractDate());
-		contract.setContractId(contractModel.getContractId());
+		if (contract.getContractId() == null)
+			contract.setContractId(
+					contractService.findContractSequeue(itemService.findById(contractModel.getRoleId())));
 		if (contractModel.getContractTypeId() != null)
 			contract.setContractTypeId(itemService.findById(contractModel.getContractTypeId()));
 		if (contractModel.getCounterpartyId() != null)
@@ -232,8 +232,8 @@ public class ContractController {
 		contract.setLongTermAmount(contractModel.getLongTermAmount());
 		if (contractModel.getProfitCenterId() != null)
 			contract.setProfitCenter(companyTeamService.findById(contractModel.getProfitCenterId()));
-		if (contractModel.getLongTermContractId() != null)
-			contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
+		// if (contractModel.getLongTermContractId() != null)
+		// contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
 		contract.setSignedDate(contractModel.getSignedDate());
 		contract.setDatabaseId(contractModel.getDatabaseId());
 		contract.setDatabaseName(contractModel.getDatabaseName());

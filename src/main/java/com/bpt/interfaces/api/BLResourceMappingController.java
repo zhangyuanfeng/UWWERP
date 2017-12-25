@@ -69,7 +69,8 @@ public class BLResourceMappingController {
 			throw new RuntimeException("api: BLResourceMapping Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		bLResourceMapping = bLResourceMappingService.findById(bLResourceMapping.getId());
 		bLResourceMapping.setDatabaseName(saveResultMessage.getDatabaseName());
 		bLResourceMapping.setDatabaseId(saveResultMessage.getDatabaseId());
 		bLResourceMappingService.save(bLResourceMapping);
@@ -93,10 +94,11 @@ public class BLResourceMappingController {
 		bLResourceMapping.setDatabaseId(bLResourceMappingModel.getDatabaseId());
 		bLResourceMapping.setDatabaseName(bLResourceMappingModel.getDatabaseName());
 		if (bLResourceMappingModel.getBlId() != null)
-			bLResourceMapping.setBl(billLadingService.findById(bLResourceMappingModel.getBlId()));
+			bLResourceMapping.setBl(billLadingService.findByDatabaseNameAndDatabaseId(
+					bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getBlId()));
 		if (bLResourceMappingModel.getContractResourceId() != null)
-			bLResourceMapping.setContractResource(
-					contractresourceService.findById(bLResourceMappingModel.getContractResourceId()));
+			bLResourceMapping.setContractResource(contractresourceService.findByDatabaseNameAndDatabaseId(
+					bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getContractResourceId()));
 
 	}
 }
