@@ -14,7 +14,6 @@ import com.bpt.interfaces.api.model.ResourceComponentModel;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
-import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 
@@ -32,8 +31,6 @@ public class ResourceComponentController {
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private DisportDeclarationService disportDeclarationService;
-	@Autowired
 	private BillLadingService billLadingService;
 	@Autowired
 	private PriceIndexService priceIndexService;
@@ -43,11 +40,12 @@ public class ResourceComponentController {
 		try {
 			// 省略对属性值的验证
 
+			ResourceComponent resourceComponent = new ResourceComponent();
 			// 判断是否已经存在
-			ResourceComponent resourceComponent = resourceComponentService.findByDatabaseNameAndDatabaseId(
+			ResourceComponent entity = resourceComponentService.findByDatabaseNameAndDatabaseId(
 					resourceComponentModel.getDatabaseName(), resourceComponentModel.getDatabaseId());
-			if (resourceComponent == null) {
-				resourceComponent = new ResourceComponent();
+			if (entity != null) {
+				resourceComponent.setId(entity.getId());
 			}
 			// 开始赋值
 			buildResourceComponent(resourceComponent, resourceComponentModel);

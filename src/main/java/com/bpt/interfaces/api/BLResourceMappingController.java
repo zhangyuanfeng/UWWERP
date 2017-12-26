@@ -33,11 +33,12 @@ public class BLResourceMappingController {
 		try {
 			// 省略对属性值的验证
 
+			BLResourceMapping bLResourceMapping = new BLResourceMapping();
 			// 判断是否已经存在
-			BLResourceMapping bLResourceMapping = bLResourceMappingService.findByDatabaseNameAndDatabaseId(
+			BLResourceMapping entity = bLResourceMappingService.findByDatabaseNameAndDatabaseId(
 					bLResourceMappingModel.getDatabaseName(), bLResourceMappingModel.getDatabaseId());
-			if (bLResourceMapping == null) {
-				bLResourceMapping = new BLResourceMapping();
+			if (entity != null) {
+				bLResourceMapping.setId(entity.getId());
 			}
 			// 开始赋值
 			buildBLResourceMapping(bLResourceMapping, bLResourceMappingModel);

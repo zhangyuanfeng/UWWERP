@@ -45,11 +45,12 @@ public class ContractCostController {
 		try {
 			// 省略对属性值的验证
 
+			ContractCost contractCost = new ContractCost();
 			// 判断是否已经存在
-			ContractCost contractCost = contractCostService.findByDatabaseNameAndDatabaseId(
+			ContractCost entity = contractCostService.findByDatabaseNameAndDatabaseId(
 					contractCostModel.getDatabaseName(), contractCostModel.getDatabaseId());
-			if (contractCost == null) {
-				contractCost = new ContractCost();
+			if (entity != null) {
+				contractCost.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractCost(contractCost, contractCostModel);

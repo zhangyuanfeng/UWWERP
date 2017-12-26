@@ -33,13 +33,12 @@ public class ContractCostPriceDetailController {
 		try {
 			// 省略对属性值的验证
 
+			ContractCostPriceDetail contractCostPriceDetail = new ContractCostPriceDetail();
 			// 判断是否已经存在
-			ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
-					.findByDatabaseNameAndDatabaseId(contractCostPriceDetailModel.getDatabaseName(),
-							contractCostPriceDetailModel.getDatabaseId());
-
-			if (contractCostPriceDetail == null) {
-				contractCostPriceDetail = new ContractCostPriceDetail();
+			ContractCostPriceDetail entity = contractCostPriceDetailService.findByDatabaseNameAndDatabaseId(
+					contractCostPriceDetailModel.getDatabaseName(), contractCostPriceDetailModel.getDatabaseId());
+			if (entity != null) {
+				contractCostPriceDetail.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractresource(contractCostPriceDetail, contractCostPriceDetailModel);

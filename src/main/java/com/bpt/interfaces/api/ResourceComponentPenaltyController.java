@@ -34,12 +34,12 @@ public class ResourceComponentPenaltyController {
 		try {
 			// 省略对属性值的验证
 
+			ResourceComponentPenalty resourceComponentPenalty = new ResourceComponentPenalty();
 			// 判断是否已经存在
-			ResourceComponentPenalty resourceComponentPenalty = resourceComponentPenaltyService
-					.findByDatabaseNameAndDatabaseId(resourceComponentPenaltyModel.getDatabaseName(),
-							resourceComponentPenaltyModel.getDatabaseId());
-			if (resourceComponentPenalty == null) {
-				resourceComponentPenalty = new ResourceComponentPenalty();
+			ResourceComponentPenalty entity = resourceComponentPenaltyService.findByDatabaseNameAndDatabaseId(
+					resourceComponentPenaltyModel.getDatabaseName(), resourceComponentPenaltyModel.getDatabaseId());
+			if (entity != null) {
+				resourceComponentPenalty.setId(entity.getId());
 			}
 			// 开始赋值
 			buildResourceComponentPenalty(resourceComponentPenalty, resourceComponentPenaltyModel);

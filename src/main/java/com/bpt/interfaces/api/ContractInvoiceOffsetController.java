@@ -30,11 +30,12 @@ public class ContractInvoiceOffsetController {
 		try {
 			// 省略对属性值的验证
 
+			ContractInvoiceOffset contractInvoiceOffset = new ContractInvoiceOffset();
 			// 判断是否已经存在
-			ContractInvoiceOffset contractInvoiceOffset = contractInvoiceOffsetService.findByDatabaseNameAndDatabaseId(
+			ContractInvoiceOffset entity = contractInvoiceOffsetService.findByDatabaseNameAndDatabaseId(
 					contractInvoiceOffsetModel.getDatabaseName(), contractInvoiceOffsetModel.getDatabaseId());
-			if (contractInvoiceOffset == null) {
-				contractInvoiceOffset = new ContractInvoiceOffset();
+			if (entity != null) {
+				contractInvoiceOffset.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractInvoiceOffset(contractInvoiceOffset, contractInvoiceOffsetModel);
@@ -66,7 +67,8 @@ public class ContractInvoiceOffsetController {
 			throw new RuntimeException("api: ContractInvoiceOffset Send Exception");
 		}
 
-		// 调用成功
+		// 调用成功后更新数据，需要再查询一遍
+		contractInvoiceOffset = contractInvoiceOffsetService.findById(contractInvoiceOffset.getId());
 		contractInvoiceOffset.setDatabaseName(saveResultMessage.getDatabaseName());
 		contractInvoiceOffset.setDatabaseId(saveResultMessage.getDatabaseId());
 		contractInvoiceOffsetService.save(contractInvoiceOffset);

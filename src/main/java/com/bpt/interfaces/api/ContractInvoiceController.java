@@ -1,5 +1,7 @@
 package com.bpt.interfaces.api;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -8,13 +10,19 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
 import com.bpt.configuration.ApiConfiguration;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractInvoiceModel;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.LCService;
 import com.bpt.service.UserService;
 
 @RestController
@@ -32,18 +40,24 @@ public class ContractInvoiceController {
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
-	private LCService lCService;
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractInvoiceModel(@RequestBody ContractInvoiceModel contractInvoiceModel) {
 		try {
 			// 省略对属性值的验证
 
+			ContractInvoice contractInvoice = new ContractInvoice();
 			// 判断是否已经存在
-			ContractInvoice contractInvoice = contractInvoiceService.findByDatabaseNameAndDatabaseId(
+			ContractInvoice entity = contractInvoiceService.findByDatabaseNameAndDatabaseId(
 					contractInvoiceModel.getDatabaseName(), contractInvoiceModel.getDatabaseId());
-			if (contractInvoice == null) {
-				contractInvoice = new ContractInvoice();
+			if (entity != null) {
+				contractInvoice.setId(entity.getId());
+				contractInvoice.setInvoiceRef(entity.getInvoiceRef());
 			}
 			// 开始赋值
 			buildContractInvoice(contractInvoice, contractInvoiceModel);
@@ -87,7 +101,7 @@ public class ContractInvoiceController {
 		contractInvoiceModel.setDatabaseId(contractInvoice.getId());
 		contractInvoiceModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		contractInvoiceModel.setAmount(contractInvoice.getAmount());
-		contractInvoiceModel.setInvoiceRef(contractInvoice.getInvoiceRef());
+
 		if (contractInvoice.getCounterpartyId() != null)
 			contractInvoiceModel.setCounterpartyId(contractInvoice.getCounterpartyId().getId());
 		contractInvoiceModel.setCreateDate(contractInvoice.getCreateDate());
@@ -115,6 +129,18 @@ public class ContractInvoiceController {
 		if (contractInvoice.getPaymentMode() != null)
 			contractInvoiceModel.setPaymentModeId(contractInvoice.getPaymentMode().getId());
 
+		// ContractId、 ResourceId
+		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+				.findByContractInvoice(contractInvoice);
+		for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+			ContractCost contractCost = contractInvoiceDetail.getContractCost();
+			if (contractCost.getContractresource() != null) {
+				contractInvoiceModel.setContractId(contractCost.getContractresource().getContract().getId());
+				contractInvoiceModel.setResourceId(contractCost.getContractresource().getId());
+				break;
+			}
+		}
+
 		return contractInvoiceModel;
 	}
 
@@ -122,7 +148,15 @@ public class ContractInvoiceController {
 		contractInvoice.setDatabaseId(contractInvoiceModel.getDatabaseId());
 		contractInvoice.setDatabaseName(contractInvoiceModel.getDatabaseName());
 		contractInvoice.setAmount(contractInvoiceModel.getAmount());
-		contractInvoice.setInvoiceRef(contractInvoiceModel.getInvoiceRef());
+		if (contractInvoiceModel.getInvoiceTypeId() != null)
+			contractInvoice.setInvoiceType(itemService.findById(contractInvoiceModel.getInvoiceTypeId()));
+		//
+		if (contractInvoice.getInvoiceRef() == null && contractInvoiceModel.getResourceId() != null) {
+			Contract contract = contractService.findById(contractInvoiceModel.getContractId());
+			Contractresource resource = contractresourceService.findById(contractInvoiceModel.getResourceId());
+			contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contract, contractInvoice));
+		}
+
 		if (contractInvoiceModel.getCounterpartyId() != null)
 			contractInvoice.setCounterpartyId(companyService.findById(contractInvoiceModel.getCounterpartyId()));
 		contractInvoice.setCreateDate(contractInvoiceModel.getCreateDate());
@@ -131,8 +165,7 @@ public class ContractInvoiceController {
 			contractInvoice.setInvoiceStatusId(itemService.findById(contractInvoiceModel.getInvoiceStatusId()));
 		if (contractInvoiceModel.getCurrencyId() != null)
 			contractInvoice.setCurrency(itemService.findById(contractInvoiceModel.getCurrencyId()));
-		if (contractInvoiceModel.getInvoiceTypeId() != null)
-			contractInvoice.setInvoiceType(itemService.findById(contractInvoiceModel.getInvoiceTypeId()));
+
 		if (contractInvoiceModel.getCreateById() != null)
 			contractInvoice.setCreateBy(userService.findById(contractInvoiceModel.getCreateById()));
 		contractInvoice.setCreateTime(contractInvoiceModel.getCreateTime());

@@ -30,11 +30,12 @@ public class MarketElementController {
 		try {
 			// 省略对属性值的验证
 
+			MarketElement marketElement = new MarketElement();
 			// 判断是否已经存在
-			MarketElement marketElement = marketElementService.findByDatabaseNameAndDatabaseId(
+			MarketElement entity = marketElementService.findByDatabaseNameAndDatabaseId(
 					marketElementModel.getDatabaseName(), marketElementModel.getDatabaseId());
-			if (marketElement == null) {
-				marketElement = new MarketElement();
+			if (entity != null) {
+				marketElement.setId(entity.getId());
 			}
 			// 开始赋值
 			buildMarketElement(marketElement, marketElementModel);
@@ -75,6 +76,7 @@ public class MarketElementController {
 
 	private MarketElementModel buildMarketElementModel(MarketElement marketElement) {
 		MarketElementModel marketElementModel = new MarketElementModel();
+
 		marketElementModel.setDatabaseId(marketElement.getId());
 		marketElementModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		if (marketElement.getElement() != null)

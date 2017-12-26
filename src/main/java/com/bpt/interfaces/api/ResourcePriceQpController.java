@@ -35,12 +35,12 @@ public class ResourcePriceQpController {
 	public SaveResultMessage receiveResourcePriceQpModel(@RequestBody ResourcePriceQpModel resourcePriceQpModel) {
 		try {
 			// 省略对属性值的验证
-
+			ResourcePriceQp resourcePriceQp = new ResourcePriceQp();
 			// 判断是否已经存在
-			ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByDatabaseNameAndDatabaseId(
+			ResourcePriceQp entity = resourcePriceQPService.findByDatabaseNameAndDatabaseId(
 					resourcePriceQpModel.getDatabaseName(), resourcePriceQpModel.getDatabaseId());
-			if (resourcePriceQp == null) {
-				resourcePriceQp = new ResourcePriceQp();
+			if (entity != null) {
+				resourcePriceQp.setId(entity.getId());
 			}
 			// 开始赋值
 			buildResourcePriceQp(resourcePriceQp, resourcePriceQpModel);

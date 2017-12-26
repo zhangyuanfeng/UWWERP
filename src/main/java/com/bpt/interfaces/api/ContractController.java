@@ -45,11 +45,14 @@ public class ContractController {
 		try {
 			// 省略对属性值的验证
 
+			Contract contract = new Contract();
+
 			// 判断是否已经存在
-			Contract contract = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
+			Contract entity = contractService.findByDatabaseNameAndDatabaseId(contractModel.getDatabaseName(),
 					contractModel.getDatabaseId());
-			if (contract == null) {
-				contract = new Contract();
+			if (entity != null) {
+				contract.setId(entity.getId());
+				contract.setContractId(entity.getContractId());
 			}
 			// 开始赋值
 			buildContract(contract, contractModel);
@@ -168,8 +171,10 @@ public class ContractController {
 	}
 
 	private void buildContract(Contract contract, ContractModel contractModel) {
+		contract.setDatabaseId(contractModel.getDatabaseId());
+		contract.setDatabaseName(contractModel.getDatabaseName());
 		contract.setContractDate(contractModel.getContractDate());
-		if (contract.getContractId() == null)
+		if (contract.getContractId() == null && contractModel.getRoleId() != null)
 			contract.setContractId(
 					contractService.findContractSequeue(itemService.findById(contractModel.getRoleId())));
 		if (contractModel.getContractTypeId() != null)
@@ -235,7 +240,6 @@ public class ContractController {
 		// if (contractModel.getLongTermContractId() != null)
 		// contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
 		contract.setSignedDate(contractModel.getSignedDate());
-		contract.setDatabaseId(contractModel.getDatabaseId());
-		contract.setDatabaseName(contractModel.getDatabaseName());
+
 	}
 }

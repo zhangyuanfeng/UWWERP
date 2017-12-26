@@ -47,6 +47,26 @@ public class ContractInvoiceModel {
 
 	private String databaseName;
 
+	private Integer contractId;
+
+	private Integer resourceId;
+
+	public Integer getResourceId() {
+		return resourceId;
+	}
+
+	public void setResourceId(Integer resourceId) {
+		this.resourceId = resourceId;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
 	public BigDecimal getAmount() {
 		return amount;
 	}

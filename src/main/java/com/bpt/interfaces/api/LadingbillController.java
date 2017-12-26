@@ -39,11 +39,12 @@ public class LadingbillController {
 		try {
 			// 省略对属性值的验证
 
+			Ladingbill ladingbill = new Ladingbill();
 			// 判断是否已经存在
-			Ladingbill ladingbill = billLadingService.findByDatabaseNameAndDatabaseId(ladingbillModel.getDatabaseName(),
+			Ladingbill entity = billLadingService.findByDatabaseNameAndDatabaseId(ladingbillModel.getDatabaseName(),
 					ladingbillModel.getDatabaseId());
-			if (ladingbill == null) {
-				ladingbill = new Ladingbill();
+			if (entity != null) {
+				ladingbill.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContract(ladingbill, ladingbillModel);

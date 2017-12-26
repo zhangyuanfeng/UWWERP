@@ -276,7 +276,7 @@ public class ContractService {
 	 */
 	public void sendToPSU(Contract currentContract) throws Exception {
 		try {
-
+			// 注意下面的顺序，数据之间有依赖
 			// 1.合同
 			Contract contract = contractService.findById(currentContract.getId());
 			contract.setCounterpartyId(companyService.findByCode(apiConfiguration.getCurrentDatabaseName()));

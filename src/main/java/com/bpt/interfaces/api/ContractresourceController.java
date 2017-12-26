@@ -39,11 +39,13 @@ public class ContractresourceController {
 		try {
 			// 省略对属性值的验证
 
+			Contractresource contractresource = new Contractresource();
 			// 判断是否已经存在
-			Contractresource contractresource = contractresourceService.findByDatabaseNameAndDatabaseId(
+			Contractresource entity = contractresourceService.findByDatabaseNameAndDatabaseId(
 					contractresourceModel.getDatabaseName(), contractresourceModel.getDatabaseId());
-			if (contractresource == null) {
-				contractresource = new Contractresource();
+			if (entity != null) {
+				contractresource.setId(entity.getId());
+				contractresource.setResourceRef(entity.getResourceRef());
 			}
 			// 开始赋值
 			buildContractresource(contractresource, contractresourceModel);
@@ -90,6 +92,7 @@ public class ContractresourceController {
 
 	private ContractresourceModel buildContractresourceModel(Contractresource contractresource) {
 		ContractresourceModel contractresourceModel = new ContractresourceModel();
+
 		contractresourceModel.setDatabaseId(contractresource.getId());
 		contractresourceModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		contractresourceModel.setQuantity(contractresource.getQuantity());
@@ -159,7 +162,7 @@ public class ContractresourceController {
 			contractresource.setPriceUint(itemService.findById(contractresourceModel.getPriceUintId()));
 		contractresource.setBalQty(contractresourceModel.getBalQty());
 		// 查询出本地的合同
-		if (contractresource.getContract() == null)
+		if (contractresourceModel.getContractId() != null)
 			contractresource.setContract(contractService.findByDatabaseNameAndDatabaseId(
 					contractresourceModel.getDatabaseName(), contractresourceModel.getContractId()));
 

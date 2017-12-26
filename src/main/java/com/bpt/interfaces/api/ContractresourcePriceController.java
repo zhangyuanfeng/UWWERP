@@ -33,11 +33,12 @@ public class ContractresourcePriceController {
 		try {
 			// 省略对属性值的验证
 
+			ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
 			// 判断是否已经存在
-			ContractResourcePrice contractResourcePrice = contractresourcePriceService.findByDatabaseNameAndDatabaseId(
+			ContractResourcePrice entity = contractresourcePriceService.findByDatabaseNameAndDatabaseId(
 					contractresourcePriceModel.getDatabaseName(), contractresourcePriceModel.getDatabaseId());
-			if (contractResourcePrice == null) {
-				contractResourcePrice = new ContractResourcePrice();
+			if (entity != null) {
+				contractResourcePrice.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractResourcePrice(contractResourcePrice, contractresourcePriceModel);
@@ -78,6 +79,7 @@ public class ContractresourcePriceController {
 
 	private ContractresourcePriceModel buildContractresourcePriceModel(ContractResourcePrice contractResourcePrice) {
 		ContractresourcePriceModel contractresourcePriceModel = new ContractresourcePriceModel();
+
 		contractresourcePriceModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		contractresourcePriceModel.setDatabaseId(contractResourcePrice.getId());
 		if (contractResourcePrice.getContractResource() != null)

@@ -37,11 +37,12 @@ public class ContractInvoiceDetailController {
 		try {
 			// 省略对属性值的验证
 
+			ContractInvoiceDetail contractInvoiceDetail = new ContractInvoiceDetail();
 			// 判断是否已经存在
-			ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService.findByDatabaseNameAndDatabaseId(
+			ContractInvoiceDetail entity = contractInvoiceDetailService.findByDatabaseNameAndDatabaseId(
 					contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getDatabaseId());
-			if (contractInvoiceDetail == null) {
-				contractInvoiceDetail = new ContractInvoiceDetail();
+			if (entity != null) {
+				contractInvoiceDetail.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractInvoiceDetail(contractInvoiceDetail, contractInvoiceDetailModel);
@@ -108,7 +109,8 @@ public class ContractInvoiceDetailController {
 			contractInvoiceDetail.setContractCost(contractCostService.findByDatabaseNameAndDatabaseId(
 					contractInvoiceDetailModel.getDatabaseName(), contractInvoiceDetailModel.getContractCostId()));
 		contractInvoiceDetail.setAmount(contractInvoiceDetailModel.getAmount());
-		contractInvoiceDetail.setCurrency(itemService.findById(contractInvoiceDetailModel.getCurrencyId()));
+		if (contractInvoiceDetailModel.getCurrencyId() != null)
+			contractInvoiceDetail.setCurrency(itemService.findById(contractInvoiceDetailModel.getCurrencyId()));
 		contractInvoiceDetail.setPercentage(contractInvoiceDetailModel.getPercentage());
 
 	}

@@ -52,11 +52,12 @@ public class ContractShipmentEventController {
 		try {
 			// 省略对属性值的验证
 
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 			// 判断是否已经存在
-			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByDatabaseNameAndDatabaseId(
+			ContractShipmentEvent entity = contractShipmentEventService.findByDatabaseNameAndDatabaseId(
 					contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getDatabaseId());
-			if (contractShipmentEvent == null) {
-				contractShipmentEvent = new ContractShipmentEvent();
+			if (entity != null) {
+				contractShipmentEvent.setId(entity.getId());
 			}
 			// 开始赋值
 			buildContractShipmentEvent(contractShipmentEvent, contractShipmentEventModel);
@@ -97,6 +98,7 @@ public class ContractShipmentEventController {
 
 	private ContractShipmentEventModel buildContractShipmentEventModel(ContractShipmentEvent contractShipmentEvent) {
 		ContractShipmentEventModel contractShipmentEventModel = new ContractShipmentEventModel();
+
 		contractShipmentEventModel.setDatabaseId(contractShipmentEvent.getId());
 		contractShipmentEventModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
 		contractShipmentEventModel.setDetail(contractShipmentEvent.getDetail());
