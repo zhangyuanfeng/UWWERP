@@ -145,47 +145,56 @@ public class ApproveFile {
 				if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())) {
 					componentNameList.add(contractCost.getQuantityPeriodName());
 				}
+				
+				List<String> allComponentNamelist = resourceComponentService.buildComponentList(contractresource);
+				
+				switch (contractCost.getQuantityPeriodName()) {
+				case StringConstants.ALL_LOAD:
+				case StringConstants.ALL_ACTUAL:
+				case StringConstants.ALL_DISPORT_CIQ:
+				case StringConstants.ALL_DISPORT_SGS:
+					String separator = resourceComponentService.getSeparatorByQuantityPeriod(contractCost.getQuantityPeriodName());
+					for (String quantityPeriodName : allComponentNamelist) {
+						// 取所有提单
+						if (quantityPeriodName.contains(separator)) {
+							componentNameList.add(quantityPeriodName);
+						}
+					}
+					break;
+				default:
+					componentNameList.add(contractCost.getQuantityPeriodName());
+				}
 
 				List<Ladingbill> blList = new ArrayList<>();
-				if (contractCost.getBl() == null) {
-					String[] arr = StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
-					if (arr.length > 0) {
-						String ref = arr[0];
 
-						// ERP-436
-						if (arr.length == 1 && quantityPeriod.contains(blRef)) {
-							blList.addAll(blService.findByResource(contractresource));
-						} else {
-							blList.add(blService.findByResourceAndBlRef(contractresource, ref));
-						}
+				String[] arr = StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
+				if (arr.length > 0) {
+					String ref = arr[0];
+					// ERP-436
+					if (quantityPeriod.contains(ref)) {
+						blList.addAll(blService.findByResource(contractresource));
+					} else {
+						blList.add(blService.findByResourceAndBlRef(contractresource, ref));
 					}
-
-					arr = StringUtils.ObjectToString(contractCost.getQuantityPeriodName()).split("\\|");
-					if (arr.length > 0) {
-						blList.add(blService.findByResourceAndBlRef(contractresource, arr[0]));
-					}
+				}else if(quantityPeriod.contains(contractCost.getQuantityPeriodName())){
+					blList.addAll(blService.findByResource(contractresource));
 				}
 
-				if (blList.size() > 0) {
-					for (Ladingbill bl : blList) {
-						if (bl == null) 
-							continue;
-						
-						BL = bl;
-
-						if (!blSet.contains(bl.getId())) {
-							blRef.append(blRef.toString().equals("") ? "" : ", ").append(bl.getBlRef());
-
-							Map<String, String> tmp = new HashMap<String, String>();
-							blTmpList.add(tmp);
-
-							tmp.put("${blRef}", bl.getBlRef());
-							tmp.put("subiterator_name", bl.getBlRef());
-
-							blSet.add(bl.getId());
-						}
+				for (Ladingbill bl : blList) {
+					if (!blSet.contains(bl.getId())) {
+						blRef.append(blRef.toString().equals("") ? "" : ", ").append(bl.getBlRef());
+						blSet.add(bl.getId());
 					}
 				}
+				
+				if(blList.size()>0){
+					BL = blList.get(0);
+					Map<String, String> tmp = new HashMap<String, String>();
+					blTmpList.add(tmp);
+					tmp.put("${blRef}", BL.getBlRef());
+					tmp.put("subiterator_name", BL.getBlRef());
+				}
+				
 			}
 
 			if (BL.getId() == null) {
@@ -217,8 +226,10 @@ public class ApproveFile {
 
 		main.put("${vesselName}", StringUtils.ObjectToString(ship.getName()));
 
-		if (contractresource.getContract() != null) {
+		if (contractresource.getContract() != null && !contractresource.getContract().getCounterpartyId().getCompanyCode().equals("RGL")) {
 			main.put("${contractRef}", StringUtils.ObjectToString(contractresource.getContract().getContractId()));
+		}else if(contractresource.getCounterpartyResource()!=null){
+			main.put("${contractRef}", StringUtils.ObjectToString(contractresource.getCounterpartyResource().getResourceRef()));
 		}
 
 		if (invoice.getLc() != null)

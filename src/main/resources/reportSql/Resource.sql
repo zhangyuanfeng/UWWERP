@@ -108,7 +108,7 @@ INNER JOIN (
 				contract_shipment_event.contract_id
 			),
 			ship.`name` AS 'ship_name',
-			CASE WHEN sc.company_code = 'OLDENDORFF' THEN TRUE ELSE FALSE END AS 'IS_OLDENDORFF_SHIP', 
+			CASE WHEN sc.company_code = 'OLDENDORFF' THEN '1' ELSE '0' END AS 'IS_OLDENDORFF_SHIP', 
 			ship.parameters AS 'ship_parameters',
 			ship.dwt
 		FROM

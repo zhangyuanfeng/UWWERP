@@ -78,7 +78,9 @@ public class ItemEnum {
 	public Content INV_STATUS_Sent = new Content("Sent", "Invoice Status");
 	public Content INV_STATUS_Confirmed = new Content("Customer Confirmed", "Invoice Status");
 	public Content INV_STATUS_Cancel = new Content("Cancel", "Invoice Status");
-
+	public Content INV_STATUS_Pending = new Content("Pending Approval", "Invoice Status");
+	public Content INV_STATUS_Reject = new Content("Rejected", "Invoice Status");
+	
 	// Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee", "Other Cost Type");
 	public Content OTHER_COST_TYPE_FREIGHT = new Content("Freight", "Other Cost Type");

@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.Vector;
@@ -47,10 +48,12 @@ public class ArrivalNoticeService {
 	}
 
 	public List<NoticeArrivalResponse> findAllResponse() {
-		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
+		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findByNotCompletePaymentOrderByCreateDateDesc(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
 		List<NoticeArrivalResponse> responseList = new Vector();
 		User user = getCurrentUser();
+		List<CompanyTeam> teamList = userMemberRepository.findTeamByUser(user);
 		CompanyTeam financeTeam = new CompanyTeam();
+		
 		financeTeam.setId(3);
 		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user, financeTeam);
 
@@ -63,20 +66,20 @@ public class ArrivalNoticeService {
 		riskTeam.setId(1);
 		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user, riskTeam);
 		Boolean isRisk = false;
+		
+		
 		if (riskMember != null) {
 			isRisk = true;
 		}
 
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
+			
 			if (item.getContractId() != null) {
 				if (!isFiance && !isRisk) {
 					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
 					CompanyTeam operateTeam = item.getContractId().getCostCenter();
-					financeTeam.setId(3);
-					UserMemeber profitMember = userMemberRepository.findByUserAndTeam(user, profitTeam);
-					UserMemeber operateMember = userMemberRepository.findByUserAndTeam(user, operateTeam);
-					if (profitMember == null && operateMember == null) {
+					if(!teamList.contains(profitTeam)&&!teamList.contains(operateTeam)){
 						continue;
 					}
 				}

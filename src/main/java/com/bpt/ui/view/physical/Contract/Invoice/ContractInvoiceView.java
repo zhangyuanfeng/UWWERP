@@ -174,15 +174,6 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractInvoice elementData = (ContractInvoice) itemId;
-				if (elementData.getPaymentMode() != null)
-					return new Label(elementData.getPaymentMode().getName());
-				return null;
-			}
-		});
 
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
@@ -273,6 +264,17 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
+		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source,final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getPaymentMode() != null)
+					return new Label(elementData.getPaymentMode().getName());
+				return new Label();
+			}
+		});
+
+		
 		table.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -530,10 +532,10 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
 			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
-					"currency", "status", "PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
+					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
 		} else {
 			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
-					"currency", "status", "PaymentStatus", "createDate", "detail", "Action");
+					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "detail", "Action");
 		}
 
 		//

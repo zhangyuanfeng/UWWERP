@@ -34,7 +34,6 @@ public class NoticePaymentArrivalView extends ExtendedBaseView {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
 	}
 
 	private void initUI() {
@@ -58,15 +57,10 @@ public class NoticePaymentArrivalView extends ExtendedBaseView {
 		
 	}
 
-
-	private void initData() {
-		noticeArrivalSearch.updateData();
-	}
-
 	@Override
 	public void enter(ViewChangeEvent event) {
 		if(isAccessible()){
-			initData();
+			noticeArrivalSearch.updateData();
 		}else{
 			setCompositionRoot(new Label("You have no access to this view."));
 		}
@@ -90,10 +84,6 @@ public class NoticePaymentArrivalView extends ExtendedBaseView {
 	@Override
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
-	}
-
-	public void refresh() {
-		initData();
 	}
 
 }

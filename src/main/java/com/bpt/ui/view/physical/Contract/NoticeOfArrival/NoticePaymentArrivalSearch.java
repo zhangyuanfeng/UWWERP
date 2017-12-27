@@ -28,6 +28,7 @@ import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -156,8 +157,9 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 						contractPayment.setContractId(arrivalNotice.getContractId().getId());
 
 						// payment的状态
-						Item statusItem = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
-						contractPayment.setPaymentStatus(statusItem);
+
+						contractPayment.setPaymentStatus(ItemEnum.getInstance().PAYMENT_STATUS_DRAFT.getItem());
+						contractPayment.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getItem());						
 						contractPayment.setLc(arrivalNotice.getLcId());
 
 						Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
