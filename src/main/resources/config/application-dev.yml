@@ -19,6 +19,7 @@ spring:
       testWhileIdle: true
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
+spring.jpa.show-sql: false
 ftp:
   root: ERP
   address: 10.0.1.212

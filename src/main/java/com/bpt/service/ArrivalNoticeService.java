@@ -1,11 +1,11 @@
 package com.bpt.service;
 
-import java.util.Date;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
@@ -32,7 +32,9 @@ public class ArrivalNoticeService {
 	private UserMemeberRepository userMemberRepository;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
 	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
 
@@ -47,13 +49,25 @@ public class ArrivalNoticeService {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
 
+	// 用于替代Repository中的同名方法，其数值不正确，一千个为什么
+	private List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc() {
+		String sql = "select a.id from arrival_notice a LEFT JOIN contract_payment p ON p.id = a.payment_id"
+				+ " where (p.id is null or p.payment_status != "
+				+ ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId().toString()
+				+ " ) ORDER BY a.payment_due_date desc";
+		List<Integer> ids = jdbcTemplate.queryForList(sql, Integer.class);
+
+		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll(ids);
+	}
+
 	public List<NoticeArrivalResponse> findAllResponse() {
-		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findByNotCompletePaymentOrderByCreateDateDesc(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
-		List<NoticeArrivalResponse> responseList = new Vector();
+		List<ArrivalNotice> list = findByNotCompletePaymentOrderByCreateDateDesc();
+
+		List<NoticeArrivalResponse> responseList = new Vector<>();
 		User user = getCurrentUser();
 		List<CompanyTeam> teamList = userMemberRepository.findTeamByUser(user);
 		CompanyTeam financeTeam = new CompanyTeam();
-		
+
 		financeTeam.setId(3);
 		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user, financeTeam);
 
@@ -66,20 +80,19 @@ public class ArrivalNoticeService {
 		riskTeam.setId(1);
 		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user, riskTeam);
 		Boolean isRisk = false;
-		
-		
+
 		if (riskMember != null) {
 			isRisk = true;
 		}
 
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
-			
+
 			if (item.getContractId() != null) {
 				if (!isFiance && !isRisk) {
 					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
 					CompanyTeam operateTeam = item.getContractId().getCostCenter();
-					if(!teamList.contains(profitTeam)&&!teamList.contains(operateTeam)){
+					if (!teamList.contains(profitTeam) && !teamList.contains(operateTeam)) {
 						continue;
 					}
 				}
@@ -93,7 +106,7 @@ public class ArrivalNoticeService {
 				StringJoiner vessel = new StringJoiner("/");
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
-					
+
 					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
 							.findByContractresourceAndEventId(lcmap.getResource(),
 									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
