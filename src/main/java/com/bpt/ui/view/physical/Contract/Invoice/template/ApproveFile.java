@@ -277,28 +277,29 @@ public class ApproveFile {
 
 		// 如果两个或者多个提单的数据完全一样，显示一套数据
 		distinctParameterList(map);
+		
+		String incoterms = "";
+		if (contractresource.getContract() != null && contractresource.getContract().getIncorterms() != null) {
+			incoterms = StringUtils.ObjectToString(contractresource.getContract().getIncorterms().getName());
+		} else if (contractresource.getIncoterms() != null) {
+			incoterms = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
+		}
 
-		if (contractresource.getIncoterms() != null) {
+		if (!StringUtils.isTrimEmpty(incoterms)) {
 			switch (contractresource.getIncoterms().getName()) {
 			case "FOB":
-				main.put("${incoterms}", StringUtils.ObjectToString(contractresource.getIncoterms().getName()));
-				break;
-			case "CFR":
-				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}",
-							contractresource.getIncoterms().getName() + " "
-									+ (contractresource.getBasisPort() != null
-											? contractresource.getBasisPort().getShortname()
-											: ""));
 				break;
 			case "CIF":
-				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName());
 				break;
 			default:
-				break;
+				incoterms += " "
+						+ (contractresource.getBasisPort() != null
+						? StringUtils.ObjectToString(contractresource.getBasisPort().getName())
+						: "");
 			}
 		}
+		
+		main.put("${incoterms}", incoterms);
 
 		String currency = "USD";
 		if (contractresource.getCurrency() != null)
