@@ -3177,7 +3177,6 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 			sendToPSUBtn.setVisible(false);
 		}
-		sendToPSUBtn.setVisible(true);
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
