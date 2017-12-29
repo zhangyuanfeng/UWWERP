@@ -286,7 +286,7 @@ public class ApproveFile {
 		}
 
 		if (!StringUtils.isTrimEmpty(incoterms)) {
-			switch (contractresource.getIncoterms().getName()) {
+			switch (incoterms) {
 			case "FOB":
 				break;
 			case "CIF":
