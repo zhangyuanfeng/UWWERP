@@ -5,7 +5,7 @@ public class EnglishNumberUtil {
     //10以内的数字  
     private static final String[] SINGLE_NUM_ARR = new String[] { "", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE" };  
     //十几的数字  
-    private static final String[] TEN_NUM_ARR = new String[] { "TEN", "ELEVEN", "TWELEVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN","SEVENTEEN", "EIGHTEEN", "NINETEEN" };  
+    private static final String[] TEN_NUM_ARR = new String[] { "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN","SEVENTEEN", "EIGHTEEN", "NINETEEN" };  
     //整十的数字  
     private static final String[] TEN_INTEGER_ARR = new String[] { "TEN", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY" };  
       
