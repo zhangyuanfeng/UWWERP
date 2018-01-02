@@ -19,6 +19,8 @@ import com.bpt.entity.ContractInvoiceOffset;
 public interface ContractInvoiceOffsetRepository extends CrudRepository<ContractInvoiceOffset, Integer> {
 
 	public ContractInvoiceOffset findById(Integer id);
+	
+	public ContractInvoiceOffset findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
 	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,ContractInvoice contractOffsetInvoice);
 

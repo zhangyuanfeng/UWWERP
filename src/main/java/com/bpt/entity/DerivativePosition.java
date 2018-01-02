@@ -17,8 +17,6 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import com.bpt.aop.history.BaseEntity;
-
 /**
  * The persistent class for the derivative_position database table.
  *

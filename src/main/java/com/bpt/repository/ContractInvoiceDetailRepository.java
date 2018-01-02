@@ -27,6 +27,8 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	public ContractInvoiceDetail findById(Integer id);
 
+	public ContractInvoiceDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
 	public List<ContractInvoiceDetail> findByContractCostContract(Contract type);
 
 	public List<ContractInvoiceDetail> findByContractCost(ContractCost contractCost);
@@ -50,7 +52,7 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);
-	
+
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contractresource = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContractresource(Contractresource contract);
 

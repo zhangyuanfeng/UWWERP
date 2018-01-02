@@ -13,9 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Vector;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
- 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
  
@@ -98,7 +95,7 @@ public class NewFutureBalanceInterface {
     
     private String analyzeFile(String path, DerivativeAccount account, 
             HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+       // SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
         
         File directory = new File(path);
         // 获取路径下所有的Excel文件
@@ -217,7 +214,7 @@ public class NewFutureBalanceInterface {
         String line = tmp.replaceAll(" ","");
         String a[] = line.split("\uFF1A");
         
-        List<String> dataList = new Vector(); 
+        List<String> dataList = new Vector<>(); 
         
         for(int i=0;i<a.length;i++){
         	if(a[i].length()>0){

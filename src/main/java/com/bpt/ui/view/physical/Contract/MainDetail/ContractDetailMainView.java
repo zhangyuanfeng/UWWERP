@@ -23,16 +23,15 @@ import org.activiti.engine.RepositoryService;
 import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
@@ -56,7 +55,6 @@ import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractEventFileService;
@@ -74,7 +72,6 @@ import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCRequestService;
 import com.bpt.service.LongTermContractService;
-import com.bpt.service.PortService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.service.ResourceComponentService;
@@ -89,9 +86,7 @@ import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
-import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.intention.IntentionCopyView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -136,7 +131,6 @@ import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 
@@ -165,8 +159,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private UserService userService;
 
-	private PortService portService;
-
 	private TaskService taskService;
 
 	private RuntimeService runtimeService;
@@ -194,11 +186,11 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourcePriceForecastService contractresourcePriceForecastService;
 
 	private LongTermContractService longTermContractService;
-	
+
 	private BLResourceMappingService blResourceMappingService;
 
 	private LCRequestService lcRequestService;
-	
+
 	private VerticalLayout commodityLayout;
 
 	private TabSheet resourceTabSheet;
@@ -238,6 +230,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ConfirmButton amend;
 	private ConfirmButton amendCancel;
+	private ConfirmButton sendToPSUBtn;
 	// 提交amend以后的合同
 	private Button amendPost;
 	private ConfirmButton Cancel;
@@ -304,7 +297,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private FtpService ftpService;
 
 	private ActivityControlService acService;
-	
+
 	private EmailDataSourceHelper emailDataSourceHelper;
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
@@ -315,6 +308,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private BeanItemContainer contractEventFileContainer;
 
 	private Table table;
+
+	private ApplicationConfiguration applicationConfiguration;
 
 	/**
 	 * 判断附件是否可以修改
@@ -353,7 +348,6 @@ public class ContractDetailMainView extends CustomComponent {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		companyService = context.getBean(CompanyService.class);
 		userService = context.getBean(UserService.class);
-		portService = context.getBean(PortService.class);
 		userMemeberService = context.getBean(UserMemeberService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
@@ -374,7 +368,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourcePriceForecastService = context.getBean(ContractresourcePriceForecastService.class);
 		acService = context.getBean(ActivityControlService.class);
 		lcRequestService = context.getBean(LCRequestService.class);
-				
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
@@ -634,8 +628,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		/*
 		 * Edit = new Button("Edit"); Edit.addStyleName("erp-btn erp-primary");
-		 * //operation.addComponent(Edit);
-		 * //operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		 * //operation.addComponent(Edit); //operation.setComponentAlignment(Edit,
+		 * Alignment.MIDDLE_LEFT);
 		 * 
 		 * Edit.addClickListener(e -> { buildEditMainInfo(); });
 		 */
@@ -715,6 +709,21 @@ public class ContractDetailMainView extends CustomComponent {
 		hedged.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(hedged);
 
+		// SendToPsu信息
+
+		sendToPSUBtn = new ConfirmButton(StringConstants.SEND_TO_PSU, StringConstants.CONFIRM_SEND_TO_PSU);
+		sendToPSUBtn.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
+
+		sendToPSUBtn.addClickListener((e) -> {
+			try {
+				contractService.sendToPSU(contract);
+				NotificationUtil.success("Send successfully");
+			} catch (Exception e1) {
+				NotificationUtil.error("Send unsuccessfully");
+			}
+		});
+
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
@@ -742,7 +751,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contractService.save(contract);
 
 			String ContractAmend = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
-			
+
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey(ContractAmend).latestVersion().singleResult();
@@ -918,8 +927,7 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			/*
-			 * ZCX 提交前判断附件 1.如果当前合同的状态为草稿状态那么上传附件后才能提交， 2.上传的附件最少要有一个的类型为
-			 * Contract Draft类型
+			 * ZCX 提交前判断附件 1.如果当前合同的状态为草稿状态那么上传附件后才能提交， 2.上传的附件最少要有一个的类型为 Contract Draft类型
 			 */
 			int count = 0;
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
@@ -947,8 +955,7 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			/*
-			 * ZCX 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，
-			 * 复制内容创建一个出口合同的报船Event
+			 * ZCX 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话， 复制内容创建一个出口合同的报船Event
 			 */
 			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
 				// 报船
@@ -999,13 +1006,15 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setUpdateBy(getCurrentUser());
 			contract.setUpdateTime(new Date());
 			contractService.save(contract);
-			
-			String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractConfirm");
-			String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "RGLContractConfirm");
+
+			String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"ContractConfirm");
+			String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"RGLContractConfirm");
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
-				
+
 				if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
 						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)
 						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)) {
@@ -1217,17 +1226,18 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		ProcessDefinition processDefintition;
-		
+
 		String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractConfirm");
-		String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "RGLContractConfirm");
+		String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				"RGLContractConfirm");
 
 		if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
 				|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)) {
 			processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
 		} else {
-			processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey(ContractConfirm).latestVersion().singleResult();
+			processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(ContractConfirm)
+					.latestVersion().singleResult();
 		}
 
 		List<Task> taskList;
@@ -1262,10 +1272,10 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		for(Contractresource resource:resourceList){
+		for (Contractresource resource : resourceList) {
 			blResourceMappingService.cancelResource(resource);
 		}
-		
+
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 		ContractStatus cs = new ContractStatus();
@@ -1317,7 +1327,7 @@ public class ContractDetailMainView extends CustomComponent {
 			taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 			taskService.complete(task.getId());
 		}
-		
+
 		String ContractAmend = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
 
 		ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -1391,15 +1401,15 @@ public class ContractDetailMainView extends CustomComponent {
 
 			return;
 		}
-		
+
 		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Terminated.getStatus();
 		contract.setStatusId(cs);
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
-		
+
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		for(Contractresource resource:resourceList){
+		for (Contractresource resource : resourceList) {
 			blResourceMappingService.cancelResource(resource);
 		}
 
@@ -1417,9 +1427,9 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
-		
+
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		for(Contractresource resource:resourceList){
+		for (Contractresource resource : resourceList) {
 			blResourceMappingService.cancelResource(resource);
 		}
 
@@ -2152,6 +2162,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
+			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2171,6 +2182,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
+			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2623,7 +2635,6 @@ public class ContractDetailMainView extends CustomComponent {
 		this.amendContract = null;
 
 		// Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
-
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
@@ -2644,6 +2655,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
 		mainInfoPanel.addHeaderComponents(terminated);
 		mainInfoPanel.addHeaderComponents(hedged);
+		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -3146,6 +3158,16 @@ public class ContractDetailMainView extends CustomComponent {
 			hedged.setVisible(false);
 		}
 
+		// 如果合同是面向psu的出口合同，才显示同步到psu的按钮
+		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())
+				&& contract.getCounterpartyId().getCompanyCode().equals("PSU")
+				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill)) {
+			sendToPSUBtn.setVisible(true);
+		} else {
+			sendToPSUBtn.setVisible(false);
+		}
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
@@ -4233,28 +4255,28 @@ public class ContractDetailMainView extends CustomComponent {
 			commEdit.setVisible(false);
 			commDel.setVisible(false);
 		}
-		
-		if(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+
+		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 			LCRequest lcrequest = lcRequestService.findByResource(resourceItem);
 			// Request LC
-			if (lcrequest==null) {
+			if (lcrequest == null) {
 				Button requestLc = new Button(StringConstants.REQUEST_LC);
 				requestLc.addStyleName("erp-btn erp-secondary");
 				commodityInfoPanel.addHeaderComponents(requestLc);
 				requestLc.addClickListener(e -> {
-					RequestLCView lcrequestView = new RequestLCView(context);	
+					RequestLCView lcrequestView = new RequestLCView(context);
 					lcrequestView.initData(resourceItem);
-					lcrequestView.setWidth("400px");			
+					lcrequestView.setWidth("400px");
 					UI.getCurrent().addWindow(lcrequestView);
 				});
-			}else{
+			} else {
 				Button requestLc = new Button(StringConstants.EDIT_LC);
 				requestLc.addStyleName("erp-btn erp-secondary");
 				commodityInfoPanel.addHeaderComponents(requestLc);
 				requestLc.addClickListener(e -> {
-					EditLCView lcrequestView = new EditLCView(context);	
+					EditLCView lcrequestView = new EditLCView(context);
 					lcrequestView.initData(lcrequest);
-					lcrequestView.setWidth("400px");			
+					lcrequestView.setWidth("400px");
 					UI.getCurrent().addWindow(lcrequestView);
 				});
 			}
@@ -4308,11 +4330,10 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresource.setResourceRef(contractResourceCode);
 		// 克隆商品资源信息、
 		contractresourceService.save(contractresource);
-		
+
 		List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 				.findByCommodity(resourceItem.getCommodity());
 
-		boolean water = false;
 		BigDecimal waterValue = new BigDecimal("0");
 
 		for (CommodityTypicalValue typicalValue : typicalValueList) {
@@ -4324,16 +4345,15 @@ public class ContractDetailMainView extends CustomComponent {
 					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 			resourcecomponent.setEvent(contractShipEvent);
 			resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-			if(typicalValue.getStandardValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+			if (typicalValue.getStandardValue() != null && NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
 				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-			if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
+			if (typicalValue.getMaxValue() != null && NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 				resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-			if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+			if (typicalValue.getMinValue() != null && NumberUtils.isFloatNumber(typicalValue.getMinValue()))
 				resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 			resourcecomponent.setComponentValueStage("Contract Value");
 			resourceComponentService.save(resourcecomponent);
 			if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
-				water = true;
 				waterValue = new BigDecimal(typicalValue.getStandardValue());
 			}
 		}

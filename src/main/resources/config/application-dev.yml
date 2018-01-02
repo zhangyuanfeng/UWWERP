@@ -34,3 +34,14 @@ application:
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP
+server:
+  context-path: /erp
+  port: 8080
+api:  
+  database:
+    current.name: PSU
+    target:
+      name: BP
+      ip: 10.0.1.3
+      port: 8081
+    

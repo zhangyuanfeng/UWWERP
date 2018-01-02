@@ -12,7 +12,7 @@ import com.bpt.entity.DerivativeAccount;
 @Repository
 public interface DerivativeAccountRepository extends CrudRepository<DerivativeAccount, Integer> {
 
-	public DerivativeAccount findById(int id);
+	public DerivativeAccount findById(Integer id);
 	
 	@Query("select t from DerivativeAccount t where lower(t.accountName)= lower(:name)")
     public DerivativeAccount findByName(@Param("name") String name);

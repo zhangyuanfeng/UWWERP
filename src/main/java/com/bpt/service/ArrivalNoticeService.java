@@ -1,9 +1,8 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
-import java.util.Vector;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -49,7 +48,7 @@ public class ArrivalNoticeService {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
 
-	// ç”¨äºæ›¿ä»£Repositoryä¸­çš„åŒåæ–¹æ³•ï¼Œå…¶æ•°å€¼ä¸æ­£ç¡®ï¼Œä¸€åƒä¸ªä¸ºä»€ä¹ˆ
+	// ÓÃÓÚÌæ´úRepositoryÖĞµÄÍ¬Ãû·½·¨£¬ÆäÊıÖµ²»ÕıÈ·£¬Ò»Ç§¸öÎªÊ²Ã´
 	private List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc() {
 		String sql = "select a.id from arrival_notice a LEFT JOIN contract_payment p ON p.id = a.payment_id"
 				+ " where (p.id is null or p.payment_status != "
@@ -61,6 +60,8 @@ public class ArrivalNoticeService {
 	}
 
 	public List<NoticeArrivalResponse> findAllResponse() {
+		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
+		List<NoticeArrivalResponse> responseList = new ArrayList<>();
 		List<ArrivalNotice> list = findByNotCompletePaymentOrderByCreateDateDesc();
 
 		List<NoticeArrivalResponse> responseList = new Vector<>();

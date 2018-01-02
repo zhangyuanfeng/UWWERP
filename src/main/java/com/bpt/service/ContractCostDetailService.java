@@ -9,7 +9,6 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
-import com.bpt.entity.ContractResourcePrice;
 import com.bpt.repository.ContractCostDetailRepository;
 
 @Service
@@ -17,6 +16,10 @@ public class ContractCostDetailService {
 
 	@Autowired
 	private ContractCostDetailRepository contractCostDetailRepository;
+
+	public ContractCostDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractCostDetailRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public ContractCostDetail findById(Integer id) {
 		return contractCostDetailRepository.findById(id);

@@ -21,7 +21,6 @@ import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -41,7 +40,6 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.server.StreamResource.StreamSource;
 
@@ -53,8 +51,6 @@ public class PaymentContactTTTemplate implements StreamSource {
 	private ContractPayment contractPayment;
 	private String templateName;
 
-	@Autowired
-	private ApplicationContext context;
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired

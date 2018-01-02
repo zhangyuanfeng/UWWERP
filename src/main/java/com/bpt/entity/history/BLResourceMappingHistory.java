@@ -40,6 +40,28 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public Integer getId() {
 		return id;
 	}
@@ -118,6 +140,9 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 		} else {
 			this.contractResourceId = null;
 		}
+
+		this.databaseId = bLResourceMapping.getDatabaseId();
+		this.databaseName = bLResourceMapping.getDatabaseName();
 	}
 
 }

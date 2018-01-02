@@ -5,8 +5,6 @@ import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
 
-import java.util.List;
-
 /**
  * The persistent class for the derivative_account database table.
  * 

@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Insurance;
 import com.bpt.repository.InsuranceRepository;
-import com.bpt.ui.view.physical.insurance.requestrespond.PreInsuranceResponse;
 import com.bpt.ui.view.physical.insurance.vesselinsurance.VesselInsuranceRequest;
 import com.bpt.ui.view.physical.insurance.vesselinsurance.VesselInsuranceResponse;
 

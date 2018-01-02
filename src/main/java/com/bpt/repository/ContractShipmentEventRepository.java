@@ -21,6 +21,8 @@ import com.bpt.entity.Item;
 
 public interface ContractShipmentEventRepository extends CrudRepository<ContractShipmentEvent, Integer> {
 
+	public ContractShipmentEvent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
 	public ContractShipmentEvent findById(Integer id);
 
 	public ContractShipmentEvent findByContractAndEventName(Contract contract, String eventName);
@@ -28,13 +30,13 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContractOrderByEventTime(Contract contract);
 
 	public List<ContractShipmentEvent> findByContractOrderById(Contract contract);
-	
+
 	public List<ContractShipmentEvent> findByContractCounterpartyIdOrderById(Company counterpartyId);
 
 	public List<ContractShipmentEvent> findByContract(Contract contract);
 
-	public List<ContractShipmentEvent> findByContractresourceIdAndEventIdOrderByEventTimeDesc(Integer contractresourceId,
-			Item eventType);
+	public List<ContractShipmentEvent> findByContractresourceIdAndEventIdOrderByEventTimeDesc(
+			Integer contractresourceId, Item eventType);
 
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract, Integer need);
 
@@ -60,8 +62,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContractresourceIdAndSubeventType(Integer contractresourceId,
 			Item subeventType);
 
-	public List<ContractShipmentEvent> findByContractresourceIdAndSubeventTypeOrderByEventTime(Integer contractresourceId,
-			Item subeventType);
+	public List<ContractShipmentEvent> findByContractresourceIdAndSubeventTypeOrderByEventTime(
+			Integer contractresourceId, Item subeventType);
 
 	public List<ContractShipmentEvent> findByContractAndSubeventTypeOrderByEventTime(Contract contract,
 			Item subeventType);

@@ -29,7 +29,6 @@ import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedExceptio
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
-import com.bpt.fin.integration.exception.FinIntegrationReveralInvNotPostedBeforeException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
@@ -51,17 +50,12 @@ public class InvPostingEntryService {
 	@Autowired
 	private ContractInvoiceOffsetService cioSvc;
 	@Autowired
-	private ContractCostService ccSvc;
-	@Autowired
 	private ContractInvoiceDetailService cidSvc;
 
 	@Autowired
 	private ContractresourceService crSvc;
 	@Autowired
 	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
-	@Autowired
-	private ResourceComponentService rcSvc;
-	
 	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
 	
 	private String getSql(Date startDate, Date endDate,List<InvPostingEntry> list, Integer ... statusIds) {
@@ -246,7 +240,7 @@ public class InvPostingEntryService {
 							System.out.println("XX");
 						}
 						
-						ContractInvoice offsetInvoice = offsetInv.getLinkContractInvoice();
+						offsetInv.getLinkContractInvoice();
 						//if the invoice at this level appeared at any further deeper level, should be removed
 						List<ContractInvoice> otherLinkedInvs = new ArrayList<ContractInvoice>();
 						otherLinkedInvs = linkedInvs.stream().filter(x->!x.getId().equals(offsetInv.getId())).map(x->x.getLinkContractInvoice()).collect(Collectors.toList());

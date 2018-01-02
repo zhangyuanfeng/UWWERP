@@ -8,53 +8,24 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Vector;
 
-import org.activiti.engine.delegate.DelegateExecution;
-import org.activiti.engine.delegate.DelegateTask;
-import org.activiti.engine.delegate.ExecutionListener;
-import org.activiti.engine.delegate.TaskListener;
-import org.activiti.engine.impl.el.FixedValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPayment;
-import com.bpt.entity.ContractStatus;
-import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.Loi;
 import com.bpt.entity.MarketCalendar;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketFutureElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.TSISwap;
-import com.bpt.service.CompanyService;
-import com.bpt.service.ContractCostService;
-import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractStatusService;
-import com.bpt.service.ItemService;
-import com.bpt.service.LCService;
-import com.bpt.service.LoiService;
 import com.bpt.service.MarketCalendarService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketFutureElementService;
 import com.bpt.service.TSISwapService;
-import com.bpt.service.UserService;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 
 @Component
 public class MarketValueListinerInterface{
-
-	private static final long serialVersionUID = -3323445775884905692L;
 
 	@Autowired
 	public MarketElementService marketElementService;
@@ -121,9 +92,9 @@ public class MarketValueListinerInterface{
 		
     	marketFutureElementService.deleteAll();
     	
-		List<MarketFutureElement> futureElementList = new Vector();
-		List<MarketElement> lastMonthElementList = new Vector();
-		GregorianCalendar gcLastMonth = (GregorianCalendar) Calendar.getInstance();
+		List<MarketFutureElement> futureElementList = new Vector<>();
+		List<MarketElement> lastMonthElementList = new Vector<>();
+		Calendar.getInstance();
 		gcLast.setTime(new Date());
 		gcLast.add(Calendar.MONTH, -1);
 		gcLast.set(Calendar.DAY_OF_MONTH, 1);

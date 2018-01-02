@@ -42,7 +42,7 @@ public class ContractEventFileService {
 	}
 	
 	public void save(ContractEventFile contractEventFile){
-		String fileName = contractEventFile.getFileName();
+		//String fileName = contractEventFile.getFileName();
 		if(contractEventFile.getStatus()==null){
 			contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
 		}

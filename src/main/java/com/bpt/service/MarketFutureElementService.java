@@ -81,7 +81,7 @@ public class MarketFutureElementService {
 	
 	public List<MarketFutureElement> findByElementAndBeforeIndex(Integer element_id,String Day, Integer number){
 		PriceIndex priceIndex = priceIndexRepository.findById(element_id);
-		List<MarketFutureElement> list = new Vector();
+		List<MarketFutureElement> list = new Vector<>();
 		if(priceIndex!=null){
 			Date lastDate = marketElementRepository.findLastDateByElement(priceIndex);
 		    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  
@@ -122,7 +122,7 @@ public class MarketFutureElementService {
 	
 	public List<MarketFutureElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number){
 		PriceIndex priceIndex = priceIndexRepository.findById(element_id);
-		List<MarketFutureElement> list = new Vector();
+		List<MarketFutureElement> list = new Vector<>();
 		if(priceIndex!=null){
 			Date lastDate = marketElementRepository.findLastDateByElement(priceIndex);
 		    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  

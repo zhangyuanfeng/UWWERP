@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -32,8 +31,7 @@ public class ContractPaymentDetailService {
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 	@Autowired
 	private ContractPaymentRepository contractPaymentRepository;
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+
 
 	public ContractPaymentDetail findById(Integer id) {
 		return contractPaymentDetailRepository.findById(id);
@@ -100,7 +98,7 @@ public class ContractPaymentDetailService {
 	
 	public List<ContractPaymentDetail> findActiveByContractInvoice(ContractInvoice contractInvoice) {
 		List<ContractPaymentDetail> list = contractPaymentDetailRepository.findByContractInvoice(contractInvoice);
-		List<ContractPaymentDetail> newlist = new Vector();
+		List<ContractPaymentDetail> newlist = new Vector<>();
 		for(ContractPaymentDetail paymentDetail:list){
 			ContractPayment payment = contractPaymentRepository.findById(paymentDetail.getPaymentId());
 			if(payment!=null&&payment.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getId()){
@@ -139,7 +137,7 @@ public class ContractPaymentDetailService {
 
 	public String findResourceRefByPayment(ContractPayment payment) {
 		String ref = "";
-		List<Contractresource> resources = new Vector();
+		List<Contractresource> resources = new Vector<>();
 		List<ContractPaymentDetail> contractPaymentDetails = findByPayment(payment);
 		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 			ContractInvoice invoice = contractPaymentDetail.getContractInvoice();

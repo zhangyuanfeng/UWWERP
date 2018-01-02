@@ -138,6 +138,28 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	@Column(name = "operation_type")
 	private Integer operationType;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public ContractresourceHistory() {
 	}
 
@@ -537,6 +559,8 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		}
 
 		this.isRequestLc = contractresource.getIsFloorPrice();
+		this.databaseId = contractresource.getDatabaseId();
+		this.databaseName = contractresource.getDatabaseName();
 	}
 
 }

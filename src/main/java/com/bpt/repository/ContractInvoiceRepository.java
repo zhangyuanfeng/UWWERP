@@ -21,6 +21,8 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 	
 	@Query("SELECT c FROM ContractInvoice c WHERE c.id in (:ids)")
 	public List<ContractInvoice> findAll(@Param("ids") List<Integer> id);
+	
+	public ContractInvoice findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
 	public ContractInvoice findById(Integer id);
 	

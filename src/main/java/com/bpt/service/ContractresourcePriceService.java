@@ -24,17 +24,21 @@ public class ContractresourcePriceService {
 		return contractResourcePriceRepository.findById(id);
 	}
 
+	public ContractResourcePrice findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractResourcePriceRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
 	public List<ContractResourcePrice> findByContractRresource(Contractresource contractresource) {
 		return contractResourcePriceRepository.findByContractResource(contractresource);
 	}
 
-	public ContractResourcePrice findByContractResourceAndComponentNameAndPriceType(
-			Contractresource resource, String componentName, Item priceType) {
+	public ContractResourcePrice findByContractResourceAndComponentNameAndPriceType(Contractresource resource,
+			String componentName, Item priceType) {
 		ContractResourcePrice price = contractResourcePriceRepository
-				.findByContractResourceAndComponentNameAndPriceType(resource, componentName,priceType);
+				.findByContractResourceAndComponentNameAndPriceType(resource, componentName, priceType);
 		return price;
 	}
-	
+
 	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(
 			Contractresource resource, String componentName, String componentDetail, Item priceType) {
 		ContractResourcePrice price = contractResourcePriceRepository
@@ -42,9 +46,9 @@ public class ContractresourcePriceService {
 						componentDetail, priceType);
 		if (price == null)
 			return price;
-		
+
 		price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
-		
+
 		return price;
 	}
 

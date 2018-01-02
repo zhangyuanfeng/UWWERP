@@ -11,8 +11,6 @@ import org.activiti.engine.delegate.ExecutionListener;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
 import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -27,7 +25,6 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
@@ -36,6 +33,7 @@ import com.constant.ItemEnum;
  * @author zhangxiuzhi
  *
  */
+@SuppressWarnings("serial")
 @Component
 public class AmendApproveListener implements ExecutionListener {
 

@@ -11,24 +11,115 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.BPTSettings;
+import com.bpt.configuration.ApiConfiguration;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractCostDetail;
+import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.ResourcePriceQp;
+import com.bpt.interfaces.api.BLResourceMappingController;
+import com.bpt.interfaces.api.ContractController;
+import com.bpt.interfaces.api.ContractCostController;
+import com.bpt.interfaces.api.ContractCostDetailController;
+import com.bpt.interfaces.api.ContractCostPriceDetailController;
+import com.bpt.interfaces.api.ContractInvoiceController;
+import com.bpt.interfaces.api.ContractInvoiceDetailController;
+import com.bpt.interfaces.api.ContractInvoiceOffsetController;
+import com.bpt.interfaces.api.ContractShipmentEventController;
+import com.bpt.interfaces.api.ContractresourceController;
+import com.bpt.interfaces.api.ContractresourcePriceController;
+import com.bpt.interfaces.api.LadingbillController;
+import com.bpt.interfaces.api.ResourceComponentController;
+import com.bpt.interfaces.api.ResourcePriceQpController;
 import com.bpt.repository.ContractRepository;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class ContractService {
 
 	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private ContractController contractController;
+	@Autowired
+	private ContractCostController contractCostController;
+	@Autowired
+	private ContractCostService contractCostService;
+	@Autowired
+	private ContractCostDetailController contractCostDetailController;
+	@Autowired
+	private ContractCostDetailService contractCostDetailService;
+	@Autowired
+	private ContractCostPriceDetailController contractCostPriceDetailController;
+	@Autowired
+	private ContractCostPriceDetailService contractCostPriceDetailService;
+	@Autowired
+	private ContractInvoiceController contractInvoiceController;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractInvoiceDetailController contractInvoiceDetailController;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractInvoiceOffsetController contractInvoiceOffsetController;
+	@Autowired
+	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	@Autowired
+	private ContractresourceController contractresourceController;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractresourcePriceController contractresourcePriceController;
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
+	private ContractShipmentEventController contractShipmentEventController;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private LadingbillController ladingbillController;
+	@Autowired
+	private BillLadingService billLadingService;
+	@Autowired
+	private ResourceComponentController resourceComponentController;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private ResourcePriceQpController resourcePriceQpController;
+	@Autowired
+	private ResourcePriceQPService resourcePriceQPService;
+	@Autowired
+	private ApiConfiguration apiConfiguration;
+	@Autowired
 	private ContractRepository contractRepository;
-
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
-	
-    @Autowired
-    BPTSettings bptSettings;
+	@Autowired
+	private BLResourceMappingController bLResourceMappingController;
+	@Autowired
+	BPTSettings bptSettings;
+
+	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public Contract findById(Integer id) {
 		return contractRepository.findById(id);
@@ -36,8 +127,8 @@ public class ContractService {
 
 	public String findContractIdById(Integer id) {
 		return contractRepository.findContractIdById(id);
-		
-		//return contractRepository.findById(id).getContractId();
+
+		// return contractRepository.findById(id).getContractId();
 	}
 
 	public Contract findByContractId(String contractid) {
@@ -68,7 +159,7 @@ public class ContractService {
 	public List<Contract> findByNotStatusId(Integer statusId) {
 		return contractRepository.findByNotStatusId(statusId);
 	}
-	
+
 	public List<Contract> findByStatusIds(List<Integer> statusIds) {
 		return contractRepository.findByStatusIds(statusIds);
 	}
@@ -80,23 +171,23 @@ public class ContractService {
 	public String findContractSequeue(Item contractRole) {
 
 		String contract_ref = new String("P");
-		if(bptSettings.getOwnCompanyCode()!=null){
+		if (bptSettings.getOwnCompanyCode() != null) {
 			contract_ref = bptSettings.getOwnCompanyCode();
 		}
-		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
-	
+
 			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {
 				number = "0" + number;
 			}
-	
+
 			contract_ref = contract_ref + number;
-		}else{
+		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");
 			contract_ref = contract_ref + sdf.format(current);
@@ -105,36 +196,37 @@ public class ContractService {
 				number = "000" + number;
 			} else if (number.length() == 2) {
 				number = "00" + number;
-			}else if (number.length() == 3) {
+			} else if (number.length() == 3) {
 				number = "0" + number;
 			}
-			contract_ref = contract_ref + number+"-S";
+			contract_ref = contract_ref + number + "-S";
 		}
 		return contract_ref;
 	}
 
-	public String findOfferSequeue(Item contractRole,Date resourceMonth){
-		
+	public String findOfferSequeue(Item contractRole, Date resourceMonth) {
+
 		String contract_ref = new String("P");
-		if(bptSettings.getOwnCompanyCode()!=null){
+		if (bptSettings.getOwnCompanyCode() != null) {
 			contract_ref = bptSettings.getOwnCompanyCode();
 		}
-		if(contractRole.getId() == ItemConstants.ITEM_BUYER){
+		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 
 			contract_ref = contract_ref + sdf.format(current);
-			
-			String number = jdbcTemplate.queryForObject("select nextval4('C','"+sdf.format(current)+"')", String.class);
+
+			String number = jdbcTemplate.queryForObject("select nextval4('C','" + sdf.format(current) + "')",
+					String.class);
 
 			if (number.length() == 1) {
 				number = "00" + number;
 			} else if (number.length() == 2) {
 				number = "0" + number;
 			}
-	
+
 			contract_ref = contract_ref + number;
-		}else{
+		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");
 			contract_ref = contract_ref + sdf.format(current);
@@ -143,37 +235,162 @@ public class ContractService {
 				number = "000" + number;
 			} else if (number.length() == 2) {
 				number = "00" + number;
-			}else if (number.length() == 3) {
+			} else if (number.length() == 3) {
 				number = "0" + number;
 			}
-			contract_ref = contract_ref + number+"-S";
+			contract_ref = contract_ref + number + "-S";
 		}
 		return contract_ref;
 	}
-	
+
 	public List<Contract> findByContractId() {
 		return contractRepository.findByContractId();
 
 	}
-	
-	public List<Contract> findByRoleId(Item roleId){
+
+	public List<Contract> findByRoleId(Item roleId) {
 		return contractRepository.findByRoleId(roleId);
-		
+
 	}
-	
-	public List<Contract> findByCounterpartyId(Company counterpartyId){
+
+	public List<Contract> findByCounterpartyId(Company counterpartyId) {
 		return contractRepository.findByCounterpartyId(counterpartyId);
-		
+
 	}
-	
-	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId,Item roleId){
+
+	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId, Item roleId) {
 		return contractRepository.findByCounterpartyIdAndRoleId(counterpartyId, roleId);
-		
+
 	}
-	
-	public List<Contract> findByContractIdAndRoleId(String Id,Item roleId){
+
+	public List<Contract> findByContractIdAndRoleId(String Id, Item roleId) {
 		return contractRepository.findByCounterpartyIdAndRoleId(Id, roleId);
-		
+
+	}
+
+	/**
+	 * 同步合同相关单据到PSU服务器中
+	 * 
+	 * @param currentContract
+	 * @throws Exception
+	 */
+	public void sendToPSU(Contract currentContract) throws Exception {
+		try {
+			// 注意下面的顺序，数据之间有依赖
+			// 1.合同
+			Contract contract = contractService.findById(currentContract.getId());
+			contract.setCounterpartyId(companyService.findByCode(apiConfiguration.getCurrentDatabaseName()));
+			contract.setRoleId(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem());
+			contractController.sendContract(contract);
+
+			// 2.资源
+			List<Contractresource> contractresources = contractresourceService.findByContract(contract);
+			for (Contractresource contractresource : contractresources) {
+				// 因为该出口资源在PSU那边将作为进口资源，需要将CounterpartyResource置空
+				contractresource.setCounterpartyResource(null);
+				contractresourceController.sendContractresource(contractresource);
+
+				// 3.资源价格
+				List<ContractResourcePrice> contractResourcePrices = contractresourcePriceService
+						.findByContractRresource(contractresource);
+				for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
+					contractresourcePriceController.sendContractResourcePrice(contractResourcePrice);
+
+					//
+					List<ContractCostPriceDetail> contractCostPriceDetails = contractCostPriceDetailService
+							.findByResourcePrice(contractResourcePrice);
+					for (ContractCostPriceDetail contractCostPriceDetail : contractCostPriceDetails) {
+						contractCostPriceDetailController.sendContractCostPriceDetail(contractCostPriceDetail);
+					}
+
+					// 4.资源价格QP
+					List<ResourcePriceQp> resourcePriceQps = resourcePriceQPService
+							.findByPriceId(contractResourcePrice);
+					for (ResourcePriceQp resourcePriceQp : resourcePriceQps) {
+						resourcePriceQpController.sendResourcePriceQp(resourcePriceQp);
+					}
+				}
+
+			}
+
+			// 5.合同Event
+			List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService.findByContract(contract);
+			for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {
+				contractShipmentEventController.sendContractShipmentEvent(contractShipmentEvent);
+			}
+
+			// 6.资源提单
+			for (Contractresource contractresource : contractresources) {
+				List<BLResourceMapping> bLResourceMappings = bLResourceMappingService
+						.findByContractResource(contractresource);
+				for (BLResourceMapping bLResourceMapping : bLResourceMappings) {
+					ladingbillController.sendLadingbill(bLResourceMapping.getBl());
+					bLResourceMappingController.sendBLResourceMapping(bLResourceMapping);
+				}
+			}
+
+			// 7.资源指标（合同和装港）
+			for (Contractresource contractresource : contractresources) {
+				List<ResourceComponent> resourceComponents = resourceComponentService
+						.findByContractresource(contractresource);
+				for (ResourceComponent resourceComponent : resourceComponents) {
+					resourceComponentController.sendResourceComponent(resourceComponent);
+				}
+			}
+
+			// 8.资源Cost
+			List<ContractCost> contractCosts = contractCostService.findByContract(contract);
+			for (ContractCost contractCost : contractCosts) {
+				// 状态过滤
+				if (contractCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getItem()))
+					continue;
+
+				if (contractCost.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+					contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
+				} else {
+					contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+				}
+				contractCostController.sendContractCost(contractCost);
+
+				List<ContractCostDetail> contractCostDetails = contractCostDetailService.findByCost(contractCost);
+				for (ContractCostDetail contractCostDetail : contractCostDetails) {
+					contractCostDetailController.sendContractCostDetail(contractCostDetail);
+				}
+			}
+
+			// 资源Invoice
+			List<ContractInvoice> contractInvoices = contractInvoiceService.findByContract(contract);
+			for (ContractInvoice contractInvoice : contractInvoices) {
+				// 状态过滤
+				if (contractInvoice.getInvoiceStatusId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem()))
+					continue;
+
+				if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
+				} else {
+					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+				}
+				contractInvoiceController.sendContractInvoice(contractInvoice);
+
+				// 资源发票明细
+				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+						.findByContractInvoice(contractInvoice);
+				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+					contractInvoiceDetailController.sendContractInvoiceDetail(contractInvoiceDetail);
+
+				}
+				// 资源发票关联明细
+				List<ContractInvoiceOffset> contractInvoiceOffsets = contractInvoiceOffsetService
+						.findByContractInvoice(contractInvoice);
+				for (ContractInvoiceOffset contractInvoiceOffset : contractInvoiceOffsets) {
+					contractInvoiceOffsetController.sendContractInvoiceOffset(contractInvoiceOffset);
+				}
+
+			}
+
+		} catch (Exception e) {
+			throw new RuntimeException("Send unsuccessfully");
+		}
 	}
 
 }

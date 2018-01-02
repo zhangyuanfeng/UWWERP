@@ -18,8 +18,6 @@ import com.bpt.entity.UserLogin;
 @Repository
 
 public interface UserLoginRepository extends CrudRepository<UserLogin, Integer>, JpaSpecificationExecutor<User> {
-
-	public UserLogin findById(UserLogin id);
 	
 	public List<UserLogin> findAll();
 	

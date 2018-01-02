@@ -68,6 +68,30 @@ public class LadingbillHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+	
+	
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public LadingbillHistory() {
 	}
@@ -224,6 +248,9 @@ public class LadingbillHistory implements BaseEntityHistory {
 		}
 		this.detail = ladingbill.getDetail();
 		this.ladingbillId = ladingbill.getId();
+		
+		this.databaseId = ladingbill.getDatabaseId();
+		this.databaseName = ladingbill.getDatabaseName();
 	}
 
 }

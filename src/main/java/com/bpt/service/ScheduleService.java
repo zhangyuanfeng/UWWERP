@@ -1,7 +1,5 @@
 package com.bpt.service;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +10,6 @@ import com.bpt.BPTSettings;
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
-import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
@@ -24,7 +21,6 @@ import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
-import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -68,9 +64,6 @@ public class ScheduleService {
     BPTSettings bptSettings;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
-	@Autowired
-	private TSISwapService tsiSwapTmpService;
-
 	@Scheduled(cron = "0 0 0 * * ?")
 	public void contractRemind() throws Exception {
 		if(bptSettings.getCronJob()!=null && bptSettings.getCronJob().equals("true")){
