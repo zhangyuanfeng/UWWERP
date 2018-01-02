@@ -62,6 +62,7 @@ import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -119,7 +120,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private static final ContractInvoiceOffset InvoiceOffset = null;
 
 	private TextField InvoiceRefValue;
-	private ComboBox CounterpartyValue;
+	private ErpComboBox CounterpartyValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox InvoiceTypeValue;
 	private TextField AmountValue;
@@ -1320,13 +1321,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceRefValue.setEnabled(false);
 
 		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);;
 
 		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
 		CounterpartyRefValue = new TextField();

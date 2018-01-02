@@ -22,6 +22,7 @@ import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -92,8 +93,8 @@ public class AddIntentionCommodityWindow extends Window {
 	// private TextField AllcateAmountValue;
 	private String ResourceOrBatch;
 	private Label CounterParty;
-	private ComboBox loadPortValue;
-	private ComboBox dischargingPortValue;
+	private ErpComboBox loadPortValue;
+	private ErpComboBox dischargingPortValue;
 	private DateField laycanStartDateValue;
 	private DateField laycanEndDateValue;
 	private DateField latestShipmentDateValue;
@@ -370,16 +371,14 @@ public class AddIntentionCommodityWindow extends Window {
 		loadPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(loadPortLabel, 0, 7);
 		gridLayout.setComponentAlignment(loadPortLabel, Alignment.MIDDLE_CENTER);
-		loadPortValue = new ComboBox();
+		loadPortValue = new ErpComboBox();
 		loadPortValue.addStyleName("erp-form-control");
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
 		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> loadPortValueList = portService.findAll();
 		loadPortContainer.addAll(loadPortValueList);
-		loadPortValue.setContainerDataSource(loadPortContainer);
-		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		loadPortValue.setItemCaptionPropertyId("name");
+		loadPortValue.setContainerDataSource(loadPortContainer);		
 		loadPortValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(loadPortValue, 1, 7);
 
@@ -388,7 +387,7 @@ public class AddIntentionCommodityWindow extends Window {
 		dischargingPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(dischargingPortLabel, 2, 7);
 		gridLayout.setComponentAlignment(dischargingPortLabel, Alignment.MIDDLE_CENTER);
-		dischargingPortValue = new ComboBox();
+		dischargingPortValue = new ErpComboBox();
 		dischargingPortValue.addStyleName("erp-form-control");
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
@@ -396,8 +395,6 @@ public class AddIntentionCommodityWindow extends Window {
 		List<Port> dischargingPortValueList = portService.findAll();
 		dischargingPortContainer.addAll(dischargingPortValueList);
 		dischargingPortValue.setContainerDataSource(dischargingPortContainer);
-		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(dischargingPortValue, 3, 7);
 

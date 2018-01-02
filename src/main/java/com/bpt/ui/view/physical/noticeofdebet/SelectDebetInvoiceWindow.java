@@ -13,6 +13,7 @@ import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -38,7 +39,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 @Scope("prototype")
 public class SelectDebetInvoiceWindow extends Window {
 
-	private ComboBox CounterpartyValue;
+	private ErpComboBox CounterpartyValue;
 	private TextField invoiceRefValue;
 	private Button search;
 	private Table infoTable;
@@ -84,14 +85,12 @@ public class SelectDebetInvoiceWindow extends Window {
 		mainLayout.addComponent(serachLayout);
 		// 查询条件(选择公司)
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = 
 				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		Label space1 = new Label("");
 		space1.setWidth("10px");

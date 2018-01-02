@@ -18,6 +18,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -64,7 +65,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 	private InvoiceSelect invoiceSelect;
 
 	// 2017-02-21 BE-49
-	private ComboBox companyComboBox;
+	private ErpComboBox companyComboBox;
 	private List<Company> companyList;
 	private Company counterparty;
 	@Autowired
@@ -94,13 +95,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 		mainLayout.addComponent(serachLayout);
 
 		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
-		companyComboBox = new ComboBox();
+		companyComboBox = new ErpComboBox();
 		companyComboBox.setWidth("200px");
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyList);
 		companyComboBox.setContainerDataSource(companyContainer);
-		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyCode");
 
 		Label space1 = new Label("");
 		space1.setWidth("20px");

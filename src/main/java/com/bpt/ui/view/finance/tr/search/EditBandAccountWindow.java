@@ -15,10 +15,12 @@ import com.bpt.entity.TrustReceipt;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.combobox.FilteringMode;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -61,10 +63,10 @@ public class EditBandAccountWindow extends Window {
 	}
 
 	private void initData() {
-		
-		//查询出PSU公司
+
+		// 查询出PSU公司
 		Company company = applicationConfiguration.getDefaultIntLE();
-		
+
 		// 将PSU下的银行设置可选择的银行
 		List<Company> banks = bankAccountService.findCompanyBank(company);
 		bankContainer.addAll(banks);
@@ -152,13 +154,10 @@ public class EditBandAccountWindow extends Window {
 	}
 
 	private ComboBox buildBankComboBox() {
-		ComboBox comboBox = new ComboBox();
+		ErpComboBox comboBox = new ErpComboBox();
 		comboBox.setWidth("100%");
 		bankContainer = new BeanItemContainer<Company>(Company.class);
 		comboBox.setContainerDataSource(bankContainer);
-		comboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		comboBox.setItemCaptionPropertyId("companyCode");
-
 		comboBox.addValueChangeListener((e) -> {
 			accountComboBox.setValue(null);
 			accountContainer.removeAllItems();

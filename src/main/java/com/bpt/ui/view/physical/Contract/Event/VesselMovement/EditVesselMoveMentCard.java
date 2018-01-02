@@ -37,6 +37,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
@@ -82,7 +83,7 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 
 	private DateField movementTimeValue;
 	private ComboBox movementTypeValue;
-	private ComboBox portValue;
+	private ErpComboBox portValue;
 	private BeanItemContainer<Item> movementTypeContainer;
 	private BeanItemContainer<Port> portContainer;
 	private ERPPanel panel;
@@ -360,14 +361,12 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 		portLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portLabel, 0, 1);
 
-		portValue = new ComboBox();
+		portValue = new ErpComboBox();
 		portContainer = new BeanItemContainer<Port>(Port.class);
 		portValue.addStyleName("erp-form-control");
 		portValue.setContainerDataSource(portContainer);
 		portValue.setImmediate(true);
-		portValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portValue.setNewItemsAllowed(true);
-		portValue.setItemCaptionPropertyId("name");
 		portValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(portValue, 1, 1);
 

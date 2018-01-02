@@ -71,7 +71,7 @@ END AS 'Qty(DMT)',
 	other.paymentAmount,
 	0
 ) AS 'TotalSettled_Value',
-	IFNULL(advance.amount,0) - IFNULL(laytime.paymentAmount,0)
+	IFNULL(advance.amount,0) - IFNULL(advance.paymentAmount,0)
 	+ IFNULL(pro.amount,0) - IFNULL(pro.paymentAmount,0) 
 	+ IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0)
 	+ IFNULL(final.amount,0) - IFNULL(final.paymentAmount,0)

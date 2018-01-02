@@ -37,6 +37,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.MainDetail.AfterSelectPriceTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.SelectPriceTempleWindow;
 import com.bpt.util.NotificationUtil;
@@ -83,8 +84,8 @@ public class AddPostContractResourceWindow extends Window {
 	private TextField PriceShortFormValue;
 	private TextArea priceFormulaValue;
 	private TextArea floorPriceDetailsValue;
-	private ComboBox loadPortValue;
-	private ComboBox dischargingPortValue;
+	private ErpComboBox loadPortValue;
+	private ErpComboBox dischargingPortValue;
 	private ComboBox incotermsValue;
 	private ComboBox settlementValue;
 	private ComboBox priceUintValue;
@@ -1599,28 +1600,24 @@ public class AddPostContractResourceWindow extends Window {
 
 		// Load Port
 		Label loadPortLabel = new Label(StringConstants.Load_Port);
-		loadPortValue = new ComboBox();
+		loadPortValue = new ErpComboBox();
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
 		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> loadPortValueList = portService.findAll();
 		loadPortContainer.addAll(loadPortValueList);
 		loadPortValue.setContainerDataSource(loadPortContainer);
-		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		loadPortValue.setItemCaptionPropertyId("name");
 		loadPortValue.setNullSelectionAllowed(false);
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label(StringConstants.Discharging_Port);
-		dischargingPortValue = new ComboBox();
+		dischargingPortValue = new ErpComboBox();
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
 		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> dischargingPortValueList = portService.findAll();
 		dischargingPortContainer.addAll(dischargingPortValueList);
 		dischargingPortValue.setContainerDataSource(dischargingPortContainer);
-		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
 
 		// Incoterms

@@ -37,6 +37,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
@@ -107,7 +108,7 @@ public class EditLCWindow extends Window {
 	private Label LatestShipmentDateLabel;
 	private Label LatestOpenDateLabel;
 	private ComboBox LCTypeValue;
-	private ComboBox IssuingBankValue;
+	private ErpComboBox IssuingBankValue;
 	private DateField LCDateValue;
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
@@ -483,7 +484,7 @@ public class EditLCWindow extends Window {
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
 		HorizontalLayout createLayout = new HorizontalLayout();
-		IssuingBankValue = new ComboBox();
+		IssuingBankValue = new ErpComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
 
 		addExportLCBank = new Button("add export lc bank");
@@ -789,8 +790,7 @@ public class EditLCWindow extends Window {
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
-			IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			IssuingBankValue.setItemCaptionPropertyId("companyCode");
+		
 
 		} else {
 			ItemGroup LCTypeValueGroup = new ItemGroup();
@@ -803,8 +803,7 @@ public class EditLCWindow extends Window {
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
-			IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			IssuingBankValue.setItemCaptionPropertyId("companyCode");
+			
 		}
 		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
 		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);

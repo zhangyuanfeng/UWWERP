@@ -21,6 +21,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
@@ -46,7 +47,7 @@ import com.vaadin.v7.ui.Table.ColumnGenerator;
 @Scope("prototype")
 public class AddContractInvoiceOffsetWindow extends Window {
 	private Button submit;
-	private ComboBox companyComboBox;
+	private ErpComboBox companyComboBox;
 	private BeanItemContainer<Company> companyContainer;
 	private TextField contractRefValue;
 	private Button search;
@@ -310,14 +311,11 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		mainLayout.addComponent(company);
 		mainLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
 
-		companyComboBox = new ComboBox();
+		companyComboBox = new ErpComboBox();
 		companyComboBox.setWidth("200px");
 		mainLayout.addComponent(companyComboBox);
-
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyComboBox.setContainerDataSource(companyContainer);
-		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyCode");
 
 		Label space1 = new Label("");
 		space1.setWidth("20px");

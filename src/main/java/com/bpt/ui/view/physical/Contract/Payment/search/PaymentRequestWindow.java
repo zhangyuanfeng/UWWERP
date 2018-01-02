@@ -12,6 +12,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -30,7 +31,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 @Scope("prototype")
 public class PaymentRequestWindow extends Window {
 
-	private ComboBox settlementPartyValue;
+	private ErpComboBox settlementPartyValue;
 	private DateField receiveingDateValue;
 	private TextField contractRefValue;
 	private TextField resourceRefValue;
@@ -158,11 +159,9 @@ public class PaymentRequestWindow extends Window {
 		// 结算方
 		Label settlementPartyLabel = new Label(StringConstants.SETTLEMENT_PARTY);
 		gridLayout.addComponent(settlementPartyLabel, 0, 0);
-		settlementPartyValue = new ComboBox();
+		settlementPartyValue = new ErpComboBox();
 		settlementPartyContainer = new BeanItemContainer<Company>(Company.class);
 		settlementPartyValue.setContainerDataSource(settlementPartyContainer);
-		settlementPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		settlementPartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(settlementPartyValue, 1, 0);
 
 		// 收款日期

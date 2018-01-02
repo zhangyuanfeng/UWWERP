@@ -35,6 +35,7 @@ import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
@@ -65,7 +66,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	private BeanItemContainer<Port> DisportDeclarationContainer;
 	private ComboBox DisportAgentValue;
 	private BeanItemContainer<Company> DisportAgentContainer;
-	private ComboBox AgentNominatorValue;
+	private ErpComboBox AgentNominatorValue;
 	private BeanItemContainer<Company> AgentNominatorContainer;
 	private TextField QtyDeclaredValue;
 	private BeanItemContainer<BLDDMapping> blDDMappingContainer;
@@ -228,7 +229,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		Label DisportAgent = new Label(StringConstants.Disport_Agent);
 		DisportAgent.addStyleName("erp-control-label");
-		DisportAgentValue = new ComboBox();
+		DisportAgentValue = new ErpComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
 		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
 		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
@@ -238,13 +239,11 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		Label AgentNominator = new Label(StringConstants.Agent_Nominator);
 		AgentNominator.addStyleName("erp-control-label");
-		AgentNominatorValue = new ComboBox();
+		AgentNominatorValue = new ErpComboBox();
 		AgentNominatorValue.addStyleName("erp-form-control");
 		AgentNominatorContainer = new BeanItemContainer<Company>(Company.class); 
 		AgentNominatorValue.setContainerDataSource(AgentNominatorContainer);
-		AgentNominatorValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		AgentNominatorValue.setNewItemsAllowed(true);
-		AgentNominatorValue.setItemCaptionPropertyId("companyCode");
 		
 
 		// ****************************** Line 2 *****************************

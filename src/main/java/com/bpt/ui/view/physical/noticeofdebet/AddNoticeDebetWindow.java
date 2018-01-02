@@ -26,6 +26,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -58,7 +59,7 @@ public class AddNoticeDebetWindow extends Window {
 	private Button submitBtn;
 	private TextField noticeDebetRefValue;
 	private ComboBox noticeDebetTypeBox;
-	private ComboBox counterPartyBox;
+	private ErpComboBox counterPartyBox;
 	private TextField amountValue;
 	private DateField noticeDateValue;
 	private Button addInvoiceBtn;
@@ -435,7 +436,7 @@ public class AddNoticeDebetWindow extends Window {
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterPartyLabel, 0, 1);
-		counterPartyBox = new ComboBox();
+		counterPartyBox = new ErpComboBox();
 		counterPartyBox.setRequired(true);
 		counterPartyBox.setRequiredError(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
 		List<Company> companyList = 
@@ -443,8 +444,6 @@ public class AddNoticeDebetWindow extends Window {
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyList);
 		counterPartyBox.setContainerDataSource(companyContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
 		counterPartyBox.addStyleName("erp-form-control");
 		infoGrid.addComponent(counterPartyBox, 1, 1);
 

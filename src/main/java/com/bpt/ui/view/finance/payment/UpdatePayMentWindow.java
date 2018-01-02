@@ -28,6 +28,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
@@ -84,7 +85,7 @@ public class UpdatePayMentWindow extends Window {
 	private Button downloadFile;
 	private ComboBox paymentTermsBox;
 	private ComboBox daysBox;
-	private ComboBox BankBox;
+	private ErpComboBox BankBox;
 	private ComboBox accountBox;
 	private DateField paymentDateField;
 	private Label trExpriedDateLabel;
@@ -357,15 +358,13 @@ public class UpdatePayMentWindow extends Window {
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		grid.addComponent(bankLabel, 2, 0);
-		BankBox = new ComboBox();
+		BankBox = new ErpComboBox();
 		BankBox.addStyleName("erp-form-control");
 		Company intLE = appConfig.getDefaultIntLE();
 		List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
 		bankValueContainer = new BeanItemContainer<Company>(Company.class);
 		bankValueContainer.addAll(BankValueList);
-		BankBox.setContainerDataSource(bankValueContainer);
-		BankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BankBox.setItemCaptionPropertyId("companyCode");
+		BankBox.setContainerDataSource(bankValueContainer);		
 		grid.addComponent(BankBox, 3, 0);
 
 		Label Amount = new Label(StringConstants.USER_ACCOUNT);
@@ -545,6 +544,9 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	private void updateAccountBox(){
+		if(paymentTermsBox.getValue()==null)
+			return;
+		
 		Company intLE = appConfig.getDefaultIntLE();
 		
 		Item accountType = new Item();

@@ -15,6 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -42,7 +43,7 @@ public class SearchOfferWindow extends Window {
 	private TextField offerRefValue;
 	private TextField resourceRefValue;
 	private ComboBox operationUserValue;
-	private ComboBox offerCounteryPartyValue;
+	private ErpComboBox offerCounteryPartyValue;
 	private ComboBox commodityValue;
 	private ComboBox contractRoleValue;
 	private DateField startOfferDateValue;
@@ -183,14 +184,12 @@ public class SearchOfferWindow extends Window {
 		Label offerCounteryPartyLabel = new Label(StringConstants.OFFER_COUNTERY_PARTY);
 		offerCounteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(offerCounteryPartyLabel, 2, 1);
-		offerCounteryPartyValue = new ComboBox();
+		offerCounteryPartyValue = new ErpComboBox();
 		List<Company> companyList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounteryPartyValue.setContainerDataSource(offerCounterpartyValueContainer);
-		offerCounteryPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerCounteryPartyValue.setItemCaptionPropertyId("companyCode");
 		offerCounteryPartyValue.addStyleName("erp-form-control");
 		grid.addComponent(offerCounteryPartyValue, 3, 1);
 

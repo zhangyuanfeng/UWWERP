@@ -27,6 +27,7 @@ import com.bpt.service.ContractInvoiceSearchService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
@@ -74,7 +75,7 @@ public class AddContractPaymentDetailWindow extends Window {
 
 	private Contract contract;
 
-	private ComboBox CounterpartyValue;
+	private ErpComboBox CounterpartyValue;
 
 	private TextField contractRefValue;
 	
@@ -118,14 +119,12 @@ public class AddContractPaymentDetailWindow extends Window {
 		 *  根据ComboBox的值改变 搜索同一个CounterParty的待付款
 		 */
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = 
 				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		
 		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRefValue = new TextField();

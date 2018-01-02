@@ -22,6 +22,7 @@ import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -50,10 +51,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 
 	private Button submitBtn;
 	private TextField paymentRef;
-	private ComboBox counterPartyBox;
+	private ErpComboBox counterPartyBox;
 	private TextField amount;
 	private ComboBox currencyBox;
-	private ComboBox bankBox;
+	private ErpComboBox bankBox;
 	private ComboBox modeBox;
 	private ComboBox accountBox;
 	private DateField paymentDate;
@@ -135,14 +136,12 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
-		counterPartyBox = new ComboBox();
+		counterPartyBox = new ErpComboBox();
 		counterPartyBox.setRequired(true);
 		List<Company> counterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
 		counterPartyBox.setContainerDataSource(counterpartyValueContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
 		counterPartyBox.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
@@ -173,7 +172,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
-		bankBox = new ComboBox();
+		bankBox = new ErpComboBox();
 		// bankValueContainer = new BeanItemContainer<Company>(Company.class);
 		// bankBox.setContainerDataSource(bankValueContainer);
 		// bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -186,8 +185,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
 		BankValueContainer.addAll(BankValueList);
 		bankBox.setContainerDataSource(BankValueContainer);
-		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		bankBox.setItemCaptionPropertyId("companyCode");
 
 		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
 		accountLabel.addStyleName("erp-form-label");
@@ -280,8 +277,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		/*
 		 * counterPartyBox.addValueChangeListener(e -> {
 		 * bankValueContainer.removeAllItems(); List<Company> bankValueList =
-		 * bankAccountService.findCompanyBank((Company)
-		 * counterPartyBox.getValue());
+		 * bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
 		 * bankValueContainer.addAll(bankValueList);
 		 * 
 		 * });
@@ -361,7 +357,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 
 			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);
-			
+
 			contractPaymentService.autoLinkLCPayment(contractPayment);
 
 			submitAfter();

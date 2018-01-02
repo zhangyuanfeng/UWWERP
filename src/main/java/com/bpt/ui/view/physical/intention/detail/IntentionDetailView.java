@@ -57,6 +57,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
@@ -131,10 +132,10 @@ public class IntentionDetailView extends CustomComponent {
 	private Contract contract;
 	private TextField intentionRef;
 	private OptionGroup roleValueBox;
-	private ComboBox counterpartyBox;
+	private ErpComboBox counterpartyBox;
 	private ComboBox traderBox;
 	private ComboBox operationUserBox;
-	private ComboBox brokerBox;
+	private ErpComboBox brokerBox;
 	private ComboBox regardCounterpartyValue;
 	private VerticalLayout mainLayout;
 	private Button editBtn;
@@ -201,7 +202,7 @@ public class IntentionDetailView extends CustomComponent {
 		itemService = context.getBean(ItemService.class);
 		ftpService = context.getBean(FtpService.class);
 		companyService = context.getBean(CompanyService.class);
-		activityControlService= context.getBean(ActivityControlService.class);
+		activityControlService = context.getBean(ActivityControlService.class);
 		userService = context.getBean(UserService.class);
 
 		contractStatusService = context.getBean(ContractStatusService.class);
@@ -299,7 +300,6 @@ public class IntentionDetailView extends CustomComponent {
 			}
 		});
 
-		
 		// 审批
 		postBtn.addClickListener(e -> {
 			// 先判断是否有资源
@@ -316,8 +316,9 @@ public class IntentionDetailView extends CustomComponent {
 			contract.setCreateTime(new Date());
 
 			contractService.save(contract);
-			
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "OfferConfirm");
+
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"OfferConfirm");
 
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 					.processDefinitionKey(flowName)
@@ -349,9 +350,10 @@ public class IntentionDetailView extends CustomComponent {
 		});
 
 		deleteBtn.addClickListener(e -> {
-			
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "OfferConfirm");
-			
+
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"OfferConfirm");
+
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 					.processDefinitionKey(flowName)
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -526,7 +528,7 @@ public class IntentionDetailView extends CustomComponent {
 		Label counterpartyLabel = new Label(StringConstants.OFFER_COUNTERY_PARTY);
 		counterpartyLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
-		counterpartyBox = new ComboBox();
+		counterpartyBox = new ErpComboBox();
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
@@ -535,8 +537,6 @@ public class IntentionDetailView extends CustomComponent {
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
 		// Trader
@@ -621,14 +621,13 @@ public class IntentionDetailView extends CustomComponent {
 		Label brokerLabel = new Label(StringConstants.Broker);
 		brokerLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(brokerLabel, 0, 3);
-		brokerBox = new ComboBox();
+		brokerBox = new ErpComboBox();
 		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
-		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 1, 3);
 
 		traderBox.addValueChangeListener(e -> {
@@ -1104,7 +1103,8 @@ public class IntentionDetailView extends CustomComponent {
 		btn.addClickListener((e) -> {
 			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
-			window.setAddress("tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
+			window.setAddress(
+					"tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

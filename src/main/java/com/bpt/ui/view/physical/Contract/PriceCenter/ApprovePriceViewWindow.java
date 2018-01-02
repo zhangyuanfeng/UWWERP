@@ -42,6 +42,7 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
@@ -70,7 +71,7 @@ public class ApprovePriceViewWindow extends Window {
 	private ComboBox costTypeValue;
 
 	private ComboBox paymentModeValue;
-	private ComboBox counterPartyValue;
+	private ErpComboBox counterPartyValue;
 	private Table pricetable;
 	private BeanItemContainer<ContractResourcePrice> container;
 
@@ -206,15 +207,13 @@ public class ApprovePriceViewWindow extends Window {
 		counterPartyLabel.addStyleName("erp-form-label");
 		counterPartyLayout.addComponent(counterPartyLabel);
 
-		counterPartyValue = new ComboBox();
+		counterPartyValue = new ErpComboBox();
 		counterPartyValue.setRequired(true);
 		List<Company> counterPartyList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> counterPartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterPartyContainer.addAll(counterPartyList);
 		counterPartyValue.setContainerDataSource(counterPartyContainer);
 		counterPartyValue.setNullSelectionAllowed(false);
-		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		counterPartyLayout.addComponent(counterPartyValue);
 
 		ParameterPeriodLabel = new Label();
