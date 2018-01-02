@@ -617,7 +617,7 @@ LEFT JOIN (
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
-				CASE WHEN other1.invoice_type_id IN (141,155,156) THEN 0
+				CASE WHEN other1.invoice_type_id IN (140,141,155,156) THEN 0
 				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END END AS 'invoiceamount',
 			CASE WHEN other1.invoice_type_id IN (140,141,155,156) THEN 0
