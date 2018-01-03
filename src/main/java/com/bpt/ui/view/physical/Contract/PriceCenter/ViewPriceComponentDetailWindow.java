@@ -3,8 +3,10 @@ package com.bpt.ui.view.physical.Contract.PriceCenter;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
@@ -211,9 +213,13 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
 		ResourceComponent resourceComponent = new ResourceComponent();
+		//仅为Declare服务
+		Map<String, ResourceComponent> resourceComponentMap = new HashMap<>();
 		BigDecimal wmt  = new BigDecimal("0");
 		for (String quantityPeriod : quantityPeriods) {
 			if(quantityPeriod.contains("|Declare|")){
+				//要新增哦，注意All类型的指标
+				resourceComponent = new ResourceComponent();
 				List<Ladingbill> bllist = blResourceMappingService.findBLByResource(contractResourcePrice.getContractResource());
 				for (Ladingbill ladingbill : bllist) {
 					Boolean get = false;
@@ -260,6 +266,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 					wmtTemp = resourceComponent.getValue();
 				}
 				wmt = wmt.add(wmtTemp);
+				resourceComponentMap.put(quantityPeriod, resourceComponent);
 			}else{
 				 resourceComponent = resourceComponentService
 						.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
@@ -270,6 +277,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 				}
 				wmt = wmt.add(wmtTemp);
 			}
+			
 		}
 		
 
@@ -291,6 +299,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		for (String quantityPeriod : quantityPeriods) {
 			if(quantityPeriod.contains("|Declare|")){
+				resourceComponent = resourceComponentMap.get(quantityPeriod);
 				if(resourceComponent != null&&resourceWaterComponent!=null){
 					BigDecimal DMTTemp =  new BigDecimal("0");
 					DMTTemp = resourceComponent.getValue().multiply(new BigDecimal("100").subtract(resourceWaterComponent.getValue())).divide(new BigDecimal("100"),3,BigDecimal.ROUND_HALF_UP);
