@@ -144,10 +144,13 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterPartyBox.setContainerDataSource(CounterpartyValueContainer);
-
+		counterPartyBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		counterPartyBox.setFilteringMode(FilteringMode.CONTAINS);
 		counterPartyBox.setNullSelectionAllowed(false);
 		counterPartyBox.addStyleName("erp-form-control");
-
+		for (Company company : CounterpartyValueList) {
+			counterPartyBox.setItemCaption(company, company.getCompanyCode() + " [" + company.getCompanyName() + "]");
+		}
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
 		Label amountLabel = new Label(StringConstants.AMOUNT);
@@ -416,42 +419,16 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				return;
 			}
 
-			ContractPayment contractPayment = new ContractPayment();
-
-			contractPayment.setPaymentRef(paymentRef.getValue());
-
-			contractPayment.setCounterparty((Company) counterPartyBox.getValue());
-
-			if (!amount.getValue().equals(""))
-				contractPayment.setAmount(new BigDecimal(amount.getValue()));
-
-			contractPayment.setCurrency((Item) currencyBox.getValue());
-
-			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
-
-			Item payRole = new Item();
-			payRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
-			contractPayment.setPayRole(payRole);
-
-			Item paymentStatus = new Item();
-			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
-			contractPayment.setPaymentStatus(paymentStatus);
-
-			contractPayment.setCreateBy(getCurrentUser());
-
-			contractPayment.setCreateTime(new Date());
-			contractPayment.setPaymentDate(paymentDate.getValue());
-			contractPayment.setLc(lc);
-
-			Item ig = (Item) modeBox.getValue();
-			contractPayment.setPaymentTerm(ig);
-			// contractPayment.setContractId(((Contract)
-			// contractIdBox.getValue()).getId());
-			contractPayment.setPaymentParty(paymentParty.getValue());
-
-			contractPaymentService.save(contractPayment);
-
-			submitAfter();
+			// 判断存在不？
+			List<ContractPayment> payments = contractPaymentService
+					.findReceivePaymentByAmount(new BigDecimal(amount.getValue()));
+			if (payments.size() > 0) {
+				submitBtn.setEnabled(true);
+				UI.getCurrent()
+						.addWindow(context.getBean(SameAmountConfirmWindow.class, ReceivePayMentWindow.this, payments));
+			} else {
+				receivePaymentSubmit();
+			}
 		});
 
 		selectBtn.addClickListener(e -> {
@@ -459,6 +436,49 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			window.setWidth("760px");
 			UI.getCurrent().addWindow(window);
 		});
+	}
+
+	private boolean existsSameAmountReceivePayment(BigDecimal paymentAmount) {
+		return false;
+	}
+
+	public void receivePaymentSubmit() {
+		ContractPayment contractPayment = new ContractPayment();
+
+		contractPayment.setPaymentRef(paymentRef.getValue());
+
+		contractPayment.setCounterparty((Company) counterPartyBox.getValue());
+
+		if (!amount.getValue().equals(""))
+			contractPayment.setAmount(new BigDecimal(amount.getValue()));
+
+		contractPayment.setCurrency((Item) currencyBox.getValue());
+
+		contractPayment.setBankAccount((BankAccount) accountBox.getValue());
+
+		Item payRole = new Item();
+		payRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
+		contractPayment.setPayRole(payRole);
+
+		Item paymentStatus = new Item();
+		paymentStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
+		contractPayment.setPaymentStatus(paymentStatus);
+
+		contractPayment.setCreateBy(getCurrentUser());
+
+		contractPayment.setCreateTime(new Date());
+		contractPayment.setPaymentDate(paymentDate.getValue());
+		contractPayment.setLc(lc);
+
+		Item ig = (Item) modeBox.getValue();
+		contractPayment.setPaymentTerm(ig);
+		// contractPayment.setContractId(((Contract)
+		// contractIdBox.getValue()).getId());
+		contractPayment.setPaymentParty(paymentParty.getValue());
+
+		contractPaymentService.save(contractPayment);
+
+		submitAfter();
 	}
 
 	private User getCurrentUser() {

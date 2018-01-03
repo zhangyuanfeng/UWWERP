@@ -34,6 +34,7 @@ import com.bpt.entity.User;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.vaadin.server.VaadinSession;
 
 @Service
@@ -198,7 +199,7 @@ public class ContractPaymentService {
 		List<ContractPayment> paymentList = contractPaymentRepository.findByPendingLCPayment();
 		for (ContractPayment payment : paymentList) {
 			System.out.println("paymentId" + payment.getId());
-			List<Contractresource> resouceItemList = new Vector<>();
+			List<Contractresource> resouceItemList = new Vector();
 			if (payment.getLc() != null) {
 				Letterofcredit lc = payment.getLc();
 				List<LcResourceMapping> lcresourceList = lcResourceService.findByLetterofcredit(lc);
@@ -215,7 +216,7 @@ public class ContractPaymentService {
 			}
 
 			if (resouceItemList.size() > 0) {
-				List<ContractInvoice> invoiceList = new Vector<>();
+				List<ContractInvoice> invoiceList = new Vector();
 				for (Contractresource resourceItem : resouceItemList) {
 					invoiceList.addAll(contractInvoiceService.findUnPayInvoiceByContractresouce(resourceItem));
 				}
@@ -260,6 +261,11 @@ public class ContractPaymentService {
 				}
 			}
 		}
+	}
+
+	public List<ContractPayment> findReceivePaymentByAmount(BigDecimal amount) {
+		return contractPaymentRepository.findByPayRoleAndAmount(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem(),
+				amount);
 	}
 
 	@Autowired
