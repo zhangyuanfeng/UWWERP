@@ -37,10 +37,12 @@ public class EmailService {
 		properties.put("password", emailConfiguration.getPassword());
 
 		// SSL 安全套接字连接
-		if(emailConfiguration.getHost().contains("qq.com")){
-			properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
-		}
-		
+
+		// if (emailConfiguration.getHost().contains("qq.com")) {
+		// properties.put("mail.smtp.socketFactory.class",
+		// "javax.net.ssl.SSLSocketFactory");
+		// }
+
 		properties.setProperty("mail.smtp.socketFactory.port", emailConfiguration.getPort());
 		properties.setProperty("mail.smtp.socketFactory.fallback", "false");
 	}
@@ -69,7 +71,8 @@ public class EmailService {
 
 		// 获取基于连接会话的消息传送器
 		Transport transport = session.getTransport("smtp");
-		transport.connect(properties.getProperty("mail.smtp.host"), properties.getProperty("userName"),
+		transport.connect(properties.getProperty("mail.smtp.host"),
+				Integer.parseInt(properties.getProperty("mail.smtp.port")), properties.getProperty("userName"),
 				properties.getProperty("password"));
 
 		// 创建邮件载体
@@ -88,6 +91,6 @@ public class EmailService {
 		message.saveChanges();
 		// 发送邮件
 		transport.sendMessage(message, message.getAllRecipients());
-		
+
 	}
 }

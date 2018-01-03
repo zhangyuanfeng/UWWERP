@@ -69,4 +69,7 @@ public interface ContractresourceRepository
 	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
 	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId,
 			@Param("resourceRef") String resourceRef);
+
+	@Query("select r from Contractresource r where r.id in ?1 ")
+	public List<Contractresource> findByIds(List<Integer> ids);
 }
