@@ -70,4 +70,7 @@ public class ContractInvoiceOffsetService {
 				contractInvoice);
 	}
 
+	public List<ContractInvoiceOffset> findByLinkContractInvoice(ContractInvoice linkContractInvoice) {
+		return contractInvoiceOffsetRepository.findByLinkContractInvoice(linkContractInvoice);
+	}
 }
