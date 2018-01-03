@@ -10,8 +10,10 @@ bls.issue_date AS 'BL_DATE',
 WHEN dmt.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - dmt.h2o / 100)
-ELSE
-	bls.issue_weight
+WHEN dmt_contract.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - dmt_contract.h2o / 100)
+ELSE	bls.issue_weight
 END AS 'BL_DMT',
  contractresource.price_short_form AS 'Buy_Price',
  (
@@ -88,7 +90,7 @@ LEFT JOIN (
 				resource_component rc
 			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9 and rc.bl is not null and rc.event_id is null and rc.dd_id is null
+				rc.component_id = 9 and rc.bl_id is not null and rc.event_id is null and rc.dd_id is null
 			ORDER BY
 				rch.update_date DESC
 		) t
@@ -109,13 +111,13 @@ LEFT JOIN (
 				resource_component rc
 			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9 and rc.bl is null and rc.event_id is not null and rc.dd_id is null
+				rc.component_id = 9 and rc.bl_id is null and rc.event_id is not null and rc.dd_id is null
 			ORDER BY
 				rch.update_date DESC
 		) t
 	GROUP BY
 		t.contractresource_id
-) dmt_contract ON dmt.contractresource_id = contractresource.id /*首款费用*/
+) dmt_contract ON dmt_contract.contractresource_id = contractresource.id /*首款费用*/
 LEFT JOIN (
 	SELECT
 		rc.contractresource_id,

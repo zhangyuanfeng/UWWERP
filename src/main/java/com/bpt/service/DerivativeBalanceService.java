@@ -165,6 +165,9 @@ public class DerivativeBalanceService {
 					BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
 					BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
 					unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
+				}else if(price!=null){
+					BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
+					unrealAmount = todayCloseAmount;
 				}
 				logger.debug("TodayLot:"+positionAmount.intValue());		
 				if(newPos.getLot() != 0){

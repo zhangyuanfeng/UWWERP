@@ -1,5 +1,5 @@
 select counterparty, ROUND(SUM(amount),2) AS totalAmount, ROUND(SUM(paymentamount),2) AS totalSettle, ROUND(SUM(amount - paymentamount),2) AS balance from 
-(		SELECT
+(		SELECT DISTINCT
 				CASE WHEN ccr.resource_ref is not null THEN ccr.resource_ref ELSE cr.resource_ref END AS 'resourceRef',
 				contract_invoice.invoice_ref,
 				company.company_name AS 'counterparty',
@@ -27,6 +27,6 @@ select counterparty, ROUND(SUM(amount),2) AS totalAmount, ROUND(SUM(paymentamoun
 		LEFT JOIN contractresource cr ON  cr.id = contract_cost.contractresource_id
 		LEFT JOIN contractresource ccr ON ccr.id = cr.counterparty_resource
 		WHERE
-			invoice_status_id IN (62, 63, 64, 152, 153) AND
+			invoice_status_id IN (63, 64, 152, 153) AND
 			contract_cost.contractresource_id IS NOT NULL
 ) invoice GROUP BY counterparty

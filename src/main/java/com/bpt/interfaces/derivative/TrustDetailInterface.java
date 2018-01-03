@@ -107,7 +107,7 @@ public class TrustDetailInterface {
 	protected String analyzeFile(String path, DerivativeAccount account, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
 		File directory = new File(path);
-		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {

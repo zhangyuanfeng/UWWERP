@@ -16,9 +16,10 @@ AND bls.issue_weight IS NOT NULL THEN
 ELSE	bls.issue_weight
 END AS 'BL_DMT',
  contractresource.price_short_form AS 'Buy_Price',
+CASE WHEN final.amount is not null THEN 
  (
 IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0)
-) AS 'ImportAmount',
+) ELSE null END AS 'ImportAmount',
 crf.pricecenter_mtd AS 'BuyMTD',
 crf.final_unit_price AS 'BuyForcast',
 crf.qp_start_time AS 'BuyQPStart',

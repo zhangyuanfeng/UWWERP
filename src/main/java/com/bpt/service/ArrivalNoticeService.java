@@ -3,6 +3,8 @@ package com.bpt.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
+import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -48,7 +50,7 @@ public class ArrivalNoticeService {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
 	}
 
-	// ÓÃÓÚÌæ´úRepositoryÖÐµÄÍ¬Ãû·½·¨£¬ÆäÊýÖµ²»ÕýÈ·£¬Ò»Ç§¸öÎªÊ²Ã´
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Repositoryï¿½Ðµï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½Ò»Ç§ï¿½ï¿½ÎªÊ²Ã´
 	private List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc() {
 		String sql = "select a.id from arrival_notice a LEFT JOIN contract_payment p ON p.id = a.payment_id"
 				+ " where (p.id is null or p.payment_status != "
@@ -60,10 +62,7 @@ public class ArrivalNoticeService {
 	}
 
 	public List<NoticeArrivalResponse> findAllResponse() {
-		List<ArrivalNotice> list = (List<ArrivalNotice>) arrivalNoticeRepository.findAllByOrderByCreateDateDesc();
-		List<NoticeArrivalResponse> responseList = new ArrayList<>();
 		List<ArrivalNotice> list = findByNotCompletePaymentOrderByCreateDateDesc();
-
 		List<NoticeArrivalResponse> responseList = new Vector<>();
 		User user = getCurrentUser();
 		List<CompanyTeam> teamList = userMemberRepository.findTeamByUser(user);

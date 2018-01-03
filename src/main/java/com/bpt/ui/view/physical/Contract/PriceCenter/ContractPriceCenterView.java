@@ -305,32 +305,38 @@ public class ContractPriceCenterView extends CustomComponent {
 				linesTypical[3] = totalValue;
 
 				Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
-
+				List<BLDDMapping> ddMappingList =  blDDMappingService.findByBl(bl);
 				List<ContractShipmentEvent> resulteventList = contractShipmentEventService
 						.findByContractresourceAndEventId(resourceItem, actualResult);
 
 				Label MTDpriceValue = new Label("0");
 				Label MTDtotalValue = new Label("0");
+				
+				Boolean resultflag = false;
 
-				if (resulteventList.size() > 0) {
+				if (resulteventList.size() > 0 && ddMappingList.size() > 0) {
 					List<ResourceComponent> resultlist = resourceComponentService
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
-									resulteventList.get(0), bl, null);
+									resulteventList.get(0), bl, ddMappingList.get(0).getDisportDeclaration());
 					if (resultlist.size() >= 3) {
 						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
 								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-					} else {
-						List<ResourceComponent> bllist = resourceComponentService
-								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-						if (bllist.size() >= 3) {
-							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue,
-									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-						} else {
-							countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
-									ItemConstants.ITEM_FINAL_PRICE);
-						}
+						resultflag = true;
 					}
-				} else {
+				}  
+				
+				if( ddMappingList.size() > 0 && !resultflag){
+					List<ResourceComponent> resultlist = resourceComponentService
+							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
+									null, bl, ddMappingList.get(0).getDisportDeclaration());
+					if (resultlist.size() >= 3) {
+						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
+								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+						resultflag = true;
+					}
+				}
+				
+				if(!resultflag){
 					List<ResourceComponent> bllist = resourceComponentService
 							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 					if (bllist.size() >= 3) {
@@ -352,8 +358,10 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				BigDecimal finalTotalValue = new BigDecimal("0");
 				BigDecimal finalUnitValue = new BigDecimal("0");
+				
 				List<ContractCost> costList = contractCostService.findByContractresourceAndBlAndCostType(resourceItem,
 						bl, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+				
 				for (ContractCost finalcost : costList) {
 					if (finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
 						finalUnitValue = finalcost.getUnit_price();
@@ -366,8 +374,8 @@ public class ContractPriceCenterView extends CustomComponent {
 							resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalTotalValue));
 					finalpriceValue.setValue(resourceItem.getCurrency().getName() + " "
 							+ decimalFormat.format(finalUnitValue) + "/" + resourceItem.getPriceUint().getName());
-					MTDpriceValue = finalpriceValue;
-					MTDtotalValue = finaltotalValue;
+					MTDpriceValue.setValue(finalpriceValue.getValue());
+					MTDtotalValue.setValue(finaltotalValue.getValue());
 					finalTotal = finalTotal.add(finalTotalValue);
 				} else {
 					String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
@@ -48,7 +49,12 @@ public class ContractCostService {
 
 	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource,
 			Ladingbill ladingBill, Item costType) {
-		return contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType);
+		List<ContractCost> list = new Vector();
+		list.addAll(contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType));
+		if(list.size()==0){
+			list.addAll(contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, null, costType));
+		}
+		return list;
 	}
 
 	public ContractCost findByContractresourceAndCostTypeAndQuantityPeriodAndParameterPeriod(
