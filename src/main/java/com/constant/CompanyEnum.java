@@ -14,6 +14,8 @@ public class CompanyEnum {
 	// naming convention <group name>_<item name>
 	public Content COMMERCIAL_TRADER_VALE = new Content ("VALE","Vale International S.A.", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 	
+	public Content CHICHESTER = new Content ("CHICHESTER","CHICHESTER METALS PTY LTD", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+	
 	@Autowired
 	private CompanyService companySvc;
 	
