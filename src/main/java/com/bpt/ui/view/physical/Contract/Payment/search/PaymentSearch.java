@@ -212,7 +212,7 @@ public class PaymentSearch extends CustomComponent {
 
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(contractPayment);
-					browsePaymentWindow.setWidth("1500");
+					browsePaymentWindow.setWidth("100%");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
 				Button uploadBtn = new Button("Upload");
