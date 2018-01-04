@@ -557,7 +557,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	}
 	
 	private GridLayout buildFutureGrid(){
-		typeList = itemService.findByGroup(79);
+		List<Item> alltypeList = itemService.findByGroup(79);
+		typeList = new Vector();
+		
+		for(Item type:alltypeList){
+			DerivativeFutureGroupBalance balance = 
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+			if(balance!=null)
+				typeList.add(type);
+		}
 		
 		GridLayout mainInfo = new GridLayout(typeList.size()+1,6);
 
@@ -568,49 +576,49 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		int i = 1;
 		for(Item type:typeList){
-			Label nameLabel = new Label(type.getName());
-			nameLabels.add(nameLabel);
-			mainInfo.addComponent(nameLabel,i,0);
-			
 			DerivativeFutureGroupBalance balance = 
 					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
 			
-			if(balance == null) {
-				Label yestProfitLabel = new Label("-");
+			if(balance != null) {
+				Label nameLabel = new Label(type.getName());
+				nameLabels.add(nameLabel);
+				mainInfo.addComponent(nameLabel,i,0);
 				
-				formatLabel(yestProfitLabel);
-				
-				yestProfitLabels.add(yestProfitLabel);
-				mainInfo.addComponent(yestProfitLabel,i,1);
-				
-				Label todayProfitLabel = new Label("-");
-				
-				formatLabel(todayProfitLabel);
-				
-				todayProfitLabels.add(todayProfitLabel);
-				mainInfo.addComponent(todayProfitLabel,i,2);
-				
-				Label gProfitLabel = new Label("-");
-				
-				formatLabel(gProfitLabel);
-				
-				gProfitLabels.add(gProfitLabel);
-				mainInfo.addComponent(gProfitLabel,i,3);
-				
-				Label totalCostLabel = new Label("-");
-				
-				formatLabel(totalCostLabel);
-				
-				totalCostLabels.add(totalCostLabel);
-				mainInfo.addComponent(totalCostLabel,i,4);
-				
-				Label totalProfitLabel = new Label("-");
-				
-				formatLabel(totalProfitLabel);
-				
-				totalProfitLabels.add(totalProfitLabel);
-				mainInfo.addComponent(totalProfitLabel,i,5);
-			} else {
+//				Label yestProfitLabel = new Label("-");
+//				
+//				formatLabel(yestProfitLabel);
+//				
+//				yestProfitLabels.add(yestProfitLabel);
+//				mainInfo.addComponent(yestProfitLabel,i,1);
+//				
+//				Label todayProfitLabel = new Label("-");
+//				
+//				formatLabel(todayProfitLabel);
+//				
+//				todayProfitLabels.add(todayProfitLabel);
+//				mainInfo.addComponent(todayProfitLabel,i,2);
+//				
+//				Label gProfitLabel = new Label("-");
+//				
+//				formatLabel(gProfitLabel);
+//				
+//				gProfitLabels.add(gProfitLabel);
+//				mainInfo.addComponent(gProfitLabel,i,3);
+//				
+//				Label totalCostLabel = new Label("-");
+//				
+//				formatLabel(totalCostLabel);
+//				
+//				totalCostLabels.add(totalCostLabel);
+//				mainInfo.addComponent(totalCostLabel,i,4);
+//				
+//				Label totalProfitLabel = new Label("-");
+//				
+//				formatLabel(totalProfitLabel);
+//				
+//				totalProfitLabels.add(totalProfitLabel);
+//				mainInfo.addComponent(totalProfitLabel,i,5);
+//			} else {
 				BigDecimal subtract = new BigDecimal(0);
 				if (balance.getTotalGrossProfit() != null) 
 					subtract = balance.getTotalGrossProfit();
@@ -718,14 +726,14 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futurePosTable.setColumnExpandRatio("month", 1.0f);
 		
 		for(Item type : typeList) {
-			visible.add(type.getId().toString());
-			
-			Integer data = title.containsKey(type.getId()) ? title.get(type.getId()) : null;
-			String str = data == null ? "-" : (data.intValue() < 0 ? "("+ Math.abs(data) +")" : data.toString());
-			
-			futurePosTable.setColumnHeader(type.getId().toString(), str);
-			futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
-			futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
+				visible.add(type.getId().toString());
+				
+				Integer data = title.containsKey(type.getId()) ? title.get(type.getId()) : null;
+				String str = data == null ? "-" : (data.intValue() < 0 ? "("+ Math.abs(data) +")" : data.toString());
+				
+				futurePosTable.setColumnHeader(type.getId().toString(), str);
+				futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
+				futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
 		}
 		
 		futurePosTable.setVisibleColumns(visible.toArray());
@@ -742,27 +750,31 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			
 			int i = 1;
 			for(Item type : typeList) {
-				month = month.replace("年", "").replace("月", "");
-				//logger.info("Code:"+month.substring(2)+"Type:"+type.getId());
-				DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month.substring(2), type.getId());
-				
-				BigDecimal qty  = null;
-
-				if (product!=null&&lot.get(product.getId()) != null 
-						&& product != null && product.getLotVolume() != 0) {
-					qty = new BigDecimal(lot.get(product.getId())).multiply(new BigDecimal(product.getLotVolume()));
+				DerivativeFutureGroupBalance balance = 
+						derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+				if(balance!=null){
+					month = month.replace("年", "").replace("月", "");
+					//logger.info("Code:"+month.substring(2)+"Type:"+type.getId());
+					DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month.substring(2), type.getId());
+					
+					BigDecimal qty  = null;
+	
+					if (product!=null&&lot.get(product.getId()) != null 
+							&& product != null && product.getLotVolume() != 0) {
+						qty = new BigDecimal(lot.get(product.getId())).multiply(new BigDecimal(product.getLotVolume()));
+					}
+					
+					Label label = new Label("-");
+					
+					if (qty != null) {
+						label.setValue(qty.toString());
+						formatLabel(label);
+					}
+					
+					linesTypical[i] = label;
+					
+					i ++;
 				}
-				
-				Label label = new Label("-");
-				
-				if (qty != null) {
-					label.setValue(qty.toString());
-					formatLabel(label);
-				}
-				
-				linesTypical[i] = label;
-				
-				i ++;
 			}
 			
 			futurePosTable.addItem(linesTypical, new Integer(j + 1));

@@ -158,17 +158,25 @@ public class DerivativeBalanceService {
 						positionAmount = positionAmount.subtract(new BigDecimal(transaction.getLot()));
 					}
 				}
-				DerivativeProductPrice lastprice = derivativeProductPriceRepository.findByProductAndTradeDate(product, lastFutureBalance.getTradeDate());
-				DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
-				newPos.setLot(startLot+positionAmount.intValue());
-				if(price!=null&&lastprice!=null){
-					BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
-					BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
-					unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
-				}else if(price!=null){
-					BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
-					unrealAmount = todayCloseAmount;
+				
+				if(lastFutureBalance!=null){
+					DerivativeProductPrice lastprice = derivativeProductPriceRepository.findByProductAndTradeDate(product, lastFutureBalance.getTradeDate());
+					DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
+					newPos.setLot(startLot+positionAmount.intValue());
+					if(lastprice!=null&&price!=null){
+						BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
+						BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
+						unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
+					}
+				}else{
+					DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
+					newPos.setLot(startLot+positionAmount.intValue());
+					if(price!=null){
+						BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
+						unrealAmount = todayCloseAmount;
+					}
 				}
+				
 				logger.debug("TodayLot:"+positionAmount.intValue());		
 				if(newPos.getLot() != 0){
 					derivativePositionRepository.save(newPos);

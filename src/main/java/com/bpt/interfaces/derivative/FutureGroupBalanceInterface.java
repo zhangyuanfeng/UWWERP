@@ -227,7 +227,10 @@ public class FutureGroupBalanceInterface {
 			for(Item futuregroup:groupList){
 				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.
 						findByAccountAndTradeDateAndFutureGroup(account, tradeDate, futuregroup);
-						
+				DerivativeFutureGroupBalance lastFutureBalance = 
+						derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup
+						(account.getId(), futuregroup.getId());
+
 				if(tempData==null){
 					BigDecimal cost = new BigDecimal("0");
 					tempData = new DerivativeFutureGroupBalance();
@@ -236,12 +239,14 @@ public class FutureGroupBalanceInterface {
 							cost = cost.add(data.getTodaycost());
 						}
 					}
-					tempData.setAccount(account);
-					tempData.setTradeDate(tradeDate);
-					tempData.setFutureGroup(futuregroup);
-					tempData.setTodaycost(cost);
-					derivativeFutureGroupBalanceService.save(tempData);
-					totalCommission = totalCommission.add(cost);
+					if(cost.compareTo(new BigDecimal("0"))>0 || lastFutureBalance!=null){
+						tempData.setAccount(account);
+						tempData.setTradeDate(tradeDate);
+						tempData.setFutureGroup(futuregroup);
+						tempData.setTodaycost(cost);
+						derivativeFutureGroupBalanceService.save(tempData);
+						totalCommission = totalCommission.add(cost);
+					}
 				}else{
 					BigDecimal cost = new BigDecimal("0");
 					for (DerivativeFutureGroupBalance data : tmpList) {
