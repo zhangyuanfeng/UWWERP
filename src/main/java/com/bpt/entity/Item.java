@@ -51,12 +51,18 @@ public class Item implements Serializable, BaseEntity {
 
 	@Column(name = "update_time")
 	private Date updateTime;
-	
+
 	@Column(name = "sort")
 	private BigDecimal sort;
-	
 
 	public Item() {
+	}
+
+	public Item(ItemGroup itemGroup, String name, String description) {
+		super();
+		this.description = description;
+		this.name = name;
+		this.itemGroup = itemGroup;
 	}
 
 	public Item(Integer id) {
@@ -126,8 +132,6 @@ public class Item implements Serializable, BaseEntity {
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
 	}
-	
-	
 
 	public BigDecimal getSort() {
 		return sort;
