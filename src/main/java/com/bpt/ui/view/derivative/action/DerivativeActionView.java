@@ -188,6 +188,18 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 				e1.printStackTrace();
 			}
 		});
+		
+		Button productaction = new Button("DerivativeProduct");
+		contentLayout.addComponent(productaction);
+		productaction.addClickListener(e->{
+			try {
+				ScheduleServoce.initDate();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}

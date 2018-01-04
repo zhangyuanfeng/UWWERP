@@ -82,11 +82,6 @@ public class DerivativeProductService {
 		return derivativeProductRepository.findByProductTypeId(productType);
 	}
 
-	public static void main(String[] args) {
-		SimpleDateFormat secondFormater = new SimpleDateFormat("yyMM");
-		System.out.println(secondFormater.format(new Date()).substring(1));
-	}
-
 	/**
 	 * 生成期货商品
 	 */
@@ -140,7 +135,7 @@ public class DerivativeProductService {
 		derivativeProductModels.add(new DerivativeProductModel("CZCE", "菜籽粕", "RM", 10));
 		derivativeProductModels.add(new DerivativeProductModel("CZCE", "白糖", "SR", 10));
 		// derivativeProductModels.add(new DerivativeProductModel("CZCE", "棉纱", "", ));
-		// derivativeProductModels.add(new DerivativeProductModel("CZCE", "苹果", "", ));
+		derivativeProductModels.add(new DerivativeProductModel("CZCE", "苹果", "AP",10 ));
 		derivativeProductModels.add(new DerivativeProductModel("CZCE", "动煤", "ZC", 100));
 		derivativeProductModels.add(new DerivativeProductModel("CZCE", "甲醇", "MA", 10));
 		derivativeProductModels.add(new DerivativeProductModel("CZCE", "PTA", "TA", 5));

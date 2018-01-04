@@ -16,6 +16,14 @@ logging:
 vaadin:
   servlet:
     productionMode: true
+email:
+  host: smtp.psu.com.sg
+  port: 25
+  auth: true
+  userName: operation@psu.com.sg
+  password: Operation079909Psu
+  systemuserName: erp_system@psu.com.sg
+  systempassword: ErpS_PSU!2007
 BPT:
   cronJob: false
   excelColumnProperty: '{"MarketElement":{"id":{"type":"BasicColumn","isNeed":"N"},"element":{"type":"ForeignColumn","isNeed":"Y"},"value":{"type":"BasicColumn","isNeed":"Y"},"date":{"type":"DateColumn","isNeed":"Y"}},"TSISwap":{"id":{"type":"BasicColumn","isNeed":"N"},"value":{"type":"NumberColumn","isNeed":"Y"},"date":{"type":"DateColumn","isNeed":"Y"}},"DerivativeTransaction":{"productCode":{"type":"ForeignColumn","isNeed":"Y"},"tradeType":{"type":"ForeignColumn","isNeed":"Y"},"positionType":{"type":"ForeignColumn","isNeed":"Y"},"lot":{"type":"NumberColumn","isNeed":"Y"},"price":{"type":"NumberColumn","isNeed":"Y"},"formatTime":{"type":"TimeColumn","isNeed":"Y"},"productName":{"type":"BasicColumn","isNeed":"N"},"exchangeName":{"type":"BasicColumn","isNeed":"N"},"exchangeRate":{"type":"BasicColumn","isNeed":"N"}},"DerivativeBalance":{"balanceAmount":{"type":"NumberColumn","isNeed":"Y"},"depositAmount":{"type":"NumberColumn","isNeed":"Y"},"tradeCost":{"type":"NumberColumn","isNeed":"Y"}},"DerivativeStockBalance":{"totalAmount":{"type":"NumberColumn","isNeed":"Y"},"cashAmount":{"type":"NumberColumn","isNeed":"Y"},"stockAmount":{"type":"NumberColumn","isNeed":"Y"},"unrealProfitAmount":{"type":"NumberColumn","isNeed":"Y"},"currency":{"type":"ForeignColumn","isNeed":"N"}},"DerivativeStockBalanceDetail":{"productCode":{"type":"ForeignColumn","isNeed":"Y"},"lot":{"type":"NumberColumn","isNeed":"Y"},"profitAmount":{"type":"NumberColumn","isNeed":"Y"},"profitPercent":{"type":"NumberColumn","isNeed":"Y"},"marketAmount":{"type":"NumberColumn","isNeed":"Y"},"marketPrice":{"type":"NumberColumn","isNeed":"Y"},"costPrice":{"type":"NumberColumn","isNeed":"Y"},"productName":{"type":"BasicColumn","isNeed":"N"},"exchangeName":{"type":"BasicColumn","isNeed":"N"}},"DerivativeFutureGroupBalance":{"productCode":{"type":"ForeignColumn","isNeed":"Y"},"totalCost":{"type":"ForeignColumn","isNeed":"Y"}},"DerivativeTrustDetail":{"totalAmount":{"type":"NumberColumn","isNeed":"Y"},"tradeDate":{"type":"DateColumn","isNeed":"Y"}},"RMBUSD":{"date":{"type":"TimeColumn","isNeed":"Y"},"buyingRate":{"type":"NumberColumn","isNeed":"Y"},"sellingRate":{"type":"NumberColumn","isNeed":"Y"},"middleRate":{"type":"NumberColumn","isNeed":"Y"},"safeMiddleRate":{"type":"NumberColumn","isNeed":"Y"}}}'

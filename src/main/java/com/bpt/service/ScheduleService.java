@@ -72,8 +72,8 @@ public class ScheduleService {
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
-	@PostConstruct
-	private void init() {
+
+	public void initDate() {
 		logger.info("buildDerivativeProduct..init..start");
 		// 生成，本年的期货数据，执行一次即可。
 		Calendar calendar = Calendar.getInstance();
@@ -88,10 +88,14 @@ public class ScheduleService {
 	}
 
 	@Scheduled(cron = "0 0 0 01 * ?")
-	private void buildDerivativeProduct() {
-		logger.info("buildDerivativeProduct...start");
-		derivativeProductService.buildDerivativeProduct(new Date());
-		logger.info("buildDerivativeProduct...end");
+	public void buildDerivativeProduct() {
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("buildDerivativeProduct...start");
+			derivativeProductService.buildDerivativeProduct(new Date());
+			logger.info("buildDerivativeProduct...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
 	}
 
 	@Scheduled(cron = "0 0 0 * * ?")
