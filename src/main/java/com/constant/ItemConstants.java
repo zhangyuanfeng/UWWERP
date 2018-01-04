@@ -270,6 +270,10 @@ public class ItemConstants {
 
 	public static final int CONTRACT_STATUS_AMEND = 15;
 
+	public static final int CONTRACT_STATUS_HEDGE = 25;
+
+	public static final int CONTRACT_STATUS_TERMINATE = 24;
+	
 	public static final int PRICE_INDEX_WMT = 4;
 
 	public static final int PRICE_INDEX_DMT = 8;
