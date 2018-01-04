@@ -20,6 +20,11 @@ public class EmailConfiguration {
 	// password
 	private String password;
 
+	private String systemuserName;
+	
+	private String systempassword;
+	
+	
 	public String getPort() {
 		return port;
 	}
@@ -60,4 +65,21 @@ public class EmailConfiguration {
 		this.userName = userName;
 	}
 
+	public String getSystemuserName() {
+		return systemuserName;
+	}
+
+	public void setSystemuserName(String systemuserName) {
+		this.systemuserName = systemuserName;
+	}
+
+	public String getSystempassword() {
+		return systempassword;
+	}
+
+	public void setSystempassword(String systempassword) {
+		this.systempassword = systempassword;
+	}
+
+	
 }
