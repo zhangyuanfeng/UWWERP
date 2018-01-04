@@ -590,7 +590,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				//
 				List<String> quantityPeriods = new ArrayList<>();
 				String quantityComponent = provisionalQuantityPeriod.getValue().toString();
-				
+
 				//
 				if (quantityComponent.equals(StringConstants.ALL_LOAD)
 						|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
@@ -842,7 +842,6 @@ public class ContractPriceCenterView extends CustomComponent {
 				List<String> quantityPeriods = new ArrayList<>();
 				String quantityComponent = finalQuantityPeriod.getValue().toString();
 
-				
 				//
 				if (quantityComponent.equals(StringConstants.ALL_LOAD)
 						|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
@@ -908,30 +907,32 @@ public class ContractPriceCenterView extends CustomComponent {
 
 	}
 
+	// 从重量指标选项中解析出相应的Declare, Disport的港口，such as: All Declare HuangChengGang
 	private List<String> groupByPortForDeclareOrDisport(List<String> componentNamelist) {
 		String declare = "Declare";
 		String disport = "Disport";
 		Map<String, Set<String>> stageMap = new HashMap<>();
 
-		String stage;
 		for (String componentName : componentNamelist) {
-			stage = null;
+			String stage = null;
 			if (componentName.contains(declare)) {
 				stage = declare;
 			} else if (componentName.contains(disport)) {
 				stage = disport;
+			} else {
+				continue;
 			}
-			if (stage == null)
+
+			int index = componentName.lastIndexOf("|");
+			// 排除掉类似All Disport SGS的情况
+			if (index == -1)
 				continue;
 
 			if (!stageMap.containsKey(stage)) {
 				stageMap.put(stage, new HashSet<>());
 			}
 			Set<String> set = stageMap.get(stage);
-			int index = componentName.lastIndexOf("|");
-			// 排除掉类似All Disport SGS的情况
-			if (index == -1)
-				continue;
+
 			set.add(componentName.substring(index + 1));
 		}
 

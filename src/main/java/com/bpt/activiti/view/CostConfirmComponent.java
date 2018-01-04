@@ -514,23 +514,43 @@ public class CostConfirmComponent extends CustomComponent {
 	private List<String> getQuantityPeriod(String QuantityPeriod, Contractresource resource) {
 		List<String> quantityPeriods = new ArrayList<>();
 
-		switch (QuantityPeriod) {
-		case StringConstants.ALL_LOAD:
-		case StringConstants.ALL_ACTUAL:
-		case StringConstants.ALL_DISPORT_CIQ:
-		case StringConstants.ALL_DISPORT_SGS:
+		//
+		List<String> quantityPeriodList = new ArrayList<>(); 
+		quantityPeriodList.addAll(resourceComponentService.buildComponentList(resource));
+		quantityPeriodList.addAll(resourceComponentService.buildDeclearComponentList(resource));
+		if (QuantityPeriod.equals(StringConstants.ALL_LOAD)
+				|| QuantityPeriod.equals(StringConstants.ALL_ACTUAL)
+				|| QuantityPeriod.equals(StringConstants.ALL_DISPORT_CIQ)
+				|| QuantityPeriod.equals(StringConstants.ALL_DISPORT_SGS)) {
 			String separator = resourceComponentService.getSeparatorByQuantityPeriod(QuantityPeriod);
-			List<String> quantityPeriodList = resourceComponentService.buildComponentList(resource);
 			for (String quantityPeriod : quantityPeriodList) {
 				// 取所有提单
 				if (quantityPeriod.contains(separator)) {
 					quantityPeriods.add(quantityPeriod);
 				}
 			}
-			break;
-		default:
+		} else if (QuantityPeriod.contains(StringConstants.ALL_DISPORT)) {
+			String separator = "|Disport|" + QuantityPeriod.replace("All Disport ", "");
+			for (String quantityPeriod : quantityPeriodList) {
+				// 取所有提单
+				if (quantityPeriod.contains(separator)) {
+					quantityPeriods.add(quantityPeriod);
+				}
+			}
+
+		} else if (QuantityPeriod.contains(StringConstants.ALL_DECLARE)) {
+			String separator = "|Declare|" + QuantityPeriod.replace("All Declare ", "");
+			for (String quantityPeriod : quantityPeriodList) {
+				// 取所有提单
+				if (quantityPeriod.contains(separator)) {
+					quantityPeriods.add(quantityPeriod);
+				}
+			}
+
+		} else {
 			quantityPeriods.add(QuantityPeriod);
 		}
+		//
 
 		return quantityPeriods;
 	}
