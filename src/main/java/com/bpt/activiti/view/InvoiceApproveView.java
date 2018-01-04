@@ -945,7 +945,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx",
-						WaterRemarkContract.OrginalWaterRemark);
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_P_Approve.xlsx");
 				PApproveDownloader.extend(invoiceDownload);
@@ -962,7 +962,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx",
-						WaterRemarkContract.OrginalWaterRemark);
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_PA_Approve.xlsx");
 				PAApproveDownloader.extend(invoiceDownload);
@@ -979,7 +979,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx",
-						WaterRemarkContract.OrginalWaterRemark);
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_F_Approve.xlsx");
 				FApproveDownloader.extend(invoiceDownload);

@@ -87,7 +87,7 @@ public class ApproveFile {
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.##");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();

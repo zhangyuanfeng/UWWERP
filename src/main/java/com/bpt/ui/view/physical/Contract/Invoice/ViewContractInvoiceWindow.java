@@ -852,13 +852,14 @@ public class ViewContractInvoiceWindow extends Window {
 
 				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
+				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", 
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_P_Approve.xlsx");
 				PApproveDownloader.extend(invoiceDownload);
 
 				// Copy
-				copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
+				copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
 				DownloaderUtil PApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
 						invoiceRef + "Invoice_P_Approve.xlsx");
 				PApproveCopyDownloader.extend(invoiceCopyDownload);
@@ -867,13 +868,14 @@ public class ViewContractInvoiceWindow extends Window {
 
 				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
+				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", 
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_PA_Approve.xlsx");
 				PAApproveDownloader.extend(invoiceDownload);
 
 				// Copy
-				copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
+				copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
 				DownloaderUtil PAApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
 						invoiceRef + "Invoice_PA_Approve.xlsx");
 				PAApproveCopyDownloader.extend(invoiceCopyDownload);
@@ -883,12 +885,13 @@ public class ViewContractInvoiceWindow extends Window {
 				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				try{
-					excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
+					excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", 
+							WaterRemarkContract.OrginalWaterRemark, 7, 2);
 					DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
 							invoiceRef + "Invoice_F_Approve.xlsx");
 					FApproveDownloader.extend(invoiceDownload);
 					// Copy
-					copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
+					copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
 					DownloaderUtil FApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
 							invoiceRef + "Invoice_F_Approve.xlsx");
 					FApproveCopyDownloader.extend(invoiceCopyDownload);
