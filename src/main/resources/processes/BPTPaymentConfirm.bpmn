@@ -100,7 +100,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow37" name="Approve" sourceRef="Approve3" targetRef="Approve4"></sequenceFlow>
-    <sequenceFlow id="flow39" name="Approve" sourceRef="Approve" targetRef="usertask1">
+    <sequenceFlow id="flow39" name="Approve" sourceRef="Approve" targetRef="Approve1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <boundaryEvent id="boundarymessage1" name="Message" attachedToRef="Approve" cancelActivity="true">
@@ -108,7 +108,7 @@
     </boundaryEvent>
     <endEvent id="endevent3" name="End"></endEvent>
     <sequenceFlow id="flow42" sourceRef="boundarymessage1" targetRef="endevent3"></sequenceFlow>
-    <userTask id="usertask1" name="MO Manager Approve">
+    <userTask id="Approve1" name="MO Manager Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="team">
@@ -123,10 +123,10 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow43" name="Approve" sourceRef="usertask1" targetRef="Approve3">
+    <sequenceFlow id="flow43" name="Approve" sourceRef="Approve1" targetRef="Approve3">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow44" name="Reject" sourceRef="usertask1" targetRef="Rejected">
+    <sequenceFlow id="flow44" name="Reject" sourceRef="Approve1" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <textAnnotation id="textannotation1">
@@ -162,7 +162,7 @@
       <bpmndi:BPMNShape bpmnElement="endevent3" id="BPMNShape_endevent3">
         <omgdc:Bounds height="35.0" width="35.0" x="40.0" y="109.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask1" id="BPMNShape_usertask1">
+      <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
         <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="180.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="textannotation1" id="BPMNShape_textannotation1">
@@ -250,7 +250,7 @@
         <omgdi:waypoint x="172.0" y="250.0"></omgdi:waypoint>
         <omgdi:waypoint x="172.0" y="286.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="172.0" y="259.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="172.0" y="259.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow44" id="BPMNEdge_flow44">
@@ -258,7 +258,7 @@
         <omgdi:waypoint x="323.0" y="215.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="142.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="258.0" y="220.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="258.0" y="220.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
