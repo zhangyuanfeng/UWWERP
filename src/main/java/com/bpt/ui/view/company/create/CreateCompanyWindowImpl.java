@@ -21,6 +21,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
@@ -35,6 +36,8 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccount;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -51,6 +54,8 @@ import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.Grid;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
@@ -114,6 +119,9 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 	private List<AfterInsertCompany> afterInsertCompanys = new ArrayList<>();
 
+	private BeanItemContainer<BankAccount> container;
+	private List<BankAccount> bankAccounts = new ArrayList<>();
+
 	public CreateCompanyWindowImpl(@Autowired ApplicationContext context) {
 		this.context = context;
 		initUI();
@@ -134,7 +142,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 		// 总布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("850px");
+		mainLayout.setWidth("1000px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		setContent(mainLayout);
@@ -142,6 +150,9 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		// 放置客户与主要联系人的信息布局
 		VerticalLayout replacePanel = buildPanel();
 		mainLayout.addComponent(replacePanel);
+
+		VerticalLayout accountLayout = buildAccountLayout();
+		mainLayout.addComponent(accountLayout);
 
 		// 附件的表格
 		VerticalLayout filelayout = buildFileTable();
@@ -153,6 +164,147 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+	}
+
+	private VerticalLayout buildAccountLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		//
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		mainLayout.addComponent(headerLayout);
+		headerLayout.setWidth("100%");
+
+		Label caption = new Label("Account List");
+		headerLayout.addComponent(caption);
+		headerLayout.setComponentAlignment(caption, Alignment.MIDDLE_LEFT);
+
+		Button addAccount = new Button("Add");
+		addAccount.addStyleName("erp-btn erp-primary");
+		headerLayout.addComponent(addAccount);
+		headerLayout.setComponentAlignment(addAccount, Alignment.MIDDLE_RIGHT);
+		addAccount.addClickListener((e) -> {
+			AddBankAccount addBankAccount = new AddBankAccount() {
+				@Override
+				public void submit(BankAccount bankAccount) {
+					bankAccounts.add(bankAccount);
+					refreshBankAccount();
+				}
+
+				@Override
+				public boolean isFromCompany() {
+					return true;
+				}
+
+				@Override
+				public BankAccount getBankAccount() {
+					BankAccount bankAccount = new BankAccount();
+					bankAccount.setCompany(presenter.getCompany());
+					return bankAccount;
+				}
+			};
+			AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class, addBankAccount);
+			UI.getCurrent().addWindow(window);
+		});
+
+		Table bankAccountTable = new Table();
+		bankAccountTable.setWidth("100%");
+		bankAccountTable.addStyleName("erp-table erp-table-striped");
+		mainLayout.addComponent(bankAccountTable);
+		bankAccountTable.setPageLength(3);
+
+		bankAccountTable.setColumnHeader("bankName", StringConstants.Bank);
+		bankAccountTable.setColumnHeader("accountNo", StringConstants.Account_No);
+		bankAccountTable.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		bankAccountTable.setColumnHeader("currencyName", StringConstants.Currency);
+		bankAccountTable.setColumnHeader("accountTypeName", StringConstants.Account_Type);
+		bankAccountTable.setColumnHeader("action", StringConstants.ACTION);
+
+		bankAccountTable.addGeneratedColumn("bankName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getBank().getCompanyName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("currencyName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountCcyType().getName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("accountTypeName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountType().getName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+
+				HorizontalLayout actionLayout = new HorizontalLayout();
+				Button editBtn = new Button("Edit");
+				actionLayout.addComponent(editBtn);
+				editBtn.addClickListener((e) -> {
+					AddBankAccount addBankAccount = new AddBankAccount() {
+						@Override
+						public void submit(BankAccount bankAccount) {
+							bankAccountTable.refreshRowCache();
+						}
+
+						@Override
+						public boolean isFromCompany() {
+							return true;
+						}
+
+						@Override
+						public BankAccount getBankAccount() {
+							return bankAccount;
+						}
+					};
+					AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class, addBankAccount);
+					window.setCaption(StringConstants.Edit_Bank_Account);
+					UI.getCurrent().addWindow(window);
+				});
+
+				Button deleteBtn = new Button("Delete");
+				actionLayout.addComponent(deleteBtn);
+				deleteBtn.addClickListener((e) -> {
+
+					for (int i = 0; i < bankAccounts.size(); i++) {
+						if (bankAccount == bankAccounts.get(i)) {
+							bankAccounts.remove(i);
+							break;
+						}
+					}
+					refreshBankAccount();
+				});
+				return actionLayout;
+			}
+		});
+
+		container = new BeanItemContainer<>(BankAccount.class);
+		bankAccountTable.setContainerDataSource(container);
+
+		bankAccountTable.setVisibleColumns("bankName", "accountNo", "swiftCode", "currencyName", "accountTypeName",
+				"action");
+
+		return mainLayout;
+	}
+
+	private void refreshBankAccount() {
+		container.removeAllItems();
+		container.addAll(bankAccounts);
 	}
 
 	public VerticalLayout buildPanel() {
@@ -200,9 +352,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyCode.setImmediate(true);
 
 		/*
-		 * companyTypeComboBox = new CustomComboBox("*" +
-		 * StringConstants.COMPANY_TYPE); companyTypeContainer = new
-		 * BeanItemContainer<Item>(Item.class);
+		 * companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
+		 * companyTypeContainer = new BeanItemContainer<Item>(Item.class);
 		 * companyTypeComboBox.setContainerDataSource(companyTypeContainer);
 		 * companyTypeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		 * companyTypeComboBox.setItemCaptionPropertyId("name");
@@ -439,7 +590,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				company.setCustomerCode("");
 			}
 
-			presenter.newCompany(company, contractEventFileList);
+			presenter.newCompany(company, contractEventFileList, container.getItemIds());
 
 			// 对于Export_LC_Bank类型的公司不需要审批
 
@@ -499,18 +650,18 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 	// 提交前的判断
 	public boolean submitBefore() {
-		boolean flag = true;
 		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
 			// companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			companyCode.addStyleName("crm-form-group error");
-			flag = false;
+			NotificationUtil.error("The Company Code can not be null.");
+			return false;
 		} else {
 			Company company = presenter.getCompany();
 			Item itemType = company.getCompanyType();
 			if (presenter.countByCompanyCode(companyCode.getValue(), itemType) > 0) {
 				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 				// companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-				return flag = false;
+				return false;
 			} else {
 				companyCode.removeStyleName("crm-form-group error");
 			}
@@ -518,20 +669,21 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		}
 		/*
 		 * if (companyTypeComboBox.getValue() == null) {
-		 * companyTypeComboBox.setValue(StringConstants.
-		 * COMPANY_TYPE_CANNOT_BE_NULL);
-		 * companyTypeComboBox.addStyleName("crm-form-group error"); flag=
-		 * false; }else{ companyTypeComboBox.setValue("");
+		 * companyTypeComboBox.setValue(StringConstants. COMPANY_TYPE_CANNOT_BE_NULL);
+		 * companyTypeComboBox.addStyleName("crm-form-group error"); flag= false; }else{
+		 * companyTypeComboBox.setValue("");
 		 * companyTypeComboBox.removeStyleName("crm-form-group error"); }
-		 */ if (StringUtils.isTrimEmpty(companyName.getValue())) {
+		 */
+		if (StringUtils.isTrimEmpty(companyName.getValue())) {
 			companyName.addStyleName("crm-form-group error");
-			flag = false;
+			NotificationUtil.error("The Company Name can not be null.");
+			return false;
 		} else {
 			Company company = presenter.getCompany();
 			Item itemType = company.getCompanyType();
 			if (presenter.countByCompanyName(companyName.getValue(), itemType) > 0) {
 				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-				flag = false;
+				return false;
 			} else {
 				companyName.removeStyleName("crm-form-group error");
 			}
@@ -541,12 +693,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		if (StringUtils.isTrimEmpty(companyAddress.getValue())) {
 			companyAddress.addStyleName("crm-form-group error");
 			NotificationUtil.error("The Company Address can not be null.");
-			flag = false;
+			return false;
 		} else {
 			companyAddress.removeStyleName("crm-form-group error");
 		}
 
-		return flag;
+		return true;
 	}
 
 	@Override
@@ -569,8 +721,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 		/*
 		 * if (company.getCompanyTypeId() > 0 && companyType != null &&
-		 * companyType.getName() != null)
-		 * companyTypeComboBox.setValue(companyType);
+		 * companyType.getName() != null) companyTypeComboBox.setValue(companyType);
 		 */
 		if (company.getCompanyName() != null)
 			companyName.setValue(company.getCompanyName());

@@ -7,6 +7,7 @@ import com.bpt.entity.BankAccount;
 import com.bpt.service.BankAccountService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccount;
 import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -63,9 +64,19 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		addBCL.setIcon(FontAwesome.PLUS);
 		addBCL.addStyleName("erp-btn erp-primary erp-pull-right");
 		addBCL.addClickListener(e -> {
-			AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class);
-			window.setCaption("New Bank Account");
-			window.setWidth("500");
+			AddBankAccount addBankAccount = new AddBankAccount() {
+				@Override
+				public BankAccount getBankAccount() {
+					return new BankAccount();
+				}
+
+				@Override
+				public void submit(BankAccount bankAccount) {
+					save(bankAccount);
+				}
+			};
+
+			AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class, addBankAccount);
 			UI.getCurrent().addWindow(window);
 		});
 		barlayout.addComponent(addBCL);
@@ -82,6 +93,12 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1f);
+	}
+
+	// 保存并刷新
+	private void save(BankAccount bankAccount) {
+		bankAccountService.save(bankAccount);
+		updateData();
 	}
 
 	private Table buildTable() {
@@ -198,8 +215,18 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e -> {
-					AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class);
-					window.initEditBankAccount(bankAccount);
+					AddBankAccount addBankAccount = new AddBankAccount() {
+						@Override
+						public BankAccount getBankAccount() {
+							return bankAccount;
+						}
+						@Override
+						public void submit(BankAccount bankAccount) {
+							save(bankAccount);
+						}
+
+					};
+					AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class,addBankAccount);			
 					window.setCaption(StringConstants.Edit_Bank_Account);
 					UI.getCurrent().addWindow(window);
 				});
