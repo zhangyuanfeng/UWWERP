@@ -93,12 +93,14 @@ public class QuantityPeriodSelectWindow extends Window {
 
 				@Override
 				public int compare(String o1, String o2) {
-					if (o1.contains("All"))
+					if(o1.contains("All") && o2.contains("All"))
+						return o1.length()-o2.length();
+					else if (o1.contains("All"))
 						return -1;
 					else if (o2.contains("All"))
 						return 1;
 					else
-						return 0;
+						return o1.length()-o2.length();
 				}
 			});
 		}
@@ -165,7 +167,11 @@ public class QuantityPeriodSelectWindow extends Window {
 				this.name = value.replace("Declare|", "");
 			} else if (value.contains("Actual Results|")) {
 				this.name = value.replace("Actual Results|", "");
-			} else {
+			} else if(value.contains("All Disport ")){
+				this.name = value.replace("All Disport ", "");
+			}else if(value.contains("All Declare ")){
+				this.name = value.replace("All Declare ", "");
+			}else {
 				this.name = value;
 			}
 		}

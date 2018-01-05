@@ -116,6 +116,7 @@ public class ApproveFile {
 		map.put("blList", blTmpList);
 
 		Contractresource contractresource = new Contractresource();
+		String parameterName = null;
 		List<String> componentNameList = new ArrayList<String>();
 		List<ContractCost> contractCostList = new ArrayList<ContractCost>();
 		StringBuffer blRef = new StringBuffer();
@@ -147,27 +148,55 @@ public class ApproveFile {
 				// componentNameList.add(contractCost.getQuantityPeriodName());
 				// }
 
-				List<String> allComponentNamelist = resourceComponentService.buildComponentList(contractresource);
+				// 获取parameter period，用于计算重量的时候取水份。
+				if (parameterName == null && contractCost.getParameterPeriodName() != null) {
+					parameterName = contractCost.getParameterPeriodName();
+				}
 
+				//
 				if (contractCost.getQuantityPeriodName() != null) {
-					switch (contractCost.getQuantityPeriodName()) {
-					case StringConstants.ALL_LOAD:
-					case StringConstants.ALL_ACTUAL:
-					case StringConstants.ALL_DISPORT_CIQ:
-					case StringConstants.ALL_DISPORT_SGS:
-						String separator = resourceComponentService
-								.getSeparatorByQuantityPeriod(contractCost.getQuantityPeriodName());
-						for (String quantityPeriodName : allComponentNamelist) {
+
+					String quantityComponent = contractCost.getQuantityPeriodName();
+
+					List<String> quantityPeriodList = new ArrayList<>();
+					quantityPeriodList.addAll(resourceComponentService.buildComponentList(contractresource));
+					quantityPeriodList.addAll(resourceComponentService.buildDeclearComponentList(contractresource));
+
+					if (quantityComponent.equals(StringConstants.ALL_LOAD)
+							|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
+							|| quantityComponent.equals(StringConstants.ALL_DISPORT_CIQ)
+							|| quantityComponent.equals(StringConstants.ALL_DISPORT_SGS)) {
+						String separator = resourceComponentService.getSeparatorByQuantityPeriod(quantityComponent);
+						for (String tempQuantityPeriod : quantityPeriodList) {
 							// 取所有提单
-							if (quantityPeriodName.contains(separator)) {
-								componentNameList.add(quantityPeriodName);
+							if (tempQuantityPeriod.contains(separator)) {
+								componentNameList.add(tempQuantityPeriod);
 							}
 						}
-						break;
-					default:
-						componentNameList.add(contractCost.getQuantityPeriodName());
+					} else if (quantityComponent.contains(StringConstants.ALL_DISPORT)) {
+						String separator = "|Disport|" + quantityComponent.replace("All Disport ", "");
+						for (String tempQuantityPeriod : quantityPeriodList) {
+							// 取所有提单
+							if (tempQuantityPeriod.contains(separator)) {
+								componentNameList.add(tempQuantityPeriod);
+							}
+						}
+
+					} else if (quantityComponent.contains(StringConstants.ALL_DECLARE)) {
+						String separator = "|Declare|" + quantityComponent.replace("All Declare ", "");
+						for (String tempQuantityPeriod : quantityPeriodList) {
+							// 取所有提单
+							if (tempQuantityPeriod.contains(separator)) {
+								componentNameList.add(tempQuantityPeriod);
+							}
+						}
+
+					} else {
+						componentNameList.add(quantityComponent);
 					}
+
 				}
+				//
 
 				List<Ladingbill> blList = new ArrayList<>();
 
@@ -277,7 +306,7 @@ public class ApproveFile {
 
 		// 如果两个或者多个提单的数据完全一样，显示一套数据
 		distinctParameterList(map);
-		
+
 		String incoterms = "";
 		if (contractresource.getContract() != null && contractresource.getContract().getIncorterms() != null) {
 			incoterms = StringUtils.ObjectToString(contractresource.getContract().getIncorterms().getName());
@@ -292,13 +321,12 @@ public class ApproveFile {
 			case "CIF":
 				break;
 			default:
-				incoterms += " "
-						+ (contractresource.getBasisPort() != null
+				incoterms += " " + (contractresource.getBasisPort() != null
 						? StringUtils.ObjectToString(contractresource.getBasisPort().getName())
 						: "");
 			}
 		}
-		
+
 		main.put("${incoterms}", incoterms);
 
 		String currency = "USD";
@@ -512,7 +540,7 @@ public class ApproveFile {
 
 		try {
 			// 计算Price
-			unitPrice(contractresource, componentNameList, main);
+			unitPrice(contractresource, componentNameList, parameterName, main);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return map;
@@ -1085,7 +1113,7 @@ public class ApproveFile {
 	 * @param componentNameList
 	 * @param main
 	 */
-	protected void unitPrice(Contractresource contractresource, List<String> componentNameList,
+	protected void unitPrice(Contractresource contractresource, List<String> componentNameList, String parameterName,
 			Map<String, String> main) {
 		if (contractresource == null || contractresource.getId() == null)
 			return;
@@ -1171,9 +1199,13 @@ public class ApproveFile {
 					}
 					if (quantity.compareTo(new BigDecimal(0)) > 0) {
 						PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
+						// ResourceComponent water = resourceComponentService
+						// .findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+						// contractresource, ladingbill, null, priceIndexWater, null);
+						// 这里的水份需要根据Parameter Preiod来获取，而不能像上面这样处理。
 						ResourceComponent water = resourceComponentService
-								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-										contractresource, ladingbill, null, priceIndexWater, null);
+								.findByContractresourceAndComponentNameAndPriceComponent(contractresource,
+										parameterName, priceIndexWater);
 
 						if (water != null) {
 							quantityDry = quantity.multiply(new BigDecimal("100").subtract(water.getValue()))
@@ -1181,6 +1213,7 @@ public class ApproveFile {
 						} else {
 							quantityDry = quantity;
 						}
+						System.out.println(quantityDry);
 						break;
 					}
 				}

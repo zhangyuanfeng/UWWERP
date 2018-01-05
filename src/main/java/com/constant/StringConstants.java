@@ -56,6 +56,9 @@ public class StringConstants {
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR = "|SGS Results|";
 
+	public static final String ALL_DISPORT = "All Disport ";
+	public static final String ALL_DECLARE = "All Declare ";
+
 	public static final String TO_VALID = "To Valid";
 	public static final String TO_INVALID = "To InValid";
 
@@ -159,7 +162,7 @@ public class StringConstants {
 	public static final String RESOURCE_REF = "Resource Ref";
 
 	public static final String IMPORT_PROV_INV_PMT_DUE_DATE = "Import Prov Due";
-	
+
 	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
@@ -863,9 +866,9 @@ public class StringConstants {
 	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
-	
+
 	public static final String MO_MANAGEMENT_TEAM = "MO Management";
-	
+
 	public static final String MARKET_APPROVAL = "市场数据审批";
 	public static final String SHIP_APPROVAL = "航运数据审批";
 
