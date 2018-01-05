@@ -18,8 +18,8 @@ public class WaterRemarkContract {
     * @param waterRemarkHeight 水印图片高度为多少行
     */
 	
-	public static final int startXCol_Cert = 9;
-	public static final int startYRow_Cert = 4;
+	public static final int startXCol_Cert = 7;
+	public static final int startYRow_Cert = 6;
 	public static final int betweenXCol_Cert = 2;
 	public static final int betweenYRow_Cert = 7;
 	public static final int XCount_Cert = 1;
