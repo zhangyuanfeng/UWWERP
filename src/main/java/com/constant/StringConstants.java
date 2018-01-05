@@ -27,6 +27,8 @@ public class StringConstants {
 	public static final String LC_DUE_DATE = "LC Due Date";
 	public static final String CIQ_STATUS = "CIQ Status";
 	public static final String CIQ_DUE_DATE = "CIQ Due Date";
+	public static final String IV_STATUS = "Invoice Status";
+	public static final String IV_DUE_DATE = "Invoice Due Date";
 
 	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
 	public static final String CONTRACT_OPERATOR = "Contract Operator";
