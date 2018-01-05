@@ -1,15 +1,18 @@
 package com.bpt.ui.view.company.create;
 
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ItemGroupService;
@@ -28,6 +31,8 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	private ItemService itemService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private BankAccountService bankAccountService;
 
 	private CreateCompanyWindowImpl newCompanyWindow;
 
@@ -56,7 +61,9 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		newCompanyWindow.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
 	}
 
-	public void newCompany(Company company, Set<ContractEventFile> contractEventFileList) {
+	@Override
+	public void newCompany(Company company, Set<ContractEventFile> contractEventFileList,
+			List<BankAccount> bankAccounts) {
 		if (company.getCompanyCode().isEmpty()) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
@@ -80,15 +87,20 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			contractEventFileService.save(contractEventFile);
 		}
 
+		for (BankAccount bankAccount : bankAccounts) {
+			bankAccount.setCompany(company);
+			bankAccountService.save(bankAccount);
+		}
+
 		newCompanyWindow.submitAfter();
 	}
 
-	public int countByCompanyCode(String companyCode,Item type) {
+	public int countByCompanyCode(String companyCode, Item type) {
 		return companyService.countByCodeAndCompanyType(companyCode, type);
 	}
 
-	public int countByCompanyName(String companyName,Item type) {
-		return companyService.countByCompanyNameAndCompanyType(companyName,type);
+	public int countByCompanyName(String companyName, Item type) {
+		return companyService.countByCompanyNameAndCompanyType(companyName, type);
 	}
 
 	@Override

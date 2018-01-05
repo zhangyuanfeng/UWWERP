@@ -47,5 +47,9 @@ public class BankAccountService {
 	public void save(BankAccount bankAccount) {
 		bankAccountRepository.save(bankAccount);
 	}
+	
+	public void delete(BankAccount bankAccount) {
+		bankAccountRepository.delete(bankAccount);
+	}
 
 }

@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.service.FtpService;
@@ -16,6 +17,8 @@ import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccount;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -49,7 +52,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 
 	private ApplicationContext context;
 	private FtpService ftpService;
-	
+
 	private Label companyCode;
 	private Label companyType;
 	private Label companyStatus;
@@ -72,6 +75,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private List<ContractEventFile> contractEventFileeList;
 
 	private GridLayout parytInfo;
+	private BeanItemContainer<BankAccount> container;;
 
 	public CompanyInfoView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -101,9 +105,69 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoLayout.addComponent(partyInfoLayout);
 
 		// 附件的表格
+		VerticalLayout tableLayout = new VerticalLayout();
+		infoLayout.addComponent(tableLayout);
+		infoLayout.setExpandRatio(tableLayout, 1.0f);
+
+		VerticalLayout bankAccountTable = buildBankAccountTable();
+		tableLayout.addComponent(bankAccountTable);
+		
 		VerticalLayout filelayout = buildFileTable();
-		infoLayout.addComponent(filelayout);
-		infoLayout.setExpandRatio(filelayout, 1.0f);
+		tableLayout.addComponent(filelayout);
+	}
+
+	private VerticalLayout buildBankAccountTable() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		Label caption = new Label("BankAccount");
+		mainLayout.addComponent(caption);
+
+		Table bankAccountTable = new Table();
+		bankAccountTable.setWidth("100%");
+		bankAccountTable.addStyleName("erp-table erp-table-striped");
+		mainLayout.addComponent(bankAccountTable);
+		bankAccountTable.setPageLength(10);
+
+		bankAccountTable.setColumnHeader("bankName", StringConstants.Bank);
+		bankAccountTable.setColumnHeader("accountNo", StringConstants.Account_No);
+		bankAccountTable.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		bankAccountTable.setColumnHeader("currencyName", StringConstants.Currency);
+		bankAccountTable.setColumnHeader("accountTypeName", StringConstants.Account_Type);
+		bankAccountTable.setColumnHeader("action", StringConstants.ACTION);
+
+		bankAccountTable.addGeneratedColumn("bankName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getBank().getCompanyName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("currencyName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountCcyType().getName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("accountTypeName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountType().getName();
+			}
+		});
+
+		container = new BeanItemContainer<>(BankAccount.class);
+		bankAccountTable.setContainerDataSource(container);
+
+		bankAccountTable.setVisibleColumns("bankName", "accountNo", "swiftCode", "currencyName", "accountTypeName");
+
+		return mainLayout;
 	}
 
 	private ERPPanel buildPartyInfo() {
@@ -253,6 +317,9 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		contractEventFileeList = presenter.findByTypeAndId(company, "Company");
 		contractEventFileContainer.addAll(contractEventFileeList);
 
+		container.removeAllItems();
+		container.addAll(presenter.findByCompany(company));
+
 	}
 
 	private void initEvent() {
@@ -325,8 +392,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(streamSource, oldname));
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(downloadButton);
 
 				operationLayout.addComponent(downloadButton);
