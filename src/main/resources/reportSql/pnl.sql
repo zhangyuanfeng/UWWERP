@@ -32,6 +32,11 @@ sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
 sell.ExportAmount,
+CASE
+WHEN  t2.`value` is not NULL
+THEN t2.`value`
+ELSE t1.`value`
+END  AS 'FE',
 sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
@@ -483,6 +488,38 @@ WHERE
 contractall.role_id = 2 AND
 contractall.status_id not in (7,8,9,10,11,12,13)) sell on sell.buy_id = contractresource.id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = contractresource.id
+LEFT JOIN (SELECT
+        *
+    FROM
+        (
+            SELECT
+                rc.contractresource_id,
+                rc.`value`
+            FROM
+                resource_component rc
+            LEFT JOIN contractresource ON contractresource.id = rc.contractresource_id
+            WHERE
+                rc.component_id IN (2)
+		and rc.component_value_stage like '%Contract%'
+            GROUP BY
+                contractresource.id
+        ) s1 ) t1 on t1.contractresource_id = contractresource.id
+LEFT JOIN (SELECT
+        *
+    FROM
+        (
+            SELECT
+                rc.contractresource_id,
+                rc.`value`
+            FROM
+                resource_component rc
+            LEFT JOIN contractresource ON contractresource.id = rc.contractresource_id
+            WHERE
+                rc.component_id IN (2)
+		and rc.component_value_stage like '%Load%'
+            GROUP BY
+                contractresource.id
+        ) s2 ) t2 on t2.contractresource_id = contractresource.id
 WHERE
 contractall.role_id = 1 AND
 contractall.status_id not in (7,8,9,10,11,12,13)

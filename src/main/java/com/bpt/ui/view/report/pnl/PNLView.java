@@ -174,6 +174,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("BL_Weight", BigDecimal.class.getName());
 		tabsMap.put("BL_DMT", BigDecimal.class.getName());
 		tabsMap.put("BL_DATE", Date.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
 		tabsMap.put("Buy_Price", String.class.getName());
 		tabsMap.put("Sell_To", String.class.getName());
 		tabsMap.put("Sell_Weight", BigDecimal.class.getName());
@@ -201,6 +202,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("BL_Weight", "BL Weight");
 		headerEndatas.put("BL_DMT", "BL DMT");
 		headerEndatas.put("BL_Date", "BL Date");
+		headerEndatas.put("FE", "FE");
 		headerEndatas.put("Buy_Price", "Buy Price");
 		headerEndatas.put("Sell_To", "Sell To");
 		headerEndatas.put("Sell_Weight", "Sell Weight");
