@@ -108,7 +108,7 @@ public class DownloaderCertFile {
 
 			// 根据合同数据以及模板文件，进行初始化
 			String name = template.getName();
-			String waterRemark = WaterRemarkContract.OrginalWaterRemark;
+			String waterRemark = "";// WaterRemarkContract.OrginalWaterRemark;
 			if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
 				waterRemark = WaterRemarkContract.CopyWaterRemark;
 
@@ -204,7 +204,7 @@ public class DownloaderCertFile {
 
 			// 根据合同数据以及模板文件，进行初始化
 			String name = template.getName();
-			String waterRemark = WaterRemarkContract.OrginalWaterRemark;
+			String waterRemark = "";// WaterRemarkContract.OrginalWaterRemark;
 			if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
 				waterRemark = WaterRemarkContract.CopyWaterRemark;
 
@@ -300,7 +300,7 @@ public class DownloaderCertFile {
 
 			// 根据合同数据以及模板文件，进行初始化
 			String name = template.getName();
-			String waterRemark = WaterRemarkContract.OrginalWaterRemark;
+			String waterRemark = "";// WaterRemarkContract.OrginalWaterRemark;
 			if (name != null && name.startsWith(WaterRemarkContract.CopyWaterRemark))
 				waterRemark = WaterRemarkContract.CopyWaterRemark;
 			excelTemplate.initData(map, filename, waterRemark);

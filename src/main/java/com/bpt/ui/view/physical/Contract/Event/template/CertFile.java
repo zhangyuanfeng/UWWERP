@@ -52,8 +52,6 @@ public class CertFile {
 		
 		if (lb.getWeight() != null)
 			main.put("${weight}", df.format(lb.getWeight()));
-		else 
-			main.put("${weight}", "0");
 		
 		if (lb.getLoadingPort() != null)
 			main.put("${loadingPortName}", lb.getLoadingPort().getName().toUpperCase());

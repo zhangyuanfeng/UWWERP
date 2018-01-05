@@ -579,25 +579,30 @@ public class ApproveFile {
 
 			List<Map<String, String>> list = analysisList.get(currentName);
 			for (ContractCostDetail detail : detailList) {
-				Map<String, String> tmp = new HashMap<String, String>();
-				list.add(tmp);
+				String calculateFormula = StringUtils.ObjectToString(detail.getCalculateFormula());
+				if (!StringUtils.isEmpty(calculateFormula)
+						&& NumberUtils.toBigDecimal(calculateFormula).compareTo(new BigDecimal(0)) == 0) {
+					Map<String, String> tmp = new HashMap<String, String>();
+					list.add(tmp);
 
-				/*
-				 * 根据表：contract_cost_detail
-				 * 中的字段“value_precision”和字段“price_component_name”的值来控制commodity Cost的精度。
-				 * 对于没有的默认4位
-				 */
-				int precision = detail.getPrecision() == null ? 4 : detail.getPrecision();
+					/*
+					 * 根据表：contract_cost_detail
+					 * 中的字段“value_precision”和字段“price_component_name”的值来控制commodity Cost的精度。
+					 * 对于没有的默认4位
+					 */
+					int precision = detail.getPrecision() == null ? 4 : detail.getPrecision();
 
-				tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
-				tmp.put("${priceCurrency}", currency);
-				tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue(), precision));
-				tmp.put("${priceCal}", StringUtils.ObjectToString(detail.getCalculateFormula()));
+					tmp.put("${componentName}", StringUtils.ObjectToString(detail.getComponentName()));
+					tmp.put("${calculateFormula}", StringUtils.ObjectToString(detail.getCalculateFormula()));
+					tmp.put("${priceCurrency}", currency);
+					tmp.put("${unitValue}", NumberUtils.toString(detail.getCalculateUnitValue()));
+					tmp.put("${priceCal}", StringUtils.ObjectToString(detail.getCalculateFormula()));
 
-				if (detail != null && detail.getUomType() != null)
-					tmp.put("${UOM}", "per " + StringUtils.ObjectToString(detail.getUomType().getName()));
-				else
-					tmp.put("${UOM}", "");
+					if (detail != null && detail.getUomType() != null)
+						tmp.put("${UOM}", "per " + StringUtils.ObjectToString(detail.getUomType().getName()));
+					else
+						tmp.put("${UOM}", "");
+				}
 			}
 		}
 

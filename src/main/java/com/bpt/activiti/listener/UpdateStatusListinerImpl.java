@@ -469,7 +469,12 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 				for (BLTransferMapping transferMapping : transferMappings) {
 					BLPool blPool = bLPoolService.findByLadingbill(transferMapping.getLadingBillId());
-					blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					if(statusUpdate.getValue(execution).toString().equalsIgnoreCase("Approved")){
+						blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					}
+					if(statusUpdate.getValue(execution).toString().equalsIgnoreCase("Rejected")){
+						blPool.setStatus(ItemEnum.getInstance().BL_RECEIVED.getItem());
+					}
 					bLPoolService.save(blPool);
 				}
 			}
