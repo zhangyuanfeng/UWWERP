@@ -17,6 +17,8 @@ public interface ArrivalNoticeRepository extends CrudRepository<ArrivalNotice, I
 	
 	public List<ArrivalNotice> findAllByOrderByCreateDateDesc();
 	
+	public List<ArrivalNotice> findAllByOrderByPaymentDueDateDesc();
+	
 	@Query("select t from ArrivalNotice t where ( t.payment is null OR t.payment.paymentStatus != ?1 ) Order By createDate Desc")
 	public List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc(Item paymentStatus);
 	

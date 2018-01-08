@@ -52,7 +52,7 @@ public class ArrivalNoticeService {
 
 	// �������Repository�е�ͬ������������ֵ����ȷ��һǧ��Ϊʲô
 	private List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc() {
-		List<ArrivalNotice> ids = arrivalNoticeRepository.findByNotCompletePaymentOrderByPaymentDueDate(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
+		List<ArrivalNotice> ids = arrivalNoticeRepository.findAllByOrderByPaymentDueDateDesc();
 		return ids;
 	}
 
@@ -82,6 +82,10 @@ public class ArrivalNoticeService {
 
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
+			
+			if(item.getPayment()!=null&&item.getPayment().getPaymentStatus().getId().intValue() == ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId().intValue()){
+				continue;
+			}
 
 			if (item.getContractId() != null) {
 				if (!isFiance && !isRisk) {
