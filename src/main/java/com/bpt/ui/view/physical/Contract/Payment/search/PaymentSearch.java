@@ -369,8 +369,8 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("roleName", StringConstants.USER_ROLE);
-		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("settlementCompanyCode", StringConstants.Settlement_Counterparty);
+		table.setColumnHeader("counterCompanyCode", StringConstants.PAYMENTCOUNTERPARTY);
+		table.setColumnHeader("settlementCompanyCode", StringConstants.CONTRACT_SETTLEMENT_COUNTERPARTY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
