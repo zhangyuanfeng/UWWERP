@@ -1,6 +1,5 @@
-SELECT
-	contractresource.id,
-contractall.role_id,
+SELECT distinct  contractresource.id,
+	contractall.role_id,
 	contractresource.resource_ref,
 	contractall.ship_name,
 	contractall.company_code AS 'Regard_As',

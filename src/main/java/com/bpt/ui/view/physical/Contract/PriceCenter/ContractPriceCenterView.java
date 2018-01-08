@@ -1422,7 +1422,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 		totalValueLabel.setValue(decimalFormat.format(totalValue));
 
-		if (uintSettlement.equals("DMT")) {
+		if (uintSettlement==null || uintSettlement.equals("DMT")) {
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
 				unitPrice = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		} else {

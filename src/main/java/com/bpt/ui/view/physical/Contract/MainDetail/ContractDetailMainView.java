@@ -2698,10 +2698,10 @@ public class ContractDetailMainView extends CustomComponent {
 		offerCounterparty.setValue(null);
 
 		if (contract.getOfferCounterparty() != null) {
-			String txt = contract.getOfferCounterparty().getCompanyCode();
+			String txt = contract.getOfferCounterparty().getCompanyName();
 			if (amendContract != null) {
 				if (amendContract.getOfferCounterparty() != null) {
-					String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
+					String amendTxt = amendContract.getOfferCounterparty().getCompanyName();
 					offerCounterparty.setValue(this.getAmend(txt, amendTxt));
 				} else {
 					offerCounterparty.setValue(this.getAmend(txt, ""));
@@ -2714,9 +2714,9 @@ public class ContractDetailMainView extends CustomComponent {
 		counterparty.setContentMode(ContentMode.HTML);
 		counterparty.setValue(null);
 		if (contract.getCounterpartyId() != null) {
-			String txt = contract.getCounterpartyId().getCompanyCode();
+			String txt = contract.getCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getCounterpartyId().getCompanyCode();
+				String amendTxt = amendContract.getCounterpartyId().getCompanyName();
 				counterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				counterparty.setValue(txt);
@@ -2727,9 +2727,9 @@ public class ContractDetailMainView extends CustomComponent {
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
 		if (contract.getShipCounterpartyId() != null) {
-			String txt = contract.getShipCounterpartyId().getCompanyCode();
+			String txt = contract.getShipCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getShipCounterpartyId().getCompanyCode();
+				String amendTxt = amendContract.getShipCounterpartyId().getCompanyName();
 				scounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				scounterparty.setValue(txt);
@@ -2740,9 +2740,9 @@ public class ContractDetailMainView extends CustomComponent {
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
 		if (contract.getInvoiceCounterpartyId() != null) {
-			String txt = contract.getInvoiceCounterpartyId().getCompanyCode();
+			String txt = contract.getInvoiceCounterpartyId().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getInvoiceCounterpartyId().getCompanyCode();
+				String amendTxt = amendContract.getInvoiceCounterpartyId().getCompanyName();
 				icounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				icounterparty.setValue(txt);
@@ -2772,9 +2772,9 @@ public class ContractDetailMainView extends CustomComponent {
 		broker.setValue(null);
 		if (contract.getBroker() != null) {
 
-			String txt = contract.getBroker().getCompanyCode();
+			String txt = contract.getBroker().getCompanyName();
 			if (amendContract != null) {
-				String amendTxt = amendContract.getBroker().getCompanyCode();
+				String amendTxt = amendContract.getBroker().getCompanyName();
 				broker.setValue(this.getAmend(txt, amendTxt));
 			} else {
 				broker.setValue(txt);

@@ -52,13 +52,8 @@ public class ArrivalNoticeService {
 
 	// �������Repository�е�ͬ������������ֵ����ȷ��һǧ��Ϊʲô
 	private List<ArrivalNotice> findByNotCompletePaymentOrderByCreateDateDesc() {
-		String sql = "select a.id from arrival_notice a LEFT JOIN contract_payment p ON p.id = a.payment_id"
-				+ " where (p.id is null or p.payment_status != "
-				+ ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId().toString()
-				+ " ) ORDER BY a.payment_due_date desc";
-		List<Integer> ids = jdbcTemplate.queryForList(sql, Integer.class);
-
-		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll(ids);
+		List<ArrivalNotice> ids = arrivalNoticeRepository.findByNotCompletePaymentOrderByPaymentDueDate(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
+		return ids;
 	}
 
 	public List<NoticeArrivalResponse> findAllResponse() {

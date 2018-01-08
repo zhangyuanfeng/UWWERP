@@ -54,7 +54,7 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
 		String sql = " SELECT distinct bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
-				+ "	pcr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, "
+				+ "	ccr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, "
 				+ " case when cc.role_id = 1 then scy.company_name else cy.company_name end counterparty,"
 				+ " bp.create_date AS createDate, bt.send_date AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
@@ -70,7 +70,7 @@ public class BLPoolService {
 				+ " LEFT JOIN commodity cm ON cm.id = pcr.commodity_id"
 				+ " LEFT JOIN (SELECT r.id, s.`name` FROM contractresource r LEFT JOIN contract_shipment_event e on e.contractresource_id = r.id"
 				+ " LEFT JOIN ship s ON s.id = e.vessel_id LEFT JOIN item t on t.id = e.event_id "
-				+ " WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY r.id)ve on ve.id = pcr.id "
+				+ " WHERE t.`name` = 'Vessel Nomination' AND e.vessel_id IS NOT NULL GROUP BY r.id)ve on ve.id = ccr.id "
 				+ " LEFT JOIN ( SELECT bm.lading_bill_id, b.send_date, b.dhl_no FROM bl_transfer b LEFT JOIN bl_transfer_mapping bm "
 				+ " ON bm.bl_transfer_id = b.id GROUP BY bm.lading_bill_id) bt ON bt.lading_bill_id = bp.bl_id"
 				+ " LEFT JOIN user ou ON ou.id = bp.operator_user_id"
