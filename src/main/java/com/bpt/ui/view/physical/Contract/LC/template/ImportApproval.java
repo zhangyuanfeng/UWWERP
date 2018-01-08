@@ -250,8 +250,8 @@ public class ImportApproval {
 		else
 			lcMain.put("${issuingPrice}", "");
 
-		if (contract != null && contract.getOperationUserId() != null) {
-			User operationUser = contract.getOperationUserId();
+		if (lc != null && lc.getCreateBy() != null) {
+			User operationUser = lc.getCreateBy();
 			String SubmitOperator = StringUtils.ObjectToString(operationUser.getLastname());
 			SubmitOperator += StringUtils.ObjectToString(operationUser.getFirstname());
 
