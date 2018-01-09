@@ -37,19 +37,19 @@ public class NoticeDebetFile {
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
-    private ContractShipmentEventService contractShipmentEventService;
-	
+	private ContractShipmentEventService contractShipmentEventService;
+
 	public Map<String, Object> getConfig(NoticeDebet noticeDebet) {
 		// 灏嗕俊鎭浆鎹㈢ОMap
 		Map<String, Object> map = new HashMap<>();
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
 		DecimalFormat df = new DecimalFormat("#########.00");
 
 		// 涓婚」
 		Map<String, String> main = new HashMap<>();
 		map.put("main", main);
-		
+
 		if (noticeDebet.getCounterParty() != null) {
 			Company counterparty = noticeDebet.getCounterParty();
 			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()));
@@ -57,83 +57,94 @@ public class NoticeDebetFile {
 		}
 
 		main.put("${debetNoticeRef}", StringUtils.ObjectToString(noticeDebet.getDebetNoticeRef()));
-		
+
 		if (noticeDebet.getNoticeDate() != null)
 			main.put("${noticeDate}", sdf.format(noticeDebet.getNoticeDate()));
-		
+
 		// Invoice
 		Map<String, List<Map<String, String>>> invoiceList = new HashMap<>();
 		map.put("invoiceList", invoiceList);
-		
+
 		List<Map<String, String>> invoiceTmpList = new ArrayList<>();
 		invoiceList.put("invoiceList", invoiceTmpList);
-		
+
 		String currency = "";
 		List<NoticeDebetDetail> detailList = noticeDebetDetailService.findByNoticeDebet(noticeDebet);
 		if (!ObjectUtils.isEmpty(detailList)) {
 			Item eventType = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
-			
+
 			for (NoticeDebetDetail datail : detailList) {
 				ContractInvoice invoice = datail.getContractInvoice();
-				
+
 				if (invoice == null)
 					continue;
-				
+
 				Map<String, String> tmp = new HashMap<String, String>();
 				invoiceTmpList.add(tmp);
-				
+
 				tmp.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()));
-				
+
 				String resourceRef = "";
 				String vslName = "";
-				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
+				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
+						.findByContractInvoice(invoice);
 				if (!ObjectUtils.isEmpty(invoiceDetailList)) {
 					ContractCost contractCost = invoiceDetailList.get(0).getContractCost();
-					
+
 					if (contractCost != null) {
 						if (StringUtils.isTrimEmpty(resourceRef)) {
 							if (contractCost.getContractresource() != null) {
-								resourceRef = 
-										StringUtils.ObjectToString(contractCost.getContractresource().getResourceRef());
-								
-								List<ContractShipmentEvent> events = 
-					                    contractShipmentEventService.findByContractresourceAndEventId(contractCost.getContractresource(), eventType);
-					        	
-					            if (!ObjectUtils.isEmpty(events)) {
-					                for (ContractShipmentEvent event : events) {
-					                    if (event.getVessel() != null) {
-					                    	vslName = event.getVessel().getName();
-					                    }
-					                }
-					            }
-							}
-							else if (contractCost.getContract() != null)
-								resourceRef = 
-								StringUtils.ObjectToString(contractCost.getContract().getContractId());
+								resourceRef = StringUtils
+										.ObjectToString(contractCost.getContractresource().getResourceRef());
+
+								List<ContractShipmentEvent> events = contractShipmentEventService
+										.findByContractresourceAndEventId(contractCost.getContractresource(),
+												eventType);
+
+								if (!ObjectUtils.isEmpty(events)) {
+									for (ContractShipmentEvent event : events) {
+										if (event.getVessel() != null) {
+											vslName = event.getVessel().getName();
+										}
+									}
+								}
+							} else if (contractCost.getContract() != null)
+								resourceRef = StringUtils.ObjectToString(contractCost.getContract().getContractId());
 						}
 					}
 				}
-				
+
 				tmp.put("${resourceRef}", resourceRef);
 				tmp.put("${MVName}", vslName);
-				
-				String invoiceType = invoice.getInvoiceType() == null ? "" :invoice.getInvoiceType().getName();
+
+				// Cost Type List
+				String costType = new String();
+				for (ContractInvoiceDetail contractInvoiceDetail : invoiceDetailList) {
+					costType += contractInvoiceDetail.getContractCost().getCostType().getName();
+					costType += "/";
+				}
+				if (costType.length() > 0)
+					costType = costType.substring(0, costType.length() - 2);
+				tmp.put("${costType}", StringUtils.ObjectToString(costType));
+
+				//
+				String invoiceType = invoice.getInvoiceType() == null ? "" : invoice.getInvoiceType().getName();
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
-				
+
 				BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();
 				tmp.put("${invoiceAmount}", df.format(amount));
-				
+
 				if (currency.equals(""))
 					if (invoice.getCurrency() != null)
 						currency = StringUtils.ObjectToString(invoice.getCurrency().getName());
 			}
 		}
-		
+
 		main.put("${currency}", currency);
-		
+
 		BigDecimal amount = noticeDebet.getAmount() == null ? new BigDecimal("0") : noticeDebet.getAmount();
 		main.put("${amount}", df.format(amount));
-		
+
 		return map;
 	}
 }
