@@ -25,7 +25,7 @@ public class QuantityPeriodSelectWindow extends Window {
 	private Button button;
 
 	public QuantityPeriodSelectWindow(Button button, ComboBox comboBox, Contract contract) {
-		setCaption("Select Quantity Period");
+		setCaption(button.getCaption());
 		center();
 		setModal(true);
 

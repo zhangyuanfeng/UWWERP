@@ -9,6 +9,7 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.PriceIndex;
 import com.bpt.repository.ContractCostPriceDetailRepository;
 
@@ -17,6 +18,9 @@ public class ContractCostPriceDetailService {
 
 	@Autowired
 	private ContractCostPriceDetailRepository contractCostPriceDetailRepository;
+	
+	@Autowired
+	private ContractresourcePriceService contractResourcePriceService;
 
 	public ContractCostPriceDetail findById(Integer id) {
 		return contractCostPriceDetailRepository.findById(id);
@@ -36,6 +40,12 @@ public class ContractCostPriceDetailService {
 
 	public void deleteByResourcePrice(ContractResourcePrice contractid) {
 		contractCostPriceDetailRepository.deleteByResourcePrice(contractid);
+	}
+	
+	public void deleteByResource(Contractresource resource) {
+		List<ContractResourcePrice> priceList = contractResourcePriceService.findByContractRresource(resource);
+		for(ContractResourcePrice price:priceList)
+			contractCostPriceDetailRepository.deleteByResourcePrice(price);
 	}
 
 	public List<ContractCostPriceDetail> findByResourcePrice(ContractResourcePrice resourcePrice) {

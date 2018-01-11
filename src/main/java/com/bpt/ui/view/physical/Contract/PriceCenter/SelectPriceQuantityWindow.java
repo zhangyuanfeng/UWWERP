@@ -118,9 +118,6 @@ public class SelectPriceQuantityWindow extends Window {
 		int j = 1;
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.0000");
 		
-		
-
-		
 	}
 
 }

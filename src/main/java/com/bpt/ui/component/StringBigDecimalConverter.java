@@ -43,7 +43,7 @@ public class StringBigDecimalConverter implements Converter<String, BigDecimal> 
 	}
 
 	public static String getDefaultPattern() {
-		return "#,##0.00#";
+		return "#,##0.00###";
 	}
 
 }

@@ -382,6 +382,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		if (contractPayment.getCurrency() != null)
 			currencyBox.setValue(contractPayment.getCurrency());
 
+		if (contractPayment.getPaymentTerm() != null)
+			modeBox.setValue(contractPayment.getPaymentTerm());
+
+		
 		if (contractPayment.getBankAccount() != null) {
 			bankBox.setValue(contractPayment.getBankAccount().getBank());
 			accountBox.setValue(contractPayment.getBankAccount());

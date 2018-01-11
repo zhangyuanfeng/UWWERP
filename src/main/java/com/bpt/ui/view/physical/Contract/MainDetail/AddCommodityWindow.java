@@ -34,6 +34,7 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
@@ -155,6 +156,8 @@ public class AddCommodityWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private ResourceComponentService resourceComponentService;
+	
+	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private PortService portService;
 
@@ -194,6 +197,8 @@ public class AddCommodityWindow extends Window {
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
 
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
+		
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
@@ -1342,6 +1347,7 @@ public class AddCommodityWindow extends Window {
 
 		if (elementData.getId() != null) {
 			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractCostPriceDetailService.deleteByResourcePrice(elementData);
 			contractresourcePriceService.delete(elementData);
 		}
 

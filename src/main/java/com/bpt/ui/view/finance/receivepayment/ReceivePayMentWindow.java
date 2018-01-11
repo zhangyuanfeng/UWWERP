@@ -491,6 +491,8 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractContainer.addItem(lcResourceMapping.getResource().getContract());
 		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
 		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
+		if(lcResourceMapping.getResource().getCounterpartyResource()!=null)
+			paymentRef.setValue(lcResourceMapping.getResource().getCounterpartyResource().getResourceRef());
 		lc = lcResourceMapping.getLetterofcredit();
 
 	}

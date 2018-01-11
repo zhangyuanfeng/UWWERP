@@ -538,11 +538,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			Label paymentRole = (Label) item.getItemProperty("paymentRole").getValue();
 			
 			companyName = counterParty.getValue();
-			// 判断付款上的公司是否与发票的公司一致
-			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
-				NotificationUtil.error("Counter Party is not same");
-				return null;
-			}
+//			// 判断付款上的公司是否与发票的公司一致
+//			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
+//				NotificationUtil.error("Counter Party is not same");
+//				return null;
+//			}
 			// 取出表格中输入的付款金额,进行相加
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 
@@ -595,10 +595,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			
 			companyName = counterParty.getValue();
 			// 判断付款上的公司是否与发票的公司一致
-			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
-				NotificationUtil.error("Counter Party is not same");
-				return null;
-			}
+//			if (!contractPayment.getCounterparty().getCompanyCode().equals(companyName)) {
+//				NotificationUtil.error("Counter Party is not same");
+//				return null;
+//			}
 			// 取出表格中输入的付款金额,进行相加
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 

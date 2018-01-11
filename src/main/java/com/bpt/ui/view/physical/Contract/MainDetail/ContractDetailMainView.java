@@ -57,6 +57,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
+import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -188,6 +189,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private LongTermContractService longTermContractService;
 
 	private BLResourceMappingService blResourceMappingService;
+	
+	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private LCRequestService lcRequestService;
 
@@ -369,6 +372,7 @@ public class ContractDetailMainView extends CustomComponent {
 		acService = context.getBean(ActivityControlService.class);
 		lcRequestService = context.getBean(LCRequestService.class);
 		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
@@ -4494,6 +4498,7 @@ public class ContractDetailMainView extends CustomComponent {
 			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
 		}
 		resourceComponentService.deleteByContractresource(resourceItem);
+		contractCostPriceDetailService.deleteByResource(resourceItem);
 		contractresourcePriceService.deleteByContractResource(resourceItem);
 		blResourceMappingService.deleteByContractResource(resourceItem);
 		contractShipmentEventService.deleteByContractresource(resourceItem);

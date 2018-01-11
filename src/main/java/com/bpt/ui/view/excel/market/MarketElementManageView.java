@@ -8,12 +8,17 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.TSISwap;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapEditView;
@@ -25,6 +30,7 @@ import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
@@ -68,6 +74,10 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private PriceIndexService priceComponentService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private UserMemeberService userMemberService;
+	
+	private Boolean isEdit = false;
 	
 	@PostConstruct
 	private void init() {
@@ -249,6 +259,16 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		table.setColumnHeader("element", "Element");
 		table.setColumnHeader("value", "Value");
 		table.setColumnHeader("action", "Action");
+		
+		//只是Approve Team的成员可以修改
+		CompanyTeam elementApproveTeam = new CompanyTeam();
+
+		elementApproveTeam.setId(21);
+		UserMemeber approveMember = userMemberService.findByUserAndTeam(getCurrentUser(), elementApproveTeam);
+
+		if (approveMember != null) {
+			isEdit = true;
+		}
 
 		table.addGeneratedColumn("id", new ColumnGenerator() {
 			@Override
@@ -306,8 +326,9 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 				
 				editButton.setStyleName("link erp-txt-blue");
 				
+				editButton.setVisible(isEdit);
+				
 				editButton.addClickListener(e -> {
-					
 					MarketElementEditView editView = new MarketElementEditView(context);
 					editView.initData(elementData);
 					editView.setWidth("400px");
@@ -348,6 +369,10 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	@Override
 	public String getParentViewName() {
 		return ExcelView.EXCEL_VIEW;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 }

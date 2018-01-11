@@ -8,6 +8,7 @@ import com.bpt.ui.view.excel.rmbHKD.RMBHKDManageView;
 import com.bpt.ui.view.excel.rmbUSD.RMBUSDManageView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapManageView;
+import com.bpt.ui.view.report.Index.IndexView;
 
 public enum ExcelType {
 
@@ -17,6 +18,7 @@ public enum ExcelType {
 	MARKET_SUMMARY("市场数据摘要", MarketElementSummaryView.MARKET_ELEMENT__VIEW,"市场数据摘要"),
 	TSI_SWAP_EXCEL("掉期价格数据导入", TsiSwapExcelView.TSI_SWAP_EXCEL_VIEW, "掉期价格数据Excel导入、模版"),
 	TSI_SWAP_MANAGE("掉期价格数据查询",TsiSwapManageView.TSI_SWAP_EXCEL_MANAGE_VIEW,"掉期价格数据查询"),
+	INDEX_VIEW("市场指数报表", IndexView.INDEX_VIEW, "市场指数报表"),
 	RMB_USD_MANAGE("美元外汇数据查询",RMBUSDManageView.RMB_USD_EXCEL_MANAGE_VIEW,"美元外汇数据查询"),
 	RMB_HKD_MANAGE("港元外汇数据查询",RMBHKDManageView.RMB_HKD_EXCEL_MANAGE_VIEW,"港元外汇数据查询");	
 

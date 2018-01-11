@@ -465,6 +465,7 @@ LEFT JOIN (
 			SELECT
 				contract_invoice.id,
 				contract_invoice.amount,
+				contract_invoice.invoice_status_id,
 				contract_invoice.invoice_type_id,
 				contract_invoice.update_time,
 				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
@@ -503,6 +504,7 @@ LEFT JOIN (
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,130)
 		AND contract_cost.cost_type = 288
+		AND fd1.invoice_status_id NOT IN (67)
 	) fd2
 	GROUP BY
 		fd2.contractresource_id
@@ -553,6 +555,7 @@ LEFT JOIN (
 				contract_invoice.id,
 				contract_invoice.amount,
 				contract_invoice.invoice_type_id,
+				contract_invoice.invoice_status_id,
 				contract_invoice.update_time,
 				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
 				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
@@ -590,6 +593,7 @@ LEFT JOIN (
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,374)
 		AND contract_cost.cost_type IN (251, 290)
+		AND laytime1.invoice_status_id NOT IN (67)
 		) laytime2
 	GROUP BY
 		laytime2.contractresource_id
@@ -647,6 +651,7 @@ LEFT JOIN (
 				contract_invoice.id,
 				contract_invoice.amount,
 				contract_invoice.update_time,
+				contract_invoice.invoice_status_id,
 				contract_invoice.invoice_type_id,
 				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
 				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
@@ -684,6 +689,7 @@ LEFT JOIN (
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31)
 		AND contract_cost.cost_status IN (129,374)
+		AND other1.invoice_status_id NOT IN (67)
 		) other2
 	GROUP BY
 		other2.contractresource_id

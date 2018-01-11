@@ -384,7 +384,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		Object[] linesTypicalWater = new Object[5];
 		linesTypicalFe[0] = new Label("Moisture");
 		linesTypicalFe[1] = new Label("Commodity Component");
-		linesTypicalFe[2] = new Label(decimalFormat.format(resourceWaterComponent.getValue()!=null?resourceWaterComponent.getValue():new BigDecimal(0)));
+		linesTypicalFe[2] = new Label(decimalFormat.format(resourceWaterComponent!=null&&resourceWaterComponent.getValue()!=null?resourceWaterComponent.getValue():new BigDecimal(0)));
 
 		table.addItem(linesTypicalFe, new Integer(j));
 

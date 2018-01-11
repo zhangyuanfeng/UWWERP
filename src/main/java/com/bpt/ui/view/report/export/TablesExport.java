@@ -124,7 +124,7 @@ public class TablesExport implements StreamSource {
 				cellColoumnStyle.setBorderRight(CellStyle.BORDER_THIN);// 右边框
 
 				CellStyle numberStyle = workbook.createCellStyle();
-				numberStyle.setDataFormat(HSSFDataFormat.getBuiltinFormat("0.00"));
+				numberStyle.setDataFormat(HSSFDataFormat.getBuiltinFormat("0.00###"));
 				numberStyle.setBorderBottom(CellStyle.BORDER_THIN); // 下边框
 				numberStyle.setBorderLeft(CellStyle.BORDER_THIN);// 左边框
 				numberStyle.setBorderTop(CellStyle.BORDER_THIN);// 上边框
@@ -168,7 +168,7 @@ public class TablesExport implements StreamSource {
 									BigDecimal data = new BigDecimal(value);
 
 									cell.setCellStyle(numberStyle);
-									cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
+									cell.setCellValue(data.setScale(4, BigDecimal.ROUND_UP).doubleValue());
 								} else {
 									cell.setCellStyle(cellColoumnStyle);
 									cell.setCellValue(item.getItemProperty(property).getValue().toString());
@@ -178,7 +178,7 @@ public class TablesExport implements StreamSource {
 								BigDecimal data = (BigDecimal) item.getItemProperty(property).getValue();
 
 								cell.setCellStyle(numberStyle);
-								cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
+								cell.setCellValue(data.setScale(4, BigDecimal.ROUND_UP).doubleValue());
 							} else if (item.getItemProperty(property).getValue().getClass() == Date.class
 									|| item.getItemProperty(property).getValue().getClass() == Timestamp.class) {
 								cell.setCellStyle(cellColoumnStyle);
@@ -197,7 +197,7 @@ public class TablesExport implements StreamSource {
 									BigDecimal data = new BigDecimal(value);
 
 									cell.setCellStyle(numberStyle);
-									cell.setCellValue(data.setScale(2, BigDecimal.ROUND_UP).doubleValue());
+									cell.setCellValue(data.setScale(5, BigDecimal.ROUND_UP).doubleValue());
 								} else {
 									cell.setCellStyle(cellColoumnStyle);
 									cell.setCellValue(item.getItemProperty(property).getValue().toString());
