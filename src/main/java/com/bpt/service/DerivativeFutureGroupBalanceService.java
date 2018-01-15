@@ -36,10 +36,8 @@ public class DerivativeFutureGroupBalanceService {
 				|| FutureGroupBalance.getFutureGroup() == null)
 			return null;
 		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		
-		DerivativeFutureGroupBalance tmp = derivativeFutureGroupBalanceRepository.findByTradeDateAndFutureGroup(
-				sdf.format(FutureGroupBalance.getTradeDate()), FutureGroupBalance.getFutureGroup());
+		DerivativeFutureGroupBalance tmp = derivativeFutureGroupBalanceRepository.findByAccountAndTradeDateAndFutureGroup(FutureGroupBalance.getAccount(),
+				FutureGroupBalance.getTradeDate(), FutureGroupBalance.getFutureGroup());
 		
 		if (tmp != null) {
 			FutureGroupBalance.setId(tmp.getId());
@@ -47,6 +45,8 @@ public class DerivativeFutureGroupBalanceService {
 		
 		return (DerivativeFutureGroupBalance) derivativeFutureGroupBalanceRepository.save(FutureGroupBalance);
 	}
+	
+	
 	
 	public List<DerivativeFutureGroupBalance> save(List<DerivativeFutureGroupBalance> FutureGroupBalanceList) {
 		if (ObjectUtils.isEmpty(FutureGroupBalanceList))

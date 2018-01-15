@@ -137,8 +137,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	@PostConstruct
 	private void init() {
 		tradeDate = new Date();
-		trustAccount = new DerivativeTrust();
-		trustAccount.setId(1);
+		trustAccount = derivativeTrustService.findById(1);
 		initUI();
 	}
 	

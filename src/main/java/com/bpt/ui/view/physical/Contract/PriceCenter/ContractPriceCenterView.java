@@ -1547,7 +1547,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				totalValue = totalValue.add(totalamount);
 			}
 
-		if (resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
+		if (resourceItem.getPriceUint()!=null&&resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
 				priceValue = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		} else {

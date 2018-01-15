@@ -112,7 +112,7 @@ public class DerivativeBalanceService {
 			for(DerivativeProduct product:productList){
 				List<DerivativeTransaction> transactionList;
 				DerivativePosition newPos = new DerivativePosition();
-				logger.debug("product:"+product.getId());
+				//logger.debug("product:"+product.getId());
 				newPos.setAccount(futureBalance.getAccount());
 				newPos.setProduct(product);
 				newPos.setTradeDate(futureBalance.getTradeDate());
@@ -144,7 +144,7 @@ public class DerivativeBalanceService {
 					}
 					transactionList = derivativeTransactionRepository.findByAccountAndProductAndEndTradeDate(futureBalance.getAccount(), product , currentEnd);
 				}
-				logger.debug("LastLot:"+startLot);
+				//logger.debug("LastLot:"+startLot);
 				BigDecimal realAmount = new BigDecimal("0");
 				BigDecimal positionAmount = new BigDecimal("0");
 				BigDecimal unrealAmount = new BigDecimal("0");
@@ -177,7 +177,7 @@ public class DerivativeBalanceService {
 					}
 				}
 				
-				logger.debug("TodayLot:"+positionAmount.intValue());		
+				//logger.debug("TodayLot:"+positionAmount.intValue());		
 				if(newPos.getLot() != 0){
 					derivativePositionRepository.save(newPos);
 				}

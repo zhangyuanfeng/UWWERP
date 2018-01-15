@@ -21,7 +21,7 @@ spring:
       validationQuery: SELECT 1
 ftp:
   root: ERP
-  address: 172.16.128.27
+  address: 172.16.128.25
   port: 21
   username: ftp
   password: 12345!@#$%

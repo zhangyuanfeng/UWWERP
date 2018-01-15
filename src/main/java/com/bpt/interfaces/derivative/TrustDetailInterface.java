@@ -225,7 +225,7 @@ public class TrustDetailInterface {
 			if (ObjectUtils.isEmpty(arr))
 				continue;
 
-			DerivativeTrustDetail tmp = buildDerivativeFutureGroupBalance(columnMap, arr);
+			DerivativeTrustDetail tmp = buildDerivativeFutureGroupBalance(columnMap, arr , account);
 			if (tmp != null) {
 				tmpList.add(tmp);
 			}
@@ -332,7 +332,7 @@ public class TrustDetailInterface {
 	}
 	
 	private DerivativeTrustDetail buildDerivativeFutureGroupBalance( 
-			Map<Integer, HashMap<String, String>> columnMap, String[] arr) {
+			Map<Integer, HashMap<String, String>> columnMap, String[] arr , DerivativeAccount account) {
 		DerivativeTrustDetail derivativeTrsutDetail = new DerivativeTrustDetail();
 		
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
@@ -379,7 +379,7 @@ public class TrustDetailInterface {
 		}
 		
 		if(derivativeTrsutDetail.getDerivativeTrust()==null){
-			DerivativeTrust trust = derivativeTrustService.findById(1);
+			DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(account);
 			derivativeTrsutDetail.setDerivativeTrust(trust);
 		}
 			
