@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +28,7 @@ import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.ScheduleService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -49,6 +52,7 @@ public class FutureGroupBalanceInterface {
 	@Autowired
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
 
+	private final Logger logger = LoggerFactory.getLogger(FutureGroupBalanceInterface.class);
 	
 	public void readData(String path) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -122,36 +126,50 @@ public class FutureGroupBalanceInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			throw new ERPException(path + " 中没有找到扩展名为csv的文件.");
-		}
-		
-		// 获取最近Excel文件
-		long lastModified = 0;
-		File file = null;
-
-		for (int i = 0; i < fileArr.length; i ++) {
-			if (lastModified < fileArr[i].lastModified()) {
-				lastModified = fileArr[i].lastModified();
-				file = fileArr[i];
+			logger.info(path + " 中没有找到扩展名为csv的文件.");
+			List<Item> groupList = itemService.findByGroup(itemGrpSvc.findByName(ItemGroupConst.Future_Group).getId());
+			for(Item futuregroup:groupList){
+				DerivativeFutureGroupBalance lastFutureBalance = 
+						derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup
+						(account.getId(), futuregroup.getId());
+				if(lastFutureBalance!=null){
+					DerivativeFutureGroupBalance tempData = new DerivativeFutureGroupBalance();
+					tempData.setAccount(account);
+					tempData.setTradeDate(new Date());
+					tempData.setFutureGroup(futuregroup);
+					tempData.setTodaycost(new BigDecimal(0));
+					derivativeFutureGroupBalanceService.save(tempData);
+				}
 			}
-		}
-		
-		String prefix = path + "\\" + file.getName() + " ";
-		
-		String msg = "";
-		try {
-			if (file.getName().endsWith(".csv")) {
-				Date today = new Date();
-				msg = analyzeCSV(file, today, title, property,account);
+			return "文件不存在";
+		}else{
+			// 获取最近Excel文件
+			long lastModified = 0;
+			File file = null;
+	
+			for (int i = 0; i < fileArr.length; i ++) {
+				if (lastModified < fileArr[i].lastModified()) {
+					lastModified = fileArr[i].lastModified();
+					file = fileArr[i];
+				}
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
+			
+			String prefix = path + "\\" + file.getName() + " ";
+			
+			String msg = "";
+			try {
+				if (file.getName().endsWith(".csv")) {
+					Date today = new Date();
+					msg = analyzeCSV(file, today, title, property,account);
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			
+			if (StringUtils.isTrimEmpty(msg))
+				return "";
+			return prefix + msg;
 		}
-		
-		if (StringUtils.isTrimEmpty(msg))
-			return "";
-
-		return prefix + msg;
 	}
 	
 	protected String analyzeCSV(File csv, Date tradeDate, 
