@@ -50,6 +50,8 @@ public class ConfirmPaymentResponse {
 	
 	// 合同号
 	private String contractNo;
+	
+	private String lcRef;
 
 	public Integer getPaymentId() {
 		return paymentId;
@@ -179,4 +181,13 @@ public class ConfirmPaymentResponse {
 		this.contractNo = contractNo;
 	}
 
+	public String getLcRef() {
+		return lcRef;
+	}
+
+	public void setLcRef(String lcRef) {
+		this.lcRef = lcRef;
+	}
+
+	
 }

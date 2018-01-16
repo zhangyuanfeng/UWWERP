@@ -279,7 +279,11 @@ public class ContractService {
 			// 注意下面的顺序，数据之间有依赖
 			// 1.合同
 			Contract contract = contractService.findById(currentContract.getId());
-			contract.setCounterpartyId(companyService.findByCode(apiConfiguration.getCurrentDatabaseName()));
+			Company currentCompany = companyService.findByCode(apiConfiguration.getCurrentDatabaseName());
+			contract.setCounterpartyId(currentCompany);
+			contract.setOfferCounterparty(currentCompany);
+			contract.setShipCounterpartyId(currentCompany);
+			contract.setInvoiceCounterpartyId(currentCompany);
 			contract.setRoleId(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem());
 			contractController.sendContract(contract);
 
@@ -350,6 +354,7 @@ public class ContractService {
 				} else {
 					contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 				}
+				contractCost.setCompany(currentCompany);
 				contractCostController.sendContractCost(contractCost);
 
 				List<ContractCostDetail> contractCostDetails = contractCostDetailService.findByCost(contractCost);
@@ -370,6 +375,7 @@ public class ContractService {
 				} else {
 					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 				}
+				contractInvoice.setCounterpartyId(currentCompany);
 				contractInvoiceController.sendContractInvoice(contractInvoice);
 
 				// 资源发票明细

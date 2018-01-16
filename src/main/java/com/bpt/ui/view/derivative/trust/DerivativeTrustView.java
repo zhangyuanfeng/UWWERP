@@ -70,6 +70,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
@@ -77,6 +78,7 @@ import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -128,10 +130,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private VerticalLayout verticalLayout;
 	
+	private ComboBox accountList;
+	
+	private DerivativeTrust trustAccount;
+	
 	@PostConstruct
 	private void init() {
 		tradeDate = new Date();
-		
+		trustAccount = new DerivativeTrust();
+		trustAccount.setId(1);
 		initUI();
 	}
 	
@@ -202,6 +209,28 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				tradeDate = tradeDateValue.getValue();
 			}
 		});
+		
+		accountList = new ComboBox();
+		actionLayout.addComponent(accountList);
+		accountList.addStyleName("erp-form-control");
+		accountList.setRequired(true);
+		accountList.setRequiredError("Trust Account can not be null.");
+		List<DerivativeTrust> trustList = derivativeTrustService.findAll();
+		BeanItemContainer<DerivativeTrust> accountListContainer = new BeanItemContainer<DerivativeTrust>(DerivativeTrust.class);
+		accountListContainer.addAll(trustList);
+		accountList.setContainerDataSource(accountListContainer);
+		accountList.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		accountList.setItemCaptionPropertyId("trustName");
+		accountList.setNullSelectionAllowed(false);
+		
+		accountList.setValue(trustAccount);
+		
+		accountList.addValueChangeListener(e -> {
+			if (accountList.getValue() != null) {
+				trustAccount = (DerivativeTrust) accountList.getValue();
+			}
+		});
+		
 		
 		export.addClickListener(e -> {
 			if (tradeDateValue.getValue() != null) {
@@ -276,10 +305,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 		
-		account = new DerivativeAccount();// futureBalance.getAccount();
-		account.setId(2);
+		account = trustAccount.getDerivativeAccount();
 		
-		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(account);
+		DerivativeTrust trust = trustAccount;
 		
 		validTradeDate = 
 				derivativeTrustDetailService.findValidDateByTradeDateAndTrust(tradeDate, trust.getId());
@@ -573,11 +601,13 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.setWidth("100%");
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setCaption(StringConstants.Derivative_Trust_Future);
+		account = trustAccount.getDerivativeAccount();
+		DerivativeTrust trust = trustAccount;
 		
 		int i = 1;
 		for(Item type:typeList){
 			DerivativeFutureGroupBalance balance = 
-					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, account.getId(), type.getId());
 			
 			if(balance != null) {
 				Label nameLabel = new Label(type.getName());
@@ -1027,7 +1057,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = derivativeTrustService.findById(1);
+		account = trustAccount.getDerivativeAccount();
+		DerivativeTrust trust = trustAccount;
+		
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
         ls.setName(trust.getTrustName());
         for (DerivativeTrustDetail trustDetail:trustDetailList) {
@@ -1071,7 +1103,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = derivativeTrustService.findById(1);
+		account = trustAccount.getDerivativeAccount();
+		DerivativeTrust trust = trustAccount;
+		
         ls.setName(trust.getTrustName());
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
         
@@ -1112,7 +1146,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         DataSeries ls = new DataSeries();
         ls.setPlotOptions(new PlotOptionsSpline());
 
-        DerivativeTrust trust = derivativeTrustService.findById(1);
+		account = trustAccount.getDerivativeAccount();
+		DerivativeTrust trust = trustAccount;
+		
         ls.setName(trust.getTrustName());
         List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
         

@@ -458,22 +458,22 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			 * if (!checkCostByType()) { save.setEnabled(true); return; }
 			 */
 
-			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
-				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
-				int cseNum = 0;
-				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService
-						.findByContract(contractInvoiceDetail.getContractCost().getContract());
-				for (ContractShipmentEvent contractShipmentEvent : contractshipmentevents) {
-					if (contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION) {
-						cseNum += 1;
-					}
-				}
-				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
-						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
-					NotificationUtil.error("please submit vessel nomination event first.");
-					return;
-				}
-			}
+//			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
+//				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
+//				int cseNum = 0;
+//				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService
+//						.findByContract(contractInvoiceDetail.getContractCost().getContract());
+//				for (ContractShipmentEvent contractShipmentEvent : contractshipmentevents) {
+//					if (contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION) {
+//						cseNum += 1;
+//					}
+//				}
+//				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
+//						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+//					NotificationUtil.error("please submit vessel nomination event first.");
+//					return;
+//				}
+//			}
 
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
@@ -664,6 +664,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Item role = new Item();
 			role.setId(ItemConstants.ITEM_ROLE_SELLER);
+			
+			//如果是预付款发票不需要Vessel Nomination事件
+			Boolean needVessel = true;
+			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
+			if(newInvoiceType!=null&&newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
+				needVessel = false;
+			}
+			
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许提交
 				int cseNum = 0;
@@ -675,7 +683,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					}
 				}
 				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
-						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
+						.getId() == ItemConstants.ITEM_ROLE_BUYER && needVessel) {
 					NotificationUtil.error("please submit vessel nomination event first.");
 					return;
 				}
@@ -703,7 +711,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 
 			Item oldInvoiceType = contractInvoice.getInvoiceType();
-			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
 			contractInvoice.setInvoiceType(newInvoiceType);
 
 			if (contractInvoice.getId() == null || !oldInvoiceType.equals(newInvoiceType)) {

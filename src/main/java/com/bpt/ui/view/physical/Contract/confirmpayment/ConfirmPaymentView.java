@@ -162,7 +162,7 @@ public class ConfirmPaymentView extends ExtendedBaseView {
 		// 控制标题
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 		table.setColumnHeader("contractNo", StringConstants.CONTRACT_REF);
-		
+		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
@@ -179,7 +179,7 @@ public class ConfirmPaymentView extends ExtendedBaseView {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
-		table.setVisibleColumns("paymentRef","contractNo", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
+		table.setVisibleColumns("paymentRef","contractNo","lcRef", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",
 				"bank", "accountNo", "resourceRef", "paymentParty", "paymentDate", "creatDate", "creatBy", "action");
 
 		return table;
