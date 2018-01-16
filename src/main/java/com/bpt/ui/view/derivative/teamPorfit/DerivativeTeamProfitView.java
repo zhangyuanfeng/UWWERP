@@ -94,7 +94,7 @@ import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 @UIScope
 @SpringView(name = DerivativeTeamProfitView.DERIVATIVE_TRUST_VIEW)
 public class DerivativeTeamProfitView extends CustomComponent implements BaseView {
-	public final static String DERIVATIVE_TRUST_VIEW = "derivativeTrustView";
+	public final static String DERIVATIVE_TRUST_VIEW = "derivativeTeamView";
 	
 	@Autowired
 	private ApplicationContext context;
@@ -769,8 +769,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		
 		String sql = reportService.getSQL(StringConstants.RiskResource);
 		
-		sql += " WHERE contractall.profit_center_id = 15 "
-				+"AND (sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%')";
+		sql += " AND contractall.profit_center_id = 15 ";
 		datas = reportService.findMapObjBySQL(sql);
 		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {

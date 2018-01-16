@@ -25,20 +25,18 @@ FROM
 			END
 			)
 		END AS 'Status',
-		TRIM(
-			CONCAT(
-				CASE
-					WHEN ci.invoice_ref LIKE '%-CN%' THEN '-'
-					ELSE ''
-				END
-				,ci.amount
-			)
-		) AS 'Inv_Value',
+		CASE
+		WHEN ci.payment_role = 192 THEN 0 - ci.amount
+		ELSE ci.amount
+		END AS 'Inv_Value',
+		ci.supplier_invoice_number AS 'Supplier_Inv',
 		ci.Settled_Value AS 'Settled_Value',
 		GROUP_CONCAT(
 			DISTINCT (ci.Settled_Date) SEPARATOR '/'
 		) AS 'Settled_Date',
-		ci.Outstanding AS 'Outstanding',cid.fd_amount,cid.laytime_amount
+		CASE WHEN ci.payment_role = 192 THEN 0 - ci.Outstanding
+		ELSE ci.Outstanding 
+		END AS 'Outstanding',cid.fd_amount,cid.laytime_amount
 	FROM
 		(
 			SELECT
@@ -59,6 +57,13 @@ FROM
 				contract_invoice_detail
 			LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
 			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+			WHERE (			contract_invoice.invoice_status_id = 64
+		OR contract_invoice.invoice_status_id = 62
+		OR contract_invoice.invoice_status_id = 63
+		OR contract_invoice.invoice_status_id = 61
+		OR contract_invoice.invoice_status_id = 152
+		OR contract_invoice.invoice_status_id = 153
+		OR contract_invoice.invoice_status_id = 154) 
 			ORDER BY
 				contract_invoice.update_time DESC
 		) cid
@@ -89,8 +94,8 @@ FROM
 				contract.cost_center,
 				contract.contract_id,
 				contract.role_id,
-				company.company_code AS 'counterparty_name',
-				regardCompany.company_code AS 'Regard_As',
+				company.company_name AS 'counterparty_name',
+				regardCompany.company_name AS 'Regard_As',
 				shipcse.ship_name AS 'ship_name'
 			FROM
 				contract
@@ -131,10 +136,12 @@ FROM
 			contract_invoice.invoice_type_id,
 			contract_invoice.invoice_status_id,
 			contract_invoice.invoice_ref,
+			contract_invoice.payment_role,
 			contract_invoice.create_date,
+			contract_invoice.supplier_invoice_number,
 			ti.description AS 'tid',
 			si.description AS 'sid',
-			company.company_code AS 'Invoice_Party',
+			company.company_name AS 'Invoice_Party',
 			cpd.amount AS 'Settled_Value',
 			cpd.Settled_Date AS 'Settled_Date',
 			contract_invoice.amount,

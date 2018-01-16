@@ -26,6 +26,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -58,7 +59,7 @@ public class AddNoticeDebetWindow extends Window {
 	private Button submitBtn;
 	private TextField noticeDebetRefValue;
 	private ComboBox noticeDebetTypeBox;
-	private ComboBox counterPartyBox;
+	private ErpComboBox counterPartyBox;
 	private TextField amountValue;
 	private DateField noticeDateValue;
 	private Button addInvoiceBtn;
@@ -170,7 +171,6 @@ public class AddNoticeDebetWindow extends Window {
 				return;
 			}
 			noticeDebet.setStatus(ItemEnum.getInstance().NOTICE_DEBET_STATUS_CREATED.getItem());
-			noticeDebet.setDebetNoticeRef(noticeDebetRefValue.getValue());
 			noticeDebet.setNoticeType((Item) noticeDebetTypeBox.getValue());
 			noticeDebet.setCounterParty((Company) counterPartyBox.getValue());
 			noticeDebet.setCreateBy(getCurrentUser());
@@ -350,11 +350,6 @@ public class AddNoticeDebetWindow extends Window {
 
 	// 提交前判断必输项
 	public boolean submitBefore() {
-		// 催款单号
-		if (noticeDebetRefValue.getValue().equals("") || noticeDebetRefValue.getValue().trim().equals("")) {
-			NotificationUtil.error(StringConstants.NOTICE_DEBET_REF_CAN_NOT_BE_NULL);
-			return false;
-		}
 		// 公司
 		if (counterPartyBox.getValue() == null) {
 			NotificationUtil.error(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
@@ -396,24 +391,12 @@ public class AddNoticeDebetWindow extends Window {
 		Label debetNoticeRefLabel = new Label(StringConstants.NOTICE_DEBET_REF);
 		debetNoticeRefLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(debetNoticeRefLabel, 0, 0);
-		noticeDebetRefValue = new TextField();
-		noticeDebetRefValue.setRequired(true);
+		noticeDebetRefValue = new TextField();		
 		noticeDebetRefValue.addStyleName("erp-form-control");
+		noticeDebetRefValue.setInputPrompt("将由系统自动生成");
+		noticeDebetRefValue.setEnabled(false);
 		infoGrid.addComponent(noticeDebetRefValue, 1, 0);
-		noticeDebetRefValue.setRequiredError(StringConstants.NOTICE_DEBET_REF_CAN_NOT_BE_NULL);
-		noticeDebetRefValue.addValidator(
-				new StringLengthValidator("The Notice Debet Ref. must be 1-50 characters.", 1, 50, false));
-		noticeDebetRefValue.setImmediate(true);
-		noticeDebetRefValue.addValueChangeListener(e -> {
-			try {
-				noticeDebetRefValue.validate();
-				submitBtn.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				noticeDebetRefValue.setValidationVisible(true);
-				submitBtn.setEnabled(false);
-			}
-		});
+		
 
 		// type
 		Label noticeTypeLabel = new Label(StringConstants.NOTICE_TYPE);
@@ -435,7 +418,7 @@ public class AddNoticeDebetWindow extends Window {
 		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterPartyLabel, 0, 1);
-		counterPartyBox = new ComboBox();
+		counterPartyBox = new ErpComboBox();
 		counterPartyBox.setRequired(true);
 		counterPartyBox.setRequiredError(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
 		List<Company> companyList = 
@@ -443,8 +426,6 @@ public class AddNoticeDebetWindow extends Window {
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyList);
 		counterPartyBox.setContainerDataSource(companyContainer);
-		counterPartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyBox.setItemCaptionPropertyId("companyCode");
 		counterPartyBox.addStyleName("erp-form-control");
 		infoGrid.addComponent(counterPartyBox, 1, 1);
 

@@ -29,6 +29,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
@@ -104,13 +105,13 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private DateField paymentDueDateDte;
 	private DateField resourceMonthDateField;
 	private ComboBox contractTypeValue;
-	private ComboBox CounterpartyValue;
-	private ComboBox offerCounterpartyValue;
+	private ErpComboBox CounterpartyValue;
+	private ErpComboBox offerCounterpartyValue;
 	private ComboBox regardCounterpartyValue;
-	private ComboBox ICounterpartyValue;
-	private ComboBox SCounterpartyValue;
+	private ErpComboBox ICounterpartyValue;
+	private ErpComboBox SCounterpartyValue;
 	private ComboBox TraderValue;
-	private ComboBox BrokerValue;
+	private ErpComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox OperationUserValue;
 	private Label LongTermContract;
@@ -437,26 +438,24 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		// Offer Counterparty
 		Label offerCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY + ":");
 		offerCounterparty.addStyleName("erp-form-label");
-		offerCounterpartyValue = new ComboBox();
+		offerCounterpartyValue = new ErpComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
-		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
+
 
 		// Contract Counterparty
 		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY + ":");
 		Counterparty.addStyleName("erp-form-label");
-		CounterpartyValue = new ComboBox();
+		CounterpartyValue = new ErpComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(companyList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+
 		
 		CounterpartyValue.addValueChangeListener(e -> {
 			Contract tmp = new Contract();
@@ -487,25 +486,23 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		});
 
-		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue = new ErpComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(companyList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
-		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
+
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
 		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY + ":");
 		Icounterparty.addStyleName("erp-form-label");
-		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue = new ErpComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(companyList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
-		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
+
 		
 		ICounterpartyValue.addValueChangeListener(e -> {
 			Contract tmp = new Contract();
@@ -549,15 +546,13 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		// Broker
 		Label Broker = new Label(StringConstants.BROKER + ":");
 		Broker.addStyleName("erp-form-label");
-		BrokerValue = new ComboBox();
+		BrokerValue = new ErpComboBox();
 		BrokerValue.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = 
 				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
-		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BrokerValue.setItemCaptionPropertyId("companyCode");
 
 		// ****************************** Line 4 *****************************
 		// Contract Date:

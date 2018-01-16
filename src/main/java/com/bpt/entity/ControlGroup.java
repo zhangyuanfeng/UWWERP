@@ -10,6 +10,7 @@ import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
 
+@SuppressWarnings("serial")
 @Entity
 @Table(name = "control_group")
 public class ControlGroup implements Serializable, BaseEntity {

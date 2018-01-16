@@ -20,11 +20,15 @@ public class BillLadingService {
 
 	public Ladingbill findById(Integer id) {
 		return billLadingRepository.findById(id);
-	};
+	}
+
+	public Ladingbill findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return billLadingRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public List<Ladingbill> findByResource(Contractresource contractresource) {
 		return billLadingRepository.findByResource(contractresource);
-	};
+	}
 
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource, String blRef) {
 		if (contractresource == null || StringUtils.isTrimEmpty(blRef))
@@ -32,11 +36,11 @@ public class BillLadingService {
 
 		return billLadingRepository.findByResourceAndBlRef(contractresource, blRef);
 	}
-	
+
 	public Ladingbill findByContractCost(ContractCost contractCost) {
 		if (contractCost == null)
 			return null;
-		
+
 		if (contractCost.getBl() != null)
 			return contractCost.getBl();
 
@@ -46,7 +50,7 @@ public class BillLadingService {
 				return findByResourceAndBlRef(contractCost.getContractresource(), str_blRef[0]);
 			}
 		}
-		
+
 		return null;
 	}
 
@@ -54,8 +58,8 @@ public class BillLadingService {
 		return billLadingRepository.findByResourceCounterpartyResourceAndBlRef(contractresource.getId(), blRef);
 	}
 
-	public void save(Ladingbill bl) {
-		billLadingRepository.save(bl);
+	public Ladingbill save(Ladingbill bl) {
+		return billLadingRepository.save(bl);
 	}
 
 	public void delete(Ladingbill bl) {

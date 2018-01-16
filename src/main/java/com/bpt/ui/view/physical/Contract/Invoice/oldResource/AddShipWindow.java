@@ -13,6 +13,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
@@ -40,7 +41,7 @@ public class AddShipWindow extends Window {
 	private BeanItemContainer<Item> shipTypeContainer;
 	private ComboBox shipTypeComboBox;
 	private BeanItemContainer<Company> shipOwnerContainer;
-	private ComboBox shipOwnerComboBox;
+	private ErpComboBox shipOwnerComboBox;
 	private TextField imo;
 	private TextField mmsi;
 	private TextField name;
@@ -126,13 +127,11 @@ public class AddShipWindow extends Window {
 
 		Label shipOwnerLabel = new Label(StringConstants.SHIP_OWNER);
 		shipOwnerLayout.addComponent(shipOwnerLabel);
-		shipOwnerComboBox = new ComboBox();
+		shipOwnerComboBox = new ErpComboBox();
 		shipOwnerComboBox.setRequired(true);
 		shipOwnerComboBox.setRequiredError(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
 		shipOwnerContainer = new BeanItemContainer<Company>(Company.class);
 		shipOwnerComboBox.setContainerDataSource(shipOwnerContainer);
-		shipOwnerComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		shipOwnerComboBox.setItemCaptionPropertyId("companyName");
 		shipOwnerLayout.addComponent(shipOwnerComboBox);
 
 		// Ship Type布局

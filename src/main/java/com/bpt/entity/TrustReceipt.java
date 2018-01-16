@@ -76,8 +76,13 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	@JoinColumn(name = "contract_payment_id")
 	private ContractPayment contractPayment;
 
+	@Column(name = "settle_date")
+	private Date settleDate;
+
 	public BigDecimal getSettlingAmt() {
-		return settlingAmt==null?this.amount.subtract(this.settledAmt==null?new BigDecimal("0"):this.settledAmt):settlingAmt;
+		return settlingAmt == null
+				? this.amount.subtract(this.settledAmt == null ? new BigDecimal("0") : this.settledAmt)
+				: settlingAmt;
 	}
 
 	public void setSettlingAmt(BigDecimal settlingAmt) {
@@ -181,7 +186,7 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	}
 
 	public BigDecimal getSettledAmt() {
-		return settledAmt==null?new BigDecimal("0"):settledAmt;
+		return settledAmt == null ? new BigDecimal("0") : settledAmt;
 	}
 
 	public void setSettledAmt(BigDecimal settledAmt) {
@@ -194,6 +199,14 @@ public class TrustReceipt implements Serializable, BaseEntity {
 
 	public void setContractPayment(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
+	}
+
+	public Date getSettleDate() {
+		return settleDate;
+	}
+
+	public void setSettleDate(Date settleDate) {
+		this.settleDate = settleDate;
 	}
 
 	@Override
@@ -294,7 +307,19 @@ public class TrustReceipt implements Serializable, BaseEntity {
 		if (settledAmt == null) {
 			if (other.settledAmt != null)
 				return false;
-		}else if (!settledAmt.equals(other.settledAmt))
+		} else if (!settledAmt.equals(other.settledAmt))
+			return false;
+
+		if (contractPayment == null) {
+			if (other.contractPayment != null)
+				return false;
+		} else if (!contractPayment.equals(other.contractPayment))
+			return false;
+
+		if (settleDate == null) {
+			if (other.settleDate != null)
+				return false;
+		} else if (!settleDate.equals(other.settleDate))
 			return false;
 
 		return true;

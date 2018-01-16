@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.blpool;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -9,17 +10,24 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -30,6 +38,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
@@ -42,8 +51,10 @@ import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
+import com.bpt.entity.BLPool;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -63,6 +74,10 @@ public class BLPoolView extends CustomComponent implements BaseView {
 	private BLPoolService bLPoolService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCResourceService lcResourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
@@ -104,17 +119,53 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		table.setContainerDataSource(container);
 
 		// 控制标题
+		table.setColumnHeader("isSelected", StringConstants.IS_SELETED);
 		table.setColumnHeader("bLRef", StringConstants.BL_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		table.setColumnHeader("issueBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("counterparty", StringConstants.Receiver);
 		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
 		table.setColumnHeader("createDate", StringConstants.APPLY_DATE);
 		table.setColumnHeader("operator", StringConstants.OPERATOR);
+
+		table.addGeneratedColumn("isSelected", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				if (!bLPoolResponse.getStatus().equals(ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getName())) {
+					return null;
+				}
+				CheckBox checkBox = new CheckBox();
+				checkBox.setValue(bLPoolResponse.isSelected());
+				checkBox.addValueChangeListener((e) -> {
+					bLPoolResponse.setSelected(checkBox.getValue());
+				});
+				return checkBox;
+			}
+		});
+		
+		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
+				if (resource != null) {
+					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+					for (Letterofcredit lc : lcList) {
+						if (lc.getIssueBank() != null) {
+							return new Label(lc.getIssueBank().getCompanyName());
+						}
+					}
+				}
+				return new Label("");
+			}
+		});
 
 		table.addItemClickListener(new ItemClickListener() {
 
@@ -133,8 +184,8 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.setVisibleColumns("bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
-				"weight", "counterparty", "deliverDate", "createDate", "operator");
+		table.setVisibleColumns("isSelected", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel",
+				"issueDate", "weight", "counterparty","issueBank", "deliverDate", "createDate", "operator");
 
 		return table;
 	}
@@ -152,9 +203,40 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}
 
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.setSpacing(true);
+		actionLayout.addStyleName("erp-pull-right");
+		mainLayout.addComponent(actionLayout);
+
+		ConfirmButton blReceivedBtn = new ConfirmButton("BL Received", "Do you comfirm these BLs has received?");
+		blReceivedBtn.setIcon(FontAwesome.ADJUST);
+		blReceivedBtn.addStyleName("erp-btn erp-primary");
+		blReceivedBtn.addClickListener((e) -> {
+			// 将状态调整为收到
+			Item status = ItemEnum.getInstance().BL_RECEIVED.getItem();
+			List<BLPool> bLPools = new ArrayList<>();
+			for (BLPoolResponse bLPoolResponse : container.getItemIds()) {
+				if (bLPoolResponse.isSelected()) {
+					BLPool bLPool = bLPoolService.findById(bLPoolResponse.getId());
+					bLPool.setStatus(status);
+					bLPools.add(bLPool);
+				}
+			}
+			if (bLPools.size() == 0) {
+				NotificationUtil.error("Please select a BL of Ready For Collection from BL Pool!");
+				return;
+			}
+
+			bLPoolService.save(bLPools);
+			NotificationUtil.success("BL Status updated success!");
+			refreshData();
+
+		});
+		actionLayout.addComponent(blReceivedBtn);
+
 		Button addBLBtn = new Button("Add BL");
 		addBLBtn.setIcon(FontAwesome.PLUS);
-		addBLBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		addBLBtn.addStyleName("erp-btn erp-primary");
 		addBLBtn.addClickListener((e) -> {
 			Window window = context.getBean(AddBLWindow.class);
 			UI.getCurrent().addWindow(window);
@@ -166,7 +248,7 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			});
 
 		});
-		mainLayout.addComponent(addBLBtn);
+		actionLayout.addComponent(addBLBtn);
 
 		return mainLayout;
 	}

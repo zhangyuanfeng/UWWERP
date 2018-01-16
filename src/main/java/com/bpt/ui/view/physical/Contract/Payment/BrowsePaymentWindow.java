@@ -14,10 +14,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -237,9 +239,12 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
 		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vesselName", StringConstants.VESSEL_NAME);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("paymode", StringConstants.Payment_Role);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
@@ -250,17 +255,20 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.addContainerProperty("invoiceRef", AbstractComponent.class, null);
+		table.addContainerProperty("resourceRef", Label.class, null);
+		table.addContainerProperty("vesselName", Label.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("paymode", Label.class, null);
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.addContainerProperty("oblStatus", Label.class, null);
 		table.setWidth("100%");
 
-		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+		table.setVisibleColumns("invoiceId", "invoiceRef","resourceRef","vesselName", "invoiceType", "counterParty", "invoiceDetail", "amount","paymode",
 				"payAmount", "currency", "oblStatus");
 		mainLayout.addComponent(table);
 
@@ -457,9 +465,26 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
 			}
+			
+			Label resourceRef = new Label();
+			Label vesselName = new Label();
+			
+			if (contractInvoice != null) {
+				List<ContractCost> costList = contractCostService.findByInvoice(contractInvoice);
+				if(costList.size() > 0){
+					resourceRef.setValue(costList.get(0).getContractresource().getResourceRef());
+					// 船 名-Cost
+					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
+							.findByContractresourceAndEventName(costList.get(0).getContractresource(), "Vessel Nomination");
+					if (contractShipmentEvent != null && contractShipmentEvent.getVessel() != null) {
+						vesselName.setValue(contractShipmentEvent.getVessel().getName());
+					}
+				}
+			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
+			Label paymode = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
 
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
@@ -473,16 +498,19 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 				oblStatus.setValue(StringConstants.OBL_RETURNED);
 			}
 
-			Object[] linesTypical = new Object[9];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
-			linesTypical[2] = invoiceType;
-			linesTypical[3] = counterParty;
-			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = amount;
-			linesTypical[6] = payAmount;
-			linesTypical[7] = currency;
-			linesTypical[8] = oblStatus;
+			linesTypical[2] = resourceRef;
+			linesTypical[3] = vesselName;
+			linesTypical[4] = invoiceType;
+			linesTypical[5] = counterParty;
+			linesTypical[6] = invoiceDetail;
+			linesTypical[7] = amount;
+			linesTypical[8] = paymode;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
+			linesTypical[11] = oblStatus;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

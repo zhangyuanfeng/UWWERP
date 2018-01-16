@@ -51,7 +51,9 @@ public class BrowseContractEventWindow extends Window {
 	private Label resourceLabel;
 	private Label resourceValue;
 	private Label dhlValue;
+	private Label confirmLcBankValue;
 	private GridLayout dhlLayout;
+	private GridLayout confirmLcBankLayout;
 	private VerticalLayout cardLayout;
 	private Label operatorLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -159,9 +161,9 @@ public class BrowseContractEventWindow extends Window {
 		dhlLayout.addStyleName("crm-form-view");
 		dhlLayout.setSpacing(true);
 		dhlLayout.setWidth("100%");
-		dhlLayout.setVisible(false);		
+		dhlLayout.setVisible(false);
 		leftLayout.addComponent(dhlLayout);
-		
+
 		Label dhlLabel = new Label(StringConstants.DHL);
 		dhlLabel.addStyleName("crm-control-label");
 		dhlLayout.addComponent(dhlLabel, 0, 0);
@@ -169,6 +171,21 @@ public class BrowseContractEventWindow extends Window {
 		dhlValue = new Label();
 		dhlValue.addStyleName("crm-form-control");
 		dhlLayout.addComponent(dhlValue, 1, 0);
+
+		confirmLcBankLayout = new GridLayout(2, 1);
+		confirmLcBankLayout.addStyleName("crm-form-view");
+		confirmLcBankLayout.setSpacing(true);
+		confirmLcBankLayout.setWidth("100%");
+		confirmLcBankLayout.setVisible(false);
+		leftLayout.addComponent(confirmLcBankLayout);
+
+		Label confirmLcBankLabel = new Label(StringConstants.CONFIRM_LC_BANK);
+		confirmLcBankLabel.addStyleName("crm-control-label");
+		confirmLcBankLayout.addComponent(confirmLcBankLabel, 0, 0);
+		confirmLcBankLayout.setComponentAlignment(confirmLcBankLabel, Alignment.MIDDLE_CENTER);
+		confirmLcBankValue = new Label();
+		confirmLcBankValue.addStyleName("crm-form-control");
+		confirmLcBankLayout.addComponent(confirmLcBankValue, 1, 0);
 
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -266,6 +283,13 @@ public class BrowseContractEventWindow extends Window {
 			dhlLayout.setVisible(true);
 			if (contractShipmentEvent.getDhl() != null)
 				dhlValue.setValue(contractShipmentEvent.getDhl());
+		}
+
+		if (contractShipmentEvent.getEventId()
+				.equals(ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getItem())) {
+			confirmLcBankLayout.setVisible(true);
+			if (contractShipmentEvent.getConfirmLcBank() != null)
+				confirmLcBankValue.setValue(contractShipmentEvent.getConfirmLcBank().getCompanyCode());
 		}
 
 		cardLayout.removeAllComponents();

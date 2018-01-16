@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -26,6 +25,8 @@ import com.bpt.entity.ResourceComponent;
 public interface ResourceComponentRepository extends CrudRepository<ResourceComponent, Integer> {
 
 	public ResourceComponent findById(Integer id);
+	
+	public ResourceComponent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event);

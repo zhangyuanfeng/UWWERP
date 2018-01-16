@@ -15,8 +15,6 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-import com.bpt.aop.history.BaseEntity;
-
 @Entity
 @Table(name = "long_term_contract_amend")
 @NamedQuery(name = "LongTermContractAmend.findAll", query = "SELECT l FROM LongTermContractAmend l")

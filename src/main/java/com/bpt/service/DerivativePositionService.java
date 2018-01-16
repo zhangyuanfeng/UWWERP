@@ -36,7 +36,13 @@ public class DerivativePositionService {
 			return null;
 		
 		return list.get(0);
-	}
+	} 
+	
+	public List<DerivativePosition> findListByTradeDateAndAccountAndFutureType(Date tradeDate, DerivativeAccount account, Integer futureType){
+		List<DerivativePosition> list = 
+				derivativePositionRepository.findByTradeDateAndAccountAndFutureType(tradeDate, account, futureType);	
+		return list;
+	} 
 	
 	public  List<DerivativePosition> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate) {
 		return derivativePositionRepository.findByAccountAndTradeDate(account, tradeDate);

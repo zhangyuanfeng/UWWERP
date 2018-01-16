@@ -27,6 +27,8 @@ public class StringConstants {
 	public static final String LC_DUE_DATE = "LC Due Date";
 	public static final String CIQ_STATUS = "CIQ Status";
 	public static final String CIQ_DUE_DATE = "CIQ Due Date";
+	public static final String IV_STATUS = "Invoice Status";
+	public static final String IV_DUE_DATE = "Invoice Due Date";
 
 	public static final String LOAD_PORT_SPEC_FE = "Loadport Spec Fe";
 	public static final String CONTRACT_OPERATOR = "Contract Operator";
@@ -55,6 +57,9 @@ public class StringConstants {
 	// SGS结算
 	public static final String ALL_DISPORT_SGS = "All Disport SGS";
 	public static final String ALL_DISPORT_SGS_SEPARATOR = "|SGS Results|";
+
+	public static final String ALL_DISPORT = "All Disport ";
+	public static final String ALL_DECLARE = "All Declare ";
 
 	public static final String TO_VALID = "To Valid";
 	public static final String TO_INVALID = "To InValid";
@@ -158,6 +163,8 @@ public class StringConstants {
 	// 资源号
 	public static final String RESOURCE_REF = "Resource Ref";
 
+	public static final String IMPORT_PROV_INV_PMT_DUE_DATE = "Import Prov Due";
+
 	public static final String PAYMENT_PARTY = "Payment Party";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
@@ -187,6 +194,8 @@ public class StringConstants {
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
 	public static final String COUNTERPARTY = "Counterparty";
+	public static final String PAYMENTCOUNTERPARTY = "Payment Counterparty";
+	public static final String CONTRACT_SETTLEMENT_COUNTERPARTY = "Contract Settlement Counterparty";
 	public static final String ORIGIN = "Origin";
 	// public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
@@ -313,6 +322,10 @@ public class StringConstants {
 	public static final String SAVE = "Save";
 	public static final String SUBMIT = "Submit";
 	public static final String EditPenalty = "Edit Penalty";
+
+	public static final String BLTT = "Process TT BL";
+	public static final String BLDA = "Process DA BL";
+	public static final String BLDP = "Process DP BL";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
@@ -857,6 +870,9 @@ public class StringConstants {
 	public static final String COMPANY_EDIT_TEAM = "客户管理";
 
 	public static final String RISK_TEAM = "PSU综合部";
+
+	public static final String MO_MANAGEMENT_TEAM = "MO Management";
+
 	public static final String MARKET_APPROVAL = "市场数据审批";
 	public static final String SHIP_APPROVAL = "航运数据审批";
 
@@ -903,7 +919,7 @@ public class StringConstants {
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
 	public static final String ContractExecute = "reportSql" + File.separator + "contract_exe.sql";
 	public static final String RiskResource = "reportSql" + File.separator + "riskResource.sql";
-
+	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 
 	public static final String WMT = "WMT";
@@ -911,11 +927,12 @@ public class StringConstants {
 	public static final String WATER = "Moisture";
 
 	// AmendContractEditWindow
+	public static final String CONTRACT_ID = "Contract ID";
 	public static final String CONTRACT_REFERENCE = "Contract Ref";
 	public static final String OFFER_REFERENCE = "Offer Ref";
 	public static final String BUY_SELL = "Buy/Sell";
 	public static final String Offer_Counterparty = "Offer Counterparty";
-	public static final String ProfitCenter = "Porfit Center";
+	public static final String ProfitCenter = "Profit Center";
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
@@ -943,6 +960,7 @@ public class StringConstants {
 	public static final String Payment_Ref = "Payment Ref";
 	public static final String Currency = "Currency";
 	public static final String Payment_Role = "Payment Role";
+	public static final String PAYMENT_MODE = "Payment Mode";
 	public static final String Bank = "Bank";
 	public static final String Payment_Date = "Payment Date";
 	public static final String Creat_Date = "Creation Date";
@@ -976,6 +994,7 @@ public class StringConstants {
 	public static final String Apply_To_Date = "Apply to date";
 	// CostSearch
 	public static final String Cancel = "Cancel";
+	public static final String PENDING_Cancel = "Pending Cancel";
 	public static final String Cost_status = "Cost status";
 	public static final String Ctr_No = "Ctr No.";
 	public static final String Apply_date = "Apply date";
@@ -1084,6 +1103,8 @@ public class StringConstants {
 	public static final String Insurance_Cover = "Insurance Cover";
 	public static final String Upon_OBL = "Upon OBL";
 	public static final String DHL = "DHL";
+	public static final String CONFIRM_LC_BANK = "Confirm LC Bank";
+	public static final String FTZ_PORT = "FTZ Port";
 	// EditVesselNominationCard
 	public static final String Add_Ship = "Add Ship";
 	// EditVesselNominationWindow
@@ -1255,6 +1276,7 @@ public class StringConstants {
 	public static final String Cancel_Post = "Cancel Post";
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
+	public static final String SEND_TO_PSU = "Send To PSU";
 	public static final String Amend_Cancel = "Cancel Amend";
 	public static final String Laycan_Period = "Laycan Period";
 	public static final String Price_Formula = "Price Formula";
@@ -1520,12 +1542,14 @@ public class StringConstants {
 
 	public static final String SERVER_UAT = "UAT";
 	public static final String SERVER_BP = "BP";
+	public static final String SERVER_BPT = "BPT";
 
 	public static final String Remaining_Amount = "Remaining Amount";
 	public static final String Settling_Amt = "Settling Amt";
 
 	public static final String OFFER_CONFIRM_DATE = "Offer Confirm Date";
 
+	public static final String LongTermContract_Id = "Long Term Contract ID";
 	public static final String New_LongTermContract = "New Long Term Contract";
 	public static final String LongTermContract_ref = "Long Term Contract Ref.";
 	public static final String LongTermContract_Counterparty = "Long Term Contract Counterparty";
@@ -1551,6 +1575,10 @@ public class StringConstants {
 
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170701.docx";
+	public static final String ImportApprovalWordTemplateName = "Import_Approval_201705.docx";
+	public static final String CHICHESTER_LC_95_PCT_CER = "CHICHESTER_LC_95_PCT_CER.docx";
+	public static final String CHICHESTER_LC_95_PCT = "CHICHESTER_LC_95_PCT.docx";
+	public static final String CHICHESTER_LC_100_PCT = "CHICHESTER_LC_100_PCT.docx";
 	// 出口LC银行
 	public static final String Export_LC_Bank = "Export LC Bank";
 
@@ -1616,17 +1644,21 @@ public class StringConstants {
 	public static final String CONFIRM_REJECT = "Do you want to Reject this？";
 	public static final String CONFIRM_AGREE = "Do you want to Agree this？";
 	public static final String CONFIRM_CANCEL = "Do You Want to Cancel this？";
+	public static final String CONFIRM_REVOKE = "Do You Want to Revoke this？";
 	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
 	public static final String CONFIRM_SIGNED = "Do You Want to signed this？";
 	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
+	public static final String CONFIRM_SEND_TO_PSU = "Do you want to send this to psu？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
 	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
+
+	public static final String CONFIRM_PREINSURANCE = "Do you want to confirm perinsurance this vessel!";
 
 	// long term contract
 	public static final String Amend_Post = "Amend Post";
@@ -1665,5 +1697,10 @@ public class StringConstants {
 	public static final String VESSEL_INSURANCE_LIST = "Vessel Insurance List";
 
 	public static final String REQUEST_LC = "Request LC";
+
+	public static final String LC_BANK = "Import/Export LC Bank";
+
+	public static final String EDIT_LC = "Edit LC";
+	public static final String SUPPLIER_INVOICE_NUMBER = "Supplier Invoice Number";
 
 }

@@ -5,13 +5,15 @@ public class EnglishNumberUtil {
     //10以内的数字  
     private static final String[] SINGLE_NUM_ARR = new String[] { "", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE" };  
     //十几的数字  
-    private static final String[] TEN_NUM_ARR = new String[] { "TEN", "ELEVEN", "TWELEVE", "THIRTEENT", "FOURTEEN", "FIFTEEN", "SIXTEEN","SEVENTEEN", "EIGHTEEN", "NINETEEN" };  
+    private static final String[] TEN_NUM_ARR = new String[] { "TEN", "ELEVEN", "TWELVE", "THIRTEEN", "FOURTEEN", "FIFTEEN", "SIXTEEN","SEVENTEEN", "EIGHTEEN", "NINETEEN" };  
     //整十的数字  
     private static final String[] TEN_INTEGER_ARR = new String[] { "TEN", "TWENTY", "THIRTY", "FORTY", "FIFTY", "SIXTY", "SEVENTY", "EIGHTY", "NINETY" };  
       
     public static String parse(String x) {  
+    	String minus = "";
         if(Double.parseDouble(x) <= 0){  
-            return "Zero Cents only";  
+        	minus = "MINUS "; 
+        	x = x.substring(1);
         }  
         int z = x.indexOf("."); // 取小数点位置  
         String lstr = "", rstr = "";  
@@ -51,10 +53,10 @@ public class EnglishNumberUtil {
             if(transTwo == null || "".equals(transTwo)){  
                 xs = "";  
             }else{  
-                xs = "and " + transTwo + " CENTS "; // 小数部分存在时转换小数  
+                xs = "AND " + transTwo + " CENTS "; // 小数部分存在时转换小数  
             }  
         }  
-        return lm.trim() + " " + xs + "ONLY";  
+        return minus+lm.trim() + " " + xs + "ONLY";  
     }  
   
     private static String parseFirst(String s) {  

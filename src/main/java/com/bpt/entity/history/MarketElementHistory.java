@@ -47,6 +47,29 @@ public class MarketElementHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+	
+	
+	
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public MarketElementHistory() {
 	}
@@ -132,6 +155,8 @@ public class MarketElementHistory implements BaseEntityHistory {
 		this.value = marketElement.getValue();
 		this.date = marketElement.getDate();
 		this.marketElementId = marketElement.getId();
+		this.databaseId = marketElement.getDatabaseId();
+		this.databaseName = marketElement.getDatabaseName();
 	}
 
 }

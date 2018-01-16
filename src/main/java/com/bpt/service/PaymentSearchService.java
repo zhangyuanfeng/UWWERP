@@ -24,9 +24,9 @@ public class PaymentSearchService {
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
 		String sql = " SELECT p.id AS paymentId,	p.payment_ref AS paymentRef, si.id AS statusId,	si.`name` AS statusName, cc.resourceRef,"
-				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_code AS counterCompanyCode, sp.company_code AS settlementCompanyCode,"
+				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_name AS counterCompanyCode, sp.company_name AS settlementCompanyCode,"
 				+ "	pi.`name` AS paymentTermsName, 	p.amount AS amount, concat(ru.lastname, ru.firstname) AS operationUserName,"
-				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_code AS bankCompanyCode,"
+				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_name AS bankCompanyCode,"
 				+ "	p.payment_date AS paymentDate, 	p.update_time AS updateTime, p.create_time AS inputDate, p.payment_due_date AS paymentDueDate,"
 				+ "	p.payment_role_id AS paymentRoleId ,  CASE WHEN mt.fileCount>0 THEN 'Y' ELSE ''END AS MT"
 				+ " FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"
@@ -34,7 +34,7 @@ public class PaymentSearchService {
 				+ " LEFT JOIN bank_account ba ON ba.id = p.bank_account LEFT JOIN company b ON b.id = ba.bank"
 				+ " LEFT JOIN USER AS ru ON ru.id = p.request_user LEFT JOIN USER AS cu ON cu.id = p.create_by"
 				+ " LEFT JOIN (	SELECT cp.id, c.id AS contract_id, c.contract_id AS contractRef,"
-				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
+				+ " GROUP_CONCAT(CASE WHEN cr.resource_ref is null THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
 				+ "	FROM contract_payment cp LEFT JOIN contract_payment_detail cpd ON cpd.payment_id = cp.id"
 				+ "	LEFT JOIN contract_invoice ci ON ci.id = cpd.contract_invoice_id"
 				+ "	LEFT JOIN contract_invoice_detail cid ON cid.invoice_id = ci.id"
@@ -80,6 +80,8 @@ public class PaymentSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and p.payment_date = '" + format.format(request.getReceivingDate()) + "'";
 		}
+		
+		sql += " ORDER BY p.create_time DESC";
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

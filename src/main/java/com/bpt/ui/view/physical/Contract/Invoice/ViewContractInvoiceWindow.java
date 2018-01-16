@@ -85,7 +85,10 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label percentageValue;
 	private Label createUserValue;
 	private Label updateUserValue;
+	private Label supplierInvoiceNumber;
+	private Label supplierInvoiceNumberValue;
 
+	private Label paymentModeValue;
 	private Label needFDValue;
 
 	private VerticalLayout rightlayout;
@@ -232,7 +235,7 @@ public class ViewContractInvoiceWindow extends Window {
 		Label name = new Label("Invoice Info");
 		leftlayout.addComponent(name);
 
-		GridLayout mainInfo = new GridLayout(6, 4);
+		GridLayout mainInfo = new GridLayout(6, 5);
 		leftlayout.addComponent(mainInfo);
 
 		mainInfo.addStyleName("erp-form-view");
@@ -298,6 +301,18 @@ public class ViewContractInvoiceWindow extends Window {
 		updateUserValue = new Label();
 		updateUserValue.addStyleName("erp-form-control");
 
+		supplierInvoiceNumber = new Label(StringConstants.SUPPLIER_INVOICE_NUMBER);
+		supplierInvoiceNumber.addStyleName("erp-control-label");
+		supplierInvoiceNumber.setVisible(false);
+		supplierInvoiceNumberValue = new Label();
+		supplierInvoiceNumberValue.addStyleName("erp-form-control");
+		supplierInvoiceNumberValue.setVisible(false);
+
+		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
+		paymentMode.addStyleName("erp-control-label");
+		paymentModeValue = new Label();
+		paymentModeValue.addStyleName("erp-form-control");
+
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);
 		mainInfo.addComponent(CounterParty, 2, 0);
@@ -313,8 +328,8 @@ public class ViewContractInvoiceWindow extends Window {
 
 		mainInfo.addComponent(percentageLabel, 0, 2);
 		mainInfo.addComponent(percentageValue, 1, 2);
-		mainInfo.addComponent(detail, 2, 2);
-		mainInfo.addComponent(detailValue, 3, 2);
+		mainInfo.addComponent(paymentMode, 2, 2);
+		mainInfo.addComponent(paymentModeValue, 3, 2);
 		mainInfo.addComponent(paymentRole, 4, 2);
 		mainInfo.addComponent(paymentRoleValue, 5, 2);
 
@@ -324,6 +339,12 @@ public class ViewContractInvoiceWindow extends Window {
 		mainInfo.addComponent(createUserValue, 3, 3);
 		mainInfo.addComponent(updateUser, 4, 3);
 		mainInfo.addComponent(updateUserValue, 5, 3);
+
+		mainInfo.addComponent(supplierInvoiceNumber, 0, 4);
+		mainInfo.addComponent(supplierInvoiceNumberValue, 1, 4);
+
+		mainInfo.addComponent(detail, 2, 4);
+		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
 
 		return leftlayout;
 	}
@@ -411,7 +432,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private Table buildFileTable() {
 		fileTable = new Table();
-		//fileTable.setVisible(false);
+		// fileTable.setVisible(false);
 		fileTable.addStyleName("erp-table erp-table-striped");
 		fileTable.setPageLength(5);
 		fileTable.setWidth("100%");
@@ -531,7 +552,7 @@ public class ViewContractInvoiceWindow extends Window {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
 				if (contractInvoice.getCounterpartyId() == null)
 					return null;
-				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+				return new Label(contractInvoice.getCounterpartyId().getCompanyName());
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {
@@ -648,7 +669,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 
 			Label costDetail = new Label(contractCost.getDetail());
-			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
+			Label counterParty = new Label(contractCost.getCompany().getCompanyName());
 
 			BigDecimal amountValue = contractCost.getAmount() == null ? new BigDecimal("0") : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
@@ -727,13 +748,27 @@ public class ViewContractInvoiceWindow extends Window {
 		if (contractInvoice.getPercentage() != null) {
 			percentageValue.setValue(df.format(contractInvoice.getPercentage()));
 		}
-
+		if (contractInvoice.getPaymentMode() != null) {
+			paymentModeValue.setValue(contractInvoice.getPaymentMode().getName());
+		}
 		if (contractInvoice.getCreateBy() != null) {
 			createUserValue.setValue(contractInvoice.getCreateBy().getName());
 		}
 
 		if (contractInvoice.getUpdateBy() != null) {
 			updateUserValue.setValue(contractInvoice.getUpdateBy().getName());
+		}
+
+		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
+				.equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
+			supplierInvoiceNumber.setVisible(true);
+			supplierInvoiceNumberValue.setVisible(true);
+			if (contractInvoice.getSupplierInvoiceNumber() != null) {
+				supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+			}
+		}else {
+			supplierInvoiceNumber.setVisible(false);
+			supplierInvoiceNumberValue.setVisible(false);
 		}
 
 		if (contractInvoice.getCounterpartyId() != null) {
@@ -758,35 +793,51 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		}
 
-		if (contract.getRoleId() != null 
-				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
+		if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
 				&& contractInvoice.getInvoiceType() != null) {
 			OptionGroup waterRemark = new OptionGroup();
 			waterRemark.addStyleName("erp-radio horizontal erp-pull-right");
-			
+
 			waterRemark.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-			
+
 			waterRemark.addItem(WaterRemarkContract.OrginalWaterRemark);
 			waterRemark.setItemCaption(WaterRemarkContract.OrginalWaterRemark, WaterRemarkContract.OrginalWaterRemark);
-			
+
 			waterRemark.addItem(WaterRemarkContract.CopyWaterRemark);
 			waterRemark.setItemCaption(WaterRemarkContract.CopyWaterRemark, WaterRemarkContract.CopyWaterRemark);
-			
+
 			waterRemark.select(WaterRemarkContract.OrginalWaterRemark);
-			
+
+			CssLayout btLlayout = new CssLayout();
+			actionLayout.addComponent(btLlayout);
+			btLlayout.addStyleName("erp-pull-right erp-mr-5");
+
 			Button invoiceDownload = new Button("Download : Generate Invoice");
-			actionLayout.addComponent(invoiceDownload);
-			invoiceDownload.addStyleName("erp-btn erp-primary erp-pull-right erp-mr-5");
+			btLlayout.addComponent(invoiceDownload);
+			invoiceDownload.addStyleName("erp-btn erp-primary");
+
+			Button invoiceCopyDownload = new Button("Download : Generate Invoice");
+			invoiceCopyDownload.addStyleName("erp-btn erp-primary");
+
+			waterRemark.addValueChangeListener(e -> {
+				btLlayout.removeAllComponents();
+
+				if (StringUtils.equals((String) waterRemark.getValue(), WaterRemarkContract.CopyWaterRemark))
+					btLlayout.addComponent(invoiceCopyDownload);
+				else
+					btLlayout.addComponent(invoiceDownload);
+			});
 
 			String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
 			Matcher matcher = Pattern.compile("[/\\:*?<>|]").matcher(invoiceRef);
 			invoiceRef = matcher.replaceAll("-");
-			
+
 			if (!StringUtils.isTrimEmpty(invoiceRef)) {
 				invoiceRef += "_";
 			}
 
 			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
+			StreamSourceAsExcelTemplate copyExcelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
 			int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
 			if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
 				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
@@ -798,31 +849,56 @@ public class ViewContractInvoiceWindow extends Window {
 				ADpproveDownloader.extend(invoiceDownload);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
 				actionLayout.addComponent(waterRemark);
-				
+
 				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", (String) waterRemark.getValue());
+				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", 
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_P_Approve.xlsx");
 				PApproveDownloader.extend(invoiceDownload);
+
+				// Copy
+				copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+				DownloaderUtil PApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+						invoiceRef + "Invoice_P_Approve.xlsx");
+				PApproveCopyDownloader.extend(invoiceCopyDownload);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
 				actionLayout.addComponent(waterRemark);
-				
+
 				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", (String) waterRemark.getValue());
+				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", 
+						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 				DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + "Invoice_PA_Approve.xlsx");
 				PAApproveDownloader.extend(invoiceDownload);
+
+				// Copy
+				copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+				DownloaderUtil PAApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+						invoiceRef + "Invoice_PA_Approve.xlsx");
+				PAApproveCopyDownloader.extend(invoiceCopyDownload);
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
 				actionLayout.addComponent(waterRemark);
-				
+
 				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", (String) waterRemark.getValue());
-				DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_F_Approve.xlsx");
-				FApproveDownloader.extend(invoiceDownload);
+				try{
+					excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", 
+							WaterRemarkContract.OrginalWaterRemark, 7, 2);
+					DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_F_Approve.xlsx");
+					FApproveDownloader.extend(invoiceDownload);
+					// Copy
+					copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+					DownloaderUtil FApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+							invoiceRef + "Invoice_F_Approve.xlsx");
+					FApproveCopyDownloader.extend(invoiceCopyDownload);
+				}catch(Exception e){
+					e.printStackTrace();
+				}
+
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
 				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
 				// 根据合同数据以及模板文件，进行初始化

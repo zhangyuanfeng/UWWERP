@@ -7,6 +7,8 @@ public class BLPoolResponse {
 
 	private boolean isSelected;
 
+	private Integer id;
+
 	public String status;
 
 	private Integer bLId;
@@ -38,6 +40,16 @@ public class BLPoolResponse {
 	private Date deliverDate;
 
 	private String dhl;
+	
+	private String issueBank;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
 
 	public boolean isSelected() {
 		return isSelected;
@@ -175,4 +187,13 @@ public class BLPoolResponse {
 		this.dhl = dhl;
 	}
 
+	public String getIssueBank() {
+		return issueBank;
+	}
+
+	public void setIssueBank(String issueBank) {
+		this.issueBank = issueBank;
+	}
+
+	
 }

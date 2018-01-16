@@ -1,0 +1,45 @@
+spring:
+  datasource:
+    type: org.apache.commons.dbcp.BasicDataSource
+    primary:
+      url: jdbc:mysql://172.16.128.25:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+    secondary:
+      url: jdbc:mysql://localhost:3306/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+ftp:
+  root: ERP
+  address: 172.16.128.27
+  port: 21
+  username: ftp
+  password: 12345!@#$%
+  maxConnections: 5
+  timeout: 2000
+  stage: develop
+application:
+  defaultIntLE: PSU
+  equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
+BPT:
+  ownCompanyCode: P
+server:
+  context-path: /erp
+  port: 8080
+api:  
+  database:
+    current.name: PSU
+    target:
+      name: BP
+      ip: 10.0.1.3
+      port: 8081

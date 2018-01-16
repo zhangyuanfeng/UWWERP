@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.service.ContractresourceService;
@@ -106,6 +108,7 @@ public class InsuranceSearch extends CustomComponent {
 
 		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 
 		return mainLayout;
 	}

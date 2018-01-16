@@ -13,41 +13,24 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Vector;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
-import com.bpt.entity.DerivativeFutureGroupBalance;
-import com.bpt.entity.DerivativePosition;
-import com.bpt.entity.DerivativeProduct;
-import com.bpt.entity.DerivativeProductPrice;
 import com.bpt.entity.DerivativeStockBalance;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
-import com.bpt.entity.Item;
-import com.bpt.repository.DerivativePositionRepository;
-import com.bpt.repository.DerivativeProductPriceRepository;
 import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeBalanceService;
-import com.bpt.service.DerivativeFutureGroupBalanceService;
-import com.bpt.service.DerivativePositionService;
-import com.bpt.service.DerivativeProductPriceService;
-import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
-import com.bpt.service.ItemGroupService;
-import com.bpt.service.ItemService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
-import com.bpt.util.analysis.ComCSVAnalysis;
-import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 
 @Component
@@ -65,17 +48,6 @@ public class TrustDetailInterface {
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
-	@Autowired
-	private ItemService itemService;
-    @Autowired
-    private ItemGroupService itemGrpSvc;
-	@Autowired
-	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
-	@Autowired
-	private DerivativePositionRepository derivativePositionRepository;
-	@Autowired
-	private DerivativeProductPriceRepository derivativeProductPriceRepository;
-	
 	public void readData(String path) {
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -140,7 +112,7 @@ public class TrustDetailInterface {
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if ((file.getName().endsWith(".xls")
-						||file.getName().endsWith(".csv") )&& file.getName().indexOf(format.format(new Date())+"_") != -1
+						||file.getName().endsWith(".csv") )&& file.getName().indexOf("-"+format.format(new Date())) != -1
 						&& file.getName().indexOf(StringConstants.Transaction_File_Name) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future_Group) == -1
@@ -247,7 +219,7 @@ public class TrustDetailInterface {
 		
 		// 遍历每一行数据
 		for (int i = row + 1; i < list.size(); i++) {
-			// 获取指定数据行
+			// 获取指定数据行解析标题数据空
 			String[] arr = list.get(i);
 			// 允许为空
 			if (ObjectUtils.isEmpty(arr))
@@ -276,6 +248,7 @@ public class TrustDetailInterface {
 						DerivativeBalance futureBalance = derivativeBalanceService.findByAccountAndTradeDate(trust.getDerivativeAccount(),data.getTradeDate());
 											
 						has.setTrustTotalAmount(data.getTrustTotalAmount());
+						System.out.println("TotalAmount"+data.getTrustTotalAmount());
 						has.setManageFee(data.getTrustTotalAmount().multiply(trust.getManageFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setTrustFee(data.getTrustTotalAmount().multiply(trust.getTrustFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
 						has.setOutsourcingFee(data.getTrustTotalAmount().multiply(trust.getOutsourcingFeeRate()).divide(new BigDecimal("365"),2,BigDecimal.ROUND_HALF_UP));
@@ -404,6 +377,11 @@ public class TrustDetailInterface {
 				return null;
 			}
 		}
+		
+		if(derivativeTrsutDetail.getDerivativeTrust()==null){
+			DerivativeTrust trust = derivativeTrustService.findById(1);
+			derivativeTrsutDetail.setDerivativeTrust(trust);
+		}
 			
 		return derivativeTrsutDetail;
 	}
@@ -440,7 +418,9 @@ public class TrustDetailInterface {
 	
 	private String setNumberColumn(DerivativeTrustDetail trustDetail, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
-		String criteria = data;
+		String criteria = data.replaceAll(",", "");
+		System.out.println("Num"+criteria);
+		System.out.println("Name"+excelColumn.get("name"));
 		switch (excelColumn.get("name")) {
 		case "totalAmount":
 			BigDecimal totalCost = null;

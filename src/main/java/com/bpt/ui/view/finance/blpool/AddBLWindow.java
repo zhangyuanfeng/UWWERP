@@ -71,10 +71,19 @@ public class AddBLWindow extends Window {
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 
-		Button submitBtn = buildBtn();
-		mainLayout.addComponent(submitBtn);
-		mainLayout.setComponentAlignment(submitBtn, Alignment.BOTTOM_CENTER);
-
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		
+		Button TTBLBtn = buildBtn();
+		Button DABLBtn = buildDABtn();
+		Button DPBLBtn = buildDPBtn();
+		mainLayout.addComponent(actionLayout);
+		actionLayout.addComponent(TTBLBtn);
+		actionLayout.addComponent(DABLBtn);
+		actionLayout.addComponent(DPBLBtn);
+		actionLayout.setComponentAlignment(TTBLBtn, Alignment.BOTTOM_CENTER);
+		actionLayout.setComponentAlignment(DABLBtn, Alignment.BOTTOM_CENTER);
+		actionLayout.setComponentAlignment(DPBLBtn, Alignment.BOTTOM_CENTER);
+		
 		updateData();
 	}
 
@@ -169,14 +178,50 @@ public class AddBLWindow extends Window {
 	}
 
 	private Button buildBtn() {
-		ConfirmButton submitBtn = new ConfirmButton(StringConstants.SUBMIT);
-		submitBtn.setInfo("Do you want to Insert these bls into the BL Pool?");
+		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLTT);
+		submitBtn.setInfo("Do you want to Insert these bls into the TT BL Pool?");
 		submitBtn.setWidth("300px");
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
+			
+			Item status = ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getItem();
+			
+			List<BLPool> bLPools = new ArrayList<>();			
+			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
+				if (bLPoolResponse.isSelected()) {
+					BLPool bLPool = new BLPool();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setId(bLPoolResponse.getbLId());
+					bLPool.setLadingbill(ladingbill);
 
-			List<BLPool> bLPools = new ArrayList<>();
-			Item status = ItemEnum.getInstance().BL_USABLE.getItem();
+					bLPool.setStatus(status);
+					bLPool.setCreateDate(new Date());
+					bLPool.setOperator(getCurrentUser());
+					bLPools.add(bLPool);
+				}
+			}
+			if (bLPools.size() == 0) {
+				NotificationUtil.error("Please select a bl.");
+				return;
+			}
+
+			bLPoolService.save(bLPools);
+			NotificationUtil.success("Insert success!");
+			close();
+		});
+		return submitBtn;
+	}
+	
+	private Button buildDABtn() {
+		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLDA);
+		submitBtn.setInfo("Do you want to Insert these bls into the DA BL Pool?");
+		submitBtn.setWidth("300px");
+		submitBtn.addStyleName("erp-btn erp-secondary");
+		submitBtn.addClickListener((e) -> {
+			
+			Item status = ItemEnum.getInstance().BL_DA.getItem();
+			
+			List<BLPool> bLPools = new ArrayList<>();			
 			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
 				if (bLPoolResponse.isSelected()) {
 					BLPool bLPool = new BLPool();
@@ -202,6 +247,41 @@ public class AddBLWindow extends Window {
 		return submitBtn;
 	}
 
+	private Button buildDPBtn() {
+		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLDP);
+		submitBtn.setInfo("Do you want to Insert these bls into the DP BL Pool?");
+		submitBtn.setWidth("300px");
+		submitBtn.addStyleName("erp-btn erp-primary");
+		submitBtn.addClickListener((e) -> {
+			
+			Item status = ItemEnum.getInstance().BL_DP.getItem();
+			
+			List<BLPool> bLPools = new ArrayList<>();			
+			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
+				if (bLPoolResponse.isSelected()) {
+					BLPool bLPool = new BLPool();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setId(bLPoolResponse.getbLId());
+					bLPool.setLadingbill(ladingbill);
+
+					bLPool.setStatus(status);
+					bLPool.setCreateDate(new Date());
+					bLPool.setOperator(getCurrentUser());
+					bLPools.add(bLPool);
+				}
+			}
+			if (bLPools.size() == 0) {
+				NotificationUtil.error("Please select a bl.");
+				return;
+			}
+
+			bLPoolService.save(bLPools);
+			NotificationUtil.success("Insert success!");
+			close();
+		});
+		return submitBtn;
+	}
+	
 	// 获取当前用户
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
@@ -209,7 +289,7 @@ public class AddBLWindow extends Window {
 
 	private void updateData() {
 		container.removeAllItems();
-		bLPoolResponses = bLPoolService.findUsableBL(bLPoolRequest);
+		bLPoolResponses = bLPoolService.findReadyForCollectionBL(bLPoolRequest);
 		container.addAll(bLPoolResponses);
 	}
 }

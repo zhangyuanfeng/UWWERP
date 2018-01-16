@@ -178,7 +178,7 @@ public class SelectInvoiceWindow extends Window {
 
 		table.setVisibleColumns("select", "id","invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount", "balAmount",
 				"currency");
-
+		table.setPageLength(5);
 		mainLayout.addComponent(table);
 
 		// 提交
@@ -285,6 +285,11 @@ public class SelectInvoiceWindow extends Window {
 			if (payment != null) {
 				bal = bal.subtract(payment);
 			}
+			
+			if(bal.compareTo(new BigDecimal(0))<=0){
+				continue;
+			}
+			
 			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());

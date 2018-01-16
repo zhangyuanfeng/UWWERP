@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceIndex;
 import com.bpt.listener.AutowireHelper;
 import com.bpt.service.CompanyService;
 
@@ -14,6 +13,8 @@ public class CompanyEnum {
 	
 	// naming convention <group name>_<item name>
 	public Content COMMERCIAL_TRADER_VALE = new Content ("VALE","Vale International S.A.", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+	
+	public Content CHICHESTER = new Content ("CHICHESTER","CHICHESTER METALS PTY LTD", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 	
 	@Autowired
 	private CompanyService companySvc;

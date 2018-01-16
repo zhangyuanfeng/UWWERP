@@ -16,6 +16,7 @@ import com.bpt.service.CompanyTeamService;
 import com.bpt.service.CountryService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -43,7 +44,7 @@ public class SearchContractWindow extends Window {
 	private TextField contractRefValue;
 	private TextField resourceRefValue;
 	private ComboBox operationUserValue;
-	private ComboBox counterPartyValue;
+	private ErpComboBox counterPartyValue;
 	private ComboBox commodityValue;
 	private ComboBox originValue;
 	private DateField createFromDateValue;
@@ -340,13 +341,11 @@ public class SearchContractWindow extends Window {
 		Label counteryPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(counteryPartyLabel, 2, 2);
-		counterPartyValue = new ComboBox();
+		counterPartyValue = new ErpComboBox();
 		List<Company> companyList = companyService.findActiveExcludeChinese();
 		counterpartValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartValueContainer.addAll(companyList);
 		counterPartyValue.setContainerDataSource(counterpartValueContainer);
-		counterPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		counterPartyValue.addStyleName("erp-form-control");
 		grid.addComponent(counterPartyValue, 3, 2);
 

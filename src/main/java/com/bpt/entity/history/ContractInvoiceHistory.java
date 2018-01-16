@@ -81,8 +81,36 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
-	
+
 	private BigDecimal percentage;
+
+	@Column(name = "supplier_invoice_number")
+	private String supplierInvoiceNumber;
+
+	@Column(name = "payment_mode_id")
+	private Integer paymentModeId;
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public ContractInvoiceHistory() {
 	}
@@ -254,7 +282,23 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 	public void setPercentage(BigDecimal percentage) {
 		this.percentage = percentage;
 	}
-	
+
+	public String getSupplierInvoiceNumber() {
+		return supplierInvoiceNumber;
+	}
+
+	public void setSupplierInvoiceNumber(String supplierInvoiceNumber) {
+		this.supplierInvoiceNumber = supplierInvoiceNumber;
+	}
+
+	public Integer getPaymentModeId() {
+		return paymentModeId;
+	}
+
+	public void setPaymentModeId(Integer paymentModeId) {
+		this.paymentModeId = paymentModeId;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractInvoice contractInvoice = (ContractInvoice) obj;
@@ -296,8 +340,14 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 			this.updateBy = null;
 		}
 		this.updateTime = contractInvoice.getUpdateTime();
-		
+
 		this.percentage = contractInvoice.getPercentage();
+		this.supplierInvoiceNumber = contractInvoice.getSupplierInvoiceNumber();
+		if (contractInvoice.getPaymentMode() != null)
+			this.paymentModeId = contractInvoice.getPaymentMode().getId();
+
+		this.databaseId = contractInvoice.getDatabaseId();
+		this.databaseName = contractInvoice.getDatabaseName();
 	}
 
 }

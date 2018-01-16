@@ -15,6 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -42,18 +43,18 @@ public class SearchOfferWindow extends Window {
 	private TextField offerRefValue;
 	private TextField resourceRefValue;
 	private ComboBox operationUserValue;
-	private ComboBox offerCounteryPartyValue;
-	// private ComboBox offerStatusValue;
+	private ErpComboBox offerCounteryPartyValue;
 	private ComboBox commodityValue;
 	private ComboBox contractRoleValue;
 	private DateField startOfferDateValue;
 	private DateField endOfferDateValue;
-	private Button ensurebtn;
-	private OfferRespond offerRespond;
 	private BeanItemContainer<User> userContainer;
 	private BeanItemContainer<Item> commodityContainer;
 	private BeanItemContainer<Item> roleNameContainer;
 	private BeanItemContainer<Company> offerCounterpartyValueContainer;
+	private Button ensurebtn;
+
+	private OfferRequest offerRequest;
 
 	@Autowired
 	private UserService userService;
@@ -93,51 +94,46 @@ public class SearchOfferWindow extends Window {
 	public void initEvent() {
 		ensurebtn.addClickListener(e -> {
 			if (!offerRefValue.getValue().equals("")) {
-				offerRespond.setContractRef(offerRefValue.getValue());
+				offerRequest.setContractRef(offerRefValue.getValue());
 			} else
-				offerRespond.setContractRef(null);
+				offerRequest.setContractRef(null);
 			if (!resourceRefValue.getValue().equals("")) {
-				offerRespond.setContractResourceRef(resourceRefValue.getValue());
+				offerRequest.setContractResourceRef(resourceRefValue.getValue());
 			} else
-				offerRespond.setContractResourceRef(null);
+				offerRequest.setContractResourceRef(null);
 			if (operationUserValue.getValue() != null) {
 				User user = (User) operationUserValue.getValue();
-				offerRespond.setOperationUser(user.getUserid());
+				offerRequest.setOperationUser(user.getUserid());
 			} else
-				offerRespond.setOperationUser(null);
+				offerRequest.setOperationUser(null);
 			if (offerCounteryPartyValue.getValue() != null) {
 				Company company = (Company) offerCounteryPartyValue.getValue();
-				offerRespond.setOfferCounterparty(company.getCompanyCode());
+				offerRequest.setOfferCounterparty(company.getCompanyCode());
 			} else
-				offerRespond.setOfferCounterparty(null);
-			/*
-			 * if(offerStatusValue.getValue()!=null){ ContractStatus
-			 * contractStatus=(ContractStatus) offerStatusValue.getValue();
-			 * offerRespond.setStatusName(contractStatus.getStatusName()); }else
-			 * offerRespond.setStatusName(null);
-			 */
+				offerRequest.setOfferCounterparty(null);
+
 			if (commodityValue.getValue() != null) {
 				Item item = (Item) commodityValue.getValue();
-				offerRespond.setCommodity(item.getName());
+				offerRequest.setCommodity(item.getName());
 			} else
-				offerRespond.setCommodity(null);
-			
+				offerRequest.setCommodity(null);
+
 			if (contractRoleValue.getValue() != null) {
 				Item item = (Item) contractRoleValue.getValue();
-				offerRespond.setRoleName(item.getName());
-			} else 
-				offerRespond.setRoleName(null);
-			
+				offerRequest.setRoleName(item.getName());
+			} else
+				offerRequest.setRoleName(null);
 
 			if (startOfferDateValue.getValue() != null) {
-				offerRespond.setFormdate(startOfferDateValue.getValue());
+				offerRequest.setFromDate(startOfferDateValue.getValue());
 			} else
-				offerRespond.setFormdate(null);
+				offerRequest.setFromDate(null);
 
 			if (endOfferDateValue.getValue() != null) {
-				offerRespond.setToDate(endOfferDateValue.getValue());
+				offerRequest.setToDate(endOfferDateValue.getValue());
 			} else
-				offerRespond.setToDate(null);
+				offerRequest.setToDate(null);
+
 			sureAfter();
 		});
 	}
@@ -145,7 +141,7 @@ public class SearchOfferWindow extends Window {
 	public void sureAfter() {
 		close();
 		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-		view.search(offerRespond);
+		view.search(offerRequest);
 	}
 
 	public GridLayout buildGrid() {
@@ -153,6 +149,7 @@ public class SearchOfferWindow extends Window {
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
+
 		// 报盘号
 		Label offerRefLabel = new Label(StringConstants.OFFER_REF);
 		offerRefLabel.addStyleName("erp-form-label");
@@ -187,32 +184,15 @@ public class SearchOfferWindow extends Window {
 		Label offerCounteryPartyLabel = new Label(StringConstants.OFFER_COUNTERY_PARTY);
 		offerCounteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(offerCounteryPartyLabel, 2, 1);
-		offerCounteryPartyValue = new ComboBox();
-		List<Company> companyList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		offerCounteryPartyValue = new ErpComboBox();
+		List<Company> companyList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounteryPartyValue.setContainerDataSource(offerCounterpartyValueContainer);
-		offerCounteryPartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerCounteryPartyValue.setItemCaptionPropertyId("companyCode");
 		offerCounteryPartyValue.addStyleName("erp-form-control");
 		grid.addComponent(offerCounteryPartyValue, 3, 1);
 
-		/*
-		 * //意向状态 Label statusLabel=new Label(StringConstants.OFFER_STATUS);
-		 * statusLabel.addStyleName("erp-form-label");
-		 * grid.addComponent(statusLabel,0,2); offerStatusValue=new ComboBox();
-		 * List<ContractStatus>
-		 * statusList=contractStatusService.findStatusName("Offer");
-		 * statusContainer=new
-		 * BeanItemContainer<ContractStatus>(ContractStatus.class);
-		 * statusContainer.addAll(statusList);
-		 * offerStatusValue.setContainerDataSource(statusContainer);
-		 * offerStatusValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		 * offerStatusValue.setItemCaptionPropertyId("statusName");
-		 * offerStatusValue.addStyleName("erp-form-control");
-		 * grid.addComponent(offerStatusValue,1,2);
-		 */
 		// 品名
 		Label commodityLabel = new Label(StringConstants.COMMODITY);
 		commodityLabel.addStyleName("erp-form-label");
@@ -265,42 +245,37 @@ public class SearchOfferWindow extends Window {
 		return grid;
 	}
 
-	public void initData(OfferRespond offerRespond) {
-		this.offerRespond = offerRespond;
-		if (offerRespond.getContractRef() != null) {
-			offerRefValue.setValue(offerRespond.getContractRef());
+	public void initData(OfferRequest offerRequest) {
+		this.offerRequest = offerRequest;
+		if (offerRequest.getContractRef() != null) {
+			offerRefValue.setValue(offerRequest.getContractRef());
 		}
 
-		if (offerRespond.getContractResourceRef() != null) {
-			resourceRefValue.setValue(offerRespond.getContractResourceRef());
+		if (offerRequest.getContractResourceRef() != null) {
+			resourceRefValue.setValue(offerRequest.getContractResourceRef());
 		}
-		if (offerRespond.getOperationUser() != null) {
-			User user = userService.findByUserid(offerRespond.getOperationUser());
+		if (offerRequest.getOperationUser() != null) {
+			User user = userService.findByUserid(offerRequest.getOperationUser());
 			operationUserValue.setValue(user);
 		}
 
-		if (offerRespond.getOfferCounterparty() != null) {
-			Company company = companyService.findByCode(offerRespond.getOfferCounterparty());
+		if (offerRequest.getOfferCounterparty() != null) {
+			Company company = companyService.findByCode(offerRequest.getOfferCounterparty());
 			offerCounteryPartyValue.setValue(company);
 		}
 
-		/*
-		 * if(offerRespond.getStatusName()!=null){ ContractStatus
-		 * contractStatus=contractStatusService.findByName(offerRespond.
-		 * getStatusName()); offerStatusValue.setValue(contractStatus); }
-		 */
-		if (offerRespond.getCommodity() != null) {
-			Item item = itemService.findByCommodityName(offerRespond.getCommodity());
+		if (offerRequest.getCommodity() != null) {
+			Item item = itemService.findByCommodityName(offerRequest.getCommodity());
 			commodityValue.setValue(item);
 		}
-		if (offerRespond.getFormdate() != null) {
-			startOfferDateValue.setValue(offerRespond.getFormdate());
+		if (offerRequest.getFromDate() != null) {
+			startOfferDateValue.setValue(offerRequest.getFromDate());
 		}
-		if (offerRespond.getToDate() != null) {
-			endOfferDateValue.setValue(offerRespond.getToDate());
+		if (offerRequest.getToDate() != null) {
+			endOfferDateValue.setValue(offerRequest.getToDate());
 		}
-		if(offerRespond.getRoleName() !=null){
-			Item it = itemService.findByItemName(offerRespond.getRoleName(),ItemConstants.GROUP_CONTRACT_ROLE);
+		if (offerRequest.getRoleName() != null) {
+			Item it = itemService.findByItemName(offerRequest.getRoleName(), ItemConstants.GROUP_CONTRACT_ROLE);
 			contractRoleValue.setValue(it);
 		}
 	}

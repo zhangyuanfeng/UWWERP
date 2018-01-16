@@ -4,17 +4,23 @@ import java.text.SimpleDateFormat;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -36,15 +42,17 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 
 	public final static String RECEIVEPAYMENT_VIEW = "receivePayMentView";
 	private BeanItemContainer<ContractPayment> container;
-	private Table table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private ApplicationContext context;
 	private ContractPaymentService contractPaymentService;
+	private ContractPaymentDetailService contractPaymentDetailService;
 	private ContractService contractService;
 	private Button addBtn;
 
 	public ReceivePayMent(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		contractService = context.getBean(ContractService.class);
 		initUI();
 		initData();
@@ -73,9 +81,10 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
-		Table table = buildTable();
+		table = buildTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		contentLayout.setExpandRatio(table, 1.0f);
 
 		setCompositionRoot(mainLayout);
@@ -83,9 +92,11 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 
 	}
 
-	public Table buildTable() {
-		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
+	public ErpPagedFilterTable<IndexedContainer> buildTable() {
+		table = context.getBean(ErpPagedFilterTable.class, "c22d3cc4-896b-11e7-8878-415056be5fdf");;
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.setFilterDecorator(new PaymentDecorator());
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
@@ -109,7 +120,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPaymentRef());
+				return elementData.getPaymentRef();
 			}
 		});
 
@@ -117,7 +128,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPaymentStatus().getName());
+				return elementData.getPaymentStatus().getName();
 
 			}
 		});
@@ -126,8 +137,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(
-						elementData.getCounterparty() == null ? null : elementData.getCounterparty().getCompanyName());
+				return elementData.getCounterparty() == null ? null : elementData.getCounterparty().getCompanyName();
 
 			}
 		});
@@ -137,9 +147,9 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				if (elementData.getPaymentTerm() != null)
-					return new Label(elementData.getPaymentTerm().getName());
+					return elementData.getPaymentTerm().getName();
 				else
-					return new Label();
+					return "";
 
 			}
 		});
@@ -149,7 +159,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPayRole() == null ? null : elementData.getPayRole().getName());
+				return elementData.getPayRole() == null ? null : elementData.getPayRole().getName();
 
 			}
 		});
@@ -159,19 +169,17 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getBankAccount() == null ? null
-						: elementData.getBankAccount().getBank().getCompanyName());
+				return elementData.getBankAccount() == null ? ""
+						: elementData.getBankAccount().getBank().getCompanyName();
 
 			}
 		});
 
 		table.addGeneratedColumn("bankAccount", new ColumnGenerator() {
-
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(
-						elementData.getBankAccount() == null ? null : elementData.getBankAccount().getAccountNo());
+				return elementData.getBankAccount() == null ? null : elementData.getBankAccount().getAccountNo();
 
 			}
 		});
@@ -183,9 +191,9 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 				ContractPayment elementData = (ContractPayment) itemId;
 				if (elementData.getContractId() != null) {
 					Contract contract = contractService.findById(elementData.getContractId());
-					return new Label(contract.getContractId());
+					return contract.getContractId();
 				} else {
-					return new Label();
+					return "";
 				}
 
 			}
@@ -209,8 +217,8 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				if (elementData.getPaymentTerm() == null)
-					return new Label();
-				return new Label(elementData.getPaymentTerm().getName());
+					return "";
+				return elementData.getPaymentTerm().getName();
 
 			}
 		});
@@ -222,8 +230,8 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 				ContractPayment elementData = (ContractPayment) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if (elementData.getPaymentDate() == null)
-					return new Label();
-				return new Label(sdf.format(elementData.getPaymentDate()));
+					return "";
+				return sdf.format(elementData.getPaymentDate());
 
 			}
 		});
@@ -233,10 +241,10 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				if (elementData.getCreateBy() != null)
-					return new Label(
-							elementData.getCreateBy().getLastname() + elementData.getCreateBy().getFirstname());
+					return 
+							elementData.getCreateBy().getLastname() + elementData.getCreateBy().getFirstname();
 				else
-					return new Label();
+					return  "";
 
 			}
 		});
@@ -246,17 +254,6 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
-				// Button editBtn=new Button("Edit");
-				// editBtn.addStyleName("link");
-				// horLayout.addComponent(editBtn);
-				// editBtn.addClickListener(e->{
-				// EditReceivePayMent window =
-				// context.getBean(EditReceivePayMent.class);
-				// window.initData(elementData);
-				// UI.getCurrent().addWindow(window);
-				//
-				// });
-
 				Button browseBtn = new Button("Browse");
 				browseBtn.addStyleName("link");
 				horLayout.addComponent(browseBtn);
@@ -264,6 +261,23 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 					BrowseReceivePayMent window = context.getBean(BrowseReceivePayMent.class);
 					window.initData(elementData);
 					UI.getCurrent().addWindow(window);
+				});
+				Button editBtn = new Button("Eidt");
+				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);
+				editBtn.addClickListener(e -> {
+					EditReceivePayMent window = context.getBean(EditReceivePayMent.class);
+					window.initData(elementData);
+					UI.getCurrent().addWindow(window);
+				});
+				ConfirmButton cancelBtn = new ConfirmButton(StringConstants.Cancel,
+						StringConstants.CONFIRM_CANCEL);
+				cancelBtn.addStyleName("link");
+				horLayout.addComponent(cancelBtn);
+				cancelBtn.addClickListener(e -> {
+					contractPaymentDetailService.deleteByPayment(elementData);
+					contractPaymentService.delete(elementData);
+					initData();
 				});
 				return horLayout;
 			}

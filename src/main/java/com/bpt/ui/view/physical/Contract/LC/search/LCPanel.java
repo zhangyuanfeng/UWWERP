@@ -275,6 +275,7 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lxStatus", StringConstants.STATUS);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("importProvInvPmtDueDate", StringConstants.IMPORT_PROV_INV_PMT_DUE_DATE);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
 
 		table.setColumnHeader("vesselMovement", StringConstants.Vessel_Movement);
@@ -311,12 +312,12 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
+			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate", "contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
 					"price", "quantity", "amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		} else {
-			table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "vesselMovement", "latestLCIssueDate",
+			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
 					"price", "quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");

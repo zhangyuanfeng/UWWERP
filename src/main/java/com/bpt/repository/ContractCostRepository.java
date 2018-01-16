@@ -12,7 +12,6 @@ import org.springframework.stereotype.Repository;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -23,6 +22,8 @@ import com.bpt.entity.Ladingbill;
 public interface ContractCostRepository extends CrudRepository<ContractCost, Integer> {
 
 	public ContractCost findById(Integer id);
+	
+	public ContractCost findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 	
 	@Query("select t from ContractCost t "
 			+ "where t.contractresource = ?1 and t.costType = ?2 "
@@ -35,7 +36,7 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType);
 	
-	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType, Item status);
+	public List<ContractCost> findByContractresourceAndCostTypeAndStatus(Contractresource contractresource, Item costType, Item status);
 
 	public List<ContractCost> findByContract(Contract contract);
 

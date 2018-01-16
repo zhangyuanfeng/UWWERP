@@ -14,11 +14,14 @@ import com.bpt.entity.PriceIndex;
 public interface ContractCostPriceDetailRepository extends CrudRepository<ContractCostPriceDetail, Integer> {
 
 	public ContractCostPriceDetail findById(Integer id);
-	
-	public ContractCostPriceDetail findByResourcePriceAndPriceIndex(ContractResourcePrice resourcePrice, PriceIndex priceIndex);
-	
+
+	public ContractCostPriceDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
+	public ContractCostPriceDetail findByResourcePriceAndPriceIndex(ContractResourcePrice resourcePrice,
+			PriceIndex priceIndex);
+
 	public List<ContractCostPriceDetail> findByResourcePrice(ContractResourcePrice resourcePrice);
-	
+
 	@Transactional
 	public void deleteByResourcePrice(ContractResourcePrice contractid);
 }

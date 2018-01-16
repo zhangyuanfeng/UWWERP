@@ -112,8 +112,9 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		refreshBtn.addClickListener(e->{
 			container.removeAllItems();
-			datas = reportService.findMapObj(StringConstants.Settlement_IMPORT);
+			datas = reportService.findMapObj(StringConstants.Settlement_EXPORT);
 			container.addAll(datas);
+			pagedFilterTable.refreshRowCache();
 		});
 
 		pagedFilterTable = buildPagedFilterTable();
@@ -136,6 +137,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
+		tabsMap.put("regardAs", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
 		tabsMap.put("Commodity_CN", String.class.getName());
 		tabsMap.put("Commodity", String.class.getName());
@@ -157,6 +159,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Crt_Party", "Crt Party");
+		headerEndatas.put("regardAs", "regardAs");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
 		headerEndatas.put("Commodity_CN", "Commodity CN");
 		headerEndatas.put("Commodity", "Commodity");

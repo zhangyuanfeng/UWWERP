@@ -107,8 +107,6 @@ public final class MainMenu extends CustomComponent {
 			setStyleName("erp-sidebar");
 		}
 
-		logger.info(ftpConfiguration.getStage());
-
 		setSizeUndefined();
 		// 为菜单页添加内容
 		setCompositionRoot(buildMenuContent());
@@ -141,6 +139,9 @@ public final class MainMenu extends CustomComponent {
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BP)) {
 			setStyleName("erp-sidebar2");
+		} else if (ftpConfiguration.getStage() != null
+				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_BPT)) {
+			setStyleName("erp-sidebar3");
 		} else {
 			setStyleName("erp-sidebar");
 		}

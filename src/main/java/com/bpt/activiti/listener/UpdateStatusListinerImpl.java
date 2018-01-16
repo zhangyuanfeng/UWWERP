@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLPool;
 import com.bpt.entity.BLTransfer;
-import com.bpt.entity.BLTransferDetail;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -29,11 +28,9 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.service.BLPoolService;
-import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
-import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -48,7 +45,6 @@ import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
-import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")
@@ -91,10 +87,10 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	@Autowired
 	private BLTransferService bLTransferService;
-	
+
 	@Autowired
 	private BLPoolService bLPoolService;
-	
+
 	@Autowired
 	private BLTransferMappingService bLTransferMappingService;
 
@@ -102,10 +98,13 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 	private final Logger logger = LoggerFactory.getLogger(UpdateStatusListinerImpl.class);
 
-//	private User getCurrentUser() {
-//		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-//	}
+	// private User getCurrentUser() {
+	// return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	// }
 
+	/**
+	 * 下面方法不会被调用，注意
+	 */
 	public void notify(DelegateTask delegateTask) {
 		String costId = (String) delegateTask.getVariable("eventId");
 
@@ -123,7 +122,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractCost.setStatus(status);
 					contractCost.setUpdateTime(new Date());
-					//contractCost.setUpdateBy(getCurrentUser());
+					// contractCost.setUpdateBy(getCurrentUser());
 					contractCostService.save(contractCost);
 				}
 			}
@@ -141,7 +140,33 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					//contractPayment.setUpdateBy(getCurrentUser());
+					// contractPayment.setUpdateBy(getCurrentUser());
+					contractPaymentService.save(contractPayment);
+				}
+			}
+		}
+
+		if (costType.equals("PaymentCancel")) {
+			ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+			if (contractPayment != null) {
+				Item status = null;
+
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
+
+				String statusName = statusUpdate.getValue(delegateTask).toString();
+				System.out.println("statusName>>" + statusName);
+				if (statusName.equals("originalStatus")) {
+					String originalStatus = (String) delegateTask.getVariable("originalStatus");
+					System.out.println("originalStatus" + originalStatus);
+					status = itemService.findByItemGroupAndName(statusGroup, originalStatus);
+				} else {
+					status = itemService.findByItemGroupAndName(statusGroup, statusName);
+				}
+				if (status != null) {
+					contractPayment.setPaymentStatus(status);
+					contractPayment.setUpdateTime(new Date());
+					// contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -159,7 +184,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractInvoice.setInvoiceStatusId(status);
 					contractInvoice.setUpdateTime(new Date());
-					//contractInvoice.setUpdateBy(getCurrentUser());
+					// contractInvoice.setUpdateBy(getCurrentUser());
 					contractInvoiceService.save(contractInvoice);
 				}
 			}
@@ -206,7 +231,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					LC.setStatus(status);
 					LC.setUpdateTime(new Date());
-					//LC.setUpdateBy(getCurrentUser());
+					// LC.setUpdateBy(getCurrentUser());
 					;
 					lcService.save(LC);
 				}
@@ -304,6 +329,32 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 						statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
+					contractPaymentService.save(contractPayment);
+				}
+			}
+		}
+
+		if (costType.equals("PaymentCancel")) {
+			ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+			if (contractPayment != null) {
+				Item status = null;
+
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
+
+				String statusName = statusUpdate.getValue(execution).toString();
+				System.out.println("statusName>>" + statusName);
+				if (statusName.equals("originalStatus")) {
+					String originalStatus = (String) execution.getVariable("originalStatus");
+					System.out.println("originalStatus" + originalStatus);
+					status = itemService.findByItemGroupAndName(statusGroup, originalStatus);
+				} else {
+					status = itemService.findByItemGroupAndName(statusGroup, statusName);
+				}
+				if (status != null) {
+					contractPayment.setPaymentStatus(status);
+					contractPayment.setUpdateTime(new Date());
+					// contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -413,12 +464,17 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 					blTransfer.setStatus(status);
 					bLTransferService.save(blTransfer);
 				}
-				
+
 				List<BLTransferMapping> transferMappings = bLTransferMappingService.findByBLTransferMapping(blTransfer);
-				
-				for(BLTransferMapping transferMapping:transferMappings){
+
+				for (BLTransferMapping transferMapping : transferMappings) {
 					BLPool blPool = bLPoolService.findByLadingbill(transferMapping.getLadingBillId());
-					blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					if(statusUpdate.getValue(execution).toString().equalsIgnoreCase("Approved")){
+						blPool.setStatus(ItemEnum.getInstance().BL_COMPLETED.getItem());
+					}
+					if(statusUpdate.getValue(execution).toString().equalsIgnoreCase("Rejected")){
+						blPool.setStatus(ItemEnum.getInstance().BL_RECEIVED.getItem());
+					}
 					bLPoolService.save(blPool);
 				}
 			}

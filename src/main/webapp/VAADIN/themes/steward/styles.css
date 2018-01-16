@@ -13605,6 +13605,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: red;
 }
 
+.steward .erp-table .v-table-header-cell {
+	text-align: center;
+}
+
 .steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
 	-webkit-box-shadow: 0 0 0 1px #dddddd;
 	box-shadow: 0 0 0 1px #ddd;
@@ -13616,9 +13620,18 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-table .v-table-footer td, .steward .erp-table td.v-table-cell-content {
 	background: #fff;
+	height: 25px;
 }
 
-.steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap, .steward .erp-table .v-table-header-drag, .steward .erp-table .v-table-header td {
+.steward .v-table-cell-content .v-button {
+	padding: 3px;
+}
+
+.steward .erp-table .v-table-header td {
+	background: #EAEAEA;
+}
+
+.steward .erp-table .v-table-header .filterwrapper-first {
 	background: #fff;
 }
 

@@ -48,6 +48,8 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	private String templateName;
 	private String waterRemark;
 	private String waterRemarkName;
+	private int startXCol_Cert = 7;
+	private int startYRow_Cert = 6;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -64,6 +66,10 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	}
 
 	public void initData(Map<String, Object> map, String templateName, String waterRemark) {
+		initData(map, templateName, waterRemark, WaterRemarkContract.betweenXCol_Cert, WaterRemarkContract.startYRow_Cert);
+	}
+	
+	public void initData(Map<String, Object> map, String templateName, String waterRemark, int startXCol_Cert, int startYRow_Cert) {
 		if (this.map != null)
 			this.map.clear();
 		if (this.rowForCombineCellList != null)
@@ -78,6 +84,8 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		} else if (StringUtils.equals(waterRemark, WaterRemarkContract.OrginalWaterRemark)) {
 			this.waterRemarkName = WaterRemarkContract.OrginalPath;
 		}
+		this.startXCol_Cert = startXCol_Cert;
+		this.startYRow_Cert = startYRow_Cert;
 
 		rowForCombineCellList = new ArrayList<List<Integer[]>>();
 	}
@@ -242,8 +250,8 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 				}
 				// 为Excel打上水印
 				try {
-					putWaterRemarkToExcel(book, sheet, WaterRemarkContract.startXCol_Cert,
-							WaterRemarkContract.startYRow_Cert, WaterRemarkContract.betweenXCol_Cert,
+					putWaterRemarkToExcel(book, sheet, startXCol_Cert,
+							startYRow_Cert, WaterRemarkContract.betweenXCol_Cert,
 							WaterRemarkContract.betweenYRow_Cert, WaterRemarkContract.XCount_Cert,
 							WaterRemarkContract.YCount_Cert, waterRemarkWidth, waterRemarkHeight);
 				} catch (IOException e) {

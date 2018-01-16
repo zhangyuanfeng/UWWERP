@@ -74,6 +74,8 @@ public class MakePaymentSearchService {
 		if (makePaymentRequest.getCreateBy() != null) {
 			sql += " and u.userid like '%" + makePaymentRequest.getCreateBy().getUserid() + "%'";
 		}
+		
+		sql +=" ORDER BY cp.create_time DESC";
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

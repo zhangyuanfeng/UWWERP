@@ -882,6 +882,10 @@
 .erp-table.erp-table-border-red .v-table-header table{
 color:red;
 }
+
+.erp-table .v-table-header-cell{
+	text-align: center;
+}
 .erp-table .v-table-header table,
 .erp-table .v-table-footer table,
 .erp-table .v-table-table {
@@ -893,16 +897,34 @@ color:red;
 .erp-table .v-table-footer-wrap {
   border: none;
 }
+/*这里控制了表格中单元格的高度*/
 .erp-table .v-table-footer td,
 .erp-table td.v-table-cell-content {
   background: #fff;
+  height: 25px;
 }
+
+/*去掉表格中按钮默认的内边距*/
+.v-table-cell-content .v-button {
+  padding:3px;
+}
+
+//控制表格列头样式
 .erp-table .v-table-header-wrap,
 .erp-table .v-table-footer-wrap,
 .erp-table .v-table-header-drag,
 .erp-table .v-table-header td {
-  background: #fff;
+ // background: #fff;
 }
+
+.erp-table .v-table-header td{
+  background: #EAEAEA;
+}
+
+.erp-table .v-table-header .filterwrapper-first{
+	 background: #fff;
+}
+
 .erp-table .v-table-header-wrap {
   border-top: 1px solid #ddd;
   border-bottom: 1px solid #ddd;

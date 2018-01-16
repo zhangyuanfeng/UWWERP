@@ -31,4 +31,8 @@ public class ContractStatusService {
 	public ContractStatus findByName(String name) {
 		return contractStatusRepository.findByName(name);
 	}
+	
+	public List<ContractStatus> findByActiveResourceFlag(String condition){
+		return contractStatusRepository.findByActiveResourceFlag(condition);
+	}
 }

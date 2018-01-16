@@ -28,6 +28,7 @@ import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -109,7 +110,6 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 
 		table.setColumnHeader("resourceRef", StringConstants.CONTRACT_RESOURCE_REF);
 		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
-		table.setColumnHeader("loadValue", StringConstants.LOAD_PORT_SPEC_FE);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
 		table.setColumnHeader("vesselName", StringConstants.VESSEL_NAME);
 		table.setColumnHeader("paymentStatusName", StringConstants.PAYMENT_STATUS);
@@ -157,8 +157,9 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 						contractPayment.setContractId(arrivalNotice.getContractId().getId());
 
 						// payment的状态
-						Item statusItem = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
-						contractPayment.setPaymentStatus(statusItem);
+
+						contractPayment.setPaymentStatus(ItemEnum.getInstance().PAYMENT_STATUS_DRAFT.getItem());
+						contractPayment.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getItem());						
 						contractPayment.setLc(arrivalNotice.getLcId());
 
 						Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
@@ -195,7 +196,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("resourceRef", "lcReference","vesselName", "loadValue", "paymentDueDate", "paymentStatusName",
+		table.setVisibleColumns("resourceRef", "lcReference","vesselName","paymentDueDate", "paymentStatusName",
 				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate",
 				"action");
 

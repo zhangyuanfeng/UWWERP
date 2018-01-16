@@ -71,6 +71,7 @@ public class CompleteInvoiceWindow extends Window {
 	private Label detailValue;
 	private Label percentageValue;
 	private Label paymentRoleValue;
+	private Label paymentModeValue;
 
 	private ContractInvoiceService contractInvoiceService;
 	private ContractInvoiceDetailService contractInvoiceDetailService;
@@ -184,6 +185,11 @@ public class CompleteInvoiceWindow extends Window {
 		paymentRoleValue = new Label();
 		paymentRoleValue.addStyleName("erp-form-control");
 
+		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
+		paymentMode.addStyleName("erp-control-label");
+		paymentModeValue = new Label();
+		paymentModeValue.addStyleName("erp-form-control");
+
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -199,13 +205,15 @@ public class CompleteInvoiceWindow extends Window {
 
 		gridLayout.addComponent(percentageLabel, 0, 2);
 		gridLayout.addComponent(percentageValue, 1, 2);
-		gridLayout.addComponent(detail, 2, 2);
-		gridLayout.addComponent(detailValue, 3, 2);
+		gridLayout.addComponent(paymentMode, 2, 2);
+		gridLayout.addComponent(paymentModeValue, 3, 2);
 		gridLayout.addComponent(paymentRole, 4, 2);
 		gridLayout.addComponent(paymentRoleValue, 5, 2);
 
 		gridLayout.addComponent(InvoiceDate, 0, 3);
-		gridLayout.addComponent(InvoiceDateValue, 1, 3, 5, 3);
+		gridLayout.addComponent(InvoiceDateValue, 1, 3);
+		gridLayout.addComponent(detail, 2, 3);
+		gridLayout.addComponent(detailValue, 3, 3, 5, 3);
 
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
@@ -505,6 +513,9 @@ public class CompleteInvoiceWindow extends Window {
 		}
 		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
+		}
+		if (contractInvoice.getPaymentMode() != null) {
+			paymentModeValue.setValue(contractInvoice.getPaymentMode().getName());
 		}
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType().getName());
 

@@ -4,6 +4,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.ui.component.FilteringCaption;
 
 /**
  * The persistent class for the company database table.
@@ -12,7 +13,7 @@ import com.bpt.aop.history.BaseEntity;
 @Entity
 @Table(name = "company")
 @NamedQuery(name = "Company.findAll", query = "SELECT c FROM Company c")
-public class Company implements Serializable, BaseEntity {
+public class Company implements Serializable, BaseEntity, FilteringCaption {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -151,6 +152,11 @@ public class Company implements Serializable, BaseEntity {
 
 	public void setSupplierCode(String supplierCode) {
 		this.supplierCode = supplierCode;
+	}
+
+	@Override
+	public String getCaption() {
+		return companyCode + " -- " + companyName;
 	}
 
 	@Override

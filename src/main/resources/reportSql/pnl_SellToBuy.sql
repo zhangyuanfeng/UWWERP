@@ -1,11 +1,17 @@
 select buy_id,GROUP_CONCAT(Sell_To SEPARATOR '\/') AS 'Sell_To',GROUP_CONCAT(Sell_Price SEPARATOR '\/') AS 'Sell_Price',
-SUM(ExportAmount) AS 'ExportAmount' FROM
+SUM(ExportAmount) AS 'ExportAmount',
+GROUP_CONCAT(DATE_FORMAT(qp_start_time,'%Y-%m-%d') SEPARATOR '\/') AS 'SellQPStart',
+GROUP_CONCAT(DATE_FORMAT(qp_end_time,'%Y-%m-%d') SEPARATOR '\/') AS 'SellQPEnd',
+GROUP_CONCAT(final_unit_price SEPARATOR '\/') AS 'SellForcast',
+GROUP_CONCAT(pricecenter_mtd SEPARATOR '\/') AS 'SellMTD'
+FROM
 (SELECT
 		cr.buy_id AS 'buy_id',
 		cr.id AS 'sell_id',
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
-		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount'
+		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount',
+crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd
 	FROM
 	(
 			SELECT

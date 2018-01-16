@@ -19,8 +19,11 @@ import com.bpt.entity.ContractInvoiceOffset;
 public interface ContractInvoiceOffsetRepository extends CrudRepository<ContractInvoiceOffset, Integer> {
 
 	public ContractInvoiceOffset findById(Integer id);
+	
+	public ContractInvoiceOffset findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
-	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,ContractInvoice contractOffsetInvoice);
+	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,
+			ContractInvoice contractOffsetInvoice);
 
 	public List<ContractInvoiceOffset> findByContractInvoice(ContractInvoice contractInvoice);
 
@@ -35,4 +38,6 @@ public interface ContractInvoiceOffsetRepository extends CrudRepository<Contract
 
 	public ContractInvoiceOffset findByLinkContractInvoiceAndContractInvoice(ContractInvoice linkContractInvoice,
 			ContractInvoice contractInvoice);
+
+	public List<ContractInvoiceOffset> findByLinkContractInvoice(ContractInvoice linkContractInvoice);
 }

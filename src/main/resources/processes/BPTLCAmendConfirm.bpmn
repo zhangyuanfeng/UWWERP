@@ -93,11 +93,6 @@
     </sequenceFlow>
     <userTask id="Approve2" name="MO Mgr Approve">
       <extensionElements>
-        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Amend]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
@@ -127,7 +122,7 @@
         <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="62.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="376.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="370.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="271.0" y="73.0"></omgdc:Bounds>
@@ -136,7 +131,7 @@
         <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="0.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
-        <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="270.0"></omgdc:Bounds>
+        <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="272.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve2" id="BPMNShape_Approve2">
         <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="163.0"></omgdc:Bounds>
@@ -208,7 +203,8 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow40" id="BPMNEdge_flow40">
-        <omgdi:waypoint x="225.0" y="198.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="307.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="307.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="197.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>

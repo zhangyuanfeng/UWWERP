@@ -17,6 +17,10 @@ public class ResourcePriceQPService {
 	@Autowired
 	private ResourcePriceQpRepository resourcePriceQPRepository;
 
+	public ResourcePriceQp findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return resourcePriceQPRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
 	public ResourcePriceQp findById(Integer id) {
 		return resourcePriceQPRepository.findById(id);
 	}
@@ -25,11 +29,10 @@ public class ResourcePriceQPService {
 		return resourcePriceQPRepository.findByContractResourcePrice(contractid);
 	}
 
-	
 	public List<ResourcePriceQp> findByPriceId(ContractResourcePrice contractid) {
 		return resourcePriceQPRepository.findByPriceId(contractid);
 	}
-	
+
 	public List<ResourcePriceQp> findAll() {
 		return resourcePriceQPRepository.findAll();
 	}
@@ -45,7 +48,7 @@ public class ResourcePriceQPService {
 	public void deleteByContractresource(Contractresource contractid) {
 		resourcePriceQPRepository.deleteByContractResource(contractid.getId());
 	}
-	
+
 	public void deleteByContractResourcePrice(ContractResourcePrice contractid) {
 		resourcePriceQPRepository.deleteByContractResourcePrice(contractid);
 	}
@@ -54,9 +57,10 @@ public class ResourcePriceQPService {
 			String indexName) {
 		return resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
 	}
-	
+
 	/**
 	 * 所有Component的QP区间,最后的日期
+	 * 
 	 * @param resource
 	 * @return
 	 */

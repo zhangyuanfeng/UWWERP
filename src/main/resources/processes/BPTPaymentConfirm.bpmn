@@ -11,10 +11,10 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Biz Manager Approve">
+    <userTask id="Approve" name="Biz Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="team">
+          <activiti:field name="department">
             <activiti:string><![CDATA[Business Department]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">

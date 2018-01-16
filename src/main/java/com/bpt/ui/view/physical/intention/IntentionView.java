@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.activiti.engine.HistoryService;
@@ -21,7 +22,8 @@ import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferService;
 import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
@@ -57,30 +59,31 @@ public class IntentionView extends ExtendedBaseView {
 
 	public final static String INTENTION_VIEW = "IntentionView";
 
-	private BeanItemContainer<OfferRespond> container;
+	private BeanItemContainer<OfferResponse> container;
 	private ContractService contractService;
 	private Button addIntention;
 	private MenuBar status;
 	private ContractStatusService contractStatusService;
 	private ContractresourceService contractresourceService;
 	private HistoryService historyService;
-	private OfferRequest requestOffer;
+	private OfferService offerService;
 	private Button searchBtn;
 	private ApplicationContext context;
-	private OfferRespond offerRespond = new OfferRespond();
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
+	private OfferRequest offerRequest = new OfferRequest();
+
 	public IntentionView(@Autowired ApplicationContext context) {
 		this.context = context;
-		
+
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
 		historyService = context.getBean(HistoryService.class);
-		requestOffer = context.getBean(OfferRequest.class);
-		offerRespond.setCreateBy(getCurrentUser().getId());
-		
+		offerService = context.getBean(OfferService.class);
+		offerRequest.setCreateBy(getCurrentUser().getId());
+
 		initUI();
 		initEvent();
 	}
@@ -132,7 +135,7 @@ public class IntentionView extends ExtendedBaseView {
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
-					OfferRespond contractRespond = (OfferRespond) event.getItemId();
+					OfferResponse contractRespond = (OfferResponse) event.getItemId();
 					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
@@ -142,12 +145,14 @@ public class IntentionView extends ExtendedBaseView {
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef","commodityNameCn","commodity");
+		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef", "commodityNameCn",
+				"commodity");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 
-		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
+		container = new BeanItemContainer<OfferResponse>(OfferResponse.class);
 		filterTable.setContainerDataSource(container);
 
+		filterTable.setColumnHeader("contractId", StringConstants.CONTRACT_ID);
 		filterTable.setColumnHeader("contractRef", StringConstants.OFFER_REFERENCE);
 		filterTable.setColumnHeader("statusName", StringConstants.STATUS);
 		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
@@ -161,15 +166,15 @@ public class IntentionView extends ExtendedBaseView {
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
 		filterTable.setColumnHeader("offerDate", StringConstants.OFFER_DATE);
 		filterTable.setColumnHeader("createDate", StringConstants.Creat_Date);
+		filterTable.setColumnHeader("createBy", StringConstants.Creat_By);
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
-
 
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				OfferRespond respondOffer = (OfferRespond) itemId;
+				OfferResponse respondOffer = (OfferResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button(respondOffer.getContractRef());
 				editButton.addStyleName("link erp-txt-blue");
@@ -187,7 +192,7 @@ public class IntentionView extends ExtendedBaseView {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				OfferRespond respondOffer = (OfferRespond) itemId;
+				OfferResponse respondOffer = (OfferResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				if (respondOffer.getStatusName().equals("Offer Posted")) {
 					Button queryBtn = new Button("Query");
@@ -210,28 +215,28 @@ public class IntentionView extends ExtendedBaseView {
 
 					});
 				}
-				
+
 				/* 复制Offer */
 				Button copyBtn = new Button(StringConstants.COPY);
 				operationLayout.addComponent(copyBtn);
 				copyBtn.addStyleName("link erp-txt-blue");
 				copyBtn.addClickListener(e -> {
-					IntentionCopyView copyView = new IntentionCopyView(context, respondOffer);					
+					IntentionCopyView copyView = new IntentionCopyView(context, respondOffer);
 					UI.getCurrent().addWindow(copyView);
 				});
-				
+
 				return operationLayout;
 			}
 		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
 				"regardCounterparty", "profitCenter", "contractResourceRef", "commodity", "commodityNameCn", "quantity",
-				"price", "operationUser", "offerDate", "createDate", "action");
-		
+				"price", "operationUser", "offerDate", "createDate", "createBy", "action");
+
 		return filterTable;
 	}
-	
-	public void deleteOffer(OfferRespond respondOffer) {
+
+	public void deleteOffer(OfferResponse respondOffer) {
 
 		if (respondOffer.getContractId() != null) {
 			Contract contract = contractService.findById(respondOffer.getContractId());
@@ -254,7 +259,7 @@ public class IntentionView extends ExtendedBaseView {
 
 		searchBtn.addClickListener(e -> {
 			SearchOfferWindow window = context.getBean(SearchOfferWindow.class);
-			window.initData(offerRespond);
+			window.initData(offerRequest);
 			UI.getCurrent().addWindow(window);
 		});
 	}
@@ -270,8 +275,8 @@ public class IntentionView extends ExtendedBaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
-		container.addAll(respondOfferList);
+		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
+		container.addAll(offerResponses);
 	}
 
 	private CssLayout buildMenuBar() {
@@ -315,12 +320,12 @@ public class IntentionView extends ExtendedBaseView {
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
-			if (contractStatus.getStatusName().equals(offerRespond.getStatusName())) {
+			if (contractStatus.getStatusName().equals(offerRequest.getStatusName())) {
 				selectedItem.setChecked(false);
-				offerRespond.setStatusName(null);
+				offerRequest.setStatusName(null);
 			} else {
 				selectedItem.setChecked(true);
-				offerRespond.setStatusName(contractStatus.getStatusName());
+				offerRequest.setStatusName(contractStatus.getStatusName());
 			}
 
 			refresh();
@@ -335,9 +340,9 @@ public class IntentionView extends ExtendedBaseView {
 				item.setChecked(true);
 			}
 		}
-		offerRespond.clear();
-		offerRespond.setStatusName("Offer Draft");
-		offerRespond.setCreateBy(getCurrentUser().getId());
+		offerRequest.clear();
+		offerRequest.setStatusName("Offer Draft");
+		offerRequest.setCreateBy(getCurrentUser().getId());
 		refresh();
 	}
 
@@ -380,10 +385,10 @@ public class IntentionView extends ExtendedBaseView {
 		return ActionLayout;
 	}
 
-	public void search(OfferRespond offerRespond) {
+	public void search(OfferRequest offerRequest) {
 		container.removeAllItems();
-		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
-		container.addAll(respondOfferList);
+		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
+		container.addAll(offerResponses);
 
 	}
 

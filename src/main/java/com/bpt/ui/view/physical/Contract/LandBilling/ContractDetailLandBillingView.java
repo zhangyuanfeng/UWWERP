@@ -2,15 +2,28 @@ package com.bpt.ui.view.physical.Contract.LandBilling;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.StringJoiner;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.BLMapping;
+import com.bpt.entity.BLPool;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BLTransferService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -35,6 +48,14 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 	private Contract contract;
 	
 	private BLResourceMappingService blResourceMappingService;
+	
+	private BLPoolService blPoolService;
+	
+	private BLMappingService blMappingService;
+	
+	private BLDDMappingService blDDMappingService;
+	
+	private ContractInvoiceService contracctInvoiceService;
 		
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
@@ -46,6 +67,12 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		contract = new Contract();
 
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
+		
+		blPoolService = context.getBean(BLPoolService.class);
+		
+		blMappingService = context.getBean(BLMappingService.class); 
+		
+		blDDMappingService = context.getBean(BLDDMappingService.class); 
 
 		setCaption(StringConstants.BL);
 		setSizeFull();
@@ -73,6 +100,8 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 
 		table.setColumnHeader("blRef", StringConstants.BL_Ref);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
+		table.setColumnHeader("blStatus", StringConstants.BL_STATUS);
+		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		table.setColumnHeader("dischargePort", StringConstants.DISCHARGING_PORT);
@@ -91,6 +120,50 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 					return new Label();
 				}
 
+			}
+		});
+		
+		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Ladingbill elementData = (Ladingbill) itemId;
+				BLResourceMapping blmaping = blResourceMappingService.findByLadingbill(elementData);
+				if(blmaping!=null){
+					Contractresource resource = blmaping.getContractResource();
+					ContractInvoice invoice = contracctInvoiceService.findByResourceProPaymentMode(resource);
+					if(invoice!=null)
+						return new Label(invoice.getPaymentMode().getName());
+				} 
+				
+				return new Label();
+			}
+		});
+		
+		table.addGeneratedColumn("blStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Ladingbill elementData = (Ladingbill) itemId;
+				
+				BLPool blPool = blPoolService.findByLadingbill(elementData);
+				if(blPool==null){
+					BLMapping blMapping = blMappingService.findByChildBL(elementData);
+					if(blMapping!=null){
+						blPool = blPoolService.findByLadingbill(blMapping.getParentBL());
+					}
+				}
+				if(blPool==null){
+					List<Ladingbill> blList = blMappingService.findByParentBL(elementData);
+					for(Ladingbill bl:blList){
+						blPool = blPoolService.findByLadingbill(bl);
+						if(blPool!=null)
+							break;
+					}
+				}
+				if (blPool != null) {
+					return new Label(blPool.getStatus().getName());
+				} else {
+					return new Label("Issued");
+				}
 			}
 		});
 		
@@ -122,11 +195,27 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Ladingbill elementData = (Ladingbill) itemId;
-				if (elementData.getDischargePort() != null)
+				List<BLDDMapping> blDDList = blDDMappingService.findByBl(elementData);
+				if(blDDList.size()==0){
+					List<Ladingbill> blList = blMappingService.findByParentBL(elementData);
+					for(Ladingbill bl:blList){
+						blDDList.addAll(blDDMappingService.findByBl(bl));
+					}
+				}
+				if(blDDList.size()>0){
+					StringJoiner result = new StringJoiner("/");
+					for(BLDDMapping blDD:blDDList){
+						if(blDD.getDisportDeclaration()!=null&&blDD.getDisportDeclaration().getPort()!=null)
+							result.add(blDD.getDisportDeclaration().getPort().getName());
+					}
+					return new Label(result.toString());
+				}
+				else if (elementData.getDischargePort() != null){
 					return new Label(elementData.getDischargePort().getName());
-				else
+				}
+				else{
 					return new Label();
-
+				}
 			}
 		});
 
@@ -151,7 +240,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 			}
 		});
 
-		table.setVisibleColumns("blRef", "weight", "issueDate", "loadingPort", "dischargePort", "Action");
+		table.setVisibleColumns("blRef", "weight","blStatus", "issueDate", "loadingPort", "dischargePort", "Action");
 	}
 
 

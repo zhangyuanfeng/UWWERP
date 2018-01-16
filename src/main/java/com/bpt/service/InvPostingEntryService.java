@@ -18,17 +18,17 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.InvPostingEntry;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FinPostingLog;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
-import com.bpt.fin.integration.exception.FinIntegrationReveralInvNotPostedBeforeException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.InvPostingEntryRepo;
 import com.bpt.util.FinIntegrationUtil;
@@ -50,20 +50,15 @@ public class InvPostingEntryService {
 	@Autowired
 	private ContractInvoiceOffsetService cioSvc;
 	@Autowired
-	private ContractCostService ccSvc;
-	@Autowired
 	private ContractInvoiceDetailService cidSvc;
 
 	@Autowired
 	private ContractresourceService crSvc;
 	@Autowired
 	private FinIntegrationInvOppositeAccountCodeService fiioaSvc;
-	@Autowired
-	private ResourceComponentService rcSvc;
-	
 	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
 	
-	private String getSql(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds) {
+	private String getSql(Date startDate, Date endDate,List<InvPostingEntry> list, Integer ... statusIds) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		String action = " ";
 		String statusCond = " ";
@@ -104,7 +99,7 @@ public class InvPostingEntryService {
 		}
 		
 		return "SELECT "+
-			"pr.name as doc_type, "+
+			"'' as doc_type, "+
 			"ci.create_date as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
 			"res_ref.resource_ref as resource_no, "+
@@ -137,14 +132,14 @@ public class InvPostingEntryService {
 			"contract_invoice ci "+ 
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
-			"join item pr on pr.id = ci.payment_role "+
+//			"join item pr on pr.id = ci.payment_role "+
 			"left join (select ci.id, "+
 			//"cr.resource_ref, "+ 
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
 			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
-			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cc.amount*-1 else cc.amount end)) as inv_amount "+
+			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cid.amount*-1 else cid.amount end)) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
@@ -153,7 +148,7 @@ public class InvPostingEntryService {
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_value_stage = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
-			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' "+
+			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' and cse.event_id = "+ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId() +" "+
 			"left join ship on ship.id = cse.vessel_id "+
 			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
 			") res_ref on res_ref.id = ci.id  "+
@@ -166,35 +161,38 @@ public class InvPostingEntryService {
 			listCond;
 	}
 	
-	public void save(ArApIntegrationData data) {
+	public void save(InvPostingEntry data) {
 		invPostingEntryRepo.save(data);
 	}
 	
-	public void save(List<ArApIntegrationData> data) {
+	public void save(List<InvPostingEntry> data) {
 		invPostingEntryRepo.save(data);
 	}
 	
-	public List<ArApIntegrationData> findByPostFlag(Integer ... x){
-		List<ArApIntegrationData> ret = new ArrayList<ArApIntegrationData>();
+	public List<InvPostingEntry> findByPostFlag(Integer ... x){
+		List<InvPostingEntry> ret = new ArrayList<InvPostingEntry>();
 		for(Integer y :x){
 			ret.addAll(invPostingEntryRepo.findByPostFlag(y));
 		}
 		return ret;
 	}
 	
-	public List<ArApIntegrationData> findByPostFlagFailed(){
+	public List<InvPostingEntry> findByPostFlagFailed(){
 		return invPostingEntryRepo.findByPostFlagFailed();
 	}
 	
-	public List<ArApIntegrationData> findByInvDate(Date startDate, Date endDate,List<ArApIntegrationData> list, Integer ... statusIds){
+	public List<InvPostingEntry> findByInvDate(FinPostingLog log,Date startDate, Date endDate,List<InvPostingEntry> list, Integer ... statusIds){
 
 		
-		List<ArApIntegrationData> result = new ArrayList<ArApIntegrationData>();
+		List<InvPostingEntry> result = new ArrayList<InvPostingEntry>();
 		String qSql = getSql(startDate,endDate,list,statusIds);
-		RowMapper<ArApIntegrationData> rm = new BeanPropertyRowMapper<ArApIntegrationData>(ArApIntegrationData.class);
+		RowMapper<InvPostingEntry> rm = new BeanPropertyRowMapper<InvPostingEntry>(InvPostingEntry.class);
 		result = query.query(qSql,rm);
 		logger.debug(qSql);
-		for(ArApIntegrationData d : result){
+		for(InvPostingEntry d:result){
+			//set Log id
+			d.setLog(log);
+			
 			ContractInvoice ci = ciSvc.findByInvoiceRefAndStatus(d.getInvNo(),statusIds);
 			
 			List<ContractInvoiceDetail> cidList = cidSvc.findByContractInvoice(ci);
@@ -219,12 +217,12 @@ public class InvPostingEntryService {
 					 // Counter party resource number
 				}
 				
-//				String qtyPName = cc.getQuantityPeriodName();
-//				if(qtyName == null){
-//					qtyName = "Contract Value";
-//				}
-//				rcSvc.findByContractresourceAndComponentNameAndPriceComponent(cr, componentName, PriceIndexEnum.getInstance().DMT.)
-//				d.setBlQuantity();
+				if(d.getRoleId()==1){//buy
+					d.setDocType("AP");
+				}else{//sell
+					d.setDocType("AR");
+				}
+				
 				
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
@@ -233,74 +231,120 @@ public class InvPostingEntryService {
 				
 				// get the posted record that need to be reversed
 				List<ContractInvoiceOffset> linkedInvs = cioSvc.findByContractInvoice(ci);
-				
+				List<ContractInvoiceOffset> rmInvs = new ArrayList<ContractInvoiceOffset> ();
 				if(linkedInvs.size()>0){ // has reversal
-					
-					ContractInvoiceOffset invReversal = null;
-					if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).count()>0){
-						linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()).findFirst().get();
-					}
-					if(invReversal == null){ // not found - look for provisional else using adjustment invoice
-						if(linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).count()>0){
-							invReversal = linkedInvs.stream().filter(x->x.getLinkContractInvoice().getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()).findFirst().get();
+					// reversal are the ones need to fill in the exinvno and exinvamt
+					for(ContractInvoiceOffset offsetInv : linkedInvs){
+						
+						if(offsetInv.getContractInvoice().getInvoiceRef().contains("P1708028SSF")){
+							System.out.println("XX");
+						}
+						
+						offsetInv.getLinkContractInvoice();
+						//if the invoice at this level appeared at any further deeper level, should be removed
+						List<ContractInvoice> otherLinkedInvs = new ArrayList<ContractInvoice>();
+						otherLinkedInvs = linkedInvs.stream().filter(x->!x.getId().equals(offsetInv.getId())).map(x->x.getLinkContractInvoice()).collect(Collectors.toList());
+						
+						boolean chk = false;
+						for(ContractInvoice other : otherLinkedInvs){
+							 chk = chk||checkIfAppearInOthers(offsetInv.getLinkContractInvoice(), other);
+						}
+						if(chk){
+							rmInvs.add(offsetInv);
 						}
 						
 					}
 					
-					if(invReversal!=null){
-						ArApIntegrationData reversalData = invPostingEntryRepo.findByInvNoAndAction(invReversal.getLinkContractInvoice().getInvoiceRef(), "M");
-						if(reversalData!=null){
-							d.setExInvNo(reversalData.getInvNo());
-							d.setExInvAmt(reversalData.getOriginalAMT());
-							
-							// adjust amount by looking at the linked invoice - finance require linked invoice amount to be added.
-							BigDecimal original = FinIntegrationUtil.getOriginalAmount(d, reversalData);
-							
-							if(original.compareTo(new BigDecimal("0"))<0){ // negative
-								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName());
-								BigDecimal originalPos = original.negate();
-								d.setOriginalAMT(originalPos);
-								d.setOriginalAMTExTax(originalPos);
-								d.setLocalAMT(originalPos);
-								d.setLocalAMTExTax(originalPos);
-							}else{
-								d.setDocType(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName());
-								d.setOriginalAMT(original);
-								d.setOriginalAMTExTax(original);
-								d.setLocalAMT(original);
-								d.setLocalAMTExTax(original);
-							}
-						}else{
-							//possible that the reversal data is not recorded in the system yet.
-							throw new FinIntegrationReveralInvNotPostedBeforeException();
-						}
-						
-					}else{
-						throw new FinIntegrationReveralInvNotPostedBeforeException();
-					}
+					// remove invoices -  the offset is only apply to the latest invoice
+					linkedInvs.removeAll(rmInvs);
 				}
+				
+				if(linkedInvs.size()>0){
+				
+					String[] exInvsNo = new String[linkedInvs.size()];
+					
+					BigDecimal[] exInvsAmt = new BigDecimal[linkedInvs.size()];
+					
+				
+					for(int i = 0; i< linkedInvs.size();i++){
+						exInvsNo[i]=linkedInvs.get(i).getLinkContractInvoice().getInvoiceRef();
+					
+						BigDecimal amt = getOffsetAmt(linkedInvs.get(i));
+						
+						exInvsAmt[i] = amt;	
+					
+					}
+					StringJoiner invNoSj = new StringJoiner(";");
+					StringJoiner amtNoSj = new StringJoiner(";");
+					for(String invRef : exInvsNo){
+						invNoSj.add(invRef);
+					}
+					
+					for(BigDecimal amt : exInvsAmt){
+						amtNoSj.add(amt.toString());
+					}
+					
+					d.setExInvNo(invNoSj.toString());
+					d.setExInvAmt(amtNoSj.toString());
+					
+				}
+					
 				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 				
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
-					| FinIntegrationReveralInvNotPostedBeforeException
+					//| FinIntegrationReveralInvNotPostedBeforeException
 					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException e) {
 				d.setPostFlag(e.getErrorCode());
 			} catch (NoSuchMethodException | SecurityException ex){
 				d.setPostFlag(PostFlagConst.UNDEFINED);
 			}
-//			try{
-//				invPostingEntryRepo.save(d);
-//			}catch(DataIntegrityViolationException de){
-//				de.printStackTrace();
-//			}
 			
 		}
 		
 		return result;
 	}
+	
+	private BigDecimal getOffsetAmt(ContractInvoiceOffset cio){
+		BigDecimal amt = cio.getAmount();
 		
-	public ArApIntegrationData findByInvNoAndAction(String invNo,String action){
+		ContractInvoice ci = cio.getLinkContractInvoice();
+		
+		List<ContractInvoiceOffset> subOffset = cioSvc.findByContractInvoice(ci);
+		if(subOffset != null && subOffset.size()>0){
+			
+			for(ContractInvoiceOffset sub : subOffset){
+				amt = amt.add(sub.getAmount());
+			}
+			
+			
+		}
+		
+		return amt;
+		
+		
+	}
+	
+	
+	private boolean checkIfAppearInOthers(ContractInvoice searchInvoice, ContractInvoice otherInvs){
+		boolean ret = false;
+		
+		if(searchInvoice.getId().equals(otherInvs.getId())){
+			ret = true;
+		}else if(cioSvc.findByContractInvoice(otherInvs).size()==0){
+			ret = false;
+		}else{
+			for(ContractInvoice s :cioSvc.findByContractInvoice(otherInvs).stream().map(x->x.getLinkContractInvoice()).collect(Collectors.toList())){
+				ret = ret||checkIfAppearInOthers(searchInvoice,s);
+			}
+		}
+		
+		return ret;
+	}
+	
+
+	
+	public InvPostingEntry findByInvNoAndAction(String invNo,String action){
 		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
 
 	}

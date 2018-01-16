@@ -186,6 +186,28 @@ public class Contract implements Serializable, BaseEntity {
 	@Column(name = "signed_date")
 	private Date signedDate;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public Contract() {
 	}
 
@@ -779,6 +801,16 @@ public class Contract implements Serializable, BaseEntity {
 			if (other.signedDate != null)
 				return false;
 		} else if (!signedDate.equals(other.signedDate))
+			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
 			return false;
 		return true;
 	}

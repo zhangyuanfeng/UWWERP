@@ -6,8 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.BLTransfer;
-import com.bpt.entity.Contract;
 import com.bpt.entity.MarketCalendar;
 
 @Repository

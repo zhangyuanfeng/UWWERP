@@ -43,15 +43,12 @@ public class BLTransferService {
 
 		// 这里记得使用Id来比较哦，因为bLTransfer中的status可能是创建后设置id生成的，而非从数据库查询得到的
 		if (bLTransfer.getStatus().getId() == ItemEnum.getInstance().BL_TRANSFER_STATUS_APPROVED.getId()) {
-			bLPoolStatus = ItemEnum.getInstance().BL_IN_TRANSIT.getItem();
+			bLPoolStatus = ItemEnum.getInstance().BL_COMPLETED.getItem();
 		} else if (bLTransfer.getStatus().getId() == ItemEnum.getInstance().BL_TRANSFER_STATUS_REJECTED.getId()) {
-			bLPoolStatus = ItemEnum.getInstance().BL_USABLE.getItem();
+			bLPoolStatus = ItemEnum.getInstance().BL_RECEIVED.getItem();
 		} else if (bLTransfer.getStatus().getId() == ItemEnum.getInstance().BL_TRANSFER_STATUS_PENDING_APPROVE
 				.getId()) {
 			bLPoolStatus = ItemEnum.getInstance().BL_PENDING_APPROVAL.getItem();
-		} else if (bLTransfer.getStatus().getId() == ItemEnum.getInstance().BL_TRANSFER_STATUS_COSTOMER_RECIVED
-				.getId()) {
-			bLPoolStatus = ItemEnum.getInstance().BL_COMPLETED.getItem();
 		}
 
 		if (bLPoolStatus == null) {
@@ -61,8 +58,10 @@ public class BLTransferService {
 		List<BLTransferMapping> bLTransferMappings = bLTransferMappingService.findByBLTransferMapping(bLTransfer);
 		for (BLTransferMapping bLTransferMapping : bLTransferMappings) {
 			BLPool bLPool = bLPoolService.findByLadingbill(bLTransferMapping.getLadingBillId());
-			bLPool.setStatus(bLPoolStatus);
-			bLPoolService.save(bLPool);
+			if(bLPool!=null){
+				bLPool.setStatus(bLPoolStatus);
+				bLPoolService.save(bLPool);
+			}
 		}
 	}
 

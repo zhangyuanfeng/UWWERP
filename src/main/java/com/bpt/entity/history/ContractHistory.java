@@ -167,6 +167,28 @@ public class ContractHistory implements BaseEntityHistory {
 	@Column(name = "signed_date")
 	private Date signedDate;
 
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
 	public ContractHistory() {
 	}
 
@@ -683,6 +705,8 @@ public class ContractHistory implements BaseEntityHistory {
 			this.longTermContractId = null;
 
 		this.signedDate = contract.getSignedDate();
+		this.databaseId =contract.getDatabaseId();
+		this.databaseName = contract.getDatabaseName();
 	}
 
 }

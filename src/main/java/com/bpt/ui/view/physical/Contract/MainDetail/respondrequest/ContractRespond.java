@@ -39,6 +39,8 @@ public class ContractRespond {
 	private String shipName;
 	// 合同方
 	private String counterParty;
+	
+	private String regardAs;
 	// 代理
 	private String broker;
 	// 合同类型
@@ -58,6 +60,8 @@ public class ContractRespond {
 	// 部门
 	private String teamName;
 
+	private String lastLC;
+	
 	// 查询意向时间时用到的一个时间段(from..to..)
 	private Date offerFromDate;
 	private Date offerToDate;
@@ -111,6 +115,16 @@ public class ContractRespond {
 
 	public String getStatusName() {
 		return statusName;
+	}
+	
+	
+
+	public String getRegardAs() {
+		return regardAs;
+	}
+
+	public void setRegardAs(String regardAs) {
+		this.regardAs = regardAs;
 	}
 
 	public void setStatusName(String statusName) {
@@ -332,6 +346,14 @@ public class ContractRespond {
 
 	public void setLaycanMonth(Date laycanMonth) {
 		this.laycanMonth = laycanMonth;
+	}
+
+	public String getLastLC() {
+		return lastLC;
+	}
+
+	public void setLastLC(String lastLC) {
+		this.lastLC = lastLC;
 	}
 
 

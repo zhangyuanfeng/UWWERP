@@ -133,7 +133,7 @@ public class CertOfAnalysis extends CertFile {
 		if (ObjectUtils.isEmpty(arrList))
 			return ;
 		
-		DecimalFormat df = new DecimalFormat("#########.000");
+		DecimalFormat df = new DecimalFormat("#########.###");
 		
 		index = 0;
 		for (List<BigDecimal> arr : arrList) {
@@ -148,11 +148,11 @@ public class CertOfAnalysis extends CertFile {
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :
 				tmp.put("${chemicalParam}", code);
-				tmp.put("${chemicalValue}", value.toString());
+				tmp.put("${chemicalValue}", df.format(value));
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 				tmp.put("${physicalParam}", code);
-				tmp.put("${physicalValue}", value.toString());
+				tmp.put("${physicalValue}", df.format(value));
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
 				break;
 			default :

@@ -13,25 +13,32 @@ import com.bpt.repository.ResourceComponentPenaltyRepository;
 public class ResourceComponentPenaltyService {
 
 	@Autowired
-	private ResourceComponentPenaltyRepository  resourceComponentPenaltyRepository;
-	
-	public List<ResourceComponentPenalty> findByResourceComponent(ResourceComponent resourceComponent){
+	private ResourceComponentPenaltyRepository resourceComponentPenaltyRepository;
+
+	public ResourceComponentPenalty findById(Integer id) {
+		return resourceComponentPenaltyRepository.findOne(id);
+	}
+
+	public ResourceComponentPenalty findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return resourceComponentPenaltyRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
+	public List<ResourceComponentPenalty> findByResourceComponent(ResourceComponent resourceComponent) {
 		return resourceComponentPenaltyRepository.findByResourceComponent(resourceComponent);
-		
+
 	}
-	
-	public ResourceComponentPenalty save(ResourceComponentPenalty resourceComponentPenalty){
+
+	public ResourceComponentPenalty save(ResourceComponentPenalty resourceComponentPenalty) {
 		return resourceComponentPenaltyRepository.save(resourceComponentPenalty);
-			
+
 	}
-	
-	public void delete(ResourceComponentPenalty resourceComponentPenalty){
+
+	public void delete(ResourceComponentPenalty resourceComponentPenalty) {
 		resourceComponentPenaltyRepository.delete(resourceComponentPenalty);
 	}
-	
+
 	public void deleteByResourceComponent(ResourceComponent resourceComponent) {
 		resourceComponentPenaltyRepository.deleteByResourceComponent(resourceComponent);
 	}
 
-	
 }

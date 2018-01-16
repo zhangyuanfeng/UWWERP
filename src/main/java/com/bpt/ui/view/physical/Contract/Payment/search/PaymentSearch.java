@@ -30,6 +30,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -211,7 +212,7 @@ public class PaymentSearch extends CustomComponent {
 
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(contractPayment);
-					browsePaymentWindow.setWidth("1500");
+					browsePaymentWindow.setWidth("100%");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
 				Button uploadBtn = new Button("Upload");
@@ -256,6 +257,14 @@ public class PaymentSearch extends CustomComponent {
 								// 数据主键
 								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list();
 
+						paymentHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("TTPaymentConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "Payment")
+								// 数据主键
+								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list());
+
 						for (HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
@@ -264,11 +273,41 @@ public class PaymentSearch extends CustomComponent {
 					});
 
 				}
+				
+				if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET
+						&& paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_COMPLETED) {
+					ConfirmButton revokeButton = new ConfirmButton(StringConstants.REVOKE,
+							StringConstants.CONFIRM_REVOKE);
+
+					revokeButton.addClickListener(e -> {
+						if (paymentResponse.getPaymentId() == null) {
+							NotificationUtil.error("PaymentId is null.");
+
+							return;
+						}
+						ContractPayment payment = contractPaymentService.findById(paymentResponse.getPaymentId());
+						if (payment == null) {
+							NotificationUtil.error("The Payment is null or not find.");
+							return;
+						} else {
+							Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_RECEIEVED);
+							ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
+							p.setPaymentStatus(item);
+							contractPaymentService.save(p);
+
+							refresh(item);
+						}
+					});
+					
+					revokeButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(revokeButton);
+				}
 
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_COMPLETED
 						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_CANCEL
-						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_REQUEST) {
+						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_REQUEST
+						&& paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_RECEIEVED) {
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
 							StringConstants.CONFIRM_CANCEL);
 
@@ -294,6 +333,24 @@ public class PaymentSearch extends CustomComponent {
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 				}
+
+				// 目前只针对付款
+				if (contractPayment.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())
+						&& (contractPayment.getPaymentStatus()
+								.equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
+								|| contractPayment.getPaymentStatus()
+										.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
+					ConfirmButton pendingCancelButton = new ConfirmButton(StringConstants.PENDING_Cancel);
+					pendingCancelButton.setInfo("Do you want to pending cancel this payment?");
+					pendingCancelButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(pendingCancelButton);
+					pendingCancelButton.addClickListener(e -> {
+						// 开启审批流程
+						contractPaymentService.pendingCancelPayment(contractPayment);
+						// 刷新数据
+						updateData();
+					});
+				}
 				return operationLayout;
 			}
 		});
@@ -312,8 +369,8 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		table.setColumnHeader("roleName", StringConstants.USER_ROLE);
-		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("settlementCompanyCode", StringConstants.Settlement_Counterparty);
+		table.setColumnHeader("counterCompanyCode", StringConstants.PAYMENTCOUNTERPARTY);
+		table.setColumnHeader("settlementCompanyCode", StringConstants.CONTRACT_SETTLEMENT_COUNTERPARTY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);

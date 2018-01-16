@@ -21,7 +21,7 @@ public interface DerivativeProductRepository extends CrudRepository<DerivativePr
 	
 	public List<DerivativeProduct> findByFutureGroup(Integer futureGroup);
 	
-	@Query("select t from DerivativeProduct t where SUBSTRING(t.productCode, -4) = ?1 and t.futureGroup = ?2 order by t.id desc")
+	@Query("select t from DerivativeProduct t where SUBSTRING(t.productName, -4) = ?1 and t.futureGroup = ?2 order by t.id desc")
 	public List<DerivativeProduct> findByDateAndFutureGroup(String date, Integer futureGroup);
 	
 	public List<DerivativeProduct> findAll();

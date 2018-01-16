@@ -138,6 +138,40 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Column(name = "dhl")
 	private String dhl;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "confirm_lc_bank_id")
+	private Company confirmLcBank;
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
+	public Company getConfirmLcBank() {
+		return confirmLcBank;
+	}
+
+	public void setConfirmLcBank(Company confirmLcBank) {
+		this.confirmLcBank = confirmLcBank;
+	}
+
 	public Set<ContractEventFile> getContractEventFileList() {
 		return contractEventFileList;
 	}
@@ -519,6 +553,16 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 			if (other.dhl != null)
 				return false;
 		} else if (!dhl.equals(other.dhl))
+			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
 			return false;
 		return true;
 	}

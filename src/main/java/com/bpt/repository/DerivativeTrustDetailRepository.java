@@ -17,8 +17,8 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and p.trust_total_amount is not null order by trade_date desc limit 1", nativeQuery = true)
 	public DerivativeTrustDetail findLastTradeDateByTrust(Integer account);
 	
-	@Query(value="SELECT * FROM derivative_trust_detail p where p.trade_date = ?1 and p.trust_id = ?2 and p.trust_total_amount is not null order by trade_date desc limit 1", nativeQuery = true)
-	public DerivativeTrustDetail findOneByTradeDateAndTrustAndTotalAmount(Date TradeDate, Integer account);
+	@Query(value="SELECT * FROM derivative_trust_detail p where p.trade_date < str_to_date(?1,'%Y%m%d') and p.trust_id = ?2 and p.gc_amount > 0 order by trade_date desc limit 1", nativeQuery = true)
+	public DerivativeTrustDetail findOneByTradeDateAndTrustAndTotalAmount(String TradeDate, Integer account);
 	
 	@Query(value="SELECT * FROM derivative_trust_detail p where p.trust_id = ?1 and trade_date < str_to_date(?2,'%Y%m%d') and p.leverage is not null order by trade_date desc limit 1", nativeQuery = true)
 	public DerivativeTrustDetail findLastByTradeDateAndDerivativeTrust(Integer account,String date);
@@ -31,6 +31,9 @@ public interface DerivativeTrustDetailRepository extends CrudRepository<Derivati
 	
 	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumManageFeeByTrust(Integer account);
+	
+	@Query(value="SELECT SUM(manage_fee) FROM derivative_trust_detail p where trade_date < str_to_date(?1,'%Y%m%d') and p.trust_id = ?2", nativeQuery = true)
+	public BigDecimal findSumManageFeeByDateTrust(String TradeDate, Integer account);
 	
 	@Query(value="SELECT SUM(trust_fee) FROM derivative_trust_detail p where p.trust_id = ?1", nativeQuery = true)
 	public BigDecimal findSumTrustFeeByTrust(Integer account);

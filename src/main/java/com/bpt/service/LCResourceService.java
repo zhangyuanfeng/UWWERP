@@ -1,7 +1,6 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
@@ -43,7 +42,7 @@ public class LCResourceService {
 	}
 
 	public List<Letterofcredit> findIssuedLCByContractOrderByRequestDate(Contract contract) {
-		List<Item> statusList = new Vector();
+		List<Item> statusList = new Vector<>();
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		statusList.add(issued);
@@ -57,7 +56,7 @@ public class LCResourceService {
 	}
 	
 	public List<Letterofcredit> findIssuedLCByResouce(Contractresource contractresouce) {
-		List<Item> statusList = new Vector();
+		List<Item> statusList = new Vector<>();
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		statusList.add(issued);
@@ -71,7 +70,7 @@ public class LCResourceService {
 	}
 
 	public List<Letterofcredit> findIssuedLCByContractOrderByLcDate(Contract contract) {
-		List<Item> statusList = new Vector();
+		List<Item> statusList = new Vector<>();
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
 		statusList.add(issued);
@@ -124,7 +123,7 @@ public class LCResourceService {
 	}
 	
 	public List<LcResourceMapping> findByResource(String resourceRef) {
-		return lcResourceRepository.findByResource("%" + resourceRef + "%");
+		return lcResourceRepository.findByResourceRef("%" + resourceRef + "%");
 
 	}
 

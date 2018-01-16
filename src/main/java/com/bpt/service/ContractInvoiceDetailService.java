@@ -9,9 +9,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
@@ -36,8 +34,12 @@ public class ContractInvoiceDetailService {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
-	
+
 	private final Logger logger = LoggerFactory.getLogger(ContractRemindServiceDelegate.class);
+
+	public ContractInvoiceDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractInvoiceDetailRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
 
 	public ContractInvoiceDetail findById(Integer id) {
 		return contractInvoiceDetailRepository.findById(id);
@@ -278,7 +280,7 @@ public class ContractInvoiceDetailService {
 		// 定义集合
 		List<ContractInvoice> contractInvoices = new ArrayList<ContractInvoice>();
 
-		RowMapper<Integer> rowMapper = new BeanPropertyRowMapper<Integer>(Integer.class);
+		//RowMapper<Integer> rowMapper = new BeanPropertyRowMapper<Integer>(Integer.class);
 		StringBuffer sql = new StringBuffer("SELECT DISTINCT id.invoice_id FROM contract_invoice_detail id "
 				+ " LEFT JOIN notice_debet_detail nd ON id.invoice_id = nd.invoice_id "
 				+ " LEFT JOIN contract_invoice i ON i.id = id.invoice_id"

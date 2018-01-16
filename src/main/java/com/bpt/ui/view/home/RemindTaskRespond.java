@@ -19,11 +19,15 @@ public class RemindTaskRespond {
 
 	private String lcStatus;
 
-	private Date lcDueDate;
+	private String lcDueDate;
 
 	private String ciqStatus;
 
-	private Date ciqDueDate;
+	private String ciqDueDate;
+
+	private String ivStatus;
+
+	private String ivDueDate;
 
 	private String vessel;
 
@@ -91,20 +95,36 @@ public class RemindTaskRespond {
 		this.taskTime = taskTime;
 	}
 
-	public Date getLcDueDate() {
+	public String getLcDueDate() {
 		return lcDueDate;
 	}
 
-	public void setLcDueDate(Date lcDueDate) {
+	public void setLcDueDate(String lcDueDate) {
 		this.lcDueDate = lcDueDate;
 	}
 
-	public Date getCiqDueDate() {
+	public String getCiqDueDate() {
 		return ciqDueDate;
 	}
 
-	public void setCiqDueDate(Date ciqDueDate) {
+	public void setCiqDueDate(String ciqDueDate) {
 		this.ciqDueDate = ciqDueDate;
+	}
+
+	public String getIvStatus() {
+		return ivStatus;
+	}
+
+	public void setIvStatus(String ivStatus) {
+		this.ivStatus = ivStatus;
+	}
+
+	public String getIvDueDate() {
+		return ivDueDate;
+	}
+
+	public void setIvDueDate(String ivDueDate) {
+		this.ivDueDate = ivDueDate;
 	}
 
 	public String getVessel() {

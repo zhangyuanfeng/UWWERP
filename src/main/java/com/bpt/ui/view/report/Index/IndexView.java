@@ -22,6 +22,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PersonalizeColumn;
+import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PersonalizeColumnService;
@@ -271,6 +272,9 @@ public class IndexView extends CustomComponent implements BaseView {
 				filterTable.addColumnOperation(entry.getKey(), false, false, true, false);
 		}
 
+		PersonalizeConfigure personalizeConfigure = new PersonalizeConfigure();
+		personalizeConfigure.setPattern("#,##0.0#");
+		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
@@ -293,6 +297,8 @@ public class IndexView extends CustomComponent implements BaseView {
 				}
 			}
 		});
+		
+		
 
 		container.addAll(tabsDatas);
 		return filterTable;

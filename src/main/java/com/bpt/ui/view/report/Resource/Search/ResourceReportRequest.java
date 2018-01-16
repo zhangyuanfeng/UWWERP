@@ -22,100 +22,113 @@ public class ResourceReportRequest {
 
 	@Autowired
 	private ReportRepository reportRepository;
-	
+
 	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
 			.replace("file:", "") + File.separator;
 
-	public List<Map<String, Object>>  queryContract(ResourceReportRespond resourceReportRespond) {
+	public List<Map<String, Object>> queryContract(ResourceReportRespond resourceReportRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		SimpleDateFormat sdfYYMM = new SimpleDateFormat("yyMM");
 		String fileName = StringConstants.Resource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
 		sql = sql + " where 1=1 ";
-		
-		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR "
-				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
+
+		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR " + getCurrentUser().getId()
+				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
-		
-		if(resourceReportRespond == null){
+
+		if (resourceReportRespond == null) {
 			return reportRepository.findMapObj(sql);
 		}
-		
-		if(resourceReportRespond.getContractRef()!=null){
-			sql = sql + " and (cpidTocsid.contract_id like '"+resourceReportRespond.getContractRef()
-			+"%' or contractall.contract_id like '"+resourceReportRespond.getContractRef()+"%')";
-		}
-		
-		if(resourceReportRespond.getContractResourceRef()!=null){
-			sql = sql + " and contractresource.resource_ref like '"+resourceReportRespond.getContractResourceRef()+"%'";
-		}
-		
-		if(resourceReportRespond.getCommodity()!=null){
-			sql = sql + " and commodity.group_id = "+resourceReportRespond.getCommodity().getId();
-		}
-		
-		if(resourceReportRespond.getCommodityGroup()!=null){
-			sql = sql + " and commodity.description = '"+resourceReportRespond.getCommodityGroup()+"'";
-		}
-		
-		if(resourceReportRespond.getCounterParty()!=null){
-			sql = sql + " and (cpidTocsid.counterparty_id = "+resourceReportRespond.getCounterParty().getId()+"  or contractall.counterparty_id = "+resourceReportRespond.getCounterParty().getId()+" )";
-		}
-		
-		if(resourceReportRespond.getRegardAs()!=null){
-			sql = sql + " and (cpidTocsid.regard_counterparty_id = "+resourceReportRespond.getRegardAs().getId()+"  or contractall.regard_counterparty_id = "+resourceReportRespond.getRegardAs().getId()+" )";			
+
+		if (resourceReportRespond.getContractRef() != null) {
+			sql = sql + " and (cpidTocsid.contract_id like '" + resourceReportRespond.getContractRef()
+					+ "%' or contractall.contract_id like '" + resourceReportRespond.getContractRef() + "%')";
 		}
 
-		if(resourceReportRespond.getOperationUser()!=null){
-			sql = sql + " and (cpidTocsid.operation_user_id = "+resourceReportRespond.getOperationUser().getId()+"  or contractall.operation_user_id = "+resourceReportRespond.getOperationUser().getId()+" )";			
+		if (resourceReportRespond.getContractResourceRef() != null) {
+			sql = sql + " and contractresource.resource_ref like '" + resourceReportRespond.getContractResourceRef()
+					+ "%'";
 		}
-		
-		if(resourceReportRespond.getPorfitCenter()!=null){
-			sql = sql + " and (cpidTocsid.profit_center_id = "+resourceReportRespond.getPorfitCenter().getId()+"  or contractall.profit_center_id = "+resourceReportRespond.getPorfitCenter().getId()+" )";				
+
+		if (resourceReportRespond.getCommodity() != null) {
+			sql = sql + " and commodity.group_id = " + resourceReportRespond.getCommodity().getId();
 		}
-		
-		if(resourceReportRespond.getSold()!=null){
-			if(resourceReportRespond.getSold().equals("Sold")){
+
+		if (resourceReportRespond.getCommodityGroup() != null) {
+			sql = sql + " and commodity.description = '" + resourceReportRespond.getCommodityGroup() + "'";
+		}
+
+		if (resourceReportRespond.getCounterParty() != null) {
+			sql = sql + " and (cpidTocsid.counterparty_id = " + resourceReportRespond.getCounterParty().getId()
+					+ "  or contractall.counterparty_id = " + resourceReportRespond.getCounterParty().getId() + " )";
+		}
+
+		if (resourceReportRespond.getRegardAs() != null) {
+			sql = sql + " and (cpidTocsid.regard_counterparty_id = " + resourceReportRespond.getRegardAs().getId()
+					+ "  or contractall.regard_counterparty_id = " + resourceReportRespond.getRegardAs().getId() + " )";
+		}
+
+		if (resourceReportRespond.getOperationUser() != null) {
+			sql = sql + " and (cpidTocsid.operation_user_id = " + resourceReportRespond.getOperationUser().getId()
+					+ "  or contractall.operation_user_id = " + resourceReportRespond.getOperationUser().getId() + " )";
+		}
+
+		if (resourceReportRespond.getPorfitCenter() != null) {
+			sql = sql + " and (cpidTocsid.profit_center_id = " + resourceReportRespond.getPorfitCenter().getId()
+					+ "  or contractall.profit_center_id = " + resourceReportRespond.getPorfitCenter().getId() + " )";
+		}
+
+		if (resourceReportRespond.getSold() != null) {
+			if (resourceReportRespond.getSold().equals("Sold")) {
 				sql = sql + " and cpidTocsid.id is not null";
-			}else{
+			} else {
 				sql = sql + " and cpidTocsid.id is null";
 			}
 		}
-		
-		if(resourceReportRespond.getMonth()!=null){
-			String yymm = sdfYYMM.format(resourceReportRespond.getMonth());
-			sql = sql + " and contractresource.resource_ref like '%"+yymm+"%'";
+
+		// 以下有点特殊，如果输入了资源月份的起始或者截至日期，则只搜索进口资源，因为出口资源没有月份标识。
+		if (resourceReportRespond.getResourceMonthStart() != null) {
+			String resourceMonthStart = sdfYYMM.format(resourceReportRespond.getResourceMonthStart());
+			sql = sql + " and crt.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 2 FOR 4) >= '"
+					+ resourceMonthStart + "'";
 		}
-		
-		if(resourceReportRespond.getLaycanFromDate()!=null){
+
+		if (resourceReportRespond.getResourceMonthEnd() != null) {
+			String resourceMonthEnd = sdfYYMM.format(resourceReportRespond.getResourceMonthEnd());
+			sql = sql + " and crt.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 2 FOR 4) <= '"
+					+ resourceMonthEnd + "'";
+		}
+
+		if (resourceReportRespond.getLaycanFromDate() != null) {
 			String yymmdd = sdf.format(resourceReportRespond.getLaycanFromDate());
-			sql = sql + " and contractresource.laycan_start_date >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+			sql = sql + " and contractresource.laycan_start_date >= str_to_date('" + yymmdd + "','%Y-%m-%d')";
 		}
-		
-		if(resourceReportRespond.getLaycanToDate()!=null){
+
+		if (resourceReportRespond.getLaycanToDate() != null) {
 			String yymmdd = sdf.format(resourceReportRespond.getLaycanToDate());
-			sql = sql + " and contractresource.laycan_start_date <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+			sql = sql + " and contractresource.laycan_start_date <= str_to_date('" + yymmdd + "','%Y-%m-%d')";
 		}
-		
-		if(resourceReportRespond.getBlFromDate()!=null){
+
+		if (resourceReportRespond.getBlFromDate() != null) {
 			String yymmdd = sdf.format(resourceReportRespond.getBlFromDate());
-			sql = sql + " and bls.issue_date  >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+			sql = sql + " and bls.issue_date  >= str_to_date('" + yymmdd + "','%Y-%m-%d')";
 		}
-		
-		if(resourceReportRespond.getBlToDate()!=null){
+
+		if (resourceReportRespond.getBlToDate() != null) {
 			String yymmdd = sdf.format(resourceReportRespond.getBlToDate());
-			sql = sql + " and bls.issue_date  <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+			sql = sql + " and bls.issue_date  <= str_to_date('" + yymmdd + "','%Y-%m-%d')";
 		}
-		
-		if(resourceReportRespond.getDeclearDisport()!=null){
-			if(resourceReportRespond.getDeclearDisport().equalsIgnoreCase("Decleared")){
+
+		if (resourceReportRespond.getDeclearDisport() != null) {
+			if (resourceReportRespond.getDeclearDisport().equalsIgnoreCase("Decleared")) {
 				sql = sql + " and ddinfo.info is not null ";
-			}else{
+			} else {
 				sql = sql + " and ddinfo.info is null ";
 			}
 		}
-	
+
 		return reportRepository.findMapObj(sql);
 
 	}

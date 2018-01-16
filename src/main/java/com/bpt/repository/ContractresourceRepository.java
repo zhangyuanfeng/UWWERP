@@ -24,6 +24,8 @@ import com.bpt.entity.Item;
 public interface ContractresourceRepository
 		extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
 
+	public Contractresource findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
 	public Contractresource findById(Integer id);
 
 	public Contractresource findByResourceRef(String resourceRef);
@@ -39,10 +41,14 @@ public interface ContractresourceRepository
 
 	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
 
+	@Query("select c from Contractresource c where c.counterpartyResourceId = ?1 AND c.contract.statusId in ?2 ")
+	public List<Contractresource> findByCounterpartyActiveResourceId(Integer contractresourceId,
+			List<ContractStatus> statusList);
+
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity);
 
-	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.contract.statusId in ?3 ")
 	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity,
 			List<ContractStatus> statusList);
 
@@ -63,4 +69,7 @@ public interface ContractresourceRepository
 	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
 	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId,
 			@Param("resourceRef") String resourceRef);
+
+	@Query("select r from Contractresource r where r.id in ?1 ")
+	public List<Contractresource> findByIds(List<Integer> ids);
 }

@@ -1,0 +1,140 @@
+package com.bpt.fin.integration;
+
+import java.lang.reflect.InvocationTargetException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
+
+import org.activiti.engine.delegate.DelegateExecution;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+
+import com.bpt.entity.InvPostingEntry;
+import com.bpt.entity.FinPostingLog;
+import com.bpt.service.FinPostingLogService;
+import com.bpt.service.InvPostingEntryService;
+import com.constant.FinIntegrationConst;
+import com.constant.ItemEnum;
+import com.constant.PostFlagConst;
+@Configuration
+public class InvPostingGenerator implements FinGenerator{// implements JavaDelegate {
+	
+	@Autowired
+	private InvPostingEntryService svc;
+	@Autowired
+	private FinPostingLogService finPostingLogSvc;
+	private final Logger logger = LoggerFactory.getLogger(InvPostingGenerator.class);
+	
+	// an invoice should only appear twice at most - confirmed and cancel (if there is any)
+	
+	public void process(Date startDate, Date endDate){
+		// starting a log
+		FinPostingLog log = finPostingLogSvc.startNewLog("INVOICE", startDate, endDate);
+		Date da = new Date();
+		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		String subDateFolder = sdf.format(da);
+		
+		//process the confirmed
+		List<InvPostingEntry>confirmedList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
+		svc.save(confirmedList);
+		//process the failed
+ 		List<InvPostingEntry>failedList = svc.findByPostFlagFailed();
+ 		//find latest info for failed list
+ 		List<InvPostingEntry>updateFailedList = svc.findByInvDate(log,null,null,failedList,null);
+		//update everything except id
+ 		for(InvPostingEntry toSave : updateFailedList){
+ 			toSave.setId(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getId());
+ 			toSave.setAction(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getAction());
+ 			svc.save(toSave);
+ 		}
+ 		//generate file
+ 		generateFile(subDateFolder,svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+		
+ 		//process the cancel - if invoice is cancel in the system. 
+ 		
+		List<InvPostingEntry>cancelList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Cancel.getId());
+		
+		svc.save(cancelList);
+		cancelList = processCancel(cancelList);
+		
+		// generate file at last
+		generateFile(subDateFolder,svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
+		
+		finPostingLogSvc.updateEndTime(log);
+	}
+	
+	private void generateFile(String subDateFolder, List<InvPostingEntry> list){
+		
+		
+		for(InvPostingEntry d: list){
+			//only process the rows that is ready for xml generation
+			if(d.getPostFlag() == PostFlagConst.Pending_File_Gen){
+				try{
+					generateFile(getFilePath(subDateFolder,d),new FinIntegrationConst(),"InvoiceList","Invoice",d);
+					
+					d.setPostFlag(PostFlagConst.File_Gen_Success);
+					d.setPostTime(new Date());
+				}catch (ParserConfigurationException|NoSuchMethodException
+						|SecurityException|IllegalAccessException
+						|IllegalArgumentException|InvocationTargetException
+						|TransformerException|NullPointerException pce) {
+					pce.printStackTrace();
+					d.setPostFlag(PostFlagConst.File_Gen_Failed);
+				} 
+				
+				svc.save(d);
+			}
+		}
+	}
+
+	//for cancelled, if will needed to generate a reversal if the file if it is previously generated
+	//if not posted before mark with 
+	private List<InvPostingEntry> processCancel(List<InvPostingEntry> list){
+		List<InvPostingEntry> result = new ArrayList<InvPostingEntry>();
+		
+		for(InvPostingEntry d:list){
+			
+			//for all cancellation the reversal should be filed
+//			InvPostingEntry prevPost = svc.findByInvNoAndAction(d.getInvNo(),"M");
+			
+//			if(prevPost == null){
+//				
+//			}else {
+			result.add(d);
+//			}
+		}
+		
+		return result;
+	}
+	
+	private String getFilePath(String subDateFolder, InvPostingEntry data){
+		return "d:/ARAP_Inoivce/Invoice/"+subDateFolder+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
+	}
+	
+	public void execute(DelegateExecution execution) throws Exception {
+		Date date = new Date(System.currentTimeMillis());
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+
+		Date endDate = cal.getTime();
+		
+		cal.roll(Calendar.DATE, -1);
+		Date startDate = cal.getTime();
+		try{
+			logger.info("------------------ Activit Timer Task Called ------------------------");
+			process(startDate,endDate);
+			logger.info("------------------ Activit Timer Task Succeed ------------------------");
+		}catch(Exception e){
+			e.printStackTrace();
+			logger.info("------------------ Activit Timer Task Failed ------------------------");
+		}
+		
+	}
+}

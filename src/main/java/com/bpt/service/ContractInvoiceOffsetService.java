@@ -16,6 +16,10 @@ public class ContractInvoiceOffsetService {
 	@Autowired
 	private ContractInvoiceOffsetRepository contractInvoiceOffsetRepository;
 
+	public ContractInvoiceOffset findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
+		return contractInvoiceOffsetRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
+	}
+
 	public ContractInvoiceOffset findById(Integer id) {
 		return contractInvoiceOffsetRepository.findById(id);
 	}
@@ -66,4 +70,7 @@ public class ContractInvoiceOffsetService {
 				contractInvoice);
 	}
 
+	public List<ContractInvoiceOffset> findByLinkContractInvoice(ContractInvoice linkContractInvoice) {
+		return contractInvoiceOffsetRepository.findByLinkContractInvoice(linkContractInvoice);
+	}
 }

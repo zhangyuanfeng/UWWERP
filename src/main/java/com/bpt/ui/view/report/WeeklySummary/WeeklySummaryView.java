@@ -64,7 +64,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datasSell = null;
 
-	private TablesExport tablesExport;
+	private TableExport tableExport;
 
 	@PostConstruct
 	public void OperationView() {
@@ -178,11 +178,12 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 		pagedFilterTables.add(pagedFilterTableBuy);
 		pagedFilterTables.add(pagedFilterTableSell);
 
-		tablesExport = context.getBean(TableExport.class);
-		tablesExport.initData(tableNames, pagedFilterTables);
+		tableExport = context.getBean(TableExport.class);
+
+		tableExport.initData(tableNames, pagedFilterTables);
 
 		FileDownloader xlsxDownloader = new FileDownloader(
-				new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+				new StreamResource(tableExport, "WeeklySummary_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		pagedFilterTableBuy.addValueChangeListener(e -> {
@@ -201,11 +202,11 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 			tables.add(pagedFilterTableBuy);
 			tables.add(pagedFilterTableSell);
 
-			tablesExport.clear();
-			tablesExport.initData(names, tables);
+			tableExport.clear();
+			tableExport.initData(tableNames, pagedFilterTables);
 
 			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+					new StreamResource(tableExport, "WeeklySummary_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -225,11 +226,11 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 			tables.add(pagedFilterTableBuy);
 			tables.add(pagedFilterTableSell);
 
-			tablesExport.clear();
-			tablesExport.initData(names, tables);
+			tableExport.clear();
+			tableExport.initData(tableNames, pagedFilterTables);
 
 			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+					new StreamResource(tableExport, "WeeklySummary_Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -240,14 +241,14 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String, Object>> datas,
 			Map<String, Object> tabsMap, String tableCode) {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class, tableCode);
-		
+
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
 		erpFilterGenerator.setSelectFilterColumns("RESOURCE_REF");
 		filterTable.setFilterGenerator(erpFilterGenerator);
-		
+
 		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
@@ -255,7 +256,6 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-	
 	@Override
 	public void enter(ViewChangeEvent event) {
 

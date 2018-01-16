@@ -6,9 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.constant.ItemConstants;
@@ -21,7 +23,8 @@ public class CompanyInfoViewPresenter {
 	private CompanyService companyService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-	
+	@Autowired
+	private  BankAccountService bankAccountService;
 	private CompanyInfoView companyInfoView;
 
 	private Company company;
@@ -61,6 +64,10 @@ public class CompanyInfoViewPresenter {
 	public List<ContractEventFile> findByTypeAndId(Company company,String type){
 		return contractEventFileService.findByEventLinkTypeAndEventLinkId(type, company.getId());
 		
+	}
+	
+	public List<BankAccount> findByCompany(Company company){
+		return bankAccountService.findByCompany(company);
 	}
 
 }

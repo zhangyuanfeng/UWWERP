@@ -19,6 +19,12 @@ public class EmailConfiguration {
 
 	// password
 	private String password;
+	
+	// userName
+	private String systemuserName;
+	
+	// userName
+	private String systempassword;
 
 	private String systemuserName;
 	

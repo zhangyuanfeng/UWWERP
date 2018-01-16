@@ -26,10 +26,12 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -48,6 +50,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -98,6 +101,8 @@ public class InvoiceSearch extends CustomComponent {
 	private TaskService taskService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 
 	private MenuBar statusMenuBar;
 	private Button setRequest;
@@ -206,18 +211,25 @@ public class InvoiceSearch extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
+				ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览按钮
 				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
-					ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
 					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context,
 							invoiceView);
 					viewContractInvoiceWindow.initEditData(contractInvoice);
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
+
+				// 判断当前发票是否可以Cancel
+				List<ContractPayment> contractPayments = contractPaymentDetailService
+						.findActivePaymentByContractInvoice(contractInvoice,
+								ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
+				boolean isCanceled = contractPayments.size() == 0;
 
 				// 编辑按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT
@@ -226,8 +238,7 @@ public class InvoiceSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 					editButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService
-								.findById(invoiceResponse.getInvoiceId());
+
 						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
 								invoiceView);
 						addContractInvoiceWindow.initEditData(contractInvoice);
@@ -239,7 +250,7 @@ public class InvoiceSearch extends CustomComponent {
 					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
 					});
@@ -300,48 +311,50 @@ public class InvoiceSearch extends CustomComponent {
 							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
 					});
 					completeButton.addClickListener(e -> {
-						ContractInvoice contractInvoice = contractInvoiceService
-								.findById(invoiceResponse.getInvoiceId());
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
 								invoiceView);
 						viewContractInvoiceWindow.initEditData(contractInvoice);
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 				}
-				
+
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
-					ContractInvoice contractInvoice = contractInvoiceService
-							.findById(invoiceResponse.getInvoiceId());
+
 					// cancel按钮
-					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
+							StringConstants.CONFIRM_CANCEL);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-
+					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
-//						ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-//								.processDefinitionKey("CancelInvoiceConfirm").latestVersion().singleResult();
-//
-//						List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
-//								.findByContractInvoice(contractInvoice);
-//						
-//						if(contractInvoiceDetails.size() > 0){
-//						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-//						ContractCost contractCost = contractInvoiceDetail.getContractCost();
-//						
-//							Map<String, String> variables = new HashMap<String, String>();
-//							variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-//							variables.put("eventType", "Invoice");
-//							variables.put("eventAction", "Submit");
-//							variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-//	
-//							ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-//									variables);
-//						}
+						// ProcessDefinition processDefintition =
+						// repositoryService.createProcessDefinitionQuery()
+						// .processDefinitionKey("CancelInvoiceConfirm").latestVersion().singleResult();
+						//
+						// List<ContractInvoiceDetail> contractInvoiceDetails =
+						// contractInvoiceDetailService
+						// .findByContractInvoice(contractInvoice);
+						//
+						// if(contractInvoiceDetails.size() > 0){
+						// ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+						// ContractCost contractCost = contractInvoiceDetail.getContractCost();
+						//
+						// Map<String, String> variables = new HashMap<String, String>();
+						// variables.put("costCenter",
+						// contractCost.getContract().getCostCenter().getCostCenterCode());
+						// variables.put("eventType", "Invoice");
+						// variables.put("eventAction", "Submit");
+						// variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+						//
+						// ProcessInstance processInstance =
+						// formService.submitStartFormData(processDefintition.getId(),
+						// variables);
+						// }
 						CancelOperation(invoiceResponse);
 					});
 					operationLayout.addComponents(cancelButton);
@@ -382,6 +395,7 @@ public class InvoiceSearch extends CustomComponent {
 	 */
 	public void CancelOperation(InvoiceResponse invoiceResponse) {
 		ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+
 		List<ContractPaymentDetail> contractPaymentDetailList = contractPaymentDetailService
 				.findByContractInvoice(contractInvoice);
 		// 定义set集合用来存放payment是cancel状态的ContractPaymentDetail
@@ -395,13 +409,26 @@ public class InvoiceSearch extends CustomComponent {
 		}
 		if (conList.size() > 0) { // 该发票有关联 非Cancel状态的Payment 不能修改
 			NotificationUtil.error("Payment has not been canceled, can not be canceled.");
-
-		} else { // 没有关联非Cancel的payment
-			contractInvoice.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
-			contractInvoiceService.save(contractInvoice);
-			// 修改完成之后需刷新Table
-			updateData();
+			return;
 		}
+
+		// 校验offset
+		List<ContractInvoiceOffset> contractInvoiceOffsets = contractInvoiceOffsetService
+				.findByLinkContractInvoice(contractInvoice);
+		for (ContractInvoiceOffset contractInvoiceOffset : contractInvoiceOffsets) {
+			if (!contractInvoiceOffset.getContractInvoice().getInvoiceStatusId()
+					.equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem())) {
+				NotificationUtil.error("Offset Invoice has not been canceled, can not be canceled.");
+				return;
+			}
+		}
+
+		// 开始取消操作
+		// 没有关联非Cancel的payment
+		contractInvoice.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
+		contractInvoiceService.save(contractInvoice);
+		// 修改完成之后需刷新Table
+		updateData();
 
 	}
 

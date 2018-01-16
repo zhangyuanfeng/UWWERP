@@ -370,7 +370,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			} else if (costType.equals("Payment")) {
+			} else if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
 				Set<String> resourceNameSet = new HashSet<String>();
@@ -549,6 +549,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 						Contractresource tmp = bLResourceMappingService
 								.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource()
 								.getCounterpartyResource();
+
+						if (tmp == null) {
+							tmp = bLResourceMappingService.findByLadingbill(blTransferMap.getLadingBillId())
+									.getContractResource();
+						}
+
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {
 							resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
 
@@ -588,9 +594,9 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					vesselName = vessel.toString();
 				if (commidity.length() > 0)
 					commidityName = commidity.toString();
-			}else if (costType.equals("LongTermContract")) {
+			} else if (costType.equals("LongTermContract")) {
 				LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
-				if(contract!=null)
+				if (contract != null)
 					refNo = contract.getLtContractRef();
 			}
 
@@ -620,14 +626,14 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 
 		String sql2 = "select * from act_hi_taskinst where ASSIGNEE_ = #{userId} AND ID_ IN ("
 				+ "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
-				+ "AND END_TIME_ > date_sub(curdate(),interval 14 day) union select * from act_hi_taskinst where  PROC_INST_ID_ IN ("
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) union select * from act_hi_taskinst where  PROC_INST_ID_ IN ("
 				+ "select PROC_INST_ID_ from act_hi_varinst where NAME_ = 'eventUser' AND TEXT_ = #{userId2} ) AND ID_ IN ("
 				+ "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
-				+ "AND END_TIME_ > date_sub(curdate(),interval 14 day) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202' or GROUP_ID_ = '1010201') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201' or GROUP_ID_ = '1010202') "
 				+ "AND ID_ IN (" + "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
-				+ "AND END_TIME_ > date_sub(curdate(),interval 14 day) order by END_TIME_ desc";
+				+ "AND END_TIME_ > date_sub(curdate(),interval 18 day) order by END_TIME_ desc";
 
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2)
 				.parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid())

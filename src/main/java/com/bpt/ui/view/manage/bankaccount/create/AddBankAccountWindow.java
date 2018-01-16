@@ -56,6 +56,12 @@ public class AddBankAccountWindow extends Window {
 	@Autowired
 	private CompanyService companyService;
 
+	private AddBankAccount addBankAccount;
+
+	public AddBankAccountWindow(AddBankAccount addBankAccount) {
+		this.addBankAccount = addBankAccount;
+	}
+
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -71,7 +77,7 @@ public class AddBankAccountWindow extends Window {
 				bankAccount = new BankAccount();
 			}
 
-			if (companyValue.getValue() == null) {
+			if (companyValue.getValue() == null && addBankAccount.isFromCompany() == false) {
 				NotificationUtil.error("Company can not be null.");
 				submit.setEnabled(true);
 				return;
@@ -124,9 +130,8 @@ public class AddBankAccountWindow extends Window {
 			if (AccountTypeValue.getValue() != null)
 				bankAccount.setAccountType((Item) AccountTypeValue.getValue());
 
-			bankAccountService.save(bankAccount);
-
-			commitAfter();
+			addBankAccount.submit(bankAccount);
+			close();
 		});
 
 	}
@@ -137,15 +142,18 @@ public class AddBankAccountWindow extends Window {
 		bankaccountContainer.removeAllItems();
 		bankaccountContainer.addAll(banks);
 		// 所有的公司
-		List<Company> companys = companyService.findActiveAll();
+		List<Company> companys = companyService.findActiveExcludeChinese();
 		companyContainer.removeAllItems();
 		companyContainer.addAll(companys);
+
+		initEditBankAccount(addBankAccount.getBankAccount());
 	}
 
 	private void initUI() {
 		setModal(true);
 		center();
 		setWidth("500");
+		setCaption("New Bank Account");
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -170,6 +178,12 @@ public class AddBankAccountWindow extends Window {
 		companyValue.setItemCaptionPropertyId("companyCode");
 		companyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(companyValue, 1, 0);
+		
+		if(addBankAccount.isFromCompany()) {
+			bankLabel.setVisible(false);
+			companyValue.setVisible(false);
+		}
+		
 		// 银行
 		Label BankAccount = new Label(StringConstants.Bank);
 		BankAccount.addStyleName("erp-form-label");
@@ -259,15 +273,7 @@ public class AddBankAccountWindow extends Window {
 
 	}
 
-	// 提交后关闭
-	public void commitAfter() {
-		close();
-		UI.getCurrent().getNavigator().navigateTo(BankAccountManageView.BANK_ACCOUNT_MANAGE_VIEW);
-		BankAccountManageView view = (BankAccountManageView) UI.getCurrent().getNavigator().getCurrentView();
-		view.updateData();
-	}
-
-	public void initEditBankAccount(BankAccount bankAccount) {
+	private void initEditBankAccount(BankAccount bankAccount) {
 		this.bankAccount = bankAccount;
 		if (bankAccount.getCompany() != null) {
 			companyValue.setValue(bankAccount.getCompany());

@@ -15,7 +15,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
 import com.bpt.util.NotificationUtil;
 import com.constant.ContractStatusEnum;
 import com.constant.StringConstants;
@@ -36,7 +36,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 public class IntentionCopyView extends Window {
 
-	private OfferRespond offerRespond;
+	private OfferResponse offerResponse;
 
 	private ContractService contractService;
 	private ContractresourceService contractresourceService;
@@ -45,11 +45,10 @@ public class IntentionCopyView extends Window {
 	private DateField resourceMonthDateField;
 
 	private ConfirmButton submit;
-	private Button cancel;
 
-	public IntentionCopyView(@Autowired ApplicationContext context, OfferRespond offerRespond) {
+	public IntentionCopyView(@Autowired ApplicationContext context, OfferResponse offerResponse) {
 		super();
-		this.offerRespond = offerRespond;
+		this.offerResponse = offerResponse;
 		contractService = context.getBean(ContractService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
 
@@ -97,20 +96,21 @@ public class IntentionCopyView extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 
-			if (offerRespond.getRoleName().equals("Buy") && resourceMonthDateField.getValue() == null) {
+			if (offerResponse.getRoleName().equals("Buy") && resourceMonthDateField.getValue() == null) {
 				NotificationUtil.error(StringConstants.Resource_Month + " can not be null.");
 				submit.setEnabled(true);
 				return;
 			}
 
-			copyOffer(offerRespond);
+			copyOffer(offerResponse);
 
 			commitAfter();
 		});
 
 	}
 
-	private void copyOffer(OfferRespond respondOffer) {
+	private void copyOffer(OfferResponse respondOffer) {
+
 		Contract contract = contractService.findById(respondOffer.getContractId());
 
 		/* 创建新草稿意向 */
@@ -152,9 +152,9 @@ public class IntentionCopyView extends Window {
 	}
 
 	private void initData() {
-		intentionRefLabel.setValue(offerRespond.getContractRef());
+		intentionRefLabel.setValue(offerResponse.getContractRef());
 
-		if (offerRespond.getRoleName().equals("Buy")) {
+		if (offerResponse.getRoleName().equals("Buy")) {
 			resourceMonthDateField.setVisible(true);
 		}
 	}

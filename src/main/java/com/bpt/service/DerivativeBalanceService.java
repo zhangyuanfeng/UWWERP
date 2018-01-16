@@ -3,9 +3,7 @@ package com.bpt.service;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Vector;
 
@@ -32,7 +30,6 @@ import com.bpt.repository.DerivativePositionRepository;
 import com.bpt.repository.DerivativeProductPriceRepository;
 import com.bpt.repository.DerivativeProductRepository;
 import com.bpt.repository.DerivativeTransactionRepository;
-import com.bpt.util.StringUtils;
 
 @Service
 public class DerivativeBalanceService {
@@ -161,14 +158,25 @@ public class DerivativeBalanceService {
 						positionAmount = positionAmount.subtract(new BigDecimal(transaction.getLot()));
 					}
 				}
-				DerivativeProductPrice lastprice = derivativeProductPriceRepository.findByProductAndTradeDate(product, lastFutureBalance.getTradeDate());
-				DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
-				newPos.setLot(startLot+positionAmount.intValue());
-				if(price!=null&&lastprice!=null){
-					BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
-					BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
-					unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
+				
+				if(lastFutureBalance!=null){
+					DerivativeProductPrice lastprice = derivativeProductPriceRepository.findByProductAndTradeDate(product, lastFutureBalance.getTradeDate());
+					DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
+					newPos.setLot(startLot+positionAmount.intValue());
+					if(lastprice!=null&&price!=null){
+						BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
+						BigDecimal lastCloseAmnount = lastprice.getClosePrice().multiply(new BigDecimal(startLot)).multiply(new BigDecimal(product.getLotVolume()));
+						unrealAmount = todayCloseAmount.subtract(lastCloseAmnount);
+					}
+				}else{
+					DerivativeProductPrice price = derivativeProductPriceRepository.findByProductAndTradeDate(product, futureBalance.getTradeDate());
+					newPos.setLot(startLot+positionAmount.intValue());
+					if(price!=null){
+						BigDecimal todayCloseAmount = price.getClosePrice().multiply(new BigDecimal(newPos.getLot())).multiply(new BigDecimal(product.getLotVolume()));
+						unrealAmount = todayCloseAmount;
+					}
 				}
+				
 				logger.debug("TodayLot:"+positionAmount.intValue());		
 				if(newPos.getLot() != 0){
 					derivativePositionRepository.save(newPos);
@@ -200,7 +208,7 @@ public class DerivativeBalanceService {
 						derivativePositionService.findProductGroupByAccountAndTradeDate(trust.getDerivativeAccount(), data.getTradeDate());
 			BigDecimal plus = new BigDecimal("0");
 			BigDecimal minus = new BigDecimal("0");
-			List<Integer> futureGroupList = new Vector();
+			List<Integer> futureGroupList = new Vector<>();
 			for(DerivativePosition positionGroup:positionGroupList){
 				if(futureGroupList.contains(positionGroup.getProduct().getFutureGroup())){
 					continue;
@@ -323,7 +331,7 @@ public class DerivativeBalanceService {
 				}
 					
 				BigDecimal unRealAmount = new BigDecimal("0");
-				List<DerivativePosition> newpositions = new Vector();
+				List<DerivativePosition> newpositions = new Vector<>();
 				for(DerivativePosition position : positionList){
 						if(position.getLot()==0){
 							continue;

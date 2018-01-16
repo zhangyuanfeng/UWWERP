@@ -50,6 +50,7 @@ import com.bpt.service.FtpService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
@@ -129,8 +130,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private ShipInfoCard shipInfoCard;
 	private BeanItemContainer<Port> portOfLoadingContainer;
 	private BeanItemContainer<Port> portOfDischargeContainer;
-	private ComboBox portOfLoadingValue;
-	private ComboBox portOfDischargeValue;
+	private ErpComboBox portOfLoadingValue;
+	private ErpComboBox portOfDischargeValue;
 	private BeanItemContainer<BLResourceMapping> mappingContainer;
 	private Button addLadingbill;
 	SimpleDateFormat format = new SimpleDateFormat("yyy-MM-dd hh:mm:ss");
@@ -490,6 +491,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setBlRef(null);
 				});
+				
+				//blRefValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+				
 				return blRefValue;
 			}
 		});
@@ -512,6 +516,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssueDate(null);
 				});
+				
+				//issueDateValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+				
 				return issueDateValue;
 			}
 		});
@@ -533,6 +540,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssuedPlace(null);
 				});
+				
+				//placeValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return placeValue;
 			}
@@ -569,6 +578,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					actionValue(mapping, value);
 					weightValue.setValue(df.format(value));
 				});
+				
+				//weightValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return weightValue;
 			}
@@ -690,13 +701,11 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
 
 		portOfLoadingContainer = new BeanItemContainer<Port>(Port.class);
-		portOfLoadingValue = new ComboBox();
+		portOfLoadingValue = new ErpComboBox();
 		portOfLoadingValue.addStyleName("erp-form-control");
 		portOfLoadingValue.setRequired(true);
 		portOfLoadingValue.setRequiredError("Port Of Loading can not be null.");
 		portOfLoadingValue.setContainerDataSource(portOfLoadingContainer);
-		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		portOfLoadingValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfLoadingValue, 1, 0);
 
 		// ****************************** Line 2 *****************************
@@ -706,11 +715,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		mainInfo.addComponent(portOfDischargeLabel, 0, 1);
 
 		portOfDischargeContainer = new BeanItemContainer<Port>(Port.class);
-		portOfDischargeValue = new ComboBox();
+		portOfDischargeValue = new ErpComboBox();
 		portOfDischargeValue.addStyleName("erp-form-control");
 		portOfDischargeValue.setContainerDataSource(portOfDischargeContainer);
-		portOfDischargeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		portOfDischargeValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfDischargeValue, 1, 1);
 
 		return mainInfo;
@@ -1066,6 +1073,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				child.setIssueDate(parent.getIssueDate());
 			}
 			child.setIssuedPlace(parent.getIssuedPlace());
+			child.setBlRef(parent.getBlRef());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);

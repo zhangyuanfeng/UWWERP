@@ -34,6 +34,7 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
@@ -46,6 +47,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -88,9 +90,9 @@ public class AddCommodityWindow extends Window {
 	private TextField PriceShortFormValue;
 	private TextArea priceFormulaValue;
 	private TextArea floorPriceDetailsValue;
-	private ComboBox loadPortValue;
-	private ComboBox dischargingPortValue;
-	private ComboBox basisPortValue;
+	private ErpComboBox loadPortValue;
+	private ErpComboBox dischargingPortValue;
+	private ErpComboBox basisPortValue;
 	private ComboBox incotermsValue;
 	private ComboBox settlementValue;
 	private ComboBox priceUintValue;
@@ -154,6 +156,8 @@ public class AddCommodityWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private ResourceComponentService resourceComponentService;
+	
+	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private PortService portService;
 
@@ -193,6 +197,8 @@ public class AddCommodityWindow extends Window {
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
 
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
+		
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
@@ -571,15 +577,13 @@ public class AddCommodityWindow extends Window {
 
 		// Load Port
 		Label loadPortLabel = new Label(StringConstants.LOADING_PORT);
-		loadPortValue = new ComboBox();
+		loadPortValue = new ErpComboBox();
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
 		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> loadPortValueList = portService.findAll();
 		loadPortContainer.addAll(loadPortValueList);
 		loadPortValue.setContainerDataSource(loadPortContainer);
-		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		loadPortValue.setItemCaptionPropertyId("name");
 		loadPortValue.setNullSelectionAllowed(false);
 
 		loadPortValue.addValueChangeListener(e -> {
@@ -605,15 +609,13 @@ public class AddCommodityWindow extends Window {
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label(StringConstants.BL_DISCHARGE_PORT);
-		dischargingPortValue = new ComboBox();
+		dischargingPortValue = new ErpComboBox();
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
 		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> dischargingPortValueList = portService.findAll();
 		dischargingPortContainer.addAll(dischargingPortValueList);
 		dischargingPortValue.setContainerDataSource(dischargingPortContainer);
-		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
 
 		dischargingPortValue.addValueChangeListener(e -> {
@@ -637,7 +639,7 @@ public class AddCommodityWindow extends Window {
 		Label basisPortLabel = new Label(StringConstants.BASIS_PORT);
 		basisPortLabel.setVisible(false);
 
-		basisPortValue = new ComboBox();
+		basisPortValue = new ErpComboBox();
 		basisPortValue.setVisible(false);
 		basisPortValue.setRequired(true);
 		basisPortValue.setRequiredError("Basic Port can not be null.");
@@ -645,8 +647,6 @@ public class AddCommodityWindow extends Window {
 		List<Port> basisPortValueList = portService.findAll();
 		basisPortContainer.addAll(basisPortValueList);
 		basisPortValue.setContainerDataSource(basisPortContainer);
-		basisPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		basisPortValue.setItemCaptionPropertyId("name");
 		basisPortValue.setNullSelectionAllowed(false);
 		basisPortValue.setValue(qingdaoPort);
 		basisPortValue.addValueChangeListener(e -> {
@@ -1347,6 +1347,7 @@ public class AddCommodityWindow extends Window {
 
 		if (elementData.getId() != null) {
 			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractCostPriceDetailService.deleteByResourcePrice(elementData);
 			contractresourcePriceService.delete(elementData);
 		}
 
@@ -1835,7 +1836,7 @@ public class AddCommodityWindow extends Window {
 								.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
 				resourceComponentService.save(resourcecomponentWMT);
 
-			} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
+			} else {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				Item contractEvent = new Item();

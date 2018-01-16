@@ -28,6 +28,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
@@ -84,7 +85,7 @@ public class UpdatePayMentWindow extends Window {
 	private Button downloadFile;
 	private ComboBox paymentTermsBox;
 	private ComboBox daysBox;
-	private ComboBox BankBox;
+	private ErpComboBox BankBox;
 	private ComboBox accountBox;
 	private DateField paymentDateField;
 	private Label trExpriedDateLabel;
@@ -328,6 +329,7 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox = new ComboBox();
 		paymentTermsLayout.addComponent(paymentTermsBox);
 		paymentTermsBox.setWidth("100px");
+		paymentTermsBox.setRequired(true);
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -357,15 +359,13 @@ public class UpdatePayMentWindow extends Window {
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		grid.addComponent(bankLabel, 2, 0);
-		BankBox = new ComboBox();
+		BankBox = new ErpComboBox();
 		BankBox.addStyleName("erp-form-control");
 		Company intLE = appConfig.getDefaultIntLE();
 		List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
 		bankValueContainer = new BeanItemContainer<Company>(Company.class);
 		bankValueContainer.addAll(BankValueList);
-		BankBox.setContainerDataSource(bankValueContainer);
-		BankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BankBox.setItemCaptionPropertyId("companyCode");
+		BankBox.setContainerDataSource(bankValueContainer);		
 		grid.addComponent(BankBox, 3, 0);
 
 		Label Amount = new Label(StringConstants.USER_ACCOUNT);
@@ -379,6 +379,8 @@ public class UpdatePayMentWindow extends Window {
 		PaymentDate.addStyleName("erp-form-label");
 		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");
+		paymentDateField.setRequired(true);
+		paymentDateField.setRequiredError("Please input the payment date.");
 		grid.addComponent(PaymentDate, 0, 1);
 		grid.addComponent(paymentDateField, 1, 1);
 
@@ -487,6 +489,11 @@ public class UpdatePayMentWindow extends Window {
 				NotificationUtil.error("PaymentTerms can not be null");
 				return;
 			}
+			
+			if(paymentDateField.getValue()==null) {
+				NotificationUtil.error("Payment Date can not be null");
+				return;
+			}
 
 			contractPayment = getContractPayment();
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
@@ -545,10 +552,15 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	private void updateAccountBox(){
+		if(paymentTermsBox.getValue()==null)
+			return;
+		
 		Company intLE = appConfig.getDefaultIntLE();
 		
 		Item accountType = new Item();
 		Item ptSel = (Item)paymentTermsBox.getValue();
+		if(ptSel==null)
+			return;
 		//accountType item
 		Item atItem = new Item();
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){

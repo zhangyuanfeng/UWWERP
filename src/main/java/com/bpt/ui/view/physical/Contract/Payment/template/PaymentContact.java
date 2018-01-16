@@ -27,6 +27,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
@@ -36,6 +37,7 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
@@ -63,6 +65,8 @@ public class PaymentContact {
     private HistoryService historyService;
     @Autowired
     private ApplicationConfiguration applicationConfiguration;
+    @Autowired
+	private ContractStatusService contractStatusService;
     
 	public Map<String, Object> getConfig(ContractPayment contractPayment) {
     	// 将信息转换称Map
@@ -213,6 +217,10 @@ public class PaymentContact {
         deleteChar(departmentName);
         
 
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("2"));
+		
         // 下家
         List<String> regardAsList = new ArrayList<>();
         Set<String> dateSet = new HashSet<String>();
@@ -222,7 +230,7 @@ public class PaymentContact {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
             List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
-        	cpresourceList.addAll(contractresourceService.findByCounterpartyResource(contractresource));
+        	cpresourceList.addAll(contractresourceService.findByCounterpartyActiveResourceId(contractresource.getId(),activeStatusList));
         	
             if (!ObjectUtils.isEmpty(events)) {
                 for (ContractShipmentEvent event : events) {
@@ -318,7 +326,12 @@ public class PaymentContact {
 								.append(" "+resource.getContract().getContractId()+" ");
             		
             		BigDecimal totalQty = billLadingService.getLoadTotalQty(resource);
-            		regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
+            		if(totalQty!=null && totalQty.compareTo(new BigDecimal(0))>0){
+            			regardAs.append(NumberUtils.toString(totalQty)).append(u).append(" ");
+            		}else{
+            			//没有提单量就显示合同量
+            			regardAs.append(NumberUtils.toString(resource.getQuantity())).append(u).append(" ");
+            		}
             		
             		List<LcResourceMapping> mapList = lcResourceService.findByResource(resource);
             		if (ObjectUtils.isEmpty(mapList)) {
@@ -348,11 +361,15 @@ public class PaymentContact {
             	}
             }
             
-			if(cpresourceList.size()==0){
-				StringBuffer regardAs = new StringBuffer();
-				regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
-				regardAsList.add(regardAs.toString());
-			}
+            if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+				if(cpresourceList.size()==0){
+					StringBuffer regardAs = new StringBuffer();
+					regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
+					regardAsList.add(regardAs.toString());
+				}
+            }else{
+            	regardAsList.add("销售合同");
+            }
         }
        
       

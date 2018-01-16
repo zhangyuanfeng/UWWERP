@@ -1,5 +1,7 @@
 delete from resource_component_penalty;
 
+delete from lc_request;
+
 delete from resource_component;
 
 delete from resource_component_history;

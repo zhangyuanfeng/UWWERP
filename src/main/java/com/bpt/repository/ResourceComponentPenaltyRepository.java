@@ -12,6 +12,7 @@ import com.bpt.entity.ResourceComponentPenalty;
 @Repository
 public interface ResourceComponentPenaltyRepository extends CrudRepository<ResourceComponentPenalty,Integer>{
 	
+	public ResourceComponentPenalty findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 	
 	public List<ResourceComponentPenalty> findByResourceComponent(ResourceComponent resourceComponent);
 	

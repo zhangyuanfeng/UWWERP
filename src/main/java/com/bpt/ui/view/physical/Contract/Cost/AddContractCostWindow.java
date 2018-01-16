@@ -36,6 +36,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -76,7 +77,7 @@ public class AddContractCostWindow extends Window {
 
 	private ComboBox costTypeValue;
 	private BeanItemContainer<Item> costValueContainer;
-	private ComboBox counterpartyValue;
+	private ErpComboBox counterpartyValue;
 	private DateField costDateValue;
 	private TextField unitPriceValue;
 	private TextField quantityValue;
@@ -208,16 +209,13 @@ public class AddContractCostWindow extends Window {
 
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(Counterparty, 4, 0);
-		counterpartyValue = new ComboBox();
-		counterpartyValue = new ComboBox();
+		counterpartyValue = new ErpComboBox();
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError("Counterparty can not be null.");
 		List<Company> counterpartyValueList = companyService.findActiveExcludeChinese();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
 		counterpartyValue.setContainerDataSource(counterpartyValueContainer);
-		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(counterpartyValue, 5, 0);
 

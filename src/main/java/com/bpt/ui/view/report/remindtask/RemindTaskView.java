@@ -92,8 +92,9 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		filterTable.setFilterBarVisible(true);
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("contractRef");
+		erpFilterGenerator.setSelectFilterColumns("contractRef","couterParty","finalInvWarning");
 		filterTable.setFilterGenerator(erpFilterGenerator);
+		
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
@@ -117,7 +118,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData(StringConstants.REMIND_TASK_REPORT, pagedFilterTable);
-
+			
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Remind_Task_Report.xlsx"));
 		xlsxDownloader.extend(export);
 

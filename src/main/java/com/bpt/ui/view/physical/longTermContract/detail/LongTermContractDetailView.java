@@ -48,6 +48,7 @@ import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
@@ -137,16 +138,16 @@ public class LongTermContractDetailView extends CustomComponent {
 	private TextField ltContractRefTxt;
 	private ComboBox intBuBox;
 	private BeanItemContainer<CompanyTeam> intBuContainer;
-	private ComboBox counterpartyBox;
+	private ErpComboBox counterpartyBox;
 	private TextField statusTxt;
 	private ComboBox traderBox;
 	private TextField operatorTxt;
-	private ComboBox brokerBox;
+	private ErpComboBox brokerBox;
 	private DateField contractDateField;
 	private DateField contractExpiredDateField;
 	private TextField quantityTxt;
 	private ComboBox quantityUnitBox;
-	private ComboBox regardAsBox;
+	private ErpComboBox regardAsBox;
 	private TextField counterpartyRefTxt;
 	private TextArea additionalRemarksTxt;
 
@@ -600,7 +601,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		// 对手方
 		Label counterpartyLabel = new Label(StringConstants.LongTermContract_Counterparty);
 		counterpartyLabel.addStyleName("erp-form-label");
-		counterpartyBox = new ComboBox();
+		counterpartyBox = new ErpComboBox();
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Long Term Contract Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
@@ -609,8 +610,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyContainer.addAll(counterpartyList);
 		counterpartyBox.setContainerDataSource(counterpartyContainer);
-		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyBox.setItemCaptionPropertyId("companyCode");
+		
 
 		counterpartyBox.addValueChangeListener(e -> {
 			try {
@@ -626,7 +626,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		// 中介方
 		Label brokerLabel = new Label(StringConstants.LongTermContract_broker);
 		brokerLabel.addStyleName("erp-form-label");
-		brokerBox = new ComboBox();
+		brokerBox = new ErpComboBox();
 		brokerBox.setRequired(true);
 		brokerBox.setRequiredError("Long Term Contract Broker can not be null.");
 		brokerBox.addStyleName("erp-form-control");
@@ -635,8 +635,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		BeanItemContainer<Company> brokerContainer = new BeanItemContainer<Company>(Company.class);
 		brokerContainer.addAll(brokerList);
 		brokerBox.setContainerDataSource(brokerContainer);
-		brokerBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		brokerBox.setItemCaptionPropertyId("companyCode");
+		
 
 		brokerBox.addValueChangeListener(e -> {
 			try {
@@ -652,7 +651,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		// 实际买家/等同效力方
 		Label regardAsLabel = new Label(StringConstants.LongTermContract_regardAs);
 		regardAsLabel.addStyleName("erp-form-label");
-		regardAsBox = new ComboBox();
+		regardAsBox = new ErpComboBox();
 		regardAsBox.setRequired(true);
 		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
 		regardAsBox.addStyleName("erp-form-control");
@@ -661,8 +660,7 @@ public class LongTermContractDetailView extends CustomComponent {
 		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
 		regardAsContainer.addAll(regardAsList);
 		regardAsBox.setContainerDataSource(regardAsContainer);
-		regardAsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		regardAsBox.setItemCaptionPropertyId("companyCode");
+		
 
 		regardAsBox.addValueChangeListener(e -> {
 			try {

@@ -10,7 +10,6 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractResourcePriceAmend;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.ResourcePriceQp;
@@ -36,9 +35,6 @@ public class ContractAmendService {
 	private ContractresourceService contractresourceService;
 
 	@Autowired
-	private ContractCostDetailService contractCostDetailService;
-
-	@Autowired
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	@Autowired
@@ -55,7 +51,6 @@ public class ContractAmendService {
 
 	@Autowired
 	private ResourcePriceQpAmendService resourcePriceQpAmendService;
-	
 
 	public ContractAmend save(ContractAmend contractAmend) {
 		return contractAmendRepository.save(contractAmend);
@@ -64,7 +59,7 @@ public class ContractAmendService {
 	public ContractAmend findOne(int id) {
 		return contractAmendRepository.findOne(id);
 	}
-	
+
 	public ContractAmend findLatestAmend(Integer id) {
 		return contractAmendRepository.findLatestVersionByContract(id);
 	}
@@ -72,12 +67,12 @@ public class ContractAmendService {
 	public void delete(int id) {
 		contractAmendRepository.delete(id);
 	}
-	
+
 	public void delete(ContractAmend id) {
 		contractAmendRepository.delete(id);
 	}
-	
-	public Integer findMaxVersion(Contract contract){
+
+	public Integer findMaxVersion(Contract contract) {
 		return contractAmendRepository.findMaxVersionByContract(contract);
 	}
 

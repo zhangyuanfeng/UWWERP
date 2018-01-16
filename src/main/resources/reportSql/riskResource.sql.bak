@@ -6,6 +6,9 @@ SELECT DISTINCT
     commodity.cn_name AS 'ResourceName',
     contractresource.price_short_form AS 'BuyPriceForm',
     contractall.ship_name AS 'VESSEL_NAME',
+CASE WHEN cmv.rmb_price IS NOT NULL AND rmb.middle_rate IS NOT NULL THEN 
+		(((cmv.rmb_price - 35)/1.17)/rmb.middle_rate)*100/(100-WATER.`VALUE`) 
+ELSE 0 END AS 'RMBPrice',
      CASE
 	WHEN bls.issue_date IS NOT NULL THEN
 		bls.issue_weight
@@ -87,7 +90,8 @@ INNER JOIN (
     WHERE
         contract.role_id = 1 AND contract_status.active_resource_flag>0
 ) contractall ON contractresource.contract_id = contractall.id
-LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
+INNER JOIN (select middle_rate from rmb_usd order by date desc limit 1 ) rmb 
+LEFT JOIN commodity ON commodity.id = contractresource.commodity_id 
 LEFT JOIN (
     SELECT
         issue_date,
@@ -102,6 +106,7 @@ LEFT JOIN (
         ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id
 LEFT JOIN contract_resource_forcast adjustment_payment ON adjustment_payment.contract_resource_id = contractresource.id
+LEFT JOIN commodity_market_value cmv ON cmv.commodity_id = contractresource.commodity_id
 LEFT JOIN (SELECT t.contractresource_id,max(item.`name`) as eventName,max(event_time)  as eventTime FROM
 contract_shipment_event 
 LEFT JOIN ( select contractresource_id, max(event_time) as eventTime from 
@@ -215,3 +220,60 @@ LEFT JOIN (SELECT
     LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
     GROUP BY
         contractresource.counterparty_resource) disport ON disport.counterparty_resource = contractresource.id 
+LEFT JOIN (SELECT
+	contractresource.id AS 'ID',
+CASE
+WHEN  t2.`value` is not NULL THEN t2.`value`
+WHEN  t1.`value` is not NULL THEN t1.`value`
+ELSE 0
+END  AS 'VALUE'
+from contractresource 
+LEFT JOIN (SELECT
+        *
+    FROM
+        (
+            SELECT
+                rc.contractresource_id,
+                pi.index_code,
+                rc.`value`
+            FROM
+                resource_component rc
+            LEFT JOIN contractresource ON contractresource.id = rc.contractresource_id
+            INNER JOIN (
+                SELECT
+                    price_index.id,
+                    price_index.index_code
+                FROM
+                    price_index
+            ) pi ON rc.component_id = pi.id
+            WHERE
+                rc.component_id IN (9)
+						and rc.component_value_stage like '%Contract%'
+            GROUP BY
+                contractresource.id,rc.component_id
+        ) s1 ) t1 on t1.contractresource_id = contractresource.id
+LEFT JOIN (SELECT
+        *
+    FROM
+        (
+            SELECT
+                rc.contractresource_id,
+                pi.index_code,
+                rc.`value`
+            FROM
+                resource_component rc
+            LEFT JOIN contractresource ON contractresource.id = rc.contractresource_id
+            INNER JOIN (
+                SELECT
+                    price_index.id,
+                    price_index.index_code
+                FROM
+                    price_index
+            ) pi ON rc.component_id = pi.id
+            WHERE
+                rc.component_id IN (2,3,10,11,12,9)
+						and rc.component_value_stage like '%Load%'
+            GROUP BY
+                contractresource.id,rc.component_id
+        ) s2 ) t2 on t2.contractresource_id = contractresource.id and t2.index_code = t1.index_code) AS WATER ON WATER.ID = contractresource.id
+WHERE (sell.LC_STATUS is NULL or sell.LC_STATUS like '%Un%')

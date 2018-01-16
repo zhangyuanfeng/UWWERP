@@ -21,7 +21,8 @@ public class LCResponse {
 	private String settlementTimes;
 	// 资源号
 	private String resourceRef;
-
+	
+	private Date importProvInvPmtDueDate;
 	// 合同号
 	@EntityKey(entityType = EntityType.CONTRACT, keyType = KeyType.CODE, viewType = ViewType.VIEW, viewName = ContractDetail.CONTRACT_DETAIL)
 	private String contractRef;
@@ -274,6 +275,14 @@ public class LCResponse {
 
 	public void setPresentedDocsActionDate(Date presentedDocsActionDate) {
 		this.presentedDocsActionDate = presentedDocsActionDate;
+	}
+
+	public Date getImportProvInvPmtDueDate() {
+		return importProvInvPmtDueDate;
+	}
+
+	public void setImportProvInvPmtDueDate(Date importProvInvPmtDueDate) {
+		this.importProvInvPmtDueDate = importProvInvPmtDueDate;
 	}
 
 }

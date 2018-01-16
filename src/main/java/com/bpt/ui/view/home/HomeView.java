@@ -103,7 +103,8 @@ public class HomeView extends TabSheet implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		myNoticeView.refresh();
+		//myNoticeView.refresh();
+		fireSelectedTabChange(false);
 	}
 
 	public PendingApproveView getPendingApproveSheet() {

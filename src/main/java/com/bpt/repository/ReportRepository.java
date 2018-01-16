@@ -7,9 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.User;
 import com.bpt.ui.view.report.Index.IndexReportRespond;
-import com.vaadin.server.VaadinSession;
 
 /**
  * @author xushuai

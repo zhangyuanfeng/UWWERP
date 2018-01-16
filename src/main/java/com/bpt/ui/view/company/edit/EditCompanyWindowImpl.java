@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
@@ -25,34 +27,36 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccount;
+import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.Validator.InvalidValueException;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.Validator.InvalidValueException;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
-import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.Upload;
-import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -95,6 +99,11 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 	private EditCompanyWindowPresenter presenter;
 
+	private BeanItemContainer<BankAccount> container;
+	private List<BankAccount> bankAccounts = new ArrayList<>();
+
+	private List<BankAccount> deleteBankAccounts = new ArrayList<>();
+
 	public EditCompanyWindowImpl(@Autowired ApplicationContext context) {
 		this.context = context;
 		initUI();
@@ -122,6 +131,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		VerticalLayout replacePanel = buildPanel();
 		mainLayout.addComponent(replacePanel);
 
+		VerticalLayout accountLayout = buildAccountLayout();
+		mainLayout.addComponent(accountLayout);
+
 		// 附件的表格
 		VerticalLayout filelayout = buildFileTable();
 		mainLayout.addComponent(filelayout);
@@ -132,6 +144,148 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
+	}
+
+	private VerticalLayout buildAccountLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		//
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		mainLayout.addComponent(headerLayout);
+		headerLayout.setWidth("100%");
+
+		Label caption = new Label("Account List");
+		headerLayout.addComponent(caption);
+		headerLayout.setComponentAlignment(caption, Alignment.MIDDLE_LEFT);
+
+		Button addAccount = new Button("Add");
+		addAccount.addStyleName("erp-btn erp-primary");
+		headerLayout.addComponent(addAccount);
+		headerLayout.setComponentAlignment(addAccount, Alignment.MIDDLE_RIGHT);
+		addAccount.addClickListener((e) -> {
+			AddBankAccount addBankAccount = new AddBankAccount() {
+				@Override
+				public void submit(BankAccount bankAccount) {
+					bankAccounts.add(bankAccount);
+					refreshBankAccount();
+				}
+
+				@Override
+				public boolean isFromCompany() {
+					return true;
+				}
+
+				@Override
+				public BankAccount getBankAccount() {
+					BankAccount bankAccount = new BankAccount();
+					bankAccount.setCompany(presenter.getCompany());
+					return bankAccount;
+				}
+			};
+			AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class, addBankAccount);
+			UI.getCurrent().addWindow(window);
+		});
+
+		Table bankAccountTable = new Table();
+		bankAccountTable.setWidth("100%");
+		bankAccountTable.addStyleName("erp-table erp-table-striped");
+		mainLayout.addComponent(bankAccountTable);
+		bankAccountTable.setPageLength(3);
+
+		bankAccountTable.setColumnHeader("bankName", StringConstants.Bank);
+		bankAccountTable.setColumnHeader("accountNo", StringConstants.Account_No);
+		bankAccountTable.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		bankAccountTable.setColumnHeader("currencyName", StringConstants.Currency);
+		bankAccountTable.setColumnHeader("accountTypeName", StringConstants.Account_Type);
+		bankAccountTable.setColumnHeader("action", StringConstants.ACTION);
+
+		bankAccountTable.addGeneratedColumn("bankName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getBank().getCompanyName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("currencyName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountCcyType().getName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("accountTypeName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+				return bankAccount.getAccountType().getName();
+			}
+		});
+
+		bankAccountTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BankAccount bankAccount = (BankAccount) itemId;
+
+				HorizontalLayout actionLayout = new HorizontalLayout();
+				Button editBtn = new Button("Edit");
+				actionLayout.addComponent(editBtn);
+				editBtn.addClickListener((e) -> {
+					AddBankAccount addBankAccount = new AddBankAccount() {
+						@Override
+						public void submit(BankAccount bankAccount) {
+							bankAccountTable.refreshRowCache();
+						}
+
+						@Override
+						public boolean isFromCompany() {
+							return true;
+						}
+
+						@Override
+						public BankAccount getBankAccount() {
+							return bankAccount;
+						}
+					};
+					AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class, addBankAccount);
+					window.setCaption(StringConstants.Edit_Bank_Account);
+					UI.getCurrent().addWindow(window);
+				});
+
+				Button deleteBtn = new Button("Delete");
+				actionLayout.addComponent(deleteBtn);
+				deleteBtn.addClickListener((e) -> {
+
+					for (int i = 0; i < bankAccounts.size(); i++) {
+						if (bankAccount == bankAccounts.get(i)) {
+							deleteBankAccounts.add(bankAccounts.get(i));
+							bankAccounts.remove(i);
+							break;
+						}
+					}
+					refreshBankAccount();
+				});
+				return actionLayout;
+			}
+		});
+
+		container = new BeanItemContainer<>(BankAccount.class);
+		bankAccountTable.setContainerDataSource(container);
+
+		bankAccountTable.setVisibleColumns("bankName", "accountNo", "swiftCode", "currencyName", "accountTypeName",
+				"action");
+
+		return mainLayout;
+	}
+
+	private void refreshBankAccount() {
+		container.removeAllItems();
+		container.addAll(bankAccounts);
 	}
 
 	public VerticalLayout buildPanel() {
@@ -180,9 +334,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyCode.setImmediate(true);
 
 		/*
-		 * companyTypeComboBox = new CustomComboBox("*" +
-		 * StringConstants.COMPANY_TYPE); companyTypeContainer = new
-		 * BeanItemContainer<Item>(Item.class);
+		 * companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
+		 * companyTypeContainer = new BeanItemContainer<Item>(Item.class);
 		 * companyTypeComboBox.setContainerDataSource(companyTypeContainer);
 		 * companyTypeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		 * companyTypeComboBox.setItemCaptionPropertyId("name");
@@ -419,7 +572,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				company.setCustomerCode("");
 			}
 
-			presenter.save(contractEventFileList);
+			presenter.save(contractEventFileList, bankAccounts, deleteBankAccounts);
 		});
 
 	}
@@ -458,9 +611,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 		/*
 		 * if (company.getCompanyTypeId() > 0 && companyType != null &&
-		 * companyType.getName() != null)
-		 * companyTypeComboBox.setValue(companyType); else
-		 * companyTypeComboBox.clear();
+		 * companyType.getName() != null) companyTypeComboBox.setValue(companyType);
+		 * else companyTypeComboBox.clear();
 		 */
 		if (company.getCompanyName() == null)
 			companyName.clear();
@@ -508,6 +660,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		for (ContractEventFile contractEventFilee : contractEventFileeList) {
 			contractEventFileList.add(contractEventFilee);
 		}
+
+		bankAccounts.addAll(presenter.findByCompany(company));
+		refreshBankAccount();
 	}
 
 	@Override
@@ -544,10 +699,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		}
 		/*
 		 * if (companyTypeComboBox.getValue() == null) {
-		 * companyTypeComboBox.setValue(StringConstants.
-		 * COMPANY_TYPE_CANNOT_BE_NULL);
-		 * companyTypeComboBox.addStyleName("erp-form-group error"); flag=
-		 * false; }else{ companyTypeComboBox.setValue("");
+		 * companyTypeComboBox.setValue(StringConstants. COMPANY_TYPE_CANNOT_BE_NULL);
+		 * companyTypeComboBox.addStyleName("erp-form-group error"); flag= false; }else{
+		 * companyTypeComboBox.setValue("");
 		 * companyTypeComboBox.removeStyleName("erp-form-group error"); }
 		 */
 		if (StringUtils.isTrimEmpty(companyName.getValue())) {

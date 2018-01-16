@@ -136,7 +136,7 @@ public class LoginPage extends CustomComponent {
 		// fieldsName.addStyleName("fields");
 
 		email = new TextField();
-		email.setInputPrompt("Email");
+		email.setInputPrompt("UserId");
 
 		// email.setWidth("100%");
 		// email.setIcon(FontAwesome.ENVELOPE);

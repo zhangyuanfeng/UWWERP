@@ -64,6 +64,8 @@ public class SinaInterface {
 
 		// 保存商品信息
 		derivativeProductPriceService.save(derivativeProductPrices);
+		
+		logger.info("Sina api");
 	}
 
 	private List<DerivativeProductPrice> getDerivativeProductPriceFromSina(List<DerivativeProduct> derivativeProducts) {

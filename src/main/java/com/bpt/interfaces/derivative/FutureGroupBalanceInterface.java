@@ -18,12 +18,10 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.DerivativeAccount;
-import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeFutureGroupBalance;
 import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.Item;
 import com.bpt.service.DerivativeAccountService;
-import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.ItemGroupService;
@@ -32,7 +30,6 @@ import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.analysis.CSVAnalysis;
-import com.bpt.util.analysis.ComCSVAnalysis;
 import com.constant.ItemGroupConst;
 import com.constant.StringConstants;
 
@@ -51,8 +48,7 @@ public class FutureGroupBalanceInterface {
     private ItemGroupService itemGrpSvc;
 	@Autowired
 	private DerivativeFutureGroupBalanceService derivativeFutureGroupBalanceService;
-	@Autowired
-	private DerivativeBalanceService derivativeBalanceService;
+
 	
 	public void readData(String path) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -231,7 +227,10 @@ public class FutureGroupBalanceInterface {
 			for(Item futuregroup:groupList){
 				DerivativeFutureGroupBalance tempData = derivativeFutureGroupBalanceService.
 						findByAccountAndTradeDateAndFutureGroup(account, tradeDate, futuregroup);
-						
+				DerivativeFutureGroupBalance lastFutureBalance = 
+						derivativeFutureGroupBalanceService.findLastTradeDateByAccountAndFutureGroup
+						(account.getId(), futuregroup.getId());
+
 				if(tempData==null){
 					BigDecimal cost = new BigDecimal("0");
 					tempData = new DerivativeFutureGroupBalance();
@@ -240,12 +239,14 @@ public class FutureGroupBalanceInterface {
 							cost = cost.add(data.getTodaycost());
 						}
 					}
-					tempData.setAccount(account);
-					tempData.setTradeDate(tradeDate);
-					tempData.setFutureGroup(futuregroup);
-					tempData.setTodaycost(cost);
-					derivativeFutureGroupBalanceService.save(tempData);
-					totalCommission = totalCommission.add(cost);
+					if(cost.compareTo(new BigDecimal("0"))>0 || lastFutureBalance!=null){
+						tempData.setAccount(account);
+						tempData.setTradeDate(tradeDate);
+						tempData.setFutureGroup(futuregroup);
+						tempData.setTodaycost(cost);
+						derivativeFutureGroupBalanceService.save(tempData);
+						totalCommission = totalCommission.add(cost);
+					}
 				}else{
 					BigDecimal cost = new BigDecimal("0");
 					for (DerivativeFutureGroupBalance data : tmpList) {

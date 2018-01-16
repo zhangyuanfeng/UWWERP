@@ -167,13 +167,35 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Column(name = "is_request_lc")
 	private Boolean isRequestLc;
-	
+
 	@Column(name = "request_lc_issue_date")
 	private Date requestLCIssueDate;
 
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
 
 	public Contractresource() {
 	}
@@ -557,7 +579,6 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.isRequestLc = isRequestLc;
 	}
 
-	
 	public Date getRequestLCIssueDate() {
 		return requestLCIssueDate;
 	}
@@ -785,6 +806,16 @@ public class Contractresource implements Serializable, BaseEntity {
 			if (other.isRequestLc != null)
 				return false;
 		} else if (!isRequestLc.equals(other.isRequestLc))
+			return false;
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
 			return false;
 		return true;
 	}

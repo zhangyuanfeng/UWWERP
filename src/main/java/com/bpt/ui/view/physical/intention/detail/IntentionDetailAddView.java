@@ -23,6 +23,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
@@ -75,9 +76,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
-	private ComboBox counterpartyBox = new ComboBox();
+	private ErpComboBox counterpartyBox = new ErpComboBox();
 	private ComboBox traderBox = new ComboBox();
-	private ComboBox brokerBox = new ComboBox();
+	private ErpComboBox brokerBox = new ErpComboBox();
 	private ComboBox regardCounterpartyValue;
 	private Label resourceMonthLabel;
 	private DateField resourceMonthDateField = new DateField();
@@ -183,7 +184,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		Label counterpartyLabel = new Label(StringConstants.Offer_Counterparty);
 		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
-		counterpartyBox = new ComboBox();
+		counterpartyBox = new ErpComboBox();
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
@@ -192,8 +193,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
 		// Trader
@@ -262,14 +261,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		Label brokerLabel = new Label(StringConstants.Broker);
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerLabel.addStyleName("erp-form-label");
-		brokerBox = new ComboBox();
+		brokerBox = new ErpComboBox();
 		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
-		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 1, 3);
 
 		// Regard As ，Required

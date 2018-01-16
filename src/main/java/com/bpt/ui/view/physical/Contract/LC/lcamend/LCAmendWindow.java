@@ -50,6 +50,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
@@ -105,12 +106,12 @@ public class LCAmendWindow extends Window implements AddLC {
 	private ComboBox SettlementTimesValue;
 	private ComboBox ApplicantValue;
 	private BeanItemContainer<Company> ApplicantValueContainer;
-	private ComboBox BeneficiaryValue;
+	private ErpComboBox BeneficiaryValue;
 	private BeanItemContainer<Company> BeneficiaryValueContainer;
 	private OptionGroup ReImbursementValue;
-	private ComboBox IssuingBankValue;
-	private ComboBox AdvisingBankValue;
-	private ComboBox NegotiatingBankValue;
+	private ErpComboBox IssuingBankValue;
+	private ErpComboBox AdvisingBankValue;
+	private ErpComboBox NegotiatingBankValue;
 	private DateField LCDateValue;
 	private ComboBox ExpiryDatePre;
 	private TextField ExpiryDateTxt;
@@ -1274,14 +1275,12 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		Label Beneficiary = new Label(StringConstants.Beneficiary);
 		Beneficiary.addStyleName("erp-form-label");
-		BeneficiaryValue = new ComboBox();
+		BeneficiaryValue = new ErpComboBox();
 		BeneficiaryValue.addStyleName("erp-form-control");
 		BeneficiaryValue.setRequired(true);
 		BeneficiaryValue.setRequiredError("Beneficiary can not be null.");
 		BeneficiaryValueContainer = new BeanItemContainer<Company>(Company.class);
 		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
-		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BeneficiaryValue.setItemCaptionPropertyId("companyCode");
 
 		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
 		ReImbursement.addStyleName("erp-form-label");
@@ -1294,7 +1293,7 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBank.addStyleName("erp-form-label");
-		AdvisingBankValue = new ComboBox();
+		AdvisingBankValue = new ErpComboBox();
 		AdvisingBankValue.addStyleName("erp-form-control");
 		AdvisingBankValue.setRequired(true);
 		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
@@ -1303,20 +1302,16 @@ public class LCAmendWindow extends Window implements AddLC {
 		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
-		AdvisingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		AdvisingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBank.addStyleName("erp-form-label");
-		NegotiatingBankValue = new ComboBox();
+		NegotiatingBankValue = new ErpComboBox();
 		NegotiatingBankValue.addStyleName("erp-form-control");
 		List<Company> NegotiatingBankValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
 		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
-		NegotiatingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-form-label");
@@ -1551,15 +1546,13 @@ public class LCAmendWindow extends Window implements AddLC {
 
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
-		IssuingBankValue = new ComboBox();
+		IssuingBankValue = new ErpComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService
 				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
-		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		IssuingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-form-label");

@@ -23,7 +23,7 @@ public class CertFile {
 		Map<String, Object> map = new HashMap<>();
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("###,###,###.00");
+		DecimalFormat df = new DecimalFormat("###,###,###.##");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -52,8 +52,6 @@ public class CertFile {
 		
 		if (lb.getWeight() != null)
 			main.put("${weight}", df.format(lb.getWeight()));
-		else 
-			main.put("${weight}", "0.00");
 		
 		if (lb.getLoadingPort() != null)
 			main.put("${loadingPortName}", lb.getLoadingPort().getName().toUpperCase());

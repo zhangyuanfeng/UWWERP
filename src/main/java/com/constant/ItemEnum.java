@@ -17,18 +17,16 @@ public class ItemEnum {
 	// Email Receiver
 	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
 	public Content EMAIL_RECEIVER_INSURANCE_RECEIVER = new Content("Insurance Receiver", "Email Receiver");
-    // naming convention <item name>_<group name>
-    // Commodity COST TYPE
-    public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
+	// naming convention <item name>_<group name>
+	// Commodity COST TYPE
+	public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
 	public Content CONTRACT_COST_STAGE_ADVANCE = new Content("Advance", "Cost Stage");
 	public Content CONTRACT_COST_STAGE_PROVISIONAL = new Content("Provisional", "Cost Stage");
 	public Content CONTRACT_COST_STAGE_FINAL = new Content("Final", "Cost Stage");
 
-
 	// Attachment Status
 	public Content ATTACHMENT_STATUS_VALID = new Content("Valid", "Attachment Status");
 	public Content ATTACHMENT_STATUS_INVALID = new Content("InValid", "Attachment Status");
-
 
 	// ContactEventFile Status
 	public Content CONTRACTEVENTFILE_STATUS_VALID = new Content("Valid", "Attachment Status");
@@ -41,7 +39,10 @@ public class ItemEnum {
 	public Content COMPANY_TYPE_SHIPMENT_OWNER = new Content("Shipment Owner", "Company Type");
 
 	// BL Status
-	public Content BL_USABLE = new Content("Usable", "BL Status");
+	public Content BL_READY_FOR_COLLECTION = new Content("Ready For Collection", "BL Status");
+	public Content BL_DA = new Content("DA", "BL Status");
+	public Content BL_DP = new Content("DP", "BL Status");
+	public Content BL_RECEIVED = new Content("Received", "BL Status");
 	public Content BL_PENDING_APPROVAL = new Content("Pending Approval", "BL Status");
 	public Content BL_IN_TRANSIT = new Content("InTransit", "BL Status");
 	public Content BL_COMPLETED = new Content("Completed", "BL Status");
@@ -77,7 +78,9 @@ public class ItemEnum {
 	public Content INV_STATUS_Sent = new Content("Sent", "Invoice Status");
 	public Content INV_STATUS_Confirmed = new Content("Customer Confirmed", "Invoice Status");
 	public Content INV_STATUS_Cancel = new Content("Cancel", "Invoice Status");
-
+	public Content INV_STATUS_Pending = new Content("Pending Approval", "Invoice Status");
+	public Content INV_STATUS_Reject = new Content("Rejected", "Invoice Status");
+	
 	// Other Cost Type
 	public Content OTHER_COST_TYPE_COMMISSION_FEE = new Content("Commission Fee", "Other Cost Type");
 	public Content OTHER_COST_TYPE_FREIGHT = new Content("Freight", "Other Cost Type");
@@ -130,6 +133,10 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
 	public Content CONTRACT_EVENT_OBL_RETURN = new Content("OBL Return", "Contract Event");
+	public Content CONTRACT_EVENT_CONFIRM_LC_BANK = new Content("Confirm LC Bank", "Contract Event");
+	public Content CONTRACT_EVENT_FTZ_PORT = new Content("FreeTradeZone Disport", "Contract Event");
+	
+	public Content CONTRACT_EVENT_SG_ETA = new Content("Singapore ETA","Vessel Movement Type");
 
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
@@ -229,7 +236,8 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_CONTRACT_DRAFT = new Content("Contract Draft", "Attachment Type");
 	public Content ATTACHMENT_TYPE_CONTRACT_SIGNED = new Content("Signed Contract", "Attachment Type");
 	public Content CONTRACTEVENTFILE_TYPE_MT = new Content("MT", "Attachment Type");
-	public Content CONTRACTEVENTFILE_TYPE_MarketIndexAttachment = new Content("Market Index Attachment", "Attachment Type");
+	public Content CONTRACTEVENTFILE_TYPE_MarketIndexAttachment = new Content("Market Index Attachment",
+			"Attachment Type");
 	public Content ATTACHMENT_TYPE_VESSEL_INFO = new Content("Vessel Info", "Attachment Type");
 
 	public Content ATTACHMENT_TYPE_SIGNED_CONTRACT = new Content("Signed Contract", "Attachment Type");

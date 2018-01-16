@@ -178,6 +178,10 @@ public class CompanyTeamService {
 		return teamRepository.findByCostCenterCode(costCenter);
 	}
 	
+	public CompanyTeam findById(Integer id) {
+		return teamRepository.findOne(id);
+	}
+	
 	public CompanyTeam findOne(Integer id){
 		return teamRepository.findOne(id);
 	}

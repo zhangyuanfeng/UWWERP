@@ -136,7 +136,7 @@
         <omgdi:waypoint x="172.0" y="35.0"></omgdi:waypoint>
         <omgdi:waypoint x="172.0" y="79.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="32.0" x="80.0" y="48.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="100.0" x="80.0" y="48.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow22" id="BPMNEdge_flow22">

@@ -1,6 +1,9 @@
 package com.bpt.service;
 
-import java.util.List;
+import java.util.Calendar;
+import java.util.Date;
+
+import javax.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,10 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.bpt.BPTSettings;
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
-import com.bpt.entity.TSISwap;
 import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
@@ -23,7 +26,6 @@ import com.bpt.interfaces.derivative.StockInterface;
 import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
-import com.bpt.ui.view.excel.tsiSwap.analyze.TsiSwapLocalExcel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -63,42 +65,61 @@ public class ScheduleService {
 	private RMBUSDInterface rmbUSDInterface;
 	@Autowired
 	private RMBHKDInterface rmbHKDInterface;
+	@Autowired
+	private BPTSettings bptSettings;
+	@Autowired
+	private DerivativeProductService derivativeProductService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
-	@Autowired
-	private TSISwapService tsiSwapTmpService;
+
+
+	public void initDate() {
+		logger.info("buildDerivativeProduct..init..start");
+		// 生成，本年的期货数据，执行一次即可。
+		Calendar calendar = Calendar.getInstance();
+		calendar.set(Calendar.MONTH, 0);
+		calendar.add(Calendar.YEAR, -1);
+
+		for (int i = 0; i < 13; i++) {
+			derivativeProductService.buildDerivativeProduct(calendar.getTime());
+			calendar.add(Calendar.MONTH, 1);
+		}
+		logger.info("buildDerivativeProduct..init..end");
+	}
+
+	@Scheduled(cron = "0 0 0 01 * ?")
+	public void buildDerivativeProduct() {
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("buildDerivativeProduct...start");
+			derivativeProductService.buildDerivativeProduct(new Date());
+			logger.info("buildDerivativeProduct...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
+	}
 
 	@Scheduled(cron = "0 0 0 * * ?")
 	public void contractRemind() throws Exception {
-
-		logger.info("ScheduleServoce...");
-		contractRemindServiceDelegate.execute(null);
-		logger.info("ScheduleServoce...end");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("ScheduleServoce...");
+			contractRemindServiceDelegate.execute(null);
+			logger.info("ScheduleServoce...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
 	}
 
 	// 新浪期货数据
 	@Scheduled(cron = "0 30 16 * * ?")
 	public void sinaData() throws Exception {
-		logger.info("SinaInterface...start");
-		sinaInterface.synchronousData();
-		logger.info("SinaInterface...end");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("SinaInterface...start");
+			sinaInterface.synchronousData();
+			logger.info("SinaInterface...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
 	}
-
-	/**
-	 * 读取远程Swap数据
-	 * 
-	 * @throws Exception
-	 */
-	// @Scheduled(cron = "0 */5 * * * ?")// (cron = "0 0 22 * * ?")
-	// public void ReadSwapRemoteData() throws Exception {
-	// TsiSwapRemoteExcel tsiSwapRemoteExcel = new TsiSwapRemoteExcel();
-	// ByteArrayInputStream inputStream = (ByteArrayInputStream)
-	// tsiSwapRemoteExcel.getStream();
-	//
-	// List<TSISwap> list = tsiSwapRemoteExcel.readData(inputStream, 2, 6);
-	//
-	// tsiSwapTmpService.save(list);
-	// }
 
 	/**
 	 * 读取本地Swap数据
@@ -106,52 +127,64 @@ public class ScheduleService {
 	 * @throws Exception
 	 */
 	// @Scheduled(cron = "0 */3 * * * ?")
-	@Scheduled(cron = "0 0 16 * * ?")
+	@Scheduled(cron = "0 55 15 * * ?")
 	public void ReadSwapLocalData() throws Exception {
 		// 文件默认在本地
-		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
-		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
-
-			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
-					StringConstants.TSI_Swap_Data_Column_End);
-
-			tsiSwapTmpService.save(list);
+		// Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
+		// if (directory != null &&
+		// !StringUtils.isTrimEmpty(directory.getDescription())) {
+		// TsiSwapLocalExcel tsiSwapLocalExcel = new
+		// TsiSwapLocalExcel(directory.getDescription());
+		//
+		// List<TSISwap> list =
+		// tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+		// StringConstants.TSI_Swap_Data_Column_End);
+		//
+		// tsiSwapTmpService.save(list);
+		// }
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			marketValueListinerInterface.savefutureValue();
+		} else {
+			logger.info("cronJob turnoff");
 		}
-
-		marketValueListinerInterface.savefutureValue();
 	}
-	
+
 	@Scheduled(cron = "0 0 4 * * ?")
 	public void AMReadSwapLocalData() throws Exception {
 		// 文件默认在本地
-		Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
-		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
-			TsiSwapLocalExcel tsiSwapLocalExcel = new TsiSwapLocalExcel(directory.getDescription());
-
-			List<TSISwap> list = tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
-					StringConstants.TSI_Swap_Data_Column_End);
-
-			tsiSwapTmpService.save(list);
+		// Item directory = ItemEnum.getInstance().SWAP_FOLDER.getItem();
+		// if (directory != null &&
+		// !StringUtils.isTrimEmpty(directory.getDescription())) {
+		// TsiSwapLocalExcel tsiSwapLocalExcel = new
+		// TsiSwapLocalExcel(directory.getDescription());
+		//
+		// List<TSISwap> list =
+		// tsiSwapLocalExcel.readData(StringConstants.TSI_Swap_Data_Column_Start,
+		// StringConstants.TSI_Swap_Data_Column_End);
+		//
+		// tsiSwapTmpService.save(list);
+		// }
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			marketValueListinerInterface.savefutureValue();
+		} else {
+			logger.info("cronJob turnoff");
 		}
-
-		marketValueListinerInterface.savefutureValue();
 	}
-	
+
 	// 读取美元外汇数据
-	@Scheduled(cron = "0 0 16 * * ?")
+	// @Scheduled(cron = "0 0 16 * * ?")
 	public void RMBUSDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_USD_FOLDER.getItem();
 		if (directory != null && !StringUtils.isTrimEmpty(directory.getDescription())) {
 			logger.info("RMBUSDInterface...start");
-			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_HKD_Data_Row_Header);
+			rmbUSDInterface.readData(directory.getDescription(), StringConstants.RMB_USD_Data_Row_Header);
 			logger.info("RMBUSDInterface...end");
 		}
 	}
-	
+
 	// 读取港元外汇数据
-	//@Scheduled(cron = "0 0 16 * * ?")
+	// @Scheduled(cron = "0 0 16 * * ?")
 	public void RMBHKDData() throws Exception {
 		// 文件默认在本地
 		Item directory = ItemEnum.getInstance().RMB_HKD_FOLDER.getItem();
@@ -163,7 +196,7 @@ public class ScheduleService {
 	}
 
 	// 期货数据
-	//@Scheduled(cron = "0 30 17 * * ?")
+	// @Scheduled(cron = "0 30 17 * * ?")
 	public void derivativeBalance() throws Exception {
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyBalance();
@@ -172,21 +205,29 @@ public class ScheduleService {
 
 	@Scheduled(cron = "0 00 08 * * ?")
 	public void resouceCheck() throws Exception {
-		logger.info("ResourceBalance...start");
-		contractresourceService.resourceBalance();
-		logger.info("ResourceBalance...end");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
 	}
-	
+
 	@Scheduled(cron = "0 00 12 * * ?")
 	public void resouceCheckIntraDay() throws Exception {
-		logger.info("ResourceBalance...start");
-		contractresourceService.resourceBalance();
-		logger.info("ResourceBalance...end");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("ResourceBalance...start");
+			contractresourceService.resourceBalance();
+			logger.info("ResourceBalance...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
 	}
 
 	// 股票资金
 	// @Scheduled(cron = "0 */2 * * * ?")
-	//@Scheduled(cron = "0 0 17 * * ?")
+	// @Scheduled(cron = "0 0 17 * * ?")
 	public void derivativeStockBalance() throws Exception {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
@@ -194,12 +235,13 @@ public class ScheduleService {
 		logger.info("FutureGroupBalanceInterface...start");
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
+
 		newFutureBalanceInterface.readData(path);
-		
+
 		logger.info("trustDetailInterface...start");
 		trustDetailInterface.readData(path);
 		logger.info("trustDetailInterface...end");
-			
+
 		logger.info("BalanceInterface...start");
 		balanceInterface.readData(path);
 		logger.info("BalanceInterface...end");
@@ -215,7 +257,7 @@ public class ScheduleService {
 		logger.info("DerivativeBalance...start");
 		derivativeBalanceService.dailyFutureBalance();
 		logger.info("DerivativeBalance...end");
-			
+
 		logger.info("StockInterface...start");
 		stockInterface.readData(path);
 		logger.info("StockInterface...end");
@@ -235,7 +277,7 @@ public class ScheduleService {
 	 * 
 	 * @throws Exception
 	 */
-	//@Scheduled(cron = "0 0 10 * * ?")
+	// @Scheduled(cron = "0 0 10 * * ?")
 	public void derivativeFutureGroupBalance() throws Exception {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();

@@ -25,21 +25,28 @@ public class FinPostingLog {
 	@Column(name = "run_end_time")
 	private Date runEndTime;
 	
-	@Temporal(TemporalType.DATE)
-	@Column(name = "target_date")
-	private Date targetDate;
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "query_start_time")
+	private Date queryStartTime;
+	
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "query_end_time")
+	private Date queryEndTime;
+	
 	@Column(name = "posting_type")
 	private String postingType;
 	
 	
 	public FinPostingLog(){}
 	
-	public FinPostingLog(String postingType, Date runStartTime, Date targetDate){
+	public FinPostingLog(String postingType, Date runStartTime, Date queryStartTime, Date queryEndTime){
 		setRunStartTime(runStartTime);
-		setTargetDate(targetDate);
-		setPostingType(postingType);	
+		setQueryStartTime(queryStartTime);
+		setQueryEndTime(queryEndTime);
+		setPostingType(postingType);
+		
 	}
-
+	
 	public Integer getId() {
 		return id;
 	}
@@ -64,19 +71,27 @@ public class FinPostingLog {
 		this.runEndTime = runEndTime;
 	}
 
-	public Date getTargetDate() {
-		return targetDate;
-	}
-
-	public void setTargetDate(Date targetDate) {
-		this.targetDate = targetDate;
-	}
-
 	public String getPostingType() {
 		return postingType;
 	}
 
 	public void setPostingType(String postingType) {
 		this.postingType = postingType;
+	}
+
+	public Date getQueryStartTime() {
+		return queryStartTime;
+	}
+
+	public void setQueryStartTime(Date queryStartTime) {
+		this.queryStartTime = queryStartTime;
+	}
+
+	public Date getQueryEndTime() {
+		return queryEndTime;
+	}
+
+	public void setQueryEndTime(Date queryEndTime) {
+		this.queryEndTime = queryEndTime;
 	}
 }

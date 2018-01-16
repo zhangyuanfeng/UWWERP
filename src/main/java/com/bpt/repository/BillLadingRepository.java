@@ -20,6 +20,8 @@ public interface BillLadingRepository extends CrudRepository<Ladingbill, Integer
 
 	public Ladingbill findById(Integer id);
 
+	public Ladingbill findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
+
 	@Query("select i.bl from BLResourceMapping i where i.contractResource = ?1")
 	public List<Ladingbill> findByResource(Contractresource contractresource);
 

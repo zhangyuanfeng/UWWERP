@@ -89,11 +89,48 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
-	
+
 	@Column(name = "no_need_fd")
 	private Integer noNeedFd;
 
 	private BigDecimal percentage;
+
+	@Column(name = "supplier_invoice_number")
+	private String supplierInvoiceNumber;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "payment_mode_id")
+	private Item paymentMode;
+
+	@Column(name = "out_database_id")
+	private Integer databaseId;
+
+	@Column(name = "out_database_name")
+	private String databaseName;
+
+	public Integer getDatabaseId() {
+		return databaseId;
+	}
+
+	public void setDatabaseId(Integer databaseId) {
+		this.databaseId = databaseId;
+	}
+
+	public String getDatabaseName() {
+		return databaseName;
+	}
+
+	public void setDatabaseName(String databaseName) {
+		this.databaseName = databaseName;
+	}
+
+	public Item getPaymentMode() {
+		return paymentMode;
+	}
+
+	public void setPaymentMode(Item paymentMode) {
+		this.paymentMode = paymentMode;
+	}
 
 	public ContractInvoice() {
 	}
@@ -242,13 +279,20 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.percentage = percentage;
 	}
 
-	
 	public Integer getNoNeedFd() {
 		return noNeedFd;
 	}
 
 	public void setNoNeedFd(Integer noNeedFd) {
 		this.noNeedFd = noNeedFd;
+	}
+
+	public String getSupplierInvoiceNumber() {
+		return supplierInvoiceNumber;
+	}
+
+	public void setSupplierInvoiceNumber(String supplierInvoiceNumber) {
+		this.supplierInvoiceNumber = supplierInvoiceNumber;
 	}
 
 	@Override
@@ -360,13 +404,34 @@ public class ContractInvoice implements Serializable, BaseEntity {
 				return false;
 		} else if (!updateTime.equals(other.updateTime))
 			return false;
-		
+
 		if (percentage == null) {
 			if (other.percentage != null)
 				return false;
 		} else if (!percentage.equals(other.percentage))
 			return false;
-		
+		if (supplierInvoiceNumber == null) {
+			if (other.supplierInvoiceNumber != null)
+				return false;
+		} else if (!supplierInvoiceNumber.equals(other.supplierInvoiceNumber))
+			return false;
+
+		if (paymentMode == null) {
+			if (other.paymentMode != null)
+				return false;
+		} else if (!paymentMode.equals(other.paymentMode))
+			return false;
+
+		if (databaseId == null) {
+			if (other.databaseId != null)
+				return false;
+		} else if (!databaseId.equals(other.databaseId))
+			return false;
+		if (databaseName == null) {
+			if (other.databaseName != null)
+				return false;
+		} else if (!databaseName.equals(other.databaseName))
+			return false;
 		return true;
 	}
 

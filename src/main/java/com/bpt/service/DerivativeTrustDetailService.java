@@ -1,25 +1,15 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.DerivativeStockBalance;
-import com.bpt.entity.DerivativeStockBalanceDetail;
-import com.bpt.entity.DerivativeStockSettle;
-import com.bpt.entity.DerivativeTransaction;
 import com.bpt.entity.DerivativeTrust;
 import com.bpt.entity.DerivativeTrustDetail;
-import com.bpt.repository.DerivativeStockBalanceDetailRepository;
-import com.bpt.repository.DerivativeStockBalanceRepository;
-import com.bpt.repository.DerivativeStockSettleRepository;
-import com.bpt.repository.DerivativeTransactionRepository;
 import com.bpt.repository.DerivativeTrustDetailRepository;
 
 @Service
@@ -32,7 +22,9 @@ public class DerivativeTrustDetailService {
 	}
 	
 	public DerivativeTrustDetail findOneByTradeDateAndTrustAndTotalAmount(Date TradeDate, Integer account){
-		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndTotalAmount(TradeDate, account);
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(TradeDate);
+		return derivativeTrustDetailRepository.findOneByTradeDateAndTrustAndTotalAmount(date, account);
 	}
 	
 	public DerivativeTrustDetail findLastTradeDateLeverageByTrust(Integer account){
@@ -51,6 +43,12 @@ public class DerivativeTrustDetailService {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		String date = format.format(tradeDate);
 		return derivativeTrustDetailRepository.findLastByTradeDateAndDerivativeTrust(derivativeTrust.getId(),date);
+	}
+	
+	public BigDecimal findSumManageFeeByDateAndTrust(Date tradeDate, Integer account){
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(tradeDate);
+		return derivativeTrustDetailRepository.findSumManageFeeByDateTrust(date,account);
 	}
 	
 	public BigDecimal findSumManageFeeByTrust(Integer account){

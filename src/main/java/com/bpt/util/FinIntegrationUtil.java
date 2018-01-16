@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.bpt.entity.ArApIntegrationData;
+import com.bpt.entity.InvPostingEntry;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -113,7 +113,7 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
-	public static String getDescription (ArApIntegrationData d,ContractCost cc)//(String docType,Integer roleId, String resourceRef,String invType, String vessel) 
+	public static String getDescription (InvPostingEntry d,ContractCost cc)//(String docType,Integer roleId, String resourceRef,String invType, String vessel) 
 			throws FinIntegrationVesselNotDefinedException, 
 			FinIntegrationResourceRefNotDefinedException, 
 			FinIntegrationInvTypeNotDefinedException{
@@ -290,7 +290,7 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
-	public static String getInvOppositeAccount(ArApIntegrationData d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
+	public static String getInvOppositeAccount(InvPostingEntry d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
 		String ret = null ;
 		String incoterm = cc.getContractresource().getIncoterms().getName();
 		String type = null;
@@ -387,7 +387,7 @@ public class FinIntegrationUtil {
 		
 	}
  
-	public static BigDecimal getOriginalAmount(ArApIntegrationData d, ArApIntegrationData reversal){
+	public static BigDecimal getOriginalAmount(InvPostingEntry d, InvPostingEntry reversal){
 		
 		
 		BigDecimal result = d.getOriginalAMT();

@@ -1,6 +1,5 @@
 package com.bpt.ui.view.home;
 
-import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Vector;
 
@@ -22,7 +21,6 @@ import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -99,7 +97,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setFilterDecorator(new PendingApproveDecorator());
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("lcStatus", "ciqStatus");
+		erpFilterGenerator.setSelectFilterColumns("lcStatus", "ciqStatus", "ivStatus");
 		table.setFilterGenerator(erpFilterGenerator);
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
@@ -115,29 +113,9 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		table.setColumnHeader("lcDueDate", StringConstants.LC_DUE_DATE);
 		table.setColumnHeader("ciqStatus", StringConstants.CIQ_STATUS);
 		table.setColumnHeader("ciqDueDate", StringConstants.CIQ_DUE_DATE);
+		table.setColumnHeader("ivStatus", StringConstants.IV_STATUS);
+		table.setColumnHeader("ivDueDate", StringConstants.IV_DUE_DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-
-		table.addGeneratedColumn("lcDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				if (taskRespond.getLcDueDate() == null)
-					return null;
-				return dateFormat.format(taskRespond.getLcDueDate());
-			}
-		});
-
-		table.addGeneratedColumn("ciqDueDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				RemindTaskRespond taskRespond = (RemindTaskRespond) itemId;
-				if (taskRespond.getCiqDueDate() == null)
-					return null;
-				return dateFormat.format(taskRespond.getCiqDueDate());
-			}
-		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -159,7 +137,7 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 		});
 
 		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "vessel", "lcStatus", "lcDueDate",
-				"ciqStatus", "ciqDueDate", "action");
+				"ciqStatus", "ciqDueDate", "ivStatus", "ivDueDate", "action");
 		table.setWidth("100%");
 		return table;
 	}
@@ -167,8 +145,6 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 	public void refreshRemindList() {
 		container.removeAllItems();
 		List<RemindTaskRespond> taskRespondList = new Vector<RemindTaskRespond>();
-
-		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
 		// 查询出需要提醒的所有任务
 		List<Task> tasks = taskService.createTaskQuery().processDefinitionKey("RemindTask")
@@ -187,8 +163,9 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 					.processDefinitionId(processId).singleResult();
 			taskRespond.setProcessName(processDefinition.getName());
 
-			String eventId = (String) taskService.getVariable(task.getId(), "eventId");
-			taskRespond.setTaskRef(contractService.findContractIdById(NumberUtils.parseInt(eventId)));
+			// String eventId = (String) taskService.getVariable(task.getId(), "eventId");
+			String contractRef = (String) taskService.getVariable(task.getId(), "contractRef");
+			taskRespond.setTaskRef(contractRef);
 
 			String lcStatus = (String) taskService.getVariable(task.getId(), "lcStatus");
 			taskRespond.setLcStatus(lcStatus);
@@ -199,17 +176,17 @@ public class MyRemindTaskView extends CustomComponent implements LCFinanceRefres
 			String vessel = (String) taskService.getVariable(task.getId(), "vessel");
 			taskRespond.setVessel(vessel);
 
-			try {
-				Object lcDueDate = taskService.getVariable(task.getId(), "lcDueDate");
-				if (lcDueDate != null)
-					taskRespond.setLcDueDate(dateFormat.parse((String) lcDueDate));
+			String lcDueDate = (String) taskService.getVariable(task.getId(), "lcDueDate");
+			taskRespond.setLcDueDate(lcDueDate);
 
-				Object ciqDueDate = taskService.getVariable(task.getId(), "ciqDueDate");
-				if (ciqDueDate != null)
-					taskRespond.setCiqDueDate(dateFormat.parse((String) ciqDueDate));
-			} catch (Exception e) {
-				continue;
-			}
+			String ciqDueDate = (String) taskService.getVariable(task.getId(), "ciqDueDate");
+			taskRespond.setCiqDueDate(ciqDueDate);
+
+			String ivDueDate = (String) taskService.getVariable(task.getId(), "ivDueDate");
+			taskRespond.setIvDueDate(ivDueDate);
+
+			String ivStatus = (String) taskService.getVariable(task.getId(), "ivStatus");
+			taskRespond.setIvStatus(ivStatus);
 
 			taskRespondList.add(taskRespond);
 		}

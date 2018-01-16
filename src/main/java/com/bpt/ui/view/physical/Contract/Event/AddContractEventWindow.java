@@ -22,6 +22,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Commodity;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
@@ -32,11 +33,13 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Port;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -46,6 +49,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -132,6 +136,8 @@ public class AddContractEventWindow extends Window {
 	private BLDDMappingService blDDMappingService;
 	private BLMappingService blMappingService;
 	private DisportDeclarationService disportDeclarationService;
+	private CompanyService companyService;
+	private PortService portService;
 
 	private FileTemplateService fileTemplateService;
 
@@ -154,6 +160,10 @@ public class AddContractEventWindow extends Window {
 	private final Logger logger = LoggerFactory.getLogger(AddContractEventWindow.class);
 	private GridLayout dhlLayout;
 	private TextField dhlField;
+	private GridLayout confirmLcBankLayout;
+	private ComboBox confirmLcBankComboBox;
+	private GridLayout ftzportLayout;
+	private ComboBox ftzportComboBox;
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
@@ -174,7 +184,9 @@ public class AddContractEventWindow extends Window {
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
-
+		companyService = context.getBean(CompanyService.class);
+		portService = context.getBean(PortService.class);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
@@ -289,6 +301,53 @@ public class AddContractEventWindow extends Window {
 		dhlField = new TextField();
 		dhlField.setRequired(true);
 		dhlLayout.addComponent(dhlField);
+
+		// confirm lc bank
+		confirmLcBankLayout = new GridLayout(2, 1);
+		confirmLcBankLayout.setSpacing(true);
+		confirmLcBankLayout.setWidth("400px");
+		confirmLcBankLayout.setVisible(false);
+		leftlayout.addComponent(confirmLcBankLayout);
+
+		Label confirmLcBankLabel = new Label(StringConstants.CONFIRM_LC_BANK);
+		confirmLcBankLayout.addComponent(confirmLcBankLabel);
+
+		confirmLcBankComboBox = new ComboBox();
+		confirmLcBankComboBox.setRequired(true);
+
+		List<Company> banks = companyService
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+		BeanItemContainer<Company> confirmLcBankContainer = new BeanItemContainer<>(Company.class);
+		confirmLcBankContainer.addAll(banks);
+		confirmLcBankComboBox.setContainerDataSource(confirmLcBankContainer);
+		confirmLcBankComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		confirmLcBankComboBox.setItemCaptionPropertyId("companyCode");
+		confirmLcBankComboBox.setNullSelectionAllowed(false);
+
+		confirmLcBankLayout.addComponent(confirmLcBankComboBox);
+		
+		// confirm ftz port
+		ftzportLayout = new GridLayout(2, 1);
+		ftzportLayout.setSpacing(true);
+		ftzportLayout.setWidth("400px");
+		ftzportLayout.setVisible(false);
+		leftlayout.addComponent(ftzportLayout);
+
+		Label ftzportLayoutLabel = new Label(StringConstants.FTZ_PORT);
+		ftzportLayout.addComponent(ftzportLayoutLabel);
+
+		ftzportComboBox = new ComboBox();
+		ftzportComboBox.setRequired(true);
+
+		List<Port> ports = portService.findAll();
+		BeanItemContainer<Port> ftzPortContainer = new BeanItemContainer<>(Port.class);
+		ftzPortContainer.addAll(ports);
+		ftzportComboBox.setContainerDataSource(ftzPortContainer);
+		ftzportComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ftzportComboBox.setItemCaptionPropertyId("name");
+		ftzportComboBox.setNullSelectionAllowed(false);
+
+		ftzportLayout.addComponent(ftzportComboBox);
 
 		return leftlayout;
 	}
@@ -524,6 +583,13 @@ public class AddContractEventWindow extends Window {
 
 				dhlLayout.setVisible(false);
 				dhlField.setValue("");
+
+				confirmLcBankLayout.setVisible(false);
+				confirmLcBankComboBox.setValue(null);
+
+				ftzportLayout.setVisible(false);
+				ftzportComboBox.setValue(null);
+				
 				submit.setCaption("Submit");
 
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()
@@ -549,6 +615,12 @@ public class AddContractEventWindow extends Window {
 					cardLayout.addComponent(dischargePortNorCard);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()) {
 					dhlLayout.setVisible(true);
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
+						.getId()) {
+					confirmLcBankLayout.setVisible(true);
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT
+						.getId()) {
+					ftzportLayout.setVisible(true);
 				}
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
@@ -642,6 +714,14 @@ public class AddContractEventWindow extends Window {
 				}
 			}
 
+			if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getId()) {
+				if (confirmLcBankComboBox.getValue() == null) {
+					NotificationUtil.error("The Confirm LC Bank Event need the Bank!");
+					submit.setEnabled(true);
+					return;
+				}
+			}
+
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
 
@@ -669,6 +749,11 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setCreateBy(getCurrentUser());
 					contractShipmentEvent.setEventName(eventNameValue.getValue());
 					contractShipmentEvent.setDhl(dhlField.getValue());
+					if (confirmLcBankComboBox.getValue() != null)
+						contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+					else
+						contractShipmentEvent.setConfirmLcBank(null);
+					
 					ContractConfirmedTransfer contractConfirmedTransfer = transferCard.getContractConfirmedTransfer();
 
 					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
@@ -734,6 +819,17 @@ public class AddContractEventWindow extends Window {
 							submit.setEnabled(true);
 							return;
 						}
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
+							.getId()) {
+						List<ContractShipmentEvent> confirmLcBankEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource,
+										ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getItem());
+						if (confirmLcBankEvents.size() > 0) {
+							NotificationUtil.error(
+									"Resource:" + contractresource.getResourceRef() + " has this kind of event!");
+							submit.setEnabled(true);
+							return;
+						}
 					}
 
 					// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
@@ -757,8 +853,8 @@ public class AddContractEventWindow extends Window {
 				}
 
 				/*
-				 * ZCX 出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的
-				 * Event的时候， contract 和 resource 使用 进口合同和资源 的 信息
+				 * ZCX 出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event的时候， contract 和
+				 * resource 使用 进口合同和资源 的 信息
 				 */
 				for (Contractresource contractresource : contractresources) {
 					if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()
@@ -809,6 +905,15 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 						contractShipmentEvent.setEventTime(eventDateValue.getValue());
 						contractShipmentEvent.setCreateBy(getCurrentUser());
+						
+						if(ftzportComboBox.getValue()!=null){
+							contractShipmentEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+						}
+
+						if (confirmLcBankComboBox.getValue() != null)
+							contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+						else
+							contractShipmentEvent.setConfirmLcBank(null);
 
 						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
@@ -858,6 +963,10 @@ public class AddContractEventWindow extends Window {
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
 							contractShipmentEvent.setDhl(dhlField.getValue());
 							contractShipmentEvent.setUnloadingPort(dd.getPort());
+							if (confirmLcBankComboBox.getValue() != null)
+								contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+							else
+								contractShipmentEvent.setConfirmLcBank(null);
 							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
 									contractEventFileList);
 							contractShipmentEvents.add(contractShipmentEvent);
@@ -915,6 +1024,10 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setEventName(eventNameValue.getValue());
 				if (resourceValue.getValue() != null)
 					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
+				if (confirmLcBankComboBox.getValue() != null)
+					contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+				else
+					contractShipmentEvent.setConfirmLcBank(null);
 
 				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
 					submit.setEnabled(true);
@@ -1040,9 +1153,11 @@ public class AddContractEventWindow extends Window {
 		eventNameValue.setValue(StringUtils.ObjectToString(contractShipmentEvent.getEventName()));
 		eventDateValue.setValue(contractShipmentEvent.getEventTime());
 		resourceValue.setValue(contractShipmentEvent.getContractresource());
-		if(contractShipmentEvent.getDhl()!=null)
+		if (contractShipmentEvent.getDhl() != null)
 			dhlField.setValue(contractShipmentEvent.getDhl());
 
+		if (contractShipmentEvent.getConfirmLcBank() != null)
+			confirmLcBankComboBox.setValue(contractShipmentEvent.getConfirmLcBank());
 		// Init already exists attachment
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
