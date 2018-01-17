@@ -844,14 +844,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				addCost.setVisible(true);
 				addOtherCost.setVisible(true);
 				break;
-			case ItemConstants.CONTRACT_STATUS_TERMINATE:
-				addCost.setVisible(true);
-				addOtherCost.setVisible(true);
-				break;
-			case ItemConstants.CONTRACT_STATUS_HEDGE:
-				addCost.setVisible(true);
-				addOtherCost.setVisible(true);
-				break;
 			default:
 				addCost.setVisible(false);
 				addOtherCost.setVisible(false);

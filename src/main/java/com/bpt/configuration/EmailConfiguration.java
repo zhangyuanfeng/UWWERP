@@ -25,11 +25,6 @@ public class EmailConfiguration {
 	
 	// userName
 	private String systempassword;
-
-	private String systemuserName;
-	
-	private String systempassword;
-	
 	
 	public String getPort() {
 		return port;
