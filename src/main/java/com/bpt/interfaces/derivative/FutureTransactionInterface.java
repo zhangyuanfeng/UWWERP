@@ -16,6 +16,8 @@ import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -53,6 +55,8 @@ public class FutureTransactionInterface {
 	private DerivativeProductService derivativeProductService;
 	@Autowired
 	private DerivativeTransactionService derivativeTransactionService;
+	
+	private final Logger logger = LoggerFactory.getLogger(FutureGroupBalanceInterface.class);
 	
 	public void readData(String path) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -102,7 +106,58 @@ public class FutureTransactionInterface {
 		}
 		
 		if (msg.length() > 0)
-			throw new ERPException(msg.toString());
+			logger.info(msg.toString());
+	}
+	
+	public void readAccountData(String path, DerivativeAccount initaccount) {
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(new Date());
+		File dir = new File(path+"\\"+date);
+		Map<String, DerivativeAccount> dirMap = new HashMap<>();
+		
+		// 获取路径下所有的 文件夹
+		dir.listFiles(new FileFilter() {
+			public boolean accept(File file) {
+				if (file.isDirectory()) {
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
+					if  (!dirNext.exists() || !dirNext.isDirectory())
+						return false;
+					
+					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
+					if (account == null && account.getId().intValue()!=initaccount.getId())
+						return false;
+					
+					dirMap.put(date + "\\" + file.getName(), account);
+					return true;
+				}
+				return false;
+			}
+		});
+		
+		if (ObjectUtils.isEmpty(dirMap))
+			throw new ERPException(path + " 没有有效二级目录(格式:\\(账号)\\"+  date +").");
+		
+		// 所有的字段信息
+		HashMap<String, String> title = bptSettings.getExcelTitleConfigByClassName("DerivativeTransaction");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelColumnPropertyByClassName("DerivativeTransaction");
+		
+		StringBuffer msg = new StringBuffer();
+		
+		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String, DerivativeAccount> entry = iterator.next();
+			
+			try {
+				String tmp = analyzeFile(path + "\\" + entry.getKey(), entry.getValue(), title, property);
+				if (!StringUtils.isTrimEmpty(tmp))
+					msg.append(tmp);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		
+		if (msg.length() > 0)
+			logger.info(msg.toString());
 	}
 	
 	private String analyzeFile(String path, DerivativeAccount account, 
@@ -121,7 +176,7 @@ public class FutureTransactionInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			throw new ERPException(path + " 中没有找到扩展名为xls的Excel文件.");
+			return "没有找到扩展名为xls的Excel文件";
 		}
 		
 		// 获取最近Excel文件

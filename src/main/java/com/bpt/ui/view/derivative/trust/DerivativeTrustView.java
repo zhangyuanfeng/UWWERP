@@ -211,7 +211,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		accountList = new ComboBox();
 		actionLayout.addComponent(accountList);
-		accountList.addStyleName("erp-form-control");
+		accountList.addStyleName("erp-form-control erp-pull-right erp-mr-10");
 		accountList.setRequired(true);
 		accountList.setRequiredError("Trust Account can not be null.");
 		List<DerivativeTrust> trustList = derivativeTrustService.findAll();
@@ -312,10 +312,10 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				derivativeTrustDetailService.findValidDateByTradeDateAndTrust(tradeDate, trust.getId());
 		
 		DerivativeBalance futureBalance = 
-				derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, 2);
+				derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, trustAccount.getDerivativeAccount().getId());
 		
 		DerivativeStockBalance stockBalance = 
-				derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);
+				derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, trustAccount.getDerivativeAccount().getId());
 		
 		DerivativeTrustDetail trustDetail = 
 				derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(validTradeDate, trust.getId());
@@ -589,7 +589,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		for(Item type:alltypeList){
 			DerivativeFutureGroupBalance balance = 
-					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, trustAccount.getDerivativeAccount().getId(), type.getId());
 			if(balance!=null)
 				typeList.add(type);
 		}
@@ -780,7 +780,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			int i = 1;
 			for(Item type : typeList) {
 				DerivativeFutureGroupBalance balance = 
-						derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+						derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, trustAccount.getDerivativeAccount().getId(), type.getId());
 				if(balance!=null){
 					month = month.replace("年", "").replace("月", "");
 					//logger.info("Code:"+month.substring(2)+"Type:"+type.getId());
@@ -999,9 +999,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         DerivativeTrustDetail trustDetail = 
         		derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(validTradeDate, trust.getId());
         DerivativeStockBalance stockBalance = 
-        		derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);
+        		derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, trustAccount.getDerivativeAccount().getId());
         DerivativeBalance futureBalance = 
-        		derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, 2);
+        		derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, trustAccount.getDerivativeAccount().getId());
         
         BigDecimal subtract = new BigDecimal(0);
         if (futureBalance != null && futureBalance.getBalanceAmount() != null 

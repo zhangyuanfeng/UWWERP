@@ -96,4 +96,49 @@ public class DerivativeStockBalanceService {
 		 }
 		 
 	}
+	
+	public void SetAccountDerivativeStockBalance(DerivativeAccount initaccount){
+		DerivativeStockBalance stockBalance = derivativeStockBalanceRepository.findByTradeDateAndAccount(new Date(),initaccount);
+		//SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		//SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd");
+		if(stockBalance!=null){	 
+			 DerivativeStockBalance lastBalance = derivativeStockBalanceRepository.findByLastTradeDateAndAccount(stockBalance.getAccount().getId());
+			 if(lastBalance!=null){
+				 List<DerivativeStockBalanceDetail> todayList = 
+					 derivativeStockBalanceDetailRepository.findByTradeDateAndAccount(stockBalance.getTradeDate(), stockBalance.getAccount());
+			 
+				 List<DerivativeStockBalanceDetail> lastList = 
+					 derivativeStockBalanceDetailRepository.findByTradeDateAndAccount(lastBalance.getTradeDate(), stockBalance.getAccount());
+				 
+				 BigDecimal realProfit = lastBalance.getRealProfitAmount();
+				 
+				 for(DerivativeStockBalanceDetail lastDetail:lastList){
+					 Boolean has = false;
+					 
+					 for(DerivativeStockBalanceDetail todayDetail:todayList){
+						 if(lastDetail.getProduct().getProductCode().equalsIgnoreCase(todayDetail.getProduct().getProductCode())){
+							 has = true;
+							 break;
+						 }
+					 }
+					 
+					 if(has){
+						 continue;
+					 }else{
+						 realProfit = realProfit.add(lastDetail.getProfitAmount());
+						 DerivativeStockSettle newSettle = new DerivativeStockSettle();
+						 newSettle.setAccount(lastDetail.getAccount());
+						 newSettle.setSettleDate(new Date());
+						 newSettle.setProduct(lastDetail.getProduct());
+						 newSettle.setProfitAmount(lastDetail.getProfitAmount());
+						 derivativeStockSettleRepository.save(newSettle);
+					 }
+				 }
+				 
+				 stockBalance.setRealProfitAmount(realProfit);
+				 derivativeStockBalanceRepository.save(stockBalance);
+			 }
+		 }
+		 
+	}
 }

@@ -67,6 +67,11 @@ public class BillLadingService {
 	}
 
 	public BigDecimal getLoadTotalQty(Contractresource contractresource) {
-		return billLadingRepository.getLoadTotalQty(contractresource);
+		List<Ladingbill> blList = findByResource(contractresource);
+		BigDecimal totalAmount = new BigDecimal(0);
+		for(Ladingbill bl:blList){
+			totalAmount = totalAmount.add(bl.getWeight());
+		}
+		return totalAmount;
 	}
 }

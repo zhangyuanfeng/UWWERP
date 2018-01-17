@@ -107,7 +107,63 @@ public class FutureGroupBalanceInterface {
 		}
 		
 		if (msg.length() > 0)
-			throw new ERPException(msg.toString());
+			logger.info(msg.toString());
+	}
+	
+	public void readAccountData(String path, DerivativeAccount initaccount) {
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(new Date());
+		
+		File dir = new File(path+ "\\" + date);
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path+ "\\" + date + " 非有效路径.");
+		}
+				
+		Map<String, DerivativeAccount> dirMap = new HashMap<>();
+		
+		// 获取路径下所有的 文件夹
+		dir.listFiles(new FileFilter() {
+			public boolean accept(File file) {
+				if (file.isDirectory()) {
+					File dirNext = new File(path + "\\" + date + "\\" + file.getName());
+					if  (!dirNext.exists() || !dirNext.isDirectory())
+						return false;
+					
+					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
+					if (account == null && account.getId().intValue()!=initaccount.getId())
+						return false;
+					
+					dirMap.put(date + "\\" + file.getName(), account);
+					return true;
+				}
+				return false;
+			}
+		});
+		
+		if (ObjectUtils.isEmpty(dirMap))
+			throw new ERPException(path + " 没有有效二级目录(格式:\\(账号)\\"+  date +").");
+		
+		// 所有的字段信息
+		HashMap<String, String> title = bptSettings.getExcelTitleConfigByClassName("DerivativeFutureGroupBalance");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelColumnPropertyByClassName("DerivativeFutureGroupBalance");
+		
+		StringBuffer msg = new StringBuffer();
+		
+		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String, DerivativeAccount> entry = iterator.next();
+			
+			try {
+				String tmp = analyzeFile(path + "\\" + entry.getKey(), entry.getValue(), title, property);
+				if (!StringUtils.isTrimEmpty(tmp))
+					msg.append(tmp);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		
+		if (msg.length() > 0)
+			logger.info(msg.toString());
 	}
 	
 	protected String analyzeFile(String path, DerivativeAccount account, 
