@@ -143,7 +143,7 @@ LEFT JOIN (
 LEFT JOIN (	
 	SELECT 
 		contract_id,
-		status_name
+		GROUP_CONCAT(DISTINCT status_name SEPARATOR ' / ') AS status_name
 	FROM (
 		SELECT 
 			s.name AS status_name,
@@ -153,7 +153,7 @@ LEFT JOIN (
 		LEFT JOIN item t ON t.id = i.invoice_type_id
 		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
 		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
-		WHERE t.name = 'Final Invoice'
+		WHERE t.name = 'Final Invoice' and s.name not in('Draft', 'Cancel')
 		ORDER BY i.create_date
 	)i
 	GROUP BY i.contract_id
@@ -218,15 +218,14 @@ LEFT JOIN (
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
 				SELECT					
-					CASE WHEN h.update_time is not NULL
-					THEN DATE(MIN(h.update_time)) ELSE i.update_time END AS final_inv_date,
+					MIN(i.create_date) AS final_inv_date,
 					c.contractresource_id
 				FROM contract_invoice i
 				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
-				LEFT JOIN contract_cost c ON c.id = d.cost_id
-				LEFT JOIN contract_invoice_history h ON h.contract_invoice_id = i.id
-				LEFT JOIN item s ON s.id = h.invoice_status_id
-				WHERE h.invoice_type_id = 156	AND s.`name` = 'Pending Approval'
+				LEFT JOIN contract_cost c ON c.id = d.cost_id				
+				LEFT JOIN item s ON s.id = i.invoice_status_id
+				LEFT JOIN item t ON t.id = i.invoice_type_id
+				WHERE t.name = 'Final Invoice'	AND s.name not in('Draft', 'Cancel')
 				GROUP BY c.contractresource_id
 			) ii ON ii.contractresource_id = r.id
 		) rd
