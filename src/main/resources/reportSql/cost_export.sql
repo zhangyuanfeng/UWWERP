@@ -500,12 +500,12 @@ LEFT JOIN (
 			GROUP BY
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) fd1 ON fd1.id = contract_invoice_detail.invoice_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,130)
 		AND contract_cost.cost_type = 288
-		AND fd1.invoice_status_id NOT IN (67)
 	) fd2
 	GROUP BY
 		fd2.contractresource_id
@@ -589,12 +589,12 @@ LEFT JOIN (
 			GROUP BY
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) laytime1 ON laytime1.id = contract_invoice_detail.invoice_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,374)
 		AND contract_cost.cost_type IN (251, 290)
-		AND laytime1.invoice_status_id NOT IN (67)
 		) laytime2
 	GROUP BY
 		laytime2.contractresource_id
@@ -685,12 +685,12 @@ LEFT JOIN (
 			GROUP BY
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) other1 ON other1.id = contract_invoice_detail.invoice_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31)
 		AND contract_cost.cost_status IN (129,374)
-		AND other1.invoice_status_id NOT IN (67)
 		) other2
 	GROUP BY
 		other2.contractresource_id
