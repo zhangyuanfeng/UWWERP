@@ -77,4 +77,8 @@ public class DisportDeclarationService {
 
 		return disportDeclaration;
 	}
+	
+	public void deleteByResource(Contractresource resource) {
+		disportDeclarationRepository.deleteByResource(resource);	
+	}
 }

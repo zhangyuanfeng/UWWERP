@@ -27,11 +27,16 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractCostPriceDetailService;
@@ -40,6 +45,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.PriceIndexService;
@@ -54,6 +60,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -156,7 +163,7 @@ public class AddCommodityWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private ResourceComponentService resourceComponentService;
-	
+
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private PortService portService;
@@ -167,16 +174,26 @@ public class AddCommodityWindow extends Window {
 
 	private Label CounterParty;
 	private EditPriceComponentWindow editPriceComponentWindow;
-	
+
+	private BLDDMappingService bLDDMappingService;
+	private DisportDeclarationService disportDeclarationService;
+	private BLResourceMappingService bLResourceMappingService;
+	private BLMappingService bLMappingService;
+	private BillLadingService billLadingService;
+
 	private final Logger logger = LoggerFactory.getLogger(AddCommodityWindow.class);
 
 	public AddCommodityWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		center();
 
+		billLadingService = context.getBean(BillLadingService.class);
+		bLMappingService = context.getBean(BLMappingService.class);
+		bLDDMappingService = context.getBean(BLDDMappingService.class);
 		itemService = context.getBean(ItemService.class);
-
+		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 		commodityService = context.getBean(CommodityService.class);
+		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
 
 		contractresourceService = context.getBean(ContractresourceService.class);
 
@@ -197,7 +214,7 @@ public class AddCommodityWindow extends Window {
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
 
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
-		
+
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -969,8 +986,8 @@ public class AddCommodityWindow extends Window {
 		/*
 		 * // latestLcDate Label latestLcDateLabel = new
 		 * Label(StringConstants.LATEST_LC_DATE);
-		 * latestLcDateLabel.addStyleName("erp-form-label"); latestLcDateValue =
-		 * new DateField(); latestLcDateValue.addStyleName("erp-form-control");
+		 * latestLcDateLabel.addStyleName("erp-form-label"); latestLcDateValue = new
+		 * DateField(); latestLcDateValue.addStyleName("erp-form-control");
 		 */
 
 		// latestLcDateDesc
@@ -984,9 +1001,8 @@ public class AddCommodityWindow extends Window {
 		/*
 		 * // latestCiqDate Label latestCiqDateLabel = new
 		 * Label(StringConstants.LATEST_CIQ_DATE);
-		 * latestCiqDateLabel.addStyleName("erp-form-label"); latestCiqDateValue
-		 * = new DateField();
-		 * latestCiqDateValue.addStyleName("erp-form-control");
+		 * latestCiqDateLabel.addStyleName("erp-form-label"); latestCiqDateValue = new
+		 * DateField(); latestCiqDateValue.addStyleName("erp-form-control");
 		 */
 
 		// latestCiqDateDesc
@@ -1215,7 +1231,7 @@ public class AddCommodityWindow extends Window {
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				// 尾款价table的delete按钮
-				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE,StringConstants.CONFIRM_DELETE);
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 				deleteButton.addClickListener(e -> {
 					deleteFinalPrice(elementData);
 				});
@@ -1338,8 +1354,6 @@ public class AddCommodityWindow extends Window {
 		return temp;
 	}
 
-
-
 	public void deleteFinalPrice(ContractResourcePrice elementData) {
 		resourceItem.remove(elementData);
 		Item priceType = new Item();
@@ -1361,8 +1375,6 @@ public class AddCommodityWindow extends Window {
 		// resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
 		// resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
-
-
 
 	public void deleteProvisionalPrice(ContractResourcePrice elementData) {
 		resourceItem.remove(elementData);
@@ -1675,6 +1687,9 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
+
+		// 先将原有的对手资源记录下来，如果是出口资源，当进口资源发生改变的时候，还需要进行相关信息的删除操作。
+		Contractresource oldCounterpartyResource = resourceItem.getCounterpartyResource();
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 
@@ -1768,6 +1783,7 @@ public class AddCommodityWindow extends Window {
 		if (resourceItem.getId() == null) {
 
 			resourceItem = contractresourceService.save(resourceItem);
+			clearBeforeUpdate(oldCounterpartyResource);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
@@ -1784,11 +1800,12 @@ public class AddCommodityWindow extends Window {
 						.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-				if(typicalValue.getStandardValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+				if (typicalValue.getStandardValue() != null
+						&& NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
 					resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-				if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
+				if (typicalValue.getMaxValue() != null && NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-				if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+				if (typicalValue.getMinValue() != null && NumberUtils.isFloatNumber(typicalValue.getMinValue()))
 					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
@@ -1878,6 +1895,7 @@ public class AddCommodityWindow extends Window {
 		} else {
 
 			resourceItem = contractresourceService.save(resourceItem);
+			clearBeforeUpdate(oldCounterpartyResource);
 
 			Item contractEvent = new Item();
 			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
@@ -2037,12 +2055,12 @@ public class AddCommodityWindow extends Window {
 		if (counterpartyResource != null) {
 			refreshCounterPartyResourceBal(counterpartyResource);
 		}
-		
+
 		if (resourceItem.getCounterpartyResource() != null) {
 			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 			List<ContractShipmentEvent> eventList = contractShipmentEventService
 					.findByContractresourceAndEventId(resourceItem.getCounterpartyResource(), item);
-			
+
 			List<ContractShipmentEvent> currenteventList = contractShipmentEventService
 					.findByContractresourceAndEventId(resourceItem, item);
 			if (eventList.size() > 0 && currenteventList.size() == 0) {
@@ -2067,10 +2085,49 @@ public class AddCommodityWindow extends Window {
 		commitAfter();
 	}
 
+	private void clearBeforeUpdate(Contractresource oldCounterpartyResource) {
+		// 对于出口资源，判断他的进口资源是否发生改变。
+		if (resourceItem.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())
+				&& oldCounterpartyResource != null && (resourceItem.getCounterpartyResource() == null
+						|| !resourceItem.getCounterpartyResource().equals(oldCounterpartyResource))) {
+
+			// 删除resource_component
+			resourceComponentService.deleteByContractresource(resourceItem);
+
+			// 删除bl_disport_mapping
+			bLDDMappingService.deleteByDisportDeclarationResource(resourceItem);
+
+			// 删除disport_declaration
+			disportDeclarationService.deleteByResource(resourceItem);
+
+			// 删除declaration event
+			contractShipmentEventService.deleteByContractresourceIdAndEventId(resourceItem.getId(),
+					ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem());
+
+			// 删除bl_mapping
+			List<Ladingbill> ladingbills = bLResourceMappingService.findBLByResource(resourceItem);
+			for (Ladingbill ladingbill : ladingbills) {
+				bLMappingService.deleteByChildBL(ladingbill);
+			}
+
+			// 删除bl_resource_mapping
+			bLResourceMappingService.deleteByContractResource(resourceItem);
+
+			// 删除ladingbill
+			for (Ladingbill ladingbill : ladingbills) {
+				billLadingService.delete(ladingbill);
+			}
+
+			// 删除loading event
+			contractShipmentEventService.deleteByContractresourceIdAndEventId(resourceItem.getId(),
+					ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getItem());
+		}
+	}
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
+
 	public void initData(Contractresource initResourceItem) {
 		this.resourceItem = initResourceItem;
 		DecimalFormat df = new DecimalFormat("###,###,##0.000");
