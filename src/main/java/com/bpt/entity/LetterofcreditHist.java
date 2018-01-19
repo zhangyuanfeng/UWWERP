@@ -242,6 +242,17 @@ public class LetterofcreditHist implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "settlement_times")
 	private Item settlementTimes;
+	
+	@Column(name = "amend_memo")
+	private String amendMemo;
+
+	public String getAmendMemo() {
+		return amendMemo;
+	}
+
+	public void setAmendMemo(String amendMemo) {
+		this.amendMemo = amendMemo;
+	}
 
 	public Item getSettlementTimes() {
 		return settlementTimes;

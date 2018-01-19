@@ -31,7 +31,7 @@ public class LCAmendApproveView extends CustomComponent {
 	private void initUI() {
 		Panel panel = new Panel();
 		setCompositionRoot(panel);
-		
+
 		mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
@@ -47,7 +47,7 @@ public class LCAmendApproveView extends CustomComponent {
 		LetterofcreditHist before = letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
 
 		LCCardWraper lcCardWraper = context.getBean(LCCardWraper.class);
-		lcCardWraper.initData(before, current, false, true);
+		lcCardWraper.initData(before, current, false, true, true);
 		mainLayout.addComponent(lcCardWraper);
 	}
 

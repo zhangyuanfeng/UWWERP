@@ -51,10 +51,10 @@ public class BrowseLCWindow extends Window {
 
 		List<LetterofcreditHist> letterofcreditHists = lcHistoryService.findByLcIdOrderById(lc.getId());
 		if (letterofcreditHists.size() == 0) {
-			build(current, current, true, false, StringConstants.CURRENT);
+			build(current, current, true, false, false, StringConstants.CURRENT);
 			return;
 		} else {
-			build(current, current, false, false, StringConstants.CURRENT);
+			build(current, current, false, false, false, StringConstants.CURRENT);
 		}
 
 		letterofcreditHists.add(current);
@@ -62,17 +62,17 @@ public class BrowseLCWindow extends Window {
 		for (int i = 0; i < letterofcreditHists.size() - 1; i++) {
 			LetterofcreditHist before = letterofcreditHists.get(i + 1);
 			LetterofcreditHist after = letterofcreditHists.get(i);
-			build(before, after, false, true, before.getAmendNo() + "[" + before.getVersion() + "]");
+			build(before, after, false, true, true, before.getAmendNo() + "[" + before.getVersion() + "]");
 		}
 
 		LetterofcreditHist original = letterofcreditHists.get(letterofcreditHists.size() - 1);
-		build(original, original, true, false, StringConstants.ORIGINAL);
+		build(original, original, true, false, false, StringConstants.ORIGINAL);
 	}
 
 	private void build(LetterofcreditHist before, LetterofcreditHist after, boolean isVisible, boolean isVisibleStatus,
-			String caption) {
+			boolean isVisibleAmendMemo, String caption) {
 		LCCardWraper lcCardWraper = context.getBean(LCCardWraper.class);
-		lcCardWraper.initData(before, after, isVisible, isVisibleStatus);
+		lcCardWraper.initData(before, after, isVisible, isVisibleStatus, isVisibleAmendMemo);
 		tabSheet.addTab(lcCardWraper).setCaption(caption);
 	}
 }

@@ -1,0 +1,1 @@
+ALTER TABLE letterofcredit_history ADD COLUMN `amend_memo` VARCHAR (255) NULL;

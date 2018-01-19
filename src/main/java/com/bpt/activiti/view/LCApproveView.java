@@ -77,9 +77,9 @@ public class LCApproveView extends CustomComponent {
 		// LC浏览的布局
 		HorizontalLayout headerLayout = new HorizontalLayout();
 		headerLayout.setWidth("100%");
-		
+
 		Label PriceDetailLayer = new Label("Detail");
-		
+
 		// LC浏览按钮
 		btnChain = new Button("LC_Application.xlsx");
 		btnChain.addStyleName("erp-btn erp-primary");
@@ -150,7 +150,7 @@ public class LCApproveView extends CustomComponent {
 		current.paste(letterofcredit);
 
 		LCCardWraper lcCardWraper = context.getBean(LCCardWraper.class);
-		lcCardWraper.initData(current, current, false, false);
+		lcCardWraper.initData(current, current, false, false, false);
 		lcCardWraper.setWidth("100%");
 		mainLayout.addComponent(lcCardWraper);
 	}
