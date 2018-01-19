@@ -15639,3 +15639,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-userView-item .erp-btn.erp-dark:hover {
 	background: #5198df;
 }
+
+.steward .example-table .v-table-header-cell:nth-child(2), 
+.example-table .v-table-header-cell-desc:nth-child(2) {
+  background : red;
+}

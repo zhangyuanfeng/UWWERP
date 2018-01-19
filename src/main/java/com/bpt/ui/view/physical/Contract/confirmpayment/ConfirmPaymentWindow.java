@@ -34,6 +34,12 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.v7.data.Container.ItemSetChangeEvent;
+import com.vaadin.v7.data.Container.ItemSetChangeListener;
+import com.vaadin.v7.data.Property.ValueChangeEvent;
+import com.vaadin.v7.data.Property.ValueChangeListener;
+import com.vaadin.v7.data.Validator;
+import com.vaadin.v7.data.Property;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
@@ -73,7 +79,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 	private Button draftBtn;
 	private List<ContractPaymentDetail> paymentDetailList;
 	private int j = 1;
-
+	private BigDecimal payTotalAmt = new BigDecimal ("0");
 	private ContractPayment contractPayment;
 
 	@Autowired
@@ -164,7 +170,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		counterPartyValue.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyValue, 3, 0);
 
-		Label amountLabel = new Label(StringConstants.AMOUNT);
+		Label amountLabel = new Label(StringConstants.PAYMENT_AMOUNT);
 		amountLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amountValue = new Label();
@@ -244,6 +250,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
 		infoTable.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		infoTable.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		infoTable.setColumnHeader("bankCharge", StringConstants.BANK_CHARGE_CONFIRM);
 		infoTable.setColumnHeader("currency", StringConstants.Currency);
 		infoTable.setColumnHeader("action", StringConstants.ACTION);
 
@@ -256,17 +263,21 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.addContainerProperty("balAmount", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
 		infoTable.addContainerProperty("payAmount", TextField.class, null);
+		infoTable.addContainerProperty("bankCharge", TextField.class, null);
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("invoiceId", Label.class, null);
 		infoTable.addContainerProperty("action", Button.class, null);
 		infoTable.setWidth("90%");
 		infoTable.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail","paymentRole", "amount",
-				"balAmount", "payAmount", "currency", "action");
+				"balAmount", "payAmount","bankCharge", "currency", "action");
+
+		infoTable.setColumnHeader("payAmount", "Amt Total: "+NumberUtils.numberToString(this.payTotalAmt,true));
 
 		return infoTable;
 
 	}
 
+	
 	public void initEvent() {
 		// 添加发票的按钮
 		addinvoiceBtn.addClickListener(e -> {
@@ -317,7 +328,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		if (contractPayment.getCounterparty() != null)
 			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode());
 		if (contractPayment.getAmount() != null)
-			amountValue.setValue(NumberUtils.bigDecimalToString(contractPayment.getAmount()));
+			amountValue.setValue(NumberUtils.numberToString(contractPayment.getAmount(),true));
 		if (contractPayment.getCurrency() != null)
 			currencyValue.setValue(contractPayment.getCurrency().getName());
 		if (contractPayment.getBankAccount() != null) {
@@ -359,11 +370,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			Label balAmount = new Label(NumberUtils.bigDecimalToString(bal));
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			TextField payAmount = new TextField();
+			
 			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			payAmount.setValue(NumberUtils.bigDecimalToString(paymentDetail.getAmount()));
 			payAmount.addValueChangeListener(e -> {
 				try {
+					updateInvoiceAmt();
 					String value = payAmount.getValue();
 					String newstr = payAmount.getValue().trim().replaceAll(",", "");
 
@@ -389,8 +402,9 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
-
-			Object[] linesTypical = new Object[11];
+			TextField bc = new TextField();
+			bc.addValueChangeListener(e->{updateInvoiceAmt();});
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -400,8 +414,9 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			linesTypical[6] = amount;
 			linesTypical[7] = balAmount;
 			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
-			linesTypical[10] = remove;
+			linesTypical[9] = bc;
+			linesTypical[10] = currency;
+			linesTypical[11] = remove;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -409,6 +424,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 	// 在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
+
 		Set<Integer> existSet = new HashSet<Integer>();
 		// "当前发票详细"保存到集合中
 		for (ContractPaymentDetail paymentOldDetail : this.paymentDetailList) {
@@ -435,6 +451,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			payAmount.addValueChangeListener(e -> {
 				try {
+					updateInvoiceAmt();
 					String value = payAmount.getValue();
 					String newstr = payAmount.getValue().trim().replaceAll(",", "");
 
@@ -456,12 +473,62 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 					payAmount.setValidationVisible(true);
 				}
 			});
+			TextField bc = new TextField();
+			bc.addValueChangeListener(e->{updateInvoiceAmt();});
+			payAmount.addValidator(new Validator() {
+				
+				@Override
+				public void validate(Object value) throws InvalidValueException {
+					try {
+						BigDecimal payAmt = new BigDecimal(value.toString());
+						if(payAmt.compareTo(paymentDetail.getContractInvoice().getAmount())>0) {
+							throw new InvalidValueException("Pay Amount Cannot Exceed Invoice Amount");
+						}
+						
+						if(bc!=null && !bc.getValue().isEmpty()) {
+							BigDecimal charge = new BigDecimal(bc.getValue());
+							if(charge.add(new BigDecimal(value.toString())).compareTo(paymentDetail.getContractInvoice().getAmount())>0) {
+								throw new InvalidValueException("Pay Amount And Bank Charge Cannot Exceed Invoice Amount");
+							}
+						}
+						
+					}catch (Exception e) {
+						throw new InvalidValueException("Number Format invalid");
+					}
+					
+//					if(contractPayment.getAmount().compareTo(payAmt.subtract(new BigDecimal("100")))<0) {
+//						throw new InvalidValueException("Invoice Amount > Contract Payment + 100");
+//					}
+				}
+			});
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
 			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
+			
+			bc.addValidator(new Validator() {
 
-			Object[] linesTypical = new Object[11];
+				@Override
+				public void validate(Object value) throws InvalidValueException {
+					try {
+						BigDecimal charge = new BigDecimal(value.toString());
+						if(charge.compareTo(new BigDecimal("100"))>0) {
+							throw new InvalidValueException("Bank Charge Cannot Exceed 100");
+						}
+						if(charge.add(new BigDecimal(payAmount.getValue())).compareTo(paymentDetail.getContractInvoice().getAmount())>0) {
+							throw new InvalidValueException("Pay Amount And Bank Charge Cannot Exceed Invoice Amount");
+						}
+						
+					}catch (Exception e) {
+						throw new InvalidValueException("Number Format invalid");
+					}
+					
+				}
+				
+			});
+			
+			
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -471,15 +538,38 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			linesTypical[6] = amount;
 			linesTypical[7] = balAmount;
 			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
-			linesTypical[10] = remove;
+			linesTypical[9] = bc;
+			linesTypical[10] = currency;
+			linesTypical[11] = remove;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}
 		this.paymentDetailList.addAll(PaymentDetailList);
 		infoTable.setPageLength(infoTable.getItemIds().size() + 1);
+		
+		updateInvoiceAmt();
 	}
 
+	private void updateInvoiceAmt() {
+		BigDecimal invTotal = new BigDecimal("0");
+		for(Object itemId : this.infoTable.getItemIds()) {
+			BigDecimal invAmt = new BigDecimal(((TextField)(this.infoTable.getItem(itemId).getItemProperty("payAmount").getValue())).getValue());
+			BigDecimal bcAmt = new BigDecimal("0");
+			
+			if(!((TextField)(this.infoTable.getItem(itemId).getItemProperty("bankCharge").getValue())).getValue().isEmpty()) {
+				bcAmt = new BigDecimal(((TextField)(this.infoTable.getItem(itemId).getItemProperty("bankCharge").getValue())).getValue());
+			}
+			
+			invTotal = invTotal.add(invAmt);
+			invTotal = invTotal.add(bcAmt);
+		}
+
+		this.payTotalAmt = invTotal;
+//		infoTable.setColumnHeader("payAmount", "Total: "+NumberUtils.numberToString(this.payAmt,true)+ "Diff : "+NumberUtils.numberToString(contractPayment.getAmount().subtract(this.payAmt),true));
+		infoTable.setColumnHeader("payAmount", "Diff : "+NumberUtils.numberToString(contractPayment.getAmount().subtract(this.payTotalAmt),true));
+		
+	}
+	
 	public class RowDeleteListener implements Button.ClickListener {
 		Object rowId;
 
@@ -517,7 +607,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 						.intValue())
 					stuIter.remove();
 			}
+			
+			updateInvoiceAmt();
 		}
+		
 	}
 
 	private User getCurrentUser() {
@@ -586,6 +679,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 		String companyName = "";
 		BigDecimal totalAmount = new BigDecimal("0.0"); // 用来存放总的付款金额
+		BigDecimal bankCharge = new BigDecimal("0");
+		BigDecimal totalBc = new BigDecimal("0");
+		
+		
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.v7.data.Item item = infoTable.getItem(iid);
@@ -601,7 +698,18 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 //			}
 			// 取出表格中输入的付款金额,进行相加
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-
+			TextField bcSel = (TextField) (item.getItemProperty("bankCharge").getValue());
+			
+			if(bcSel!=null && !bcSel.isEmpty()) {
+				BigDecimal d =new BigDecimal(bcSel.toString());
+				if(d.compareTo(new BigDecimal("100"))>0) {
+					NotificationUtil.error("Bank Charge Cannot Exceed 100");
+					return null;
+				}
+				
+				totalBc = totalBc.add(d);
+			}
+			
 			if (payAmountSelect.getValue().equals("")) {
 				NotificationUtil.error("Please input a number in pay amount");
 				return null;
@@ -635,9 +743,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		}
 
 		// 判断付款上的金额与表格中的总金额是否一致
-		if (totalAmount.compareTo(contractPayment.getAmount()) != 0) {
+		if (totalAmount.add(totalBc).compareTo(contractPayment.getAmount()) != 0) {
+			//allow total amount is more than contract amount by 100 max - due to bank charge
 			NotificationUtil.error("Sum of pay amount not equal to amount:" + contractPayment.getAmount().toString());
 			return null;
+			
 		}
 
 		return contractPaymentDetails;
