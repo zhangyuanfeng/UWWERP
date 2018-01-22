@@ -99,10 +99,10 @@ public class PayRecPostingEntryService {
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
 				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
-					dc = "D";
+					dc = "C";
 				}
 				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
-					dc = "C";
+					dc = "D";
 				}
 				data.setDc(dc);
 				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){

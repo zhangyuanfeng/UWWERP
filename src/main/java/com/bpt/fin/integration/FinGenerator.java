@@ -4,6 +4,8 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -18,6 +20,7 @@ import org.activiti.engine.delegate.JavaDelegate;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Text;
 
 import com.bpt.entity.PayRecPostingEntry;
 import com.constant.FinIntegrationPayRecConst;
@@ -47,7 +50,7 @@ public interface FinGenerator extends JavaDelegate {
 		
 		Element parent = doc.createElement(fileElementName);
 		doc.appendChild(parent);
-		
+		Element baseElement2 = null;
 		for(Object data:datas){
 		
 			Element baseElement = doc.createElement(baseElementName);
@@ -77,17 +80,43 @@ public interface FinGenerator extends JavaDelegate {
 			
 			// for pay rec , generate a duplicate record, without oppsite account field, but replace account value with oppsiteaccount
 			if(isGenPayRec){
-				Element baseElement2 = (Element) baseElement.cloneNode(true);
-				Element el = ((Element)baseElement2.getElementsByTagName("Account").item(0));
-				CDATASection oldNode = (CDATASection)el.getFirstChild();
-				oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
-//				oldNode.setNodeValue("![CDATA["+((PayRecPostingEntry)data).getOppositeAccount()+"]]");
-				
-				parent.appendChild(baseElement2);
+				baseElement2 = (Element) baseElement.cloneNode(true);
 			}
 			
 			
 		}
+		
+		if(isGenPayRec){
+			Object data = datas[0];
+			
+			Element el = ((Element)baseElement2.getElementsByTagName("Account").item(0));
+			CDATASection oldNode = (CDATASection)el.getFirstChild();
+			oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
+			
+			Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
+			CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
+			oldDCNode.setNodeValue(oldDCNode.getNodeValue().equals("D")?"C":"D");
+			
+			BigDecimal totalOAmt = new BigDecimal("0");
+			BigDecimal totalLAmt = new BigDecimal("0");
+			for(int i = 0; i<datas.length;i++) {
+				PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
+				totalOAmt = totalOAmt.add(d.getOriginalAMT());
+				totalLAmt = totalLAmt.add(d.getLocalAMT());
+			}
+			
+			
+			Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
+			Text oldOANode = (Text)elOA.getFirstChild();
+			oldOANode.setNodeValue(totalOAmt.toString());
+			
+			Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
+			Text oldLANode = (Text)elLA.getFirstChild();
+			oldLANode.setNodeValue(totalLAmt.toString());
+			
+			parent.appendChild(baseElement2);
+		}
+		
 		
 		TransformerFactory transformerFactory = TransformerFactory.newInstance();
 		Transformer transformer = transformerFactory.newTransformer();
