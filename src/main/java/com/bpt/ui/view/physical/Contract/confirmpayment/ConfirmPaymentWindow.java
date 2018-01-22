@@ -762,6 +762,9 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			contractPaymentDetails.add(paymentDetail);
 		}
 
+		if(totalBc.compareTo(new BigDecimal("100"))>0) {
+			NotificationUtil.error("Total Bank Charge Should Not Exceed 100 For a Payment");
+		}
 		// 判断付款上的金额与表格中的总金额是否一致
 		if (totalAmount.subtract(totalBc).compareTo(contractPayment.getAmount()) != 0) {
 			//allow total amount is more than contract amount by 100 max - due to bank charge
