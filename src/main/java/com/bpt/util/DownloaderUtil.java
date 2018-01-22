@@ -31,6 +31,7 @@ public class DownloaderUtil {
 					ftpService.retrieveFile("EventFile", templateRemote, outputStream);
 				} catch (Exception e) {
 					NotificationUtil.error(e.getMessage());
+					System.out.println(e.getMessage());
 					return null;
 				}
 				return new ByteArrayInputStream(outputStream.toByteArray());

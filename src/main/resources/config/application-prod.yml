@@ -21,13 +21,13 @@ spring:
       validationQuery: SELECT 1
 ftp:
   root: ERP
-  address: 172.16.128.26
+  address: 47.52.166.159
   port: 21
-  username: ftp
-  password: 12345!@#$%
+  username: psuadmin
+  password: psuadmin123
   maxConnections: 5
   timeout: 2000
-  stage: develop
+  stage: PROD
 application:
   defaultIntLE: PSU
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL

@@ -189,7 +189,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private LongTermContractService longTermContractService;
 
 	private BLResourceMappingService blResourceMappingService;
-	
+
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private LCRequestService lcRequestService;
@@ -1406,41 +1406,30 @@ public class ContractDetailMainView extends CustomComponent {
 			return;
 		}
 
-		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Terminated.getStatus();
-		contract.setStatusId(cs);
-		contract.setUpdateBy(getCurrentUser());
-		contract.setUpdateTime(new Date());
-		contractService.save(contract);
-
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		for (Contractresource resource : resourceList) {
-			blResourceMappingService.cancelResource(resource);
-		}
-
-		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-		view.updateData(cs);
-
+		terminateOrHedgeContract(ContractStatusEnum.getInstance().Contract_Terminated.getStatus());
 	}
 
 	public void ContactHedgeMessagBox() {
-		// 消息提示框
+		terminateOrHedgeContract(ContractStatusEnum.getInstance().Contract_Hedged.getStatus());
+	}
 
-		ContractStatus cs = ContractStatusEnum.getInstance().Contract_Hedged.getStatus();
-		contract.setStatusId(cs);
+	private void terminateOrHedgeContract(ContractStatus contractStatus) {
+		contract.setStatusId(contractStatus);
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 		contractService.save(contract);
 
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		for (Contractresource resource : resourceList) {
-			blResourceMappingService.cancelResource(resource);
+		// 出口合同Termiate和Hedged的时候需要检查该合同资源有没有匹配对应的进口提单，如果有的话需要删掉提单匹配。
+		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())) {
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			for (Contractresource resource : resourceList) {
+				blResourceMappingService.cancelResource(resource);
+			}
 		}
 
 		UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-		view.updateData(cs);
-
+		view.updateData(contractStatus);
 	}
 
 	// 编辑合同主信息
