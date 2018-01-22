@@ -491,9 +491,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setBlRef(null);
 				});
-				
-				//blRefValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
-				
+
+				// blRefValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+
 				return blRefValue;
 			}
 		});
@@ -516,9 +516,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssueDate(null);
 				});
-				
-				//issueDateValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
-				
+
+				// issueDateValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+
 				return issueDateValue;
 			}
 		});
@@ -540,8 +540,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					else
 						ladingbill.setIssuedPlace(null);
 				});
-				
-				//placeValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+
+				// placeValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return placeValue;
 			}
@@ -578,8 +578,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					actionValue(mapping, value);
 					weightValue.setValue(df.format(value));
 				});
-				
-				//weightValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
+
+				// weightValue.setReadOnly(contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER));
 
 				return weightValue;
 			}
@@ -1004,6 +1004,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
 
+			// 去修改相应提单中的湿吨重量指标数值
 			PriceIndex priceComponent = new PriceIndex();
 			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
 
@@ -1024,6 +1025,45 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 						.setComponentValueStage(bill.getBlRef() + "|Load|" + bill.getLoadingPort().getName());
 				newresourcecomponentEvent.setValue(bill.getWeight());
 				resourceComponentService.save(newresourcecomponentEvent);
+			}
+
+			// 还需要结合水份进行干吨重量指标数值的计算
+			// 获取湿吨重量
+			BigDecimal wmt = resourcecomponent.getValue();
+
+			// 获取水份，如果没有，不用处理水份指标，按0来计算即可
+			PriceIndex moisturePriceIndex = new PriceIndex();
+			moisturePriceIndex.setId(ItemConstants.PRICE_INDEX_Moisture);
+			ResourceComponent moistureComponent = resourceComponentService
+					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+							mapping.getContractResource(), bill, null, moisturePriceIndex, null);
+
+			BigDecimal moisture = new BigDecimal("0");
+			if (moistureComponent != null)
+				moisture = moistureComponent.getValue();
+
+			BigDecimal dmt = wmt.multiply(new BigDecimal("100").subtract(moisture)).divide(new BigDecimal(100), 3,
+					BigDecimal.ROUND_HALF_UP);
+
+			// 处理干吨指标
+			PriceIndex dmtPriceIndex = new PriceIndex();
+			dmtPriceIndex.setId(ItemConstants.PRICE_INDEX_DMT);
+			ResourceComponent dmtComponent = resourceComponentService
+					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+							mapping.getContractResource(), bill, null, dmtPriceIndex, null);
+
+			if (dmtComponent != null) {
+				dmtComponent.setComponentValueStage(bill.getBlRef() + "|Load|" + bill.getLoadingPort().getName());
+				dmtComponent.setValue(dmt);
+				resourceComponentService.save(dmtComponent);
+			} else {
+				dmtComponent = new ResourceComponent();
+				dmtComponent.setContractresource(mapping.getContractResource());
+				dmtComponent.setPriceComponent(dmtPriceIndex);
+				dmtComponent.setBl(bill);
+				dmtComponent.setComponentValueStage(bill.getBlRef() + "|Load|" + bill.getLoadingPort().getName());
+				dmtComponent.setValue(dmt);
+				resourceComponentService.save(dmtComponent);
 			}
 
 		}
