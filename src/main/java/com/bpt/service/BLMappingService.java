@@ -48,4 +48,8 @@ public class BLMappingService {
 	public Ladingbill findParentByChildBL(Ladingbill ladingbill) {
 		return blMappingRepository.findParentByChildBL(ladingbill);
 	}
+	
+	public void deleteByChildBL(Ladingbill ladingbill) {
+		blMappingRepository.deleteByChildBL(ladingbill);
+	}
 }

@@ -238,4 +238,8 @@ public class ContractShipmentEventService {
 		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(),
 				subeventType);
 	}
+
+	public void deleteByContractresourceIdAndEventId(Integer contractresourceId, Item type) {
+		contractShipmentEventRepository.deleteByContractresourceIdAndEventId(contractresourceId, type);
+	}
 }
