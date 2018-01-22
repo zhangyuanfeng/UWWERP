@@ -14,6 +14,10 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.bpt.ui.view.physical.Contract.LC.template.ExportApproval;
+import com.bpt.util.DownloaderUtil;
+import com.bpt.util.StringUtils;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -263,6 +267,26 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(issueLCWindow);
 					});
 				}
+				// 出口合同LC界面已经Issue的LC增加导出交单审核表的功能
+				if(contract.getRoleId() != null && contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()
+						&& elementData.getStatus().getId() == ItemEnum.getInstance().LC_BANK_ISSUED.getId()){
+					Button download=new Button(StringConstants.DOWNLOAD);
+					horLayout.addComponents(download);
+					
+					download.addStyleName("link erp-txt-blue");
+					
+					StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+					ExportApproval exportApproval = context.getBean(ExportApproval.class);
+					
+					// 根据合同数据以及模板文件，进行初始化
+					wordTemplate.initData(exportApproval.getConfig(elementData), "Export Approval_201801.docx");
+
+					String lcReference = StringUtils.ObjectToString(elementData.getLcReference()).replaceAll("/", "-");
+					DownloaderUtil importApprovalDownloader = new DownloaderUtil(wordTemplate,
+							lcReference + "Import_Approval.docx");
+					importApprovalDownloader.extend(download);
+				}
+				
 				return horLayout;
 			}
 		});

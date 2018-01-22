@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLDDMappingRepository;
@@ -47,6 +48,10 @@ public class BLDDMappingService {
 
 	public BigDecimal getAssignedQty(Ladingbill bl) {
 		return blDDMappingRepository.getAssignedQty(bl);
+	}
+	
+	public void deleteByDisportDeclarationResource(Contractresource resource) {
+		blDDMappingRepository.deleteByDisportDeclarationResource(resource);
 	}
 
 }

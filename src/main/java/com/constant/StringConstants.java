@@ -1191,6 +1191,7 @@ public class StringConstants {
 	public static final String Finance = "Finance";
 	public static final String LC_SHORT_DESC = "L/C Short Desc.";
 	public static final String LC_AMEND_NO = "L/C Amend No.";
+	public static final String LC_AMEND_MEMO = "L/C Amend Memo";
 	public static final String LC_Type = "L/C Type";
 	public static final String Issuing_Bank = "Issuing Bank";
 	public static final String Date_of_Issue = "Date of Issue";

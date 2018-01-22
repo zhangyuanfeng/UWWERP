@@ -71,6 +71,9 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	@Transactional
 	public void deleteByContractresourceId(Integer contractresourceId);
 
+	@Transactional
+	public void deleteByContractresourceIdAndEventId(Integer contractresourceId, Item type);
+
 	public List<ContractShipmentEvent> findAll();
 
 }

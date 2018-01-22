@@ -137,7 +137,7 @@ public class PaymentContact {
                     continue;
                 
                 if (contractCost.getPaymentTerm() != null)
-                	paymentTermSet.add(contractCost.getPaymentTerm().getName());
+                	paymentTermSet.add(contractPayment.getPaymentTerm().getName());
                 
                 // 从费用中获取合同
                 if (contract == null && contractCost.getContract() != null)

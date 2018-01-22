@@ -13,6 +13,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +30,7 @@ import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
+import com.bpt.service.ScheduleService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -48,6 +52,9 @@ public class TrustDetailInterface {
 	private DerivativeStockBalanceService derivativeStockBalanceService;
 	@Autowired
 	private DerivativeBalanceService derivativeBalanceService;
+	
+	private final Logger logger = LoggerFactory.getLogger(TrustDetailInterface.class);
+	
 	public void readData(String path) {
 		
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -68,6 +75,62 @@ public class TrustDetailInterface {
 					
 					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
 					if (account == null)
+						return false;
+			
+					
+					dirMap.put(date + "\\" + file.getName(), account);
+					return true;
+				}
+				return false;
+			}
+		});
+		
+		if (ObjectUtils.isEmpty(dirMap))
+			throw new ERPException(path +"\\"+date +" 没有有效二级目录(格式:\\(账号)\\");
+		
+		// 所有的字段信息
+		HashMap<String, String> title = bptSettings.getExcelTitleConfigByClassName("DerivativeTrustDetail");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelColumnPropertyByClassName("DerivativeTrustDetail");
+		
+		StringBuffer msg = new StringBuffer();
+		
+		Iterator<Entry<String, DerivativeAccount>> iterator = dirMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String, DerivativeAccount> entry = iterator.next();
+			
+			try {
+				String tmp = analyzeFile(path + "\\" + entry.getKey(), entry.getValue(), title, property);
+				if (!StringUtils.isTrimEmpty(tmp))
+					msg.append(tmp);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		
+		if (msg.length() > 0)
+			throw new ERPException(msg.toString());
+	}
+	
+	public void readAccountData(String path, DerivativeAccount initaccount) {
+		
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		String date = format.format(new Date());
+		File dir = new File(path+"\\"+date);
+		Map<String, DerivativeAccount> dirMap = new HashMap<>();
+		
+		if (!dir.exists() || !dir.isDirectory()) {
+			throw new ERPException(path + " 非有效路径.");
+		}
+		// 获取路径下所有的 文件夹
+		dir.listFiles(new FileFilter() {
+			public boolean accept(File file) {
+				if (file.isDirectory()) {
+					File dirNext = new File(path+"\\"+date +"\\" + file.getName());
+					if  (!dirNext.exists() || !dirNext.isDirectory())
+						return false;
+					
+					DerivativeAccount account = derivativeAccountService.findByName(file.getName());
+					if (account == null && account.getId().intValue()!=initaccount.getId())
 						return false;
 			
 					
@@ -216,6 +279,8 @@ public class TrustDetailInterface {
 			return "解析标题数据空.";
 
 		List<DerivativeTrustDetail> tmpList = new ArrayList<>();
+		
+		logger.info(account.getAccountName()+"标题行:"+row);
 		
 		// 遍历每一行数据
 		for (int i = row + 1; i < list.size(); i++) {
@@ -419,8 +484,7 @@ public class TrustDetailInterface {
 	private String setNumberColumn(DerivativeTrustDetail trustDetail, HashMap<String, String> excelColumn, String data) {
 		String prompt = "";
 		String criteria = data.replaceAll(",", "");
-		System.out.println("Num"+criteria);
-		System.out.println("Name"+excelColumn.get("name"));
+		criteria = data.replaceAll(" ", "");
 		switch (excelColumn.get("name")) {
 		case "totalAmount":
 			BigDecimal totalCost = null;

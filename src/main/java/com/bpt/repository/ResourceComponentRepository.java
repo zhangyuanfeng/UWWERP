@@ -58,7 +58,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 			Ladingbill bl, ContractShipmentEvent event, PriceIndex priceComponent);
 
 	@Transactional
-	public void deleteByContractresource(Contractresource contractid);
+	public void deleteByContractresource(Contractresource resource);
 	
 	@Transactional
 	public void deleteByBl(Ladingbill bl);

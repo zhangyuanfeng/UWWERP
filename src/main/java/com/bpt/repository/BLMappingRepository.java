@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.BLMapping;
 import com.bpt.entity.Contractresource;
@@ -34,4 +35,7 @@ public interface BLMappingRepository extends CrudRepository<BLMapping, Integer> 
 
 	@Query("select m.parentBL from BLMapping m where m.childBL = ?1")
 	public Ladingbill findParentByChildBL(Ladingbill ladingbill);
+	
+	@Transactional
+	public void deleteByChildBL(Ladingbill ladingbill);
 }

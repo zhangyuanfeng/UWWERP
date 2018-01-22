@@ -132,6 +132,7 @@ public class LCAmendWindow extends Window implements AddLC {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private TextField lcAmendNoValue;
+	private TextField lcAmendMemoValue;
 	private DateField LatestShipmentDateValue;
 	// private DateField LatestOpenDateValue;
 	private ComboBox availableByBankValue;
@@ -175,7 +176,7 @@ public class LCAmendWindow extends Window implements AddLC {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
-	
+
 	private LCRefresh lcRefresh;
 
 	@Autowired
@@ -201,8 +202,8 @@ public class LCAmendWindow extends Window implements AddLC {
 		 * context.getBean(LCResourceService.class); repositoryService =
 		 * context.getBean(RepositoryService.class); formService =
 		 * context.getBean(FormService.class); lcHistoryService =
-		 * context.getBean(LetterofcreditHistoryService.class);
-		 * lcResourceHistService = context.getBean(LCResourceHistService.class);
+		 * context.getBean(LetterofcreditHistoryService.class); lcResourceHistService =
+		 * context.getBean(LCResourceHistService.class);
 		 */
 
 	}
@@ -718,9 +719,8 @@ public class LCAmendWindow extends Window implements AddLC {
 		editButton.addClickListener(e -> {
 			/*
 			 * EditLCAmendResourceWindow addLCDetailWindow = new
-			 * EditLCAmendResourceWindow(context, this);
-			 * addLCDetailWindow.setLc(lc, contract);
-			 * addLCDetailWindow.initData(LcResourceMappingList);
+			 * EditLCAmendResourceWindow(context, this); addLCDetailWindow.setLc(lc,
+			 * contract); addLCDetailWindow.initData(LcResourceMappingList);
 			 * addLCDetailWindow.setWidth("1500px");
 			 * UI.getCurrent().addWindow(addLCDetailWindow);
 			 */
@@ -748,6 +748,9 @@ public class LCAmendWindow extends Window implements AddLC {
 			lchistory.setVersion(version + 1);
 			// Amend no
 			lchistory.setAmendNo(lcAmendNoValue.getValue());
+			// Amend Memo
+			if (!lcAmendMemoValue.isEmpty())
+				lchistory.setAmendMemo(lcAmendMemoValue.getValue());
 			lchistory = lcHistoryService.save(lchistory);
 
 			lc.setEditTimes(version + 1);
@@ -850,7 +853,8 @@ public class LCAmendWindow extends Window implements AddLC {
 				contractEventFileService.save(contractEventFile);
 			}
 
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCAmendConfirm");
+			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"LCAmendConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 
@@ -1560,6 +1564,12 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCDateValue.addStyleName("erp-form-control");
 		LCDateValue.setDateFormat("yyyy-MM-dd");
 
+		Label lcAmendMemoLabel = new Label(StringConstants.LC_AMEND_MEMO);
+		lcAmendMemoLabel.addStyleName("erp-form-label");
+		lcAmendMemoValue = new TextField();
+		lcAmendMemoValue.addStyleName("erp-form-control");
+		lcAmendMemoValue.setWidth("100%");
+
 		financeGrid.addComponent(LCReference, 0, 0);
 		financeGrid.addComponent(LCReferenceValue, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
@@ -1573,6 +1583,10 @@ public class LCAmendWindow extends Window implements AddLC {
 		financeGrid.addComponent(IssuingBankValue, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateValue, 5, 1);
+
+		
+		financeGrid.addComponent(lcAmendMemoLabel, 0, 2);
+		financeGrid.addComponent(lcAmendMemoValue, 1, 2, 5, 2);
 
 		return finceLayout;
 	}
