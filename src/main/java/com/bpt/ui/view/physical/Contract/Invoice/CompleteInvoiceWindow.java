@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -25,6 +26,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -37,6 +39,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -100,6 +103,7 @@ public class CompleteInvoiceWindow extends Window {
 
 	private InvoiceRefresh invoiceRefresh;
 	private FtpService ftpService;
+	private ContractCostService contractCostService;
 
 	public CompleteInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
@@ -113,6 +117,7 @@ public class CompleteInvoiceWindow extends Window {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		contractCostService = context.getBean(ContractCostService.class);
 		// 主布局panel
 		// Panel panel = new Panel();
 		// setContent(panel);
@@ -615,6 +620,16 @@ public class CompleteInvoiceWindow extends Window {
 			completedStatus.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 			contractInvoice.setInvoiceStatusId(completedStatus);
 			contractInvoiceService.save(contractInvoice);
+
+			// 发票完成的时候，如果关联的费用状态不是完成状态，则自动将其费用调整为完成状态
+			Item costConfirmStatus = ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem();
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				ContractCost cost = invoiceDetail.getContractCost();
+				if (!cost.getStatus().equals(costConfirmStatus)) {
+					cost.setStatus(costConfirmStatus);
+					contractCostService.save(cost);
+				}
+			}
 
 			commitAfter();
 		});
