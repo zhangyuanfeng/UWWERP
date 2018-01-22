@@ -985,6 +985,7 @@ public class StringConstants {
 	public static final String Bal_Amount = "Bal. Amount";
 	public static final String Pay_Amount = "Pay Amount";
 	public static final String BANK_CHARGE_CONFIRM = "Bank Charge Confirm";
+	public static final String BANK_CHARGE = "Bank Charge";
 	public static final String Remove = "Remove";
 	// SelectInvoiceWindow
 	public static final String Search = "Search";

@@ -564,7 +564,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			}
 			
 			invTotal = invTotal.add(invAmt);
-			invTotal = invTotal.add(bcAmt);
+			invTotal = invTotal.subtract(bcAmt);
 		}
 
 		this.payTotalAmt = invTotal;
@@ -745,24 +745,16 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				if(payAmountSelect.getValue()!=null && !payAmountSelect.getValue().isEmpty()) {
 					payLineAmt = new BigDecimal(payAmountSelect.getValue());
 				}
-				BigDecimal bcLineAmt = new BigDecimal("0");
-				if(bcSel.getValue()!=null && !payAmountSelect.getValue().isEmpty()) {
-					bcLineAmt = new BigDecimal(bcSel.getValue());
-				}
-				paymentDetail.setAmount(payLineAmt.add(bcLineAmt));
+				paymentDetail.setAmount(payLineAmt);
 				paymentDetail.setCurrency(invoice.getCurrency());
 			} else {
 				BigDecimal payLineAmt = new BigDecimal("0");
 				if(payAmountSelect.getValue()!=null && !payAmountSelect.getValue().isEmpty()) {
 					payLineAmt = new BigDecimal(payAmountSelect.getValue());
 				}
-				BigDecimal bcLineAmt = new BigDecimal("0");
-				if(bcSel.getValue()!=null && !payAmountSelect.getValue().isEmpty()) {
-					bcLineAmt = new BigDecimal(bcSel.getValue());
-				}
 				
 				paymentDetail = new ContractPaymentDetail();
-				paymentDetail.setAmount(payLineAmt.add(bcLineAmt));
+				paymentDetail.setAmount(payLineAmt);
 				paymentDetail.setContractInvoice(invoice);
 				paymentDetail.setPaymentId(contractPayment.getId());
 				paymentDetail.setCurrency(invoice.getCurrency());
@@ -771,9 +763,9 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		}
 
 		// 判断付款上的金额与表格中的总金额是否一致
-		if (totalAmount.add(totalBc).compareTo(contractPayment.getAmount()) != 0) {
+		if (totalAmount.subtract(totalBc).compareTo(contractPayment.getAmount()) != 0) {
 			//allow total amount is more than contract amount by 100 max - due to bank charge
-			NotificationUtil.error("Sum of pay amount : "+NumberUtils.numberToString(totalAmount.add(totalBc), true)+" not equal to amount:" + contractPayment.getAmount().toString());
+			NotificationUtil.error("Sum of pay amount : "+NumberUtils.numberToString(totalAmount.subtract(totalBc), true)+" not equal to amount:" + contractPayment.getAmount().toString());
 			return null;
 			
 		}
