@@ -79,8 +79,10 @@ public class BLResourceMappingService {
 		List<Ladingbill> blList = findBLByResource(resource);
 		for (Ladingbill bl : blList) {
 			// dislink child bl and parent bl
-			BLMapping blmap = blMappingRepository.findByChildBL(bl);
-			blMappingRepository.delete(blmap);
+//			BLMapping blmap = blMappingRepository.findByChildBL(bl);
+//			blMappingRepository.delete(blmap);
+			
+			blMappingRepository.deleteByChildBL(bl);
 		}
 	}
 }
