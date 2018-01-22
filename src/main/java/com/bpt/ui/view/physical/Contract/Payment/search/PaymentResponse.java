@@ -34,6 +34,9 @@ public class PaymentResponse {
 	// 金额
 	private BigDecimal amount;
 
+	//Bank Charge
+	private BigDecimal bankCharge;
+	
 	// 业务人员
 	private String operationUserName;
 
@@ -151,6 +154,14 @@ public class PaymentResponse {
 
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
+	}
+
+	public BigDecimal getBankCharge() {
+		return bankCharge;
+	}
+
+	public void setBankCharge(BigDecimal bankCharge) {
+		this.bankCharge = bankCharge;
 	}
 
 	public String getOperationUserName() {

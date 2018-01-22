@@ -132,6 +132,8 @@ public class StringConstants {
 	public static final String QUANTITY = "Quantity";
 	// 金额
 	public static final String AMOUNT = "Amount";
+	public static final String PAYMENT_AMOUNT = "Payment Amt";
+	public static final String INVOICE_TOTAL_AMOUNT = "Total Inv Amt";
 	// 发票日期
 	public static final String INVOICE_DATE = "Invoice date";
 	// 操作
@@ -982,6 +984,8 @@ public class StringConstants {
 	public static final String Total_Amount = "Total Amount";
 	public static final String Bal_Amount = "Bal. Amount";
 	public static final String Pay_Amount = "Pay Amount";
+	public static final String BANK_CHARGE_CONFIRM = "Bank Charge Confirm";
+	public static final String BANK_CHARGE = "Bank Charge";
 	public static final String Remove = "Remove";
 	// SelectInvoiceWindow
 	public static final String Search = "Search";

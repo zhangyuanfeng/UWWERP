@@ -103,7 +103,7 @@ public class PaymentSearch extends CustomComponent {
 			table.setColumnHeader("paymentDate", StringConstants.Date_of_receive);
 
 			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"counterCompanyCode", "settlementCompanyCode", "amount","bankCharge", "operationUserName", "paymentTermsName",
 					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
 					"action");
 		} else {
@@ -113,7 +113,7 @@ public class PaymentSearch extends CustomComponent {
 			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"counterCompanyCode", "settlementCompanyCode", "amount","bankCharge", "operationUserName", "paymentTermsName",
 					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
 					"action");
 		}
@@ -372,6 +372,8 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("counterCompanyCode", StringConstants.PAYMENTCOUNTERPARTY);
 		table.setColumnHeader("settlementCompanyCode", StringConstants.CONTRACT_SETTLEMENT_COUNTERPARTY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("bankCharge", StringConstants.BANK_CHARGE);
+		
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
 		table.setColumnHeader("MT", "MT");
