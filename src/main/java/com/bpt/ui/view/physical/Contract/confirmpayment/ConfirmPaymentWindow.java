@@ -770,7 +770,6 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			//allow total amount is more than contract amount by 100 max - due to bank charge
 			NotificationUtil.error("Sum of pay amount : "+NumberUtils.numberToString(totalAmount.subtract(totalBc), true)+" not equal to amount:" + contractPayment.getAmount().toString());
 			return null;
-			
 		}
 
 		return contractPaymentDetails;
