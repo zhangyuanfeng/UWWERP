@@ -121,12 +121,19 @@ public class PayRecPostingEntryService {
 				Item contractRole = cc.getContract().getRoleId();
 				String customerCode = null;
 				String vendorCode = null;
+				
+				
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
-					data.setOppositeAccount("220105");
+//					data.setOppositeAccount("220105");
 				}else{
 					customerCode = c.getCustomerCode();
-					data.setOppositeAccount("120105");
+//					data.setOppositeAccount("120105");
+				}
+			
+				//Set opposite Account this is to generate the account
+				if(cp.getPayRole().getId().intValue() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) {
+					
 				}
 				
 				String invType = ci.getInvoiceType().getName();
@@ -150,7 +157,7 @@ public class PayRecPostingEntryService {
 				try{
 					TrustReceipt tr = trSvc.findByContractPayment(cp);
 					data.setAccount(FinIntegrationUtil.getPayRecAccount(cp,tr));
-					
+					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp,tr));
 					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 					
 					data.setPostFlag(PostFlagConst.Pending_File_Gen);

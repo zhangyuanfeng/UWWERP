@@ -51,10 +51,49 @@ public class FinIntegrationUtil {
 	
 	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
 		String ret = "";
-		// payment term is not defined. mostly from credit/debit note
+//		// payment term is not defined. mostly from credit/debit note
+//		if(cp.getPaymentTerm() == null){
+//			throw new FinIntegrationExceptionNoPaymentTerm();
+//		}
+//		//import
+//		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
+//	
+//			if(tr==null){
+//				throw new FinIntegrationTRNotDefinedException();
+//			}
+//			
+//			if(tr.getBankAccount()==null){
+//				throw new FinIntegrationBankAccountNotDefinedException();
+//			}
+//			ret = tr.getBankAccount().getUfidaAccountCode();
+//		}
+//		//export
+//		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
+//			ret = cp.getBankAccount().getUfidaAccountCode();
+//		}
+//		
+		//pay and receive ar - if receiving money the account is fixed at 120105
+		if(cp.getPayRole().getId().intValue() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) {
+			ret = "120105";
+		}else { // AP - the account is fixed at 220105
+			ret = "220105";
+		}
+		return ret;
+	}
+	
+	public static String getPayRecOppositeAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
+		String ret = "";
+		//payment term is not defined. mostly from credit/debit note
 		if(cp.getPaymentTerm() == null){
 			throw new FinIntegrationExceptionNoPaymentTerm();
 		}
+		//opposite account is the bank account in ufida
+		
 		//import
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
