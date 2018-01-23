@@ -6,17 +6,17 @@
         <timeCycle>0 15 23 ? * *</timeCycle>
       </timerEventDefinition>
     </startEvent>
-    <serviceTask id="arApGenerator" name="ArApGenerator" activiti:delegateExpression="${arApGenerator}"></serviceTask>
-    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="arApGenerator"></sequenceFlow>
+    <serviceTask id="invPostingGenerator" name="InvPostingGenerator" activiti:delegateExpression="${invPostingGenerator}"></serviceTask>
+    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="invPostingGenerator"></sequenceFlow>
     <endEvent id="endevent1" name="End"></endEvent>
-    <sequenceFlow id="flow2" sourceRef="arApGenerator" targetRef="endevent1"></sequenceFlow>
+    <sequenceFlow id="flow2" sourceRef="invPostingGenerator" targetRef="endevent1"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_arApDailyGen">
     <bpmndi:BPMNPlane bpmnElement="arApDailyGen" id="BPMNPlane_arApDailyGen">
       <bpmndi:BPMNShape bpmnElement="timerstartevent1" id="BPMNShape_timerstartevent1">
         <omgdc:Bounds height="35.0" width="35.0" x="320.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="arApGenerator" id="BPMNShape_arApGenerator">
+      <bpmndi:BPMNShape bpmnElement="invPostingGenerator" id="BPMNShape_invPostingGenerator">
         <omgdc:Bounds height="55.0" width="105.0" x="400.0" y="140.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
