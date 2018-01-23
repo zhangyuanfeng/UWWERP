@@ -160,8 +160,17 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 		if (costType.equals("Invoice")) {
 			ContractInvoice contractInovice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-			if (contractInovice != null)
+
+			if (contractInovice != null){
 				approveDetail = contractInovice.getInvoiceRef();
+				List<ContractInvoiceDetail> invoiceDetailLists = contractInvoiceDetailService
+						.findByContractInvoice(contractInovice);
+				if (invoiceDetailLists.size() > 0) {
+					ContractInvoiceDetail invoiceDetail = invoiceDetailLists.get(0);
+					ContractCost cost = invoiceDetail.getContractCost();
+					departmentValue = cost.getContract().getProfitCenter();
+				}
+			}
 		}
 
 		String candidateGroup = "";
