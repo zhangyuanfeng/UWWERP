@@ -3,6 +3,7 @@ SELECT
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
+	lc_amount.lc_up_amount AS 'MAX_LC',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
 	pro.Invoice_Party
@@ -96,6 +97,10 @@ LEFT JOIN (
 	ORDER BY
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id /*H2O*/
+LEFT JOIN (SELECT resource_id, SUM(lc_up) AS lc_up_amount from
+(select ROUND(lc_amount*(100+positive_tolerance)/100,2) AS lc_up,lc_resource_mapping.resource_id from letterofcredit
+LEFT JOIN lc_resource_mapping on lc_resource_mapping.lc_id = letterofcredit.id
+WHERE letterofcredit.status_id IN (121,150,254,378)) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
