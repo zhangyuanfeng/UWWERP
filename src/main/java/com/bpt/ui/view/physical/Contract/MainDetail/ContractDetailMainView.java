@@ -1010,6 +1010,11 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setUpdateBy(getCurrentUser());
 			contract.setUpdateTime(new Date());
 			contractService.save(contract);
+			
+			List<Company> companyList = new ArrayList<>();
+			for(String c:applicationConfiguration.getEquivalentIntLe()){
+				companyList.add(companyService.findByCode(c));
+			}
 
 			String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
 					"ContractConfirm");
@@ -1019,9 +1024,7 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
 
-				if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
-						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)
-						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)) {
+				if (companyList.contains(contract.getCounterpartyId())) {
 					processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
 				} else {
@@ -1048,10 +1051,7 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 
 				List<Task> taskList;
-				if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
-						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RYL)
-						|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.SPRING)) {
-
+				if (companyList.contains(contract.getCounterpartyId())) {
 					taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 							.processDefinitionKey(RGLContractConfirm)
 							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -1235,8 +1235,12 @@ public class ContractDetailMainView extends CustomComponent {
 		String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
 				"RGLContractConfirm");
 
-		if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
-				|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)) {
+		List<Company> companyList = new ArrayList<>();
+		for(String c:applicationConfiguration.getEquivalentIntLe()){
+			companyList.add(companyService.findByCode(c));
+		}
+		
+		if (companyList.contains(contract.getCounterpartyId())) {
 			processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
 		} else {
@@ -1245,8 +1249,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		List<Task> taskList;
-		if (contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)
-				|| contract.getCounterpartyId().getCompanyCode().equals(StringConstants.RGL)) {
+		if (companyList.contains(contract.getCounterpartyId())) {
 			taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 					.processDefinitionKey(RGLContractConfirm)
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
