@@ -1,14 +1,12 @@
 package com.bpt.ui.view.derivative.trust;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
-import java.util.regex.Pattern;
 
 import javax.annotation.PostConstruct;
 
@@ -60,25 +58,23 @@ import com.vaadin.addon.charts.model.Stacking;
 import com.vaadin.addon.charts.model.VerticalAlign;
 import com.vaadin.addon.charts.model.XAxis;
 import com.vaadin.addon.charts.model.YAxis;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -594,7 +590,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				typeList.add(type);
 		}
 		
-		GridLayout mainInfo = new GridLayout(typeList.size()+1,6);
+		GridLayout mainInfo = new GridLayout(typeList.size()+2,6);
 
 		mainInfo.setSpacing(true);
 		mainInfo.setWidth("100%");
@@ -603,7 +599,13 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		account = trustAccount.getDerivativeAccount();
 		DerivativeTrust trust = trustAccount;
 		
+		List<BigDecimal> numList = new ArrayList<>();
+		for (int j = 0; j < 6; j ++) {
+			numList.add(new BigDecimal(0));
+		}
+		
 		int i = 1;
+		BigDecimal num = null;
 		for(Item type:typeList){
 			DerivativeFutureGroupBalance balance = 
 					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, account.getId(), type.getId());
@@ -613,47 +615,14 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				nameLabels.add(nameLabel);
 				mainInfo.addComponent(nameLabel,i,0);
 				
-//				Label yestProfitLabel = new Label("-");
-//				
-//				formatLabel(yestProfitLabel);
-//				
-//				yestProfitLabels.add(yestProfitLabel);
-//				mainInfo.addComponent(yestProfitLabel,i,1);
-//				
-//				Label todayProfitLabel = new Label("-");
-//				
-//				formatLabel(todayProfitLabel);
-//				
-//				todayProfitLabels.add(todayProfitLabel);
-//				mainInfo.addComponent(todayProfitLabel,i,2);
-//				
-//				Label gProfitLabel = new Label("-");
-//				
-//				formatLabel(gProfitLabel);
-//				
-//				gProfitLabels.add(gProfitLabel);
-//				mainInfo.addComponent(gProfitLabel,i,3);
-//				
-//				Label totalCostLabel = new Label("-");
-//				
-//				formatLabel(totalCostLabel);
-//				
-//				totalCostLabels.add(totalCostLabel);
-//				mainInfo.addComponent(totalCostLabel,i,4);
-//				
-//				Label totalProfitLabel = new Label("-");
-//				
-//				formatLabel(totalProfitLabel);
-//				
-//				totalProfitLabels.add(totalProfitLabel);
-//				mainInfo.addComponent(totalProfitLabel,i,5);
-//			} else {
-				BigDecimal subtract = new BigDecimal(0);
+ 				BigDecimal subtract = new BigDecimal(0);
 				if (balance.getTotalGrossProfit() != null) 
 					subtract = balance.getTotalGrossProfit();
 				if (balance.getTodayGrossProfit() != null)
 					subtract = subtract.subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP);
 				
+				num = numList.get(1).add(subtract);
+				numList.set(1, num);
 				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(subtract, true));
 
 				formatLabel(yestProfitLabel);
@@ -661,6 +630,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				yestProfitLabels.add(yestProfitLabel);
 				mainInfo.addComponent(yestProfitLabel,i,1);
 				
+				num = numList.get(2).add(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(2, num);
 				Label todayProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				
 				formatLabel(todayProfitLabel);
@@ -668,6 +639,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				todayProfitLabels.add(todayProfitLabel);
 				mainInfo.addComponent(todayProfitLabel,i,2);
 				
+				num = numList.get(3).add(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(3, num);
 				Label gProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				
 				formatLabel(gProfitLabel);
@@ -675,6 +648,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				gProfitLabels.add(gProfitLabel);
 				mainInfo.addComponent(gProfitLabel,i,3);
 				
+				num = numList.get(4).add(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(4, num);
 				Label totalCostLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				
 				formatLabel(totalCostLabel);
@@ -682,6 +657,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				totalCostLabels.add(totalCostLabel);
 				mainInfo.addComponent(totalCostLabel,i,4);
 				
+				num = numList.get(5).add(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(5, num);
 				Label totalProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
 				
 				formatLabel(totalProfitLabel);
@@ -691,6 +668,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			}
 			
 			i++;
+		}
+		
+		for (int j = 1; j < 6; j ++) {
+			Label numLabel = new Label(NumberUtils.numberToMoneryString(numList.get(j), true));
+			
+			formatLabel(numLabel);
+			
+			totalProfitLabels.add(numLabel);
+			mainInfo.addComponent(numLabel,i,j);
 		}
 		
 		Label yestProfitNameLabel = new Label("昨日总利润");
@@ -754,6 +740,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		futurePosTable.addContainerProperty("month", Label.class, null);
 		futurePosTable.setColumnExpandRatio("month", 1.0f);
 		
+		BigDecimal num = null;
 		for(Item type : typeList) {
 				visible.add(type.getId().toString());
 				
@@ -763,7 +750,23 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				futurePosTable.setColumnHeader(type.getId().toString(), str);
 				futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
 				futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
+				
+				if (data != null) {
+					if (num == null) {
+						num = new BigDecimal(data);
+					} else {
+						num = num.add(new BigDecimal(data));
+					}
+				}
+				
 		}
+		
+		visible.add("-");
+		String str = num == null ? "-" : (num.compareTo(new BigDecimal(0)) == -1 ? "("+ Math.abs(num.intValue()) +")" : num.toString());
+		
+		futurePosTable.setColumnHeader("-", str);
+		futurePosTable.addContainerProperty("-", Label.class, null);
+		futurePosTable.setColumnExpandRatio("-", 1.0f);
 		
 		futurePosTable.setVisibleColumns(visible.toArray());
 		
@@ -778,6 +781,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			linesTypical[0] = monthLabel;
 			
 			int i = 1;
+			num = new BigDecimal(0);
 			for(Item type : typeList) {
 				DerivativeFutureGroupBalance balance = 
 						derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, trustAccount.getDerivativeAccount().getId(), type.getId());
@@ -798,6 +802,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 					if (qty != null) {
 						label.setValue(qty.toString());
 						formatLabel(label);
+						
+						num = num.add(qty);
 					}
 					
 					linesTypical[i] = label;
@@ -805,6 +811,15 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 					i ++;
 				}
 			}
+			
+			Label label = new Label("-");
+			
+			if (num.compareTo(new BigDecimal(0)) != 0) {
+				label.setValue(num.toString());
+				formatLabel(label);
+			}
+			
+			linesTypical[i] = label;
 			
 			futurePosTable.addItem(linesTypical, new Integer(j + 1));
 		}
