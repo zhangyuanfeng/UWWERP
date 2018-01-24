@@ -119,14 +119,22 @@ public class DerivativeTransactionWindow extends Window {
 		actionLayout.addComponent(productLabel);
 		
 		export.addClickListener(e -> {
+			derivativeTransactionRequest.setProductId(null);
 			if (productValue.getValue() != null) {
 				DerivativeProduct product = (DerivativeProduct) productValue.getValue();
 				
 				derivativeTransactionRequest.setProductId(product.getId());
 			}
 			
-			tradeDateStartValue.setValue(tradeDateStartValue.getValue());
-			tradeDateEndValue.setValue(tradeDateEndValue.getValue());
+			derivativeTransactionRequest.setTradeDateStart(null);
+			if (tradeDateStartValue.getValue() != null) {
+				derivativeTransactionRequest.setTradeDateStart(tradeDateStartValue.getValue());
+			}
+			
+			derivativeTransactionRequest.setTradeDateEnd(null);
+			if (tradeDateEndValue.getValue() != null) {
+				derivativeTransactionRequest.setTradeDateEnd(tradeDateEndValue.getValue());
+			}
 			
 			refresh();
 		});
@@ -161,6 +169,7 @@ public class DerivativeTransactionWindow extends Window {
 		derivativeTransactionRequest.setAccountId(account);
 		derivativeTransactionRequest.setFutureGroupId(futureGroup);
 		derivativeTransactionRequest.setProductId(product);
+		derivativeTransactionRequest.setTradeDateEnd(tradeDate);
 		
 		productContainer.removeAllItems();
 		productContainer.addAll(derivativeProductService.findByFutureGroup(futureGroup));

@@ -616,7 +616,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
 					DerivativeTransactionWindow window = new DerivativeTransactionWindow(context);
-					window.initData(validTradeDate, account.getId(), type.getId(), null);
+					window.initData(tradeDate, account.getId(), type.getId(), null);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
@@ -888,7 +888,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
 					DerivativeTransactionWindow window = new DerivativeTransactionWindow(context);
-					window.initData(validTradeDate, account.getId(), elementData.getProduct().getFutureGroup(), elementData.getProduct().getId());
+					window.initData(tradeDate, account.getId(), elementData.getProduct().getFutureGroup(), elementData.getProduct().getId());
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});

@@ -135,10 +135,10 @@ public class DerivativeTransactionService {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if (request.getTradeDateStart() != null)
-				sql += "and tmp.trade_date >= UNIX_TIMESTAMP("+ sdf.format(request.getTradeDateStart()) +" 00:00:00) ";
+				sql += "and UNIX_TIMESTAMP(tmp.trade_date) >= UNIX_TIMESTAMP('"+ sdf.format(request.getTradeDateStart()) +" 00:00:00') ";
 
 			if (request.getTradeDateEnd() != null)
-				sql += "and tmp.trade_date <= UNIX_TIMESTAMP("+ sdf.format(request.getTradeDateEnd()) +" 23:59:59) ";
+				sql += "and UNIX_TIMESTAMP(tmp.trade_date) <= UNIX_TIMESTAMP('"+ sdf.format(request.getTradeDateEnd()) +" 23:59:59') ";
 			
 			if (request.getAccountId() != null) 
 				sql += "and tmp.account_id = "+ request.getAccountId() +" ";
