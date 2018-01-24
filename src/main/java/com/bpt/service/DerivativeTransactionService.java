@@ -9,6 +9,9 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.DerivativeAccount;
@@ -16,6 +19,9 @@ import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.DerivativeTransaction;
 import com.bpt.repository.DerivativeBalanceRepository;
 import com.bpt.repository.DerivativeTransactionRepository;
+import com.bpt.ui.view.derivative.derivativeProductPrice.search.DerivativeProductPriceResponse;
+import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionRequest;
+import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionResponse;
 import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
 
@@ -106,5 +112,44 @@ public class DerivativeTransactionService {
 
 	public List<DerivativeTransaction> findAll() {
 		return derivativeTransactionRepository.findAll();
+	}
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+	
+	public List<DerivativeTransactionResponse> findDerivativeTransactionBySql(DerivativeTransactionRequest request) {
+		RowMapper<DerivativeTransactionResponse> rowMappernew =
+				new BeanPropertyRowMapper<>(DerivativeTransactionResponse.class);
+
+		String sql = "SELECT tmp.id, tmp.trade_date tradeDate, tmp.lot, tmp.price, "
+				+ "da.account_name account, dp.product_code productCode, dp.product_name productName, pt.name positionType, tt.name tradeType "
+				+ "from derivative_transaction tmp "
+				+ "left outer join derivative_account da on da.id=tmp.account_id "
+				+ "left outer join derivative_product dp on dp.id=tmp.product_id "
+				+ "left outer join item pt on pt.id=tmp.position_type_id "
+				+ "left outer join item tt on tt.id=tmp.trade_type_id "
+				+ "WHERE 1=1 ";
+
+		// 添加搜索条件
+		if (request != null) {
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
+			if (request.getTradeDateStart() != null)
+				sql += "and tmp.trade_date >= UNIX_TIMESTAMP("+ sdf.format(request.getTradeDateStart()) +" 00:00:00) ";
+
+			if (request.getTradeDateEnd() != null)
+				sql += "and tmp.trade_date <= UNIX_TIMESTAMP("+ sdf.format(request.getTradeDateEnd()) +" 23:59:59) ";
+			
+			if (request.getAccountId() != null) 
+				sql += "and tmp.account_id = "+ request.getAccountId() +" ";
+			
+			if (request.getProductId() != null) 
+				sql += "and tmp.product_id = "+ request.getProductId() +" ";
+			
+			if (request.getFutureGroupId() != null) 
+				sql += "and dp.future_group = "+ request.getFutureGroupId() +" ";
+		}
+
+		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

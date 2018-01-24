@@ -81,6 +81,10 @@ public class DerivativeProductService {
 	public List<DerivativeProduct> findByProductTypeId(Integer productType) {
 		return derivativeProductRepository.findByProductTypeId(productType);
 	}
+	
+	public List<DerivativeProduct> findByFutureGroup(Integer futureGroup) {
+		return derivativeProductRepository.findByFutureGroup(futureGroup);
+	}
 
 	/**
 	 * 生成期货商品
