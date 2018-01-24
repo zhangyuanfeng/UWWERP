@@ -562,8 +562,11 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			if(!((TextField)(this.infoTable.getItem(itemId).getItemProperty("bankCharge").getValue())).getValue().isEmpty()) {
 				bcAmt = new BigDecimal(((TextField)(this.infoTable.getItem(itemId).getItemProperty("bankCharge").getValue())).getValue());
 			}
-			
-			invTotal = invTotal.add(invAmt);
+			if(((Label)this.infoTable.getItem(itemId).getItemProperty("paymentRole").getValue()).getValue().equalsIgnoreCase("AR")) {
+				invTotal = invTotal.add(invAmt);
+			}else { // AP subtract
+				invTotal = invTotal.subtract(invAmt);
+			}
 			invTotal = invTotal.subtract(bcAmt);
 		}
 
