@@ -136,8 +136,10 @@ public class PaymentContact {
                 if (contractCost == null) 
                     continue;
                 
-                if (contractCost.getPaymentTerm() != null)
+                if (contractPayment.getPaymentTerm() != null)
                 	paymentTermSet.add(contractPayment.getPaymentTerm().getName());
+                else if(contractCost.getPaymentTerm() != null)
+                	paymentTermSet.add(contractCost.getPaymentTerm().getName());
                 
                 // 从费用中获取合同
                 if (contract == null && contractCost.getContract() != null)

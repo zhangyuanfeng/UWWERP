@@ -397,8 +397,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 			TextField bc = new TextField();
+			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			bc.addValueChangeListener(e->{updateInvoiceAmt();});
-			
+			bc.setValue("0");
 			bc.addValidator(new Validator() {
 
 				@Override

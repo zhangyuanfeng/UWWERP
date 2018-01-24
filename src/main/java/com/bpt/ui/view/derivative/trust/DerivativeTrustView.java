@@ -299,7 +299,6 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	private GridLayout buildTrustGrid(){
 		GridLayout mainInfo = new GridLayout(8,5);
 		mainInfo.setWidth("100%");
-		mainInfo.setCaption(StringConstants.Derivative_Trust);
 		mainInfo.setSpacing(true);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
@@ -599,7 +598,6 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.setSpacing(true);
 		mainInfo.setWidth("100%");
 		mainInfo.addStyleName("erp-form-view");
-		mainInfo.setCaption(StringConstants.Derivative_Trust_Future);
 		account = trustAccount.getDerivativeAccount();
 		DerivativeTrust trust = trustAccount;
 		
@@ -816,7 +814,6 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	
 	private Table buildStockPosTable() {
 		Table futurePosTable = new Table();
-		futurePosTable.setCaption("股票信息");	
 		futurePosTable.setWidth("100%");
 		futurePosTable.addStyleName("erp-table erp-table-striped");
 		BeanItemContainer<DerivativeStockBalanceDetail> container = new BeanItemContainer<DerivativeStockBalanceDetail>(DerivativeStockBalanceDetail.class);
@@ -1137,7 +1134,6 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         configuration.getLegend().setEnabled(false);
 
         YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle("Unit Price"));
         yAxis.setMin(0.9);
         yAxis.setStartOnTick(false);
         yAxis.setShowFirstLabel(false);

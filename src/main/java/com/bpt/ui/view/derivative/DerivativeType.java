@@ -19,7 +19,7 @@ public enum DerivativeType {
 			"每日期货交易数据Excel导入、模版"),
 	TSI_SWAP_EXCEL("每日期货交易数据查询", DerivativeTransactionManageView.DERIVATIVE_TRANSACTION_MANAGE_VIEW, "每日期货交易数据查询"),
 	TSI_SWAP_MANAGE("每日期货交易账户数据查询",DerivativeBalanceManageView.DERIVATIVE_BALANCE_MANAGE_VIEW,"每日期货交易账户数据查询"),
-	TRSUT_MANAGE("基金净值查询",DerivativeTrustView.DERIVATIVE_TRUST_VIEW,"基金净值查询"),
+	TRSUT_MANAGE("基金损益表",DerivativeTrustView.DERIVATIVE_TRUST_VIEW,"基金损益表"),
 	DERIVATIVE_PRODUCT_PRICE("期货价格查询",DerivativeProductPriceManageView.DERIVATIVE_PRODUCT_PRICE_MANAGE_VIEW,"期货价格查询"),
 	//DERIVATIVE_ACTION("每日期货交易账户结算",DerivativeActionView.DERIVATIVE_ACTION_VIEW,"每日期货交易账户结算"),
 	COMMODITY_MARKET_VALUE("商品市值公式", CommodityMarketValueView.COMMODITY_MARKET_VALUE_VIEW, "商品市值公式"),

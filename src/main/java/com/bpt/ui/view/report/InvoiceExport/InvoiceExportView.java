@@ -301,11 +301,8 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 
 				Object value = container.getContainerProperty(itemId, columnId).getValue();
 				if (value != null) {
-					String elementData = (String) value;
-					if(elementData.contains("-")){
-						return "("+elementData+")";
-					}
-					return elementData;
+					BigDecimal elementData = (BigDecimal) value;
+					return elementData.toString();
 				} else {
 					return "";
 				}
