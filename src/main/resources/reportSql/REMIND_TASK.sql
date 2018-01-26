@@ -12,10 +12,12 @@ SELECT c.id,
 	cq.final_inv_warning AS finalInvWarning,
 	cq.final_inv_due_date AS finalInvDueDate,
 	i.status_name AS finalInvoiceStatus,
-	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport
+	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport,
+	user.userid AS operator
 FROM
 	contract c
 LEFT JOIN company ON company.id = c.counterparty_id
+LEFT JOIN user on user.id = c.operation_user_id
 LEFT JOIN (	
 	-- ??????(??????????????)??????????????????????????
 	SELECT

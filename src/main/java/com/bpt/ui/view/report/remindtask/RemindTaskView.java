@@ -178,6 +178,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		tabsMap.put("finalInvDueDate", String.class.getName());
 		tabsMap.put("couterParty", String.class.getName());
 		tabsMap.put("disport", String.class.getName());
+		tabsMap.put("operator", String.class.getName());
 		
 		headerEndatas.put("contractRef", "Contract No");
 		headerEndatas.put("resourceRef", "Ref No");
@@ -193,6 +194,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		headerEndatas.put("finalInvDueDate", "Final Invoice Due Date");
 		headerEndatas.put("couterParty", "Couter Party");
 		headerEndatas.put("disport", "Disport");
+		headerEndatas.put("operator", "Operator");
 	}
 
 	@Override

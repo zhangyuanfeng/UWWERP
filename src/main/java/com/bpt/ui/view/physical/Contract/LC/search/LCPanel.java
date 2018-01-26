@@ -300,7 +300,11 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("price", StringConstants.LC_Price);
 		table.setColumnHeader("quantity", StringConstants.LC_Quantity);
 		table.setColumnHeader("amount", StringConstants.LC_Amount);
-		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+			table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		}else{
+			table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
+		}
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("dueDate", StringConstants.Due_Date);
 		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
@@ -319,7 +323,7 @@ public class LCPanel extends CustomComponent {
 		} else {
 			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
-					"price", "quantity", "amount", "issuingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
+					"price", "quantity", "amount", "advisingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
 					"finaceOperater", "group", "keyinDate", "updateDate", "action");
 		}
 

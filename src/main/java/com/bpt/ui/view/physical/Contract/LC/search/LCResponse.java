@@ -54,6 +54,8 @@ public class LCResponse {
 	private BigDecimal amount;
 	// 开证银行
 	private String issuingBank;
+	
+	private String advisingBank;
 	// 信用证有效期
 	private Date expiryDate;
 	// 到单日期
@@ -285,4 +287,13 @@ public class LCResponse {
 		this.importProvInvPmtDueDate = importProvInvPmtDueDate;
 	}
 
+	public String getAdvisingBank() {
+		return advisingBank;
+	}
+
+	public void setAdvisingBank(String advisingBank) {
+		this.advisingBank = advisingBank;
+	}
+
+	
 }

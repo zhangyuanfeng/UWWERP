@@ -12,7 +12,8 @@ SELECT c.id,
 	cq.final_inv_warning AS finalInvWarning,
 	cq.final_inv_due_date AS finalInvDueDate,
 	i.status_name AS finalInvoiceStatus,
-	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport
+	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport,
+	user.userid AS operator
 FROM
 	contract c
 LEFT JOIN company ON company.id = c.counterparty_id
@@ -29,6 +30,7 @@ LEFT JOIN (
 	LEFT JOIN contractresource r on r.contract_id = c.id
 	LEFT JOIN contractresource cr on CASE WHEN i.`name` = 'Buy' THEN cr.counterparty_resource = r.id ELSE cr.id = r.counterparty_resource END
 	LEFT JOIN contract cc on cc.id = cr.contract_id	
+	LEFT JOIN user on user.id = cc.operation_user_id
 	LEFT JOIN bl_resource_mapping m on m.resource_id = r.id	
 	LEFT JOIN ladingbill l on l.id = m.bl_id
 	LEFT JOIN (
@@ -143,7 +145,7 @@ LEFT JOIN (
 LEFT JOIN (	
 	SELECT 
 		contract_id,
-		status_name
+		GROUP_CONCAT(DISTINCT status_name SEPARATOR ' / ') AS status_name
 	FROM (
 		SELECT 
 			s.name AS status_name,
@@ -153,7 +155,7 @@ LEFT JOIN (
 		LEFT JOIN item t ON t.id = i.invoice_type_id
 		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
 		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
-		WHERE t.name = 'Final Invoice'
+		WHERE t.name = 'Final Invoice' and s.name not in('Draft', 'Cancel')
 		ORDER BY i.create_date
 	)i
 	GROUP BY i.contract_id
@@ -170,11 +172,11 @@ LEFT JOIN (
 			rd.today,
 			rd.inv_due_date,	
 			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
-				CASE WHEN rd.final_inv_date IS NULL THEN '???' ELSE '????' END 
+				CASE WHEN rd.final_inv_date IS NULL THEN '未开票' ELSE '正常开票' END 
 			ELSE
-				CASE WHEN rd.final_inv_date IS NULL THEN '?????' 
+				CASE WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
 				ELSE
-					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '????' ELSE '????' END
+					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
 				END
 			END final_inv_status
 		FROM(
@@ -218,15 +220,14 @@ LEFT JOIN (
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
 				SELECT					
-					CASE WHEN h.update_time is not NULL
-					THEN DATE(MIN(h.update_time)) ELSE i.update_time END AS final_inv_date,
+					MIN(i.create_date) AS final_inv_date,
 					c.contractresource_id
 				FROM contract_invoice i
 				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
-				LEFT JOIN contract_cost c ON c.id = d.cost_id
-				LEFT JOIN contract_invoice_history h ON h.contract_invoice_id = i.id
-				LEFT JOIN item s ON s.id = h.invoice_status_id
-				WHERE h.invoice_type_id = 156	AND s.`name` = 'Pending Approval'
+				LEFT JOIN contract_cost c ON c.id = d.cost_id				
+				LEFT JOIN item s ON s.id = i.invoice_status_id
+				LEFT JOIN item t ON t.id = i.invoice_type_id
+				WHERE t.name = 'Final Invoice'	AND s.name not in('Draft', 'Cancel')
 				GROUP BY c.contractresource_id
 			) ii ON ii.contractresource_id = r.id
 		) rd

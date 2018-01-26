@@ -161,9 +161,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		blDDMappingContainer.removeAllItems();
 		
-		if (disportDeclaration != null && disportDeclaration.getId() != null) {
-			RemoveButton.setEnabled(false);
-		}
+//		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+//			RemoveButton.setEnabled(false);
+//		}
 	}
 	
 	/**
@@ -435,10 +435,14 @@ public class DisportDeclarationCard extends CustomComponent {
 						countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
 				}
 			}
+			blDDMappingService.delete(blDDMappingList);
 		}
 		
-		DDRefresh.refreshCards(this);
+		resourceComponentService.deleteByDisportDeclaration(disportDeclaration);
 		
+		disportDeclarationService.delete(disportDeclaration);
+		
+		DDRefresh.refreshCards(this);		
 	}
 	public boolean checkSubmit() {
 		if (disportDeclaration == null || disportDeclaration.getId() == null) {
@@ -488,6 +492,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);
+		
 		//submit后更改BL表中isSelect状态
 		for(BLDDMapping bldd:blDDMappingList){
 			Ladingbill bl = bldd.getBl();

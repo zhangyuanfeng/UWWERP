@@ -459,8 +459,11 @@ LEFT JOIN (
 			fd1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_cost
-		LEFT JOIN contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
+		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
+		AND contract_cost.cost_type = cost.cost_type AND cost.create_time > contract_cost.create_time ) AND contract_cost.contractresource_id IS NOT NULL
+		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type = 288)	contract_cost
+		LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
+    WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
 		LEFT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -501,10 +504,6 @@ LEFT JOIN (
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 				WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) fd1 ON fd1.id = contract_invoice_detail.invoice_id
-		WHERE
-			contract_cost.contractresource_id IS NOT NULL
-		AND contract_cost.cost_status IN (129,130)
-		AND contract_cost.cost_type = 288
 	) fd2
 	GROUP BY
 		fd2.contractresource_id
@@ -548,8 +547,11 @@ LEFT JOIN (
 			laytime1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_cost
-		LEFT JOIN contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
+		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
+		AND contract_cost.cost_type = cost.cost_type AND cost.create_time > contract_cost.create_time ) AND contract_cost.contractresource_id IS NOT NULL
+		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type IN (251, 290) )	contract_cost
+		LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
+    WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
 		LEFT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -590,10 +592,6 @@ LEFT JOIN (
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) laytime1 ON laytime1.id = contract_invoice_detail.invoice_id
-		WHERE
-			contract_cost.contractresource_id IS NOT NULL
-		AND contract_cost.cost_status IN (129,374)
-		AND contract_cost.cost_type IN (251, 290)
 		) laytime2
 	GROUP BY
 		laytime2.contractresource_id
@@ -644,8 +642,11 @@ LEFT JOIN (
 			other1.counterparty,
 			contract_cost.contract_id
 		FROM
-			contract_cost
-		LEFT JOIN contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
+		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
+		AND contract_cost.cost_type = cost.cost_type AND cost.create_time > contract_cost.create_time ) AND contract_cost.contractresource_id IS NOT NULL
+		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31) )	contract_cost
+		LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
+    WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
 		LEFT JOIN (
 			SELECT
 				contract_invoice.id,
@@ -686,10 +687,6 @@ LEFT JOIN (
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 				WHERE contract_invoice.invoice_status_id NOT IN (67)
 		) other1 ON other1.id = contract_invoice_detail.invoice_id
-		WHERE
-			contract_cost.contractresource_id IS NOT NULL
-		AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31)
-		AND contract_cost.cost_status IN (129,374)
 		) other2
 	GROUP BY
 		other2.contractresource_id

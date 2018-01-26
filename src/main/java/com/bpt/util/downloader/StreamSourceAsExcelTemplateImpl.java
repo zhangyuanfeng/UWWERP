@@ -248,15 +248,15 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 				if (StringUtils.equals(waterRemark, WaterRemarkContract.CopyWaterRemark)) {
 					waterRemarkWidth = WaterRemarkContract.Copy_Height;
 				}
-				// 为Excel打上水印
-				try {
-					putWaterRemarkToExcel(book, sheet, startXCol_Cert,
-							startYRow_Cert, WaterRemarkContract.betweenXCol_Cert,
-							WaterRemarkContract.betweenYRow_Cert, WaterRemarkContract.XCount_Cert,
-							WaterRemarkContract.YCount_Cert, waterRemarkWidth, waterRemarkHeight);
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
+//				// 为Excel打上水印
+//				try {
+//					putWaterRemarkToExcel(book, sheet, startXCol_Cert,
+//							startYRow_Cert, WaterRemarkContract.betweenXCol_Cert,
+//							WaterRemarkContract.betweenYRow_Cert, WaterRemarkContract.XCount_Cert,
+//							WaterRemarkContract.YCount_Cert, waterRemarkWidth, waterRemarkHeight);
+//				} catch (IOException e) {
+//					e.printStackTrace();
+//				}
 			}
 		} // end 遍历每个一个工作表
 

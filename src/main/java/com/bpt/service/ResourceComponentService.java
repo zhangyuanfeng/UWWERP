@@ -123,6 +123,10 @@ public class ResourceComponentService {
 	public void deleteByContractresource(Contractresource contractresource) {
 		resourceComponentRepository.deleteByContractresource(contractresource);
 	}
+	
+	public void deleteByDisportDeclaration(DisportDeclaration dd) {
+		resourceComponentRepository.deleteByDisportDeclaration(dd);
+	}
 
 	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,
 			Commodity commodity) {

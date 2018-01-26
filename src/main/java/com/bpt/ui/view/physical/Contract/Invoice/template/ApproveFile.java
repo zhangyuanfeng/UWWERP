@@ -466,9 +466,9 @@ public class ApproveFile {
 
 			if (!incotermsName.equals(""))
 				costTmp.put("${costCenter}",
-						partShipmentPCT.toString() + " PCT OF " + incotermsName + " VALUE OF THE SHIPMENT:");
+						partShipmentPCT.toString() + " PCT OF " + incotermsName + " VALUE OF SHIPMENT:");
 			else
-				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF THE SHIPMENT:");
+				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
 
 			costTmp.put("${costAmount}", decimalFormat.format(costAmount));
