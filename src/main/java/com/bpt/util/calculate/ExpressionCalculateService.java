@@ -115,12 +115,12 @@ public class ExpressionCalculateService {
 
 		userexpression = userexpression.toUpperCase();
 
-		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
 
 		Vector elements = new Vector();
 		while (st.hasMoreElements()) {
 			String element = st.nextToken().trim();
-			if (!element.equals("ROUND") && !element.equals("MAX")) {
+			if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
 				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 				if (!pattern.matcher(element).matches()) {
 					elements.addElement(element);
@@ -174,6 +174,8 @@ public class ExpressionCalculateService {
 				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
 				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
 				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				Operator greaterOperator = OperatorFactory.createOperator("greater", ">", false);
+				Operator ifOperator = OperatorFactory.createOperator("if", "^", false);
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
@@ -181,7 +183,9 @@ public class ExpressionCalculateService {
 				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
 				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
 				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
-	
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
+				
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
 				customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
@@ -192,6 +196,7 @@ public class ExpressionCalculateService {
 
 				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 				
+				Expression expression4 = ExpressionFactory.createExpression("IF(x,y)=x^y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 			}
 
 			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
@@ -204,6 +209,8 @@ public class ExpressionCalculateService {
 				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorGreaterRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorIFRealReal());
 			}
 
 			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
@@ -218,12 +225,12 @@ public class ExpressionCalculateService {
 
 			userexpression = userexpression.toUpperCase();
 
-			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
 
 			Vector<String> elements = new Vector<String>();
 			while (st.hasMoreElements()) {
 				String element = st.nextToken().trim();
-				if (!element.equals("ROUND") && !element.equals("MAX")) {
+				if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
 					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 					if (!pattern.matcher(element).matches()) {
 						elements.addElement(element);
@@ -291,6 +298,8 @@ public class ExpressionCalculateService {
 				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
 				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
 				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				Operator greaterOperator = OperatorFactory.createOperator("greater", ">", false);
+				Operator ifOperator = OperatorFactory.createOperator("if", "^", false);
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
@@ -298,6 +307,8 @@ public class ExpressionCalculateService {
 				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
 				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
 				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
 	
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -309,6 +320,7 @@ public class ExpressionCalculateService {
 
 				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 				
+				Expression expression4 = ExpressionFactory.createExpression("IF(x,y)=x^y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 			}
 
 			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
@@ -321,6 +333,8 @@ public class ExpressionCalculateService {
 				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorGreaterRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorIFRealReal());
 			}
 
 			String userexpression = commodityMarketValue.getPriceFormule().replaceAll(" ", "");
@@ -335,12 +349,12 @@ public class ExpressionCalculateService {
 
 			userexpression = userexpression.toUpperCase();
 
-			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
 
 			Vector<String> elements = new Vector<String>();
 			while (st.hasMoreElements()) {
 				String element = st.nextToken().trim();
-				if (!element.equals("ROUND") && !element.equals("MAX")) {
+				if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
 					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 					if (!pattern.matcher(element).matches()) {
 						elements.addElement(element);
@@ -418,6 +432,8 @@ public class ExpressionCalculateService {
 				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
 				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
 				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				Operator greaterOperator = OperatorFactory.createOperator("greater", ">", false);
+				Operator ifOperator = OperatorFactory.createOperator("if", "^", false);
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
@@ -425,6 +441,8 @@ public class ExpressionCalculateService {
 				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
 				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
 				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
 	
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -435,6 +453,8 @@ public class ExpressionCalculateService {
 				Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 
 				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+				Expression expression4 = ExpressionFactory.createExpression("IF(x,y)=x^y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
 				
 			}
 
@@ -448,6 +468,8 @@ public class ExpressionCalculateService {
 				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
 				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorGreaterRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorIFRealReal());
 			}
 
 			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
@@ -462,12 +484,12 @@ public class ExpressionCalculateService {
 
 			userexpression = userexpression.toUpperCase();
 
-			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
 
 			Vector<String> elements = new Vector<String>();
 			while (st.hasMoreElements()) {
 				String element = st.nextToken().trim();
-				if (!element.equals("ROUND") && !element.equals("MAX")) {
+				if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
 					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 					if (!pattern.matcher(element).matches()) {
 						elements.addElement(element);
