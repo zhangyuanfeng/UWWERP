@@ -21,6 +21,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
@@ -77,6 +78,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	private CompanyService companyService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractService contractService;
 
 	private ContractPayment contractPayment;
 	private BeanItemContainer<Company> bankValueContainer;
@@ -217,7 +220,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
-		contractIdBox.setRequired(true);
 		selectBtn = new Button(StringConstants.Select);
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
@@ -296,18 +298,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			UI.getCurrent().addWindow(window);
 		});
 
-		modeBox.addValueChangeListener(e -> {
-			if (modeBox.getValue() != null) {
-				if ("TT".equals(modeBox.getValue().toString())) {
-					selectBtn.setEnabled(false);
-					contractIdBox.setRequired(false);
-				} else {
-					selectBtn.setEnabled(true);
-				}
-			} else {
-				selectBtn.setEnabled(true);
-			}
-		});
+	
 
 		submitBtn.addClickListener(e -> {
 			if (modeBox.getValue() == null) {
@@ -341,14 +332,14 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
 			if (!"TT".equals(modeBox.getValue().toString())) {
-				if (contractIdBox.getValue() == null) {
-					NotificationUtil.error("Contract Ref can not be bull");
-					return;
+				// LC的情况下，合同可能知道也可能不知道
+				if (contractIdBox.getValue() != null) {
+					contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 				}
 				Item paymentTerm = new Item();
 				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
 				contractPayment.setPaymentTerm(paymentTerm);
-				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
+
 			} else {
 				Item paymentTerm = new Item();
 				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
@@ -385,7 +376,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		if (contractPayment.getPaymentTerm() != null)
 			modeBox.setValue(contractPayment.getPaymentTerm());
 
-		
 		if (contractPayment.getBankAccount() != null) {
 			bankBox.setValue(contractPayment.getBankAccount().getBank());
 			accountBox.setValue(contractPayment.getBankAccount());
@@ -395,9 +385,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			paymentDate.setValue(contractPayment.getPaymentDate());
 
 		if (contractPayment.getContractId() != null) {
-			contractContainer.removeAllItems();
-			contractContainer.addItem(contractPayment.getContractId());
-			contractIdBox.setValue(contractPayment.getContractId());
+			Contract contract = contractService.findById(contractPayment.getContractId());
+			contractContainer.removeAllItems();			
+			contractContainer.addItem(contract);
+			contractIdBox.setValue(contract);
 		}
 
 		if (contractPayment.getLc() != null) {

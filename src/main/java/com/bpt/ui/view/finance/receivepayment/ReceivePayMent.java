@@ -262,7 +262,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView {
 					window.initData(elementData);
 					UI.getCurrent().addWindow(window);
 				});
-				Button editBtn = new Button("Eidt");
+				Button editBtn = new Button(StringConstants.EDIT);
 				editBtn.addStyleName("link");
 				horLayout.addComponent(editBtn);
 				editBtn.addClickListener(e -> {
