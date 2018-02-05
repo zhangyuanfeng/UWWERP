@@ -26,6 +26,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -65,7 +66,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private TextField paymentParty;
 
 	private Letterofcredit lc;
-	private Label LCIdValueLabel = new Label();
+	private TextField LCIdValueLabel = new TextField();
 
 	private CompanyService companyService;
 	private BankAccountService bankAccountService;
@@ -77,7 +78,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private BeanItemContainer<Contract> contractContainer;
 
 	private BeanItemContainer<Item> itemContainer;
-
+	private BeanItemContainer<BankAccount> accountValueContainer;
 	@Autowired
 	private ApplicationConfiguration appConfig;
 
@@ -204,6 +205,10 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		accountBox.setRequired(true);
 		accountBox.setRequiredError("Account can not be null");
 		accountBox.setNullSelectionAllowed(false);
+		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
+		accountBox.setContainerDataSource(accountValueContainer);
+		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		accountBox.setItemCaptionPropertyId("accountNo");
 		accountBox.addStyleName("erp-form-control");
 		editGrid.addComponent(accountBox, 5, 1);
 
@@ -228,9 +233,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
-		contractIdBox.setRequired(true);
-		contractIdBox.setRequiredError("Contract Ref can not be null");
-		selectBtn = new Button("Select");
+		selectBtn = new Button(StringConstants.Select);
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
@@ -240,7 +243,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		LCIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(LCIdLabel, 4, 2);
 
+		// 不允许编辑，通过选择ContractRef来控制的
 		LCIdValueLabel.addStyleName("erp-form-control");
+		LCIdValueLabel.setEnabled(false);
 		editGrid.addComponent(LCIdValueLabel, 5, 2);
 
 		Label modeLabel = new Label(StringConstants.Mode);
@@ -322,17 +327,11 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				submitBtn.setEnabled(false);
 			}
 
-			// TO-DO templete hard core PSU. Need Dependent on Login User
-			// company
+			accountValueContainer.removeAllItems();
 			Company intLE = appConfig.getDefaultIntLE();
-			List<BankAccount> AccountValueList = bankAccountService.findByCompanyAndBank(intLE,
+			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(intLE,
 					(Company) bankBox.getValue());
-			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(
-					BankAccount.class);
-			AccountValueContainer.addAll(AccountValueList);
-			accountBox.setContainerDataSource(AccountValueContainer);
-			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			accountBox.setItemCaptionPropertyId("accountNo");
+			accountValueContainer.addAll(accountValueList);
 		});
 
 		paymentDate.addValueChangeListener(e1 -> {
@@ -378,16 +377,34 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				submitBtn.setEnabled(false);
 			}
 
-			if (modeBox.getValue() != null) {
-				if ("TT".equals(modeBox.getValue().toString())) {
-					selectBtn.setEnabled(false);
-					contractIdBox.setRequired(false);
-				} else {
-					selectBtn.setEnabled(true);
-				}
+			// mode控制L/C、Contract Ref
+			if (modeBox.getValue() != null
+					&& (modeBox.getValue().equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT
+											.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getItem()))) {
+
+				contractIdBox.setRequired(true);
+				contractIdBox.setRequiredError("Contract Ref can not be null, pleate Select");
+				LCIdValueLabel.setRequired(true);
+				LCIdValueLabel.setRequiredError("L/C Reference can not be null, pleate Select");
 			} else {
-				selectBtn.setEnabled(true);
+				contractIdBox.setRequired(false);
+				contractIdBox.setRequiredError(null);
+				LCIdValueLabel.setRequired(false);
+				LCIdValueLabel.setRequiredError(null);
 			}
+
+		});
+
+		selectBtn.addClickListener(e -> {
+			SelectContractWindow window = context.getBean(SelectContractWindow.class, this);
+			window.setWidth("760px");
+			UI.getCurrent().addWindow(window);
 		});
 
 		submitBtn.addClickListener(e -> {
@@ -400,8 +417,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.validate();
 				accountBox.validate();
 				paymentDate.validate();
-				// contractIdBox.validate();
 				modeBox.validate();
+				contractIdBox.validate();
+				LCIdValueLabel.validate();
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
 
@@ -411,8 +429,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				bankBox.setValidationVisible(true);
 				accountBox.setValidationVisible(true);
 				paymentDate.setValidationVisible(true);
-				// contractIdBox.setValidationVisible(true);
 				modeBox.setValidationVisible(true);
+				contractIdBox.setValidationVisible(true);
+				LCIdValueLabel.setValidationVisible(true);
 
 				submitBtn.setEnabled(true);
 
@@ -431,11 +450,6 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			}
 		});
 
-		selectBtn.addClickListener(e -> {
-			SelectContractWindow window = context.getBean(SelectContractWindow.class, this);
-			window.setWidth("760px");
-			UI.getCurrent().addWindow(window);
-		});
 	}
 
 	private boolean existsSameAmountReceivePayment(BigDecimal paymentAmount) {
@@ -470,10 +484,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractPayment.setPaymentDate(paymentDate.getValue());
 		contractPayment.setLc(lc);
 
-		Item ig = (Item) modeBox.getValue();
-		contractPayment.setPaymentTerm(ig);
-		// contractPayment.setContractId(((Contract)
-		// contractIdBox.getValue()).getId());
+		contractPayment.setPaymentTerm((Item) modeBox.getValue());
+		if (contractIdBox.getValue() != null)
+			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 		contractPayment.setPaymentParty(paymentParty.getValue());
 
 		contractPaymentService.save(contractPayment);
@@ -491,7 +504,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractContainer.addItem(lcResourceMapping.getResource().getContract());
 		contractIdBox.setValue(lcResourceMapping.getResource().getContract());
 		LCIdValueLabel.setValue(lcResourceMapping.getLetterofcredit().getLcReference());
-		if(lcResourceMapping.getResource().getCounterpartyResource()!=null)
+		if (lcResourceMapping.getResource().getCounterpartyResource() != null)
 			paymentRef.setValue(lcResourceMapping.getResource().getCounterpartyResource().getResourceRef());
 		lc = lcResourceMapping.getLetterofcredit();
 
