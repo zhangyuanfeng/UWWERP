@@ -181,6 +181,17 @@ public class Contractresource implements Serializable, BaseEntity {
 	@Column(name = "out_database_name")
 	private String databaseName;
 
+	@Column(name = "rmb_sales")
+	private String rmbSales;
+
+	public String getRmbSales() {
+		return rmbSales;
+	}
+
+	public void setRmbSales(String rmbSales) {
+		this.rmbSales = rmbSales;
+	}
+
 	public Integer getDatabaseId() {
 		return databaseId;
 	}
@@ -816,6 +827,11 @@ public class Contractresource implements Serializable, BaseEntity {
 			if (other.databaseName != null)
 				return false;
 		} else if (!databaseName.equals(other.databaseName))
+			return false;
+		if (rmbSales == null) {
+			if (other.rmbSales != null)
+				return false;
+		} else if (!rmbSales.equals(other.rmbSales))
 			return false;
 		return true;
 	}

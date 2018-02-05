@@ -39,7 +39,7 @@ public class ContractRespond {
 	private String shipName;
 	// 合同方
 	private String counterParty;
-	
+
 	private String regardAs;
 	// 代理
 	private String broker;
@@ -47,9 +47,9 @@ public class ContractRespond {
 	private String contractType;
 	// 装期时间
 	private String laycan;
-	
+
 	private String profitCenter;
-	
+
 	private Date laycanMonth;
 	// 合同录入日期
 	private Date createDate;
@@ -61,7 +61,7 @@ public class ContractRespond {
 	private String teamName;
 
 	private String lastLC;
-	
+
 	// 查询意向时间时用到的一个时间段(from..to..)
 	private Date offerFromDate;
 	private Date offerToDate;
@@ -79,6 +79,16 @@ public class ContractRespond {
 
 	private Date updateTime;
 
+	private String rmbSales;
+
+	public String getRmbSales() {
+		return rmbSales;
+	}
+
+	public void setRmbSales(String rmbSales) {
+		this.rmbSales = rmbSales;
+	}
+
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -86,8 +96,6 @@ public class ContractRespond {
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
-	
-	
 
 	public String getProfitCenter() {
 		return profitCenter;
@@ -116,8 +124,6 @@ public class ContractRespond {
 	public String getStatusName() {
 		return statusName;
 	}
-	
-	
 
 	public String getRegardAs() {
 		return regardAs;
@@ -331,7 +337,6 @@ public class ContractRespond {
 		this.updateDate = updateDate;
 	}
 
-	
 	public Date getUpdateTime() {
 		return updateTime;
 	}
@@ -355,7 +360,5 @@ public class ContractRespond {
 	public void setLastLC(String lastLC) {
 		this.lastLC = lastLC;
 	}
-
-
 
 }

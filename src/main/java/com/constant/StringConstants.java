@@ -807,6 +807,7 @@ public class StringConstants {
 	public static final String TEAM_NAME_ALREADY_EXISTS = "Team Name already exists.";
 	public static final String ADD_TEAM = "Add Team";
 	public static final String EDIT_TEAM = "Edit Team Details";
+	public static final String RMB_SALES = "RMB Sales";
 
 	public static final String COMMODITY_INFO = "Information";
 	public static final String COMMODITY_GROUP = "Commodity Group";
