@@ -499,9 +499,11 @@ public abstract class NumberUtils {
 	 * @return
 	 */
 	public static BigDecimal toBigDecimal(String num) {
-		if (num == null || num.equals("")) {
+		if (num == null || num.trim().equals("")) {
 			return new BigDecimal(0);
 		}
+		
+		num = num.trim();
 		
 		Pattern pattern = Pattern.compile("^[+-]?(\\d+([,，]|\\s+))*\\d+(\\s+)?(\\.\\d*)?$");
 		if (pattern.matcher(num).matches()) {

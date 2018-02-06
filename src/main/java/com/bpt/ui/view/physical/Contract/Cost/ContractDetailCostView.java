@@ -920,4 +920,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	public void refresh(Contract contract) {
 		initDate(contract, true);
 	}
+
+	public TabSheet getTabSheet() {
+		return tabSheet;
+	}
+
+	public void setTabSheet(TabSheet tabSheet) {
+		this.tabSheet = tabSheet;
+	}
+
+	public ERPPanel getOtherPanel() {
+		return otherPanel;
+	}
+
+	public void setOtherPanel(ERPPanel otherPanel) {
+		this.otherPanel = otherPanel;
+	}
 }
