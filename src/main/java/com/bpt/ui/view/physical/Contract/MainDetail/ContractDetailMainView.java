@@ -88,6 +88,8 @@ import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.Cost.AddOtherCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -98,42 +100,42 @@ import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.MarginInfo;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.v7.shared.ui.label.ContentMode;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.OptionGroup;
-import com.vaadin.ui.Panel;
-import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window.CloseEvent;
-import com.vaadin.ui.Window.CloseListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -249,6 +251,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ConfirmButton terminated;
 	private ConfirmButton hedged;
+	
+	private Button addOtherCost;
 
 	private Upload upload;
 	private OptionGroup roleValue;
@@ -718,6 +722,16 @@ public class ContractDetailMainView extends CustomComponent {
 		sendToPSUBtn = new ConfirmButton(StringConstants.SEND_TO_PSU, StringConstants.CONFIRM_SEND_TO_PSU);
 		sendToPSUBtn.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
+		
+		addOtherCost = new Button("Add Other Cost");
+		mainInfoPanel.addHeaderComponents(addOtherCost);
+		addOtherCost.addStyleName("erp-btn erp-primary");
+		addOtherCost.addClickListener(e -> {
+			AddOtherCostWindow addOtherCostWindow = new AddOtherCostWindow(context);
+			addOtherCostWindow.initOtherCost(contract, ItemConstants.GROUP_OTHER_COST_TYPE);
+			addOtherCostWindow.setWidth("900px");
+			UI.getCurrent().addWindow(addOtherCostWindow);
+		});
 
 		sendToPSUBtn.addClickListener((e) -> {
 			try {
@@ -2159,6 +2173,9 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
+			
+			mainInfoPanel.addHeaderComponents(addOtherCost);
+			
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2179,6 +2196,9 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
+			
+			mainInfoPanel.addHeaderComponents(addOtherCost);
+			
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2652,6 +2672,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(terminated);
 		mainInfoPanel.addHeaderComponents(hedged);
 		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
+		
+		mainInfoPanel.addHeaderComponents(addOtherCost);
+		
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -3061,6 +3084,8 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
+			
+			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -3076,6 +3101,8 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(true);
 			hedged.setVisible(true);
+			
+			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -3090,6 +3117,8 @@ public class ContractDetailMainView extends CustomComponent {
 			terminated.setVisible(true);
 			hedged.setVisible(true);
 			cancelPost.setVisible(false);
+			
+			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			StatusClosed.setVisible(false);
@@ -3106,6 +3135,8 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
+			
+			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -3121,6 +3152,8 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(true);
 			hedged.setVisible(true);
+			
+			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost) {
 			cancelPost.setVisible(false);
@@ -3137,6 +3170,8 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
+			
+			addOtherCost.setVisible(false);
 		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -3152,6 +3187,8 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
+			
+			addOtherCost.setVisible(false);
 		}
 
 		// 如果合同是面向psu的出口合同，才显示同步到psu的按钮
