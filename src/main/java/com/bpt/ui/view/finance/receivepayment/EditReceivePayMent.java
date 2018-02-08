@@ -21,11 +21,13 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -61,7 +63,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	private ComboBox contractIdBox;
 	private Button selectBtn;
 	private Letterofcredit lc;
-	private Label LCIdValueLabel;
+	private TextField LCIdValueLabel = new TextField();
 	private TextField paymentParty;
 
 	private BeanItemContainer<Contract> contractContainer;
@@ -77,10 +79,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	private CompanyService companyService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractService contractService;
 
 	private ContractPayment contractPayment;
 	private BeanItemContainer<Company> bankValueContainer;
 	private BeanItemContainer<BankAccount> accountValueContainer;
+	private BeanItemContainer<Item> itemContainer;
 
 	public EditReceivePayMent() {
 
@@ -194,7 +199,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		accountBox.setContainerDataSource(accountValueContainer);
 		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		accountBox.setItemCaptionPropertyId("accountNo");
-
 		accountBox.addStyleName("erp-form-control");
 		editGrid.addComponent(accountBox, 5, 1);
 
@@ -217,7 +221,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
-		contractIdBox.setRequired(true);
 		selectBtn = new Button(StringConstants.Select);
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
@@ -228,18 +231,24 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		LCIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(LCIdLabel, 4, 2);
 
-		LCIdValueLabel = new Label();
 		LCIdValueLabel.addStyleName("erp-form-control");
+		LCIdValueLabel.setEnabled(false);
 		editGrid.addComponent(LCIdValueLabel, 5, 2);
 
 		Label modeLabel = new Label(StringConstants.Mode);
 		modeLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(modeLabel, 0, 3);
 		modeBox = new ComboBox();
-		modeBox.addStyleName("erp-form-control");
-		modeBox.addItem("L/C");
-		modeBox.addItem("TT");
 		modeBox.setRequired(true);
+		modeBox.setRequiredError("Mode can not be null");
+		List<Item> modeList = itemService.findByGroup(ItemConstants.Export_Payment_Type);
+		itemContainer = new BeanItemContainer<Item>(Item.class);
+		itemContainer.addAll(modeList);
+		modeBox.setContainerDataSource(itemContainer);
+		modeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		modeBox.setItemCaptionPropertyId("name");
+		modeBox.setNullSelectionAllowed(false);
+		modeBox.addStyleName("erp-form-control");
 		editGrid.addComponent(modeBox, 1, 3);
 
 		Label paymentPartyLabel = new Label(StringConstants.PAYMENT_PARTY);
@@ -254,6 +263,17 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	}
 
 	public void initEvent() {
+
+		counterPartyBox.addValueChangeListener(e1 -> {
+			try {
+				counterPartyBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				counterPartyBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
 
 		amount.addValueChangeListener(e1 -> {
 			try {
@@ -274,20 +294,100 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			}
 		});
 
-		/*
-		 * counterPartyBox.addValueChangeListener(e -> {
-		 * bankValueContainer.removeAllItems(); List<Company> bankValueList =
-		 * bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
-		 * bankValueContainer.addAll(bankValueList);
-		 * 
-		 * });
-		 */
+		currencyBox.addValueChangeListener(e1 -> {
+			try {
+				currencyBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				currencyBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
 		bankBox.addValueChangeListener(e -> {
+
+			try {
+				bankBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				bankBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+
 			accountValueContainer.removeAllItems();
-			Company PSU = applicationConfiguration.getDefaultIntLE();
-			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(PSU,
+			Company intLE = applicationConfiguration.getDefaultIntLE();
+			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(intLE,
 					(Company) bankBox.getValue());
 			accountValueContainer.addAll(accountValueList);
+		});
+
+		paymentDate.addValueChangeListener(e1 -> {
+			try {
+				paymentDate.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				paymentDate.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
+		accountBox.addValueChangeListener(e1 -> {
+			try {
+				accountBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				accountBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
+		contractIdBox.addValueChangeListener(e1 -> {
+			try {
+				contractIdBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				contractIdBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
+		modeBox.addValueChangeListener(e -> {
+			try {
+				modeBox.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
+				modeBox.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+
+			// mode控制L/C、Contract Ref
+			if (modeBox.getValue() != null
+					&& (modeBox.getValue().equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT
+											.getItem())
+							|| modeBox.getValue()
+									.equals(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getItem()))) {
+
+				contractIdBox.setRequired(true);
+				contractIdBox.setRequiredError("Contract Ref can not be null, pleate Select");
+				LCIdValueLabel.setRequired(true);
+				LCIdValueLabel.setRequiredError("L/C Reference can not be null, pleate Select");
+			} else {
+				contractIdBox.setRequired(false);
+				contractIdBox.setRequiredError(null);
+				LCIdValueLabel.setRequired(false);
+				LCIdValueLabel.setRequiredError(null);
+			}
+
 		});
 
 		selectBtn.addClickListener(e -> {
@@ -296,36 +396,34 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			UI.getCurrent().addWindow(window);
 		});
 
-		modeBox.addValueChangeListener(e -> {
-			if (modeBox.getValue() != null) {
-				if ("TT".equals(modeBox.getValue().toString())) {
-					selectBtn.setEnabled(false);
-					contractIdBox.setRequired(false);
-				} else {
-					selectBtn.setEnabled(true);
-				}
-			} else {
-				selectBtn.setEnabled(true);
-			}
-		});
-
 		submitBtn.addClickListener(e -> {
-			if (modeBox.getValue() == null) {
-				NotificationUtil.error("Payment Mode can not be bull");
-				return;
-			}
+			submitBtn.setEnabled(false);
 
-			if (counterPartyBox.getValue() == null) {
-				NotificationUtil.error("Counter Party can not be null！");
-				return;
-			}
+			try {
+				counterPartyBox.validate();
+				amount.validate();
+				currencyBox.validate();
+				bankBox.validate();
+				accountBox.validate();
+				paymentDate.validate();
+				modeBox.validate();
+				contractIdBox.validate();
+				LCIdValueLabel.validate();
+			} catch (InvalidValueException e2) {
+				NotificationUtil.error(e2.getMessage());
 
-			if (amount.getValue().equals("")) {
-				NotificationUtil.error("Amount can not be null");
-				return;
-			}
-			if (currencyBox.getValue() == null) {
-				NotificationUtil.error("Currency can not be bull");
+				counterPartyBox.setValidationVisible(true);
+				amount.setValidationVisible(true);
+				currencyBox.setValidationVisible(true);
+				bankBox.setValidationVisible(true);
+				accountBox.setValidationVisible(true);
+				paymentDate.setValidationVisible(true);
+				modeBox.setValidationVisible(true);
+				contractIdBox.setValidationVisible(true);
+				LCIdValueLabel.setValidationVisible(true);
+
+				submitBtn.setEnabled(true);
+
 				return;
 			}
 
@@ -340,20 +438,9 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 			contractPayment.setLc(lc);
-			if (!"TT".equals(modeBox.getValue().toString())) {
-				if (contractIdBox.getValue() == null) {
-					NotificationUtil.error("Contract Ref can not be bull");
-					return;
-				}
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_LC);
-				contractPayment.setPaymentTerm(paymentTerm);
+			if (contractIdBox.getValue() != null)
 				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
-			} else {
-				Item paymentTerm = new Item();
-				paymentTerm.setId(ItemConstants.ITEM_PAYMENT_TT);
-				contractPayment.setPaymentTerm(paymentTerm);
-			}
+			contractPayment.setPaymentTerm((Item) modeBox.getValue());
 
 			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);
@@ -385,7 +472,6 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		if (contractPayment.getPaymentTerm() != null)
 			modeBox.setValue(contractPayment.getPaymentTerm());
 
-		
 		if (contractPayment.getBankAccount() != null) {
 			bankBox.setValue(contractPayment.getBankAccount().getBank());
 			accountBox.setValue(contractPayment.getBankAccount());
@@ -395,9 +481,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			paymentDate.setValue(contractPayment.getPaymentDate());
 
 		if (contractPayment.getContractId() != null) {
+			Contract contract = contractService.findById(contractPayment.getContractId());
 			contractContainer.removeAllItems();
-			contractContainer.addItem(contractPayment.getContractId());
-			contractIdBox.setValue(contractPayment.getContractId());
+			contractContainer.addItem(contract);
+			contractIdBox.setValue(contract);
 		}
 
 		if (contractPayment.getLc() != null) {
