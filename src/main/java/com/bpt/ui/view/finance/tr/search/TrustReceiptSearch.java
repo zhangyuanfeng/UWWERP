@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ItemService;
@@ -71,10 +73,8 @@ public class TrustReceiptSearch extends CustomComponent {
 
 	public void updateData() {
 		List<TrustReceiptResponse> trustReceiptResponses = trustReceiptSearchService.findTRBySql(trustReceiptRequest);
-
 		container.removeAllItems();
 		container.addAll(trustReceiptResponses);
-		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -102,6 +102,7 @@ public class TrustReceiptSearch extends CustomComponent {
 
 		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable(tableCode);
 		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
 
 	}
@@ -111,10 +112,9 @@ public class TrustReceiptSearch extends CustomComponent {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable(String tableCode) {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
-		table.setFilterBarVisible(true);
-
+		
 		table.setFilterDecorator(new TRDecorator());
-
+		
 		container = new BeanItemContainer<>(TrustReceiptResponse.class);
 		table.setContainerDataSource(container);
 
