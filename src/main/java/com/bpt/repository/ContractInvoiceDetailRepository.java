@@ -43,6 +43,9 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	@Transactional
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);
+	
+	@Transactional
+	public void deleteByContractCost(ContractCost contractCost);
 
 	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractInvoice = ?1")
 	public BigDecimal findTotalAmountByContractInvoice(ContractInvoice contractInvoice);

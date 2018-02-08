@@ -346,8 +346,8 @@ public class ContractService {
 			List<ContractCost> contractCosts = contractCostService.findByContract(contract);
 			for (ContractCost contractCost : contractCosts) {
 				// 状态过滤
-				if (contractCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getItem()))
-					continue;
+//				if (contractCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getItem()))
+//					continue;
 
 				if (contractCost.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
 					contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
@@ -367,8 +367,8 @@ public class ContractService {
 			List<ContractInvoice> contractInvoices = contractInvoiceService.findByContract(contract);
 			for (ContractInvoice contractInvoice : contractInvoices) {
 				// 状态过滤
-				if (contractInvoice.getInvoiceStatusId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem()))
-					continue;
+//				if (contractInvoice.getInvoiceStatusId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem()))
+//					continue;
 
 				if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
 					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
@@ -376,11 +376,22 @@ public class ContractService {
 					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 				}
 				contractInvoice.setCounterpartyId(currentCompany);
-				contractInvoiceController.sendContractInvoice(contractInvoice);
-
-				// 资源发票明细
+				
+				// ContractId、 ResourceId
 				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
 						.findByContractInvoice(contractInvoice);
+				Contractresource resouceItem = null;
+				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+					ContractCost contractCost = contractInvoiceDetail.getContractCost();
+					if (contractCost.getContractresource() != null) {
+						resouceItem = contractCost.getContractresource();
+						break;
+					}
+				}
+				
+				contractInvoiceController.sendContractInvoice(contractInvoice,resouceItem);
+
+				// 资源发票明细
 				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 					contractInvoiceDetailController.sendContractInvoiceDetail(contractInvoiceDetail);
 

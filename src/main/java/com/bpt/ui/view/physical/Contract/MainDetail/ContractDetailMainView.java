@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.MainDetail;
+ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -4481,19 +4481,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (!deleteResourceBefore(resourceItem))
 			return;
 
-		contractresourcePriceForecastService.deleteByContractResource(resourceItem);
-		// 删除操作
-		resourcePriceQPService.deleteByContractresource(resourceItem);
-		// 删除resourceComponent之前，先删除resourceComponentPenalty
-		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
-		for (ResourceComponent resourceComponent : resourceComponentList) {
-			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
-		}
-		resourceComponentService.deleteByContractresource(resourceItem);
-		contractCostPriceDetailService.deleteByResource(resourceItem);
-		contractresourcePriceService.deleteByContractResource(resourceItem);
-		blResourceMappingService.deleteByContractResource(resourceItem);
-		contractShipmentEventService.deleteByContractresource(resourceItem);
+
 		contractresourceService.delete(resourceItem);
 		//
 		if (resourceItem.getCounterpartyResource() != null) {

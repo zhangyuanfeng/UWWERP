@@ -22,7 +22,7 @@ public class ContractShipmentEventModel {
 
 	private Integer contractresourceId;
 
-	private Integer vesselId;
+	private String vesselName;
 
 	private Integer locationId;
 
@@ -126,12 +126,14 @@ public class ContractShipmentEventModel {
 		this.contractresourceId = contractresourceId;
 	}
 
-	public Integer getVesselId() {
-		return vesselId;
+
+
+	public String getVesselName() {
+		return vesselName;
 	}
 
-	public void setVesselId(Integer vesselId) {
-		this.vesselId = vesselId;
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
 	}
 
 	public Integer getLocationId() {

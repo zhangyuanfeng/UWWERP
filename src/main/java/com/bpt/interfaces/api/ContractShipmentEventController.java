@@ -10,6 +10,7 @@ import org.springframework.web.client.RestTemplate;
 import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ship;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractShipmentEventModel;
 import com.bpt.service.CompanyService;
@@ -113,7 +114,7 @@ public class ContractShipmentEventController {
 			contractShipmentEventModel.setContractId(contractShipmentEvent.getContract().getId());
 		contractShipmentEventModel.setContractresourceId(contractShipmentEvent.getContractresourceId());
 		if (contractShipmentEvent.getVessel() != null)
-			contractShipmentEventModel.setVesselId(contractShipmentEvent.getVessel().getId());
+			contractShipmentEventModel.setVesselName(contractShipmentEvent.getVessel().getName());
 		if (contractShipmentEvent.getLocation() != null)
 			contractShipmentEventModel.setLocationId(contractShipmentEvent.getLocation().getId());
 		contractShipmentEventModel.setParamenterUpdateNeed(contractShipmentEvent.getParamenterUpdateNeed());
@@ -166,8 +167,20 @@ public class ContractShipmentEventController {
 			if (resource != null)
 				contractShipmentEvent.setContractresourceId(resource.getId());
 		}
-		if (contractShipmentEventModel.getVesselId() != null)
-			contractShipmentEvent.setVessel(shipService.findById(contractShipmentEventModel.getVesselId()));
+		if (contractShipmentEventModel.getVesselName() != null){
+			
+			Ship vessel = shipService.findByName(contractShipmentEventModel.getVesselName());
+			if(vessel!=null){
+				contractShipmentEvent.setVessel(vessel);
+			}else{
+				Ship newvessel = new Ship();
+				newvessel.setOwnerId(1398);
+				newvessel.setShipTypeId(41);
+				newvessel.setName(contractShipmentEventModel.getVesselName());
+				newvessel = shipService.save(newvessel);
+				contractShipmentEvent.setVessel(newvessel);
+			}
+		}
 		if (contractShipmentEventModel.getLocationId() != null)
 			contractShipmentEvent.setLocation(placeService.findById(contractShipmentEventModel.getLocationId()));
 		contractShipmentEvent.setParamenterUpdateNeed(contractShipmentEventModel.getParamenterUpdateNeed());

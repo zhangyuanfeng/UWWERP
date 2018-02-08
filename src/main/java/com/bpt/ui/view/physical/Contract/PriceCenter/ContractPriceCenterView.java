@@ -708,13 +708,13 @@ public class ContractPriceCenterView extends CustomComponent {
 				finalparameterPeriod.addItem(name);
 			}
 
-			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+			//if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 				// 在数量类型上添加按总提单量类型
 				finalQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
 				finalQuantityPeriod.addItem(StringConstants.ALL_LOAD);
 				finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
 				finalQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
-			}
+			//}
 
 			for (String name : ComponentDelearNamelist) {
 				finalQuantityPeriod.addItem(name);

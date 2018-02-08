@@ -53,4 +53,8 @@ public class ContractCostDetailService {
 
 		return details;
 	}
+	
+	public void deleteByCost(ContractCost contractCost){
+		contractCostDetailRepository.deleteByCost(contractCost);
+	}
 }

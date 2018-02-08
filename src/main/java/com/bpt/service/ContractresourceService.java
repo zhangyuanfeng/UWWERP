@@ -36,6 +36,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Country;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
@@ -82,6 +83,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private BLDDMappingService blDDMappingService;
+	
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
 
 	@Autowired
 	private PriceIndexService priceComponentService;
@@ -91,6 +95,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	
+	@Autowired
+	private ContractresourcePriceForecastService contractresourcePriceForecastService;
 
 
 	@Autowired
@@ -107,6 +114,25 @@ public class ContractresourceService {
 
 	@Autowired
 	private LCResourceService lcResourceService;
+	
+	@Autowired
+	private ResourcePriceQPService resourcePriceQPService;
+	
+	@Autowired
+	private ResourceComponentPenaltyService resourceComponentPenaltyService;
+	
+	@Autowired
+	private ContractCostPriceDetailService contractCostPriceDetailService;
+	
+	@Autowired
+	private ContractCostService contractCostService;
+	
+	@Autowired
+	private ContractCostDetailService contractCostDetailService;
+	
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -168,8 +194,30 @@ public class ContractresourceService {
 		return contractresourceRepository.findById(contractresourceRepository.save(contract).getId());
 	}
 
-	public void delete(Contractresource contract) {
-		contractresourceRepository.delete(contract);
+	public void delete(Contractresource resourceItem) {
+		contractresourcePriceForecastService.deleteByContractResource(resourceItem);
+		// 删除操作
+		resourcePriceQPService.deleteByContractresource(resourceItem);
+		// 删除resourceComponent之前，先删除resourceComponentPenalty
+		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+		for (ResourceComponent resourceComponent : resourceComponentList) {
+			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
+		}
+		resourceComponentService.deleteByContractresource(resourceItem);
+		contractCostPriceDetailService.deleteByResource(resourceItem);
+		contractresourcePriceService.deleteByContractResource(resourceItem);
+		blResourceMappingService.deleteByContractResource(resourceItem);
+		blDDMappingService.deleteByDisportDeclarationResource(resourceItem);
+		List<DisportDeclaration> ddList = disportDeclarationService.findByResource(resourceItem);
+		for(DisportDeclaration dd:ddList){
+			resourceComponentService.deleteByDisportDeclaration(dd);
+		}
+
+		disportDeclarationService.deleteByResource(resourceItem);
+	
+		contractShipmentEventService.deleteByContractresource(resourceItem);
+		contractCostService.deleteByContractresource(resourceItem);
+		contractresourceRepository.delete(resourceItem);
 	}
 
 	public List<Contractresource> findByCommodity(Commodity commodity) {

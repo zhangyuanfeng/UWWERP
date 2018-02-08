@@ -164,12 +164,12 @@ public class TestUI extends UI {
 			}
 		});
 		// ContractInvoice
-		mainLayout.addComponent(new SendComponent("ContractInvoice") {
-			@Override
-			public void handle(Integer id) {
-				contractInvoiceController.sendContractInvoice(contractInvoiceService.findById(id));
-			}
-		});
+//		mainLayout.addComponent(new SendComponent("ContractInvoice") {
+//			@Override
+//			public void handle(Integer id) {
+//				contractInvoiceController.sendContractInvoice(contractInvoiceService.findById(id));
+//			}
+//		});
 		// ContractInvoiceDetail
 		mainLayout.addComponent(new SendComponent("ContractInvoiceDetail") {
 			@Override

@@ -1,6 +1,8 @@
 package com.bpt.ui.view.derivative.action;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import javax.annotation.PostConstruct;
 
@@ -9,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.activiti.listener.MarketValueListinerInterface;
+import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeBalance;
 import com.bpt.entity.Item;
 import com.bpt.interfaces.SinaInterface;
@@ -23,6 +26,7 @@ import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
+import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.ScheduleService;
@@ -85,7 +89,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private MarketElementTmpService marketElementTmpService;
 	@Autowired
 	private ContractPaymentService contractPaymentService;
-
+	@Autowired
+	private DerivativeMatrixVarService derivativeMatrixVarService;
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -193,7 +198,14 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(productaction);
 		productaction.addClickListener(e->{
 			try {
-				ScheduleServoce.initDate();
+				//ScheduleServoce.initDate();
+				DateFormat formatter = new SimpleDateFormat("yyMMdd");
+				
+				//商品月份
+				Date pmonth = formatter.parse("180206");
+				DerivativeAccount account = new DerivativeAccount();
+				account.setId(2);
+				derivativeMatrixVarService.caulateVar(account,pmonth);
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

@@ -47,6 +47,7 @@ import com.vaadin.addon.charts.model.AxisTitle;
 import com.vaadin.addon.charts.model.AxisType;
 import com.vaadin.addon.charts.model.ChartType;
 import com.vaadin.addon.charts.model.Configuration;
+import com.vaadin.addon.charts.model.Cursor;
 import com.vaadin.addon.charts.model.DataLabels;
 import com.vaadin.addon.charts.model.DataSeries;
 import com.vaadin.addon.charts.model.DataSeriesItem;
@@ -692,6 +693,10 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			mainInfo.addComponent(numLabel,i,j);
 		}
 		
+		Label totalLabel = new Label("总计");
+		totalLabel.setWidth("");
+		mainInfo.addComponent(totalLabel,i,0);
+		
 		Label yestProfitNameLabel = new Label("昨日总利润");
 		yestProfitNameLabel.setWidth("");
 		mainInfo.addComponent(yestProfitNameLabel,0,1);
@@ -711,6 +716,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		Label totalProfitNameLabel = new Label("净利润(YTD)");
 		totalProfitNameLabel.setWidth("");
 		mainInfo.addComponent(totalProfitNameLabel,0,5);
+		
+		
 		
 		return mainInfo;
 	}
@@ -754,7 +761,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		List<String> visible = new ArrayList<>();
 		visible.add("month");
 		
-		futurePosTable.setColumnHeader("month", "净持仓(干吨)");
+		futurePosTable.setColumnHeader("month", "净持仓");
 		futurePosTable.addContainerProperty("month", Label.class, null);
 		futurePosTable.setColumnExpandRatio("month", 1.0f);
 		
@@ -804,9 +811,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 				DerivativeFutureGroupBalance balance = 
 						derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, trustAccount.getDerivativeAccount().getId(), type.getId());
 				if(balance!=null){
-					month = month.replace("年", "").replace("月", "");
-					//logger.info("Code:"+month.substring(2)+"Type:"+type.getId());
-					DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month.substring(2), type.getId());
+					month = month.replace("年", "").replace("月", "").replace("-", "");
+	//				logger.info("Code:"+month.substring(1)+"Type:"+type.getId());
+					DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month, type.getId());
 					
 					BigDecimal qty  = null;
 	
@@ -1198,6 +1205,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
         DataSeries ls = new DataSeries();
         PlotOptionsColumn plotOptions = new PlotOptionsColumn();
         plotOptions.setStacking(Stacking.NORMAL);
+        plotOptions.setCursor(Cursor.POINTER);
+        plotOptions.setDataLabels(new DataLabels(true));
+
         ls.setPlotOptions(plotOptions);
 
         DerivativeTrust trust = derivativeTrustService.findById(1);

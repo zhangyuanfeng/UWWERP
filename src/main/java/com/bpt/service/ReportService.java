@@ -2,6 +2,9 @@ package com.bpt.service;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
 
@@ -16,6 +19,7 @@ import com.bpt.entity.Item;
 import com.bpt.repository.ReportRepository;
 import com.bpt.ui.view.report.Position.PositionRequest;
 import com.bpt.ui.view.report.Index.IndexReportRespond;
+import com.bpt.ui.view.report.MonthIndex.MonthIndexReportRespond;
 import com.bpt.util.StringUtils;
 
 @Repository
@@ -137,9 +141,30 @@ public class ReportService {
 			sql = sql + " and market_element_data.element_date >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
 		}
 		if(indexReportRespond.getEndDate()!=null){
+			
 			String yymmdd = sdf.format(indexReportRespond.getEndDate());
-			sql = sql + " and market_element_data.element_date <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+			sql = sql + " and market_element_data.element_date <= str_to_date('"+yymmdd+" 24','%Y-%m-%d %H')";
 		}
+		return reportRepository.findIndexObj(sql,indexReportRespond);
+	}
+	
+	public List<Map<String, Object>> findIndexObj(String fileName, MonthIndexReportRespond indexReportRespond) {
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if(indexReportRespond.getStartDate()!=null){
+			String yymmdd = sdf.format(indexReportRespond.getStartDate());
+			sql = sql + " and market_element_data.element_date >= str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		if(indexReportRespond.getEndDate()!=null){
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(indexReportRespond.getEndDate());
+			gcLast.add(Calendar.MONTH, 1);
+			gcLast.set(Calendar.DAY_OF_MONTH, 1);
+			String yymmdd = sdf.format(gcLast.getTime());
+			sql = sql + " and market_element_data.element_date < str_to_date('"+yymmdd+"','%Y-%m-%d')";
+		}
+		sql = sql + " GROUP BY DATE_FORMAT(market_element_data.element_date,'%Y-%m'),price_index.index_code ";
+		System.out.println(sql);
 		return reportRepository.findIndexObj(sql,indexReportRespond);
 	}
 

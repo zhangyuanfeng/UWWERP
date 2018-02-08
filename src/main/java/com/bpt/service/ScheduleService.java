@@ -117,6 +117,7 @@ public class ScheduleService {
 			sinaInterface.synchronousData();
 			logger.info("SinaInterface...end");
 		} else {
+		//	sinaInterface.synchronousData();
 			logger.info("cronJob turnoff");
 		}
 	}

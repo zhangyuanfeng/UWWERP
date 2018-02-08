@@ -1,5 +1,6 @@
 package com.bpt.ui.view.derivative.trust;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -13,16 +14,22 @@ import com.bpt.service.DerivativeTransactionService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionRequest;
 import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionResponse;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.constant.ItemEnum;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.VerticalLayout;
 
 public class DerivativeTransactionWindow extends Window {
@@ -157,9 +164,21 @@ public class DerivativeTransactionWindow extends Window {
 		table.setColumnHeader("tradeType", "Trading Type");
 		table.setColumnHeader("lot", "Trading Lot");
 		table.setColumnHeader("price", "Trading Price");
+		table.setColumnHeader("totalprice", "Total Price");
 		table.setColumnHeader("tradeDate", "Trading Time");
 		
-		table.setVisibleColumns("productName", "tradeDate","tradeType", "price", "lot");
+		table.addGeneratedColumn("totalprice", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				DerivativeTransactionResponse respond = (DerivativeTransactionResponse) itemId;
+				DerivativeProduct product = derivativeProductService.findByCode(respond.getProductCode());	
+				BigDecimal total = new BigDecimal(0);
+				total = new BigDecimal(respond.getLot()).multiply(respond.getPrice()).multiply(new BigDecimal(product.getLotVolume()));
+				return total;
+			}
+		});
+		
+		table.setVisibleColumns("productName", "tradeDate","tradeType", "price","totalprice", "lot");
 
 		return table;
 	}

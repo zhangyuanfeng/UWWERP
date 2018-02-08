@@ -108,6 +108,10 @@ public class MarketElementTmpService {
 				}
 
 			}
+			
+			if (marketElementTmp.getElement().getComponentCode().equals("MO_CO") && c.get(Calendar.DAY_OF_WEEK) != 5) {
+				marketElementTmpList.remove(marketElementTmp);
+			}
 		}
 		
 		if(ship){

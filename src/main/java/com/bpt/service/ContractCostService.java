@@ -35,6 +35,8 @@ public class ContractCostService {
 	private ContractCostRepository contractCostRepository;
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	@Autowired
+	private ContractCostDetailService contractCostDetailService;
 
 	List<ContractCost> rsList = new ArrayList<ContractCost>();
 
@@ -47,6 +49,15 @@ public class ContractCostService {
 		return contractCostRepository.findById(id);
 	}
 
+	public void deleteByContractresource(Contractresource contractresource){
+		List<ContractCost> contractCostList = contractCostRepository.findByContractresource(contractresource);
+		for(ContractCost contractCost:contractCostList){
+			contractCostDetailService.deleteByCost(contractCost);
+			contractInvoiceDetailRepository.deleteByContractCost(contractCost);
+		}
+		contractCostRepository.deleteByContractresource(contractresource);
+	}
+	
 	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource,
 			Ladingbill ladingBill, Item costType) {
 		List<ContractCost> list = new Vector();
@@ -99,6 +110,10 @@ public class ContractCostService {
 
 	@CacheEvict(key = "#p0.id")
 	public void delete(ContractCost contract) {
+		contractCostRepository.delete(contract);
+	}
+	
+	public void deleteBy(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}
 

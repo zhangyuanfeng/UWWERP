@@ -923,6 +923,7 @@ public class StringConstants {
 	public static final String RiskResource = "reportSql" + File.separator + "riskResource.sql";
 	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
+	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";
 
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";

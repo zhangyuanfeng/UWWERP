@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -34,6 +35,8 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	
 	public String findContractContractIdById(Integer id);
 
+	public List<ContractCost> findByContractresource(Contractresource contractresource);
+	
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType);
 	
 	public List<ContractCost> findByContractresourceAndCostTypeAndStatus(Contractresource contractresource, Item costType, Item status);
@@ -105,4 +108,7 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 			"group by contractresource_id,cost_type order by contract_cost.create_time desc) cost "+
 			"where contractresource_id = ?1", nativeQuery = true)
 	public BigDecimal findTotalOtherCostByResource(Integer resourceId);
+	
+	@Transactional
+	public void deleteByContractresource(Contractresource contractresource);
 }

@@ -7,6 +7,7 @@ import java.util.Set;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -35,6 +36,9 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 	
 	@Query(value = "select max(cf.uploadTime) from ContractEventFile cf where cf.contractShipmentEvent.contract = ?1")
 	public Date findLastUploadTimeByContract(Contract contract);
+	
+	@Transactional
+	public void deleteByContractShipmentEvent(ContractShipmentEvent contractShipmentEvent);
 
 	public List<ContractEventFile> findByEventLinkTypeAndEventLinkIdAndAttachmentType(String type, Integer id,Item itemType);
 }

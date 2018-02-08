@@ -56,8 +56,12 @@ public class ContractShipmentEventService {
 		return contractShipmentEventRepository.findByContractCounterpartyIdOrderById(counterpartyId);
 	}
 
-	public void deleteByContractresource(Contractresource resource) {
-		contractShipmentEventRepository.deleteByContractresourceId(resource.getId());
+	public void deleteByContractresource(Contractresource resource){
+		List<ContractShipmentEvent> list = contractShipmentEventRepository.findByContractresourceId(resource.getId());
+		for(ContractShipmentEvent event:list){
+			contractEventFileRepository.deleteByContractShipmentEvent(event);
+			contractShipmentEventRepository.delete(event);
+		}
 	}
 
 	public List<ContractShipmentEvent> findEventByContract(Contract contract) {

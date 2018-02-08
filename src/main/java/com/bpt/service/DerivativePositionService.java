@@ -80,7 +80,7 @@ public class DerivativePositionService {
         maxCalendar.add(Calendar.MONTH, 12);
         List<String> list = new ArrayList<>();
 		
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+        SimpleDateFormat sdf = new SimpleDateFormat("yy-MM");
         for (; minCalendar.compareTo(maxCalendar) <= 0; ) {
         	list.add(sdf.format(minCalendar.getTime())); 	
         	minCalendar.add(Calendar.MONTH, 1);
@@ -104,7 +104,7 @@ public class DerivativePositionService {
         maxCalendar.add(Calendar.MONTH, 12);
         List<String> list = new ArrayList<>();
 		
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+        SimpleDateFormat sdf = new SimpleDateFormat("yy-MM");
         for (; minCalendar.compareTo(maxCalendar) <= 0; ) {
         	list.add(sdf.format(minCalendar.getTime())); 	
         	minCalendar.add(Calendar.MONTH, 1);

@@ -73,9 +73,9 @@ public class ContractInvoiceController {
 		}
 	}
 
-	public void sendContractInvoice(ContractInvoice contractInvoice) {
+	public void sendContractInvoice(ContractInvoice contractInvoice,Contractresource resouceItem) {
 		// 转换成请求对象
-		ContractInvoiceModel contractInvoiceModel = buildContractInvoiceModel(contractInvoice);
+		ContractInvoiceModel contractInvoiceModel = buildContractInvoiceModel(contractInvoice,resouceItem);
 
 		// 拼接URL
 		String url = "http://" + apiConfiguration.getTargetDatabaseIP() + ":" + apiConfiguration.getTargetDatabasePort()
@@ -96,7 +96,7 @@ public class ContractInvoiceController {
 		contractInvoiceService.save(contractInvoice);
 	}
 
-	private ContractInvoiceModel buildContractInvoiceModel(ContractInvoice contractInvoice) {
+	private ContractInvoiceModel buildContractInvoiceModel(ContractInvoice contractInvoice,Contractresource resouceItem) {
 		ContractInvoiceModel contractInvoiceModel = new ContractInvoiceModel();
 		contractInvoiceModel.setDatabaseId(contractInvoice.getId());
 		contractInvoiceModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
@@ -129,16 +129,9 @@ public class ContractInvoiceController {
 		if (contractInvoice.getPaymentMode() != null)
 			contractInvoiceModel.setPaymentModeId(contractInvoice.getPaymentMode().getId());
 
-		// ContractId、 ResourceId
-		List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
-				.findByContractInvoice(contractInvoice);
-		for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
-			ContractCost contractCost = contractInvoiceDetail.getContractCost();
-			if (contractCost.getContractresource() != null) {
-				contractInvoiceModel.setContractId(contractCost.getContractresource().getContract().getId());
-				contractInvoiceModel.setResourceId(contractCost.getContractresource().getId());
-				break;
-			}
+		if (resouceItem != null) {
+			contractInvoiceModel.setContractId(resouceItem.getContract().getDatabaseId());
+			contractInvoiceModel.setResourceId(resouceItem.getDatabaseId());
 		}
 
 		return contractInvoiceModel;

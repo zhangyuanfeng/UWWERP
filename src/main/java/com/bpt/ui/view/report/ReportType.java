@@ -10,6 +10,7 @@ import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceImportView;
 import com.bpt.ui.view.report.LCforcast.ExportLCForecastView;
 import com.bpt.ui.view.report.LCforcast.ImportLCForecastView;
+import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.Operation.OperationView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
@@ -50,6 +51,7 @@ public enum ReportType {
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
+	MONTH_INDEX_VIEW("Month Index", MonthIndexView.MONTH_INDEX_VIEW, "Month Index Report"),
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
 	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",LCManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
