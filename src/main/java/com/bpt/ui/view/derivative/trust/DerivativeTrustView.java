@@ -41,6 +41,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.addon.charts.Chart;
 import com.vaadin.addon.charts.model.AxisTitle;
@@ -168,6 +169,22 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		
 		Table futurePosTable = buildFuturePosTable();
 		verticalLayout.addComponent(futurePosTable);
+		
+		CssLayout btLayout = new CssLayout();
+		verticalLayout.addComponent(btLayout);
+		btLayout.setWidth("100%");
+		
+		Button searchBtn = new Button("Transaction Search");
+		searchBtn.setIcon(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		btLayout.addComponent(searchBtn);
+		
+		searchBtn.addClickListener(e -> {
+			DerivativeTransactionWindow window = new DerivativeTransactionWindow(context);
+			window.initData(tradeDate, account.getId(), ItemEnum.getInstance().DERIVATIVE_TYPE_STOCK.getId(), null);
+			window.setWidth("1200px");
+			UI.getCurrent().addWindow(window);
+		});
 		
 		Table stockPosTable = buildStockPosTable();
 		verticalLayout.addComponent(stockPosTable);
@@ -888,16 +905,16 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
 				
-				Button BrowseBtn = new Button(elementData.getProduct().getProductName());
-				BrowseBtn.addStyleName("link erp-txt-blue");
-				BrowseBtn.addClickListener(e -> {
+				Button browseBtn = new Button(elementData.getProduct().getProductName());
+				browseBtn.addStyleName("link erp-txt-blue");
+				browseBtn.addClickListener(e -> {
 					DerivativeTransactionWindow window = new DerivativeTransactionWindow(context);
 					window.initData(tradeDate, account.getId(), elementData.getProduct().getFutureGroup(), elementData.getProduct().getId());
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
 				
-				return BrowseBtn;
+				return browseBtn;
 			}
 		});
 		
