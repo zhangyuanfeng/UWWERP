@@ -160,11 +160,22 @@ public class ContractresourceAmend implements Serializable {
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
+	@Column(name = "rmb_sales")
+	private String rmbSales;
+
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
 
 	public ContractresourceAmend() {
+	}
+
+	public String getRmbSales() {
+		return rmbSales;
+	}
+
+	public void setRmbSales(String rmbSales) {
+		this.rmbSales = rmbSales;
 	}
 
 	public Integer getId() {
@@ -745,6 +756,11 @@ public class ContractresourceAmend implements Serializable {
 			if (other.unloadDateEnd != null)
 				return false;
 		} else if (!unloadDateEnd.equals(other.unloadDateEnd))
+			return false;
+		if (rmbSales == null) {
+			if (other.rmbSales != null)
+				return false;
+		} else if (!rmbSales.equals(other.rmbSales))
 			return false;
 		return true;
 	}

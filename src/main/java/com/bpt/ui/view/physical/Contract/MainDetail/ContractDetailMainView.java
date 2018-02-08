@@ -128,6 +128,7 @@ import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
@@ -1010,9 +1011,9 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setUpdateBy(getCurrentUser());
 			contract.setUpdateTime(new Date());
 			contractService.save(contract);
-			
+
 			List<Company> companyList = new ArrayList<>();
-			for(String c:applicationConfiguration.getEquivalentIntLe()){
+			for (String c : applicationConfiguration.getEquivalentIntLe()) {
 				companyList.add(companyService.findByCode(c));
 			}
 
@@ -1236,10 +1237,10 @@ public class ContractDetailMainView extends CustomComponent {
 				"RGLContractConfirm");
 
 		List<Company> companyList = new ArrayList<>();
-		for(String c:applicationConfiguration.getEquivalentIntLe()){
+		for (String c : applicationConfiguration.getEquivalentIntLe()) {
 			companyList.add(companyService.findByCode(c));
 		}
-		
+
 		if (companyList.contains(contract.getCounterpartyId())) {
 			processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
@@ -3601,6 +3602,21 @@ public class ContractDetailMainView extends CustomComponent {
 		memoValue.addStyleName("erp-form-control");
 		memoValue.setWidth("100%");
 
+		// rmb sales
+		Label rmbSalesLabel = new Label(StringConstants.RMB_SALES + ":");
+		rmbSalesLabel.addStyleName("erp-control-label");
+		Label rmbSalesValue = new Label();
+		rmbSalesValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getRmbSales() == null ? "" : resourceItem.getRmbSales();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getRmbSales() == null ? " " : amendResource.getRmbSales();
+		}
+		rmbSalesValue.setValue(this.getAmend(txt, amendTxt));
+		rmbSalesValue.addStyleName("erp-form-control");
+		rmbSalesValue.setWidth("100%");
+
 		// Turntime
 		Label turntimeLabel = new Label(StringConstants.Turntime + ":");
 		turntimeLabel.addStyleName("erp-control-label");
@@ -3816,12 +3832,14 @@ public class ContractDetailMainView extends CustomComponent {
 		// commodityInfo.addComponent(isFloorPriceValue, 1, 12, 3, 12);
 		// commodityInfo.addComponent(floorPriceDetailsLabel, 0, 13);
 		// commodityInfo.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
-		commodityInfo.addComponent(memoLabel, 0, 13);
-		commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
+		commodityInfo.addComponent(memoLabel, 0, 14);
+		commodityInfo.addComponent(memoValue, 1, 14, 3, 14);
 		commodityInfo.addComponent(turntimeLabel, 2, 11);
 		commodityInfo.addComponent(turntimeValue, 3, 11);
 		commodityInfo.addComponent(demurrageRateLabel, 2, 12);
 		commodityInfo.addComponent(demurrageRateValue, 3, 12);
+		commodityInfo.addComponent(rmbSalesLabel, 0, 13);
+		commodityInfo.addComponent(rmbSalesValue, 1, 13, 3, 13);
 
 		// commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
 		// commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
@@ -3829,7 +3847,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
 		if (resourceItem.getContract().getRoleId().getId() == 2) {
 			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
-			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15);
+			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15, 3, 15);
 		}
 		// commodityLayout.addComponent(commodityInfo);
 		// HorizontalLayout commoperation = new HorizontalLayout();
@@ -4230,6 +4248,22 @@ public class ContractDetailMainView extends CustomComponent {
 
 		if (resourceItem.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem()))
 			commodityInfoPanel.addHeaderComponents(buildSendEmailBtn(resourceItem));
+
+		// 更新RMB sales，人民币销售
+		Button updateRmbSalesBtn = new Button(StringConstants.RMB_SALES);
+		updateRmbSalesBtn.addStyleName("erp-btn erp-primary");
+		commodityInfoPanel.addHeaderComponents(updateRmbSalesBtn);
+		updateRmbSalesBtn.addClickListener(e -> {
+			Window window = context.getBean(UpdateRmbSalesWindow.class, resourceItem);
+			window.addCloseListener(new CloseListener() {
+				@Override
+				public void windowClose(CloseEvent e) {
+					buildResourceInfo();
+				}
+			});
+			UI.getCurrent().addWindow(window);
+
+		});
 
 		ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 		commDel.addStyleName("erp-btn erp-secondary");

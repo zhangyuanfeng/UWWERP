@@ -144,6 +144,17 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	@Column(name = "out_database_name")
 	private String databaseName;
 
+	@Column(name = "rmb_sales")
+	private String rmbSales;
+
+	public String getRmbSales() {
+		return rmbSales;
+	}
+
+	public void setRmbSales(String rmbSales) {
+		this.rmbSales = rmbSales;
+	}
+
 	public Integer getDatabaseId() {
 		return databaseId;
 	}
@@ -561,6 +572,7 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.isRequestLc = contractresource.getIsFloorPrice();
 		this.databaseId = contractresource.getDatabaseId();
 		this.databaseName = contractresource.getDatabaseName();
+		this.rmbSales = contractresource.getRmbSales();
 	}
 
 }

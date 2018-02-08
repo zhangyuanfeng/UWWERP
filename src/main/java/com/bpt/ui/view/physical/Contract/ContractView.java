@@ -217,6 +217,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("updateDate", StringConstants.update_time);
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
+		filterTable.setColumnHeader("rmbSales", StringConstants.RMB_SALES);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
@@ -526,11 +527,11 @@ public class ContractView extends ExtendedBaseView {
 				return horLayout;
 			}
 		});
-
-		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs", "roleName",
-				"shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn", "quantity",
-				"laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate", "teamName",
-				"action");
+		
+		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs",
+				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
+				"quantity", "laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate",
+				"teamName", "rmbSales", "action");
 		return filterTable;
 	}
 
@@ -693,11 +694,6 @@ public class ContractView extends ExtendedBaseView {
 		container.addAll(respondOfferList);
 	}
 
-	public void pageSort() {
-		pagedFilterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef",
-				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
-				"quantity", "laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate",
-				"teamName", "action");
-	}
+	
 
 }

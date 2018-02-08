@@ -1,8 +1,5 @@
 spring:
   profiles:
     active:
-<<<<<<< HEAD
     - basic
-=======
->>>>>>> bf178054ccf7518cfa28c090a15a86c620bf1414
-    - dev
+    - prod
