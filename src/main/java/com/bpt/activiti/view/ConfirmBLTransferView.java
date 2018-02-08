@@ -23,7 +23,9 @@ import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
@@ -63,6 +65,8 @@ public class ConfirmBLTransferView extends CustomComponent {
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BLMappingService blMappingService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -137,27 +141,30 @@ public class ConfirmBLTransferView extends CustomComponent {
 		Set<String> resourceNoSet = new HashSet<String>();
 		
 		for (BLTransferMapping map : maps) {
-			BLResourceMapping bl = blResourceMappingService.findByLadingbill(map.getLadingBillId());
-			if (bl != null && bl.getContractResource() != null) {
-				map.setCommodity(bl.getContractResource().getCommodity());
+			List<Ladingbill> blList = blMappingService.findByParentBL(map.getLadingBillId());
+			if(blList.size()>0){
+				Ladingbill sellbl = blList.get(0);
+				BLResourceMapping bl = blResourceMappingService.findByLadingbill(sellbl);
+				if (bl != null && bl.getContractResource() != null) {
+					map.setCommodity(bl.getContractResource().getCommodity());
 
-				List<ContractShipmentEvent> mvList = contractShipmentEventService
-						.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
-				if (!ObjectUtils.isEmpty(mvList))
-					for (ContractShipmentEvent event : mvList) {
-						if (map.getVessel() == null && event.getVessel() != null) {
-							map.setVessel(event.getVessel());
+					List<ContractShipmentEvent> mvList = contractShipmentEventService
+							.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
+					if (!ObjectUtils.isEmpty(mvList))
+						for (ContractShipmentEvent event : mvList) {
+							if (map.getVessel() == null && event.getVessel() != null) {
+								map.setVessel(event.getVessel());
+							}
 						}
+					resourceNoSet.add(bl.getContractResource().getContract().getContractId());
+					
+					if (bl.getContractResource().getContract().getCounterpartyId() != null) {
+						counterPartyValue.setValue(bl.getContractResource().getContract().getCounterpartyId().getCompanyCode());
+					} else {
+						counterPartyValue.setValue("");
 					}
-				resourceNoSet.add(bl.getContractResource().getContract().getContractId());
-				
-				if (bl.getContractResource().getContract().getCounterpartyId() != null) {
-					counterPartyValue.setValue(bl.getContractResource().getContract().getCounterpartyId().getCompanyCode());
-				} else {
-					counterPartyValue.setValue("");
 				}
 			}
-
 			blTransferMappingContainer.addItem(map);
 		}
 

@@ -15,8 +15,10 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
@@ -27,12 +29,14 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
@@ -123,6 +127,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	private LoiDetailService loiDetailService;
 	@Autowired
 	private LongTermContractService longTermContractService;
+	@Autowired
+	private BLMappingService blMappingService;
 	@Autowired
 	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
@@ -675,8 +681,17 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 							.findByLadingbill(blTransferMap.getLadingBillId()).getContractResource();
 						}
 
-						if (refNo.equals("")&&tmp!=null&&tmp.getContract().getCounterpartyId()!=null) {
-							refNo = tmp.getContract().getCounterpartyId().getCompanyCode();
+						List<Ladingbill> blList = blMappingService.findByParentBL(blTransferMap.getLadingBillId());
+						if(blList.size()>0){
+							Ladingbill sellbl = blList.get(0);
+							BLResourceMapping bl = bLResourceMappingService.findByLadingbill(sellbl);
+							if (bl != null && bl.getContractResource() != null) {
+								if (bl.getContractResource().getContract().getCounterpartyId() != null) {
+									refNo = bl.getContractResource().getContract().getCounterpartyId().getCompanyCode();
+								} else {
+									refNo = "";
+								}
+							}
 						}
 						
 						if (!resourceNoSet.contains(tmp.getResourceRef())) {

@@ -1,6 +1,8 @@
 package com.bpt.util;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -766,5 +768,11 @@ public abstract class NumberUtils {
 		return pattern.toString();
 	}
 	
+	 public static BigDecimal sqrt(BigDecimal x, int scale) {
+	        //计算精度
+	        MathContext mc = new MathContext(scale, RoundingMode.HALF_UP);
+	        BigDecimal finalnum = new BigDecimal(Math.sqrt(x.doubleValue()) ,mc);
+	        return finalnum;
+	 }
 
 }

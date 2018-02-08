@@ -464,16 +464,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setHeight("");
 		otherPanel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
-		// 按钮-新增其他费用 sj
+		// 按钮-新增其他费用 sj		
 		addOtherCost = new Button(StringConstants.New_Cost);
 		otherPanel.addHeaderBtns(addOtherCost);
 		addOtherCost.addStyleName("erp-btn erp-primary");
 		addOtherCost.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
-					ContractDetailCostView.this);
-			addContractEventWindow.initNewCost(contract, ItemConstants.GROUP_OTHER_COST_TYPE);
-			addContractEventWindow.setWidth("900px");
-			UI.getCurrent().addWindow(addContractEventWindow);
+			AddOtherCostWindow addOtherCostWindow = new AddOtherCostWindow(context);
+			addOtherCostWindow.initOtherCost(contract, ItemConstants.GROUP_OTHER_COST_TYPE);
+			addOtherCostWindow.setWidth("900px");
+			UI.getCurrent().addWindow(addOtherCostWindow);
 		});
 
 		//
@@ -841,6 +840,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				addOtherCost.setVisible(true);
 				break;
 			case ItemConstants.CONTRACT_STATUS_AMEND:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractRejected:
 				addCost.setVisible(true);
 				addOtherCost.setVisible(true);
 				break;

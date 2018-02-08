@@ -24,6 +24,7 @@ import com.bpt.repository.ActivityControlRepository;
 import com.bpt.repository.DerivativeMatrixVarRepository;
 import com.bpt.repository.DerivativeReturnRepository;
 import com.bpt.util.MatrixUtil;
+import com.bpt.util.NumberUtils;
 
 @Service
 public class DerivativeMatrixVarService {
@@ -187,7 +188,7 @@ public class DerivativeMatrixVarService {
 		BigDecimal varValue = varDate[0][0];
 		System.out.println("matrixValue"+varValue);
 		
-		var = totalReturnValue.subtract(varValue.multiply(new BigDecimal(1.65).multiply(totalMarketValue)));
+		var = totalReturnValue.subtract(NumberUtils.sqrt(varValue,16).multiply(new BigDecimal(1.65).multiply(totalMarketValue)));
 		
 		System.out.println("varValue"+var);
 		

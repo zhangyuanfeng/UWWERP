@@ -143,7 +143,7 @@ public class ReportService {
 		if(indexReportRespond.getEndDate()!=null){
 			
 			String yymmdd = sdf.format(indexReportRespond.getEndDate());
-			sql = sql + " and market_element_data.element_date <= str_to_date('"+yymmdd+" 24','%Y-%m-%d %H')";
+			sql = sql + " and market_element_data.element_date <= str_to_date('"+yymmdd+"','%Y-%m-%d')";
 		}
 		return reportRepository.findIndexObj(sql,indexReportRespond);
 	}

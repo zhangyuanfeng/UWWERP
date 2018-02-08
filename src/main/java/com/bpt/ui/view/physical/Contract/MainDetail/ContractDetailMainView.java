@@ -253,7 +253,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private ConfirmButton terminated;
 	private ConfirmButton hedged;
 	
-	private Button addOtherCost;
+	//private Button addOtherCost;
 
 	private Upload upload;
 	private OptionGroup roleValue;
@@ -723,16 +723,6 @@ public class ContractDetailMainView extends CustomComponent {
 		sendToPSUBtn = new ConfirmButton(StringConstants.SEND_TO_PSU, StringConstants.CONFIRM_SEND_TO_PSU);
 		sendToPSUBtn.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
-		
-		addOtherCost = new Button("Add Other Cost");
-		mainInfoPanel.addHeaderComponents(addOtherCost);
-		addOtherCost.addStyleName("erp-btn erp-primary");
-		addOtherCost.addClickListener(e -> {
-			AddOtherCostWindow addOtherCostWindow = new AddOtherCostWindow(context);
-			addOtherCostWindow.initOtherCost(contract, ItemConstants.GROUP_OTHER_COST_TYPE);
-			addOtherCostWindow.setWidth("900px");
-			UI.getCurrent().addWindow(addOtherCostWindow);
-		});
 
 		sendToPSUBtn.addClickListener((e) -> {
 			try {
@@ -2175,7 +2165,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
 			
-			mainInfoPanel.addHeaderComponents(addOtherCost);
+			//mainInfoPanel.addHeaderComponents(addOtherCost);
 			
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -2197,8 +2187,6 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
-			
-			mainInfoPanel.addHeaderComponents(addOtherCost);
 			
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -2674,8 +2662,6 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(hedged);
 		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
 		
-		mainInfoPanel.addHeaderComponents(addOtherCost);
-		
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
@@ -3085,8 +3071,6 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
-			
-			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -3102,8 +3086,6 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(true);
 			hedged.setVisible(true);
-			
-			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -3118,8 +3100,6 @@ public class ContractDetailMainView extends CustomComponent {
 			terminated.setVisible(true);
 			hedged.setVisible(true);
 			cancelPost.setVisible(false);
-			
-			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			StatusClosed.setVisible(false);
@@ -3136,8 +3116,6 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
-			
-			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -3153,8 +3131,6 @@ public class ContractDetailMainView extends CustomComponent {
 			cancelPost.setVisible(false);
 			terminated.setVisible(true);
 			hedged.setVisible(true);
-			
-			addOtherCost.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost) {
 			cancelPost.setVisible(false);
@@ -3171,8 +3147,6 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
-			
-			addOtherCost.setVisible(false);
 		} else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -3188,8 +3162,6 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
-			
-			addOtherCost.setVisible(false);
 		}
 
 		// 如果合同是面向psu的出口合同，才显示同步到psu的按钮

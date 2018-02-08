@@ -745,7 +745,7 @@ public class AddOtherCostWindow extends Window {
 		if (costCenterValue.getValue() != null)
 			costCenter = costCenterValue.getValue().toString();
 
-		if (qtyMap.containsKey(costCenter)) {
+		if (!costCenter.equalsIgnoreCase(contract.getContractId())) {
 			saveCost(contractresourceService.findByResourceRef(costCenter), NumberUtils.toBigDecimal(quantityValue.getValue()), 
 					NumberUtils.toBigDecimal(amountValue.getValue()), statusId);
 		} else {
@@ -832,7 +832,9 @@ public class AddOtherCostWindow extends Window {
 		
 		costCenterValue.removeAllItems();
 		 
-		costCenterValue.addItem(contract.getContractId());
+		if(contractresourceList.size()>1){
+			costCenterValue.addItem(contract.getContractId());
+		}
 		
 		BigDecimal qtyTotal = new BigDecimal(0);
 		for (Contractresource contractresource : contractresourceList) {
@@ -847,6 +849,8 @@ public class AddOtherCostWindow extends Window {
 			
 			qtyMap.put(contractresource.getResourceRef(), qty);
  		}
+		
+		qtyMap.put(contract.getContractId(), qtyTotal);
 		
 		costCenterValue.setValue(contract.getContractId());
 
