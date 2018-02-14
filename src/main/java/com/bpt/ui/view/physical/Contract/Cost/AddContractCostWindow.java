@@ -43,6 +43,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -660,7 +661,7 @@ public class AddContractCostWindow extends Window {
 			}
 
 			// 存储Cost相关数据
-			saveCost(ItemConstants.Item_Cost_Draft);
+			saveCost(ItemEnum.getInstance().COST_STATUS_DRAFT.getId());
 
 			commitAfter();
 		});
@@ -703,7 +704,7 @@ public class AddContractCostWindow extends Window {
 			}
 
 			// 存储Cost相关数据
-			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
+			saveCost(ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getId());
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();

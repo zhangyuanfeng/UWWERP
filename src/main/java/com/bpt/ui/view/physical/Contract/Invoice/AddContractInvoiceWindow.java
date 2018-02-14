@@ -2222,7 +2222,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			resubmit.setVisible(true);
 			cancel.setVisible(true);
 		} else if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED
-				|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED) {
+				|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED
+				|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REQUEST) {
 			save.setVisible(true);
 			save.setCaption("Save");
 			submit.setVisible(false);

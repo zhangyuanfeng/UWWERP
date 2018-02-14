@@ -917,6 +917,8 @@ public class StringConstants {
 	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
 	public static final String Cost_IMPORT = "reportSql" + File.separator + "cost_import.sql";
 	public static final String Cost_EXPORT = "reportSql" + File.separator + "cost_export.sql";
+	public static final String FinalCost_IMPORT = "reportSql" + File.separator + "final_cost_import.sql";
+	public static final String FinalCost_EXPORT = "reportSql" + File.separator + "final_cost_export.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
 	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
@@ -1076,6 +1078,8 @@ public class StringConstants {
 	public static final String Source_BL_NO = "Source BL NO";
 	public static final String BL_NO = "BL NO";
 	public static final String BL_Date = "BL Date";
+	public static final String BL_Qty = "BL Qty";
+	public static final String Sell_To = "Sell To";
 	public static final String BL_Issued_Place = "BL Issued Place";
 	public static final String BL_Amount = "BL Amount";
 	public static final String Load_Qty = "Load Qty";

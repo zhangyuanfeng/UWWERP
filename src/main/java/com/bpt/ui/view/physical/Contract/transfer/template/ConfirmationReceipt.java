@@ -123,7 +123,10 @@ public class ConfirmationReceipt {
 				arr[2] = "";
 				arr[3] = "";
 			} else {
-				arr[1] = contractResource.getResourceRef();
+				if(contractResource.getCounterpartyResource()!=null)
+					arr[1] = contractResource.getCounterpartyResource().getResourceRef();
+				else
+					arr[1] = contractResource.getResourceRef();
 				arr[2] = "";
 				if (contractResource.getCommodity() != null)
 					arr[2] = contractResource.getCommodity().getName();

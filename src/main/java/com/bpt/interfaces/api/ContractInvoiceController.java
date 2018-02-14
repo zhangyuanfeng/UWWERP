@@ -106,6 +106,8 @@ public class ContractInvoiceController {
 			contractInvoiceModel.setCounterpartyId(contractInvoice.getCounterpartyId().getId());
 		contractInvoiceModel.setCreateDate(contractInvoice.getCreateDate());
 		contractInvoiceModel.setDetail(contractInvoice.getDetail());
+		if(contractInvoice.getInvoiceRef()!=null)
+			contractInvoiceModel.setCounterpartyRef(contractInvoice.getInvoiceRef());
 		if (contractInvoice.getInvoiceStatusId() != null)
 			contractInvoiceModel.setInvoiceStatusId(contractInvoice.getInvoiceStatusId().getId());
 		if (contractInvoice.getCurrency() != null)
@@ -120,7 +122,7 @@ public class ContractInvoiceController {
 		if (contractInvoice.getLc() != null)
 			contractInvoiceModel.setLcId(contractInvoice.getLc().getId());
 		contractInvoiceModel.setUpdateTime(contractInvoice.getUpdateTime());
-		contractInvoiceModel.setCounterpartyRef(contractInvoice.getCounterpartyRef());
+		//contractInvoiceModel.setCounterpartyRef(contractInvoice.getCounterpartyRef());
 		if (contractInvoice.getPaymentRole() != null)
 			contractInvoiceModel.setPaymentRoleId(contractInvoice.getPaymentRole().getId());
 		contractInvoiceModel.setNoNeedFd(contractInvoice.getNoNeedFd());

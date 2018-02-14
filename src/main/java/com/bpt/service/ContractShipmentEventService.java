@@ -17,11 +17,13 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ship;
 import com.bpt.repository.ContractConfirmedTransferRepository;
 import com.bpt.repository.ContractEventFileRepository;
 import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.constant.ItemEnum;
+import com.constant.StringConstants;
 
 @Service
 public class ContractShipmentEventService {
@@ -221,6 +223,14 @@ public class ContractShipmentEventService {
 			return null;
 	}
 
+	public Ship findVesselByContractresource(Contractresource resource){
+		ContractShipmentEvent event =  findByContractresourceAndEventName(resource,StringConstants.Vessel_Nomination);
+		if(event!=null)
+			return event.getVessel();
+		else 
+			return null;
+	}
+	
 	public List<ContractShipmentEvent> findByContractresourceAndSubeventType(Contractresource resource,
 			Item subeventType) {
 		if (resource == null) {

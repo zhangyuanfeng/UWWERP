@@ -4637,9 +4637,13 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private String getAmend(String txt, String amendTxt) {
 		if (amendTxt != null && !amendTxt.equals("") && !amendTxt.equals(txt)) {
-			return "<span class=\"erp-txt-lineth erp-txt-red\">" + amendTxt + "</span>" + txt;
-		} else {
+			return "<span class=\"erp-txt-lineth\">" + amendTxt + "</span>" + "<span class=\"erp-txt-red\">"+txt+ "</span>";
+		} else if(amendContract!=null && (amendTxt == null || amendTxt.equals(""))){
+			return "<span class=\"erp-txt-red\">"+txt+ "</span>";
+		}else if(txt!=null){
 			return txt;
+		}else{
+			return "";
 		}
 	}
 

@@ -24,6 +24,8 @@ public class MatrixUtil {
     // return B = A^T
     public static BigDecimal[][] transpose(BigDecimal[][] a) {
         int m = a.length;
+        if (m == 0)
+        	return null;
         int n = a[0].length;
         BigDecimal[][] b = new BigDecimal[n][m];
         for (int i = 0; i < m; i++)

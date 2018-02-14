@@ -17,9 +17,9 @@ WHEN bls.issue_date IS NOT NULL THEN
 ELSE
 	contractresource.quantity
 END AS 'IMPORT_QTY',
- contractall.ship_name AS 'VESSEL_NAME',
- contractall.IS_OLDENDORFF_SHIP,
- contractall.dwt AS 'DWT',
+ shipcse.ship_name AS 'VESSEL_NAME',
+ shipcse.IS_OLDENDORFF_SHIP,
+ shipcse.dwt AS 'DWT',
  bls.issue_date AS 'ISSUE_DATE',
  contractresource.price_short_form AS 'BUY_PRICE_SHORT_FORM',
  FORMAT(
@@ -93,19 +93,20 @@ INNER JOIN (
 	SELECT
 		contract.*, company.company_code AS 'counterparty_name',
 		company_team.team_name AS 'cost_center_name',
-		shipcse.ship_name AS 'ship_name',
-		contract_status.status_name AS 'ImpCrt_Status',
-		shipcse.dwt,
-		shipcse.IS_OLDENDORFF_SHIP
+		contract_status.status_name AS 'ImpCrt_Status'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN contract_status ON contract_status.id = contract.status_id
-	LEFT JOIN (
+	WHERE
+		contract.role_id = 1
+	AND contract_status.active_resource_flag > 0
+) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN (
 		SELECT DISTINCT
 			(
-				contract_shipment_event.contract_id
+				contract_shipment_event.contractresource_id
 			),
 			ship.`name` AS 'ship_name',
 			CASE WHEN sc.company_code = 'OLDENDORFF' THEN '1' ELSE '0' END AS 'IS_OLDENDORFF_SHIP', 
@@ -119,11 +120,7 @@ INNER JOIN (
 			contract_shipment_event.event_id = 170
 		ORDER BY
 			contract_shipment_event.contract_id
-	) AS shipcse ON contract.id = shipcse.contract_id
-	WHERE
-		contract.role_id = 1
-	AND contract_status.active_resource_flag > 0
-) contractall ON contractresource.contract_id = contractall.id
+	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN contract crt ON crt.id = contractresource.contract_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (

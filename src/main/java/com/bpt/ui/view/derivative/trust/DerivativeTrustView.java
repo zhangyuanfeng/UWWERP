@@ -29,6 +29,7 @@ import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
+import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativePositionService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceDetailService;
@@ -111,6 +112,8 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 	private ItemService itemService;
 	@Autowired
 	private CompanyService comanyService;
+	@Autowired
+	private DerivativeMatrixVarService derivativeMatrixVarService;
 	
 	private List<Label> nameLabels = new Vector();
 	private List<Label> yestProfitLabels= new Vector();
@@ -518,6 +521,18 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(otherFee, 4, 2);
 		mainInfo.addComponent(otherFeeValue, 5, 2);
 		
+		Label var = new Label("VaR");
+		var.addStyleName("erp-control-label");
+		
+		Label varValue = new Label();
+		varValue.addStyleName("erp-form-control");
+		varValue.setValue(NumberUtils.numberToMoneryString(derivativeMatrixVarService.caulateVar(account, validTradeDate),true));
+		
+		formatLabel(varValue);
+		
+		mainInfo.addComponent(var, 4, 3);
+		mainInfo.addComponent(varValue, 5, 3);
+		
 		Label initalAmount = new Label("账户初始值");
 		initalAmount.addStyleName("erp-control-label");
 		
@@ -858,6 +873,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 			
 			if (num.compareTo(new BigDecimal(0)) != 0) {
 				label.setValue(num.toString());
+				label.setStyleName("bold");
 				formatLabel(label);
 			}
 			

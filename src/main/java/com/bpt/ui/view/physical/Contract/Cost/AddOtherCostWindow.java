@@ -45,6 +45,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
@@ -668,7 +669,7 @@ public class AddOtherCostWindow extends Window {
 			}
 
 			// 存储Cost相关数据
-			saveCost(ItemConstants.Item_Cost_Draft);
+			saveCost(ItemEnum.getInstance().COST_STATUS_DRAFT.getId());
 
 			commitAfter();
 		});
@@ -711,7 +712,7 @@ public class AddOtherCostWindow extends Window {
 			}
 
 			// 存储Cost相关数据
-			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
+			saveCost(ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getId());
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
@@ -749,8 +750,14 @@ public class AddOtherCostWindow extends Window {
 			saveCost(contractresourceService.findByResourceRef(costCenter), NumberUtils.toBigDecimal(quantityValue.getValue()), 
 					NumberUtils.toBigDecimal(amountValue.getValue()), statusId);
 		} else {
-			BigDecimal unitPrice = NumberUtils.toBigDecimal(unitPriceValue.getValue());
-			
+			BigDecimal unitPrice = new BigDecimal(0);
+			if(unitPriceValue.getValue()==null){
+				unitPrice = NumberUtils.toBigDecimal(unitPriceValue.getValue());
+			}else{
+				BigDecimal quantity =  NumberUtils.toBigDecimal(quantityValue.getValue());
+				BigDecimal amount =   NumberUtils.toBigDecimal(amountValue.getValue());
+				unitPrice = amount.divide(quantity,16,BigDecimal.ROUND_HALF_UP);
+			}
 			for (Contractresource contractresource : contractresourceList) {
 				saveCost(contractresource, qtyMap.get(contractresource.getResourceRef()), 
 						unitPrice.multiply(qtyMap.get(contractresource.getResourceRef())).setScale(2, BigDecimal.ROUND_HALF_UP), statusId);
@@ -784,8 +791,11 @@ public class AddOtherCostWindow extends Window {
 
 		contractCost.setDate(costDateValue.getValue());
 
-		if (unitPriceValue.getValue() != null && (!unitPriceValue.getValue().equals("")))
+		if (unitPriceValue.getValue() != null && (!unitPriceValue.getValue().equals(""))){
 			contractCost.setUnit_price(new BigDecimal(unitPriceValue.getValue()));
+		}else if(quantity!=null&&quantity.compareTo(new BigDecimal(0))>0){
+			contractCost.setUnit_price(amount.divide(quantity,4,BigDecimal.ROUND_HALF_UP));
+		}
 
 		if (currencyValue.getValue() != null)
 			contractCost.setCurrency((Item) currencyValue.getValue());

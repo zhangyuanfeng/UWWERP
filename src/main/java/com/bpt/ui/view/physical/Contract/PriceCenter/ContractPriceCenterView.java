@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.StringJoiner;
 
 import javax.annotation.PostConstruct;
 
@@ -34,6 +35,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
@@ -52,6 +54,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -166,6 +169,12 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
 		forecasPriceTable.setColumnHeader("blRef", StringConstants.BL_No);
 		forecasPriceTable.setColumnHeader("resource", StringConstants.Resource_Id);
+		forecasPriceTable.setColumnHeader("blqty", StringConstants.BL_Qty);
+		forecasPriceTable.setColumnHeader("bldate", StringConstants.BL_Date);
+		forecasPriceTable.setColumnHeader("vessel", StringConstants.Vessel);
+		if(contract.getRoleId().getId() == ItemConstants.ITEM_BUYER){
+			forecasPriceTable.setColumnHeader("sellTo", StringConstants.Sell_To);
+		}
 		forecasPriceTable.setColumnHeader("proUnit", StringConstants.Provisional_Unit);
 		forecasPriceTable.setColumnHeader("proTotal", StringConstants.Provisional_Total);
 		forecasPriceTable.setColumnHeader("MTDUnit", StringConstants.MTD_Unit);
@@ -175,13 +184,23 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		forecasPriceTable.addContainerProperty("blRef", Label.class, null);
 		forecasPriceTable.addContainerProperty("resource", Label.class, null);
+		forecasPriceTable.addContainerProperty("blqty", Label.class, null);
+		forecasPriceTable.addContainerProperty("bldate", Label.class, null);
+		forecasPriceTable.addContainerProperty("vessel", Label.class, null);
+		if(contract.getRoleId().getId() == ItemConstants.ITEM_BUYER){
+			forecasPriceTable.addContainerProperty("sellTo", Label.class, null);
+		}
 		forecasPriceTable.addContainerProperty("proUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("proTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("MTDTotal", Label.class, null);
 		forecasPriceTable.addContainerProperty("finalUnit", Label.class, null);
 		forecasPriceTable.addContainerProperty("finalTotal", Label.class, null);
-
+		
+		if(contract.getRoleId().getId() == ItemConstants.ITEM_BUYER){
+			
+		}
+		
 		// 定义四个变量来汇总相关的数值
 		String currencyName = "";
 		BigDecimal provisionalSum = new BigDecimal("0.00");
@@ -285,10 +304,14 @@ public class ContractPriceCenterView extends CustomComponent {
 			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);
 
 			for (Ladingbill bl : blList) {
-				Object[] linesTypical = new Object[8];
-				linesTypical[0] = new Label(bl.getBlRef());
-				linesTypical[1] = new Label(resourceItem.getResourceRef());
-
+				StringJoiner regards = new StringJoiner("/");
+				List<Contractresource> sellResources = contractresourceService.findByCounterpartyResource(resourceItem);
+				for(Contractresource sellReource:sellResources){
+					if(sellReource.getContract().getRegardCounterpartyId()!=null){
+						regards.add(sellReource.getContract().getRegardCounterpartyId().getCompanyNameCn());
+					}
+				}
+				regards.setEmptyValue("UnSold");	
 				List<ResourceComponent> ComponentNamelist = resourceComponentService
 						.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
 
@@ -303,8 +326,6 @@ public class ContractPriceCenterView extends CustomComponent {
 							ItemConstants.ITEM_PROVISIONAL_PRICE);
 				}
 
-				linesTypical[2] = priceValue;
-				linesTypical[3] = totalValue;
 
 				Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 				List<BLDDMapping> ddMappingList =  blDDMappingService.findByBl(bl);
@@ -386,12 +407,40 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 
-				linesTypical[6] = finalpriceValue;
-				linesTypical[7] = finaltotalValue;
-				linesTypical[4] = MTDpriceValue;
-				linesTypical[5] = MTDtotalValue;
+				if(contract.getRoleId().getId() == ItemConstants.ITEM_BUYER){
+					Object[] linesTypical = new Object[12];
+					linesTypical[0] = new Label(bl.getBlRef());
+					linesTypical[1] = new Label(resourceItem.getResourceRef());
+					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
+					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
+					Ship vessel = contractShipmentEventService.findVesselByContractresource(resourceItem);
+					linesTypical[4] = new Label(vessel!=null?vessel.getName():"");
+					linesTypical[5] = new Label(regards.toString());
+					linesTypical[6] = priceValue;
+					linesTypical[7] = totalValue;
+					linesTypical[8] = MTDpriceValue;
+					linesTypical[9] = MTDtotalValue;
+					linesTypical[10] = finalpriceValue;
+					linesTypical[11] = finaltotalValue;
+					forecasPriceTable.addItem(linesTypical, new Integer(blindex));
+				}else{
+					Object[] linesTypical = new Object[11];
+					linesTypical[0] = new Label(bl.getBlRef());
+					linesTypical[1] = new Label(resourceItem.getResourceRef());
+					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
+					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
+					Ship vessel = contractShipmentEventService.findVesselByContractresource(resourceItem);
+					linesTypical[4] = new Label(vessel!=null?vessel.getName():"");
+					linesTypical[5] = priceValue;
+					linesTypical[6] = totalValue;
+					linesTypical[7] = MTDpriceValue;
+					linesTypical[8] = MTDtotalValue;
+					linesTypical[9] = finalpriceValue;
+					linesTypical[10] = finaltotalValue;
+					forecasPriceTable.addItem(linesTypical, new Integer(blindex));
+				}
+				
 
-				forecasPriceTable.addItem(linesTypical, new Integer(blindex));
 				blindex++;
 
 				//
@@ -400,6 +449,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				finalSum = finalSum.add(getValueFromLabel(resourceItem, finaltotalValue));
 				currencyName = resourceItem.getCurrency().getName();
 			}
+
 
 			BigDecimal balance = finalTotal.subtract(settleAmount == null ? new BigDecimal("0") : settleAmount);
 			balanceValueLabel.setValue(decimalFormat.format(balance));

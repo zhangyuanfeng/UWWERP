@@ -1,7 +1,7 @@
 SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractresource.resource_ref,
-	contractall.ship_name,
+	shipcse.ship_name,
 	contractall.company_code AS 'Regard_As',
 	bls.issue_weight AS 'BL_Weight',
 bls.issue_date AS 'BL_DATE',
@@ -48,15 +48,15 @@ LEFT JOIN (
 		contract.id,
 		contract.role_id,
 		company.company_code,
-		shipcse.ship_name,
 		contract.status_id
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
-	LEFT JOIN (
+) contractall ON contractall.id = contractresource.contract_id 
+LEFT JOIN (
 		SELECT DISTINCT
 			(
-				contract_shipment_event.contract_id
+				contract_shipment_event.contractresource_id
 			),
 			ship.`name` AS 'ship_name'
 		FROM
@@ -65,9 +65,8 @@ LEFT JOIN (
 		WHERE
 			contract_shipment_event.event_id = 170
 		ORDER BY
-			contract_shipment_event.contract_id
-	) AS shipcse ON contract.id = shipcse.contract_id
-) contractall ON contractall.id = contractresource.contract_id /*提单*/
+			contract_shipment_event.contractresource_id
+) AS shipcse ON contractresource.id = shipcse.contractresource_id/*提单*/
 LEFT JOIN (
 	SELECT
 		SUM(weight) AS issue_weight,
@@ -521,4 +520,4 @@ LEFT JOIN (SELECT
         ) s2 ) t2 on t2.contractresource_id = contractresource.id
 WHERE
 contractall.role_id = 1 AND
-contractall.status_id not in (7,8,9,10,11,12,13)
+contractall.status_id not in (7,8,9,10,11,12,13,24,25)

@@ -717,6 +717,7 @@ LEFT JOIN (
 		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
 		WHERE
 			contract_shipment_event.event_id = 170
+					GROUP BY contractresource_id
 	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (

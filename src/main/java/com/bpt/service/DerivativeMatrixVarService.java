@@ -67,6 +67,8 @@ public class DerivativeMatrixVarService {
 		
 		BigDecimal[][] a = new BigDecimal[positionList.size()][1];
 		
+		if(positionList.size()==0)
+			return new BigDecimal(0);
 		int i = 0;
 		
 		for(DerivativePosition position:positionList){
@@ -87,7 +89,7 @@ public class DerivativeMatrixVarService {
 					//商品月份
 					int pmonth = formatter.parse(month).getMonth();
 					
-					System.out.println("Product"+product.getProductName()+"Month"+pmonth);
+//					System.out.println("Product"+product.getProductName()+"Month"+pmonth);
 					
 					//取得当前交易月，如果超过10号算到下一月
 					LocalDate todaydate = LocalDate.now();
@@ -96,7 +98,7 @@ public class DerivativeMatrixVarService {
 					int currentMonth = todaydate.getMonth().getValue();
 					dmonth = pmonth - currentMonth;
 					
-					System.out.println("Product"+product.getProductName()+"MonthDiff"+dmonth);
+//					System.out.println("Product"+product.getProductName()+"MonthDiff"+dmonth);
 					
 					//处理跨年
 					if(dmonth<0)
@@ -109,7 +111,7 @@ public class DerivativeMatrixVarService {
 				
 				if(devreturn!=null){
 					BigDecimal dailyReturn= price.getClosePrice().multiply(new BigDecimal(product.getLotVolume()*position.getLot())).multiply(devreturn.getValue());
-					System.out.println("Product"+product.getProductName()+"devreturn"+devreturn.getValue()+"DailyReturn"+dailyReturn);
+//					System.out.println("Product"+product.getProductName()+"devreturn"+devreturn.getValue()+"DailyReturn"+dailyReturn);
 					totalReturnValue = totalReturnValue.add(dailyReturn);
 				}
 				
@@ -123,12 +125,15 @@ public class DerivativeMatrixVarService {
 			a[j][0] = a[j][0].divide(totalMarketValue,4,RoundingMode.HALF_UP);
 		}
 		
+		if(a.length == 0)
+			return new BigDecimal(0);
+		
 		BigDecimal[][] b = MatrixUtil.transpose(a);
 		
 		BigDecimal[][] c = new BigDecimal[positionList.size()][positionList.size()];
 		
-		System.out.println("marketValue"+totalMarketValue);
-		System.out.println("returnValue"+totalReturnValue);
+//		System.out.println("marketValue"+totalMarketValue);
+//		System.out.println("returnValue"+totalReturnValue);
 		
 		int l = 0;
 		
@@ -186,7 +191,7 @@ public class DerivativeMatrixVarService {
 		BigDecimal[][] temp = multiply(b, c);
 		BigDecimal[][] varDate = multiply(temp ,a);
 		BigDecimal varValue = varDate[0][0];
-		System.out.println("matrixValue"+varValue);
+//		System.out.println("matrixValue"+varValue);
 		
 		var = totalReturnValue.subtract(NumberUtils.sqrt(varValue,16).multiply(new BigDecimal(1.65).multiply(totalMarketValue)));
 		
