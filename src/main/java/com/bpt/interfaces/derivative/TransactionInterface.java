@@ -16,6 +16,8 @@ import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +34,7 @@ import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeTransactionService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.ScheduleService;
 import com.bpt.util.ERPException;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -57,6 +60,8 @@ public class TransactionInterface {
 	private CompanyService companyService;
 	@Autowired
 	private DerivativeTransactionService derivativeTransactionService;
+	
+	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 	
 	public void readData(String path) {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
@@ -188,7 +193,8 @@ public class TransactionInterface {
 		});
 		
 		if (ObjectUtils.isEmpty(fileArr)) {
-			throw new ERPException(path + " 中没有找到扩展名为xls的Excel文件.");
+			logger.info(path + " 中没有找到扩展名为xls的Excel文件.");
+			return ""; 
 		}
 		
 		// 获取最近Excel文件
