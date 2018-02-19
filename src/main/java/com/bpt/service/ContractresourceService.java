@@ -51,7 +51,7 @@ import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
 import com.bpt.repository.ItemRepository;
-import com.bpt.repository.PriceIndexRepository;
+import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.menu.ResourceMapper;

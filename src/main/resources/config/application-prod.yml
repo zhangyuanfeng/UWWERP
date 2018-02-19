@@ -10,7 +10,7 @@ spring:
       testWhileIdle: true
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
-    secondary:
+    activity:
       url: jdbc:mysql://localhost:3306/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: psuadmin
@@ -19,6 +19,18 @@ spring:
       testWhileIdle: true
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
+    second:
+      url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: none
 ftp:
   root: ERP
   address: 47.52.166.159

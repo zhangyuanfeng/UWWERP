@@ -18,7 +18,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 public class ActivitiDatasourceConfig extends AbstractProcessEngineAutoConfiguration {
 
 	@Bean
-	@ConfigurationProperties(prefix = "spring.datasource.secondary")
+	@ConfigurationProperties(prefix = "spring.datasource.activity")
 	public DataSource activitiDataSource() {
 		return DataSourceBuilder.create().type(BasicDataSource.class).build();
 	}

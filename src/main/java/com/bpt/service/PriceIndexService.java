@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.PriceIndexRepository;
+import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 

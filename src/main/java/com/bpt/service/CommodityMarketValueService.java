@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityMarketValue;
-import com.bpt.repository.CommodityMarketValueRepository;
+import com.bpt.repositorySHARE.CommodityMarketValueRepository;
 import com.bpt.ui.view.derivative.commoditymarketvalue.CommodityMarketValueRequest;
 import com.bpt.ui.view.derivative.commoditymarketvalue.CommodityMarketValueResponse;
 

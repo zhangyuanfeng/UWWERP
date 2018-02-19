@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.CommodityTypicalValueRepository;
+import com.bpt.repositorySHARE.CommodityTypicalValueRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 

@@ -24,4 +24,11 @@ public class GlobalDataConfiguration {
 		return DataSourceBuilder.create().type(BasicDataSource.class).build();
 	}
 
+	@Bean(name = "secondDataSource")
+	@ConfigurationProperties(prefix = "spring.datasource.second")
+	public DataSource secondDataSource() {
+		logger.info("-------------------- secondaryDataSource init ---------------------");
+		return DataSourceBuilder.create().type(BasicDataSource.class).build();
+	}
+	
 }

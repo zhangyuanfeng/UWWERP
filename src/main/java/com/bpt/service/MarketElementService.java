@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.MarketElementRepository;
+import com.bpt.repositorySHARE.MarketElementRepository;
 import com.bpt.util.ObjectUtils;
 import com.constant.SysConst;
 

@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketFutureElement;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.MarketElementRepository;
-import com.bpt.repository.MarketFutureElementRepository;
-import com.bpt.repository.PriceIndexRepository;
+import com.bpt.repositorySHARE.MarketElementRepository;
+import com.bpt.repositorySHARE.MarketFutureElementRepository;
+import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.constant.ItemConstants;
 
 @Service
