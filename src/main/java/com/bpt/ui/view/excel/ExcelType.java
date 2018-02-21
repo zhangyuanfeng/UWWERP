@@ -6,6 +6,7 @@ import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
 import com.bpt.ui.view.excel.market.summary.MarketElementSummaryView;
 import com.bpt.ui.view.excel.rmbHKD.RMBHKDManageView;
 import com.bpt.ui.view.excel.rmbUSD.RMBUSDManageView;
+import com.bpt.ui.view.excel.tradeRecord.TradeRecordCNView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapManageView;
 import com.bpt.ui.view.report.Index.IndexView;
@@ -22,7 +23,8 @@ public enum ExcelType {
 	INDEX_VIEW("市场指数报表", IndexView.INDEX_VIEW, "市场指数报表"),
 	MONTH_INDEX_VIEW("市场指数月均报表", MonthIndexView.MONTH_INDEX_VIEW, "市场指数月均报表"),
 	RMB_USD_MANAGE("美元外汇数据查询",RMBUSDManageView.RMB_USD_EXCEL_MANAGE_VIEW,"美元外汇数据查询"),
-	RMB_HKD_MANAGE("港元外汇数据查询",RMBHKDManageView.RMB_HKD_EXCEL_MANAGE_VIEW,"港元外汇数据查询");	
+	RMB_HKD_MANAGE("港元外汇数据查询",RMBHKDManageView.RMB_HKD_EXCEL_MANAGE_VIEW,"港元外汇数据查询"),
+	TradeRecordCN("人民币交易数据查询",TradeRecordCNView.TradeRecordCN_VIEW,"人民币交易数据查询");	
 
 	/**
 	 * 模块

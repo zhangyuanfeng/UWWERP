@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.GlobalDataConfiguration;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.ui.view.excel.market.search.MarketElementTmpRequest;
@@ -24,6 +25,8 @@ public class MarketElementTmpSearchService {
 	private JdbcTemplate jdbcTemplate;
 	@Autowired
 	private UserMemeberService userMemeberService;
+	@Autowired
+	private GlobalDataConfiguration globalDataConfiguration;
 
 	public List<MarketElementTmpResponse> findMarketElementTmpBySql(MarketElementTmpRequest marketElementTmpRequest,
 			User user) {
@@ -88,7 +91,10 @@ public class MarketElementTmpSearchService {
 						+ sdf.format(marketElementTmpRequest.getElementDateEnd()) + " ";
 		}
 
-		return jdbcTemplate.query(sql, rowMappernew);
+		jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+		List<MarketElementTmpResponse> data = jdbcTemplate.query(sql, rowMappernew);
+		jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		return data;
 	}
 
 }

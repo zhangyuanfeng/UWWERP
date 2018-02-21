@@ -56,7 +56,9 @@ public class ReportRepository {
 			}
 		}
 		String sort=" ORDER BY market_element_data.element_date DESC ";
-		return jdbcSecondTemplate.queryForList(sql+sort);
+		List<Map<String, Object>>  data = jdbcSecondTemplate.queryForList(sql+sort);
+		jdbcSecondTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		return data;
 	}
 	
 	public List<Map<String, Object>> findIndexObj(String sql, MonthIndexReportRespond indexReportRespond) {
@@ -67,12 +69,16 @@ public class ReportRepository {
 			}
 		}
 		String sort=" ORDER BY market_element_data.element_date DESC ";
-		return jdbcSecondTemplate.queryForList(sql+sort);
+		List<Map<String, Object>>  data = jdbcSecondTemplate.queryForList(sql+sort);
+		jdbcSecondTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		return data;
 	}
 
 	public List<String> findIndexDesc(String sql) {
 		jdbcSecondTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-		return jdbcSecondTemplate.queryForList(sql,String.class);
+		List<String> data = jdbcSecondTemplate.queryForList(sql,String.class);
+		jdbcSecondTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		return data;
 	}
 
 }

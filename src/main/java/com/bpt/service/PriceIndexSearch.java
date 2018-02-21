@@ -14,13 +14,17 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.GlobalDataConfiguration;
 import com.bpt.entity.PriceIndex;
+import com.bpt.ui.view.excel.market.search.MarketElementTmpResponse;
 import com.bpt.ui.view.excel.market.summary.PriceIndexResponse;
 
 @Service
 public class PriceIndexSearch {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	@Autowired
+	private GlobalDataConfiguration globalDataConfiguration;
 	
 	private final Logger logger = LoggerFactory.getLogger(PriceIndexSearch.class);
 
@@ -52,7 +56,10 @@ public class PriceIndexSearch {
 			sql.append(buildSql(dates.get(i), id));
 		}
 		logger.debug(sql.toString());
-		return jdbcTemplate.query(sql.toString(), rowMappernew);
+		jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+		List<PriceIndexResponse> data = jdbcTemplate.query(sql.toString(), rowMappernew);
+		jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		return data;
 	}
 
 	private static String buildSql(String date, Integer id) {

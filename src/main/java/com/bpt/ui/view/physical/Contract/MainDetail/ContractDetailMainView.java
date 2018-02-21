@@ -2779,7 +2779,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getBroker() != null) {
 
 			String txt = contract.getBroker().getCompanyName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getBroker()!=null) {
 				String amendTxt = amendContract.getBroker().getCompanyName();
 				broker.setValue(this.getAmend(txt, amendTxt));
 			} else {

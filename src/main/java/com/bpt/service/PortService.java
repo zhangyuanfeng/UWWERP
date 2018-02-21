@@ -46,4 +46,10 @@ public class PortService {
 	public int countByName(Place place) {
 		return portRepository.countByPlace(place);
 	}
+	
+	public List<Port> findChinesePort(){
+		Place place = new Place();
+		place.setId(10);
+		return portRepository.findByPlace(place);
+	}
 }
