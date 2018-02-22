@@ -1,4 +1,4 @@
-package com.bpt.repository;
+package com.bpt.repositorySHARE;
 
 import java.util.List;
 

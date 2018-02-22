@@ -32,7 +32,7 @@ import com.bpt.repositorySHARE.CommodityTypicalValueRepository;
 import com.bpt.repository.ContractCostPriceDetailRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
-import com.bpt.repository.ItemRepository;
+import com.bpt.repositorySHARE.ItemRepository;
 import com.bpt.repositorySHARE.MarketElementRepository;
 import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;

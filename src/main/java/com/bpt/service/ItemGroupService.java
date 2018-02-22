@@ -7,7 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ItemGroup;
-import com.bpt.repository.ItemGroupRepository;
+import com.bpt.repository.ItemGroupLocalRepository;
+import com.bpt.repositorySHARE.ItemGroupRepository;
 import com.bpt.util.StringUtils;
 
 @Service
@@ -15,6 +16,9 @@ public class ItemGroupService {
 	
 	@Autowired
 	private ItemGroupRepository itemGroupRepository;
+	
+	@Autowired
+	private ItemGroupLocalRepository itemGroupLocalRepository;
 	
 	public List<ItemGroup> findAll() {
 		return itemGroupRepository.findAll();
@@ -29,6 +33,7 @@ public class ItemGroupService {
 	}
 	
 	public void save(ItemGroup itemGroup){
+		itemGroupLocalRepository.save(itemGroup);
 		itemGroupRepository.save(itemGroup);
 	}
 	
@@ -45,6 +50,7 @@ public class ItemGroupService {
 	}
 	
 	public void delete(ItemGroup itemGroup){
+		itemGroupLocalRepository.delete(itemGroup);
 		itemGroupRepository.delete(itemGroup);
 	}
 } 

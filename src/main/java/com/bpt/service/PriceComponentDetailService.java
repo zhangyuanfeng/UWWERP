@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
  
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
-import com.bpt.repository.ItemRepository;
+import com.bpt.repositorySHARE.ItemRepository;
 import com.bpt.repository.PriceComponentDetailRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
