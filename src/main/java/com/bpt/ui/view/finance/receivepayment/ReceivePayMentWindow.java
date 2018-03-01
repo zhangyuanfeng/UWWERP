@@ -132,6 +132,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		paymentRefLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
 		paymentRef = new TextField();
+		paymentRef.setRequired(true);
 		paymentRef.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentRef, 1, 0);
 
@@ -411,6 +412,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			submitBtn.setEnabled(false);
 
 			try {
+				paymentRef.validate();
 				counterPartyBox.validate();
 				amount.validate();
 				currencyBox.validate();
@@ -422,7 +424,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 				LCIdValueLabel.validate();
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
-
+				paymentRef.setValidationVisible(true);
 				counterPartyBox.setValidationVisible(true);
 				amount.setValidationVisible(true);
 				currencyBox.setValidationVisible(true);
