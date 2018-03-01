@@ -285,7 +285,7 @@ public class ContractView extends ExtendedBaseView {
 					return new Label("Unfilled", ContentMode.HTML);
 				else {
 					String preName = paymentDueDatevalue.substring(0, 2);
-					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length());
+					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
 					String txt = "";
 					/*
 					 * if (preName.equals("LD")) { txt = lastName + " days after B/L Issue Date"; }
