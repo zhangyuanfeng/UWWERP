@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the derivative_account database table.

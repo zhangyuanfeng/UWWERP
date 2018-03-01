@@ -234,10 +234,14 @@ public class ContractView extends ExtendedBaseView {
 				for (int i = 0; i < ships.length; i++) {
 					String ship = ships[i];
 					String[] shipInfo = ship.split("#");
-					if (shipInfo[1].equals("1")) {
-						buffer.append("<font style=\"color:red;\">");
-						buffer.append(shipInfo[0]);
-						buffer.append("</font>");
+					if (ship.contains("#")){
+						if(shipInfo[1].equals("1")) {
+							buffer.append("<font style=\"color:red;\">");
+							buffer.append(shipInfo[0]);
+							buffer.append("</font>");
+						}else{
+							buffer.append(shipInfo[0]);
+						}
 					} else {
 						buffer.append(shipInfo[0]);
 					}

@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
 import com.bpt.service.ContractStatusService;
@@ -94,18 +96,14 @@ public class LongTermContractView extends ExtendedBaseView {
 		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
-		VerticalLayout table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
+		table = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(table, 1.0f);
 
 		mainLayout.addComponent(buildActionLayout());
 
@@ -113,18 +111,9 @@ public class LongTermContractView extends ExtendedBaseView {
 		setCompositionRoot(mainLayout);
 	}
 
-	private VerticalLayout buildTable() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-
-		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
-		mainLayout.addComponent(pagedFilterTable);
-		return mainLayout;
-	}
-
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class, "27a1a241-8976-11e7-8868-005056be5fdf");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		// 可以继承来扩展

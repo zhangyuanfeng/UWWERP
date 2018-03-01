@@ -17,6 +17,8 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import com.bpt.entity.Item;
+
 /**
  * The persistent class for the letterofcredit database table.
  *

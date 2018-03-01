@@ -14,6 +14,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Commodity;
 
 @Entity
 @Table(name = "long_term_contract_commodity")

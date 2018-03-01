@@ -15,6 +15,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.User;
 
 /**
  * The persistent class for the item database table.

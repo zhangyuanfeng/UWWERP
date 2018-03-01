@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.BPTSettings;
+import com.bpt.GlobalDataConfiguration;
 import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
@@ -116,7 +117,9 @@ public class ContractService {
 	private BLResourceMappingController bLResourceMappingController;
 	@Autowired
 	BPTSettings bptSettings;
-
+	@Autowired
+	private GlobalDataConfiguration globalDataConfiguration;
+	
 	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
 	}
@@ -178,15 +181,25 @@ public class ContractService {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
-
-			String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
-			if (number.length() == 1) {
-				number = "00" + number;
-			} else if (number.length() == 2) {
-				number = "0" + number;
+			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+			if(contract_ref.equalsIgnoreCase("BPT")){
+				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else{
+				String number = jdbcTemplate.queryForObject("select nextval4('C',"+sdf.format(current)+")", String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
 			}
-
-			contract_ref = contract_ref + number;
+			jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
 		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");
@@ -213,19 +226,26 @@ public class ContractService {
 		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
 			Date current = resourceMonth;
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
-
 			contract_ref = contract_ref + sdf.format(current);
-
-			String number = jdbcTemplate.queryForObject("select nextval4('C','" + sdf.format(current) + "')",
-					String.class);
-
-			if (number.length() == 1) {
-				number = "00" + number;
-			} else if (number.length() == 2) {
-				number = "0" + number;
+			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+			if(contract_ref.equalsIgnoreCase("BPT")){
+				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else{
+				String number = jdbcTemplate.queryForObject("select nextval4('C',"+sdf.format(current)+")", String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
 			}
-
-			contract_ref = contract_ref + number;
+			jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
 		} else {
 			Date current = new Date();
 			SimpleDateFormat sdf = new SimpleDateFormat("yy");

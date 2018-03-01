@@ -11,6 +11,8 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.bpt.entity.Commodity;
+
 
 @Entity
 @Table(name = "bl_transfer_mapping")

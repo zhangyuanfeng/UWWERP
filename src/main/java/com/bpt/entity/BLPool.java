@@ -15,6 +15,7 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 @SuppressWarnings("serial")
 @Entity

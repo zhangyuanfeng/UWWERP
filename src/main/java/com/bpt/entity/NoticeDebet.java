@@ -14,6 +14,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 @SuppressWarnings("serial")
 @Entity

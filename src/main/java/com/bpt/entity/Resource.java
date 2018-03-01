@@ -4,6 +4,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Commodity;
 
 /**
  * The persistent class for the resource database table.

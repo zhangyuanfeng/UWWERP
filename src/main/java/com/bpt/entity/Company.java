@@ -4,6 +4,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 import com.bpt.ui.component.FilteringCaption;
 
 /**

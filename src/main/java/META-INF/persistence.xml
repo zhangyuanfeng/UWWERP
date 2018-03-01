@@ -4,8 +4,6 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
 	<persistence-unit name="erp">
-		<class>com.bpt.entity.Commodity</class>
-		<class>com.bpt.entity.CommodityTypicalValue</class>
 		<class>com.bpt.entity.Company</class>
 		<class>com.bpt.entity.Contract</class>
 		<class>com.bpt.entity.ContractCost</class>
@@ -19,14 +17,11 @@
 		<class>com.bpt.entity.DerivativePosition</class>
 		<class>com.bpt.entity.DerivativeProduct</class>
 		<class>com.bpt.entity.DerivativeTransaction</class>
-		<class>com.bpt.entity.Item</class>
-		<class>com.bpt.entity.ItemGroup</class>
 		<class>com.bpt.entity.Ladingbill</class>
 		<class>com.bpt.entity.LcResourceMapping</class>
 		<class>com.bpt.entity.Letterofcredit</class>
 		<class>com.bpt.entity.Place</class>
 		<class>com.bpt.entity.Port</class>
-		<class>com.bpt.entity.PriceIndex</class>
 		<class>com.bpt.entity.PriceFormule</class>
 		<class>com.bpt.entity.Resource</class>
 		<class>com.bpt.entity.ResourceComponent</class>
@@ -35,7 +30,6 @@
 		<class>com.bpt.entity.User</class>
 		<class>com.bpt.entity.City</class>
 		<class>com.bpt.entity.Country</class>
-		<class>com.bpt.entity.MarketElement</class>
 		<class>com.bpt.entity.Province</class>
 		
 		<properties>

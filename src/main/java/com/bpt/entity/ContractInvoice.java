@@ -19,6 +19,7 @@ import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the contract_invoice database table.

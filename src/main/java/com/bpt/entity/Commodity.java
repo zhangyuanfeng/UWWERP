@@ -4,6 +4,9 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Company;
+import com.bpt.entity.Country;
+import com.bpt.entity.Port;
 
 /**
  * The persistent class for the commodity database table.

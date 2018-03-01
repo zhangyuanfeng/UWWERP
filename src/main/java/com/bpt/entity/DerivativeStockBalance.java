@@ -18,6 +18,8 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
+import com.bpt.entity.Item;
+
 /**
  * The persistent class for the derivative_product database table.
  *

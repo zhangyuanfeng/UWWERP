@@ -14,6 +14,9 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceIndex;
+
 /**
  * The persistent class for the resource_price_qp database table.
  * 

@@ -12,6 +12,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
+import com.bpt.entity.Item;
+
 @Entity
 @Table(name = "resource_component_penalty")
 public class ResourceComponentPenalty {

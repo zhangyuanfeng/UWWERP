@@ -6,6 +6,8 @@ import java.util.Date;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceIndex;
 
 /**
  * The persistent class for the resource_price_qp database table.

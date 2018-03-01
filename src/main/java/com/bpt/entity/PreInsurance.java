@@ -15,6 +15,8 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
+import com.bpt.entity.Item;
+
 @Entity
 @Table(name = "pre_insurance")
 @NamedQuery(name = "PreInsurance.findAll", query = "SELECT t FROM PreInsurance t")

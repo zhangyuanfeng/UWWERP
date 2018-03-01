@@ -18,6 +18,9 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.bpt.entity.Commodity;
+import com.bpt.entity.Item;
+
 /**
  * The persistent class for the contractresource database table.
  *

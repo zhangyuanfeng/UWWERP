@@ -3,6 +3,8 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.entity.PriceIndex;
+
 /**
  * The persistent class for the price_component_index database table.
  * 

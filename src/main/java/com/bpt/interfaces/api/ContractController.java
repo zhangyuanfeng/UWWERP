@@ -1,5 +1,7 @@
 package com.bpt.interfaces.api;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -7,14 +9,17 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
+import com.bpt.BPTSettings;
 import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.interfaces.api.message.SaveResultMessage;
 import com.bpt.interfaces.api.model.ContractModel;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserService;
@@ -25,6 +30,8 @@ public class ContractController {
 
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private ApiConfiguration apiConfiguration;
 	@Autowired
@@ -39,7 +46,9 @@ public class ContractController {
 	private PortService portService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
-
+	@Autowired
+	BPTSettings bptSettings;
+	
 	@RequestMapping(value = "/receive")
 	public SaveResultMessage receiveContractModel(@RequestBody ContractModel contractModel) {
 		try {
@@ -102,6 +111,18 @@ public class ContractController {
 		ContractModel contractModel = new ContractModel();
 
 		contractModel.setContractDate(contract.getContractDate());
+		//拿到对应的进口资源号并
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		if(resourceList.size()>0){
+			Contractresource resource = resourceList.get(0);
+			if(resource.getCounterpartyResource()!=null){
+				String contractId = resource.getCounterpartyResource().getContract().getContractId();
+				if(contractId!=null){
+					contractId = contractId.replace(bptSettings.getOwnCompanyCode(), "");
+					contractModel.setContractId(contractId);
+				}
+			}
+		}
 		if (contract.getContractTypeId() != null)
 			contractModel.setContractTypeId(contract.getContractTypeId().getId());
 		if (contract.getCounterpartyId() != null)
@@ -174,9 +195,12 @@ public class ContractController {
 		contract.setDatabaseId(contractModel.getDatabaseId());
 		contract.setDatabaseName(contractModel.getDatabaseName());
 		contract.setContractDate(contractModel.getContractDate());
-		if (contract.getContractId() == null && contractModel.getRoleId() != null)
+		if (contract.getContractId() == null && contractModel.getRoleId() != null&&contractModel.getContractId()==null){
 			contract.setContractId(
 					contractService.findContractSequeue(itemService.findById(contractModel.getRoleId())));
+		}else if(contract.getContractId() == null && contractModel.getContractId()!=null){
+			contract.setContractId(bptSettings.getOwnCompanyCode()+contractModel.getContractId());
+		}
 		if (contractModel.getContractTypeId() != null)
 			contract.setContractTypeId(itemService.findById(contractModel.getContractTypeId()));
 		if (contractModel.getCounterpartyId() != null)

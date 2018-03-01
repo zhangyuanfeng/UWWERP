@@ -13,6 +13,7 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 @Entity
 @Table(name = "loi_detail")

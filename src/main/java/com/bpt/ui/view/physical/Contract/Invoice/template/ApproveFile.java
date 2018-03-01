@@ -1184,10 +1184,10 @@ public class ApproveFile {
 						String componentCode = component.getPriceComponent().getComponentCode();
 						BigDecimal value = component.getValue() == null ? new BigDecimal("0") : component.getValue();
 						if (componentCode.toLowerCase().equals("dmt")) {
-							quantityDry = quantityDry.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
+							quantityDry = quantityDry.add(value).setScale(3, BigDecimal.ROUND_HALF_UP);
 						} else if (componentCode.toLowerCase().equals("wmt")) {
 							// WMT MT
-							quantity = quantity.add(value).setScale(5, BigDecimal.ROUND_HALF_UP);
+							quantity = quantity.add(value).setScale(3, BigDecimal.ROUND_HALF_UP);
 						}
 					}
 				}

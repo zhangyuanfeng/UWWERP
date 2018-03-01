@@ -12,6 +12,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 @Entity
 @Table(name = "bl_transfer")

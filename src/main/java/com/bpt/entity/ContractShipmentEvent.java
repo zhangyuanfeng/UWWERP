@@ -23,6 +23,7 @@ import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 import com.bpt.listener.ContractShipmentEventListener;
 
 /**

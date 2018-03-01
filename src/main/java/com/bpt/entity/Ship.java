@@ -17,6 +17,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the ship database table.

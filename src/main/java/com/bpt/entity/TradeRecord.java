@@ -13,6 +13,9 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
+import com.bpt.entity.Commodity;
+import com.bpt.entity.Item;
+
 @Entity
 @Table(name = "trade_record")
 public class TradeRecord {

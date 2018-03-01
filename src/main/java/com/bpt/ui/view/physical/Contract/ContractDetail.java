@@ -190,7 +190,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 	}
 
 	private void setTabVisible(Contract contract) {
-		getTab(transferView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER);
+		getTab(transferView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER);
 		getTab(loiView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER);
 	}
 

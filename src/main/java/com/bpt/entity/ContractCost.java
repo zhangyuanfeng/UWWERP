@@ -18,6 +18,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 /**
  * The persistent class for the contract_cost database table.

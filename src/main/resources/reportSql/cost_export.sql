@@ -31,9 +31,13 @@ END AS 'Invoice_Party',
 WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - h2o.h2o / 100)
+ELSE  CASE
+WHEN h2oL.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - h2oL.h2o / 100)
 ELSE
 	bls.issue_weight
-END AS 'Qty(DMT)',
+END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  advance.amount AS 'PrePaid_Inv',
  advance.`status` AS 'PrePaid_Inv_Status',
@@ -164,7 +168,7 @@ LEFT JOIN (
 		) advance1 ON advance1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 252
+			contract_cost.contractresource_id IS NOT NULL 
 		GROUP BY contract_invoice.id
 		) advance2
 	GROUP BY
@@ -245,7 +249,7 @@ LEFT JOIN (
 		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
+			contract_cost.contractresource_id IS NOT NULL 
 			GROUP BY contract_invoice.id
 		) pro2
 	GROUP BY
@@ -326,7 +330,7 @@ LEFT JOIN (
 		) pa1 ON pa1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 142
+			contract_cost.contractresource_id IS NOT NULL 
 			GROUP BY contract_invoice.id
 		) pa2
 	GROUP BY
@@ -415,7 +419,7 @@ LEFT JOIN (
 		) final1 ON final1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 144
+			contract_cost.contractresource_id IS NOT NULL 
 			GROUP BY contract_invoice.id
 		) final2
 	GROUP BY
@@ -742,19 +746,32 @@ LEFT JOIN (
 		(
 			SELECT
 				rc.contractresource_id,
-				rc.`value`,
-				rch.update_date
+				rc.`value`
 			FROM
 				resource_component rc
-			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9
-			ORDER BY
-				rch.update_date DESC
+				rc.component_id = 9 AND (rc.component_value_stage like '%|Load|%')
 		) t
 	GROUP BY
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		t.`value` AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`
+			FROM
+				resource_component rc
+			WHERE
+				rc.component_id = 9 AND (rc.component_value_stage like 'Contract Value')
+		) t
+	GROUP BY
+		t.contractresource_id
+) h2oL ON h2oL.contractresource_id = contractresource.id
 --
 LEFT JOIN (
 	SELECT 

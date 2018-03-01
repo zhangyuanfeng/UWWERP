@@ -19,6 +19,8 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Commodity;
+import com.bpt.entity.Item;
 import com.bpt.listener.ContractresourceListener;
 
 /**

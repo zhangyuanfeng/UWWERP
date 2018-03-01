@@ -18,6 +18,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.Item;
 
 @Entity
 @Table(name = "bank_credit_limit_adjust")

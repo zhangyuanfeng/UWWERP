@@ -121,6 +121,7 @@ public class ViewBLTransferWindow extends Window {
 			BLResourceMapping br = blResourceMappingService.findByLadingbill(map.getLadingBillId());
 			if (br != null && br.getContractResource() != null) {
 				map.setCommodity(br.getContractResource().getCommodity());
+				contractRefValue.setValue(br.getContractResource().getContract().getContractId());
 
 				List<ContractShipmentEvent> mvList = contractShipmentEventService
 						.findByContractresourceAndEventId(br.getContractResource(), vnEvent);

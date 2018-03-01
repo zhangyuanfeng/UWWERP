@@ -15,6 +15,7 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.entity.PriceIndex;
 
 /**
  * The persistent class for the resource_component database table.
