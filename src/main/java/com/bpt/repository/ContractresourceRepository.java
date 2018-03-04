@@ -37,7 +37,7 @@ public interface ContractresourceRepository
 
 	public List<Contractresource> findByContractCounterpartyId(Company counterpartyId);
 
-	public List<Contractresource> findByCommodity(Commodity commodity);
+	public List<Contractresource> findByCommodityId(Integer commodityId);
 
 	public List<Contractresource> findByCounterpartyResourceId(Integer contractresourceId);
 
@@ -45,11 +45,11 @@ public interface ContractresourceRepository
 	public List<Contractresource> findByCounterpartyActiveResourceId(Integer contractresourceId,
 			List<ContractStatus> statusList);
 
-	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
-	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity);
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodityId = ?2 AND c.balQty >0")
+	public List<Contractresource> findCounterPartyResource(Item Role, Integer commodityId);
 
-	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.contract.statusId in ?3 ")
-	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity,
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodityId = ?2 AND c.contract.statusId in ?3 ")
+	public List<Contractresource> findActiveCounterPartyResource(Item Role, Integer commodityId,
 			List<ContractStatus> statusList);
 
 	@Query("select c from Contractresource c where  c.contract.statusId in ?1 ")
@@ -60,8 +60,8 @@ public interface ContractresourceRepository
 
 	public List<Contractresource> findAll();
 
-	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
-	public String findforResourceRef(Contract contract, Commodity commodity);
+	@Query("select max(c.resourceRef) from Contractresource c where c.commodityId = ?2 and c.contract = ?1 ")
+	public String findforResourceRef(Contract contract, Integer commodityId);
 
 	@Query("select max(c.resourceRef) from Contractresource c where c.contract = ?1 ")
 	public String findforResourceRef(Contract contract);

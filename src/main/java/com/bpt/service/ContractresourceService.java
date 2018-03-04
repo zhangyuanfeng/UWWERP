@@ -221,11 +221,11 @@ public class ContractresourceService {
 	}
 
 	public List<Contractresource> findByCommodity(Commodity commodity) {
-		return contractresourceRepository.findByCommodity(commodity);
+		return contractresourceRepository.findByCommodityId(commodity.getId());
 	}
 
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity) {
-		return contractresourceRepository.findCounterPartyResource(Role, commodity);
+		return contractresourceRepository.findCounterPartyResource(Role, commodity.getId());
 	}
 
 	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity, User user) {
@@ -234,7 +234,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> resultList = new Vector();
-		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity,
+		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity.getId(),
 				activeStatusList);
 		for (Contractresource resourceItem : resoucreList) {
 			BigDecimal importBLQty = blResourceMappingService.getLoadTotalQty(resourceItem);
@@ -334,7 +334,7 @@ public class ContractresourceService {
 		if (contract.getRoleId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
 
-			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
+			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity.getId());
 
 			String num = "";
 

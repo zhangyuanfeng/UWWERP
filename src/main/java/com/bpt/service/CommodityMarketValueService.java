@@ -35,7 +35,7 @@ public class CommodityMarketValueService {
 	}
 
 	public CommodityMarketValue findByCommodity(Commodity commodity) {
-		return commodityMarketValueRepository.findByCommodity(commodity);
+		return commodityMarketValueRepository.findByCommodityId(commodity.getId());
 	}
 
 	public List<CommodityMarketValue> findAll() {
