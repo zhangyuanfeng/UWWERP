@@ -54,10 +54,12 @@ public class Contractresource implements Serializable, BaseEntity {
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
+	@Transient
 	private Commodity commodity;
 
+	@Column(name = "commodity_id")
+	private Integer commodityId;
+	
 	@Column(name = "tolerance_minus")
 	private BigDecimal toleranceMinus;
 
@@ -282,7 +284,13 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
+		if(commodity!=null){
+			this.commodity = commodity;
+			this.commodityId = commodity.getId();
+		}else{
+			this.commodity = null;
+			this.commodityId = null;
+		}
 	}
 
 	public String getResourceRef() {
@@ -598,6 +606,16 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setRequestLCIssueDate(Date requestLCIssueDate) {
 		this.requestLCIssueDate = requestLCIssueDate;
+	}
+	
+	
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	@Override

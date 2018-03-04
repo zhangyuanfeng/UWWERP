@@ -8,6 +8,7 @@ import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -20,12 +21,14 @@ import javax.persistence.Transient;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the contractresource database table.
  *
  */
 @Entity
+@EntityListeners({ ContractresourceListener.class })
 @Table(name = "contractresource_amend")
 @NamedQuery(name = "ContractresourceAmend.findAll", query = "SELECT c FROM ContractresourceAmend c")
 public class ContractresourceAmend implements Serializable {
@@ -52,10 +55,12 @@ public class ContractresourceAmend implements Serializable {
 	@JoinColumn(name = "contract_id")
 	private ContractAmend contractAmend;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
+	@Transient
 	private Commodity commodity;
 
+	@Column(name = "commodity_id")
+	private Integer commodityId;
+	
 	@Column(name = "tolerance_minus")
 	private BigDecimal toleranceMinus;
 
@@ -250,7 +255,13 @@ public class ContractresourceAmend implements Serializable {
 	}
 
 	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
+		if(commodity!=null){
+			this.commodity = commodity;
+			this.commodityId = commodity.getId();
+		}else{
+			this.commodity = null;
+			this.commodityId = null;
+		}
 	}
 
 	public String getResourceRef() {
@@ -443,6 +454,16 @@ public class ContractresourceAmend implements Serializable {
 
 	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
+	}
+	
+	
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice) {

@@ -4,12 +4,15 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.listener.CommodityTypicalValueListener;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the commodity_typical_value database table.
  * 
  */
 @Entity
+@EntityListeners({ CommodityTypicalValueListener.class })
 @Table(name = "commodity_typical_value")
 @NamedQuery(name = "CommodityTypicalValue.findAll", query = "SELECT c FROM CommodityTypicalValue c")
 public class CommodityTypicalValue implements Serializable, BaseEntity {
@@ -29,9 +32,11 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 	@Column(name = "min_value")
 	private String minValue;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
+	@Transient
 	private Commodity commodity;
+
+	@Column(name = "commodity_id")
+	private Integer commodityId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "parameter_code_id")
@@ -61,7 +66,22 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 	}
 
 	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
+		if(commodity!=null){
+			this.commodity = commodity;
+			this.commodityId = commodity.getId();
+		}else{
+			this.commodity = null;
+			this.commodityId = null;
+		}
+	}
+
+	
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	public PriceIndex getPriceComponent() {

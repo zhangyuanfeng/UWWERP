@@ -4,11 +4,15 @@ import java.math.BigDecimal;
 
 import javax.persistence.*;
 
+import com.bpt.listener.CommodityMarketValueAmendListener;
+import com.bpt.listener.ContractresourceListener;
+
 /**
  * The persistent class for the commodity_typical_value database table.
  * 
  */
 @Entity
+@EntityListeners({ CommodityMarketValueAmendListener.class })
 @Table(name = "commodity_market_value")
 @NamedQuery(name = "CommodityMarketValue.findAll", query = "SELECT c FROM CommodityMarketValue c")
 public class CommodityMarketValue {
@@ -26,9 +30,11 @@ public class CommodityMarketValue {
 	@Column(name = "discount")
 	private BigDecimal discount;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
+	@Transient
 	private Commodity commodity;
+
+	@Column(name = "commodity_id")
+	private Integer commodityId;
 
 	@Column(name = "lp_discount")
 	private BigDecimal lpDiscount;
@@ -82,7 +88,23 @@ public class CommodityMarketValue {
 	}
 
 	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
+		if(commodity!=null){
+			this.commodity = commodity;
+			this.commodityId = commodity.getId();
+		}else{
+			this.commodity = null;
+			this.commodityId = null;
+		}
+	}
+	
+	
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	public BigDecimal getLpDiscount() {

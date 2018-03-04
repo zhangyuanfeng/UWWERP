@@ -1,0 +1,16 @@
+CREATE TABLE `trade_record` (
+`id`  int NOT NULL AUTO_INCREMENT ,
+`commodity_id`  int NULL ,
+`trade_type`  int(255) NULL ,
+`trade_date`  datetime NULL ,
+`price`  double NULL ,
+`qty`  double NULL ,
+`trade_method`  int(255) NULL ,
+`settlement`  int(255) NULL ,
+`laycan_start`  datetime NULL ,
+`laycan_end`  datetime NULL ,
+`price_short`  varchar(255) NULL ,
+`port`  int(255) NULL ,
+PRIMARY KEY (`id`)
+)
+;
