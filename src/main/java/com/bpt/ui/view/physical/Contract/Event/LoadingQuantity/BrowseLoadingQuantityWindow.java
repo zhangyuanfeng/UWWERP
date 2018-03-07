@@ -88,7 +88,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		panel.setContent(mainLayout);
 
 		// 资源常规信息
-		resourceInfoCard = new ResourceInfoCard();
+		resourceInfoCard = new ResourceInfoCard(context);
 		mainLayout.addComponent(resourceInfoCard);
 
 		// 船、装港

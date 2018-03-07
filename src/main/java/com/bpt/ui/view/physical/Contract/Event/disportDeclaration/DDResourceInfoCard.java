@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
@@ -15,7 +17,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
-public class ResourceInfoCard extends CustomComponent {
+@Component
+public class DDResourceInfoCard extends CustomComponent {
 
 	private Label VesselValue;
 	private Label QuantityValue;
@@ -26,7 +29,9 @@ public class ResourceInfoCard extends CustomComponent {
 	@Autowired
 	private CommodityService commodityService;
 	
-	public ResourceInfoCard() {
+	public DDResourceInfoCard(@Autowired ApplicationContext context) {
+		
+		commodityService = context.getBean(CommodityService.class);
 		// gridview
 		GridLayout commodityInfo = new GridLayout(2, 7);
 		setCompositionRoot(commodityInfo);

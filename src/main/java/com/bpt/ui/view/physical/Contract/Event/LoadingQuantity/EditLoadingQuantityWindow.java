@@ -151,11 +151,11 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private final Logger logger = LoggerFactory.getLogger(EditLoadingQuantityWindow.class);
 
 	public EditLoadingQuantityWindow() {
-		initUI();
 	}
 
 	@PostConstruct
 	private void init() {
+		initUI();
 		initEvent();
 		initData();
 	}
@@ -370,7 +370,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		panel.setContent(mainLayout);
 
 		// 资源常规信息
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = context.getBean(ResourceInfoCard.class);
 		mainLayout.addComponent(resoruceInfoCard);
 
 		// 船信息

@@ -245,7 +245,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		// 资源常规信息
 
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = new ResourceInfoCard(context);
 		panel.addBodyContent(resoruceInfoCard);
 
 		// 船信息

@@ -83,7 +83,7 @@ public class BrowseVesselNominationView extends Window {
 		panel.setContent(main);
 
 		// 资源信息
-		resourceInfoCard = new ResourceInfoCard();
+		resourceInfoCard = new ResourceInfoCard(context);
 		main.addComponent(resourceInfoCard);
 
 		// 船信息

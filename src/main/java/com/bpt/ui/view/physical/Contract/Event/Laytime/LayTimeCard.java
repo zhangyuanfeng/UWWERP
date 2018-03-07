@@ -152,7 +152,7 @@ public class LayTimeCard extends CustomComponent {
 		setCompositionRoot(panel);
 
 		// 资源常规信息
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = new ResourceInfoCard(context);
 		panel.addBodyContent(resoruceInfoCard);
 
 		// 船信息
