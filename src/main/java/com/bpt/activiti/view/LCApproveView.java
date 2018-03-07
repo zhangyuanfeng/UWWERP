@@ -10,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.LCCardWraper;
@@ -45,7 +47,8 @@ public class LCApproveView extends CustomComponent {
 	private LCResourceService lcResourceService;
 	@Autowired
 	private ApplicationContext context;
-
+	@Autowired
+	private CommodityService commodityService;
 	private VerticalLayout mainLayout;
 
 	private Label resourceRefVal;
@@ -181,9 +184,10 @@ public class LCApproveView extends CustomComponent {
 
 				// 货种-LC
 				// 货种-LC
-				if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
-					commidity.append(resourceNameSet.size() > 0 ? "/" : "").append(tmp.getCommodity().getShortName());
-					resourceNameSet.add(tmp.getCommodity().getShortName());
+				Commodity commodity = commodityService.findById(tmp.getCommodityId());
+				if (!resourceNameSet.contains(commodity.getShortName())) {
+					commidity.append(resourceNameSet.size() > 0 ? "/" : "").append(commodity.getShortName());
+					resourceNameSet.add(commodity.getShortName());
 				}
 				// 船名-LC
 				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService

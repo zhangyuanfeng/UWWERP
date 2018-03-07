@@ -564,7 +564,7 @@ public class AddInvoiceWindow extends Window {
 							+ " already exists too.";
 					NotificationUtil.show(msg);
 
-					commodityValue.setValue(resource.getCommodity());
+					commodityValue.setValue( commodityService.findById(resource.getCommodityId()));
 					commodityValue.setEnabled(false);
 
 					incotermsValue.setValue(resource.getIncoterms());
@@ -1083,7 +1083,7 @@ public class AddInvoiceWindow extends Window {
 			String ref = resourceRefValue.getValue().trim().toUpperCase();
 			resource.setResourceRef(ref);
 
-			resource.setCommodity((Commodity) commodityValue.getValue());
+			resource.setCommodityId(((Commodity) commodityValue.getValue()).getId());
 			resource.setIncoterms((Item) incotermsValue.getValue());
 			resource.setQuantity(new BigDecimal("0"));
 			resource = contractresourceService.save(resource);

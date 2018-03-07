@@ -28,7 +28,6 @@ import com.bpt.listener.ContractresourceListener;
  *
  */
 @Entity
-@EntityListeners({ ContractresourceListener.class })
 @Table(name = "contractresource_amend")
 @NamedQuery(name = "ContractresourceAmend.findAll", query = "SELECT c FROM ContractresourceAmend c")
 public class ContractresourceAmend implements Serializable {
@@ -54,9 +53,6 @@ public class ContractresourceAmend implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
 	private ContractAmend contractAmend;
-
-	@Transient
-	private Commodity commodity;
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -250,19 +246,6 @@ public class ContractresourceAmend implements Serializable {
 		this.priceFormula = priceFormula;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
-	}
 
 	public String getResourceRef() {
 		return resourceRef;
@@ -625,11 +608,6 @@ public class ContractresourceAmend implements Serializable {
 			if (other.balQty != null)
 				return false;
 		} else if (!balQty.equals(other.balQty))
-			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
 			return false;
 		if (contractAmend == null) {
 			if (other.contractAmend != null)

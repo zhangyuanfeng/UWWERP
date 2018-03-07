@@ -12,7 +12,6 @@ import com.bpt.listener.ContractresourceListener;
  * 
  */
 @Entity
-@EntityListeners({ CommodityMarketValueAmendListener.class })
 @Table(name = "commodity_market_value")
 @NamedQuery(name = "CommodityMarketValue.findAll", query = "SELECT c FROM CommodityMarketValue c")
 public class CommodityMarketValue {
@@ -30,8 +29,6 @@ public class CommodityMarketValue {
 	@Column(name = "discount")
 	private BigDecimal discount;
 
-	@Transient
-	private Commodity commodity;
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -83,21 +80,6 @@ public class CommodityMarketValue {
 		this.discount = discount;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
-	}
-	
-	
 
 	public Integer getCommodityId() {
 		return commodityId;

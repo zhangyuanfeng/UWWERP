@@ -15,12 +15,14 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -36,6 +38,8 @@ public class ConfirmationReceipt {
 	private BLResourceMappingService blResourceMappingService;
 	@Autowired
     private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private CommodityService commodityService;
 	
 	public Map<String, Object> getConfig(BLTransfer bLTransfer) {
 		// 将信息转换称Map
@@ -128,8 +132,9 @@ public class ConfirmationReceipt {
 				else
 					arr[1] = contractResource.getResourceRef();
 				arr[2] = "";
-				if (contractResource.getCommodity() != null)
-					arr[2] = contractResource.getCommodity().getName();
+				Commodity commodity = commodityService.findById(contractResource.getCommodityId());
+				if (commodity != null)
+					arr[2] = commodity.getName();
 				
 				arr[3] = "";
 				

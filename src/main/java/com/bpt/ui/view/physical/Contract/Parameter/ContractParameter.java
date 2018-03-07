@@ -25,6 +25,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourceComponentPenalty;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceIndexService;
@@ -72,7 +73,9 @@ public class ContractParameter extends CustomComponent {
 	private ResourceComponentPenaltyService resourceComponentPenaltyService;
 	@Autowired
 	private ApplicationContext context;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	private BeanItemContainer<ResourceComponent> container;
 	// 资源组成
 	private List<ResourceComponent> resourceComponents = new ArrayList<>();
@@ -439,7 +442,7 @@ public class ContractParameter extends CustomComponent {
 			if (resourceComponent.getId() != null) {
 				// 判断此删除对象在典型值表中有无数据，存在即不能被删除
 				CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService
-						.findByCommodityAndPriceComponent(resourceComponent.getContractresource().getCommodity(),
+						.findByCommodityIdAndPriceComponent(resourceComponent.getContractresource().getCommodityId(),
 								resourceComponent.getPriceComponent());
 				if (commodityTypicalValue != null || cpName.equals("WMT") || cpName.equals("MT")
 						|| cpName.equals("DMT")) {

@@ -19,7 +19,6 @@ public class CommodityTypicalValueListener {
 	 @PostLoad    
 	 public void auditCounterParty(CommodityTypicalValue commodityTypicalValue) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
-	        commodityTypicalValue.setCommodity(comodityRepository.findById(commodityTypicalValue.getCommodityId()));
 	 }
 	 
 }

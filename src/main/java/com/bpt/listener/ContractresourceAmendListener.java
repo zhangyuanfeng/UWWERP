@@ -16,7 +16,6 @@ public class ContractresourceAmendListener {
 	 @PostLoad    
 	 public void auditCounterParty(ContractresourceAmend contractresource) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
-	        contractresource.setCommodity(comodityRepository.findById(contractresource.getCommodityId()));
 	 }
 	 
 }

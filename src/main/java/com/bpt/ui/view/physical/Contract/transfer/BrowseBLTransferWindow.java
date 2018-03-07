@@ -25,6 +25,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
@@ -66,7 +67,9 @@ public class BrowseBLTransferWindow extends Window {
 	private ApplicationContext context;
 	@Autowired
 	private FtpService ftpService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	private Label transferRefValue;
 	private Label contractRefValue;
 	private Label operationUserValue;
@@ -115,7 +118,7 @@ public class BrowseBLTransferWindow extends Window {
 		for (BLTransferMapping map : maps) {
 			BLResourceMapping bl = blResourceMappingService.findByLadingbill(map.getLadingBillId());
 			if (bl != null && bl.getContractResource() != null) {
-				map.setCommodity(bl.getContractResource().getCommodity());
+				map.setCommodity(commodityService.findById(bl.getContractResource().getCommodityId()));
 
 				List<ContractShipmentEvent> mvList = contractShipmentEventService
 						.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);

@@ -14,6 +14,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -61,7 +62,8 @@ public class AddLCAmendResourceWindow  extends Window{
 	// 2017-02-21 BE-49
 	private ComboBox contractComboBox;
 	private Set<Integer> existSet;
-	
+	@Autowired
+	private CommodityService commodityService;
 	public AddLCAmendResourceWindow(@Autowired ApplicationContext context, Contract contract,EditLCAmendResourceWindow editLCAmendResourceWindow)  {  
 		super(); // Set window caption			
 		center();
@@ -205,7 +207,7 @@ public class AddLCAmendResourceWindow  extends Window{
 			
 			Label contractRef = new Label(resourceDetail.getContract().getContractId());
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
-			Label brand = new Label(resourceDetail.getCommodity().getName());
+			Label brand = new Label(commodityService.findById(resourceDetail.getCommodityId()).getName());
 			Label quantity = new Label(NumberUtils.bigDecimalToString(resourceDetail.getQuantity()));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);

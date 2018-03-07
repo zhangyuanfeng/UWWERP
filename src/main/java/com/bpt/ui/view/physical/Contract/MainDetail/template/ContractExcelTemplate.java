@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.util.FileUtil;
@@ -48,6 +49,8 @@ public class ContractExcelTemplate implements ContractTemplate {
 	private ApplicationContext context;
 	@Autowired
 	private FtpService ftpService;	
+	@Autowired
+	private CommodityService commodityService;
 	
 	private final Logger logger = LoggerFactory.getLogger(ContractExcelTemplate.class);
 
@@ -80,7 +83,7 @@ public class ContractExcelTemplate implements ContractTemplate {
 			Map<String, String> commodity = new HashMap<>();
 			commodityList.add(commodity);
 			commodity.put("${ResourceNo}", resource.getResourceRef());
-			commodity.put("${Commodity}", resource.getCommodity().getName());
+			commodity.put("${Commodity}", commodityService.findById(resource.getCommodityId()).getName());
 			commodity.put("${Quantity}", resource.getQuantity().toString());
 		}
 

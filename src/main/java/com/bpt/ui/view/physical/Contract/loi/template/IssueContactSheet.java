@@ -30,6 +30,7 @@ import com.bpt.entity.Loi;
 import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
@@ -56,7 +57,8 @@ public class IssueContactSheet {
     private HistoryService historyService;
     @Autowired
     private ApplicationConfiguration applicationConfiguration;
-	
+	@Autowired
+	private CommodityService commodityService;
 	public Map<String, String> getConfig(Loi loi) {
 		// 将信息转换称Map
 		Map<String, String> loiMain = new HashMap<>();
@@ -77,7 +79,7 @@ public class IssueContactSheet {
 		
 		Contractresource resource = new Contractresource();// loi.getResource();
 		if (resource != null) {
-			loiMain.put("${commodity}", resource.getCommodity().getName());
+			loiMain.put("${commodity}", commodityService.findById(resource.getCommodityId()).getName());
 		} else {
 			resource = new Contractresource();
 			resource.setId(0);

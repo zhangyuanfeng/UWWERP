@@ -10,6 +10,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
@@ -20,6 +21,7 @@ import com.bpt.entity.EmailLog;
 import com.bpt.entity.Item;
 import com.bpt.entity.Port;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -56,7 +58,9 @@ public class EmailDataSourceHelper {
 	private CompanyService companyService;
 	@Autowired
 	private ContractresourceService contractresourceService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
 	// 用于意向、合同中的资源，同船的放到一起
@@ -83,8 +87,9 @@ public class EmailDataSourceHelper {
 				}
 
 				for (Contractresource sameShipResource : sameShipResources) {
+					Commodity commodity = commodityService.findById(sameShipResource.getCommodityId());
 					// 商品
-					buffer.append(sameShipResource.getCommodity().getCnName());
+					buffer.append(commodity.getCnName());
 					// 资源号
 					buffer.append("/");
 					buffer.append(sameShipResource.getResourceRef());
@@ -103,16 +108,17 @@ public class EmailDataSourceHelper {
 				List<String> content = new ArrayList<>();
 
 				for (Contractresource sameShipResource : sameShipResources) {
+					Commodity commodity = commodityService.findById(sameShipResource.getCommodityId());
 					// 资源号
 					content.add("1.资源编号：" + sameShipResource.getResourceRef());
 					// 船舶名称
 					content.add("2.船舶名称：" + vessel);
 					// 货物名称
-					content.add("3.货物名称：" + sameShipResource.getCommodity().getName() + "	"
-							+ sameShipResource.getCommodity().getCnName());
+					content.add("3.货物名称：" + commodity.getName() + "	"
+							+ commodity.getCnName());
 					// 典型值
 					List<CommodityTypicalValue> typicalValues = commodityTypicalValueService
-							.findByCommodity(sameShipResource.getCommodity());
+							.findByCommodity(commodity);
 					StringBuffer typicalValueBuffer = new StringBuffer();
 					for (CommodityTypicalValue typicalValue : typicalValues) {
 						typicalValueBuffer.append(typicalValue.getPriceComponent().getComponentName());
@@ -227,11 +233,12 @@ public class EmailDataSourceHelper {
 					else
 						buffer.append("船资料+预保：");
 				}
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 船名
 				buffer.append(vesselName);
 				// 商品
 				buffer.append("/");
-				buffer.append(resource.getCommodity().getName());
+				buffer.append(commodity.getName());
 				// 数量
 				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
@@ -253,17 +260,17 @@ public class EmailDataSourceHelper {
 				insuredAmountBuffer.append("(+");
 				insuredAmountBuffer.append("10");
 				insuredAmountBuffer.append("%)");
-
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				content.add(insuredAmountBuffer.toString());
 				// 资源编号
 				content.add("1.资源编号：" + resource.getResourceRef());
 				// 船舶名称
 				content.add("2.船舶名称：" + vesselName);
 				// 货物名称
-				content.add("3.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("3.货物名称：" + commodity.getName() + " " + commodity.getCnName());
 				// 典型值
 				List<CommodityTypicalValue> typicalValues = commodityTypicalValueService
-						.findByCommodity(resource.getCommodity());
+						.findByCommodity(commodity);
 				StringBuffer typicalValueBuffer = new StringBuffer();
 				for (CommodityTypicalValue typicalValue : typicalValues) {
 					typicalValueBuffer.append(typicalValue.getPriceComponent().getComponentName());
@@ -399,8 +406,9 @@ public class EmailDataSourceHelper {
 					buffer.append(events.get(0).getVessel().getName());
 					buffer.append("/");
 				}
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 商品
-				buffer.append(resource.getCommodity().getName());
+				buffer.append(commodity.getName());
 				// 数量
 				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
@@ -458,8 +466,9 @@ public class EmailDataSourceHelper {
 				// 船名
 				buffer.append(vessel);
 				// 商品
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				buffer.append("/");
-				buffer.append(resource.getCommodity().getName());
+				buffer.append(commodity.getName());
 				// 数量
 				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
@@ -478,9 +487,10 @@ public class EmailDataSourceHelper {
 				content.add("1.资源编号：" + resource.getResourceRef());
 				// 船舶名称
 
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				content.add("2.船舶名称：" + vessel);
 				// 货物名称
-				content.add("3.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("3.货物名称：" + commodity.getName() + " " + commodity.getCnName());
 				// 典型值
 
 				StringBuffer loadValueBuffer = new StringBuffer();
@@ -566,12 +576,12 @@ public class EmailDataSourceHelper {
 				StringBuffer buffer = new StringBuffer();
 
 				buffer.append("CIQ更新：");
-
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 船名
 				buffer.append(vessel);
 				// 商品
 				buffer.append("/");
-				buffer.append(resource.getCommodity().getName());
+				buffer.append(commodity.getName());
 				// 数量
 				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
@@ -589,10 +599,10 @@ public class EmailDataSourceHelper {
 				// 资源号
 				content.add("1.资源编号：" + resource.getResourceRef());
 				// 船舶名称
-
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				content.add("2.船舶名称：" + vessel);
 				// 货物名称
-				content.add("3.货物名称：" + resource.getCommodity().getName() + " " + resource.getCommodity().getCnName());
+				content.add("3.货物名称：" + commodity.getName() + " " + commodity.getCnName());
 				// 典型值
 
 				StringBuffer loadValueBuffer = new StringBuffer();
@@ -676,7 +686,8 @@ public class EmailDataSourceHelper {
 				buffer.append(vessel);
 				// 商品
 				buffer.append("/");
-				buffer.append(resource.getCommodity().getName());
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
+				buffer.append(commodity.getName());
 				// 数量
 				buffer.append("/");
 				buffer.append(FormatUtil.formatBigDecimal(resource.getQuantity()));
@@ -767,9 +778,11 @@ public class EmailDataSourceHelper {
 				List<String> content = new ArrayList<>();
 				// 船舶名称
 				content.add("1.Vessel Name：" + vessel);
+
+				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 货物名称
-				content.add("2.Commodity Name：" + resource.getCommodity().getName() + " "
-						+ resource.getCommodity().getCnName());
+				content.add("2.Commodity Name：" + commodity.getName() + " "
+						+ commodity.getCnName());
 				// 货物重量
 				StringBuffer weight = new StringBuffer();
 				weight.append("3.Commodity Quantity：");

@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import com.bpt.entity.InvPostingEntry;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -22,6 +24,7 @@ import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDef
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
 import com.constant.CompanyEnum;
@@ -30,6 +33,9 @@ import com.constant.ItemEnum;
 public class FinIntegrationUtil {
 	private static String EXCLUSIVE_WILDCART = "*";
 	
+	@Autowired
+	private static CommodityService commodityService;
+
 	public static String getPayRecDocType(ContractPayment cp, ContractInvoice ci){
 		
 		String ret = null;
@@ -334,7 +340,7 @@ public class FinIntegrationUtil {
 		String incoterm = cc.getContractresource().getIncoterms().getName();
 		String type = null;
 		String buySell = d.getRoleId()==1?"Buy":"Sale";
-		String brand = cc.getContractresource().getCommodity().getGroup().getName();
+		String brand = commodityService.findById(cc.getContractresource().getCommodityId()).getGroup().getName();
 		if(brand.toUpperCase().startsWith("IRON ORE")){
 			brand = "Iron Ore";
 		}
@@ -356,7 +362,7 @@ public class FinIntegrationUtil {
 			supplierCp = "CSN";
 		}
 		
-		String productOrigin = cc.getContractresource().getCommodity().getCountry().getName();
+		String productOrigin = commodityService.findById(cc.getContractresource().getCommodityId()).getCountry().getName();
 		
 		if(incoterm.equalsIgnoreCase("FOB")){ // freight invoices may be come under CFR. But it will be considered as commodity cost
 			if(cc.getCostType().getItemGroup().getGroupName().equalsIgnoreCase("Commodity Cost Type")){

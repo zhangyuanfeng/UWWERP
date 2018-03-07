@@ -12,7 +12,6 @@ import com.bpt.listener.ContractresourceListener;
  * 
  */
 @Entity
-@EntityListeners({ CommodityTypicalValueListener.class })
 @Table(name = "commodity_typical_value")
 @NamedQuery(name = "CommodityTypicalValue.findAll", query = "SELECT c FROM CommodityTypicalValue c")
 public class CommodityTypicalValue implements Serializable, BaseEntity {
@@ -31,9 +30,6 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 
 	@Column(name = "min_value")
 	private String minValue;
-
-	@Transient
-	private Commodity commodity;
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -59,20 +55,6 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 
 	public void setStandardValue(String standardValue) {
 		this.standardValue = standardValue;
-	}
-
-	public Commodity getCommodity() {
-		return this.commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
 	}
 
 	
@@ -142,11 +124,6 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		CommodityTypicalValue other = (CommodityTypicalValue) obj;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
-			return false;
 		if (id == null) {
 			if (other.id != null)
 				return false;

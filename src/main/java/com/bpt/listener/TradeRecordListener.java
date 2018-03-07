@@ -18,7 +18,6 @@ public class TradeRecordListener {
 	 @PostLoad    
 	 public void auditCounterParty(TradeRecord tradeRecord) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
-	        tradeRecord.setCommodity(comodityRepository.findById(tradeRecord.getCommodityId()));
 	 }
 	 
 }

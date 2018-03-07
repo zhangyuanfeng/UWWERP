@@ -25,6 +25,7 @@ import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.ResourcePriceQpAmend;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractAmendService;
 import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractService;
@@ -118,6 +119,8 @@ public class ContractApproveView extends CustomComponent {
 	private ResourcePriceQPService resourcePriceQPService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private CommodityService commodityService;
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
 
@@ -1017,14 +1020,14 @@ public class ContractApproveView extends CustomComponent {
 		Label CommodityValue = new Label();
 		CommodityValue.setContentMode(ContentMode.HTML);
 		String commodityTxt = "";
-		if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null) {
-			commodityTxt = resourceItem.getCommodity().getGroup().getName();
+		
+		if (resourceItem.getCommodityId() != null) {
+			commodityTxt = commodityService.findById(resourceItem.getCommodityId()).getGroup().getName();
 			// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
 		}
 
-		if (amendResource != null && amendResource.getCommodity() != null
-				&& amendResource.getCommodity().getGroup() != null && !commodityTxt.equals("")) {
-			commodityTxt = this.getAmend(commodityTxt, amendResource.getCommodity().getGroup().getName());
+		if (amendResource != null && amendResource.getCommodityId() != null && !commodityTxt.equals("")) {
+			commodityTxt = this.getAmend(commodityTxt, commodityService.findById(amendResource.getCommodityId()).getGroup().getName());
 		}
 
 		CommodityValue.setValue(commodityTxt);
@@ -1039,11 +1042,11 @@ public class ContractApproveView extends CustomComponent {
 		String txt = "";
 		String amendTxt = "";
 
-		if (resourceItem.getCommodity() != null) {
-			txt = resourceItem.getCommodity().getName();
+		if (resourceItem.getCommodityId() != null) {
+			txt = commodityService.findById(resourceItem.getCommodityId()).getName();
 			amendTxt = "";
-			if (amendResource != null && amendResource.getCommodity() != null) {
-				amendTxt = amendResource.getCommodity().getName();
+			if (amendResource != null && amendResource.getCommodityId() != null) {
+				amendTxt = commodityService.findById(amendResource.getCommodityId()).getName();
 			}
 			BrandValue.setValue(this.getAmend(txt, amendTxt));
 		}
@@ -1053,7 +1056,7 @@ public class ContractApproveView extends CustomComponent {
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN + ":");
 		commodityNameCn.addStyleName("erp-control-label");
 		Label commodityNameCnValue = new Label(
-				resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
+				resourceItem.getCommodityId() == null ? "" : commodityService.findById(resourceItem.getCommodityId()).getCnName());
 		commodityNameCnValue.addStyleName("erp-form-control");
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");

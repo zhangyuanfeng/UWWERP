@@ -31,6 +31,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -143,6 +144,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private CommodityService commodityService;
 	private LCResourceService lcResourceService;
 	private int j;
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
@@ -599,7 +602,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 					resourceNoSet.add(tmp.getResourceRef());
 				}
 				// 货种-LC
-				commidityName = tmp.getCommodity().getShortName();
+				commidityName = commodityService.findById(tmp.getCommodityId()).getShortName();
 				// 船名-LC
 				List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
 						.findByContractresourceAndEventId(tmp,

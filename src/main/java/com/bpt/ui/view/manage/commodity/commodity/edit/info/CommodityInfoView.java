@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.service.CommodityService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
@@ -41,7 +42,8 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 	public final static String COMMODITY_INFO_VIEW = "commodityInfoView";
 
 	private CommodityViewPresenter presenter;
-
+	@Autowired
+	private CommodityService commodityService;
 	private ApplicationContext context;
 
 	private Label group;
@@ -197,7 +199,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				CommodityTypicalValue typicalValue = (CommodityTypicalValue) itemId;
-				return new Label(typicalValue.getCommodity().getName());
+				return new Label(commodityService.findById(typicalValue.getCommodityId()).getName());
 			}
 		});
 
@@ -324,7 +326,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 						typicalValueWindow);
 
 				CommodityTypicalValue typicalValue = new CommodityTypicalValue();
-				typicalValue.setCommodity(presenter.getCommodity());
+				typicalValue.setCommodityId(presenter.getCommodity().getId());
 
 				typicalValuePresenter.open(typicalValue);
 				UI.getCurrent().addWindow(typicalValueWindow);

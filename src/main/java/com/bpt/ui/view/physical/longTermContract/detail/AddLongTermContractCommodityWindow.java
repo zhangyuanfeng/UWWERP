@@ -174,7 +174,7 @@ public class AddLongTermContractCommodityWindow extends Window {
 						LongTermContractCommodity longTermContractCommodity = new LongTermContractCommodity();
 						
 						longTermContractCommodity.setLongTermContract(longTermContract);
-						longTermContractCommodity.setCommodity(selectCommodityList.get(id));
+						longTermContractCommodity.setCommodityId(selectCommodityList.get(id).getId());
 						longTermContractCommodity.setQuantity(NumberUtils.toBigDecimal(quantityTxt.getValue()));
 						
 						longTermContractCommodityService.save(longTermContractCommodity);

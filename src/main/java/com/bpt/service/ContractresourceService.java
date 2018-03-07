@@ -132,7 +132,8 @@ public class ContractresourceService {
 	
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
-	
+	@Autowired
+	private CommodityService commodityService;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -407,7 +408,7 @@ public class ContractresourceService {
 			if (priceForcast != null) {
 				if (resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					CommodityMarketValue marketValue = commodityMarketValueService
-							.findByCommodity(resource.getCommodity());
+							.findByCommodityId(resource.getCommodityId());
 					if (marketValue != null) {
 						countMktPrice(priceForcast, marketValue);
 					}
@@ -704,7 +705,7 @@ public class ContractresourceService {
 						.findByCounterpartyResourceId(resource.getId());
 				if (resourceList.size() == 0) {
 					CommodityMarketValue marketValue = commodityMarketValueService
-							.findByCommodity(resource.getCommodity());
+							.findByCommodityId(resource.getCommodityId());
 					if (marketValue != null) {
 						countMktPrice(priceForcast, marketValue);
 					}
@@ -863,7 +864,7 @@ public class ContractresourceService {
 		}
 
 		if (loadDate != null) {
-			Country country = resource.getCommodity().getCountry();
+			Country country = commodityService.findById(resource.getCommodityId()).getCountry();
 			if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
 					|| country.getName().equalsIgnoreCase("PERU")) {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();

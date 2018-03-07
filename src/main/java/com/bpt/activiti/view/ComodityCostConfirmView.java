@@ -6,6 +6,8 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.constant.StringConstants;
@@ -29,6 +31,9 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Label resourceRefVal;
 	private Label vesselVal;
 	private Label commidityVal;
+	
+	@Autowired
+	private CommodityService commodityService;
 	
 	private Button btnChain;
 	
@@ -119,7 +124,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 			else
 				resourceRefNo = contractCost.getContractresource().getResourceRef();
 			// 货 种 -Cost
-			commidityName = contractCost.getContractresource().getCommodity().getShortName();
+			commidityName = commodityService.findById(contractCost.getContractresource().getCommodityId()).getShortName();
 			// 船 名-Cost
 			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
 					.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");

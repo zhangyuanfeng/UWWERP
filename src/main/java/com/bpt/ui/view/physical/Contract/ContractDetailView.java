@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
@@ -24,6 +25,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
@@ -110,6 +112,9 @@ public class ContractDetailView extends Window {
 
 	private VerticalLayout commodityLayout;
 	private FtpService ftpService;
+	
+	@Autowired
+	private CommodityService commodityService;
 
 	public ContractDetailView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -611,12 +616,13 @@ public class ContractDetailView extends Window {
 				// ************* Line 1 *****************
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+				Label CommodityValue = new Label(commodity.getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(commodity.getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************

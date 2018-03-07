@@ -1,6 +1,9 @@
 package com.bpt.ui.view.manage.commodity.typical.query;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.service.CommodityService;
 import com.bpt.ui.view.manage.commodity.typical.edit.EditTypicalValueView;
 import com.bpt.ui.view.manage.commodity.typical.edit.EditTypicalValueViewImpl;
 import com.vaadin.server.ThemeResource;
@@ -18,7 +21,9 @@ public class TypicalValueCard extends CustomComponent {
 	private HorizontalLayout panel;
 	private Integer id;
 	private VerticalLayout mainlay;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public TypicalValueCard(CommodityTypicalValue typicalValue) {
 		this.id = typicalValue.getId();
 		initUI(typicalValue);
@@ -38,7 +43,7 @@ public class TypicalValueCard extends CustomComponent {
 		mainlay.addComponent(modluleLabel);
 		
 		// 描述
-		Label descriptionLabel = new Label(typicalValue.getCommodity().getName());
+		Label descriptionLabel = new Label(commodityService.findById(typicalValue.getCommodityId()).getName());
 		descriptionLabel.addStyleName("erp-manage-card-desc");
 		mainlay.addComponent(descriptionLabel);
 		

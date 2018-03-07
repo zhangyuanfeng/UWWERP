@@ -190,7 +190,7 @@ public class CommodityMarketValueWindow extends Window {
 				return;
 			}
 
-			commodityMarketValue.setCommodity((Commodity) commodityValue.getValue());
+			commodityMarketValue.setCommodityId(((Commodity) commodityValue.getValue()).getId());
 			commodityMarketValue.setPriceFormule(priceFormuleValue.getValue());
 			//
 			if (premiumValue.getValue().isEmpty())
@@ -233,7 +233,7 @@ public class CommodityMarketValueWindow extends Window {
 	public void initData(CommodityMarketValue commodityMarketValue) {
 		this.commodityMarketValue = commodityMarketValue;
 
-		commodityValue.setValue(commodityMarketValue.getCommodity());
+		commodityValue.setValue(commodityService.findById(commodityMarketValue.getCommodityId()));
 		if (commodityMarketValue.getPriceFormule() != null)
 			priceFormuleValue.setValue(commodityMarketValue.getPriceFormule());
 		if (commodityMarketValue.getPremium() != null)

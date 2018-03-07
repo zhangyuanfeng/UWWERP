@@ -16,6 +16,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TradeRecord;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemGroupService;
@@ -74,7 +75,8 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private TradeRecordService tradeRecordService;
-
+	@Autowired
+	private CommodityService commodityService;
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<TradeRecord> container;
 	private Button addBtn;
@@ -138,7 +140,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TradeRecord item = (TradeRecord) itemId;
-				return item.getCommodity().getCnName();
+				return commodityService.findById(item.getCommodityId()).getCnName();
 			}
 		});
 		

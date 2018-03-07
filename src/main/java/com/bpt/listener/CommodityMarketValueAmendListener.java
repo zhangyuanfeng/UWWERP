@@ -18,7 +18,6 @@ public class CommodityMarketValueAmendListener {
 	 @PostLoad    
 	 public void auditCounterParty(CommodityMarketValue commodityMarketValue) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
-	        commodityMarketValue.setCommodity(comodityRepository.findById(commodityMarketValue.getCommodityId()));
 	 }
 	 
 }

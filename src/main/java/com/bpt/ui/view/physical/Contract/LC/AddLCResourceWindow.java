@@ -11,10 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -61,6 +63,9 @@ public class AddLCResourceWindow extends Window {
 	private List<Contractresource> ResourceList;
 	
 	private Letterofcredit lc;
+	
+	@Autowired
+	private CommodityService commodityService;
 	
 	// 2017-02-21 BE-49
 	private ComboBox contractComboBox;
@@ -213,8 +218,9 @@ public class AddLCResourceWindow extends Window {
 			Label contractRef = new Label(resourceDetail.getContract().getContractId());
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
 			Label brand = new Label();
-			if (resourceDetail.getCommodity() != null)
-				brand.setValue(resourceDetail.getCommodity().getName());
+			Commodity commodity = commodityService.findById(resourceDetail.getCommodityId());
+			if (commodity != null)
+				brand.setValue(commodity.getName());
 			Label quantity = new Label("0.0");
 			if (resourceDetail.getQuantity() != null)
 				quantity.setValue(FormatUtil.formatBigDecimal(resourceDetail.getQuantity()));

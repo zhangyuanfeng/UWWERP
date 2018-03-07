@@ -24,6 +24,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.FtpService;
@@ -92,7 +93,8 @@ public class LongTermContractApproveView extends CustomComponent {
 	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private FtpService ftpService;
-
+	@Autowired
+	private CommodityService commodityService;
 	@Autowired
 	private ApplicationContext context;
 
@@ -821,10 +823,10 @@ public class LongTermContractApproveView extends CustomComponent {
 		if (!ObjectUtils.isEmpty(longTermContractCommodityList)) {
 			int num = 1;
 			for (LongTermContractCommodity longTermContractCommodity : longTermContractCommodityList) {
-				if (longTermContractCommodity.getCommodity() == null)
+				if (longTermContractCommodity.getCommodityId() == null)
 					continue;
 
-				Commodity commodity = longTermContractCommodity.getCommodity();
+				Commodity commodity = commodityService.findById(longTermContractCommodity.getCommodityId());
 
 				selectCommodityIdSet.add(commodity.getId());
 

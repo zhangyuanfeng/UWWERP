@@ -37,6 +37,7 @@ import com.bpt.entity.LongTermContractAmend;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractStatusService;
@@ -131,7 +132,9 @@ public class LongTermContractDetailView extends CustomComponent {
 	private FtpService ftpService;
 	@Autowired
 	private ActivityControlService activityControlService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	private VerticalLayout mainLayout;
 	private GridLayout infoGrid;
 
@@ -1442,12 +1445,12 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (!ObjectUtils.isEmpty(longTermContractCommodityList)) {
 			int num = 1;
 			for (LongTermContractCommodity longTermContractCommodity : longTermContractCommodityList) {
-				if (longTermContractCommodity.getCommodity() == null)
+				if (longTermContractCommodity.getCommodityId() == null)
 					continue;
 
-				Commodity commodity = longTermContractCommodity.getCommodity();
+				Commodity commodity = commodityService.findById(longTermContractCommodity.getCommodityId());
 
-				selectCommodityIdSet.add(commodity.getId());
+				selectCommodityIdSet.add(longTermContractCommodity.getCommodityId());
 
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();

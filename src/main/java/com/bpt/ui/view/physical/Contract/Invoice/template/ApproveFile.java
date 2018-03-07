@@ -36,6 +36,7 @@ import com.bpt.entity.Ship;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -76,7 +77,8 @@ public class ApproveFile {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private PriceIndexService priceComponentService;
-
+	@Autowired
+	private CommodityService commodityService;
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
 
@@ -286,8 +288,8 @@ public class ApproveFile {
 			main.put("${dischargePort}", StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase());
 
 		Commodity commodity = new Commodity();
-		if (contractresource.getCommodity() != null)
-			commodity = contractresource.getCommodity();
+		if (contractresource.getCommodityId() != null)
+			commodity = commodityService.findById(contractresource.getCommodityId());
 
 		main.put("${commodityName}", StringUtils.ObjectToString(commodity.getName()));
 

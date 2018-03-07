@@ -2,7 +2,11 @@ package com.bpt.ui.view.physical.Contract.Event;
 
 import java.text.SimpleDateFormat;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.CommodityService;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
@@ -23,6 +27,9 @@ public class ResourceInfoCard extends CustomComponent {
 	private Label resourceRefValue;
 	private Label BrandValue;
 
+	@Autowired
+	private CommodityService commodityService;
+	
 	public ResourceInfoCard() {
 
 		// gridview
@@ -114,10 +121,10 @@ public class ResourceInfoCard extends CustomComponent {
 	public void init(Contractresource resource) {
 
 		SimpleDateFormat fomater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-
-		CommodityValue.setValue(resource.getCommodity().getGroup().getName());
+		Commodity commodity = commodityService.findById(resource.getCommodityId());
+		CommodityValue.setValue(commodity.getGroup().getName());
 		resourceRefValue.setValue(resource.getResourceRef());
-		BrandValue.setValue(resource.getCommodity().getName());
+		BrandValue.setValue(commodity.getName());
 		contractRefValue.setValue(resource.getContract().getContractId());
 		QuantityValue.setValue(NumberUtils.bigDecimalToString(resource.getQuantity()));
 		Tolerance.setValue("+" + NumberUtils.bigDecimalToString(resource.getTolerancePlus()) + "%/-"

@@ -36,6 +36,7 @@ import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
@@ -99,7 +100,8 @@ public class AddBLTransferWindow extends Window {
 	private FtpService ftpService;
 	@Autowired
 	private ActivityControlService acService;
-
+	@Autowired
+	private CommodityService commodityService;
 	private TextField transferRefValue;
 	private Label contractRefValue;
 	private ComboBox paymentStageValue;
@@ -707,7 +709,7 @@ public class AddBLTransferWindow extends Window {
 			blTransferMapping.setBlTransferId(bLTransfer);
 
 			if (ladingbill.getResource() != null)
-				blTransferMapping.setCommodity(ladingbill.getResource().getCommodity());
+				blTransferMapping.setCommodity(commodityService.findById(ladingbill.getResource().getCommodityId()));
 			blTransferMapping.setVessel(ladingbill.getVessel());
 
 			blTransferMappingList.add(blTransferMapping);

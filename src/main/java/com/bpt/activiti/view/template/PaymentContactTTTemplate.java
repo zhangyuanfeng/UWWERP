@@ -36,6 +36,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
@@ -61,7 +62,8 @@ public class PaymentContactTTTemplate implements StreamSource {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private FtpService ftpService;
-
+	@Autowired
+	private CommodityService commodityService;
 	private final Logger logger = LoggerFactory.getLogger(PaymentContactTTTemplate.class);
 
 	public void initData(ContractPayment contractPayment, String templateName) {
@@ -117,7 +119,7 @@ public class PaymentContactTTTemplate implements StreamSource {
 				// 费用可能是对整个合同，也可只是针对合同中某个明细开的
 				if (contractresource != null) {
 					resourceRefSet.add(contractresource.getResourceRef());
-					commodityNameSet.add(contractresource.getCommodity().getName());
+					commodityNameSet.add(commodityService.findById(contractresource.getCommodityId()).getName());
 
 					// 根据资源查找资源的提单
 					List<Ladingbill> ladingbills = bLResourceMappingService.findBLByResource(contractresource);

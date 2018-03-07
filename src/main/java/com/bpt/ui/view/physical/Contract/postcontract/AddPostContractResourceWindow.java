@@ -849,7 +849,7 @@ public class AddPostContractResourceWindow extends Window {
 			return;
 		}
 
-		resourceItem.setCommodity((Commodity) BrandValue.getValue());
+		resourceItem.setCommodityId(((Commodity) BrandValue.getValue()).getId());
 		resourceItem.setQuantity(NumberUtils.toBigDecimal(QuantityValue.getValue()));
 		resourceItem.setBalQty(NumberUtils.toBigDecimal(QuantityValue.getValue()));
 		resourceItem.setTolerancePlus(NumberUtils.toBigDecimal(TolerPlusValue.getValue()));
@@ -947,7 +947,7 @@ public class AddPostContractResourceWindow extends Window {
 			resourceItem = contractresourceService.save(resourceItem);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-					.findByCommodity(resourceItem.getCommodity());
+					.findByCommodityId(resourceItem.getCommodityId());
 
 			// boolean water = false;
 			BigDecimal waterValue = new BigDecimal(0);
@@ -1078,7 +1078,7 @@ public class AddPostContractResourceWindow extends Window {
 					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-					.findByCommodity(resourceItem.getCommodity());
+					.findByCommodityId(resourceItem.getCommodityId());
 
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
@@ -1295,15 +1295,15 @@ public class AddPostContractResourceWindow extends Window {
 			// AllcateAmount.setVisible(false);
 			// AllcateAmountValue.setVisible(false);
 		}
-
-		if (resourceItem.getCommodity() != null)
-			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+		Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+		if (commodity != null)
+			CommodityValue.setValue(commodity.getGroup());
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
-		BrandValue.setValue(resourceItem.getCommodity());
+		BrandValue.setValue(commodity);
 		QuantityValue.setValue(resourceItem.getQuantity().toString());
 		if (resourceItem.getTolerancePlus() != null)
 			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());

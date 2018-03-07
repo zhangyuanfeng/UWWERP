@@ -23,7 +23,6 @@ import com.bpt.listener.LTCCommodityListener;
 
 @Entity
 @Table(name = "long_term_contract_commodity")
-@EntityListeners({ LTCCommodityListener.class })
 @NamedQuery(name = "LongTermContractCommodity.findAll", query = "SELECT l FROM LongTermContractCommodity l")
 public class LongTermContractCommodity implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -36,8 +35,6 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 	@JoinColumn(name = "long_term_contract_id")
 	private LongTermContract longTermContract;
 	
-	@Transient
-	private Commodity commodity;
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -60,19 +57,6 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 		this.longTermContract = longTermContract;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
-	}
 	
 	public BigDecimal getQuantity() {
 		return quantity;
@@ -135,11 +119,7 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 				return false;
 		} else if (!longTermContract.equals(other.longTermContract))
 			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
-			return false;
+
 		if (quantity == null) {
 			if (other.quantity != null)
 				return false;

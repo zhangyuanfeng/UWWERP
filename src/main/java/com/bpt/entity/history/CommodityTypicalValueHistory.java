@@ -140,8 +140,8 @@ public class CommodityTypicalValueHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		CommodityTypicalValue commodityTypicalValue = (CommodityTypicalValue) obj;
-		if (commodityTypicalValue.getCommodity() != null) {
-			this.commodityId = commodityTypicalValue.getCommodity().getId();
+		if (commodityTypicalValue.getCommodityId() != null) {
+			this.commodityId = commodityTypicalValue.getCommodityId();
 		} else {
 			this.commodityId = null;
 		}

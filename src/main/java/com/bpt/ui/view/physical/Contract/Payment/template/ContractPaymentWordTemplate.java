@@ -49,6 +49,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
@@ -90,7 +91,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private FtpService ftpService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
-	
+	@Autowired
+	private CommodityService commodityService;
 	private final Logger logger = LoggerFactory.getLogger(ContractPaymentWordTemplate.class);
 
 	public void initData(ContractPayment contractPayment, String templateName) {
@@ -279,7 +281,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 			}
 
 			resourceRef.append(contractresource.getResourceRef()).append("/");
-			commodityName.append(contractresource.getCommodity().getCnName()).append("/");
+			commodityName.append(commodityService.findById(contractresource.getCommodityId()).getCnName()).append("/");
 
 			if (!StringUtils.isTrimEmpty(contractresource.getPriceDetail())) {
 				priceShortForm.append(contractresource.getPriceDetail()).append("/");

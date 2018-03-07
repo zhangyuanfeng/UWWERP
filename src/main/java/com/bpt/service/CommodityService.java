@@ -29,7 +29,9 @@ public class CommodityService {
 	
 	private Logger logger = LoggerFactory.getLogger(CommodityService.class);
 
-	public Commodity findById(int id) {
+	public Commodity findById(Integer id) {
+		if(id==null)
+			return null;
 		return commodityRepository.findById(id);
 	}
 	

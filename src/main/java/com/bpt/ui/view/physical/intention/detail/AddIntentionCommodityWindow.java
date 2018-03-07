@@ -647,14 +647,15 @@ public class AddIntentionCommodityWindow extends Window {
 			// AllcateAmount.setVisible(true);
 			// AllcateAmountValue.setVisible(true);
 		}
-		if (resourceItem.getCommodity() != null) {
-			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+		Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+		if (commodity != null) {
+			CommodityValue.setValue(commodity.getGroup());
 
-			BrandValue.setValue(resourceItem.getCommodity());
-			commodityNameCnValue.setValue(resourceItem.getCommodity().getCnName());
+			BrandValue.setValue(commodity);
+			commodityNameCnValue.setValue(commodity.getCnName());
 
-			loadPortValue.setValue(resourceItem.getCommodity().getLoadPort());
-			dischargingPortValue.setValue(resourceItem.getCommodity().getDischargingPort());
+			loadPortValue.setValue(commodity.getLoadPort());
+			dischargingPortValue.setValue(commodity.getDischargingPort());
 		}
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
@@ -697,15 +698,15 @@ public class AddIntentionCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				Commodity commodity = (Commodity) BrandValue.getValue();
+				Commodity commodityValue = (Commodity) BrandValue.getValue();
 
-				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodity);
+				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(), commodityValue);
 
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
-				commodityNameCnValue.setValue(commodity.getCnName());
+				commodityNameCnValue.setValue(commodityValue.getCnName());
 
-				loadPortValue.setValue(commodity.getLoadPort());
-				dischargingPortValue.setValue(commodity.getDischargingPort());
+				loadPortValue.setValue(commodityValue.getLoadPort());
+				dischargingPortValue.setValue(commodityValue.getDischargingPort());
 			}
 		});
 	}
@@ -916,7 +917,7 @@ public class AddIntentionCommodityWindow extends Window {
 			return;
 		}
 
-		resourceItem.setCommodity((Commodity) BrandValue.getValue());
+		resourceItem.setCommodityId(((Commodity) BrandValue.getValue()).getId());
 		resourceItem.setQuantity(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 				? "0" : QuantityValue.getValue()));
 		resourceItem.setBalQty(new BigDecimal(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")

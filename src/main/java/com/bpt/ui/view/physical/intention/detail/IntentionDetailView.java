@@ -27,6 +27,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
@@ -42,6 +43,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
@@ -129,6 +131,8 @@ public class IntentionDetailView extends CustomComponent {
 	private ActivityControlService activityControlService;
 	private EmailDataSourceHelper emailDataSourceHelper;
 
+	@Autowired
+	private CommodityService commodityService;
 	private Contract contract;
 	private TextField intentionRef;
 	private OptionGroup roleValueBox;
@@ -973,7 +977,7 @@ public class IntentionDetailView extends CustomComponent {
 		for (Contractresource resourceItem : resourceList) {
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-					.findByCommodity(resourceItem.getCommodity());
+					.findByCommodityId(resourceItem.getCommodityId());
 
 			// boolean water = false;
 			BigDecimal waterValue = new BigDecimal("0");
@@ -1149,8 +1153,9 @@ public class IntentionDetailView extends CustomComponent {
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue;
-				if (resourceItem.getCommodity() != null)
-					CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+				if (commodity != null)
+					CommodityValue = new Label(commodity.getGroup().getName());
 				else
 					CommodityValue = new Label();
 				CommodityValue.addStyleName("erp-form-control");
@@ -1159,7 +1164,7 @@ public class IntentionDetailView extends CustomComponent {
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(commodity.getName());
 				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2, 0);
 				commodityInfo.addComponent(BrandValue, 3, 0);
@@ -1168,7 +1173,7 @@ public class IntentionDetailView extends CustomComponent {
 				Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 				commodityNameCn.addStyleName("erp-control-label");
 				Label commodityNameCnValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
+						commodity == null ? "" : commodity.getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(commodityNameCn, 0, 1);
 				commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
@@ -1623,7 +1628,7 @@ public class IntentionDetailView extends CustomComponent {
 		Contractresource contractresource = (Contractresource) contractresourceService.findById(resourceItem.getId());
 		contractresource.setId(null);
 		// 生成资源编号
-		String contractResourceCode = contractresourceService.findResourceRef(contract, resourceItem.getCommodity());
+		String contractResourceCode = contractresourceService.findResourceRef(contract, commodityService.findById(resourceItem.getCommodityId()));
 		contractresource.setResourceRef(contractResourceCode);
 
 		// 克隆商品资源信息

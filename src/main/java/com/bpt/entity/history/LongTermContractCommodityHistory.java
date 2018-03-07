@@ -120,8 +120,8 @@ public class LongTermContractCommodityHistory implements BaseEntityHistory {
 		LongTermContractCommodity longTermContractCommodity = (LongTermContractCommodity) obj;
 		if (longTermContractCommodity.getLongTermContract() != null)
 			this.longTermContractId = longTermContractCommodity.getLongTermContract().getId();
-		if (longTermContractCommodity.getCommodity() != null)
-			this.commodityId = longTermContractCommodity.getCommodity().getId();
+		if (longTermContractCommodity.getCommodityId() != null)
+			this.commodityId = longTermContractCommodity.getCommodityId();
 		if (longTermContractCommodity.getQuantity() != null)
 			this.quantity = longTermContractCommodity.getQuantity();
 		this.longTermContractCommodityId = longTermContractCommodity.getId();

@@ -24,6 +24,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
@@ -86,7 +87,8 @@ public class IntentionApproveView extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-
+	@Autowired
+	private CommodityService commodityService;
 	private Contract contract;
 	private TextField intentionRef;
 	private OptionGroup roleValueBox;
@@ -820,14 +822,14 @@ public class IntentionApproveView extends CustomComponent {
 				// ************ Line 1 ******************
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Label CommodityValue = new Label(commodityService.findById(resourceItem.getCommodityId()).getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0, 0);
 				commodityInfo.addComponent(CommodityValue, 1, 0);
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(commodityService.findById(resourceItem.getCommodityId()).getName());
 				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2, 0);
 				commodityInfo.addComponent(BrandValue, 3, 0);

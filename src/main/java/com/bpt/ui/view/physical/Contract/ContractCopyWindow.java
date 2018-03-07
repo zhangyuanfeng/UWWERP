@@ -15,6 +15,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
@@ -55,7 +56,9 @@ public class ContractCopyWindow extends Window {
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public ContractCopyWindow(ContractRespond contractRespond) {
 		this.contractRespond = contractRespond;
 	}
@@ -235,9 +238,9 @@ public class ContractCopyWindow extends Window {
 			for (Contractresource cr : resourceList) {
 				Contractresource contractResource = new Contractresource();
 				contractResource.setContract(newContract);
-				contractResource.setCommodity(cr.getCommodity());
+				contractResource.setCommodityId(cr.getCommodityId());
 				contractResource
-						.setResourceRef(contractresourceService.findResourceRef(newContract, cr.getCommodity()));
+						.setResourceRef(contractresourceService.findResourceRef(newContract, commodityService.findById(cr.getCommodityId())));
 				contractResource.setQuantity(cr.getQuantity());
 				if (cr.getPriceUint() != null) {
 					contractResource.setPriceUint(cr.getPriceUint());

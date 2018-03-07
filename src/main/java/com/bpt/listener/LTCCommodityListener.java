@@ -17,7 +17,6 @@ public class LTCCommodityListener {
 	 @PostLoad    
 	 public void auditCounterParty(LongTermContractCommodity LongTermContractCommodity) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
-	        LongTermContractCommodity.setCommodity(comodityRepository.findById(LongTermContractCommodity.getCommodityId()));
 	 }
 	 
 }

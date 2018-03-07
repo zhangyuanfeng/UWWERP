@@ -54,8 +54,6 @@ public class Contractresource implements Serializable, BaseEntity {
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
 
-	@Transient
-	private Commodity commodity;
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -279,19 +277,6 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.priceFormula = priceFormula;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
-	}
 
 	public String getResourceRef() {
 		return resourceRef;
@@ -677,11 +662,6 @@ public class Contractresource implements Serializable, BaseEntity {
 			if (other.balQty != null)
 				return false;
 		} else if (!balQty.equals(other.balQty))
-			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
 			return false;
 		if (contract == null) {
 			if (other.contract != null)

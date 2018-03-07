@@ -34,6 +34,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.BillLadingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
@@ -67,7 +68,9 @@ public class PaymentContact {
     private ApplicationConfiguration applicationConfiguration;
     @Autowired
 	private ContractStatusService contractStatusService;
-    
+	@Autowired
+	private CommodityService commodityService;
+	
 	public Map<String, Object> getConfig(ContractPayment contractPayment) {
     	// 将信息转换称Map
         Map<String, Object> contractPaymentMap = new HashMap<>();
@@ -243,7 +246,7 @@ public class PaymentContact {
                 }
             }
         	
-        	commodityName.append(contractresource.getCommodity().getCnName()).append("/");
+        	commodityName.append(commodityService.findById(contractresource.getCommodityId()).getCnName()).append("/");
         	
         	if (!StringUtils.isTrimEmpty(contractresource.getPriceDetail())) {
         		priceShortForm.append(contractresource.getPriceDetail()).append("/");

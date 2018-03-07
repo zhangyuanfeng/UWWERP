@@ -946,7 +946,7 @@ public class BLParameter extends CustomComponent {
 
 		// 在向Table中方数据之前处理当前商品可用的典型值
 		List<CommodityTypicalValue> commodityTypicalValues = commodityTypicalValueService
-				.findByCommodity(resource.getCommodity());
+				.findByCommodityId(resource.getCommodityId());
 		for (CommodityTypicalValue commodityTypicalValue : commodityTypicalValues) {
 			typicalValueMap.put(commodityTypicalValue.getPriceComponent(), commodityTypicalValue);
 		}

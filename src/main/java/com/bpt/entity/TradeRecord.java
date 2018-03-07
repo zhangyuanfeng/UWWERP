@@ -21,17 +21,13 @@ import com.bpt.listener.ContractresourceListener;
 import com.bpt.listener.TradeRecordListener;
 
 @Entity
-@EntityListeners({ TradeRecordListener.class })
 @Table(name = "trade_record")
 public class TradeRecord {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-
-	@Transient
-	private Commodity commodity;
-
+	
 	@Column(name = "commodity_id")
 	private Integer commodityId;
 	
@@ -77,19 +73,6 @@ public class TradeRecord {
 		this.id = id;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		if(commodity!=null){
-			this.commodity = commodity;
-			this.commodityId = commodity.getId();
-		}else{
-			this.commodity = null;
-			this.commodityId = null;
-		}
-	}
 
 	public Item getTradeType() {
 		return tradeType;

@@ -499,8 +499,8 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		Contractresource contractresource = (Contractresource) obj;
 		this.contractresourceId = contractresource.getId();
 		this.balQty = contractresource.getBalQty();
-		if (contractresource.getCommodity() != null) {
-			this.commodityId = contractresource.getCommodity().getId();
+		if (contractresource.getCommodityId() != null) {
+			this.commodityId = contractresource.getCommodityId();
 		} else {
 			this.commodityId = null;
 		}

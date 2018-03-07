@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
+import com.bpt.service.CommodityService;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -43,7 +44,8 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 	private ComboBox priceComponentComboBox;
 	private BeanItemContainer<PriceIndex> priceComponentContainer;
 	private TextField standardValue;
-
+	@Autowired
+	private CommodityService commodityService;
 	private Button submit;
 
 	public CreateTypicalValueWindowImpl(@Autowired ApplicationContext context) {
@@ -113,7 +115,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 
 			CommodityTypicalValue typicalValue = presenter.getTypicalValue();
 			
-			typicalValue.setCommodity((Commodity) commodityComboBox.getValue());
+			typicalValue.setCommodityId(((Commodity) commodityComboBox.getValue()).getId());
 			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
 			typicalValue.setStandardValue(standardValue.getValue());
 			
@@ -197,8 +199,8 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 
 	@Override
 	public void setTypicalValue(CommodityTypicalValue typicalValue) {
-		if (typicalValue.getCommodity() != null)
-			commodityComboBox.setValue(typicalValue.getCommodity());
+		if (typicalValue.getCommodityId() != null)
+			commodityComboBox.setValue(commodityService.findById(typicalValue.getCommodityId()));
 		
 		if (typicalValue.getPriceComponent() != null)
 			priceComponentComboBox.setValue(typicalValue.getPriceComponent());

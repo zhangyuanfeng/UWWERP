@@ -15,6 +15,7 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
@@ -23,6 +24,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -131,7 +133,9 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private FtpService ftpService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	@PostConstruct
 	public void init() {
 		initUI();
@@ -545,15 +549,16 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label();
-				if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null)
-					CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
+				Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+				if (commodity != null && commodity.getGroup() != null)
+					CommodityValue.setValue(commodity.getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label();
-				if (resourceItem.getCommodity() != null)
-					BrandValue.setValue(resourceItem.getCommodity().getName());
+				if (commodity != null)
+					BrandValue.setValue(commodity.getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
@@ -986,7 +991,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 			return cheResource = true;
 		} else {
 			for (Contractresource contractresource : contractresourceList) {
-				if (contractresource.getCommodity() == null) {
+				if (contractresource.getCommodityId() == null) {
 					NotificationUtil.error("Commodity of the resource  number " + contractresource.getResourceRef()
 							+ " can not be null");
 					return cheResource = false;
@@ -1067,14 +1072,15 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 				// ************* Line 1 *****************
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
+				Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
 				Label CommodityValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getGroup().getName());
+						resourceItem.getCommodityId() == null ? "" : commodity.getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(
-						resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getName());
+						commodity == null ? "" : commodity.getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
