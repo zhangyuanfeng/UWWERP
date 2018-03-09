@@ -33,6 +33,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -490,6 +491,9 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					String newName = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(oldName);
 					contractEventFile.setFileLocation(newName);
 					contractEventFile.setEventLinkId(ItemConstants.ITEM_NOTICE_OF_ARRIVAL);
+					contractEventFile.setUploadTime(new Date());
+					contractEventFile.setAttachmentType(ItemEnum.getInstance().ATTACHMENT_TYPE_ARRIVAL_NOTICE.getItem());
+					contractEventFile.setUpLoadUser(getCurrentUser());
 					contractEventFile.setEventLinkType("Notice of Arrival");
 					// 保存
 					try {

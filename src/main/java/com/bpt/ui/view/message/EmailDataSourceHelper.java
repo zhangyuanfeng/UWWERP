@@ -181,6 +181,10 @@ public class EmailDataSourceHelper {
 					String settlement = sameShipResource.getSettlement() == null ? ""
 							: sameShipResource.getSettlement().getName();
 					content.add("11.结算方式：" + settlement);
+					
+					if(sameShipResource.getContract().getProfitCenter()!=null&&!sameShipResource.getContract().getProfitCenter().getName().equalsIgnoreCase("Biz PSU Iron")){
+						content.add("12.销售团队：" + sameShipResource.getContract().getProfitCenter().getName());
+					}
 
 					content.add(" ");
 				}

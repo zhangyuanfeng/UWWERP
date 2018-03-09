@@ -107,6 +107,23 @@ public class FianlCostImportView extends CustomComponent implements BaseView {
 	 */
 	private void ProcessingData(String fileName) {
 		datas = reportService.findMapObj(fileName);
+		
+		for (Map<String, Object> data : datas) {
+			BigDecimal ex = new BigDecimal("0");
+			BigDecimal im;
+			if(data.get("Role").toString().equals("1")){
+				im = new BigDecimal(data.get("Total").toString());
+				String ref = data.get("Res_No.").toString();
+				for (Map<String, Object> data2 : datas) {
+					if(data.get("Res_No.").toString().equals(ref)){
+						ex = ex.add(new BigDecimal(data2.get("Total").toString()));
+					}
+				}
+				if(ex.compareTo(new BigDecimal("0"))>0){
+					data.put("PNL", ex.subtract(im));
+				}
+			}
+		}
 		tabsMap.put("Latest_Time", Date.class.getName());
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
@@ -126,6 +143,7 @@ public class FianlCostImportView extends CustomComponent implements BaseView {
 		tabsMap.put("OTHERCOST", BigDecimal.class.getName());
 		tabsMap.put("other_Inv_Status", String.class.getName());
 		tabsMap.put("fianl_unit", String.class.getName());
+		tabsMap.put("PNL", BigDecimal.class.getName());
 
 		headerEndatas.put("Latest_Time", "最新变动日期");
 		headerEndatas.put("Crt_No.", "合同号");
@@ -145,6 +163,7 @@ public class FianlCostImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("OTHERCOST", "其他费用");
 		headerEndatas.put("other_Inv_Status", "其他费用状态");
 		headerEndatas.put("fianl_unit", "尾款单价");
+		headerEndatas.put("PNL", "PNL");
 	}
 
 	/**
