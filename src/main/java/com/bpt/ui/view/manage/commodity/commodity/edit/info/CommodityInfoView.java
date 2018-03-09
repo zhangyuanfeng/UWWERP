@@ -66,6 +66,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 	public CommodityInfoView(@Autowired ApplicationContext context) {
 		this.context = context;
 		presenter = context.getBean(CommodityViewPresenter.class, this);
+		commodityService = context.getBean(CommodityService.class);
 		initUI();
 		initEvent();
 	}

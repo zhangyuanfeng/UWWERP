@@ -47,7 +47,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 		super(); // Set window caption
 		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-
+		commodityService =  context.getBean(CommodityService.class);
+				
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);

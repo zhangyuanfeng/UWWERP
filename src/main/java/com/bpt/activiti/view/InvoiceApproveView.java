@@ -166,7 +166,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		lcResourceService = context.getBean(LCResourceService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-
+		commodityService = context.getBean(CommodityService.class);
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);

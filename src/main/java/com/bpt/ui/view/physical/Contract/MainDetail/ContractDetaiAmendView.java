@@ -293,7 +293,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		acService = context.getBean(ActivityControlService.class);
-
+		commodityService = context.getBean(CommodityService.class);
 		setCaption("Main");
 
 		Panel panel = new Panel();

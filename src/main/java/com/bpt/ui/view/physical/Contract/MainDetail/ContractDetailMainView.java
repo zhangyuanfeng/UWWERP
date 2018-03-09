@@ -381,6 +381,7 @@ public class ContractDetailMainView extends CustomComponent {
 		lcRequestService = context.getBean(LCRequestService.class);
 		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		commodityService = context.getBean(CommodityService.class);
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();

@@ -113,7 +113,7 @@ public class AmendContractDetailWindow extends Window {
 		contractresourceService = context.getBean(ContractresourceAmendService.class);
 
 		contractresourcePriceService = context.getBean(ContractResourcePriceAmendService.class);
-
+		commodityService = context.getBean(CommodityService.class);
 		this.context = context;
 	}
 

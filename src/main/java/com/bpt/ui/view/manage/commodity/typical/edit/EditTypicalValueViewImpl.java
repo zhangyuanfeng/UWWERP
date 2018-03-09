@@ -50,6 +50,7 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 	private Button back;
 
 	public EditTypicalValueViewImpl(@Autowired ApplicationContext context) {
+		commodityService = context.getBean(CommodityService.class);
 		initUI();
 		initEvent();
 

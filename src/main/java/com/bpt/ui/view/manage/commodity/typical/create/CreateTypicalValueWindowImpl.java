@@ -49,7 +49,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 	private Button submit;
 
 	public CreateTypicalValueWindowImpl(@Autowired ApplicationContext context) {
-
+		commodityService = context.getBean(CommodityService.class);
 		initUI();
 		initEvent();
 

@@ -85,6 +85,8 @@ public class AddLCResourceWindow extends Window {
 		
 		itemService = context.getBean(ItemService.class);
 		
+		commodityService = context.getBean(CommodityService.class);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
