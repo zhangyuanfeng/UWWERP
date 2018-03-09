@@ -5,6 +5,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -12,9 +13,12 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
+import com.bpt.listener.ContractresourceListener;
+import com.bpt.listener.TradeRecordListener;
 
 @Entity
 @Table(name = "trade_record")
@@ -23,10 +27,9 @@ public class TradeRecord {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
-	private Commodity commodity;
+	
+	@Column(name = "commodity_id")
+	private Integer commodityId;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trade_type")
@@ -70,13 +73,6 @@ public class TradeRecord {
 		this.id = id;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
-	}
 
 	public Item getTradeType() {
 		return tradeType;
@@ -156,6 +152,14 @@ public class TradeRecord {
 
 	public void setPort(Port port) {
 		this.port = port;
+	}
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 	
 	

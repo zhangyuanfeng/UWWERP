@@ -21,6 +21,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.util.NumberUtils;
@@ -53,7 +54,9 @@ public class SelectBLByCounterpartyWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLPoolService bLPoolService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	private List<BLTransferMapping> blTransferMappingList;
 
 	private List<Ladingbill> selectLadingBillList = new ArrayList<>();
@@ -131,10 +134,10 @@ public class SelectBLByCounterpartyWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if (ladingbill.getResource() == null || ladingbill.getResource().getCommodity() == null)
+				if (ladingbill.getResource() == null || ladingbill.getResource().getCommodityId() == null)
 					return null;
 				else
-					return new Label(ladingbill.getResource().getCommodity().getName());
+					return new Label(commodityService.findById(ladingbill.getResource().getCommodityId()).getName());
 			}
 		});
 

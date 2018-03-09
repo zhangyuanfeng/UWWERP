@@ -2,15 +2,23 @@ package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ship;
+import com.bpt.service.CommodityService;
 import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.Label;
 
 @SuppressWarnings("serial")
-public class ResourceInfoCard extends CustomComponent {
+@Component
+public class DDResourceInfoCard extends CustomComponent {
 
 	private Label VesselValue;
 	private Label QuantityValue;
@@ -18,8 +26,12 @@ public class ResourceInfoCard extends CustomComponent {
 	private Label CommodityValue;
 	private Label resourceRefValue;
 	private Label BrandValue;
-
-	public ResourceInfoCard() {
+	@Autowired
+	private CommodityService commodityService;
+	
+	public DDResourceInfoCard(@Autowired ApplicationContext context) {
+		
+		commodityService = context.getBean(CommodityService.class);
 		// gridview
 		GridLayout commodityInfo = new GridLayout(2, 7);
 		setCompositionRoot(commodityInfo);
@@ -79,10 +91,10 @@ public class ResourceInfoCard extends CustomComponent {
 
 		// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 		DecimalFormat df = new DecimalFormat("##,###.00");
-
-		CommodityValue.setValue(resource.getCommodity().getGroup().getName());
+		Commodity commodity = commodityService.findById(resource.getCommodityId());
+		CommodityValue.setValue(commodity.getGroup().getName());
 		resourceRefValue.setValue(resource.getResourceRef());
-		BrandValue.setValue(resource.getCommodity().getName());
+		BrandValue.setValue(commodity.getName());
 		contractRefValue.setValue(resource.getContract().getContractId());
 		if (ship != null)
 			VesselValue.setValue(ship.getName());

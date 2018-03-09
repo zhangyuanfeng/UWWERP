@@ -14,8 +14,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.LoiDetail;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.ErpComboBox;
@@ -67,7 +69,8 @@ public class LoiDetailCard extends CustomComponent {
 	private CompanyService companyService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
-
+	@Autowired
+	private CommodityService commodityService;
 	public LoiDetailCard() {
 
 	}
@@ -356,9 +359,9 @@ public class LoiDetailCard extends CustomComponent {
 		cardStyle.setHeader(caption.toString());
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-
-		if (loiDetail.getResource() != null && loiDetail.getResource().getCommodity() != null)
-			brandValue.setValue(loiDetail.getResource().getCommodity().getName());
+		Commodity commodity = commodityService.findById(loiDetail.getResource().getCommodityId());
+		if (commodity != null)
+			brandValue.setValue(commodity.getName());
 		if (loiDetail.getVessel() != null)
 			vesselValue.setValue(loiDetail.getVessel().getName());
 		if (loiDetail.getMovement() != null) {

@@ -176,7 +176,7 @@ public class AddTradeRecordCNWindow extends Window {
 		Button submitBtn = new Button(StringConstants.SAVE);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
-			tradeRecord.setCommodity((Commodity) commodityBox.getValue());
+			tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPrice(new BigDecimal(price.getValue()));
 			tradeRecord.setQty(new BigDecimal(qty.getValue()));
@@ -199,8 +199,8 @@ public class AddTradeRecordCNWindow extends Window {
 	public void initData(TradeRecord tradeRecord,TradeRecordCNView tradeRecordCNView) {
 		this.tradeRecord = tradeRecord;
 		this.tradeRecordCNView = tradeRecordCNView;
-		if(tradeRecord.getCommodity()!=null)
-			commodityBox.setValue(tradeRecord.getCommodity());
+		if(tradeRecord.getCommodityId()!=null)
+			commodityBox.setValue(commodityService.findById(tradeRecord.getCommodityId()));
 		if(tradeRecord.getTradeDate()!=null)
 			tradeDate.setValue(tradeRecord.getTradeDate());
 		if(tradeRecord.getPrice()!=null)

@@ -12,6 +12,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
@@ -46,6 +47,9 @@ public class IntentionCopyView extends Window {
 
 	private ConfirmButton submit;
 
+	@Autowired
+	private CommodityService commodityService;
+	
 	public IntentionCopyView(@Autowired ApplicationContext context, OfferResponse offerResponse) {
 		super();
 		this.offerResponse = offerResponse;
@@ -140,7 +144,7 @@ public class IntentionCopyView extends Window {
 
 				contractResource.setContract(newContract);
 				contractResource
-						.setResourceRef(contractresourceService.findResourceRef(newContract, resource.getCommodity()));
+						.setResourceRef(contractresourceService.findResourceRef(newContract, commodityService.findById(resource.getCommodityId())));
 
 				contractresourceService.save(contractResource);
 			}

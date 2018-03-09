@@ -39,6 +39,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
@@ -164,7 +165,9 @@ public class AddContractEventWindow extends Window {
 	private ComboBox confirmLcBankComboBox;
 	private GridLayout ftzportLayout;
 	private ComboBox ftzportComboBox;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
@@ -1602,7 +1605,7 @@ public class AddContractEventWindow extends Window {
 			tmp.setEvent(event);
 			tmp.setPriceComponent(component.getPriceComponent());
 
-			Commodity commodity = contractresource.getCommodity();
+			Commodity commodity = commodityService.findById(contractresource.getCommodityId());
 
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT:

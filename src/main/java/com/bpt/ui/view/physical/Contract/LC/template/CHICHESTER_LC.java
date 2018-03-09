@@ -17,6 +17,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.CommodityService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
@@ -33,7 +34,9 @@ public class CHICHESTER_LC {
 	private LCResourceService lcResourceService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
@@ -74,7 +77,7 @@ public class CHICHESTER_LC {
 			String title = "Covering Shipment of Goods:";
 			resourceDescList.add(title);
 			
-			String desc = "　　Commodity: " + resource.getCommodity().getName();
+			String desc = "　　Commodity: " + commodityService.findById(resource.getCommodityId()).getName();
 			resourceDescList.add(desc);
 
 			desc= "　　Quantity: "+NumberUtils.toString(lcResource.getQunatity(), true)+"WMT (+/-10pct at seller’s option)";

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -23,6 +24,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.ObjectUtils;
@@ -39,7 +41,8 @@ public class ExportApproval {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private HistoryService historyService;
-
+	@Autowired
+	private CommodityService commodityService;
 	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
@@ -87,8 +90,9 @@ public class ExportApproval {
 			}
 
 			String commodityName = "";
-			if (resource.getCommodity() != null) {
-				commodityName = resource.getCommodity().getShortName();
+			Commodity commodity = commodityService.findById(resource.getCommodityId());
+			if (commodity != null) {
+				commodityName = commodity.getShortName();
 
 				sb_commodity.append(sb_commodity.toString().equals("") ? "" : ", ").append(commodityName);
 			}

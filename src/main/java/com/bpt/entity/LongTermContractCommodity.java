@@ -3,7 +3,9 @@ package com.bpt.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -12,9 +14,12 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Commodity;
+import com.bpt.listener.ContractresourceListener;
+import com.bpt.listener.LTCCommodityListener;
 
 @Entity
 @Table(name = "long_term_contract_commodity")
@@ -30,9 +35,9 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 	@JoinColumn(name = "long_term_contract_id")
 	private LongTermContract longTermContract;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
-	private Commodity commodity;
+
+	@Column(name = "commodity_id")
+	private Integer commodityId;
 	
 	private BigDecimal quantity;
 
@@ -52,13 +57,6 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 		this.longTermContract = longTermContract;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
-	}
 	
 	public BigDecimal getQuantity() {
 		return quantity;
@@ -66,6 +64,15 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 
 	public void setQuantity(BigDecimal quantity) {
 		this.quantity = quantity;
+	}
+
+	
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	@Override
@@ -112,11 +119,7 @@ public class LongTermContractCommodity implements Serializable, BaseEntity {
 				return false;
 		} else if (!longTermContract.equals(other.longTermContract))
 			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
-			return false;
+
 		if (quantity == null) {
 			if (other.quantity != null)
 				return false;

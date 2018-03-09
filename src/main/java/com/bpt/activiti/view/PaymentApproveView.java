@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
@@ -23,6 +24,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -105,7 +107,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ContractCostService contractCostService;
-
+	@Autowired
+	private CommodityService commodityService;
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -449,8 +452,9 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 					// 货种-LC
 					// 货种-LC
-					if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
-						resourceNameSet.add(tmp.getCommodity().getShortName());
+					Commodity commodity = commodityService.findById(tmp.getCommodityId());
+					if (!resourceNameSet.contains(commodity.getShortName())) {
+						resourceNameSet.add(commodity.getShortName());
 					}
 					// 船名-LC
 					// 船名-LC

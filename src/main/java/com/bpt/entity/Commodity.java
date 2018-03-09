@@ -13,6 +13,7 @@ import com.bpt.entity.Port;
  * 
  */
 @Entity
+@Cacheable(true)
 @NamedQuery(name = "Commodity.findAll", query = "SELECT c FROM Commodity c")
 public class Commodity implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;

@@ -132,7 +132,8 @@ public class ContractresourceService {
 	
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
-	
+	@Autowired
+	private CommodityService commodityService;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -221,11 +222,11 @@ public class ContractresourceService {
 	}
 
 	public List<Contractresource> findByCommodity(Commodity commodity) {
-		return contractresourceRepository.findByCommodity(commodity);
+		return contractresourceRepository.findByCommodityId(commodity.getId());
 	}
 
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity) {
-		return contractresourceRepository.findCounterPartyResource(Role, commodity);
+		return contractresourceRepository.findCounterPartyResource(Role, commodity.getId());
 	}
 
 	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity, User user) {
@@ -234,7 +235,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> resultList = new Vector();
-		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity,
+		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity.getId(),
 				activeStatusList);
 		for (Contractresource resourceItem : resoucreList) {
 			BigDecimal importBLQty = blResourceMappingService.getLoadTotalQty(resourceItem);
@@ -334,7 +335,7 @@ public class ContractresourceService {
 		if (contract.getRoleId() != null && contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 			String findResourceRef = contract.getContractId() + commodity.getShortName();
 
-			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
+			String maxRef = contractresourceRepository.findforResourceRef(contract, commodity.getId());
 
 			String num = "";
 
@@ -407,7 +408,7 @@ public class ContractresourceService {
 			if (priceForcast != null) {
 				if (resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					CommodityMarketValue marketValue = commodityMarketValueService
-							.findByCommodity(resource.getCommodity());
+							.findByCommodityId(resource.getCommodityId());
 					if (marketValue != null) {
 						countMktPrice(priceForcast, marketValue);
 					}
@@ -704,7 +705,7 @@ public class ContractresourceService {
 						.findByCounterpartyResourceId(resource.getId());
 				if (resourceList.size() == 0) {
 					CommodityMarketValue marketValue = commodityMarketValueService
-							.findByCommodity(resource.getCommodity());
+							.findByCommodityId(resource.getCommodityId());
 					if (marketValue != null) {
 						countMktPrice(priceForcast, marketValue);
 					}
@@ -863,7 +864,7 @@ public class ContractresourceService {
 		}
 
 		if (loadDate != null) {
-			Country country = resource.getCommodity().getCountry();
+			Country country = commodityService.findById(resource.getCommodityId()).getCountry();
 			if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
 					|| country.getName().equalsIgnoreCase("PERU")) {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();

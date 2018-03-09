@@ -103,8 +103,8 @@ public class ContractresourceController {
 		contractresourceModel.setBalQty(contractresource.getBalQty());
 		if (contractresource.getContract() != null)
 			contractresourceModel.setContractId(contractresource.getContract().getId());
-		if (contractresource.getCommodity() != null)
-			contractresourceModel.setCommodityId(contractresource.getCommodity().getId());
+		if (contractresource.getCommodityId() != null)
+			contractresourceModel.setCommodityId(contractresource.getCommodityId());
 		contractresourceModel.setToleranceMinus(contractresource.getToleranceMinus());
 		contractresourceModel.setTolerancePlus(contractresource.getTolerancePlus());
 		contractresourceModel.setPriceDetail(contractresource.getPriceDetail());
@@ -167,10 +167,10 @@ public class ContractresourceController {
 					contractresourceModel.getDatabaseName(), contractresourceModel.getContractId()));
 
 		if (contractresourceModel.getCommodityId() != null)
-			contractresource.setCommodity(commodityService.findById(contractresourceModel.getCommodityId()));
+			contractresource.setCommodityId(contractresourceModel.getCommodityId());
 		if (contractresource.getResourceRef() == null)
 			contractresource.setResourceRef(contractresourceService.findResourceRef(contractresource.getContract(),
-					contractresource.getCommodity()));
+					commodityService.findById(contractresource.getCommodityId())));
 		contractresource.setToleranceMinus(contractresourceModel.getToleranceMinus());
 		contractresource.setTolerancePlus(contractresourceModel.getTolerancePlus());
 		contractresource.setPriceDetail(contractresourceModel.getPriceDetail());

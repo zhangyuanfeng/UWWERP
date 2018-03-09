@@ -8,6 +8,7 @@ import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -20,6 +21,7 @@ import javax.persistence.Transient;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the contractresource database table.
@@ -52,10 +54,9 @@ public class ContractresourceAmend implements Serializable {
 	@JoinColumn(name = "contract_id")
 	private ContractAmend contractAmend;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
-	private Commodity commodity;
-
+	@Column(name = "commodity_id")
+	private Integer commodityId;
+	
 	@Column(name = "tolerance_minus")
 	private BigDecimal toleranceMinus;
 
@@ -245,13 +246,6 @@ public class ContractresourceAmend implements Serializable {
 		this.priceFormula = priceFormula;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
-	}
 
 	public String getResourceRef() {
 		return resourceRef;
@@ -444,6 +438,16 @@ public class ContractresourceAmend implements Serializable {
 	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
+	
+	
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
+	}
 
 	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice) {
 		if (this.contractResourcePrices.contains(contractResourcePrice)) {
@@ -604,11 +608,6 @@ public class ContractresourceAmend implements Serializable {
 			if (other.balQty != null)
 				return false;
 		} else if (!balQty.equals(other.balQty))
-			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
 			return false;
 		if (contractAmend == null) {
 			if (other.contractAmend != null)

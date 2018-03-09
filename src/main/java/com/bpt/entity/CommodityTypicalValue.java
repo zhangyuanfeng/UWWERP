@@ -4,6 +4,8 @@ import java.io.Serializable;
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
+import com.bpt.listener.CommodityTypicalValueListener;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the commodity_typical_value database table.
@@ -29,9 +31,8 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 	@Column(name = "min_value")
 	private String minValue;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
-	private Commodity commodity;
+	@Column(name = "commodity_id")
+	private Integer commodityId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "parameter_code_id")
@@ -56,12 +57,13 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 		this.standardValue = standardValue;
 	}
 
-	public Commodity getCommodity() {
-		return this.commodity;
+	
+	public Integer getCommodityId() {
+		return commodityId;
 	}
 
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
 	}
 
 	public PriceIndex getPriceComponent() {
@@ -122,11 +124,6 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 		if (getClass() != obj.getClass())
 			return false;
 		CommodityTypicalValue other = (CommodityTypicalValue) obj;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
-			return false;
 		if (id == null) {
 			if (other.id != null)
 				return false;

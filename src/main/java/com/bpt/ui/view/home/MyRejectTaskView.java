@@ -20,6 +20,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferMapping;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Loi;
@@ -37,6 +38,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -132,7 +134,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 	private LoiDetailService loiDetailService;
 	// private Table table;
 	private ErpPagedFilterTable<IndexedContainer> table;
-
+	@Autowired
+	private CommodityService commodityService;
 	private User user;
 
 	@Autowired
@@ -264,10 +267,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 							}
 						}
 						// 货种-LC
-						if (!resourceNameSet.contains(contractresource.getCommodity().getShortName())) {
+						Commodity commodity = commodityService.findById(contractresource.getCommodityId());
+						if (!resourceNameSet.contains(commodity.getShortName())) {
 							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(contractresource.getCommodity().getShortName());
-							resourceNameSet.add(contractresource.getCommodity().getShortName());
+									.append(commodity.getShortName());
+							resourceNameSet.add(commodity.getShortName());
 						}
 						// 船名-LC
 						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
@@ -304,7 +308,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 					else
 						resourceRefNo = contractCost.getContractresource().getCounterpartyResource().getResourceRef();
 					// 货 种 -Cost
-					commidityName = contractCost.getContractresource().getCommodity().getShortName();
+					Commodity commodity = commodityService.findById(contractCost.getContractresource().getCommodityId());
+					commidityName = commodity.getShortName();
 					// 船 名-Cost
 					// 船名-LC
 					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
@@ -341,10 +346,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 
 						// 货种-LC
 						// 货种-LC
-						if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
+						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+						if (!resourceNameSet.contains(commodity.getShortName())) {
 							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(tmp.getCommodity().getShortName());
-							resourceNameSet.add(tmp.getCommodity().getShortName());
+									.append(commodity.getShortName());
+							resourceNameSet.add(commodity.getShortName());
 						}
 						// 船名-LC
 						// 船名-LC
@@ -401,10 +407,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 
 							// 货种-LC
 							// 货种-LC
-							if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
+							Commodity commodity = commodityService.findById(tmp.getCommodityId());
+							if (!resourceNameSet.contains(commodity.getShortName())) {
 								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-										.append(tmp.getCommodity().getShortName());
-								resourceNameSet.add(tmp.getCommodity().getShortName());
+										.append(commodity.getShortName());
+								resourceNameSet.add(commodity.getShortName());
 							}
 							// 船名-LC
 							// 船名-LC
@@ -459,7 +466,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 						}
 
 						// 货种-LC
-						commidityName = tmp.getCommodity().getShortName();
+						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+						commidityName = commodity.getShortName();
 						// 船名-LC
 
 						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
@@ -511,7 +519,8 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 						}
 
 						// 货种-LC
-						commidityName = tmp.getCommodity().getShortName();
+						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+						commidityName = commodity.getShortName();
 						// 船名-LC
 
 						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
@@ -563,10 +572,11 @@ public class MyRejectTaskView extends CustomComponent implements BaseView, LCFin
 
 						// 货种-LC
 						// 货种-LC
-						if (!resourceNameSet.contains(tmp.getCommodity().getShortName())) {
+						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+						if (!resourceNameSet.contains(commodity.getShortName())) {
 							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(tmp.getCommodity().getShortName());
-							resourceNameSet.add(tmp.getCommodity().getShortName());
+									.append(commodity.getShortName());
+							resourceNameSet.add(commodity.getShortName());
 						}
 						// 船名-LC
 						// 船名-LC

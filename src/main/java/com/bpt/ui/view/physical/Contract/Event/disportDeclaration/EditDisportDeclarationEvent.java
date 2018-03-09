@@ -80,7 +80,7 @@ import com.vaadin.ui.Window;
 public class EditDisportDeclarationEvent extends Window implements DisportDeclarationEventRefresh {
 
 	private EventInfoCard eventInfoCard;
-	private ResourceInfoCard resoruceInfoCard;
+	private DDResourceInfoCard resoruceInfoCard;
 	private VerticalLayout cardLayout;
 	private Button submit;
 
@@ -604,7 +604,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		leftLayout.addComponent(eventInfoCard);
 		eventInfoCard.setCaption(StringConstants.Event_Info);
 
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = new DDResourceInfoCard(context);
 		leftLayout.addComponent(resoruceInfoCard);
 		resoruceInfoCard.setCaption(StringConstants.ResourceLayout_Info);
 

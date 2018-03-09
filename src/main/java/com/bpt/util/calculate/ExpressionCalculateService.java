@@ -38,6 +38,7 @@ import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketFutureElementService;
@@ -69,7 +70,8 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private PriceIndexRepository priceComponentRepository;
-
+	@Autowired
+	private CommodityService commodityService;
 	@Autowired
 	private CommodityTypicalValueRepository commodityTypicalValueRepository;
 
@@ -1008,7 +1010,7 @@ public class ExpressionCalculateService {
 							.findByResource(elementData.getContractResourcePrice().getContractResource());
 					if (bl.size() > 0) {
 						Date blDate = bl.get(0).getIssueDate();
-						Country country = elementData.getContractResourcePrice().getContractResource().getCommodity()
+						Country country = commodityService.findById(elementData.getContractResourcePrice().getContractResource().getCommodityId())
 								.getCountry();
 						if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
 								|| country.getName().equalsIgnoreCase("PERU")) {

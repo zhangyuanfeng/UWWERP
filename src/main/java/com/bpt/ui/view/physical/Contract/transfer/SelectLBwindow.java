@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.BLTransferMapping;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -21,6 +22,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLPoolService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.util.NumberUtils;
@@ -51,7 +53,8 @@ public class SelectLBwindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLPoolService bLPoolService;
-
+	@Autowired
+	private CommodityService commodityService;
 	private List<BLTransferMapping> blTransferMappingList;
 
 	private List<Ladingbill> selectLadingBillList = new ArrayList<>();
@@ -129,10 +132,11 @@ public class SelectLBwindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-				if (ladingbill.getResource() == null || ladingbill.getResource().getCommodity() == null)
+				Commodity commodity = commodityService.findById(ladingbill.getResource().getCommodityId());
+				if (ladingbill.getResource() == null || commodity == null)
 					return null;
 				else
-					return new Label(ladingbill.getResource().getCommodity().getName());
+					return new Label(commodity.getName());
 			}
 		});
 

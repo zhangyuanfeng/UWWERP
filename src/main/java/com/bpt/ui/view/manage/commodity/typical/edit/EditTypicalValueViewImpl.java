@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
+import com.bpt.service.CommodityService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
@@ -36,7 +37,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 	public final static String EDIT_TYPICALVALUE_VIEW = "editTypicalValueView";
 
 	private EditTypicalValuePresenter presenter;
-
+	@Autowired
+	private CommodityService commodityService;
 	private ComboBox commodityComboBox;
 	private BeanItemContainer<Commodity> commodityContainer;
 	private ComboBox priceComponentComboBox;
@@ -48,6 +50,7 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 	private Button back;
 
 	public EditTypicalValueViewImpl(@Autowired ApplicationContext context) {
+		commodityService = context.getBean(CommodityService.class);
 		initUI();
 		initEvent();
 
@@ -111,7 +114,7 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 			
 			CommodityTypicalValue typicalValue = presenter.getTypicalValue();
 			
-			typicalValue.setCommodity((Commodity) commodityComboBox.getValue());
+			typicalValue.setCommodityId(((Commodity) commodityComboBox.getValue()).getId());
 			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
 			typicalValue.setStandardValue(standardValue.getValue());
 
@@ -224,8 +227,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 	
 	@Override
 	public void setTypicalValue(CommodityTypicalValue typicalValue) {
-		if (typicalValue.getCommodity() != null)
-			commodityComboBox.setValue(typicalValue.getCommodity());
+		if (typicalValue.getCommodityId() != null)
+			commodityComboBox.setValue(commodityService.findById(typicalValue.getCommodityId()));
 		else
 			commodityComboBox.clear();
 		

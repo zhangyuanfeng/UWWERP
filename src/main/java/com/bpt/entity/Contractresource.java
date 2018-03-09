@@ -54,10 +54,10 @@ public class Contractresource implements Serializable, BaseEntity {
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "commodity_id")
-	private Commodity commodity;
 
+	@Column(name = "commodity_id")
+	private Integer commodityId;
+	
 	@Column(name = "tolerance_minus")
 	private BigDecimal toleranceMinus;
 
@@ -277,13 +277,6 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.priceFormula = priceFormula;
 	}
 
-	public Commodity getCommodity() {
-		return commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
-	}
 
 	public String getResourceRef() {
 		return resourceRef;
@@ -599,6 +592,16 @@ public class Contractresource implements Serializable, BaseEntity {
 	public void setRequestLCIssueDate(Date requestLCIssueDate) {
 		this.requestLCIssueDate = requestLCIssueDate;
 	}
+	
+	
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
+	}
 
 	@Override
 	public int hashCode() {
@@ -659,11 +662,6 @@ public class Contractresource implements Serializable, BaseEntity {
 			if (other.balQty != null)
 				return false;
 		} else if (!balQty.equals(other.balQty))
-			return false;
-		if (commodity == null) {
-			if (other.commodity != null)
-				return false;
-		} else if (!commodity.equals(other.commodity))
 			return false;
 		if (contract == null) {
 			if (other.contract != null)

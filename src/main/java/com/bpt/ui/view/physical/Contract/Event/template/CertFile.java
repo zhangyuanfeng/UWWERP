@@ -6,17 +6,22 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.CommodityService;
 
 @Component
 @Scope("prototype")
 public class CertFile {
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public Map<String, Object> getConfig(Ladingbill lb, Contractresource contractresource, Ship ship) {
 
 		// 将信息转换称Map
@@ -31,12 +36,12 @@ public class CertFile {
 		
 		if (lb == null) 
 			return map;
-		
-		if (contractresource.getCommodity() != null) {
-			main.put("${commodityName}", contractresource.getCommodity().getName().toUpperCase());
+		Commodity commodity = commodityService.findById(contractresource.getCommodityId());
+		if (commodity != null) {
+			main.put("${commodityName}", commodity.getName().toUpperCase());
 			
-			if (contractresource.getCommodity().getCountry() != null)
-				main.put("${origin}", contractresource.getCommodity().getCountry().getName().toUpperCase());
+			if (commodity.getCountry() != null)
+				main.put("${origin}", commodity.getCountry().getName().toUpperCase());
 		}
 		
 		if (ship != null)

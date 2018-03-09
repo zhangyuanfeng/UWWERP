@@ -30,6 +30,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -54,6 +55,7 @@ import com.bpt.entity.ResourcePriceQpAmend;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractAmendService;
@@ -290,7 +292,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private RepositoryService repositoryService;
-
+	@Autowired
+	private CommodityService commodityService;
 	@Autowired
 	private FormService formService;
 
@@ -378,6 +381,7 @@ public class ContractDetailMainView extends CustomComponent {
 		lcRequestService = context.getBean(LCRequestService.class);
 		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		commodityService = context.getBean(CommodityService.class);
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
@@ -3270,14 +3274,16 @@ public class ContractDetailMainView extends CustomComponent {
 		Label CommodityValue = new Label();
 		CommodityValue.setContentMode(ContentMode.HTML);
 		String commodityTxt = "";
-		if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null) {
-			commodityTxt = resourceItem.getCommodity().getGroup().getName();
+		Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+		Commodity commodityAmend = amendResource!=null?commodityService.findById(amendResource.getCommodityId()):null;
+		if (commodity != null && commodity.getGroup() != null) {
+			commodityTxt = commodity.getGroup().getName();
 			// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
 		}
 
-		if (amendResource != null && amendResource.getCommodity() != null
-				&& amendResource.getCommodity().getGroup() != null && !commodityTxt.equals("")) {
-			commodityTxt = this.getAmend(commodityTxt, amendResource.getCommodity().getGroup().getName());
+		if (amendResource != null && commodityAmend != null
+				&& commodityAmend.getGroup() != null && !commodityTxt.equals("")) {
+			commodityTxt = this.getAmend(commodityTxt, commodityAmend.getGroup().getName());
 		}
 
 		CommodityValue.setValue(commodityTxt);
@@ -3291,12 +3297,11 @@ public class ContractDetailMainView extends CustomComponent {
 
 		String txt = "";
 		String amendTxt = "";
-
-		if (resourceItem.getCommodity() != null) {
-			txt = resourceItem.getCommodity().getName();
+		if (commodity != null) {
+			txt = commodity.getName();
 			amendTxt = "";
-			if (amendResource != null && amendResource.getCommodity() != null) {
-				amendTxt = amendResource.getCommodity().getName();
+			if (amendResource != null && commodityAmend != null) {
+				amendTxt = commodityAmend.getName();
 			}
 			BrandValue.setValue(this.getAmend(txt, amendTxt));
 		}
@@ -3306,7 +3311,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN + ":");
 		commodityNameCn.addStyleName("erp-control-label");
 		Label commodityNameCnValue = new Label(
-				resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getCnName());
+				commodity == null ? "" : commodity.getCnName());
 		commodityNameCnValue.addStyleName("erp-form-control");
 
 		Label Quantity = new Label(StringConstants.QUANTITY + ":");
@@ -4365,13 +4370,13 @@ public class ContractDetailMainView extends CustomComponent {
 		Contractresource contractresource = (Contractresource) contractresourceService.findById(resourceItem.getId());
 		contractresource.setId(null);
 		// 生成资源编号
-		String contractResourceCode = contractresourceService.findResourceRef(contract, resourceItem.getCommodity());
+		String contractResourceCode = contractresourceService.findResourceRef(contract, commodityService.findById(resourceItem.getCommodityId()));
 		contractresource.setResourceRef(contractResourceCode);
 		// 克隆商品资源信息、
 		contractresourceService.save(contractresource);
 
 		List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-				.findByCommodity(resourceItem.getCommodity());
+				.findByCommodityId(resourceItem.getCommodityId());
 
 		BigDecimal waterValue = new BigDecimal("0");
 
@@ -4593,7 +4598,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 
 			for (Contractresource contractresource : contractresourceList) {
-				if (contractresource.getCommodity() == null) {
+				if (contractresource.getCommodityId() == null) {
 					NotificationUtil.error("Commodity of the resource  number " + contractresource.getResourceRef()
 							+ " can not be null");
 					return cheResource = false;

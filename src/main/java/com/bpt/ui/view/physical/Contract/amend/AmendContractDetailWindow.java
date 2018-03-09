@@ -15,12 +15,14 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePriceAmend;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractResourcePriceAmendService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceAmendService;
@@ -98,6 +100,9 @@ public class AmendContractDetailWindow extends Window {
 	private VerticalLayout commodityLayout;
 
 	private FtpService ftpService;
+	
+	@Autowired
+	private CommodityService commodityService;
 
 	public AmendContractDetailWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -108,7 +113,7 @@ public class AmendContractDetailWindow extends Window {
 		contractresourceService = context.getBean(ContractresourceAmendService.class);
 
 		contractresourcePriceService = context.getBean(ContractResourcePriceAmendService.class);
-
+		commodityService = context.getBean(CommodityService.class);
 		this.context = context;
 	}
 
@@ -576,12 +581,13 @@ public class AmendContractDetailWindow extends Window {
 				// ************* Line 1 *****************
 				Label Commodity = new Label(StringConstants.COMMODITY);
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+				Label CommodityValue = new Label(commodity.getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label(StringConstants.Brand);
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(commodity.getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************

@@ -1675,7 +1675,7 @@ public class AddCommodityWindow extends Window {
 			return;
 		}
 
-		resourceItem.setCommodity((Commodity) BrandValue.getValue());
+		resourceItem.setCommodityId(((Commodity) BrandValue.getValue()).getId());
 
 		String quantityVal = new BigDecimal(QuantityValue.getValue()).toPlainString();
 		resourceItem.setQuantity(new BigDecimal(QuantityValue.getValue() == null ? "0" : quantityVal));
@@ -1786,7 +1786,7 @@ public class AddCommodityWindow extends Window {
 			clearBeforeUpdate(oldCounterpartyResource);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-					.findByCommodity(resourceItem.getCommodity());
+					.findByCommodityId(resourceItem.getCommodityId());
 
 			boolean water = false;
 			BigDecimal waterValue = new BigDecimal("0");
@@ -1903,7 +1903,7 @@ public class AddCommodityWindow extends Window {
 					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-					.findByCommodity(resourceItem.getCommodity());
+					.findByCommodityId(resourceItem.getCommodityId());
 
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
@@ -2155,21 +2155,22 @@ public class AddCommodityWindow extends Window {
 			// AllcateAmountValue.setVisible(true);
 		}
 
-		if (resourceItem.getCommodity() != null) {
-			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+		if (resourceItem.getCommodityId() != null) {
+			Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+			CommodityValue.setValue(commodity.getGroup());
 
-			BrandValue.setValue(resourceItem.getCommodity());
-			commodityNameCnValue.setValue(resourceItem.getCommodity().getCnName());
+			BrandValue.setValue(commodity);
+			commodityNameCnValue.setValue(commodity.getCnName());
 
-			loadPortValue.setValue(resourceItem.getCommodity().getLoadPort());
-			dischargingPortValue.setValue(resourceItem.getCommodity().getDischargingPort());
+			loadPortValue.setValue(commodity.getLoadPort());
+			dischargingPortValue.setValue(commodity.getDischargingPort());
 		}
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
-		if (resourceItem.getCommodity() != null) {
+		if (resourceItem.getCommodityId() != null) {
 			Commodity comm = (Commodity) BrandValue.getValue();
 			commodityNameCnValue.setValue(comm.getCnName());
 		} else {

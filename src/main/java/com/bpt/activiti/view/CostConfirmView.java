@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.constant.StringConstants;
 import com.vaadin.spring.annotation.UIScope;
@@ -31,7 +32,8 @@ public class CostConfirmView extends CustomComponent {
 	
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-
+	@Autowired
+	private CommodityService commodityService;
 	public CostConfirmView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
@@ -91,7 +93,7 @@ public class CostConfirmView extends CustomComponent {
 			// 资源编号-Cost
 			resourceRefNo = contractCost.getContractresource().getResourceRef();
 			// 货       种 -Cost
-			commidityName = contractCost.getContractresource().getCommodity().getShortName();
+			commidityName = commodityService.findById(contractCost.getContractresource().getCommodityId()).getShortName();
 			// 船       名-Cost
 			ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(contractCost.getContractresource(), "Vessel Nomination");
 			if(contractShipmentEvent!= null && contractShipmentEvent.getVessel()!=null){

@@ -52,7 +52,7 @@ public class SecondConfig {
     }
 
     @Bean(name = "transactionManagerSecond")
-    public PlatformTransactionManager transactionManagerPrimary(EntityManagerFactoryBuilder builder) {
+    public PlatformTransactionManager transactionManagerSecond(EntityManagerFactoryBuilder builder) {
         return new JpaTransactionManager(entityManagerFactorySecond(builder).getObject());
     }
 

@@ -29,6 +29,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -67,6 +68,8 @@ public class ConfirmBLTransferView extends CustomComponent {
 	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private BLMappingService blMappingService;
+	@Autowired
+	private CommodityService commodityService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -146,7 +149,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				Ladingbill sellbl = blList.get(0);
 				BLResourceMapping bl = blResourceMappingService.findByLadingbill(sellbl);
 				if (bl != null && bl.getContractResource() != null) {
-					map.setCommodity(bl.getContractResource().getCommodity());
+					map.setCommodity(commodityService.findById(bl.getContractResource().getCommodityId()));
 
 					List<ContractShipmentEvent> mvList = contractShipmentEventService
 							.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);

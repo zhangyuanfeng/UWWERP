@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
+import com.bpt.service.CommodityService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
@@ -21,7 +23,8 @@ public class FMGLOIBL extends LoiTemplate {
 	public FMGLOIBL() {
 		super();
 	}
-	
+	@Autowired
+	private CommodityService commodityService;
 	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(Loi loi) {
 		// 将信息转换称Map
@@ -51,8 +54,8 @@ public class FMGLOIBL extends LoiTemplate {
 				else
 					main.put("${uint}", "");
 				
-				if (bl.getResource() != null && bl.getResource().getCommodity() != null)
-					main.put("${commodity}", bl.getResource().getCommodity().getName());
+				if (bl.getResource() != null && bl.getResource().getCommodityId() != null)
+					main.put("${commodity}", commodityService.findById(bl.getResource().getCommodityId()).getName());
 				else
 					main.put("${commodity}", "");
 				

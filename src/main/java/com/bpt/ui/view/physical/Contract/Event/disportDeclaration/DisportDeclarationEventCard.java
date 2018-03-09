@@ -81,7 +81,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class DisportDeclarationEventCard extends CustomComponent implements DisportDeclarationEventRefresh {
 
 	private EventInfoCard eventInfoCard;
-	private ResourceInfoCard resoruceInfoCard;
+	private DDResourceInfoCard resoruceInfoCard;
 	private ERPPanel panel;
 	private VerticalLayout cardLayout;
 
@@ -567,7 +567,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		leftLayout.addComponent(eventInfoCard);
 		eventInfoCard.setCaption(StringConstants.Event_Info);
 
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = new DDResourceInfoCard(context);
 		leftLayout.addComponent(resoruceInfoCard);
 		resoruceInfoCard.setCaption(StringConstants.ResourceLayout_Info);
 

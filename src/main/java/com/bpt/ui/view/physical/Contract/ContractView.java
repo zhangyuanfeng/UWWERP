@@ -635,7 +635,7 @@ public class ContractView extends ExtendedBaseView {
 		List<MenuItem> items = status.getItems();
 		// 遍历菜单，设置默认状态，找出要被选择的菜单
 		for (MenuItem item : items) {
-			if (item.getText().equals(contractStatus.getStatusName().substring(9))) {
+			if (item.getText()!=null&&contractStatus.getStatusName()!=null&&item.getText().equals(contractStatus.getStatusName().substring(9))) {
 				selectedItem = item;
 			}
 			item.setChecked(false);

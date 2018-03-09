@@ -12,10 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CommodityService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -26,7 +28,9 @@ public class LCApplication {
 
 	@Autowired
 	private LCResourceService lcResourceService;
-
+	@Autowired
+	private CommodityService commodityService;
+	
 	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
@@ -137,12 +141,12 @@ public class LCApplication {
 
 			Map<String, String> map = new HashMap<>();
 			lcResourceMapList.add(map);
+			Commodity commodity = commodityService.findById(resource.getCommodityId());
+			if (commodity != null) {
+				map.put("${commodityName}", commodity.getName());
 
-			if (resource.getCommodity() != null) {
-				map.put("${commodityName}", resource.getCommodity().getName());
-
-				if (resource.getCommodity().getCountry() != null)
-					map.put("${commodityCountry}", resource.getCommodity().getCountry().getName());
+				if (commodity.getCountry() != null)
+					map.put("${commodityCountry}", commodity.getCountry().getName());
 			}
 
 			if (lcResource.getQunatity() != null)

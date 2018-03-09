@@ -36,7 +36,7 @@ public class CommodityTypicalValueService {
 			return null;
 		}
 
-		if (typicalValue.getCommodity() == null || typicalValue.getCommodity().getId() == null) {
+		if (typicalValue.getCommodityId() == null) {
 			return null;
 		}
 
@@ -44,14 +44,18 @@ public class CommodityTypicalValueService {
 			return null;
 		}
 
-		return commodityTypicalValueRepository.findByTypicalValue(typicalValue.getCommodity().getId(),
+		return commodityTypicalValueRepository.findByTypicalValue(typicalValue.getCommodityId(),
 				typicalValue.getPriceComponent().getId());
 	}
 
 	public List<CommodityTypicalValue> findByCommodity(Commodity commodity) {
-		return commodityTypicalValueRepository.findByCommodity(commodity);
+		return commodityTypicalValueRepository.findByCommodityId(commodity.getId());
 	}
 
+	public List<CommodityTypicalValue> findByCommodityId(Integer commodity) {
+		return commodityTypicalValueRepository.findByCommodityId(commodity);
+	}
+	
 	public List<CommodityTypicalValue> findByPriceComponent(PriceIndex priceComponent) {
 		return commodityTypicalValueRepository.findByPriceComponent(priceComponent);
 	}
@@ -128,6 +132,11 @@ public class CommodityTypicalValueService {
 
 	public CommodityTypicalValue findByCommodityAndPriceComponent(Commodity commodity, PriceIndex priceIndex) {
 
-		return commodityTypicalValueRepository.findByCommodityAndPriceComponent(commodity, priceIndex);
+		return commodityTypicalValueRepository.findByCommodityIdAndPriceComponent(commodity.getId(), priceIndex);
+	}
+	
+	public CommodityTypicalValue findByCommodityIdAndPriceComponent(Integer commodity, PriceIndex priceIndex) {
+
+		return commodityTypicalValueRepository.findByCommodityIdAndPriceComponent(commodity, priceIndex);
 	}
 }

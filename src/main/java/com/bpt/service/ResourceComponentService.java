@@ -130,7 +130,7 @@ public class ResourceComponentService {
 
 	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,
 			Commodity commodity) {
-		return resourceComponentRepository.QueryDistinctCompontByContractresource(contractresource, commodity);
+		return resourceComponentRepository.QueryDistinctCompontByContractresource(contractresource, commodity.getId());
 	}
 
 	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl) {

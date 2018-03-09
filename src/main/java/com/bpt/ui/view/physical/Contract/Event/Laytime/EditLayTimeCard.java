@@ -144,7 +144,7 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 		setCompositionRoot(panel);
 
 		// 资源常规信息
-		resoruceInfoCard = new ResourceInfoCard();
+		resoruceInfoCard = context.getBean(ResourceInfoCard.class);
 		panel.addBodyContent(resoruceInfoCard);
 
 		// 船信息
