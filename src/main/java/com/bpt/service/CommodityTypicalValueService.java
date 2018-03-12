@@ -49,11 +49,11 @@ public class CommodityTypicalValueService {
 	}
 
 	public List<CommodityTypicalValue> findByCommodity(Commodity commodity) {
-		return commodityTypicalValueRepository.findByCommodityId(commodity.getId());
+		return commodityTypicalValueRepository.findByCommodityIdOrderBySort(commodity.getId());
 	}
 
 	public List<CommodityTypicalValue> findByCommodityId(Integer commodity) {
-		return commodityTypicalValueRepository.findByCommodityId(commodity);
+		return commodityTypicalValueRepository.findByCommodityIdOrderBySort(commodity);
 	}
 	
 	public List<CommodityTypicalValue> findByPriceComponent(PriceIndex priceComponent) {

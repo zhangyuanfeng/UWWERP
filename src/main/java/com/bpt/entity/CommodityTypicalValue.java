@@ -37,6 +37,9 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "parameter_code_id")
 	private PriceIndex priceComponent;
+	
+	@Column(name = "sort")
+	private Integer sort;
 
 	public CommodityTypicalValue() {
 	}
@@ -88,6 +91,16 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 
 	public void setMinValue(String minValue) {
 		this.minValue = minValue;
+	}
+	
+	
+
+	public Integer getSort() {
+		return sort;
+	}
+
+	public void setSort(Integer sort) {
+		this.sort = sort;
 	}
 
 	@Override

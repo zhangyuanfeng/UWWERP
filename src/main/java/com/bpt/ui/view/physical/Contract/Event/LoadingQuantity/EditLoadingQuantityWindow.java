@@ -370,7 +370,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		panel.setContent(mainLayout);
 
 		// 资源常规信息
-		resoruceInfoCard = context.getBean(ResourceInfoCard.class);
+		resoruceInfoCard = new ResourceInfoCard(context);
 		mainLayout.addComponent(resoruceInfoCard);
 
 		// 船信息

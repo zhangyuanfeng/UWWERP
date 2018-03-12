@@ -364,13 +364,13 @@ public class ContractView extends ExtendedBaseView {
 							} catch (NumberFormatException e) {
 								e.printStackTrace();
 							}
-							if (lastDay >= 0) {
+							if (lastDay >= 0 && contractRespond.getLaycanFromDate()!=null) {
 								Calendar date = Calendar.getInstance();
 								date.setTime(contractRespond.getLaycanFromDate());
 								date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
 								txt = format.format(date.getTime());
 							}
-						} else {
+						} else  if(contractRespond.getLaycanFromDate()!=null){
 							Calendar date = Calendar.getInstance();
 							date.setTime(contractRespond.getLaycanFromDate());
 							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
