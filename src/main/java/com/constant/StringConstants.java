@@ -461,6 +461,7 @@ public class StringConstants {
 
 	// 导入
 	public static final String PORT = "港口";
+	public static final String FE = "Fe指标";
 	public static final String LOAD_PORT = "装港";
 	public static final String DISCHARGE_PORT = "卸港";
 	public static final String PORT_INVENTORY = "港存";

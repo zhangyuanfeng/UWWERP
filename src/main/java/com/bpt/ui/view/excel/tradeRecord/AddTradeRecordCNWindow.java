@@ -73,6 +73,8 @@ public class AddTradeRecordCNWindow extends Window {
 	
 	private TextField qty;
 	
+	private TextField fe;
+	
 	private DateField tradeDate;
 	
 	private ComboBox portBox;
@@ -104,7 +106,7 @@ public class AddTradeRecordCNWindow extends Window {
 	}
 
 	private GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(2, 5);
+		GridLayout editGrid = new GridLayout(2, 6);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -168,6 +170,17 @@ public class AddTradeRecordCNWindow extends Window {
 		portBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portBox.setItemCaptionPropertyId("name");
 		
+		Label feLabel = new Label(StringConstants.FE);
+		feLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(feLabel, 0, 5);
+		
+		fe = new TextField();
+		fe.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		fe.addStyleName("erp-form-control");
+		fe.setRequired(true);
+		editGrid.addComponent(fe, 1, 5);
+		
 		return editGrid;
 	}
 
@@ -182,6 +195,7 @@ public class AddTradeRecordCNWindow extends Window {
 			tradeRecord.setQty(new BigDecimal(qty.getValue()));
 			tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem());
 			tradeRecord.setPort((Port) portBox.getValue());
+			tradeRecord.setFe(new BigDecimal(fe.getValue()));
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
 			tradeRecordCNView.refreshData();
@@ -209,6 +223,8 @@ public class AddTradeRecordCNWindow extends Window {
 			portBox.setValue(tradeRecord.getPort());
 		if(tradeRecord.getQty()!=null)
 			qty.setValue(tradeRecord.getQty().toString());
+		if(tradeRecord.getFe()!=null)
+			fe.setValue(tradeRecord.getFe().toString());
 	}
 
 }

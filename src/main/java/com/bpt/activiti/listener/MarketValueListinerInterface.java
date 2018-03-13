@@ -88,7 +88,7 @@ public class MarketValueListinerInterface{
 		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		
-		BigDecimal value = marketElementService.findByElementAndBeforeIndex(ItemConstants.NB_AU, sdf.format(new Date()),1).get(0).getValue();
+		BigDecimal value = marketElementService.findByElementAndBeforeIndex(ItemConstants.NB_AU, sdfDay.format(new Date()),1).get(0).getValue();
 		
     	marketFutureElementService.deleteAll();
     	

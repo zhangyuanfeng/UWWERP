@@ -115,7 +115,7 @@ public class FianlCostImportView extends CustomComponent implements BaseView {
 				im = new BigDecimal(data.get("Total").toString());
 				String ref = data.get("Res_No.").toString();
 				for (Map<String, Object> data2 : datas) {
-					if(data.get("Res_No.").toString().equals(ref)){
+					if(data.get("Role").toString().equals("2")&&data.get("Res_No.").toString().equals(ref)){
 						ex = ex.add(new BigDecimal(data2.get("Total").toString()));
 					}
 				}

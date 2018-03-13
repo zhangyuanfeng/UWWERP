@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -26,6 +28,7 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -262,6 +265,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 							Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
 							ContractPayment p = contractPaymentService.findById(elementData.getId());
 							p.setPaymentStatus(item);
+							p.setUpdateTime(new Date());
+							p.setUpdateBy(getCurrentUser());
 							contractPaymentService.save(p);
 
 							refresh();
@@ -365,6 +370,10 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	@Override
 	public void refresh() {
 		initDate(this.contract);
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 }

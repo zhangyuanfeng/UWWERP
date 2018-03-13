@@ -1159,7 +1159,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 								.findByContractInvoice(contractInvoice).get(0);
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						// 取出合同
-						Contract contract = contractCost.getContract();
+						contract = contractCost.getContract();
 						// 取出Team
 						costCenterCode = contract.getCostCenter().getCostCenterCode();
 						profitCenter = contract.getProfitCenter();
@@ -1182,6 +1182,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", costCenterCode);
+					variables.put("contractOperator", contract.getOperationUserId().getName());
 					variables.put("eventType", "Payment");
 					variables.put("eventAction", "Submit");
 					variables.put("eventUser", getCurrentUser().getUserid());
@@ -1243,10 +1244,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
-				if (contract == null || contract.getCostCenter() == null)
+				if (contract == null || contract.getCostCenter() == null){
 					variables.put("costCenter", "");
-				else
+					variables.put("contractOperator", contract.getOperationUserId().getName());
+				}
+				else{
 					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+					variables.put("contractOperator", contract.getOperationUserId().getName());
+				}
 				variables.put("eventType", "Payment");
 				variables.put("eventAction", "Delete");
 				variables.put("eventUser", getCurrentUser().getUserid());
