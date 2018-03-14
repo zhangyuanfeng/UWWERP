@@ -40,6 +40,10 @@ public class ContractPaymentDetailService {
 	public List<ContractPaymentDetail> findByPayment(ContractPayment payment) {
 		return contractPaymentDetailRepository.findByPaymentId(payment.getId());
 	}
+	
+	public List<ContractInvoiceDetail> findInvoiceDetailByPayment(ContractPayment payment) {
+		return contractPaymentDetailRepository.findInvoiceDetailByPaymentId(payment.getId());
+	}
 
 	public BigDecimal findTotalAmountByPayment(ContractPayment payment) {
 		return contractPaymentDetailRepository.findTotalAmountByPaymentId(payment.getId());

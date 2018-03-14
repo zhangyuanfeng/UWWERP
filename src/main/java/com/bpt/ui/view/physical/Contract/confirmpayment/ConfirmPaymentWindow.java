@@ -306,6 +306,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			Item statusd = new Item();
 			statusd.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 			contractPayment.setPaymentStatus(statusd);
+			contractPayment.setUpdateTime(new Date());
+			contractPayment.setUpdateBy(getCurrentUser());
 			contractPaymentService.save(contractPayment);
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
 				tmp.setPaymentId(contractPayment.getId());

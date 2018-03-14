@@ -185,6 +185,9 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Column(name = "rmb_sales")
 	private String rmbSales;
+	
+	@Column(name = "ship")
+	private String shipName;
 
 	public String getRmbSales() {
 		return rmbSales;
@@ -601,6 +604,15 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setCommodityId(Integer commodityId) {
 		this.commodityId = commodityId;
+	}
+
+	
+	public String getShipName() {
+		return shipName;
+	}
+
+	public void setShipName(String shipName) {
+		this.shipName = shipName;
 	}
 
 	@Override

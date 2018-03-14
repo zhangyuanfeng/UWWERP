@@ -65,6 +65,9 @@ public class TradeRecord {
 	@JoinColumn(name = "port")
 	private Port port;
 	
+	@Column(name = "fe")
+	private BigDecimal fe;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -160,6 +163,14 @@ public class TradeRecord {
 
 	public void setCommodityId(Integer commodityId) {
 		this.commodityId = commodityId;
+	}
+
+	public BigDecimal getFe() {
+		return fe;
+	}
+
+	public void setFe(BigDecimal fe) {
+		this.fe = fe;
 	}
 	
 	

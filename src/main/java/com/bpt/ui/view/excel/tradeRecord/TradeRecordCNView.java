@@ -133,6 +133,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 		table.setColumnHeader("qty", StringConstants.Qty);
 		table.setColumnHeader("tradeDate", StringConstants.trade_date);
 		table.setColumnHeader("port", StringConstants.PORT);
+		table.setColumnHeader("fe", StringConstants.FE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("commodity", new ColumnGenerator() {
@@ -149,7 +150,10 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TradeRecord item = (TradeRecord) itemId;
-				return item.getPort().getName();
+				if(item.getPort()!=null)
+					return item.getPort().getName();
+				else
+					return "";
 			}
 		});
 
@@ -178,7 +182,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("commodity", "price", "qty", "tradeDate", "port","action");
+		table.setVisibleColumns("commodity", "price", "qty", "tradeDate", "port","fe","action");
 
 		return table;
 	}

@@ -545,11 +545,11 @@ public class PaymentContact {
              contractPaymentMap.put("${SubmitTime}", "");
         }
         
-        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${BizMgrApproveOperator}") != null){
-            contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${BizMgrApproveOperator}"));
-            contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${BizMgrApproveTime}"));
-            contractPaymentMap.put("${TeamLeaderApproveResult}",contractPaymentMap.get("${BizMgrApproveResult}"));
-            contractPaymentMap.put("${TeamLeaderApproveComment}",contractPaymentMap.get("${BizMgrApproveComment}"));
+        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${ContractOperatorApproveOperator}") != null){
+            contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${ContractOperatorApproveOperator}"));
+            contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${ContractOperatorApproveTime}"));
+            contractPaymentMap.put("${TeamLeaderApproveResult}",contractPaymentMap.get("${ContractOperatorApproveResult}"));
+            contractPaymentMap.put("${TeamLeaderApproveComment}",contractPaymentMap.get("${ContractOperatorApproveComment}"));
         }else if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
             contractPaymentMap.put("${TeamLeaderApproveOperator}","");
             contractPaymentMap.put("${TeamLeaderApproveTime}","");

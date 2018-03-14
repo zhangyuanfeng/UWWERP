@@ -2,6 +2,8 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -12,9 +14,10 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
 
 @Repository
-
+@CacheConfig(cacheNames = "users")
 public interface CommodityRepository extends CrudRepository<Commodity, Integer>, JpaSpecificationExecutor<Commodity> {
-
+	
+	@Cacheable
 	public Commodity findById(Integer id);
 	
 	@Query("select t from Commodity t where lower(t.name)= lower(:name)")

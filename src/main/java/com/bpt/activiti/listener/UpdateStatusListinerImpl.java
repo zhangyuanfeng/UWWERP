@@ -31,6 +31,7 @@ import com.bpt.service.BLPoolService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.entity.LongTermContract;
+import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
@@ -45,6 +46,7 @@ import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")
@@ -140,7 +142,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					// contractPayment.setUpdateBy(getCurrentUser());
+					contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -166,7 +168,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					// contractPayment.setUpdateBy(getCurrentUser());
+					contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -329,6 +331,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 						statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
+					contractPayment.setUpdateTime(new Date());
+					contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -354,7 +358,7 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				if (status != null) {
 					contractPayment.setPaymentStatus(status);
 					contractPayment.setUpdateTime(new Date());
-					// contractPayment.setUpdateBy(getCurrentUser());
+					contractPayment.setUpdateBy(getCurrentUser());
 					contractPaymentService.save(contractPayment);
 				}
 			}
@@ -481,4 +485,9 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 		}
 	}
 
+	private User getCurrentUser() {
+		User user = new User();
+		user.setId(6);
+		return user;
+	}
 }

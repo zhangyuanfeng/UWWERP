@@ -204,7 +204,7 @@ public class FtpService {
 
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw new RuntimeException(ftpHandler.getExceptionInfo());
+			//throw new RuntimeException(ftpHandler.getExceptionInfo());
 		} finally {
 			if (ftpClient == null)
 				return;

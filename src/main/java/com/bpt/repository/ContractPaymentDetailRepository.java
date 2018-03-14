@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -26,6 +27,9 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 	public ContractPaymentDetail findById(Integer id);
 
 	public List<ContractPaymentDetail> findByPaymentId(Integer PaymentId);
+	
+	@Query("SELECT DISTINCT(p) FROM ContractPaymentDetail pd, ContractInvoiceDetail p WHERE pd.contractInvoice = p.contractInvoice AND pd.paymentId = ?1")
+	public List<ContractInvoiceDetail> findInvoiceDetailByPaymentId(Integer PaymentId);
 
 	@Transactional
 	public void deleteByPaymentId(Integer payment);

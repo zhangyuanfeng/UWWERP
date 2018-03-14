@@ -865,7 +865,7 @@ public class ContractresourceService {
 
 		if (loadDate != null) {
 			Country country = commodityService.findById(resource.getCommodityId()).getCountry();
-			if (country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
+			if (country!=null&&(country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE"))
 					|| country.getName().equalsIgnoreCase("PERU")) {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 				gcLast.setTime(loadDate);
