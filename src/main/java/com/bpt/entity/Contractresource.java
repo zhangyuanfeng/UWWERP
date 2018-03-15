@@ -18,10 +18,14 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Transient;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
+import com.bpt.listener.AutowireHelper;
 import com.bpt.listener.ContractresourceListener;
+import com.bpt.service.CommodityService;
 
 /**
  * The persistent class for the contractresource database table.
@@ -53,7 +57,6 @@ public class Contractresource implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
-
 
 	@Column(name = "commodity_id")
 	private Integer commodityId;
@@ -847,5 +850,6 @@ public class Contractresource implements Serializable, BaseEntity {
 			return false;
 		return true;
 	}
+
 
 }

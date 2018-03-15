@@ -24,6 +24,7 @@ import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDef
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
+import com.bpt.listener.AutowireHelper;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
@@ -33,8 +34,8 @@ import com.constant.ItemEnum;
 public class FinIntegrationUtil {
 	private static String EXCLUSIVE_WILDCART = "*";
 	
-	@Autowired
-	private static CommodityService commodityService;
+//	@Autowired
+//	private static CommodityService commodityService;
 
 	public static String getPayRecDocType(ContractPayment cp, ContractInvoice ci){
 		
@@ -309,11 +310,12 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
-	public static String getInvOppositeAccount(InvPostingEntry d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
+	public static String getInvOppositeAccount(CommodityService commodityService, InvPostingEntry d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
 		String ret = null ;
 		String incoterm = cc.getContractresource().getIncoterms().getName();
 		String type = null;
 		String buySell = d.getRoleId()==1?"Buy":"Sale";
+		
 		String brand = commodityService.findById(cc.getContractresource().getCommodityId()).getGroup().getName();
 		if(brand.toUpperCase().startsWith("IRON ORE")){
 			brand = "Iron Ore";

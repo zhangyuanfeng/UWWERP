@@ -51,7 +51,8 @@ public class InvPostingEntryService {
 	private ContractInvoiceOffsetService cioSvc;
 	@Autowired
 	private ContractInvoiceDetailService cidSvc;
-
+	@Autowired
+	private CommodityService cs;
 	@Autowired
 	private ContractresourceService crSvc;
 	@Autowired
@@ -227,7 +228,8 @@ public class InvPostingEntryService {
 				d.setPhase(FinIntegrationUtil.getPhase(d.getInvType()));
 				d.setArapAccount(FinIntegrationUtil.getArApAccount(d.getDocType(), d.getInvType()));
 				d.setDescription(FinIntegrationUtil.getDescription(d,cc)); //(d.getDocType(),d.getRoleId(), d.getResourceNo(), d.getInvType(), d.getVessel()));
-				d.setOppositeAccount(FinIntegrationUtil.getInvOppositeAccount(d, cc, companySvc, fiioaSvc));
+				
+				d.setOppositeAccount(FinIntegrationUtil.getInvOppositeAccount(cs, d, cc, companySvc, fiioaSvc));
 				
 				// get the posted record that need to be reversed
 				List<ContractInvoiceOffset> linkedInvs = cioSvc.findByContractInvoice(ci);

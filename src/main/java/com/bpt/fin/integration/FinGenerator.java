@@ -42,7 +42,6 @@ public interface FinGenerator extends JavaDelegate {
 			isGenPayRec = true;
 		}
 		
-		
 		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
 		DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
 		
@@ -91,6 +90,7 @@ public interface FinGenerator extends JavaDelegate {
 			
 			Element el = ((Element)baseElement2.getElementsByTagName("Account").item(0));
 			CDATASection oldNode = (CDATASection)el.getFirstChild();
+			PayRecPostingEntry da = (PayRecPostingEntry)data;
 			oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
 			
 			Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
