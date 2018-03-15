@@ -1,5 +1,8 @@
 package com.bpt.ui;
 
+import java.util.Calendar;
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.fin.integration.InvPostingGenerator;
@@ -34,14 +37,44 @@ public class ManualFinGen extends UI {
 		
 		Button payRecButton = new Button ("Gen PayRec");
 		
+		Button genBothDaily = new Button ("Gen Both Daily");
+		
 		arapButton.addClickListener(e->arapGen.process(startDate.getValue(), endDate.getValue()));
 		
 		payRecButton.addClickListener(e->payRecGen.process(startDate.getValue(), endDate.getValue()));
+		
+		genBothDaily.addClickListener(e->{
+			
+			//selected start date
+			Date startSel = startDate.getValue();
+			//selected end date
+			Date endSel = endDate.getValue();
+			
+			Date tracer = startSel;
+			tracer.setHours(0);
+			tracer.setMinutes(0);
+			tracer.setSeconds(0);
+			
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(tracer);
+			
+			while(tracer.compareTo(endSel)<=0) {
+				cal.setTime(tracer);
+				cal.add(Calendar.DATE, 1);
+				
+				arapGen.process(tracer, cal.getTime());
+				payRecGen.process(tracer, cal.getTime());
+				
+				tracer = cal.getTime();//increase tracer by 1 day
+			}
+			
+		});
 		
 		vl.addComponent(startDate);
 		vl.addComponent(endDate);
 		vl.addComponent(arapButton);
 		vl.addComponent(payRecButton);
+		vl.addComponent(genBothDaily);
 		
 		vl.setMargin(true);
 		vl.setSpacing(true);
