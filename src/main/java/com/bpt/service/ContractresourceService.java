@@ -531,10 +531,10 @@ public class ContractresourceService {
 						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 							gcLast.setTime(qpEventDate);
-							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - mainQP.getDayBefore());
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0));
 							startDay = gcLast.getTime();
 							gcLast.setTime(qpEventDate);
-							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - mainQP.getDayBefore() + 1);
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0) + 1);
 							endDay = gcLast.getTime();
 						}
 						priceForcast.setQpStart(startDay);

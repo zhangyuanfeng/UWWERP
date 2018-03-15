@@ -1225,7 +1225,7 @@ public class AddLCWindow extends Window implements AddLC {
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("contractOperator", contract.getOperationUserId().getName());
+				variables.put("contractOperator", contract.getOperationUserId().getUserid());
 				variables.put("eventType", "LC");
 				variables.put("eventAction", "Delete");
 				variables.put("eventUser", getCurrentUser().getUserid());

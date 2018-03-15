@@ -483,4 +483,6 @@ public class ItemConstants {
 	public static final int NB_AU = 29;
 	
 	public static final int FOREDER_MARKET_ELEMENT = 360;
+	
+	public static final int ITEM_GROUP_TRADEMETHOD = 83;
 }

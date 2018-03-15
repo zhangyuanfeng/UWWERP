@@ -951,7 +951,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			variables.put("eventAction", "Submit");
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractPayment.getId()).toString());
-			variables.put("contractOperator", contract.getOperationUserId().getName());
+			variables.put("contractOperator", contract.getOperationUserId().getUserid());
 			formService.submitStartFormData(processDefintition.getId(), variables);
 
 			commitAfter();
@@ -1182,7 +1182,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", costCenterCode);
-					variables.put("contractOperator", contract.getOperationUserId().getName());
+					variables.put("contractOperator", contract.getOperationUserId().getUserid());
 					variables.put("eventType", "Payment");
 					variables.put("eventAction", "Submit");
 					variables.put("eventUser", getCurrentUser().getUserid());
@@ -1246,11 +1246,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Map<String, String> variables = new HashMap<String, String>();
 				if (contract == null || contract.getCostCenter() == null){
 					variables.put("costCenter", "");
-					variables.put("contractOperator", contract.getOperationUserId().getName());
+					variables.put("contractOperator", contract.getOperationUserId().getUserid());
 				}
 				else{
 					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-					variables.put("contractOperator", contract.getOperationUserId().getName());
+					variables.put("contractOperator", contract.getOperationUserId().getUserid());
 				}
 				variables.put("eventType", "Payment");
 				variables.put("eventAction", "Delete");

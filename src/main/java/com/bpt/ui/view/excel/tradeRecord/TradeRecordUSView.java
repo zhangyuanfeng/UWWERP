@@ -129,7 +129,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("commodity", StringConstants.COMMODITY);
+		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("tradeMethod", StringConstants.trade_type);
 		table.setColumnHeader("qty", StringConstants.Qty);
 		table.setColumnHeader("tradeDate", StringConstants.trade_date);
@@ -137,15 +137,6 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		table.setColumnHeader("laycan", StringConstants.LAYCAN);
 		table.setColumnHeader("priceShort", StringConstants.PRICE);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.addGeneratedColumn("commodity", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TradeRecord item = (TradeRecord) itemId;
-				return commodityService.findById(item.getCommodityId()).getCnName();
-			}
-		});
 		
 		table.addGeneratedColumn("tradeMethod", new ColumnGenerator() {
 
@@ -171,7 +162,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TradeRecord item = (TradeRecord) itemId;
 				String laycan = "";
-				SimpleDateFormat df = new SimpleDateFormat("yymmdd");
+				SimpleDateFormat df = new SimpleDateFormat("yyMMdd");
 				if(item.getLaycanStart()!=null)
 					laycan = laycan + df.format(item.getLaycanStart());
 				if(item.getLaycanEnd()!=null)
@@ -205,7 +196,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("commodity", "tradeMethod", "qty", "tradeDate","settlement", "laycan","price","action");
+		table.setVisibleColumns("commodityName", "tradeMethod", "qty", "tradeDate","settlement", "laycan","priceShort","action");
 
 		return table;
 	}
