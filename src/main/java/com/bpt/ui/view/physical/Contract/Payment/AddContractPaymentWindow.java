@@ -924,7 +924,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						.findByContractInvoice(contractInvoice).get(0);
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
 				// 取出合同
-				Contract contract = contractCost.getContract();
+				contract = contractCost.getContract();
 				// 取出Team
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
 				profitCenter = contract.getProfitCenter();
@@ -951,7 +951,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			variables.put("eventAction", "Submit");
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractPayment.getId()).toString());
-
+			variables.put("contractOperator", contract.getOperationUserId().getName());
 			formService.submitStartFormData(processDefintition.getId(), variables);
 
 			commitAfter();

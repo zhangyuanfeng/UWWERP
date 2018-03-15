@@ -51,7 +51,8 @@ public class ErpFilterGenerator implements FilterGenerator {
 	public void clear() {
 		// 初始化
 		for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
-			entry.getValue().removeAllItems();
+			if(entry.getValue()!=null)
+				entry.getValue().removeAllItems();
 		}
 	}
 

@@ -4,11 +4,13 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -111,7 +113,12 @@ public class MonthIndexView extends CustomComponent implements BaseView {
 		gcLast.set(Calendar.DAY_OF_MONTH, 1);
 		indexReportRespond.setEndDate(gcLast.getTime());
 		gcLast.add(Calendar.MONTH, -12);
-		indexReportRespond.setStartDate(gcLast.getTime());
+		SimpleDateFormat formater = new SimpleDateFormat("ddmmyyyy");
+		try {
+			indexReportRespond.setStartDate(formater.parse("01012016"));
+		}catch (ParseException e) {
+			indexReportRespond.setStartDate(gcLast.getTime());
+		}
 //		indexReportRespond.setIndexDesc("TSI");
 		createUI();
 	}

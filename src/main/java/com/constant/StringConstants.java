@@ -1161,6 +1161,7 @@ public class StringConstants {
 	public static final String Total_Quantity = "Total Quantity";
 	public static final String BAL_Quantity = "Balance Quantity";
 	public static final String Add_New_Resource = "Add New Resource";
+	public static final String Add_New_Record = "Add New Record";
 	public static final String Provisional_Price = "Provisional Price";
 	public static final String PPC = "Provisional Price Calculation";
 	public static final String Edit_LC = "Edit LC.";

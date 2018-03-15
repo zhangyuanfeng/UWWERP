@@ -22,6 +22,7 @@ import com.bpt.listener.TradeRecordListener;
 
 @Entity
 @Table(name = "trade_record")
+@EntityListeners({ TradeRecordListener.class })
 public class TradeRecord {
 
 	@Id
@@ -67,6 +68,9 @@ public class TradeRecord {
 	
 	@Column(name = "fe")
 	private BigDecimal fe;
+	
+	@Transient
+	private String commodityName;
 	
 	public Integer getId() {
 		return id;
@@ -171,6 +175,14 @@ public class TradeRecord {
 
 	public void setFe(BigDecimal fe) {
 		this.fe = fe;
+	}
+
+	public String getCommodityName() {
+		return commodityName;
+	}
+
+	public void setCommodityName(String commodityName) {
+		this.commodityName = commodityName;
 	}
 	
 	

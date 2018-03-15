@@ -523,10 +523,10 @@ public class ContractresourceService {
 								|| mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
 							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 							gcLast.setTime(qpEventDate);
-							gcLast.add(Calendar.DATE, gcLast.get(Calendar.DATE) + mainQP.getDayBefore());
+							gcLast.add(Calendar.DATE, gcLast.get(Calendar.DATE) + (mainQP.getDayAfter()!=null?mainQP.getDayAfter():0));
 							endDay = gcLast.getTime();
 							gcLast.setTime(qpEventDate);
-							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - mainQP.getDayBefore());
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0));
 							startDay = gcLast.getTime();
 						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
@@ -865,8 +865,8 @@ public class ContractresourceService {
 
 		if (loadDate != null) {
 			Country country = commodityService.findById(resource.getCommodityId()).getCountry();
-			if (country!=null&&(country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE"))
-					|| country.getName().equalsIgnoreCase("PERU")) {
+			if (country!=null&&(country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
+					|| country.getName().equalsIgnoreCase("PERU"))) {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 				gcLast.setTime(loadDate);
 				gcLast.add(Calendar.DATE, 45);

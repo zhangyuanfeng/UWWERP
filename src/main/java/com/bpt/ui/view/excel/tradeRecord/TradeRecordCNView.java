@@ -32,7 +32,9 @@ import com.bpt.ui.view.finance.receivepayment.BrowseReceivePayMent;
 import com.bpt.ui.view.finance.receivepayment.EditReceivePayMent;
 import com.bpt.ui.view.finance.receivepayment.ReceivePayMentWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
@@ -64,6 +66,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.bpt.entity.BLPool;
+import com.bpt.entity.Commodity;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -93,7 +96,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn = new Button(StringConstants.ADD);
+		addBtn = new Button(StringConstants.Add_New_Record);
 		addBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
@@ -123,27 +126,18 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 
-		table.setFilterDecorator(new LCDecorator());
+		table.setFilterDecorator(new PaymentDecorator());
 		container = new BeanItemContainer<>(TradeRecord.class);
 		table.setContainerDataSource(container);
-
+	
 		// 控制标题
-		table.setColumnHeader("commodity", StringConstants.COMMODITY);
+		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
 		table.setColumnHeader("price", StringConstants.PRICE);
 		table.setColumnHeader("qty", StringConstants.Qty);
 		table.setColumnHeader("tradeDate", StringConstants.trade_date);
 		table.setColumnHeader("port", StringConstants.PORT);
 		table.setColumnHeader("fe", StringConstants.FE);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.addGeneratedColumn("commodity", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TradeRecord item = (TradeRecord) itemId;
-				return commodityService.findById(item.getCommodityId()).getCnName();
-			}
-		});
 		
 		table.addGeneratedColumn("port", new ColumnGenerator() {
 
@@ -182,7 +176,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("commodity", "price", "qty", "tradeDate", "port","fe","action");
+		table.setVisibleColumns("commodityName", "price", "qty", "tradeDate", "port","fe","action");
 
 		return table;
 	}

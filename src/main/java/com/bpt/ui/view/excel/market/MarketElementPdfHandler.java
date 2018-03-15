@@ -50,6 +50,8 @@ public class MarketElementPdfHandler {
 	private static final String BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58 = "BALTIC EXCHANGE SUPRAMAX - AS IA TES S  58";
 	// BHSI
 	private static final String BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE HANDYS IZE INDEX AND ROUTE REPORTS";
+	//mysteel
+	private static final String MYSTEEL_RAW_MATERALS_DAIY = "MYSTEEL";
 
 	public List<MarketElementTmp> decodePDFFile(InputStream inputStream) throws Exception {
 		List<MarketElementTmp> marketElementTmps = new ArrayList<>();
@@ -60,7 +62,6 @@ public class MarketElementPdfHandler {
 
 		// 提取指数
 		List<PriceIndex> priceIndexs = new ArrayList<>();
-
 		// 全部转化为大写再比较
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
@@ -97,6 +98,10 @@ public class MarketElementPdfHandler {
 			date = getDefaultDate(text);
 			priceIndexs
 					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS));
+		}else if(text.contains(MYSTEEL_RAW_MATERALS_DAIY)){
+			date = getMysteelDate(text);
+			priceIndexs
+			.addAll(priceComponentService.findByPdfFileName(MYSTEEL_RAW_MATERALS_DAIY));
 		}
 
 		// 获取路径描述
@@ -145,7 +150,7 @@ public class MarketElementPdfHandler {
 
 					String[] nodes = pdfPathDescription.getNodes();
 
-					for (int i = 0; i < nodes.length; i++) {
+					for (int i = 0; i < nodes.length; i++) {                                              
 						// 获取路径中的节点
 						String node = nodes[i].toUpperCase();
 
@@ -160,7 +165,7 @@ public class MarketElementPdfHandler {
 
 							// 取出不包括节点到换行符之间的内容
 							temp = temp.substring(node.length(), eol).trim();
-
+							System.out.println("Value:"+temp);
 							String[] sp = temp.split("\\s+");
 
 							// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
@@ -239,6 +244,26 @@ public class MarketElementPdfHandler {
 		text = text.replace(" ", "");
 		text = text.trim();
 		SimpleDateFormat formater = new SimpleDateFormat("MMMdd,yyyy", Locale.US);
+		Date date = null;
+		try {
+			date = formater.parse(text);
+		} catch (ParseException e) {
+			date = new Date();
+		}
+		return date;
+
+	}
+	
+	private Date getMysteelDate(String text) {
+
+		int index = text.indexOf("ISSUE");
+		text = text.substring(0, index);
+		index = text.lastIndexOf("\n");
+		text = text.substring(index, text.length());
+		text = text.replace(" ", "");
+		text = text.trim();
+		System.out.println(text);
+		SimpleDateFormat formater = new SimpleDateFormat("EEEMMMdd,yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);

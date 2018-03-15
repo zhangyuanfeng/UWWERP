@@ -16,7 +16,7 @@
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:expression><![CDATA[Pending Approval]]></activiti:expression>
+            <activiti:string><![CDATA[Pending Approval]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
