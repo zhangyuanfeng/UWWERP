@@ -74,16 +74,16 @@ public class FinIntegrationUtil {
 			throw new FinIntegrationExceptionNoPaymentTerm();
 		}
 		//opposite account is the bank account in ufida
-		
+		if(cp.getBankAccount()==null){
+			throw new FinIntegrationBankAccountNotDefinedException();
+		}
 		//import
 		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
 				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 	
 			//TODO : TR Bank acount is duplicated into Contract Payment Table. Should remove bank account related info in TR table
 			
-			if(cp.getBankAccount()==null){
-				throw new FinIntegrationBankAccountNotDefinedException();
-			}
+			
 			ret = cp.getBankAccount().getUfidaAccountCode();
 		}
 		//export
