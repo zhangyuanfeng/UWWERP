@@ -38,7 +38,7 @@ public class PayRecPostingGenerator implements FinGenerator {
 		
 		Date da = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
-		String subDateFolder = sdf.format(da);
+		String subDateFolder = sdf.format(startDate);
 		
 		List<PayRecPostingEntry>list = svc.findByInvDate(log, startDate,endDate);
 		
@@ -90,7 +90,7 @@ public class PayRecPostingGenerator implements FinGenerator {
 		Calendar cal = Calendar.getInstance();
 		cal.setTime(date);
 		Date endDate = cal.getTime();
-		cal.roll(Calendar.DATE, -1);
+		cal.add(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
 		
 		try{

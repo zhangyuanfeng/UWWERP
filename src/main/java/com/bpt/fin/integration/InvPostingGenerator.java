@@ -39,7 +39,7 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 		FinPostingLog log = finPostingLogSvc.startNewLog("INVOICE", startDate, endDate);
 		Date da = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
-		String subDateFolder = sdf.format(da);
+		String subDateFolder = sdf.format(startDate);
 		
 		//process the confirmed
 		List<InvPostingEntry>confirmedList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Approved.getId(),ItemEnum.getInstance().INV_STATUS_Completed.getId());
@@ -125,7 +125,7 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 
 		Date endDate = cal.getTime();
 		
-		cal.roll(Calendar.DATE, -1);
+		cal.add(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
 		try{
 			logger.info("------------------ Activit Timer Task Called ------------------------");
