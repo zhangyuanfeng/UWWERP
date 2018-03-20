@@ -125,10 +125,10 @@ public class PayRecPostingEntryService {
 				
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
-					data.setOppositeAccount("220105");
+					data.setAccount("220105");
 				}else{
 					customerCode = c.getCustomerCode();
-					data.setOppositeAccount("120105");
+					data.setAccount("120105");
 					
 				}
 				
