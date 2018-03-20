@@ -28,7 +28,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve2" name="MO Mgr Approve">
+    <userTask id="Approve2" name="MO Contract Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -38,7 +38,7 @@
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
-            <activiti:string><![CDATA[MO Management]]></activiti:string>
+            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

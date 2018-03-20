@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.bpt.entity.ItemGroup;
 
 @Repository
-public interface ItemGroupLocalRepository extends CrudRepository<ItemGroup, Integer> {
+public interface ItemGroupRepository extends CrudRepository<ItemGroup, Integer> {
 
 	public List<ItemGroup> findAll();
 	

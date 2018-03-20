@@ -579,6 +579,11 @@ public class PaymentContact {
              contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
              contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
              contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOBillMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOContractMgrApproveOperator}") != null) {
+            contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOContractMgrApproveOperator}"));
+            contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOContractMgrApproveTime}"));
+            contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOContractMgrApproveResult}"));
+            contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOContractMgrApproveComment}"));
         }else if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
             contractPaymentMap.put("${MOMgrApproveOperator}", "");
             contractPaymentMap.put("${MOMgrApproveTime}", "");

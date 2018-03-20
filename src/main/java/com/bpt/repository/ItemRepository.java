@@ -11,7 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 
 @Repository
-public interface ItemLocalRepository extends CrudRepository<Item, Integer> {
+public interface ItemRepository extends CrudRepository<Item, Integer> {
 
 	public List<Item> findAll();
 	

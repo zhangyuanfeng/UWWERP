@@ -148,7 +148,7 @@ public class User implements Serializable, BaseEntity {
 	}
 
 	public String getName() {
-		return lastname + firstname;
+		return firstname + lastname ;
 	}
 
 	@Override

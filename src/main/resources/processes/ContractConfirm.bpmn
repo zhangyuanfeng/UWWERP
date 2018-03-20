@@ -11,7 +11,7 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="MO Assistant Approve">
+    <userTask id="Approve" name="MO Law Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
@@ -23,10 +23,10 @@
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
-            <activiti:string><![CDATA[MO Management]]></activiti:string>
+            <activiti:string><![CDATA[MO Law Team]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
-            <activiti:string><![CDATA[03]]></activiti:string>
+            <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -74,7 +74,7 @@
     <sequenceFlow id="flow28" name="Delete" sourceRef="Rejected" targetRef="endevent2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction != 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve5" name="MO Mgr Approve">
+    <userTask id="Approve5" name="MO Contract Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -84,7 +84,7 @@
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
-            <activiti:string><![CDATA[MO Management]]></activiti:string>
+            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

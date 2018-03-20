@@ -8,8 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.repository.ItemLocalRepository;
-import com.bpt.repositorySHARE.ItemRepository;
+import com.bpt.repository.ItemRepository;
 import com.bpt.util.StringUtils;
 
 @Service
@@ -17,9 +16,6 @@ public class ItemService {
 
 	@Autowired
 	private ItemRepository itemRepository;
-	
-	@Autowired
-	private ItemLocalRepository itemLocalRepository;
 
 	public List<Item> findAll() {
 		return itemRepository.findAll();
@@ -69,12 +65,10 @@ public class ItemService {
 	}
 	
 	public Item save(Item contract) {
-		itemLocalRepository.save(contract);
 		return itemRepository.save(contract);
 	}
 
 	public void delete(Item contract) {
-		itemLocalRepository.delete(contract);
 		itemRepository.delete(contract);
 	}
 	

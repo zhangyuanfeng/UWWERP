@@ -91,7 +91,7 @@
     <sequenceFlow id="flow36" name="Approve" sourceRef="Approve3" targetRef="endevent1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve5" name="MO Mgr Approve">
+    <userTask id="Approve5" name="MO Contract Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -101,7 +101,7 @@
             <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
-            <activiti:string><![CDATA[MO Management]]></activiti:string>
+            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -189,7 +189,7 @@
         <omgdi:waypoint x="169.0" y="315.0"></omgdi:waypoint>
         <omgdi:waypoint x="169.0" y="360.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="120.0" y="329.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="120.0" y="329.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow38" id="BPMNEdge_flow38">

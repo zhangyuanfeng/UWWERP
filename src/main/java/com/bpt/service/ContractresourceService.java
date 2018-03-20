@@ -50,7 +50,7 @@ import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractResourcePriceRepository;
 import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
-import com.bpt.repositorySHARE.ItemRepository;
+import com.bpt.repository.ItemRepository;
 import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.repository.UserMemeberRepository;
