@@ -86,6 +86,8 @@ public class AddTradeRecordUSWindow extends Window {
 	
 	private TextField fe;
 	
+	private TextField comment;
+	
 	private DateField laycanStartDateValue;
 	
 	private DateField laycanEndDateValue;
@@ -117,7 +119,7 @@ public class AddTradeRecordUSWindow extends Window {
 	}
 
 	private GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(2, 9);
+		GridLayout editGrid = new GridLayout(2, 10);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -221,6 +223,13 @@ public class AddTradeRecordUSWindow extends Window {
 		settlementBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		settlementBox.setItemCaptionPropertyId("name");
 		
+		Label commentLabel = new Label(StringConstants.Comment);
+		commentLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(commentLabel, 0, 9);
+		
+		comment = new TextField();
+		comment.addStyleName("erp-form-control");
+		editGrid.addComponent(comment, 1, 9);
 		
 		return editGrid;
 	}
@@ -240,6 +249,7 @@ public class AddTradeRecordUSWindow extends Window {
 			tradeRecord.setFe(new BigDecimal(fe.getValue()));
 			tradeRecord.setLaycanStart(laycanStartDateValue.getValue());
 			tradeRecord.setLaycanEnd(laycanEndDateValue.getValue());
+			tradeRecord.setComment(comment.getValue());
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
 			tradeRecordCNView.refreshData();
@@ -275,6 +285,7 @@ public class AddTradeRecordUSWindow extends Window {
 			qty.setValue(tradeRecord.getQty().toString());
 		if(tradeRecord.getFe()!=null)
 			fe.setValue(tradeRecord.getFe().toString());
+		comment.setValue(tradeRecord.getComment());
 	}
 
 }

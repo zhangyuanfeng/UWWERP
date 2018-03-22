@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -21,8 +22,10 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceHistMapping;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
@@ -54,6 +57,7 @@ import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -93,6 +97,7 @@ public class EditLCWindow extends Window {
 	// private Label AvailableByLabel;
 	private Label ExpiryDateLabel;
 	private Label PlaceOfExpiryLabel;
+	private Label lcDueDateLabel;
 	private Label LCAmountLabel;
 	private Label LCAmountCalculationLabel;
 	private Label LCCurrencyLabel;
@@ -270,6 +275,12 @@ public class EditLCWindow extends Window {
 		PlaceOfExpiry.addStyleName("erp-control-label");
 		PlaceOfExpiryLabel = new Label();
 		PlaceOfExpiryLabel.addStyleName("erp-form-control");
+		
+		Label lcDueDate = new Label(StringConstants.LC_DUE_DATE);
+		lcDueDate.addStyleName("erp-control-label");
+		lcDueDateLabel = new Label();
+		lcDueDateLabel.addStyleName("erp-form-control");
+		lcDueDateLabel.setContentMode(ContentMode.HTML);
 
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
@@ -385,7 +396,9 @@ public class EditLCWindow extends Window {
 		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4, 5, 4);
 
 		gridLayout.addComponent(LCAmount, 0, 5);
-		gridLayout.addComponent(LCAmountLayout, 1, 5, 5, 5);
+		gridLayout.addComponent(LCAmountLayout, 1, 5);
+		gridLayout.addComponent(lcDueDate, 2, 5);
+		gridLayout.addComponent(lcDueDateLabel, 3, 5, 5, 5);
 
 		gridLayout.addComponent(LCAmountCalculation, 0, 6);
 		gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
@@ -941,6 +954,176 @@ public class EditLCWindow extends Window {
 			contractEventFileList.add(contractEventFile);
 		}
 
+		//Get LC Due Date From Contract to Display
+		String paymentDueDatevalue = "";
+		String txt = "";
+		Contract contract = new Contract();
+		Contractresource contractresource = new Contractresource() ;
+		if(lcResourceMappingList.size()>0){
+			LcResourceMapping lcresource = lcResourceMappingList.get(0);
+			contractresource = lcresource.getResource();
+			contract = contractresource.getContract();
+			paymentDueDatevalue = contract.getPaymentDueDate();
+		}
+		
+		if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
+			txt = "Unfilled";
+		else {
+			String preName = paymentDueDatevalue.substring(0, 2);
+			String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
+
+			if (preName.startsWith("LD")) {
+				// after B/L Issue，取最早提单事件日期后几天
+
+				if (!lastName.equals("")) {
+					Integer lastDay = 0;
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							txt = sdf.format(lastTime.getTime());
+						}
+					}
+				} else {
+					Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractAndEventIdOrderByEventTime(contract, eventType);
+					if (events.size() != 0) {
+						ContractShipmentEvent event = events.get(0);
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(event.getEventTime());
+						lastTime.add(Calendar.DAY_OF_YEAR, 0);
+						txt = sdf.format(lastTime.getTime());
+					}
+				}
+			} else if (preName.startsWith("CD")) {
+				// after Contract，取合同签订日期后几天
+				if (!lastName.equals("")) {
+					Integer lastDay = 0;
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getContractDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						txt = sdf.format(lastTime.getTime());
+					}
+				} else {
+					Calendar lastTime = Calendar.getInstance();
+					lastTime.setTime(contract.getContractDate());
+					lastTime.add(Calendar.DAY_OF_YEAR, 0);
+					txt = sdf.format(lastTime.getTime());
+				}
+			} else if (preName.startsWith("DD")) {
+				// Determine the date，取准确日期
+				txt = lastName;
+
+			} else if (preName.startsWith("BD")) {
+				// days before Laycan Start
+				Integer lastDay = 0;
+				if (!lastName.equals("")) {
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0 && contractresource.getLaycanStartDate()!=null) {
+						Calendar date = Calendar.getInstance();
+						date.setTime(contractresource.getLaycanStartDate());
+						date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
+						txt = sdf.format(date.getTime());
+					}
+				} else  if(contractresource.getLaycanEndDate()!=null){
+					Calendar date = Calendar.getInstance();
+					date.setTime(contractresource.getLaycanEndDate());
+					date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
+					txt = sdf.format(date.getTime());
+				}
+			} else if (preName.startsWith("SD")) {
+				// after Vessel Pass SG，取经过新加坡的船移动事件后几天
+				if (!lastName.equals("")) {
+					Integer lastDay = 0;
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0) {
+						Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							txt = sdf.format(lastTime.getTime());
+						}
+					}
+				} else {
+					Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
+					if (events.size() != 0) {
+						ContractShipmentEvent event = events.get(0);
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(event.getEventTime());
+						lastTime.add(Calendar.DAY_OF_YEAR, 0);
+						txt = sdf.format(lastTime.getTime());
+					}
+				}
+			} else if (preName.startsWith("DC")) {
+				// after Custom Declaration，取报关事件后几天
+				if (!lastName.equals("")) {
+					Integer lastDay = 0;
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							txt = sdf.format(lastTime.getTime());
+						}
+					}
+				} else {
+
+					Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractAndEventIdOrderByEventTime(contract, eventType);
+					if (events.size() != 0) {
+						ContractShipmentEvent event = events.get(0);
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(event.getEventTime());
+						lastTime.add(Calendar.DAY_OF_YEAR, 0);
+						txt = sdf.format(lastTime.getTime());
+					}
+
+				}
+			}
+		}
+		lcDueDateLabel.setValue(txt);
+		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileListt);
 	}

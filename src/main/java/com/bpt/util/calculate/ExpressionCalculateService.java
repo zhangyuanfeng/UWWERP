@@ -245,9 +245,9 @@ public class ExpressionCalculateService {
 
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
-					expreessionString = expreessionString + elements.get(i);
+					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
 				} else {
-					expreessionString = expreessionString + "," + elements.get(i);
+					expreessionString = expreessionString + "," + elements.get(i).replaceAll("<", "less");
 				}
 
 				BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice,
@@ -258,11 +258,11 @@ public class ExpressionCalculateService {
 				} else {
 					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
-				parameters.addParameter((String) elements.get(i), elementValue);
+				parameters.addParameter((String) elements.get(i).replace("<", "less"), elementValue);
 
 			}
 
-			expreessionString = expreessionString + ")=" + userexpression;
+			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");
 
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
 					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
@@ -381,19 +381,19 @@ public class ExpressionCalculateService {
 			
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
-					expreessionString = expreessionString + elements.get(i);
+					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
 				} else {
-					expreessionString = expreessionString + "," + elements.get(i);
+					expreessionString = expreessionString + "," + elements.get(i).replaceAll("<", "less");
 				}
 
 				MathematicalElement elementValue;
 				elementValue = getMartetValue(forcast,elements.get(i).toString(),commodityMarketValue);
-				parameters.addParameter((String) elements.get(i), elementValue);
+				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
 			}
 
 			userexpression = userexpression.replaceAll(",-", ",0-");
 			
-			expreessionString = expreessionString + ")=" + userexpression;
+			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");
 
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
 					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
@@ -516,9 +516,9 @@ public class ExpressionCalculateService {
 
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
-					expreessionString = expreessionString + elements.get(i);
+					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
 				} else {
-					expreessionString = expreessionString + "," + elements.get(i);
+					expreessionString = expreessionString + "," + elements.get(i).replaceAll("<", "less");
 				}
 
 				BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice,
@@ -529,12 +529,12 @@ public class ExpressionCalculateService {
 				} else {
 					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
-				parameters.addParameter((String) elements.get(i), elementValue);
+				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
 			}
 
 			userexpression = userexpression.replaceAll(",-", ",0-");
 			
-			expreessionString = expreessionString + ")=" + userexpression;
+			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");
 
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
 					ExpressionFactory.getCatalog(), customOperatorExpressionModel);

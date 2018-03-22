@@ -69,6 +69,9 @@ public class TradeRecord {
 	@Column(name = "fe")
 	private BigDecimal fe;
 	
+	@Column(name = "comment")
+	private String comment;
+	
 	@Transient
 	private String commodityName;
 	
@@ -183,6 +186,14 @@ public class TradeRecord {
 
 	public void setCommodityName(String commodityName) {
 		this.commodityName = commodityName;
+	}
+
+	public String getComment() {
+		return comment;
+	}
+
+	public void setComment(String comment) {
+		this.comment = comment;
 	}
 	
 	

@@ -135,7 +135,7 @@ LEFT JOIN (
 			)dpo ON dpo.resource_id = r.id
 			LEFT JOIN(
 					select contractresource_id,min(update_date) as event_date from resource_component_history 
-					WHERE dd_id is not null and event_id is null and component_id =2
+					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%') and component_id =2
 					GROUP BY contractresource_id
 			) dr ON dr.contractresource_id = r.id
 		)c WHERE  last_day IS NOT NULL		

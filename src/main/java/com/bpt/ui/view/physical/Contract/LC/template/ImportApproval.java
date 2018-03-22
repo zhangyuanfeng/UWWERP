@@ -343,6 +343,11 @@ public class ImportApproval {
 				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOMgrApproveTime}"));
 				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOMgrApproveResult}"));
 				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOMgrApproveComment}"));
+			}else if(lcMain.get("${MOContractMgrApproveOperator}")!=null){
+				lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${MOContractMgrApproveOperator}"));
+				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOContractMgrApproveTime}"));
+				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOContractMgrApproveResult}"));
+				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOContractMgrApproveComment}"));
 			}
 		}
 

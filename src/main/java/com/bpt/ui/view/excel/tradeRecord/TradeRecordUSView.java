@@ -136,6 +136,8 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		table.setColumnHeader("settlement", StringConstants.Settlement);
 		table.setColumnHeader("laycan", StringConstants.LAYCAN);
 		table.setColumnHeader("priceShort", StringConstants.PRICE);
+		table.setColumnHeader("fe", StringConstants.FE);
+		table.setColumnHeader("comment", StringConstants.Comment);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("tradeMethod", new ColumnGenerator() {
@@ -196,7 +198,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("commodityName", "tradeMethod", "qty", "tradeDate","settlement", "laycan","priceShort","action");
+		table.setVisibleColumns("commodityName", "tradeMethod", "qty", "tradeDate","settlement", "laycan","priceShort","fe","comment","action");
 
 		return table;
 	}
