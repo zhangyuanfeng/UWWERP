@@ -119,7 +119,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 
 		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,
-				"b6165024-98f9-11e7-8868-005056be5fdf");
+				"b6165024-98f9-11e7-8868-005155be5fdf");
 
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
