@@ -167,6 +167,9 @@ public class Contractresource implements Serializable, BaseEntity {
 	@Column(name = "latest_ciq_date_desc")
 	private String latestCiqDateDesc;
 
+	@Column(name = "final_invoice")
+	private String finalInvoice;
+	
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
@@ -616,6 +619,15 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setShipName(String shipName) {
 		this.shipName = shipName;
+	}
+
+	
+	public String getFinalInvoice() {
+		return finalInvoice;
+	}
+
+	public void setFinalInvoice(String finalInvoice) {
+		this.finalInvoice = finalInvoice;
 	}
 
 	@Override

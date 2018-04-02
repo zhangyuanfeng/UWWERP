@@ -182,7 +182,7 @@ public class ContractService {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
 			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-			if(contract_ref.equalsIgnoreCase("BPT")){
+			if(contract_ref.contains("BPT")){
 				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
@@ -228,7 +228,7 @@ public class ContractService {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
 			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-			if(contract_ref.equalsIgnoreCase("BPT")){
+			if(contract_ref.contains("BPT")){
 				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
 				if (number.length() == 1) {
 					number = "00" + number;

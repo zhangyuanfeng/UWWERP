@@ -55,7 +55,8 @@ public class IntentionCopyView extends Window {
 		this.offerResponse = offerResponse;
 		contractService = context.getBean(ContractService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
-
+		commodityService = context.getBean(CommodityService.class);
+				
 		initUI();
 		initEvent();
 		initData();

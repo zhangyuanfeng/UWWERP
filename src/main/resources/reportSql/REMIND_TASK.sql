@@ -171,18 +171,20 @@ LEFT JOIN (
 			rd.resource_id,
 			rd.today,
 			rd.inv_due_date,	
+			CASE WHEN rd.final_invoice IS NOT NULL THEN '无需开票' ELSE
 			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
 				CASE WHEN rd.final_inv_date IS NULL THEN '未开票' ELSE '正常开票' END 
 			ELSE
 				CASE WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
 				ELSE
 					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
-				END
+				END END
 			END final_inv_status
 		FROM(
 			SELECT
 				c.id AS contract_id,
 				r.id AS resource_id,
+				r.final_invoice AS final_invoice,
 				CASE 
 					WHEN ci.ciq_date IS NULL AND qi.qp_date IS NULL THEN NULL
 					WHEN ci.ciq_date IS NOT NULL AND qi.qp_date IS NULL THEN 
@@ -260,3 +262,4 @@ LEFT JOIN(
     GROUP BY
         contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
 WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
+AND (cq.final_inv_warning like '%未开票%')

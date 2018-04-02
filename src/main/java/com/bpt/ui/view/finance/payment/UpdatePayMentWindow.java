@@ -624,7 +624,11 @@ public class UpdatePayMentWindow extends Window {
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
 
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+		if(contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
+			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+		}else{
+			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
+		}
 		DownloaderUtil confirmationReceiptDownloader = 
 				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
 		confirmationReceiptDownloader.extend(downloadFile);

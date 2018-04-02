@@ -6,7 +6,9 @@ import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -275,7 +277,7 @@ public class MarketElementPdfHandler {
 	}
 
 	private Date getMetalBulletinDate(String text) {
-		System.out.println(text);
+//		System.out.println(text);
 		int index = text.indexOf("MARKET COMMENTARY");
 		if(index < 0){
 			index = text.indexOf("REPORTED BY METAL BULLETIN EDITORIAL");
@@ -283,23 +285,47 @@ public class MarketElementPdfHandler {
 		if(index < 0){
 			index = text.indexOf("METAL BULLETIN WEEKLY IRON ORE INDICES");
 		}
-		text = text.substring(0, index);
+		String text2 = text.substring(0, index);
 //		int index = 0;
-		index = text.lastIndexOf("\n");
-		text = text.substring(0, index);
+		index = text2.lastIndexOf("\n");
+		text2 = text2.substring(0, index);
 
-		index = text.lastIndexOf("\n");
-		text = text.substring(index, text.length());
-		text = text.replace(" ", "");
-		text = text.trim();
+		index = text2.lastIndexOf("\n");
+		text2 = text2.substring(index, text2.length());
+		text2 = text2.replace(" ", "");
+		text2 = text2.trim();
 
 		
 		SimpleDateFormat formater = new SimpleDateFormat("ddMMMyyyy", Locale.US);
+		SimpleDateFormat formater2 = new SimpleDateFormat("MMMMyyyy", Locale.US);
 		Date date = null;
 		try {
-			date = formater.parse(text);
+			date = formater.parse(text2);
 		} catch (ParseException e) {
-			date = new Date();
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(new Date());
+			gcLast.add(Calendar.DATE, -1);
+			String yesterday = formater2.format(gcLast.getTime());
+			text = text.replace(" ", "").toUpperCase();	
+			index = text.indexOf(yesterday.toUpperCase());
+			if(index > 0){
+				text = text.substring(0,index+yesterday.length());
+				index = text.lastIndexOf("\n");
+				text = text.substring(index, text.length());
+				text = text.replace(" ", "");
+				text = text.trim();
+				try {
+					date = formater.parse(text);
+				}catch (ParseException e2) {
+				}
+			}
+		}
+		if(date == null){
+			System.out.println("Defaut Date");
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(new Date());
+			gcLast.add(Calendar.DATE, -1);
+			date = gcLast.getTime();
 		}
 		return date;
 	}

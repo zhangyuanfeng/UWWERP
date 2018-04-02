@@ -2,7 +2,8 @@ SELECT
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
-  contractall.regardAs AS 'RegardAs',
+	contractall.regardAs AS 'RegardAs',
+	contractall.Profit_Center AS 'Profit_Center',
 	lc_amount.lc_up_amount AS 'MAX_LC',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
@@ -67,12 +68,14 @@ LEFT JOIN (
 		contract.contract_id,
 		contract.status_id,
 		contract.role_id,
+		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
 		regardCompany.company_name AS 'regardAs',
 		shipcse.ship_name AS 'ship_name'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT

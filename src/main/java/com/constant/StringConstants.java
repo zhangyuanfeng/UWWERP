@@ -809,6 +809,7 @@ public class StringConstants {
 	public static final String ADD_TEAM = "Add Team";
 	public static final String EDIT_TEAM = "Edit Team Details";
 	public static final String RMB_SALES = "RMB Sales";
+	public static final String COMMENTS = "Trading Info";
 
 	public static final String COMMODITY_INFO = "Information";
 	public static final String COMMODITY_GROUP = "Commodity Group";
@@ -921,6 +922,7 @@ public class StringConstants {
 	public static final String FinalCost_IMPORT = "reportSql" + File.separator + "final_cost_import.sql";
 	public static final String FinalCost_EXPORT = "reportSql" + File.separator + "final_cost_export.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
+	public static final String COMPLETED_INOVICE_QUERY = "reportSql" + File.separator + "COMPLETED_INOVICE.sql";
 	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
 	public static final String ContractExecute = "reportSql" + File.separator + "contract_exe.sql";
@@ -1588,6 +1590,7 @@ public class StringConstants {
 
 	// 模版名称
 	public static final String ContractPaymentWordTemplateName = "PaymentWord20170701.docx";
+	public static final String ContractLCPaymentWordTemplateName = "LCPaymentWord.docx";
 	public static final String ImportApprovalWordTemplateName = "Import_Approval_201705.docx";
 	public static final String CHICHESTER_LC_95_PCT_CER = "CHICHESTER_LC_95_PCT_CER.docx";
 	public static final String CHICHESTER_LC_95_PCT = "CHICHESTER_LC_95_PCT.docx";

@@ -25,7 +25,7 @@ public class UpdateRmbSalesWindow extends Window {
 	private ContractresourceService contractresourceService;
 
 	public UpdateRmbSalesWindow(Contractresource resource) {
-		setCaption("Update RMB Salse");
+		setCaption("Update Trading Info");
 		center();
 		setWidth("350px");
 
@@ -33,7 +33,7 @@ public class UpdateRmbSalesWindow extends Window {
 		setContent(layout);
 
 		TextField rmbSalesValue = new TextField();
-		rmbSalesValue.setCaption(StringConstants.RMB_SALES);
+		rmbSalesValue.setCaption("Trading Info");
 		rmbSalesValue.setWidth("100%");
 		layout.addComponent(rmbSalesValue);
 		if (resource.getRmbSales() != null)

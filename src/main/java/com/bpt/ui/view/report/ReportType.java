@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report;
 
+import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
 import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
@@ -25,6 +26,7 @@ import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
 import com.bpt.ui.view.report.pnl.PNLView;
+import com.bpt.ui.view.report.remindtask.CompleteInvoiceTaskView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 
 public enum ReportType {
@@ -48,6 +50,7 @@ public enum ReportType {
 	ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),
 	ExportLCForecast_VIEW("LCForecast_Export", ExportLCForecastView.ExportLCForecastView_VIEW, "LC Forecast Report-Export"),
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
+	COMPLETED_INVOICE_VIEW("Completed Inovice", CompleteInvoiceTaskView.REMIND_TASK_VIEW, "Completed Inovice Report"),
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),

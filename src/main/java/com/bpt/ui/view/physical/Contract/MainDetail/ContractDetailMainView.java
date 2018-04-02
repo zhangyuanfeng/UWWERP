@@ -3617,7 +3617,7 @@ public class ContractDetailMainView extends CustomComponent {
 		memoValue.setWidth("100%");
 
 		// rmb sales
-		Label rmbSalesLabel = new Label(StringConstants.RMB_SALES + ":");
+		Label rmbSalesLabel = new Label(StringConstants.COMMENTS + ":");
 		rmbSalesLabel.addStyleName("erp-control-label");
 		Label rmbSalesValue = new Label();
 		rmbSalesValue.setContentMode(ContentMode.HTML);
@@ -4264,7 +4264,7 @@ public class ContractDetailMainView extends CustomComponent {
 			commodityInfoPanel.addHeaderComponents(buildSendEmailBtn(resourceItem));
 
 		// 更新RMB sales，人民币销售
-		Button updateRmbSalesBtn = new Button(StringConstants.RMB_SALES);
+		Button updateRmbSalesBtn = new Button(StringConstants.COMMENTS);
 		updateRmbSalesBtn.addStyleName("erp-btn erp-primary");
 		commodityInfoPanel.addHeaderComponents(updateRmbSalesBtn);
 		updateRmbSalesBtn.addClickListener(e -> {

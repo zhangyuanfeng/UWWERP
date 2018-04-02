@@ -12,17 +12,22 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.UpdateFinalInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.MainDetail.UpdateRmbSalesWindow;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
+import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
@@ -37,8 +42,13 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -53,6 +63,8 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private ErpIndexedContainer container;
 
@@ -122,6 +134,32 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Remind_Task_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
+		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Button button = new Button("No Final Invoice");
+				button.addStyleName("erp-btn erp-primary");
+				button.addClickListener(e -> {
+					Map<String, Object>  item = (Map<String, Object> ) datas.get(((Integer)itemId).intValue());
+					String contractId = (String) item.get("contractRef");
+					Contract contract = contractService.findByContractId(contractId);
+					List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+					Window window = context.getBean(UpdateFinalInvoiceWindow.class, resourceList);
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							container.removeAllItems();
+							datas = reportService.findMapObj(StringConstants.REMIND_TASK_QUERY);
+							container.addAll(datas);
+						}
+					});
+					UI.getCurrent().addWindow(window);
+
+				});
+				return button;
+			}
+		});
+		
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -179,6 +217,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		tabsMap.put("couterParty", String.class.getName());
 		tabsMap.put("disport", String.class.getName());
 		tabsMap.put("operator", String.class.getName());
+		tabsMap.put("action", Button.class.getName());
 		
 		headerEndatas.put("contractRef", "Contract No");
 		headerEndatas.put("resourceRef", "Ref No");
@@ -195,6 +234,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		headerEndatas.put("couterParty", "Couter Party");
 		headerEndatas.put("disport", "Disport");
 		headerEndatas.put("operator", "Operator");
+		headerEndatas.put("action", "Action");
 	}
 
 	@Override

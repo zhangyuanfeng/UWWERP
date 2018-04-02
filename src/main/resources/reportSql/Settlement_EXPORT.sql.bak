@@ -2,7 +2,8 @@ SELECT
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
-  contractall.regardAs AS 'RegardAs',
+	contractall.regardAs AS 'RegardAs',
+	contractall.Profit_Center AS 'Profit_Center',
 	lc_amount.lc_up_amount AS 'MAX_LC',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
@@ -24,9 +25,13 @@ END AS 'Invoice_Party',
 WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - h2o.h2o / 100)
+ELSE  CASE
+WHEN h2oL.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - h2oL.h2o / 100)
 ELSE
 	bls.issue_weight
-END AS 'Qty(DMT)',
+END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
  CASE
@@ -109,19 +114,32 @@ LEFT JOIN (
 		(
 			SELECT
 				rc.contractresource_id,
-				rc.`value`,
-				rch.update_date
+				rc.`value`
 			FROM
 				resource_component rc
-			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9 AND (rc.component_value_stage like 'Contract Value' OR rc.component_value_stage like '%|Load|%')
-			ORDER BY
-				rch.update_date DESC
+				rc.component_id = 9 AND (rc.component_value_stage like '%|Load|%')
 		) t
 	GROUP BY
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		t.`value` AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`
+			FROM
+				resource_component rc
+			WHERE
+				rc.component_id = 9 AND (rc.component_value_stage like 'Contract Value')
+		) t
+	GROUP BY
+		t.contractresource_id
+) h2oL ON h2oL.contractresource_id = contractresource.id
 LEFT JOIN (
 	/*棣栨鍙戠エ*/
 	SELECT

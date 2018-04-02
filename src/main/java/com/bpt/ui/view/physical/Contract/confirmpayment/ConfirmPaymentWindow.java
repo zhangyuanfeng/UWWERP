@@ -652,8 +652,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			contractInvoice.setUpdateTime(new Date());
 
 			if (PaymentDetail != null) {
-				contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
-				contractInvoiceService.save(contractInvoice);
+//				contractInvoice.setAmount(contractInvoice.getAmount().subtract(PaymentDetail.getAmount()));
+//				contractInvoiceService.save(contractInvoice);
 				contractPaymentDetailService.delete(PaymentDetail);
 			}
 			infoTable.removeItem(rowId);
