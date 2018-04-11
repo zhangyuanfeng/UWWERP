@@ -610,8 +610,8 @@ public class ApprovePriceViewWindow extends Window {
 			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 
 			close();
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.setSelectedTab(view.getContractCostView());
+//			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+//			view.setSelectedTab(view.getContractCostView());
 		});
 	}
 

@@ -37,7 +37,7 @@ public class SystemEmailService {
 		properties.put("password", emailConfiguration.getSystempassword());
 
 		// SSL 安全套接字连接
-		if(emailConfiguration.getHost().contains("qq.com")){
+		if(emailConfiguration.getHost().contains("qq.com")||emailConfiguration.getHost().equalsIgnoreCase("brightpointtrd")){
 			properties.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
 		}
 		properties.setProperty("mail.smtp.socketFactory.port", emailConfiguration.getPort());

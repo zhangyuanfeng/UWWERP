@@ -65,8 +65,8 @@ public class ResourceComponentService {
 
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent) {
-		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource, event,
-				priceComponent);
+		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource.getId(), event.getId(),
+				priceComponent.getId());
 	}
 
 	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,

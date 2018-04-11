@@ -54,6 +54,7 @@ public class SendEmailWindow extends Window {
 
 	private TextField emailSubject;
 	private TextField emailAddresses;
+	private TextField emailCCAddresses;
 	private RichTextArea emailContent;
 	private Table attachmentTable;
 	private VerticalLayout emailLogLayout;
@@ -194,6 +195,12 @@ public class SendEmailWindow extends Window {
 		emailAddresses.setInputPrompt(StringConstants.EMAIL_ADDRESSES_INPUT_PROMPT);
 		emailAddresses.setWidth("100%");
 		mainLayout.addComponent(emailAddresses);
+		
+		emailCCAddresses = new TextField(StringConstants.EMAIL_CC_ADDRESSES);
+		emailCCAddresses.setSizeFull();
+		emailCCAddresses.setInputPrompt(StringConstants.EMAIL_ADDRESSES_INPUT_PROMPT);
+		emailCCAddresses.setWidth("100%");
+		mainLayout.addComponent(emailCCAddresses);
 
 		// 邮件内容
 		emailContent = new RichTextArea(StringConstants.CONTENT);
@@ -276,12 +283,17 @@ public class SendEmailWindow extends Window {
 	public void setAddress(String address) {
 		emailAddresses.setValue(address);
 	}
+	
+	public void setCCAddress(String address) {
+		emailCCAddresses.setValue(address);
+	}
 
 	private void sendEmail() {
 		sendBtn.setEnabled(false);
 
 		String subject = emailSubject.getValue();
 		String addresses = emailAddresses.getValue();
+		String ccaddresses = emailCCAddresses.getValue();
 		String content = emailContent.getValue();
 
 		if (subject.isEmpty()) {
@@ -308,6 +320,9 @@ public class SendEmailWindow extends Window {
 			return;
 		}
 		List<String> addressesList = Arrays.asList(addressesArray);
+		
+		String[] addressesCCArray = ccaddresses.split(";");
+		List<String> addressesCCList = Arrays.asList(addressesCCArray);
 
 		try {
 			// 发送附件
@@ -315,7 +330,7 @@ public class SendEmailWindow extends Window {
 			email.setSubject(subject);
 			email.setContent(content);
 			email.addAttachments(container.getItemIds());
-			emailService.sendEmail(email, addressesList);
+			emailService.sendEmail(email, addressesList,addressesCCList);
 
 			// 生成日志
 			Date sendDate = new Date();

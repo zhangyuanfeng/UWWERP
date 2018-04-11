@@ -14,6 +14,7 @@ public class StringConstants {
 	public static final String SERVER = "Server";
 	public static final String RECEIVERS = "Receivers";
 	public static final String EMAIL_ADDRESSES = "Email Addresses";
+	public static final String EMAIL_CC_ADDRESSES = "Email CC Addresses";
 	public static final String EMAIL_ADDRESSES_INPUT_PROMPT = "Email Addresses (Please separate the semicolons )";
 
 	// 结算

@@ -34,6 +34,7 @@ public class UpdateFinalInvoiceWindow extends Window {
 
 		TextField rmbSalesValue = new TextField();
 		rmbSalesValue.setCaption("No Final Inovice");
+		rmbSalesValue.setValue("No Need Final Inovice");
 		rmbSalesValue.setWidth("100%");
 		layout.addComponent(rmbSalesValue);
 

@@ -49,8 +49,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 
 	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndPriceComponent(Contractresource contractresource,String componentValueStage, PriceIndex priceComponent);
 	
-	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
-			ContractShipmentEvent event, PriceIndex priceComponent);
+	@Query(value = "select * from resource_component where contractresource_id = ?1 AND event_id = ?2 AND component_id = ?3" ,nativeQuery=true)
+	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Integer contractresource,
+			Integer event, Integer priceComponent);
 
 	public List<ResourceComponent> findAll();
 	

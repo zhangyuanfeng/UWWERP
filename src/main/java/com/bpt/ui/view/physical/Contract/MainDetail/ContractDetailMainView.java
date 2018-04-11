@@ -4334,8 +4334,18 @@ public class ContractDetailMainView extends CustomComponent {
 		btn.addClickListener((e) -> {
 			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
-			window.setAddress(
-					"tangying@psu.com.sg; luchen@psu.com.sg; xieminling@psu.com.sg; Zhonglisha@PSU.com.sg; zhangwen@psu.com.sg; fan.longyujie@psu.com.sg; zhangsp96@163.com; chongnyukling@psu.com.sg; peikai@psu.com.sg; jiangjiang@psu.com.sg; mengxiaoyu@psu.com.sg; guanyoufang@psu.com.sg; zhanglinlin@chinargl.com; xueni@chinargl.com; rm@psu.com.sg; operation@psu.com.sg");
+			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription());
+			String teamName = resource.getContract().getProfitCenter().getName();
+			if(teamName!=null && teamName.contains("WuAiping")){
+				window.setCCAddress("zuodan@bptrading.com.cn; goldenblack@vip.163.com; shicaifeng@bptrading.com.cn; heluming@bptrading.com.cn");
+			}else if(teamName!=null && teamName.contains("JiangJiang")){
+				window.setCCAddress("jiangjiang@brightpointtrd.com; richardcao@brightpointtrd.com");
+			}else if(teamName!=null && teamName.contains("PeiKai")){
+				window.setCCAddress("peikai@brightpointtrd.com");
+			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
+				window.setCCAddress("xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com");
+			}
+
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;
