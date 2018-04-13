@@ -18,9 +18,17 @@ public class TradeRecordListener {
 	 @PostLoad    
 	 public void auditCounterParty(TradeRecord tradeRecord) {
 	        AutowireHelper.autowire(this, this.comodityRepository);
+	        String commodityName = "";
+
 	        if(tradeRecord.getCommodityId()!=null){
-	        	tradeRecord.setCommodityName(comodityRepository.findById(tradeRecord.getCommodityId()).getCnName());
+		        System.out.println("查询资源"+tradeRecord.getCommodityId());
+	        	commodityName = comodityRepository.findById(tradeRecord.getCommodityId()).getCnName();
 	        }
+	        if(tradeRecord.getSecondCommodity()!=null){
+	        	commodityName = commodityName + "/" + comodityRepository.findById(tradeRecord.getSecondCommodity()).getCnName();
+	        }
+	        
+	        tradeRecord.setCommodityName(commodityName);
 	 }
 	 
 }

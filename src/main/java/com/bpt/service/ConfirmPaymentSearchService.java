@@ -83,7 +83,7 @@ public class ConfirmPaymentSearchService {
 			sql += " and CONCAT(us.lastname,us.firstname) like '%" + confirmPaymentRequest.getCreatBy().getLastname()
 					+ confirmPaymentRequest.getCreatBy().getFirstname() + "%'";
 		
-		sql += " order By cp.update_time desc";
+		sql += " order By cp.payment_date desc";
 		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

@@ -295,8 +295,21 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		btn.addClickListener((e) -> {
 			EmailDataSource email = buildInsuranceEmailDataSource(event);
 			SendEmailWindow window = context.getBean(SendEmailWindow.class, email);
+
+			String ccList = ItemEnum.getInstance().EMAIL_RECEIVER_INSURANCE_CC.getItem().getDescription();
+			String teamName = event.getContract().getProfitCenter().getName();
+			if(teamName!=null && teamName.contains("WuAiping")){
+				ccList = ccList + "; zuodan@bptrading.com.cn; goldenblack@vip.163.com; shicaifeng@bptrading.com.cn; heluming@bptrading.com.cn";
+			}else if(teamName!=null && teamName.contains("JiangJiang")){
+				ccList = ccList + "; jiangjiang@brightpointtrd.com; richardcao@brightpointtrd.com";
+			}else if(teamName!=null && teamName.contains("PeiKai")){
+				ccList = ccList + "; peikai@brightpointtrd.com";
+			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
+				ccList = ccList + "; xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com";
+			}
+			
 			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_INSURANCE_RECEIVER.getItem().getDescription());
-			window.setCCAddress(ItemEnum.getInstance().EMAIL_RECEIVER_INSURANCE_CC.getItem().getDescription());
+			window.setCCAddress(ccList);
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

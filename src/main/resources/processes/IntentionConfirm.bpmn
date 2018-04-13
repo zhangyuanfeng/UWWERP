@@ -33,17 +33,17 @@
     </sequenceFlow>
     <userTask id="Approve2" name="Biz Dept Mgr Approve">
       <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Offer Posted]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
             <activiti:string><![CDATA[Business Department]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
-        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Offer Posted]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

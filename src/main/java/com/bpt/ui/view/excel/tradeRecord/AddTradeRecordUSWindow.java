@@ -72,6 +72,8 @@ public class AddTradeRecordUSWindow extends Window {
 
 	private ComboBox commodityBox;
 	
+	private ComboBox commodity2Box;
+	
 	private ComboBox tradeMethodBox;
 	
 	private ComboBox settlementBox;
@@ -119,7 +121,7 @@ public class AddTradeRecordUSWindow extends Window {
 	}
 
 	private GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(2, 10);
+		GridLayout editGrid = new GridLayout(2, 11);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -138,15 +140,28 @@ public class AddTradeRecordUSWindow extends Window {
 		commodityBox.setContainerDataSource(commodityContainer);
 		commodityBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		commodityBox.setItemCaptionPropertyId("cnName");
+				
+		Label commodity2Label = new Label(StringConstants.SecondCOMMODITY);
+		commodity2Label.addStyleName("erp-form-label");
+		editGrid.addComponent(commodity2Label, 0, 1);
 		
+		commodity2Box = new ComboBox();
+		commodity2Box.addStyleName("erp-form-control");
+		editGrid.addComponent(commodity2Box, 1, 1);
+		BeanItemContainer<Commodity> commodity2Container = new BeanItemContainer<Commodity>(Commodity.class);
+		commodity2Container.addAll(commodityList);
+		commodity2Box.setContainerDataSource(commodity2Container);
+		commodity2Box.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		commodity2Box.setItemCaptionPropertyId("cnName");
+
 		Label tradeMethodLabel = new Label(StringConstants.trade_type);
 		tradeMethodLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(tradeMethodLabel, 0, 1);
+		editGrid.addComponent(tradeMethodLabel, 0, 2);
 		
 		tradeMethodBox = new ComboBox();
 		tradeMethodBox.setRequired(true);
 		tradeMethodBox.addStyleName("erp-form-control");
-		editGrid.addComponent(tradeMethodBox, 1, 1);
+		editGrid.addComponent(tradeMethodBox, 1, 2);
 		List<Item> tradeMethodList = itemService.findByGroup(ItemConstants.ITEM_GROUP_TRADEMETHOD);
 		BeanItemContainer<Item> tradeMethodContainer = new BeanItemContainer<Item>(Item.class);
 		tradeMethodContainer.addAll(tradeMethodList);
@@ -157,65 +172,61 @@ public class AddTradeRecordUSWindow extends Window {
 
 		Label priceLabel = new Label(StringConstants.PRICE);
 		priceLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(priceLabel, 0, 2);
+		editGrid.addComponent(priceLabel, 0, 3);
 		
 		price = new TextField();
 		price.addStyleName("erp-form-control");
 		price.setRequired(true);
-		editGrid.addComponent(price, 1, 2);
+		editGrid.addComponent(price, 1, 3);
 		
 		Label qtyLabel = new Label(StringConstants.Qty);
 		qtyLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(qtyLabel, 0, 3);
+		editGrid.addComponent(qtyLabel, 0, 4);
 		
 		qty = new TextField();
-		qty.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		qty.addStyleName("erp-form-control");
 		qty.setRequired(true);
-		editGrid.addComponent(qty, 1, 3);
+		editGrid.addComponent(qty, 1, 4);
 
 		Label tradeDateLabel = new Label(StringConstants.trade_date);
 		tradeDateLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(tradeDateLabel, 0, 4);
+		editGrid.addComponent(tradeDateLabel, 0, 5);
 		tradeDate = new DateField();
 		tradeDate.addStyleName("erp-form-control");
-		editGrid.addComponent(tradeDate, 1, 4);
+		editGrid.addComponent(tradeDate, 1, 5);
 		
 		Label feLabel = new Label(StringConstants.FE);
 		feLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(feLabel, 0, 5);
+		editGrid.addComponent(feLabel, 0, 6);
 		
 		fe = new TextField();
-		fe.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		fe.addStyleName("erp-form-control");
 		fe.setRequired(true);
-		editGrid.addComponent(fe, 1, 5);
+		editGrid.addComponent(fe, 1, 6);
 		
 		// Load port Laycan Start
 		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date);
 		laycanStartDateLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(laycanStartDateLabel, 0, 6);
+		editGrid.addComponent(laycanStartDateLabel, 0, 7);
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
-		editGrid.addComponent(laycanStartDateValue, 1, 6);
+		editGrid.addComponent(laycanStartDateValue, 1, 7);
 		
 		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(laycanEndDateLabel, 0, 7);
+		editGrid.addComponent(laycanEndDateLabel, 0, 8);
 		laycanEndDateValue = new DateField();
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
-		editGrid.addComponent(laycanEndDateValue, 1, 7);
+		editGrid.addComponent(laycanEndDateValue, 1, 8);
 		
 		Label settlementLabel = new Label(StringConstants.Settlement);
 		settlementLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(settlementLabel, 0, 8);
+		editGrid.addComponent(settlementLabel, 0, 9);
 		
 		settlementBox = new ComboBox();
 		settlementBox.setRequired(true);
 		settlementBox.addStyleName("erp-form-control");
-		editGrid.addComponent(settlementBox, 1, 8);
+		editGrid.addComponent(settlementBox, 1, 9);
 		List<Item> settlementList = itemService.findByGroup(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
 		BeanItemContainer<Item> settlementContainer = new BeanItemContainer<Item>(Item.class);
 		settlementContainer.addAll(settlementList);
@@ -225,11 +236,11 @@ public class AddTradeRecordUSWindow extends Window {
 		
 		Label commentLabel = new Label(StringConstants.Comment);
 		commentLabel.addStyleName("erp-form-label");
-		editGrid.addComponent(commentLabel, 0, 9);
+		editGrid.addComponent(commentLabel, 0, 10);
 		
 		comment = new TextField();
 		comment.addStyleName("erp-form-control");
-		editGrid.addComponent(comment, 1, 9);
+		editGrid.addComponent(comment, 1, 10);
 		
 		return editGrid;
 	}
@@ -239,17 +250,30 @@ public class AddTradeRecordUSWindow extends Window {
 		Button submitBtn = new Button(StringConstants.SAVE);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
-			tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
+			Commodity commodity = (Commodity) commodityBox.getValue();
+			Commodity commodity2 = (Commodity) commodity2Box.getValue();
+			String commodityName = "";
+			
+			if(commodity!=null){
+				tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
+				commodityName = commodity.getCnName();
+			}
+			
+			if(commodity2!=null){
+				tradeRecord.setSecondCommodity(((Commodity) commodity2Box.getValue()).getId());
+				commodityName = commodityName + "/" +commodity2.getCnName();
+			}
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPriceShort(price.getValue());
-			tradeRecord.setQty(new BigDecimal(qty.getValue()));
+			tradeRecord.setQty(qty.getValue());
 			tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem());
 			tradeRecord.setSettlement((Item) settlementBox.getValue());
 			tradeRecord.setTradeMethod((Item) tradeMethodBox.getValue());
-			tradeRecord.setFe(new BigDecimal(fe.getValue()));
+			tradeRecord.setFe(fe.getValue());
 			tradeRecord.setLaycanStart(laycanStartDateValue.getValue());
 			tradeRecord.setLaycanEnd(laycanEndDateValue.getValue());
 			tradeRecord.setComment(comment.getValue());
+			tradeRecord.setCommodityName(commodityName);
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
 			tradeRecordCNView.refreshData();
@@ -269,6 +293,8 @@ public class AddTradeRecordUSWindow extends Window {
 		this.tradeRecordCNView = tradeRecordCNView;
 		if(tradeRecord.getCommodityId()!=null)
 			commodityBox.setValue(commodityService.findById(tradeRecord.getCommodityId()));
+		if(tradeRecord.getSecondCommodity()!=null)
+			commodity2Box.setValue(commodityService.findById(tradeRecord.getSecondCommodity()));
 		if(tradeRecord.getTradeDate()!=null)
 			tradeDate.setValue(tradeRecord.getTradeDate());
 		if(tradeRecord.getLaycanStart()!=null)
@@ -285,7 +311,8 @@ public class AddTradeRecordUSWindow extends Window {
 			qty.setValue(tradeRecord.getQty().toString());
 		if(tradeRecord.getFe()!=null)
 			fe.setValue(tradeRecord.getFe().toString());
-		comment.setValue(tradeRecord.getComment());
+		if(tradeRecord.getComment()!=null)
+			comment.setValue(tradeRecord.getComment());
 	}
 
 }

@@ -241,10 +241,10 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 			// 船名
 			String vesselName = "";
 			// 货种
-			String commidityName = "";
+//			String commidityName = "";
 			StringBuffer resourceNo = new StringBuffer();
 			StringBuffer vessel = new StringBuffer();
-			StringBuffer commidity = new StringBuffer();
+//			StringBuffer commidity = new StringBuffer();
 			if (costType.equals("Contract")) {
 				Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 				if (contract != null) {
@@ -270,12 +270,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 							}
 						}
 						// 货种-LC
-						Commodity commodity = commodityService.findById(contractresource.getCommodityId());
-						if (!resourceNameSet.contains(commodity.getShortName())) {
-							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(commodity.getShortName());
-							resourceNameSet.add(commodity.getShortName());
-						}
+//						Commodity commodity = commodityService.findById(contractresource.getCommodityId());
+//						if (!resourceNameSet.contains(commodity.getShortName())) {
+//							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+//									.append(commodity.getShortName());
+//							resourceNameSet.add(commodity.getShortName());
+//						}
 						// 船名-LC
 						if(contractresource.getShipName()!=null){
 							vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -302,8 +302,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 						resourceRefNo = resourceNo.toString();
 					if (vessel.length() > 0)
 						vesselName = vessel.toString();
-					if (commidity.length() > 0)
-						commidityName = commidity.toString();
+//					if (commidity.length() > 0)
+////						commidityName = commidity.toString();
 				}
 			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
 				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
@@ -316,8 +316,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					else
 						resourceRefNo = contractCost.getContractresource().getCounterpartyResource().getResourceRef();
 					// 货 种 -Cost
-					Commodity commodity = commodityService.findById(contractCost.getContractresource().getCommodityId());
-					commidityName = commodity.getShortName();
+//					Commodity commodity = commodityService.findById(contractCost.getContractresource().getCommodityId());
+//					commidityName = commodity.getShortName();
 					// 船 名-Cost
 					// 船名-LC
 					if(contractCost.getContractresource().getShipName()!=null){
@@ -358,12 +358,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 
 						// 货种-LC
 						// 货种-LC
-						Commodity commodity = commodityService.findById(tmp.getCommodityId());
-						if (!resourceNameSet.contains(commodity.getShortName())) {
-							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(commodity.getShortName());
-							resourceNameSet.add(commodity.getShortName());
-						}
+//						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+//						if (!resourceNameSet.contains(commodity.getShortName())) {
+//							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+//									.append(commodity.getShortName());
+//							resourceNameSet.add(commodity.getShortName());
+//						}
 						// 船名-LC
 						// 船名-LC
 						if(LcResourceMapping.getResource().getShipName()!=null){
@@ -392,8 +392,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					resourceRefNo = resourceNo.toString();
 				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if (commidity.length() > 0)
-					commidityName = commidity.toString();
+//				if (commidity.length() > 0)
+//					commidityName = commidity.toString();
 			} else if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 				Set<String> resourceNoSet = new HashSet<String>();
 				Set<String> vesselSet = new HashSet<String>();
@@ -422,12 +422,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 
 							// 货种-LC
 							// 货种-LC
-							Commodity commodity = commodityService.findById(tmp.getCommodityId());
-							if (!resourceNameSet.contains(commodity.getShortName())) {
-								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-										.append(commodity.getShortName());
-								resourceNameSet.add(commodity.getShortName());
-							}
+//							Commodity commodity = commodityService.findById(tmp.getCommodityId());
+//							if (!resourceNameSet.contains(commodity.getShortName())) {
+//								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+//										.append(commodity.getShortName());
+//								resourceNameSet.add(commodity.getShortName());
+//							}
 							// 船名-LC
 							// 船名-LC
 							if(tmp.getShipName()!=null){
@@ -456,8 +456,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					resourceRefNo = resourceNo.toString();
 				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if (commidity.length() > 0)
-					commidityName = commidity.toString();
+//				if (commidity.length() > 0)
+//					commidityName = commidity.toString();
 				String amount = "";
 				amount = contractPayment.getPayRole().getName()+": "+contractPayment.getAmount();
 				taskRespond.setAmount(amount);
@@ -488,8 +488,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 							}
 	
 							// 货种-LC
-							Commodity commodity = commodityService.findById(tmp.getCommodityId());
-							commidityName = commodity.getShortName();
+//							Commodity commodity = commodityService.findById(tmp.getCommodityId());
+//							commidityName = commodity.getShortName();
 							// 船名-LC
 							if(tmp.getShipName()!=null){
 								vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -549,8 +549,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 						}
 
 						// 货种-LC
-						Commodity commodity = commodityService.findById(tmp.getCommodityId());
-						commidityName = commodity.getShortName();
+//						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+//						commidityName = commodity.getShortName();
 						// 船名-LC
 						if(tmp.getShipName()!=null){
 							vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -619,12 +619,12 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 
 						// 货种-LC
 						// 货种-LC
-						Commodity commodity = commodityService.findById(tmp.getCommodityId());
-						if (!resourceNameSet.contains(commodity.getShortName())) {
-							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-									.append(commodity.getShortName());
-							resourceNameSet.add(commodity.getShortName());
-						}
+//						Commodity commodity = commodityService.findById(tmp.getCommodityId());
+//						if (!resourceNameSet.contains(commodity.getShortName())) {
+//							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
+//									.append(commodity.getShortName());
+//							resourceNameSet.add(commodity.getShortName());
+//						}
 						// 船名-LC
 						// 船名-LC
 						if(tmp.getShipName()!=null){
@@ -653,8 +653,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 					resourceRefNo = resourceNo.toString();
 				if (vessel.length() > 0)
 					vesselName = vessel.toString();
-				if (commidity.length() > 0)
-					commidityName = commidity.toString();
+//				if (commidity.length() > 0)
+//					commidityName = commidity.toString();
 			} else if (costType.equals("LongTermContract")) {
 				LongTermContract tmp = longTermContractService.findById(NumberUtils.parseInt(costId));
 				if (tmp != null) {
@@ -668,7 +668,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 			// 船名
 			taskRespond.setVessel(vesselName);
 			// 货种
-			taskRespond.setCommidity(commidityName);
+//			taskRespond.setCommidity(commidityName);
 
 			// taskTime
 			taskRespond.setTaskTime(task.getEndTime());
@@ -695,7 +695,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202' or GROUP_ID_ = '1010201') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201' or GROUP_ID_ = '1010202') "
 				+ "AND ID_ IN (" + "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
-				+ "AND END_TIME_ > date_sub(curdate(),interval 18 day) order by END_TIME_ desc";
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
 
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2)
 				.parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid())
@@ -722,7 +722,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 		table.setColumnHeader("eventUser", StringConstants.Submit_By);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
-		table.setColumnHeader("commidity", StringConstants.COMMODITY);
+//		table.setColumnHeader("commidity", StringConstants.COMMODITY);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
@@ -741,7 +741,7 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef", "vessel", "commidity",
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "resourceRef", "vessel",
 				"eventUser", "approvedBy", "taskTime", "action");
 
 		table.setWidth("100%");

@@ -263,9 +263,7 @@ public class AddContractEventWindow extends Window {
 		// 资源
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
 		resourceValue = new ComboBox();
-		List<Contractresource> resourceList = contractresourceService.findAll();
 		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
-		resourceValueContainer.addAll(resourceList);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
@@ -367,113 +365,6 @@ public class AddContractEventWindow extends Window {
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
 
-		// 自动生成模版文件到附件中
-		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
-		fileTemplateLayout.setWidth("100%");
-
-		// 选择文件模版
-		BeanItemContainer<FileTemplate> fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-
-		List<FileTemplate> templateList = new ArrayList<>();
-
-		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
-		for (FileTemplate template : fileTemplateList) {
-			if (template.getPath().startsWith("Cert")) {
-				FileTemplate orginal = new FileTemplate();
-				templateList.add(orginal);
-
-				orginal.setId(template.getId());
-				orginal.setName(WaterRemarkContract.OrginalWaterRemark + " " + template.getName());
-				orginal.setPath(template.getPath());
-
-				FileTemplate copy = new FileTemplate();
-				templateList.add(copy);
-
-				copy.setId(template.getId() + 10000);
-				copy.setName(WaterRemarkContract.CopyWaterRemark + " " + template.getName());
-				copy.setPath(template.getPath());
-			} else {
-				templateList.add(template);
-			}
-		}
-
-		fileTemplateContainer.addAll(templateList);
-
-		ComboBox fileTemplateComboBox = new ComboBox();
-		fileTemplateLayout.addComponent(fileTemplateComboBox);
-
-		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
-		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		fileTemplateComboBox.setItemCaptionPropertyId("name");
-
-		// 生成模版文件
-		Button createFileBtn = new Button(StringConstants.Generate_Template_File);
-		createFileBtn.addStyleName("erp-btn erp-primary");
-		fileTemplateLayout.addComponent(createFileBtn);
-		createFileBtn.addClickListener(e -> {
-			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
-			if (template == null) {
-				NotificationUtil.error("Plase select a file template to create a file");
-				return;
-			}
-
-			// 生成模版文件
-			// 获取模版文件名称
-			String filename = template.getPath();
-
-			// 合同模版
-			ContractTemplate contractTemplate = null;
-			if (filename.equals("Contract.docx")) {
-				contractTemplate = context.getBean(ContractWordTemplate.class);
-			} else if (filename.equals("Contract.xlsx")) {
-				contractTemplate = context.getBean(ContractExcelTemplate.class);
-			} else if (filename.equals("Cert_Of_Analysis.xlsx")) {
-				downloaderCertFile(template);
-				return;
-			} else if (filename.equals("Cert_Of_Origin.xlsx")) {
-				downloaderCertFile(template);
-				return;
-			} else if (filename.equals("Cert_Of_Weight.xlsx")) {
-				downloaderCertFile(template);
-				return;
-			} else {
-				NotificationUtil.error("Template not found!");
-				return;
-			}
-
-			// 根据合同数据以及模板文件，进行初始化
-			contractTemplate.initData(contract, filename);
-			// 生成处理后的数据
-			ByteArrayInputStream inputStream = (ByteArrayInputStream) contractTemplate.getStream();
-			// 生成新文件名，保存到FTP中的文件名
-			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
-			// FTP文件处理器
-			try {
-				ftpService.storeFile("EventFile", newFilename, inputStream);
-			} catch (Exception e1) {
-				NotificationUtil.error(e1.getMessage());
-				return;
-			}
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成文件");
-			String contractId = "";
-			if (contractShipmentEvent.getContract() != null) {
-				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-
-				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
-			}
-			contractEventFile.setFileName(contractId + contract.getContractId() + "_" + newFilename);
-			contractEventFile.setEventLinkType("Contract");
-			contractEventFile.setUploadTime(new Date());
-			contractEventFile.setUpLoadUser(getCurrentUser());
-
-			contractEventFileList.add(contractEventFile);
-			contractEventFileContainer.removeAllItems();
-			contractEventFileContainer.addAll(contractEventFileList);
-
-		});
-
 		/**
 		 * 文件表格展示
 		 */
@@ -552,18 +443,9 @@ public class AddContractEventWindow extends Window {
 			}
 		});
 		table.setVisibleColumns("fileName", "fileDescription", "action");
-		rightlayout.addComponents(name, upload, fileTemplateLayout, table);
+		rightlayout.addComponents(name, upload, table);
 
 		return rightlayout;
-	}
-
-	private void downloaderCertFile(FileTemplate template) {
-		DownloaderCertFile downloaderCertFile = context.getBean(DownloaderCertFile.class);
-
-		contractEventFileList.addAll(downloaderCertFile.downloaderCertFile(contract, template));
-
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
 	private void initEvent() {

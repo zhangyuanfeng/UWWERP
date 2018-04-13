@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.Cacheable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -22,6 +23,7 @@ import com.bpt.entity.User;
  * 
  */
 @Entity
+@Cacheable(true)
 @NamedQuery(name = "Item.findAll", query = "SELECT i FROM Item i")
 public class Item implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;

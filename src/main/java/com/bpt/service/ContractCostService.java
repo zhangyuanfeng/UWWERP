@@ -28,7 +28,7 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
 @Service
-@CacheConfig(cacheNames = "contract")
+@CacheConfig(cacheNames = "local")
 public class ContractCostService {
 
 	@Autowired

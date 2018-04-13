@@ -735,6 +735,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
+		if(contractShipmentEvent.getVessel()!=null)
+			resource.setShipName(contractShipmentEvent.getVessel().getName());
 		contractresourceService.save(resource);
 
 		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
@@ -807,6 +809,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				event.setUponObl(contractShipmentEvent.getUponObl());
 
 				contractShipmentEventService.save(event);
+			
+				if(contractShipmentEvent.getVessel()!=null)
+					resource.setShipName(contractShipmentEvent.getVessel().getName());
+				resource.setDemurrageRate(demurrageRateValue.getValue());
+				contractresourceService.save(resource);
+				
 				/**
 				 * 处理附件
 				 */

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
@@ -57,7 +58,17 @@ public class ArrivalNoticeService {
 	}
 
 	public List<NoticeArrivalResponse> findAllResponse() {
-		List<ArrivalNotice> list = findByNotCompletePaymentOrderByCreateDateDesc();
+		List<Item> itemList = new Vector();
+		
+		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
+		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
+		
+		List<ArrivalNotice> list = arrivalNoticeRepository.findByPaymentIsNullOrderByPaymentDueDateDesc();
+		
+		System.out.println("Null List:"+list.size());
+		
+		list.addAll(arrivalNoticeRepository.findByNotCompleteCancelPaymentOrderByPaymentDueDate(itemList));
+		
 		List<NoticeArrivalResponse> responseList = new Vector<>();
 		User user = getCurrentUser();
 		List<CompanyTeam> teamList = userMemberRepository.findTeamByUser(user);
@@ -83,7 +94,8 @@ public class ArrivalNoticeService {
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
 			
-			if(item.getPayment()!=null&&item.getPayment().getPaymentStatus().getId().intValue() == ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId().intValue()){
+			if(item.getPayment()!=null&&(item.getPayment().getPaymentStatus().getId()== ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId() ||
+					item.getPayment().getPaymentStatus().getId()== ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem().getId())){
 				continue;
 			}
 
@@ -96,6 +108,7 @@ public class ArrivalNoticeService {
 					}
 				}
 				response.setContractRef(item.getContractId().getContractId());
+				response.setContractOperatorUserName(item.getContractId().getOperationUserId().getName());
 			}
 
 			if (item.getLcId() != null) {
@@ -105,17 +118,17 @@ public class ArrivalNoticeService {
 				StringJoiner vessel = new StringJoiner("/");
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
-
-					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
-							.findByContractresourceAndEventId(lcmap.getResource(),
-									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-
-					if (contractShipmentEvents.size() > 0) {
-						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-						if (contractShipmentEvent.getVessel() != null) {
-							vessel.add(contractShipmentEvent.getVessel().getName());
-						}
-					}
+					vessel.add(lcmap.getResource().getShipName());
+//					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+//							.findByContractresourceAndEventId(lcmap.getResource(),
+//									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+//
+//					if (contractShipmentEvents.size() > 0) {
+//						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+//						if (contractShipmentEvent.getVessel() != null) {
+//							vessel.add(contractShipmentEvent.getVessel().getName());
+//						}
+//					}
 				}
 				response.setResourceRef(result.toString());
 				response.setVesselName(vessel.toString());

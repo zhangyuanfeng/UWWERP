@@ -1,6 +1,8 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+
+import javax.persistence.Cacheable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -11,6 +13,7 @@ import javax.persistence.Table;
 import com.bpt.aop.history.BaseEntity;
 
 @Entity
+@Cacheable(true)
 @Table(name = "country")
 public class Country implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;

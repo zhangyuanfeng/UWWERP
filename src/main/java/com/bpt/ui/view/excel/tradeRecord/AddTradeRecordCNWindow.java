@@ -192,10 +192,11 @@ public class AddTradeRecordCNWindow extends Window {
 			tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPrice(new BigDecimal(price.getValue()));
-			tradeRecord.setQty(new BigDecimal(qty.getValue()));
+			tradeRecord.setQty(qty.getValue());
 			tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem());
 			tradeRecord.setPort((Port) portBox.getValue());
-			tradeRecord.setFe(new BigDecimal(fe.getValue()));
+			tradeRecord.setFe(fe.getValue());
+			tradeRecord.setCommodityName(((Commodity) commodityBox.getValue()).getCnName());
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
 			tradeRecordCNView.refreshData();

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.noticeofdebet;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -16,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.noticeofdebet.template.NoticeDebetFile;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -231,7 +233,11 @@ public class BrowseNoicedebetWindow extends Window{
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeDebetDetail noticeDebetDetail=(NoticeDebetDetail) itemId;
-				return new Label(FormatUtil.formatBigDecimal(noticeDebetDetail.getContractInvoice().getAmount()));
+				BigDecimal amount = noticeDebetDetail.getContractInvoice().getAmount();
+				if(noticeDebetDetail.getContractInvoice().getPaymentRole().getId().intValue() != ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem().getId().intValue()){
+					amount = amount.multiply(new BigDecimal("-1"));
+				}
+				return new Label(FormatUtil.formatBigDecimal(amount));
 			}
 		});
 

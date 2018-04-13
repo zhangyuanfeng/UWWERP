@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -132,7 +133,10 @@ public class NoticeDebetFile {
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
 
 				BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();
-				tmp.put("${invoiceAmount}", df.format(amount));
+				if(invoice.getPaymentRole().getId().intValue() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem().getId().intValue()){
+					amount = amount.multiply(new BigDecimal("-1"));
+				}
+				tmp.put("${invoiceAmount}", formatTxt(df.format(amount)));
 
 				if (currency.equals(""))
 					if (invoice.getCurrency() != null)
@@ -143,8 +147,21 @@ public class NoticeDebetFile {
 		main.put("${currency}", currency);
 
 		BigDecimal amount = noticeDebet.getAmount() == null ? new BigDecimal("0") : noticeDebet.getAmount();
-		main.put("${amount}", df.format(amount));
+		main.put("${amount}", formatTxt(df.format(amount)));
 
 		return map;
+	}
+	
+	private String formatTxt(String txt) {
+		if (StringUtils.isTrimEmpty(txt))
+			return "-";
+		
+		String sPattern = "^-(\\d+,)*\\d+(\\.\\d*)?$";
+		
+		if (Pattern.matches(sPattern, txt)) {
+			return "(" + txt.substring(1) + ")";
+		}
+		
+		return txt;
 	}
 }

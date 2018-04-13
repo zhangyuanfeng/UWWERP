@@ -192,6 +192,7 @@ public class StringConstants {
 	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
 	public static final String OFFER_STATUS = "Offer Status";
 	public static final String COMMODITY = "Commodity";
+	public static final String SecondCOMMODITY = "Second Commodity";
 	public static final String OFFER_DATE = "Offer Date";
 
 	// 合同

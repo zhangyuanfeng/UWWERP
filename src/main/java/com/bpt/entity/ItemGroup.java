@@ -3,6 +3,7 @@ package com.bpt.entity;
 import java.io.Serializable;
 import java.util.List;
 
+import javax.persistence.Cacheable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -19,6 +20,7 @@ import com.bpt.aop.history.BaseEntity;
  * 
  */
 @Entity
+@Cacheable(true)
 @Table(name = "item_group")
 @NamedQuery(name = "ItemGroup.findAll", query = "SELECT i FROM ItemGroup i")
 public class ItemGroup implements Serializable, BaseEntity {

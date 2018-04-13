@@ -15,13 +15,17 @@ import java.util.regex.Pattern;
 
 import javax.imageio.ImageIO;
 
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFDateUtil;
+import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.ClientAnchor;
+import org.apache.poi.ss.usermodel.Color;
 import org.apache.poi.ss.usermodel.Drawing;
+import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Picture;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -96,7 +100,10 @@ public class ExcelTemplate implements Template {
 		
 		// 创建文档对象
 		Workbook book = null;
-
+		
+		CellStyle style = null;
+		Font font= null;
+		
 		try {
 			if (source == null) {
 				NotificationUtil.error("模版解析失败");
@@ -119,6 +126,11 @@ public class ExcelTemplate implements Template {
 			e.printStackTrace();
 			NotificationUtil.error("模版解析失败");
 		}
+
+		style = book.createCellStyle(); // 样式对象   
+		font = book.createFont(); //红色字体
+		font.setColor(Font.COLOR_RED);
+		style.setFont(font);
 		
 		// 遍历每个一个工作表
 		for (int s = 0; s < book.getNumberOfSheets(); s++) {
@@ -167,6 +179,9 @@ public class ExcelTemplate implements Template {
 								if (!ObjectUtils.isEmpty(iteratorList)) {
 									value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
 									cell.setCellValue(value);
+									if(value.startsWith("(")&&value.endsWith(")")){
+										cell.setCellStyle(style);
+									}
 								}
 							}
 							

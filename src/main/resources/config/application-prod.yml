@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://172.16.128.25:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: psuadmin
       driver-class-name: com.mysql.jdbc.Driver
@@ -29,9 +29,17 @@ spring:
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
   jpa:
-    hibernate:
+   show-sql: true
+   hibernate:
       ddl-auto: none
+      use_sql_comments: true
+      ormat_sql: true
       show_sql: true
+  cache:
+    type: ehcache
+    cache-names: local
+    ehcache:
+      config: classpath:ehcache.xml
 ftp:
   root: ERP
   address: 47.52.166.159
@@ -40,7 +48,7 @@ ftp:
   password: psuadmin123
   maxConnections: 5
   timeout: 2000
-  stage: PROD
+  stage: develop
 application:
   defaultIntLE: PSU
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL

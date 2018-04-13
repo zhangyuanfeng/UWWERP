@@ -26,7 +26,7 @@ public class NoticeDebetSearchService {
 				+ " LEFT JOIN item it ON nd.notice_type = it.id"
 				+ " LEFT JOIN company cp ON nd.counter_party =cp.id"
 				+ " LEFT JOIN `user` us on nd.create_by =us.id"
-				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId();		
+				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId() +" order by nd.notice_date desc";		
 		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}

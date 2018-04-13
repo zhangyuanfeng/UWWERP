@@ -124,7 +124,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 				departmentValue = contract.getProfitCenter();
 				approveDetail = contract.getContractId();
 			}
-		}
+		} 
 
 		if (costType.equals("LC")) {
 			Letterofcredit LC = lcService.findById(NumberUtils.parseInt(costId));
@@ -160,15 +160,18 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 		if (costType.equals("Invoice")) {
 			ContractInvoice contractInovice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-
+			logger.info("Invoice:"+costId+" "+contractInovice);
 			if (contractInovice != null){
 				approveDetail = contractInovice.getInvoiceRef();
+				logger.info("InvoiceRef:"+approveDetail);
 				List<ContractInvoiceDetail> invoiceDetailLists = contractInvoiceDetailService
 						.findByContractInvoice(contractInovice);
+				logger.info("invoiceDetailLists:"+invoiceDetailLists.size());
 				if (invoiceDetailLists.size() > 0) {
 					ContractInvoiceDetail invoiceDetail = invoiceDetailLists.get(0);
 					ContractCost cost = invoiceDetail.getContractCost();
 					departmentValue = cost.getContract().getProfitCenter();
+					logger.info("departmentValue:"+departmentValue.getName());
 				}
 			}
 		}

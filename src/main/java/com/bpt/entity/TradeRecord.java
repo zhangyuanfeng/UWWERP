@@ -22,7 +22,6 @@ import com.bpt.listener.TradeRecordListener;
 
 @Entity
 @Table(name = "trade_record")
-@EntityListeners({ TradeRecordListener.class })
 public class TradeRecord {
 
 	@Id
@@ -31,6 +30,9 @@ public class TradeRecord {
 	
 	@Column(name = "commodity_id")
 	private Integer commodityId;
+	
+	@Column(name = "second_commodity")
+	private Integer secondCommodity;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "trade_type")
@@ -47,7 +49,7 @@ public class TradeRecord {
 	private BigDecimal price;
 	
 	@Column(name = "qty")
-	private BigDecimal qty;
+	private String qty;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "settlement")
@@ -67,12 +69,12 @@ public class TradeRecord {
 	private Port port;
 	
 	@Column(name = "fe")
-	private BigDecimal fe;
+	private String fe;
 	
 	@Column(name = "comment")
 	private String comment;
 	
-	@Transient
+	@Column(name = "commodity_name")
 	private String commodityName;
 	
 	public Integer getId() {
@@ -116,11 +118,11 @@ public class TradeRecord {
 		this.price = price;
 	}
 
-	public BigDecimal getQty() {
+	public String getQty() {
 		return qty;
 	}
 
-	public void setQty(BigDecimal qty) {
+	public void setQty(String qty) {
 		this.qty = qty;
 	}
 
@@ -172,11 +174,11 @@ public class TradeRecord {
 		this.commodityId = commodityId;
 	}
 
-	public BigDecimal getFe() {
+	public String getFe() {
 		return fe;
 	}
 
-	public void setFe(BigDecimal fe) {
+	public void setFe(String fe) {
 		this.fe = fe;
 	}
 
@@ -194,6 +196,14 @@ public class TradeRecord {
 
 	public void setComment(String comment) {
 		this.comment = comment;
+	}
+
+	public Integer getSecondCommodity() {
+		return secondCommodity;
+	}
+
+	public void setSecondCommodity(Integer secondCommodity) {
+		this.secondCommodity = secondCommodity;
 	}
 	
 	

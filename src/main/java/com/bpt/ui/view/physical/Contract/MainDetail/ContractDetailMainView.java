@@ -1842,7 +1842,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// payment terms的值为lc时，不添加'Before Laycan Start' BE-691
 		Item its = (Item) PaymentTermsValue.getValue();
 		if (its != null) {
-			if (its.getName().equals("L/C")) {
+			if (its.getName().contains("L/C")) {
 				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 			} else {
 				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
