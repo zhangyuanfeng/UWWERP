@@ -164,7 +164,7 @@ public class FinIntegrationUtil {
 			appendixB = "Prov Inv";
 			break;
 		case "Adjustment Invoice" :
-			appendixB = "PF Inv";
+			appendixB = "PA Inv";
 			break;
 		case "Final Invoice":
 			appendixB = "Final Inv";
@@ -200,7 +200,7 @@ public class FinIntegrationUtil {
 				}
 			}		
 			
-			return  resourceRef+"-"+vessel+":"+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
+			return  resourceRef+"-"+vessel+": "+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
 		}
 		
 		// shipping invoice
@@ -220,10 +220,10 @@ public class FinIntegrationUtil {
 			}else if (costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_INITIAL_REVISED.getId()){
 				appendixB = "Rev Ini Freight Inv";
 			}
-			return  resourceRef+"-"+vessel+":"+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
+			return  resourceRef+"-"+vessel+": "+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
 		}
 		
-		String ret = resourceRef+"-"+vessel+":"+appendixA+" "+appendixB;
+		String ret = resourceRef+"-"+vessel+": "+appendixA+" "+appendixB;
 		
 		return ret;
 	}
@@ -288,6 +288,17 @@ public class FinIntegrationUtil {
 		throw new FinIntegrationDescriptionNotDefinedException();
 		//return null;
 	}
+	
+	public static String getTRTranDescription(ContractPayment cp,Integer roleId, String resourceRef,String invType, String vessel) 
+			throws FinIntegrationVesselNotDefinedException, 
+			FinIntegrationResourceRefNotDefinedException, 
+			FinIntegrationInvTypeNotDefinedException, 
+			FinIntegrationDocTypeNotDefinedException,
+			FinIntegrationDescriptionNotDefinedException{
+		
+		return resourceRef+"-"+vessel+": Debit Acct";
+	}
+
 	
 	public static Integer getPhase(String invType) throws FinIntegrationInvTypeNotDefinedException{
 		Integer ret = 0;

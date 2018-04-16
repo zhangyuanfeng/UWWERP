@@ -267,7 +267,11 @@ public class ItemEnum {
 	// bank account type
 	public Content ACCOUNT_TYPE_TR = new Content("TR Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_CURRENT = new Content("Current Account", "Bank Account Type");
-
+	//TR STATUS
+	public Content TR_STATUS_ACTIVE = new Content("Active", "TR Status");
+	public Content TR_STATUS_SETTLED = new Content("Settled", "TR Status");
+	public Content TR_STATUS_PARTIAL_SETTLED = new Content("Partial_Settled", "TR Status");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

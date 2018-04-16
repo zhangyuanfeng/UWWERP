@@ -66,8 +66,118 @@ public class PayRecPostingEntryService {
 		return ret;
 	}
 
-	
 	public List<PayRecPostingEntry> findByInvDate(FinPostingLog logId, Date startDate, Date endDate){
+		List<PayRecPostingEntry> result = findPaymentByInvDate(logId,startDate,endDate);
+		result.addAll(findTRByInvDate(logId,startDate,endDate));
+		
+		return result;
+	}
+	// TR settlement transaction will be posted to U8
+	public List<PayRecPostingEntry> findTRByInvDate(FinPostingLog logId, Date startDate, Date endDate){
+		List<PayRecPostingEntry> result = new ArrayList<PayRecPostingEntry>();
+
+		List<TrustReceipt> trs = trSvc.findByTimeAndStatus(startDate,endDate,ItemEnum.getInstance().TR_STATUS_SETTLED.getItem(),ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem());
+		
+		for (TrustReceipt tr : trs) {
+			ContractPayment cp = tr.getContractPayment();
+			// payment could be not linked with any invoice  
+			if(cpdSvc.findByPayment(cp).size()==0){
+				continue; //payment not linked with any invoice
+			}
+						
+			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
+			
+				ContractInvoice ci = cpd.getContractInvoice();
+				
+				String ccy = null;
+				if(cp.getCurrency()!=null){
+					ccy = cp.getCurrency().getName();
+				}else{
+					// to do - fix payment currency problem - if not registered any currency use invoice currency.,
+					ccy = ci.getCurrency().getName();
+				}
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(cp, ci),tr.getSettleDate(),cp.getPaymentRef()+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
+				
+				data.setInvoiceNo(ci.getInvoiceRef());
+				String dc = "";
+				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+					dc = "C";
+				}
+				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+					dc = "D";
+				}
+				data.setDc(dc);
+				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
+					System.out.println(ci.getId());
+					//There are cases that the CI does not have the invoice details. (under investigation)
+					continue;
+				}
+				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				String resourceNo =cc.getContractresource().getResourceRef();
+				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
+					if(cc.getContractresource().getCounterpartyResource()!=null){
+						resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();
+					}
+				}
+				Company c = cp.getCounterparty();
+				Item contractRole = cc.getContract().getRoleId();
+				String customerCode = null;
+				String vendorCode = null;
+				
+				
+				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
+					vendorCode = c.getSupplierCode(); 
+					data.setAccount("220105");
+				}else{
+					customerCode = c.getCustomerCode();
+					data.setAccount("120105");
+					
+				}
+				
+				String invType = ci.getInvoiceType().getName();
+				String vessel = null;
+				ContractShipmentEvent cse = cseSvc.findByContractresourceAndEventName(cc.getContractresource(), ItemStrConst.Vessel_Nomination);
+				if(cse!=null){
+					Ship ship = cse.getVessel();
+					if(ship!=null){
+						vessel = ship.getName();
+					}
+				}
+				
+				data.setResourceNo(resourceNo);
+				data.setRoleId(contractRole.getId());
+				data.setCustomerCode(customerCode);
+				data.setVendorCode(vendorCode);
+				data.setVessel(vessel);
+				data.setInvType(invType);
+				
+				try{
+					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
+					data.setDescription(FinIntegrationUtil.getTRTranDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
+					
+					data.setPostFlag(PostFlagConst.Pending_File_Gen);
+			
+				} catch (FinIntegrationTRNotDefinedException|FinIntegrationBankAccountNotDefinedException|FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
+						| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException 
+						| FinIntegrationDescriptionNotDefinedException | FinIntegrationExceptionNoPaymentTerm e ) {
+					data.setPostFlag(e.getErrorCode());
+				} 
+				try{
+					save(data);
+				}catch(DataIntegrityViolationException de){
+					de.printStackTrace();
+				}
+				
+				result.add(data);
+			}
+		}
+
+		return result;
+	}
+
+	//Payment status will be posted to U8
+	public List<PayRecPostingEntry> findPaymentByInvDate(FinPostingLog logId, Date startDate, Date endDate){
 		
 		List<PayRecPostingEntry> result = new ArrayList<PayRecPostingEntry>();
 
@@ -79,9 +189,7 @@ public class PayRecPostingEntryService {
 			if(cpdSvc.findByPayment(cp).size()==0){
 				continue; //payment not linked with any invoice
 			}
-			
-//			ContractInvoice ci = cpdSvc.findByPayment(cp).get(0).getContractInvoice();
-			
+						
 			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
 			
 				ContractInvoice ci = cpd.getContractInvoice();
@@ -147,12 +255,10 @@ public class PayRecPostingEntryService {
 				data.setCustomerCode(customerCode);
 				data.setVendorCode(vendorCode);
 				data.setVessel(vessel);
-//				data.setOppositeAccount(null);
 				data.setInvType(invType);
 				
 				try{
 					TrustReceipt tr = trSvc.findByContractPayment(cp);
-//					data.setAccount(FinIntegrationUtil.getPayRecAccount(cp,tr));
 					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
 					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 					

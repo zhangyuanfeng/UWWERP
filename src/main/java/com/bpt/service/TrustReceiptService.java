@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,4 +40,9 @@ public class TrustReceiptService {
 	public TrustReceipt findByContractPayment(ContractPayment contractPayment){
 		return trustReceiptRepository.findByContractPayment(contractPayment);
 	}
+	
+	public List<TrustReceipt> findByTimeAndStatus(Date startDate, Date endDate, Item... status){
+		return trustReceiptRepository.findByTimeAndStatus(startDate, endDate, status);
+	}
 }
+

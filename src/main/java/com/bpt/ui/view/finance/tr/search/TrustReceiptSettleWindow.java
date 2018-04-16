@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.tr.search;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -10,11 +11,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -127,17 +130,20 @@ public class TrustReceiptSettleWindow extends Window {
 
 		// settled, partial settled
 		if (trustReceiptResponse.getStatusName().equals(StringConstants.Active)) {
-			trustReceiptResponse
-					.setSettledAmt(trustReceiptResponse.getSettledAmt().add(trustReceiptResponse.getSettlingAmt()));
-
+			trustReceiptResponse.setSettledAmt(trustReceiptResponse.getSettledAmt().add(trustReceiptResponse.getSettlingAmt()));
+			Item status = ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem();
 			if (validate(trustReceiptResponse)) {
 				if (trustReceiptResponse.getAmount().equals(trustReceiptResponse.getSettledAmt())) {
-					trustReceiptResponse.setStatusName(StringConstants.Settled);
+					status = ItemEnum.getInstance().TR_STATUS_SETTLED.getItem();
+				}else {
+					if(trustReceiptResponse.getSettledAmt().compareTo(new BigDecimal("0"))>0) {
+						status = ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem();
+					}
 				}
+				trustReceiptResponse.setStatusName(status.getName());
 				TrustReceipt tr = trustReceiptService.findById(trustReceiptResponse.getJobNo());
 				tr.setSettledAmt(trustReceiptResponse.getSettledAmt());
-				tr.setStatus(itemService.findByItemName(trustReceiptResponse.getStatusName(),
-						ItemConstants.GROUP_TRUST_RECEIPT_STATUS));
+				tr.setStatus(status);
 				tr.setSettleDate(settleDateDateField.getValue());
 				tr.setUpdateDate(new Date());
 				trustReceiptService.save(tr);
