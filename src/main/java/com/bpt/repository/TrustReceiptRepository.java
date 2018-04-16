@@ -23,6 +23,6 @@ public interface TrustReceiptRepository extends CrudRepository<TrustReceipt, Int
 	
 	public TrustReceipt findByContractPayment(ContractPayment contractPayment);
 	
-	@Query("select tr from TrustReceipt tr where tr.updateTime >= ?1 and tr.updateTime <= ?2 and tr.trStatus in (?3)")
+	@Query("select tr from TrustReceipt tr where tr.updateDate >= ?1 and tr.updateDate <= ?2 and tr.status in (?3)")
 	public List<TrustReceipt> findByTimeAndStatus(Date startDate, Date endDate, Item... status);
 }
