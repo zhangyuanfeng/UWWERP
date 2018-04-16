@@ -136,7 +136,7 @@ public class NoticeDebetFile {
 				if(invoice.getPaymentRole().getId().intValue() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem().getId().intValue()){
 					amount = amount.multiply(new BigDecimal("-1"));
 				}
-				tmp.put("${invoiceAmount}", formatTxt(df.format(amount)));
+				tmp.put("${invoiceAmount}", df.format(amount));
 
 				if (currency.equals(""))
 					if (invoice.getCurrency() != null)
@@ -147,7 +147,7 @@ public class NoticeDebetFile {
 		main.put("${currency}", currency);
 
 		BigDecimal amount = noticeDebet.getAmount() == null ? new BigDecimal("0") : noticeDebet.getAmount();
-		main.put("${amount}", formatTxt(df.format(amount)));
+		main.put("${amount}", df.format(amount));
 
 		return map;
 	}

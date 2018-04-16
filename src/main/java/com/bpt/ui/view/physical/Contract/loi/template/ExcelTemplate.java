@@ -40,6 +40,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.service.FtpService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
@@ -178,9 +179,10 @@ public class ExcelTemplate implements Template {
 								
 								if (!ObjectUtils.isEmpty(iteratorList)) {
 									value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
-									cell.setCellValue(value);
-									if(value.startsWith("(")&&value.endsWith(")")){
-										cell.setCellStyle(style);
+									if(NumberUtils.isFloatNumber(value)){
+										cell.setCellValue(new Double(value));
+									}else{
+										cell.setCellValue(value);
 									}
 								}
 							}
@@ -207,7 +209,12 @@ public class ExcelTemplate implements Template {
 					}
 
 					// 写入单元格内容
-					cell.setCellValue(replaceCell(value, tmp, mainMap));
+					value = replaceCell(value, tmp, mainMap);
+					if(NumberUtils.isFloatNumber(value)){
+						cell.setCellValue(new Double(value));
+					}else{
+						cell.setCellValue(value);
+					}
 				} // end 遍历当前行中的每一个（可用）的单元格
 			} // end 遍历每一行数据
 			
@@ -337,7 +344,11 @@ public class ExcelTemplate implements Template {
 					isEntry = true;
 					
 					value = matcherStrat.replaceAll("");
-					cell.setCellValue(value);
+					if(NumberUtils.isFloatNumber(value)){
+						cell.setCellValue(new Double(value));
+					}else{
+						cell.setCellValue(value);
+					}
 					
 					entryStartCell = cell;
 					
@@ -360,7 +371,11 @@ public class ExcelTemplate implements Template {
 					isEntry = false;
 					
 					value = matcherEnd.replaceAll("");
-					cell.setCellValue(value);
+					if(NumberUtils.isFloatNumber(value)){
+						cell.setCellValue(new Double(value));
+					}else{
+						cell.setCellValue(value);
+					}
 					
 					entryEndCell = cell;
 					mark = false;
@@ -495,8 +510,13 @@ public class ExcelTemplate implements Template {
 						}
 
 						// 写入单元格内容
-						newCell.setCellValue(replaceCell(value, tmp, map));
+						value = replaceCell(value, tmp, map);
 							
+						if(NumberUtils.isFloatNumber(value)){
+							newCell.setCellValue(new Double(value));
+						}else{
+							newCell.setCellValue(value);
+						}
 					}// end 遍历当前行中的每一个（可用）的单元格 for (int c = firstDataNum; c < lastDataNum; c++)
 					
 				} // end 遍历每一行 for (int r = stratRowNum; r <= lastRowNum; r++)
@@ -560,11 +580,19 @@ public class ExcelTemplate implements Template {
 				
 				Matcher iMmatcher = Pattern.compile("#iterator_index#").matcher(value);
 				value = iMmatcher.replaceAll("1");
-				sourceCell.setCellValue(value);
+				if(NumberUtils.isFloatNumber(value)){
+					sourceCell.setCellValue(new Double(value));
+				}else{
+					sourceCell.setCellValue(value);
+				}
 				
 				// 设置自循环名称
 				value = setSubIteratorName(superName, subiterator_name, value);
-				sourceCell.setCellValue(value);
+				if(NumberUtils.isFloatNumber(value)){
+					sourceCell.setCellValue(new Double(value));
+				}else{
+					sourceCell.setCellValue(value);
+				}
 				
 				Map<String, String> tmp = new HashMap<String, String>();
 				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
@@ -579,7 +607,11 @@ public class ExcelTemplate implements Template {
 				value = replaceCell(value, tmp, sourceMap);
 				
 				// 写入单元格内容
-				sourceCell.setCellValue(value);
+				if(NumberUtils.isFloatNumber(value)){
+					sourceCell.setCellValue(new Double(value));
+				}else{
+					sourceCell.setCellValue(value);
+				}
 				
 				if (r == currentRow && c == currentColumn) {
 					currentValue = value;
