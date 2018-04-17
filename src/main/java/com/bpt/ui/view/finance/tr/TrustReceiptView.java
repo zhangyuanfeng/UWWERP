@@ -10,6 +10,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.finance.tr.search.TrustReceiptSearch;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.event.FieldEvents.TextChangeEvent;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -30,6 +31,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 
 	private TrustReceiptSearch activeTRSearch;
+	private TrustReceiptSearch partialTRSearch;
 	private TrustReceiptSearch settledTRSearch;
 	private TabSheet tabSheet;
 
@@ -53,16 +55,20 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(tabSheet);
 
 		// active
-		Item activeTR = new Item();
-		activeTR.setId(ItemConstants.ITEM_TR_STATUS_ACTIVE);
+		Item activeTR = ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem();
 		activeTRSearch = context.getBean(TrustReceiptSearch.class, activeTR, TrustReceiptView.this);
-		tabSheet.addTab(activeTRSearch, StringConstants.Active);
+		tabSheet.addTab(activeTRSearch, ItemEnum.getInstance().TR_STATUS_ACTIVE.getName());
 
+		//partial settled
+		Item partialTR = ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem();
+		partialTRSearch = context.getBean(TrustReceiptSearch.class, partialTR, TrustReceiptView.this);
+		tabSheet.addTab(partialTRSearch, ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getName());
+
+		
 		// settled
-		Item settledTR = new Item();
-		settledTR.setId(ItemConstants.ITEM_TR_STATUS_SETTLED);
+		Item settledTR = ItemEnum.getInstance().TR_STATUS_SETTLED.getItem();
 		settledTRSearch = context.getBean(TrustReceiptSearch.class, settledTR, TrustReceiptView.this);
-		tabSheet.addTab(settledTRSearch, StringConstants.Settled);
+		tabSheet.addTab(settledTRSearch, ItemEnum.getInstance().TR_STATUS_SETTLED.getName());
 
 		tabSheet.addSelectedTabChangeListener((e) -> {
 			TrustReceiptSearch trustReceiptSearch = (TrustReceiptSearch) tabSheet.getSelectedTab();
