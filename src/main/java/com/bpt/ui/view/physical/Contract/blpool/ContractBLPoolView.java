@@ -6,6 +6,11 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.HistoryService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -33,6 +38,7 @@ import com.bpt.ui.view.finance.blpool.BLPoolResponse;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
+import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -48,6 +54,7 @@ import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
@@ -87,7 +94,17 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private LCResourceService lcResourceService;
 	@Autowired
 	private BLTransferMappingService bLTransferMappingService;
-
+	@Autowired
+	private HistoryService historyService;
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
+	@Autowired
+	private TaskService taskService;
+	@Autowired
+	private BLTransferMappingService blTransferMappingService;
+	
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<BLPoolResponse> container;
 	private BLPoolRequest bLPoolRequest = new BLPoolRequest();
@@ -213,6 +230,31 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 					});
 				}
 
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_PENDING_APPROVAL.getName())) {
+					Button queryBtn = new Button("Query");
+					operationLayout.addComponent(queryBtn);
+					queryBtn.addStyleName("link erp-txt-blue");
+					queryBtn.addClickListener(e -> {
+						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
+						Ladingbill bl = billLadingService.findById(bLPoolResponse.getbLId());
+						BLTransfer blTransfer = blTransferMappingService.findBLTransferByBL(bl);
+						if(blTransfer!=null){
+						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
+								// 流程定义名称
+								.processDefinitionKey("BLTransferConfirm")
+								// 数据类型
+								.variableValueEquals("eventType", "BLTransfer")
+								// 数据主键
+								.variableValueEquals("eventId", blTransfer.getId()).list());
+						}
+						
+						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
+							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							UI.getCurrent().addWindow(window);
+						}
+					});
+				}
+				
 				if (!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())) {
 					Button viewButton = new Button(StringConstants.View);
 					operationLayout.addComponent(viewButton);
