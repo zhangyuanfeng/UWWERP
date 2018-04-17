@@ -215,7 +215,7 @@ public class LCPanel extends CustomComponent {
 					}
 
 					// Query 历史流程审批
-					if (elementData.getStatus().getName().equals("Pending Approval")) {
+					if (elementData.getStatus().getId() != ItemConstants.ITEM_LC_DRAFT && lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 						Button queryBtn = new Button("Query");
 						horLayout.addComponent(queryBtn);
 						queryBtn.addStyleName("link erp-txt-blue");

@@ -785,6 +785,12 @@ public class ExpressionCalculateService {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 						return me;
 					}
+					if(resourcePriceQp.getDayBefore()==null){
+						resourcePriceQp.setDayBefore(0);
+					}
+					if(resourcePriceQp.getDayAfter()==null){
+						resourcePriceQp.setDayAfter(0);
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);

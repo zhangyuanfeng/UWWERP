@@ -271,12 +271,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
-		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
-		settlementParty.addStyleName("erp-control-label");
-		gridLayout.addComponent(settlementParty, 2, 4);
-		settlementPartyValue = new Label();
-		settlementPartyValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
+//		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
+//		settlementParty.addStyleName("erp-control-label");
+//		gridLayout.addComponent(settlementParty, 2, 4);
+//		settlementPartyValue = new Label();
+//		settlementPartyValue.addStyleName("erp-form-control");
+//		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");

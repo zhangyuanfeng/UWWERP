@@ -698,27 +698,12 @@ public class AmendPriceComponentWindow extends Window {
 
 		List<ResourcePriceQp> newContainer = new Vector();
 
-		newContainer.addAll(container);
-
-		for (ResourcePriceQp qp : container) {
-			boolean has = false;
-			for (PriceIndex component : PriceComponentList) {
-				if (qp.getPriceIndexNameId().equals(component)) {
-					has = true;
-					break;
-				}
-			}
-			if (!has) {
-				newContainer.remove(qp);
-				tableupdate = true;
-			}
-		}
-
 		for (PriceIndex component : PriceComponentList) {
 			boolean has = false;
 			for (ResourcePriceQp qp : container) {
 				if (qp.getPriceIndexNameId().equals(component)) {
 					has = true;
+					newContainer.add(qp);
 					break;
 				}
 			}
@@ -731,6 +716,11 @@ public class AmendPriceComponentWindow extends Window {
 				tableupdate = true;
 			}
 		}
+		
+		if(newContainer.size()!= container.size()){
+			tableupdate = true;
+		}
+		
 		container.clear();
 		container.addAll(newContainer);
 
