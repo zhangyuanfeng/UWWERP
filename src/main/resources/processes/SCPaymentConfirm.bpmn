@@ -242,7 +242,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow44" id="BPMNEdge_flow44">
         <omgdi:waypoint x="225.0" y="306.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="294.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="305.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="142.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="258.0" y="311.0"></omgdc:Bounds>
@@ -257,7 +257,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow46" id="BPMNEdge_flow46">
         <omgdi:waypoint x="225.0" y="211.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="204.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="210.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="142.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="258.0" y="217.0"></omgdc:Bounds>

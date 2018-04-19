@@ -1179,8 +1179,11 @@ public class EditLCWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-
-				return new Label(contractEventFile.getAttachmentType().getName());
+				if(contractEventFile.getAttachmentType()!=null){
+					return new Label(contractEventFile.getAttachmentType().getName());
+				}else{
+					return new Label("");
+				}
 
 			}
 		});
