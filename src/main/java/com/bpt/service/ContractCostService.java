@@ -28,7 +28,6 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
 @Service
-@CacheConfig(cacheNames = "local")
 public class ContractCostService {
 
 	@Autowired
@@ -44,7 +43,6 @@ public class ContractCostService {
 		return contractCostRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
 	}
 
-	@Cacheable(key = "#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
@@ -103,12 +101,10 @@ public class ContractCostService {
 		return contractCostRepository.findByContract(contract);
 	}
 
-	@CachePut(key = "#result.id")
 	public ContractCost save(ContractCost contract) {
 		return contractCostRepository.save(contract);
 	}
 
-	@CacheEvict(key = "#p0.id")
 	public void delete(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}
