@@ -93,26 +93,43 @@ public interface FinGenerator extends JavaDelegate {
 			PayRecPostingEntry da = (PayRecPostingEntry)data;
 			oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
 			
-			Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
-			CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
-			oldDCNode.setNodeValue(oldDCNode.getNodeValue().equals("D")?"C":"D");
+			
 			
 			BigDecimal totalOAmt = new BigDecimal("0");
 			BigDecimal totalLAmt = new BigDecimal("0");
 			for(int i = 0; i<datas.length;i++) {
 				PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
-				totalOAmt = totalOAmt.add(d.getOriginalAMT());
-				totalLAmt = totalLAmt.add(d.getLocalAMT());
+				
+				//changing sign - C(Credit)-> position , D(Debit)->Negative
+				//the final sign should be the opposite of the total amount sign . ie : totalAmt<0 , set the opposite dc to credit.
+				String dc = d.getDc();
+				BigDecimal multi = new BigDecimal ("1");
+				if(dc.equalsIgnoreCase("D")){
+					multi = new BigDecimal("-1");
+				}
+				
+				
+				totalOAmt = totalOAmt.add(d.getOriginalAMT().multiply(multi));
+				totalLAmt = totalLAmt.add(d.getLocalAMT().multiply(multi));
 			}
 			
+			String oppositeDC = "";
+			if(totalOAmt.compareTo(new BigDecimal("0"))<=0){
+				oppositeDC = "C";
+			}else {
+				oppositeDC = "D";
+			}
+			Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
+			CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
+			oldDCNode.setNodeValue(oppositeDC);
 			
 			Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
 			Text oldOANode = (Text)elOA.getFirstChild();
-			oldOANode.setNodeValue(totalOAmt.toString());
+			oldOANode.setNodeValue(totalOAmt.abs().toString());
 			
 			Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
 			Text oldLANode = (Text)elLA.getFirstChild();
-			oldLANode.setNodeValue(totalLAmt.toString());
+			oldLANode.setNodeValue(totalLAmt.abs().toString());
 			
 			parent.appendChild(baseElement2);
 		}
