@@ -425,9 +425,9 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 
 		for (Contractresource resource : contractResourceList) {
-			// if(resource.getId().intValue() != 657){
-			// continue;
-			// }
+//			 if(resource.getId().intValue() != 1854){
+//			 continue;
+//			 }
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
 					.findByContractresource(resource);
 			if (priceForcast == null) {
@@ -608,10 +608,11 @@ public class ContractresourceService {
 							.findByContractresourceAndEventId(resource, actualResult);
 
 					if (resulteventList.size() > 0) {
+						//结算值
 						List<ResourceComponent> resultlist = resourceComponentService
-								.findByContractresourceAndEventAndBlAndDisportDeclaration(resource,
-										resulteventList.get(0), bl, null);
-						if (resultlist.size() >= 3) {
+								.findByContractresourceAndEvent(resource,
+										resulteventList.get(0));
+						if (resultlist.size() >= 3*blList.size()) {
 							mtdValue = countPrice(resource, resultlist.get(0).getComponentValueStage(), mtdValue,
 									ItemConstants.ITEM_FINAL_PRICE);
 						} else {
@@ -636,8 +637,8 @@ public class ContractresourceService {
 						}
 					}
 
-					List<ContractCost> costList = contractcostRepository.findByContractresourceAndBlAndCostType(
-							resource, bl, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+					List<ContractCost> costList = contractcostRepository.findByContractresourceAndCostType(
+							resource, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
 
 					if (costList.size() > 0) {
 						for (ContractCost finalcost : costList) {

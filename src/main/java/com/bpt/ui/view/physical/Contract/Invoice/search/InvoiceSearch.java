@@ -256,7 +256,7 @@ public class InvoiceSearch extends CustomComponent {
 					});
 				}
 				// Query 查询历史审批流程记录
-				if (invoiceResponse.getStatusName().equals("Pending Approval")) {
+				if (invoiceResponse.getStatusId() != ItemConstants.ITEM_INVOICE_DRAFT) {
 					Button queryBtn = new Button("Query");
 					operationLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");

@@ -4,6 +4,8 @@ package com.bpt.ui.view;
 import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.filecenter.FileCenterView;
+import com.bpt.ui.view.filecenter.FileView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.manage.ManageView;
@@ -35,6 +37,7 @@ public enum ViewType {
 	USER_MANAGE(UserMemberView.USERMEMBER_VIEW, DisplayConstants.USER, UserMemberView.class, FontAwesome.SITEMAP, true),
 	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, ManageView.class, FontAwesome.TH_LARGE, true),
 	REPORT(ReportView.REPORT_VIEW, DisplayConstants.REPORT, ReportView.class, FontAwesome.LIST, true),
+	FILECENTER(FileCenterView.FileCenter, DisplayConstants.FILE_CENTER, FileCenterView.class, FontAwesome.LIST, true),
 	TMPREPORT(TmpReportView.TMPREPORT_VIEW, DisplayConstants.TMPREPORT, TmpReportView.class, FontAwesome.LIST, true),
 	SYSACTION(sysActionView.SYSAction_VIEW, DisplayConstants.SYSACTION, sysActionView.class, FontAwesome.LIST, true),
 	MESSAGE(MessageView.MESSAGE_VIEW, DisplayConstants.MESSAGE, MessageView.class, FontAwesome.COMMENTING_O, true),

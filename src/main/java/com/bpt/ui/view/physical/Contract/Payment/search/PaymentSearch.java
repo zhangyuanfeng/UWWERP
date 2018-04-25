@@ -243,7 +243,7 @@ public class PaymentSearch extends CustomComponent {
 					operationLayout.addComponents(editButton);
 				}
 
-				if (paymentResponse.getStatusName().equals("Pending Approval")) {
+				if (paymentResponse.getStatusId() != ItemConstants.ITEM_PAYMENT_DRAFT && paymentRequest.getPaymentRole().getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
 					Button queryBtn = new Button("Query");
 					operationLayout.addComponent(queryBtn);
 					queryBtn.addStyleName("link erp-txt-blue");

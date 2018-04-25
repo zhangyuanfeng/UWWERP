@@ -188,8 +188,11 @@ public class ResourcePriceQp implements Serializable, BaseEntity {
 			return false;
 		ResourcePriceQp other = (ResourcePriceQp) obj;
 		if (id == null) {
-			if (other.id != null)
+			if (other.id != null){
 				return false;
+			}else if(priceIndexNameId.getId()!=null&&other.getPriceIndexNameId().getId().intValue()==other.getPriceIndexNameId().getId().intValue()){
+				return true;
+			}
 		} else if (!id.equals(other.id))
 			return false;
 		return true;

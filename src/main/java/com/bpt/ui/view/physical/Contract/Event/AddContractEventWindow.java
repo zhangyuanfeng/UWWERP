@@ -165,7 +165,7 @@ public class AddContractEventWindow extends Window {
 	private ComboBox confirmLcBankComboBox;
 	private GridLayout ftzportLayout;
 	private ComboBox ftzportComboBox;
-	@Autowired
+
 	private CommodityService commodityService;
 	
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
@@ -188,6 +188,7 @@ public class AddContractEventWindow extends Window {
 		blMappingService = context.getBean(BLMappingService.class);
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 		companyService = context.getBean(CompanyService.class);
+		commodityService = context.getBean(CommodityService.class);
 		portService = context.getBean(PortService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();

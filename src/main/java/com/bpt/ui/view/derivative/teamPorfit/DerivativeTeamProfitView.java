@@ -35,6 +35,7 @@ import com.bpt.entity.DerivativeTrustDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
+import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeFutureGroupBalanceService;
 import com.bpt.service.DerivativePositionService;
@@ -50,6 +51,7 @@ import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
+import com.bpt.ui.view.derivative.trust.DerivativeTransactionWindow;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -83,6 +85,7 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -114,6 +117,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	@Autowired
 	private DerivativeTrustService derivativeTrustService;
 	@Autowired
+	private DerivativeAccountService derivativeAccountService;
+	@Autowired
 	private DerivativeTrustDetailService derivativeTrustDetailService;
 	@Autowired
 	private ItemService itemService;
@@ -140,6 +145,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	
 	private DerivativeAccount account;
 	
+	private CompanyTeam companyTeam;
+	
 	private ComboBox teamValue;
 	
 	private VerticalLayout verticalLayout;
@@ -151,6 +158,30 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		initUI();
 	}
 	
+	private Label futureDisportValue;
+	
+	private Label futureProfitValue;
+	
+	private Label futureQtyAmountValue;
+	
+	private Label futureTotalAmountValue;
+	
+	private Label swapProfitValue;
+	
+	private Label swapQtyAmountValue;
+	
+	private Label swapAmountValue;
+	
+	private Label physicalProfitValue;
+	
+	private Label physicalQtyAmountValue;
+	
+	private Label physicalAmountValue;
+	
+	private Label exchangeRateValue;
+	
+	private Label netProfitValue ;
+	
 	private void initUI() {
 		setSizeFull();
 		// 主布局
@@ -161,46 +192,17 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		
 		setCompositionRoot(mainLayout);
 
-		mainLayout.setCaption(StringConstants.Derivative_Trust);
+		mainLayout.setCaption("团队损益表");
 		
 		CssLayout actionLayout = actionLayout();
 		mainLayout.addComponent(actionLayout);
 		
+		GridLayout turstInfo = buildTrustGrid();
+		mainLayout.addComponent(turstInfo);
+		
 		verticalLayout = new VerticalLayout();
 		mainLayout.addComponent(verticalLayout);
-		
-		GridLayout turstInfo = buildTrustGrid();
-		verticalLayout.addComponent(turstInfo);
-
-		GridLayout mainInfo = buildFutureGrid();
-		verticalLayout.addComponent(mainInfo);
-		
-		Table futurePosTable = buildFuturePosTable();
-		verticalLayout.addComponent(futurePosTable);
-		
-		Table stockPosTable = buildStockPosTable();
-		verticalLayout.addComponent(stockPosTable);
-		
-		ErpPagedFilterTable commodityPosTable = buildComodityPosTable();
-		verticalLayout.addComponent(commodityPosTable);
-		verticalLayout.setExpandRatio(commodityPosTable, 1.0f);
-		verticalLayout.addComponent(commodityPosTable.createControls(new PagedFilterControlConfig()));
-		
-		HorizontalLayout charttableLayout = new HorizontalLayout();
-		verticalLayout.addComponent(charttableLayout);
-		
-		Chart leverageChart = leverageChart();
-		charttableLayout.addComponent(leverageChart);
-		Chart unitPriceChart = unitPriceChart();
-		charttableLayout.addComponent(unitPriceChart);
-		
-		HorizontalLayout charttableLayout2 = new HorizontalLayout();
-		verticalLayout.addComponent(charttableLayout2);
-		
-		Chart profitChart = profitChart();
-		charttableLayout2.addComponent(profitChart);
-		Chart profitDetailChart = profitDetailChart();
-		charttableLayout2.addComponent(profitDetailChart);
+	
 	}
 	
 	private CssLayout actionLayout() {
@@ -227,8 +229,35 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		teamValue.setContainerDataSource(priceCenterValueContainer);
 		teamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		teamValue.setItemCaptionPropertyId("name");
+		
+		teamValue.addValueChangeListener(e->{
+			refreshDate();
+		});
 
 		return actionLayout;
+	}
+	
+	private void refreshDate(){
+		verticalLayout.removeAllComponents();
+		
+		if(teamValue.getValue()!=null){
+			
+			companyTeam = (CompanyTeam) teamValue.getValue();
+			account = derivativeAccountService.findByTeam(companyTeam);
+			
+			if(account !=null){
+				GridLayout mainInfo = buildFutureGrid();
+				verticalLayout.addComponent(mainInfo);
+			
+				Table futurePosTable = buildFuturePosTable();
+				verticalLayout.addComponent(futurePosTable);
+			}
+			
+			ErpPagedFilterTable commodityPosTable = buildComodityPosTable();
+			verticalLayout.addComponent(commodityPosTable);
+			verticalLayout.setExpandRatio(commodityPosTable, 1.0f);
+			verticalLayout.addComponent(commodityPosTable.createControls(new PagedFilterControlConfig()));
+		}
 	}
 
 	private GridLayout buildTrustGrid(){
@@ -239,376 +268,213 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 		
-		account = new DerivativeAccount();// futureBalance.getAccount();
-		account.setId(2);
 		
-		DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(account);
-		
-		validTradeDate = 
-				derivativeTrustDetailService.findValidDateByTradeDateAndTrust(tradeDate, trust.getId());
-		
-		DerivativeBalance futureBalance = 
-				derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, 2);
-		
-		DerivativeStockBalance stockBalance = 
-				derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);
-		
-		DerivativeTrustDetail trustDetail = 
-				derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(validTradeDate, trust.getId());
-		
-		DerivativeTrustDetail leverageDetail = 
-				derivativeTrustDetailService.findOneByTradeDateAndTrustAndLeverage(validTradeDate, trust.getId());
-
-		BigDecimal totalMagFee = derivativeTrustDetailService.findSumManageFeeByTrust(trust.getId());
-		if (totalMagFee == null)
-			totalMagFee = new BigDecimal(0);
-		
-		BigDecimal totalTrustFee = derivativeTrustDetailService.findSumTrustFeeByTrust(trust.getId());
-		if (totalTrustFee == null)
-			totalTrustFee = new BigDecimal(0);
-		
-		BigDecimal totalOSFee = derivativeTrustDetailService.findSumOutsourcingFeeByTrust(trust.getId());
-		if (totalOSFee == null)
-			totalOSFee = new BigDecimal(0);
-		
-		Label futureDisport = new Label("期货占用保证金");
+		//期货信息
+		Label futureDisport = new Label("期货占用保证金(RMB)");
 		futureDisport.addStyleName("erp-control-label");
 		
-		Label futureDisportValue = new Label();
+		futureDisportValue = new Label();
 		futureDisportValue.addStyleName("erp-form-control");
-		if(futureBalance != null && futureBalance.getDepositAmount()!=null)
-			futureDisportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount(), true));
-		
-		formatLabel(futureDisportValue);
 		
 		mainInfo.addComponent(futureDisport, 0, 0);
 		mainInfo.addComponent(futureDisportValue, 1, 0);
 		
-		Label futureProfit = new Label("期货损益");
+		Label futureProfit = new Label("期货损益(RMB)");
 		futureProfit.addStyleName("erp-control-label");
 		
-		Label futureProfitValue = new Label();
+		futureProfitValue = new Label();
 		futureProfitValue.addStyleName("erp-form-control");
-		if(futureBalance != null && futureBalance.getBalanceAmount() != null 
-				&& trust != null && trust.getInitialFutureAmount()!=null)
-			futureProfitValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount()
-					.subtract(trust.getInitialFutureAmount().setScale(2,BigDecimal.ROUND_HALF_UP)), true));
-		
-		formatLabel(futureProfitValue);
 		
 		mainInfo.addComponent(futureProfit, 0, 1);
 		mainInfo.addComponent(futureProfitValue, 1, 1);
 		
-		Label futureInitalAmount = new Label("期货账户初始金额");
-		futureInitalAmount.addStyleName("erp-control-label");
+		Label futureQtyAmount = new Label("期货总头寸");
+		futureQtyAmount.addStyleName("erp-control-label");
 		
-		Label futureInitalAmountValue = new Label();
-		futureInitalAmountValue.addStyleName("erp-form-control");
-		if(trust != null && trust.getInitialFutureAmount()!=null)
-			futureInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialFutureAmount(), true));
+		futureQtyAmountValue = new Label();
+		futureQtyAmountValue.addStyleName("erp-form-control");	
 		
-		formatLabel(futureInitalAmountValue);
+		mainInfo.addComponent(futureQtyAmount, 0, 2);
+		mainInfo.addComponent(futureQtyAmountValue, 1, 2);
 		
-		mainInfo.addComponent(futureInitalAmount, 0, 2);
-		mainInfo.addComponent(futureInitalAmountValue, 1, 2);
-		
-		Label futureTotalAmount = new Label("期货账户金额");
+		Label futureTotalAmount = new Label("期货总市值(RMB)");
 		futureTotalAmount.addStyleName("erp-control-label");
 		
-		Label futureTotalAmountValue = new Label();
-		futureTotalAmountValue.addStyleName("erp-form-control");
-		if(futureBalance != null && futureBalance.getBalanceAmount()!=null)
-			futureTotalAmountValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getBalanceAmount(), true));
-		
-		formatLabel(futureTotalAmountValue);
+		futureTotalAmountValue = new Label();
+		futureTotalAmountValue.addStyleName("erp-form-control");	
 		
 		mainInfo.addComponent(futureTotalAmount, 0, 3);
 		mainInfo.addComponent(futureTotalAmountValue, 1, 3);
 		
-		Label otherInitalAmount = new Label("期货账户初始金额");
-		otherInitalAmount.addStyleName("erp-control-label");
+	
+		//掉期信息
+		Label swapProfit = new Label("掉期损益");
+		swapProfit.addStyleName("erp-control-label");
 		
-		Label otherInitalAmountValue = new Label();
-		otherInitalAmountValue.addStyleName("erp-form-control");
-		if(trust != null && trust.getInitialFutureAmount()!=null)
-			otherInitalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialOtherAmount(), true));
+		swapProfitValue = new Label();
+		swapProfitValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(swapProfit, 2, 0);
+		mainInfo.addComponent(swapProfitValue, 3, 0);
 		
-		formatLabel(otherInitalAmountValue);
+		Label swapQtyAmount = new Label("掉期头寸");
+		swapQtyAmount.addStyleName("erp-control-label");
 		
-		mainInfo.addComponent(otherInitalAmount, 0, 4);
-		mainInfo.addComponent(otherInitalAmountValue, 1, 4);
+		swapQtyAmountValue = new Label();
+		swapQtyAmountValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(swapQtyAmount, 2, 1);
+		mainInfo.addComponent(swapQtyAmountValue, 3, 1);
 		
-		Label stockAmount = new Label("账户资产");
-		stockAmount.addStyleName("erp-control-label");
+		Label swapAmount = new Label("掉期总市值");
+		swapAmount.addStyleName("erp-control-label");
 		
-		Label stockAmountValue = new Label();
-		stockAmountValue.addStyleName("erp-form-control");
-		if(stockBalance != null && stockBalance.getTotalAmount()!=null)
-			stockAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getTotalAmount().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+		swapAmountValue = new Label();
+		swapAmountValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(swapAmount, 2, 2);
+		mainInfo.addComponent(swapAmountValue, 3, 2);
 		
-		formatLabel(stockAmountValue);
+		Label physicalProfit = new Label("现货净利润");
+		physicalProfit.addStyleName("erp-control-label");
 		
-		mainInfo.addComponent(stockAmount, 2, 0);
-		mainInfo.addComponent(stockAmountValue, 3, 0);
+		physicalProfitValue = new Label("");
+		physicalProfitValue.addStyleName("erp-form-control");
 		
-		Label stockProfitAmount = new Label("股票损益");
-		stockProfitAmount.addStyleName("erp-control-label");
+		mainInfo.addComponent(physicalProfit, 4, 0);
+		mainInfo.addComponent(physicalProfitValue, 5, 0);
 		
-		Label stockProfitAmountValue = new Label();
-		stockProfitAmountValue.addStyleName("erp-form-control");
-		if(stockBalance != null && stockBalance.getRealProfitAmount()!=null)
-			stockProfitAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getRealProfitAmount()
-					.add(stockBalance.getUnrealProfitAmount()).setScale(2,BigDecimal.ROUND_HALF_UP), true));
+		Label physicalQtyAmount = new Label("现货净头寸");
+		physicalQtyAmount.addStyleName("erp-control-label");
 		
-		formatLabel(stockProfitAmountValue);
+		physicalQtyAmountValue = new Label("");
+		physicalQtyAmountValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(physicalQtyAmount, 4, 1);
+		mainInfo.addComponent(physicalQtyAmountValue, 5, 1);
 		
-		mainInfo.addComponent(stockProfitAmount, 2, 1);
-		mainInfo.addComponent(stockProfitAmountValue, 3, 1);
+		Label physicalAmount = new Label("现货总市值");
+		physicalAmount.addStyleName("erp-control-label");
 		
-		Label stockCashAmount = new Label("可用资金");
-		stockCashAmount.addStyleName("erp-control-label");
+		physicalAmountValue = new Label("");
+		physicalAmountValue.addStyleName("erp-form-control");
 		
-		Label stockCashAmountValue = new Label();
-		stockCashAmountValue.addStyleName("erp-form-control");
-		if(stockBalance != null && stockBalance.getTotalAmount()!=null)
-			stockCashAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getCashAmount(), true));
+		mainInfo.addComponent(physicalAmount, 4, 2);
+		mainInfo.addComponent(physicalAmountValue, 5, 2);
 		
-		formatLabel(stockCashAmountValue);
+		Label exchangeRate = new Label("汇率");
+		exchangeRate.addStyleName("erp-control-label");
 		
-		mainInfo.addComponent(stockCashAmount, 2, 2);
-		mainInfo.addComponent(stockCashAmountValue, 3, 2);
-		
-		Label stockMarketAmount = new Label("股票市值");
-		stockMarketAmount.addStyleName("erp-control-label");
-		
-		Label stockMarketAmountValue = new Label();
-		stockMarketAmountValue.addStyleName("erp-form-control");
-		if(stockBalance != null && stockBalance.getTotalAmount()!=null)
-			stockMarketAmountValue.setValue(NumberUtils.numberToMoneryString(stockBalance.getStockAmount(), true));
-		
-		formatLabel(stockMarketAmountValue);
-		
-		mainInfo.addComponent(stockMarketAmount, 2, 3);
-		mainInfo.addComponent(stockMarketAmountValue, 3, 3);
-		
-		Label gcAmount = new Label("人民币利润");
-		gcAmount.addStyleName("erp-control-label");
-		
-		BigDecimal gc = new BigDecimal("0");
-		Label gcAmountValue = new Label();
-		gcAmountValue.addStyleName("erp-form-control");
-		if (trustDetail != null && trustDetail.getGcAmount() != null) {
-			gc = trustDetail.getGcAmount();
-			gcAmountValue.setValue(NumberUtils.numberToMoneryString(gc.setScale(2,BigDecimal.ROUND_HALF_UP), true));
-		}
-		
-		formatLabel(gcAmountValue);
-		
-		mainInfo.addComponent(gcAmount, 2, 4);
-		mainInfo.addComponent(gcAmountValue, 3, 4);
-		
-		Label trustRemain = new Label("现货总市值");
-		trustRemain.addStyleName("erp-control-label");
-		
-		Label trustRemainValue = new Label("123,132,141.13");
-		trustRemainValue.addStyleName("erp-form-control");
-		
-		mainInfo.addComponent(trustRemain, 4, 0);
-		mainInfo.addComponent(trustRemainValue, 5, 0);
-		
-		Label mgrFee = new Label("现货净头寸");
-		mgrFee.addStyleName("erp-control-label");
-		
-		Label mgrFeeValue = new Label("1,134,000");
-		mgrFeeValue.addStyleName("erp-form-control");
-		mgrFeeValue.setValue(NumberUtils.numberToMoneryString(totalMagFee.setScale(2,BigDecimal.ROUND_HALF_UP),true));
-		
-		formatLabel(mgrFeeValue);
-		
-		mainInfo.addComponent(mgrFee, 4, 1);
-		mainInfo.addComponent(mgrFeeValue, 5, 1);
-		
-		Label otherFee = new Label("现货净利润");
-		otherFee.addStyleName("erp-control-label");
-		
-		Label otherFeeValue = new Label("123,131,000");
-		otherFeeValue.addStyleName("erp-form-control");
-		otherFeeValue.setValue(NumberUtils.numberToMoneryString(totalTrustFee.add(totalOSFee).setScale(2,BigDecimal.ROUND_HALF_UP),true));
-		
-		formatLabel(otherFeeValue);
-		
-		mainInfo.addComponent(otherFee, 4, 2);
-		mainInfo.addComponent(otherFeeValue, 5, 2);
-		
-		Label initalAmount = new Label("账户初始值");
-		initalAmount.addStyleName("erp-control-label");
-		
-		Label initalAmountValue = new Label();
-		initalAmountValue.addStyleName("erp-form-control");
-		if (trust != null) {
-			initalAmountValue.setValue(NumberUtils.numberToMoneryString(trust.getInitialAmount(),true));
-		}
-		
-		formatLabel(initalAmountValue);
-		
-		mainInfo.addComponent(initalAmount, 6, 0);
-		mainInfo.addComponent(initalAmountValue, 7, 0);
+		exchangeRateValue = new Label();
+		exchangeRateValue.addStyleName("erp-form-control");
+
+		mainInfo.addComponent(exchangeRate, 6, 0);
+		mainInfo.addComponent(exchangeRateValue, 7, 0);
 		
 		Label netProfit = new Label("总利润");
 		netProfit.addStyleName("erp-control-label");
 		
-		
-		Label netProfitValue = new Label("");
+		netProfitValue = new Label("");
 		netProfitValue.addStyleName("erp-form-control");
-		BigDecimal netValue = new BigDecimal("0");
-		if (futureBalance != null && trust != null && stockBalance != null) {
-			netValue = futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).add(stockBalance.getRealProfitAmount()
-					.add(stockBalance.getUnrealProfitAmount())).subtract(totalMagFee).subtract(totalTrustFee).subtract(totalOSFee);
-			
-			netProfitValue.setValue(NumberUtils.numberToMoneryString(netValue.setScale(2,BigDecimal.ROUND_HALF_UP),true));
-		}
-		
-		formatLabel(netProfitValue);
-		
+
 		mainInfo.addComponent(netProfit, 6, 1);
 		mainInfo.addComponent(netProfitValue, 7, 1);
 		
-		Label netPrice = new Label("汇率");
-		netPrice.addStyleName("erp-control-label");
-		
-		Label netPriceValue = new Label();
-		netPriceValue.addStyleName("erp-form-control");
-		if (trustDetail != null && trust != null && trust.getIntitalQuantity().compareTo(new BigDecimal(0)) != 0) {
-			netPriceValue.setValue(NumberUtils.numberToMoneryString(trustDetail.getTrustTotalAmount()
-					.divide(trust.getIntitalQuantity(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true));
-		}
-		
-		formatLabel(netPriceValue);
-		
-		mainInfo.addComponent(netPrice, 6, 2);
-		mainInfo.addComponent(netPriceValue, 7, 2);
-		
-		Label deport = new Label("保证金比率");
-		deport.addStyleName("erp-control-label");
-		
-		Label deportValue = new Label();
-		deportValue.addStyleName("erp-form-control");
-		if (futureBalance != null && trustDetail != null && trustDetail.getTrustTotalAmount().compareTo(new BigDecimal(0)) != 0) {
-			deportValue.setValue(NumberUtils.numberToMoneryString(futureBalance.getDepositAmount().multiply(new BigDecimal("100"))
-					.divide(trustDetail.getTrustTotalAmount(),2,BigDecimal.ROUND_HALF_UP).setScale(2,BigDecimal.ROUND_HALF_UP),true)+"%");
-		}
-		
-		formatLabel(deportValue);
-		
-		mainInfo.addComponent(deport, 6, 3);
-		mainInfo.addComponent(deportValue, 7, 3);
-		
-		Label leverage = new Label("杠杆率");
-		leverage.addStyleName("erp-control-label");
-		
-		Label leverageValue = new Label();
-		leverageValue.addStyleName("erp-form-control");
-		if (leverageDetail != null) {
-			leverageValue.setValue(NumberUtils.numberToString(leverageDetail.getLeverage(), false , 4));
-		}
-		
-		formatLabel(leverageValue);
-
-		mainInfo.addComponent(leverage, 6, 4);
-		mainInfo.addComponent(leverageValue, 7, 4);
 		return mainInfo;
 	}
 	
 	private GridLayout buildFutureGrid(){
-		typeList = itemService.findByGroup(79);
+		List<Item> alltypeList = itemService.findByGroup(79);
+				
+		typeList = new Vector();
 		
-		GridLayout mainInfo = new GridLayout(typeList.size()+1,6);
+		for(Item type:alltypeList){
+			DerivativeFutureGroupBalance balance = 
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, account.getId(), type.getId());
+			if(balance!=null)
+				typeList.add(type);
+		}
+		
+		GridLayout mainInfo = new GridLayout(typeList.size()+2,6);
 
 		mainInfo.setSpacing(true);
 		mainInfo.setWidth("100%");
 		mainInfo.addStyleName("erp-form-view");
-		mainInfo.setCaption(StringConstants.Derivative_Trust_Future);
+
+		List<BigDecimal> numList = new ArrayList<>();
+		for (int j = 0; j < 6; j ++) {
+			numList.add(new BigDecimal(0));
+		}
 		
 		int i = 1;
+		BigDecimal num = null;
 		for(Item type:typeList){
-			Label nameLabel = new Label(type.getName());
-			nameLabels.add(nameLabel);
-			mainInfo.addComponent(nameLabel,i,0);
-			
 			DerivativeFutureGroupBalance balance = 
-					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, 2, type.getId());
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, account.getId(), type.getId());
 			
-			if(balance == null) {
-				Label yestProfitLabel = new Label("-");
+			if(balance != null) {
+				Button BrowseBtn = new Button(type.getName());
+				BrowseBtn.addStyleName("link erp-txt-blue");
+				BrowseBtn.addClickListener(e -> {
+					DerivativeTransactionWindow window = new DerivativeTransactionWindow(context);
+					window.initData(tradeDate, account.getId(), type.getId(), null);
+					window.setWidth("1200px");
+					UI.getCurrent().addWindow(window);
+				});
+				Label nameLabel = new Label(type.getName());
+				nameLabels.add(nameLabel);
+				mainInfo.addComponent(BrowseBtn,i,0);
 				
-				formatLabel(yestProfitLabel);
-				
-				yestProfitLabels.add(yestProfitLabel);
-				mainInfo.addComponent(yestProfitLabel,i,1);
-				
-				Label todayProfitLabel = new Label("-");
-				
-				formatLabel(todayProfitLabel);
-				
-				todayProfitLabels.add(todayProfitLabel);
-				mainInfo.addComponent(todayProfitLabel,i,2);
-				
-				Label gProfitLabel = new Label("-");
-				
-				formatLabel(gProfitLabel);
-				
-				gProfitLabels.add(gProfitLabel);
-				mainInfo.addComponent(gProfitLabel,i,3);
-				
-				Label totalCostLabel = new Label("-");
-				
-				formatLabel(totalCostLabel);
-				
-				totalCostLabels.add(totalCostLabel);
-				mainInfo.addComponent(totalCostLabel,i,4);
-				
-				Label totalProfitLabel = new Label("-");
-				
-				formatLabel(totalProfitLabel);
-				
-				totalProfitLabels.add(totalProfitLabel);
-				mainInfo.addComponent(totalProfitLabel,i,5);
-			} else {
-				BigDecimal subtract = new BigDecimal(0);
+ 				BigDecimal subtract = new BigDecimal(0);
 				if (balance.getTotalGrossProfit() != null) 
 					subtract = balance.getTotalGrossProfit();
 				if (balance.getTodayGrossProfit() != null)
 					subtract = subtract.subtract(balance.getTodayGrossProfit()).setScale(2,BigDecimal.ROUND_HALF_UP);
 				
+				num = numList.get(1).add(subtract);
+				numList.set(1, num);
 				Label yestProfitLabel = new Label(NumberUtils.numberToMoneryString(subtract, true));
+				yestProfitLabel.setWidth("");
 
 				formatLabel(yestProfitLabel);
 				
 				yestProfitLabels.add(yestProfitLabel);
 				mainInfo.addComponent(yestProfitLabel,i,1);
 				
+				num = numList.get(2).add(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(2, num);
 				Label todayProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTodayGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				todayProfitLabel.setWidth("");
 				
 				formatLabel(todayProfitLabel);
 				
 				todayProfitLabels.add(todayProfitLabel);
 				mainInfo.addComponent(todayProfitLabel,i,2);
 				
+				num = numList.get(3).add(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(3, num);
 				Label gProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalGrossProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				gProfitLabel.setWidth("");
 				
 				formatLabel(gProfitLabel);
 				
 				gProfitLabels.add(gProfitLabel);
 				mainInfo.addComponent(gProfitLabel,i,3);
 				
+				num = numList.get(4).add(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(4, num);
 				Label totalCostLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalCost().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				totalCostLabel.setWidth("");
 				
 				formatLabel(totalCostLabel);
 				
 				totalCostLabels.add(totalCostLabel);
 				mainInfo.addComponent(totalCostLabel,i,4);
 				
+				num = numList.get(5).add(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP));
+				numList.set(5, num);
 				Label totalProfitLabel = new Label(NumberUtils.numberToMoneryString(balance.getTotalNetProfit().setScale(2,BigDecimal.ROUND_HALF_UP), true));
+				totalProfitLabel.setWidth("");
 				
 				formatLabel(totalProfitLabel);
 				
@@ -619,19 +485,38 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 			i++;
 		}
 		
+		for (int j = 1; j < 6; j ++) {
+			Label numLabel = new Label(NumberUtils.numberToMoneryString(numList.get(j), true));
+			numLabel.setWidth("");
+			
+			formatLabel(numLabel);
+			
+			totalProfitLabels.add(numLabel);
+			mainInfo.addComponent(numLabel,i,j);
+		}
+		
+		Label totalLabel = new Label("总计");
+		totalLabel.setWidth("");
+		mainInfo.addComponent(totalLabel,i,0);
+		
 		Label yestProfitNameLabel = new Label("昨日总利润");
+		yestProfitNameLabel.setWidth("");
 		mainInfo.addComponent(yestProfitNameLabel,0,1);
 		
 		Label todayProfitNameLabel = new Label("当日利润");
+		todayProfitNameLabel.setWidth("");
 		mainInfo.addComponent(todayProfitNameLabel,0,2);
 		
 		Label gProfitNameLabel = new Label("总利润(YTD)");
+		gProfitNameLabel.setWidth("");
 		mainInfo.addComponent(gProfitNameLabel,0,3);
 		
 		Label totalCostNameLabel = new Label("费用(YTD)");
+		totalCostNameLabel.setWidth("");
 		mainInfo.addComponent(totalCostNameLabel,0,4);
 		
 		Label totalProfitNameLabel = new Label("净利润(YTD)");
+		totalProfitNameLabel.setWidth("");
 		mainInfo.addComponent(totalProfitNameLabel,0,5);
 		
 		return mainInfo;
@@ -647,20 +532,28 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		Map<Integer, Integer> title = new HashMap<Integer, Integer>();
 		
 		for(Item type : typeList) {
-			DerivativePosition elementData = 
-					derivativePositionService.findByTradeDateAndAccountAndFutureType(validTradeDate, account, type.getId());
+			//按期货种类查找头寸
+			List<DerivativePosition> elementDataList = 
+					derivativePositionService.findListByTradeDateAndAccountAndFutureType(validTradeDate, account, type.getId());
 			
-			if (elementData == null)
-				continue;
+			Integer qty = 0;
 			
-			if (elementData.getLot() != null) {
-				lot.put(type.getId(), elementData.getLot());
+			//logger.info("ListSize:"+elementDataList.size()+"|TypeId:"+type.getId());
+			
+			for(DerivativePosition elementData:elementDataList){
+				//单个品种头寸
+				//logger.info("Product:"+elementData.getProduct().getProductName());
+				if (elementData.getLot() != null) {
+					lot.put(elementData.getProduct().getId(), elementData.getLot());
+				}
+				
+				if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
+						&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
+					qty = qty + new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
+				}
 			}
 			
-			if (elementData.getLot() != null && elementData.getLot().intValue() != 0 
-					&& elementData.getProduct() != null && elementData.getProduct().getLotVolume() != 0) {
-				Integer qty = new BigDecimal(elementData.getLot()).multiply(new BigDecimal(elementData.getProduct().getLotVolume())).intValue();
-				
+			if(elementDataList.size() > 0){
 				title.put(type.getId(), qty);
 			}
 		}
@@ -668,22 +561,41 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		List<String> visible = new ArrayList<>();
 		visible.add("month");
 		
-		futurePosTable.setColumnHeader("month", "净持仓(干吨)");
+		futurePosTable.setColumnHeader("month", "净持仓");
 		futurePosTable.addContainerProperty("month", Label.class, null);
 		futurePosTable.setColumnExpandRatio("month", 1.0f);
 		
+		BigDecimal num = null;
 		for(Item type : typeList) {
-			visible.add(type.getId().toString());
-			
-			Integer data = title.containsKey(type.getId()) ? title.get(type.getId()) : null;
-			String str = data == null ? "-" : (data.intValue() < 0 ? "("+ Math.abs(data) +")" : data.toString());
-			
-			futurePosTable.setColumnHeader(type.getId().toString(), str);
-			futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
-			futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
+				visible.add(type.getId().toString());
+				
+				Integer data = title.containsKey(type.getId()) ? title.get(type.getId()) : null;
+				String str = data == null ? "-" : (data.intValue() < 0 ? "("+ Math.abs(data) +")" : data.toString());
+				
+				futurePosTable.setColumnHeader(type.getId().toString(), str);
+				futurePosTable.addContainerProperty(type.getId().toString(), Label.class, null);
+				futurePosTable.setColumnExpandRatio(type.getId().toString(), 1.0f);
+				
+				if (data != null) {
+					if (num == null) {
+						num = new BigDecimal(data);
+					} else {
+						num = num.add(new BigDecimal(data));
+					}
+				}
+				
 		}
 		
+		visible.add("-");
+		String str = num == null ? "-" : (num.compareTo(new BigDecimal(0)) == -1 ? "("+ Math.abs(num.intValue()) +")" : num.toString());
+		
+		futurePosTable.setColumnHeader("-", str);
+		futurePosTable.addContainerProperty("-", Label.class, null);
+		futurePosTable.setColumnExpandRatio("-", 1.0f);
+		
 		futurePosTable.setVisibleColumns(visible.toArray());
+		
+		logger.info("LotData:"+lot.toString());
 		
 		List<String> monthList = derivativePositionService.getMonthList(tradeDate);
 		for (int j = 0; j < monthList.size(); j ++) {
@@ -694,27 +606,46 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 			linesTypical[0] = monthLabel;
 			
 			int i = 1;
+			num = new BigDecimal(0);
 			for(Item type : typeList) {
-				month = month.replace("年", "").replace("月", "");
-				DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month.substring(2), type.getId());
-				
-				BigDecimal qty  = null;
-				if (lot.get(type.getId()) != null 
-						&& product != null && product.getLotVolume() != 0) {
-					qty = new BigDecimal(lot.get(type.getId())).multiply(new BigDecimal(product.getLotVolume()));
+				DerivativeFutureGroupBalance balance = 
+					derivativeFutureGroupBalanceService.findOneByTradeDateByAccountAndFutureGroup(validTradeDate, account.getId(), type.getId());
+				if(balance!=null){
+					month = month.replace("年", "").replace("月", "").replace("-", "");
+	//				logger.info("Code:"+month.substring(1)+"Type:"+type.getId());
+					DerivativeProduct product = derivativeProductService.findByDateAndFutureGroup(month, type.getId());
+					
+					BigDecimal qty  = null;
+	
+					if (product!=null&&lot.get(product.getId()) != null 
+							&& product != null && product.getLotVolume() != 0) {
+						qty = new BigDecimal(lot.get(product.getId())).multiply(new BigDecimal(product.getLotVolume()));
+					}
+					
+					Label label = new Label("-");
+					
+					if (qty != null) {
+						label.setValue(qty.toString());
+						formatLabel(label);
+						
+						num = num.add(qty);
+					}
+					
+					linesTypical[i] = label;
+					
+					i ++;
 				}
-				
-				Label label = new Label("-");
-				
-				if (qty != null) {
-					label.setValue(qty.toString());
-					formatLabel(label);
-				}
-				
-				linesTypical[i] = label;
-				
-				i ++;
 			}
+			
+			Label label = new Label("-");
+			
+			if (num.compareTo(new BigDecimal(0)) != 0) {
+				label.setValue(num.toString());
+				label.setStyleName("bold");
+				formatLabel(label);
+			}
+			
+			linesTypical[i] = label;
 			
 			futurePosTable.addItem(linesTypical, new Integer(j + 1));
 		}
@@ -723,7 +654,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		
 		return futurePosTable;
 	}
-	
+		
 	private ErpPagedFilterTable buildComodityPosTable() {
 		ErpPagedFilterTable comodityPosTable = context.getBean(ErpPagedFilterTable.class,
 				"b02842af-ca81-11e7-9a79-0894ef04d72b");
@@ -769,148 +700,20 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		
 		String sql = reportService.getSQL(StringConstants.RiskResource);
 		
-		sql += " AND contractall.profit_center_id = 15 ";
-		datas = reportService.findMapObjBySQL(sql);
-		
-		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			comodityPosTable.setColumnHeader(entry.getKey(), entry.getValue());
+		if(teamValue.getValue()!=null){
+			sql += " AND contractall.profit_center_id = "+((CompanyTeam)teamValue.getValue()).getId();
+			datas = reportService.findMapObjBySQL(sql);
+			
+			for (Entry<String, String> entry : headerEndatas.entrySet()) {
+				comodityPosTable.setColumnHeader(entry.getKey(), entry.getValue());
+			}
 		}
 		
 		container.addAll(datas);
-		comodityPosTable.setPageLength(datas.size());
 		return comodityPosTable;
 	}
 	
-	private Table buildStockPosTable() {
-		Table futurePosTable = new Table();
-		futurePosTable.setCaption("股票信息");	
-		futurePosTable.setWidth("100%");
-		futurePosTable.addStyleName("erp-table erp-table-striped");
-		BeanItemContainer<DerivativeStockBalanceDetail> container = new BeanItemContainer<DerivativeStockBalanceDetail>(DerivativeStockBalanceDetail.class);
-		container.removeAllItems();
-		
-		futurePosTable.setContainerDataSource(container);
-		futurePosTable.setSelectable(true);
 
-		futurePosTable.setColumnHeader("productCode", "证券代码");
-		futurePosTable.setColumnHeader("productName", "证券名称");
-		futurePosTable.setColumnHeader("lot", "当前持仓");
-		futurePosTable.setColumnHeader("porfit", "盈亏");
-		futurePosTable.setColumnHeader("porfitPercent", "盈亏比例(%)");
-		futurePosTable.setColumnHeader("marketValue", "市值");
-		futurePosTable.setColumnHeader("costPrice", "成本价");
-		futurePosTable.setColumnHeader("marketPrice", "市场价");
-		futurePosTable.setColumnHeader("market", "交易市场");
-		
-		futurePosTable.addGeneratedColumn("productCode", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getProduct().getProductCode());
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("productName", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				return new Label(elementData.getProduct().getProductName());
-			}
-		});
-		
-
-		futurePosTable.addGeneratedColumn("lot", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getLot().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("porfit", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getProfitAmount().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("porfitPercent", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getProfitPercent().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("marketValue", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getMarketAmount().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("market", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				Company exchange = comanyService.findById(elementData.getProduct().getExchangeId());
-				if(exchange!=null)
-					return new Label(exchange.getCompanyNameCn());
-				else
-					return new Label();
-			}
-		});
-		
-		futurePosTable.addGeneratedColumn("costPrice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getCostPrice().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		
-		futurePosTable.addGeneratedColumn("marketPrice", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				DerivativeStockBalanceDetail elementData = (DerivativeStockBalanceDetail) itemId;
-				
-				Label label = new Label(elementData.getMarketPrice().toString());
-				formatLabel(label);
-				
-				return label;
-			}
-		});
-		
-		futurePosTable.setVisibleColumns("productCode", "productName", "lot","porfit","porfitPercent","marketValue", "costPrice" , "marketPrice","market" );
-		
-		container.addAll(derivativeStockBalanceDetailService.findByTradeDateAndAccount(validTradeDate, account));
-		futurePosTable.setPageLength(container.size());
-		return futurePosTable;
-	}
-	
 	private void formatLabel(Label label) {
 		if (StringUtils.isTrimEmpty(label.getValue())) {
 			label.setValue("-");
@@ -926,204 +729,6 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 		}
 	}
 	
-
-	private Chart profitDetailChart(){
-		Chart chart = new Chart(ChartType.COLUMN);
-		chart.setHeight("450px");
-		chart.setWidth("50%");
-		
-		Configuration configuration = chart.getConfiguration();
-        configuration.getTitle().setText("损益结构");
-        
-        XAxis xAxis = new XAxis();
-        xAxis.setCategories(new String[] { "期货", "股票", "现货"});
-        configuration.addxAxis(xAxis);
-
-        configuration.getLegend().setEnabled(false);
-
-        YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle("万元"));
-        yAxis.setMin(0);
-        yAxis.setStartOnTick(false);
-        yAxis.setShowFirstLabel(false);
-        
-        Legend legend = new Legend();
-        legend.setAlign(HorizontalAlign.RIGHT);
-        legend.setFloating(true);
-        legend.setVerticalAlign(VerticalAlign.TOP);
-        legend.setX(-100);
-        legend.setY(20);
-        configuration.setLegend(legend);
-        
-        DataSeries ls = new DataSeries();
-        PlotOptionsColumn plotOptions = new PlotOptionsColumn();
-        plotOptions.setStacking(Stacking.NORMAL);
-        ls.setPlotOptions(plotOptions);
-
-        DerivativeTrust trust = derivativeTrustService.findById(1);
-        ls.setName(trust.getTrustName());
-        
-        DerivativeTrustDetail trustDetail = 
-        		derivativeTrustDetailService.findOneByTradeDateAndTrustAndTotalAmount(validTradeDate, trust.getId());
-        DerivativeStockBalance stockBalance = 
-        		derivativeStockBalanceService.findOneByTradeDateAndAccountAndRealProfitAmount(validTradeDate, 2);
-        DerivativeBalance futureBalance = 
-        		derivativeBalanceService.findOneByTradeDateAndAccountAndBalanceAmount(validTradeDate, 2);
-        
-        BigDecimal subtract = new BigDecimal(0);
-        if (futureBalance != null && futureBalance.getBalanceAmount() != null 
-	    		&& trust.getInitialFutureAmount() != null)
-	    	subtract = futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
-        DataSeriesItem futureItem = new DataSeriesItem("期货", subtract);
-        ls.add(futureItem);
-        
-        BigDecimal add = new BigDecimal(0);
-	    if (stockBalance != null && stockBalance.getRealProfitAmount() != null 
-	    		&& stockBalance.getUnrealProfitAmount() != null)
-	    	add = stockBalance.getRealProfitAmount().add(stockBalance.getUnrealProfitAmount()).divide(new BigDecimal("10000"),2,BigDecimal.ROUND_HALF_UP);
-        DataSeriesItem stockItem = new DataSeriesItem("股票", add);
-        ls.add(stockItem);
-        
-        BigDecimal divide = new BigDecimal(0);
-	    divide = new BigDecimal("12313");
-        DataSeriesItem gcItem = new DataSeriesItem("现货", divide);
-        ls.add(gcItem);
-        
-        configuration.addSeries(ls);
-        
-		return chart;
-	}
-	
-	private Chart profitChart(){
-		Chart chart = new Chart();
-		chart.setHeight("450px");
-		chart.setWidth("50%");
-		
-		Configuration configuration = chart.getConfiguration();
-        configuration.getChart().setType(ChartType.LINE);
-        configuration.getChart().setMarginRight(130);
-        configuration.getChart().setMarginBottom(25);
-        
-        configuration.getTitle().setText("净利润(YTD)");
-        
-        configuration.getxAxis().setType(AxisType.DATETIME);
-        configuration.getxAxis().setMinRange(24*3600*1000);
-        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
-
-        configuration.getLegend().setEnabled(false);
-
-        YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle("万元"));
-        yAxis.setMin(-100);
-        yAxis.setStartOnTick(false);
-        yAxis.setShowFirstLabel(false);
-        
-        DataSeries ls = new DataSeries();
-        ls.setPlotOptions(new PlotOptionsSpline());
-
-        DerivativeTrust trust = derivativeTrustService.findById(1);
-        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
-        ls.setName(trust.getTrustName());
-        for (DerivativeTrustDetail trustDetail:trustDetailList) {
-        	if(trustDetail.getTrustTotalAmount()!=null){
-	            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
-	            		trustDetail.getTrustTotalAmount().subtract(trustDetail.getDerivativeTrust().getInitialAmount())
-	            		.divide(new BigDecimal("10000"),4,BigDecimal.ROUND_HALF_UP));
-	            
-	            ls.add(item);
-        	}
-        }
-
-        configuration.addSeries(ls);   
-		return chart;
-	}
-	
-	private Chart leverageChart(){
-		Chart chart = new Chart();
-		chart.setHeight("450px");
-		chart.setWidth("50%");
-		
-		Configuration configuration = chart.getConfiguration();
-        configuration.getChart().setType(ChartType.LINE);
-        configuration.getChart().setMarginRight(130);
-        configuration.getChart().setMarginBottom(25);
-        
-        configuration.getTitle().setText("杠杆率");
-        
-        configuration.getxAxis().setType(AxisType.DATETIME);
-        configuration.getxAxis().setMinRange(24*3600*1000);
-        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
-
-        configuration.getLegend().setEnabled(false);
-
-        YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle("Leverage rate"));
-        yAxis.setMin(0);
-        yAxis.setStartOnTick(false);
-        yAxis.setShowFirstLabel(false);
-        
-        DataSeries ls = new DataSeries();
-        ls.setPlotOptions(new PlotOptionsSpline());
-
-        DerivativeTrust trust = derivativeTrustService.findById(1);
-        ls.setName(trust.getTrustName());
-        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
-        
-        for (DerivativeTrustDetail trustDetail:trustDetailList) {
-            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
-            		trustDetail.getLeverage()==null?null:trustDetail.getLeverage().setScale(3,BigDecimal.ROUND_HALF_UP));
-            ls.add(item);
-        }
-
-        configuration.addSeries(ls);   
-		return chart;
-	}
-	
-	private Chart unitPriceChart(){
-		Chart chart = new Chart();
-		chart.setHeight("450px");
-		chart.setWidth("50%");
-		
-		Configuration configuration = chart.getConfiguration();
-        configuration.getChart().setType(ChartType.LINE);
-        configuration.getChart().setMarginRight(130);
-        configuration.getChart().setMarginBottom(25);
-        
-        configuration.getTitle().setText("净值");
-        
-        configuration.getxAxis().setType(AxisType.DATETIME);
-        configuration.getxAxis().setMinRange(24*3600*1000);
-        configuration.getxAxis().setDateTimeLabelFormats(new DateTimeLabelFormats("%e. %b", "%b"));
-
-        configuration.getLegend().setEnabled(false);
-
-        YAxis yAxis = configuration.getyAxis();
-        yAxis.setTitle(new AxisTitle("Unit Price"));
-        yAxis.setMin(0.9);
-        yAxis.setStartOnTick(false);
-        yAxis.setShowFirstLabel(false);
-        
-        DataSeries ls = new DataSeries();
-        ls.setPlotOptions(new PlotOptionsSpline());
-
-        DerivativeTrust trust = derivativeTrustService.findById(1);
-        ls.setName(trust.getTrustName());
-        List<DerivativeTrustDetail> trustDetailList = derivativeTrustDetailService.findByDerivativeTrust(tradeDate, trust);
-        
-        for (DerivativeTrustDetail trustDetail:trustDetailList) {
-        	if(trustDetail.getTrustTotalAmount()!=null 
-        			&& trustDetail.getDerivativeTrust() != null && trustDetail.getDerivativeTrust().getIntitalQuantity() != null
-        			&& trustDetail.getDerivativeTrust().getIntitalQuantity().compareTo(new BigDecimal(0)) != 0){
-	            DataSeriesItem item = new DataSeriesItem(trustDetail.getTradeDate(),
-	            		trustDetail.getTrustTotalAmount().divide(trustDetail.getDerivativeTrust().getIntitalQuantity(),3,BigDecimal.ROUND_HALF_UP));
-	            ls.add(item);
-        	}
-        }
-
-        configuration.addSeries(ls);   
-		return chart;
-	}
-
 	@Override
 	public void enter(ViewChangeEvent event) {
 		init();

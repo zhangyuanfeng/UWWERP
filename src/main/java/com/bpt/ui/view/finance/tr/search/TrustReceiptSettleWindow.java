@@ -129,7 +129,7 @@ public class TrustReceiptSettleWindow extends Window {
 	private void updateStatus() {
 
 		// settled, partial settled
-		if (trustReceiptResponse.getStatusName().equals(StringConstants.Active)) {
+		if (trustReceiptResponse.getStatusName().equals(StringConstants.Active)||trustReceiptResponse.getStatusName().equals(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem().getName())) {
 			trustReceiptResponse.setSettledAmt(trustReceiptResponse.getSettledAmt().add(trustReceiptResponse.getSettlingAmt()));
 			Item status = ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem();
 			if (validate(trustReceiptResponse)) {

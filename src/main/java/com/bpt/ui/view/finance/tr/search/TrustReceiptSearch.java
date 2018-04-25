@@ -27,6 +27,7 @@ import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -280,7 +281,7 @@ public class TrustReceiptSearch extends CustomComponent {
 				Button editBtn = new Button("Settle");
 				editBtn.addStyleName("link");
 				horLayout.addComponent(editBtn);
-				if (trustReceipt.getStatusName().equals(StringConstants.Active)) {
+				if (trustReceipt.getStatusName().equals(StringConstants.Active)||trustReceipt.getStatusName().equals(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem().getName())) {
 					editBtn.setVisible(true);
 				} else {
 					editBtn.setVisible(false);

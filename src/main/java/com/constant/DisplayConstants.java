@@ -19,6 +19,7 @@ public class DisplayConstants {
 	public static final String SYSACTION = "SysAction";
 	public static final String MESSAGE = "Message";
 	public static final String MEMU_SIGNOUT = "Sign out";
+	public static final String FILE_CENTER = "File Center";
 
 	public static String myTasks = "My Tasks";
 	public static String board = "Board";

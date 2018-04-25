@@ -81,7 +81,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private Label PaymentDateValue;
 	private Label createTimeValue;
 	private Label detailValue;
-	private Label settlementPartyValue;
+//	private Label settlementPartyValue;
 	private Table table;
 	private Button downloadFile;
 	private Table attachmentTable;
@@ -271,12 +271,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
-		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
-		settlementParty.addStyleName("erp-control-label");
-		gridLayout.addComponent(settlementParty, 2, 4);
-		settlementPartyValue = new Label();
-		settlementPartyValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
+//		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
+//		settlementParty.addStyleName("erp-control-label");
+//		gridLayout.addComponent(settlementParty, 2, 4);
+//		settlementPartyValue = new Label();
+//		settlementPartyValue.addStyleName("erp-form-control");
+//		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
 
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
@@ -555,14 +555,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		else
 			LCValue.setValue("");
 		// 合同的结算单位
-		ContractInvoice myInvoice = PaymentDetailList.get(0).getContractInvoice();
-		ContractInvoiceDetail myInvoiceDetail = contractInvoiceDetailService.findByContractInvoice(myInvoice).get(0);
-		Contract myContract = myInvoiceDetail.getContractCost().getContract();
-		if (myContract.getInvoiceCounterpartyId() == null) {
-			settlementPartyValue.setValue("");
-		} else {
-			settlementPartyValue.setValue(myContract.getInvoiceCounterpartyId().getCompanyCode());
-		}
+//		ContractInvoice myInvoice = PaymentDetailList.get(0).getContractInvoice();
+//		ContractInvoiceDetail myInvoiceDetail = contractInvoiceDetailService.findByContractInvoice(myInvoice).get(0);
+//		Contract myContract = myInvoiceDetail.getContractCost().getContract();
+//		if (myContract.getInvoiceCounterpartyId() == null) {
+//			settlementPartyValue.setValue("");
+//		} else {
+//			settlementPartyValue.setValue(myContract.getInvoiceCounterpartyId().getCompanyCode());
+//		}
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

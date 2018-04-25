@@ -7,6 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.DerivativeAccount;
 
 @Repository
@@ -16,6 +17,8 @@ public interface DerivativeAccountRepository extends CrudRepository<DerivativeAc
 	
 	@Query("select t from DerivativeAccount t where lower(t.accountName)= lower(:name)")
     public DerivativeAccount findByName(@Param("name") String name);
+	
+	public DerivativeAccount findByTeam(CompanyTeam team);
 	
 	@Query("select t from DerivativeAccount t where t.active = 1 ")
 	public List<DerivativeAccount> findAllActive();

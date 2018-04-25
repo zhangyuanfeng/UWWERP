@@ -1720,5 +1720,8 @@ public class StringConstants {
 
 	public static final String EDIT_LC = "Edit LC";
 	public static final String SUPPLIER_INVOICE_NUMBER = "Supplier Invoice Number";
-
+	
+	public static final String FILE_TEMPLATE_TYPE = "FileTemplateType";
+	public static final String FILE_TEMPLATE_LIST = "FileTemplateList";
+	public static final String FILE_TEMPLATE_UPLOAD = "Template File Upload";
 }

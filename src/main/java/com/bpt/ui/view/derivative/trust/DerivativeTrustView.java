@@ -749,8 +749,6 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		totalProfitNameLabel.setWidth("");
 		mainInfo.addComponent(totalProfitNameLabel,0,5);
 		
-		
-		
 		return mainInfo;
 	}
 
