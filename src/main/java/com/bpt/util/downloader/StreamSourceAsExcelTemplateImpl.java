@@ -108,7 +108,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 
 	@SuppressWarnings({ "unchecked", "deprecation" })
 	private void fillDoc(ByteArrayInputStream source, ByteArrayOutputStream target, Map<String, Object> map) {
-		Map<String, String> mainMap = (Map<String, String>) map.get("main");
+		Map<String, Object> mainMap = (Map<String, Object>) map.get("main");
 
 		// 创建文档对象
 		Workbook book = null;
@@ -178,7 +178,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 							Object iteratorList = map.get(iteratorName);
 							if (!ObjectUtils.isEmpty(iteratorList)) {
 								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName,
-										(List<Map<String, String>>) iteratorList);
+										(List<Map<String, Object>>) iteratorList);
 								cell.setCellValue(value);
 							}
 
@@ -268,13 +268,13 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	}
 
 	private String replaceIterator(Workbook book, Sheet sheet, int rowStart, int oldLastRowNum, int currentColumn,
-			String iteratorName, List<Map<String, String>> iteratorList) {
+			String iteratorName, List<Map<String, Object>> iteratorList) {
 		if (sheet == null || StringUtils.isTrimEmpty(iteratorName)) {
 			return "";
 		}
 
 		if (iteratorList == null) {
-			iteratorList = new ArrayList<Map<String, String>>();
+			iteratorList = new ArrayList<Map<String, Object>>();
 		}
 
 		String currentValue = "";
@@ -371,7 +371,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 				return replaceEntry(book, sheet, entryStartCell, entryEndCell, iteratorList, iteratorName, rowStart,
 						currentColumn);
 			} else {
-				Map<String, String> sourceMap = ObjectUtils.isEmpty(iteratorList) ? new HashMap<String, String>()
+				Map<String, Object> sourceMap = ObjectUtils.isEmpty(iteratorList) ? new HashMap<String, Object>()
 						: iteratorList.get(0);
 
 				// 解析source
@@ -383,12 +383,12 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 	}
 
 	private String replaceEntry(Workbook book, Sheet sheet, Cell blockStartCell, Cell blockEndCell,
-			List<Map<String, String>> listMap, String superName, int currentRow, int currentColumn) {
+			List<Map<String, Object>> listMap, String superName, int currentRow, int currentColumn) {
 		if (sheet == null || blockStartCell == null || blockEndCell == null) {
 			return "";
 		}
 
-		Map<String, String> sourceMap = ObjectUtils.isEmpty(listMap) ? new HashMap<String, String>() : listMap.get(0);
+		Map<String, Object> sourceMap = ObjectUtils.isEmpty(listMap) ? new HashMap<String, Object>() : listMap.get(0);
 
 		if (ObjectUtils.isEmpty(listMap) || listMap.size() == 1) {
 			// 解析source
@@ -417,13 +417,13 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			// 子循环标识name
 			String subiterator_name = "";
 
-			for (Map<String, String> map : listMap) {
+			for (Map<String, Object> map : listMap) {
 				/*
 				 * // 复制单行,不必添加空行 if(hasSpaceRow) { // 空行
 				 * sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
 				 * sheet.createRow(iteratorRowNum); iteratorRowNum ++; }
 				 */
-				subiterator_name = map.get("subiterator_name");
+				subiterator_name = sourceMap.get("subiterator_name")!=null?sourceMap.get("subiterator_name").toString():"";
 
 				// 遍历每一行
 				for (int r = stratRowNum; r <= lastRowNum; r++) {
@@ -502,7 +502,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		return replaceSource(sheet, blockStartCell, blockEndCell, sourceMap, superName, currentRow, currentColumn);
 	}
 
-	private String replaceSource(Sheet sheet, Cell blockStartCell, Cell blockEndCell, Map<String, String> sourceMap,
+	private String replaceSource(Sheet sheet, Cell blockStartCell, Cell blockEndCell, Map<String, Object> sourceMap,
 			String superName, int currentRow, int currentColumn) {
 		if (sheet == null || blockStartCell == null || blockEndCell == null) {
 			return "";
@@ -531,7 +531,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			int lastDataNum = sourceRow.getLastCellNum();
 
 			// 子循环标识name
-			String subiterator_name = sourceMap.get("subiterator_name");
+			String subiterator_name = sourceMap.get("subiterator_name")!=null?sourceMap.get("subiterator_name").toString():"";
 
 			// 遍历当前行中的每一个（可用）的单元格
 			for (int c = firstDataNum; c < lastDataNum; c++) {
@@ -624,17 +624,17 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 		return sourceValue;
 	}
 
-	private String replaceCell(String value, Map<String, String> variables, Map<String, String> map) {
+	private String replaceCell(String value, Map<String, String> variables, Map<String, Object> map) {
 		for (String key : variables.keySet()) {
 			if (map.containsKey(key)) {
-				String replace = "";
+				Object replace = "";
 				if (map.containsKey(key)) {
 					replace = map.get(key);
 				}
 
 				String variable = variables.get(key);
 				Matcher m = Pattern.compile("\\$\\{" + variable + "\\}").matcher(value);
-				value = m.replaceAll(replace);
+				value = m.replaceAll(replace.toString());
 			}
 		}
 
