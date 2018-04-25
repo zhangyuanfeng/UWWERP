@@ -205,14 +205,14 @@ public class PayRecPostingEntryService {
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
-				String dc = "";
-				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
-					dc = "C";
-				}
-				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
-					dc = "D";
-				}
-				data.setDc(dc);
+//				String dc = "";
+//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+//					dc = "C";
+//				}
+//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+//					dc = "D";
+//				}
+//				data.setDc(dc);
 				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
 					System.out.println(ci.getId());
 					//There are cases that the CI does not have the invoice details. (under investigation)
@@ -229,16 +229,37 @@ public class PayRecPostingEntryService {
 				Item contractRole = cc.getContract().getRoleId();
 				String customerCode = null;
 				String vendorCode = null;
-				
-				
+				String dc = "";
+				BigDecimal oAmt = data.getOriginalAMT().abs();
+				BigDecimal lAmt = data.getLocalAMT().abs();
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
 					data.setAccount("220105");
+					dc = "D";
+					//System AR AP is different from finance AR AP. System AR AP is the money flow direction
+					
+					if(cpd.getContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) { // incoming in sell - positive
+//						do nothing stay positive
+					}else { //outgoing money in sell contract - negative
+						oAmt = oAmt.multiply(new BigDecimal("-1"));
+						lAmt = lAmt.multiply(new BigDecimal("-1"));
+					}
 				}else{
 					customerCode = c.getCustomerCode();
 					data.setAccount("120105");
-					
+					dc ="C";
+					//System AR AP is different from finance AR AP. System AR AP is the money flow direction
+					if(cpd.getContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) { // incoming in sell - positive
+//						do nothing stay positive
+					}else { //outgoing money in sell contract - negative
+						oAmt = oAmt.multiply(new BigDecimal("-1"));
+						lAmt = lAmt.multiply(new BigDecimal("-1"));
+					}
 				}
+				
+				data.setDc(dc);
+				data.setOriginalAMT(oAmt);
+				data.setLocalAMT(lAmt);
 				
 				String invType = ci.getInvoiceType().getName();
 				String vessel = null;

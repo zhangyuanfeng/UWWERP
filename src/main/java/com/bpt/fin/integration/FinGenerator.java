@@ -102,15 +102,9 @@ public interface FinGenerator extends JavaDelegate {
 				
 				//changing sign - C(Credit)-> position , D(Debit)->Negative
 				//the final sign should be the opposite of the total amount sign . ie : totalAmt<0 , set the opposite dc to credit.
-				String dc = d.getDc();
-				BigDecimal multi = new BigDecimal ("1");
-				if(dc.equalsIgnoreCase("D")){
-					multi = new BigDecimal("-1");
-				}
 				
-				
-				totalOAmt = totalOAmt.add(d.getOriginalAMT().multiply(multi));
-				totalLAmt = totalLAmt.add(d.getLocalAMT().multiply(multi));
+				totalOAmt = totalOAmt.add(d.getOriginalAMT());
+				totalLAmt = totalLAmt.add(d.getLocalAMT());
 			}
 			
 			String oppositeDC = "";
