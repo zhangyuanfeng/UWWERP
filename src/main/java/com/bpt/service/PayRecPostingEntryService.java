@@ -238,11 +238,11 @@ public class PayRecPostingEntryService {
 					dc = "D";
 					//System AR AP is different from finance AR AP. System AR AP is the money flow direction
 					
-					if(cpd.getContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) { // incoming in sell - positive
-//						do nothing stay positive
-					}else { //outgoing money in sell contract - negative
+					if(cpd.getContractInvoice().getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()) { // incoming in Buy - positive
 						oAmt = oAmt.multiply(new BigDecimal("-1"));
 						lAmt = lAmt.multiply(new BigDecimal("-1"));
+					}else { //outgoing money in sell contract - negative
+//						do nothing stay positive
 					}
 				}else{
 					customerCode = c.getCustomerCode();
