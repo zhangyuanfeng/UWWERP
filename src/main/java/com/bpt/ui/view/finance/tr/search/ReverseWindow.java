@@ -14,6 +14,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -71,14 +72,18 @@ public class ReverseWindow extends Window {
 
 	private void updateData() {
 		BigDecimal reverseAmount = new BigDecimal(reverseAmountTextField.getValue().trim());
-		if (trustReceiptResponse.getStatusName().equals(StringConstants.Settled)) {
+		if (trustReceiptResponse.getStatusName().equals(StringConstants.Settled)||trustReceiptResponse.getStatusName().equals(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem().getName())) {
 			trustReceiptResponse.setSettledAmt(trustReceiptResponse.getSettledAmt().subtract(reverseAmount));
 
 			if (validate(trustReceiptResponse)) {
 				TrustReceipt tr = trustReceiptService.findById(trustReceiptResponse.getJobNo());
 				tr.setSettledAmt(trustReceiptResponse.getSettledAmt());
-				tr.setStatus(
+				if(trustReceiptResponse.getSettledAmt().compareTo(trustReceiptResponse.getAmount()) == 0){
+					tr.setStatus(
 						itemService.findByItemName(StringConstants.Active, ItemConstants.GROUP_TRUST_RECEIPT_STATUS));
+				}else{
+					tr.setStatus(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem());
+				}
 				tr.setUpdateDate(new Date());
 				trustReceiptService.save(tr);
 			} else {

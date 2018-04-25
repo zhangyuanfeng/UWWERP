@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.DerivativeAccount;
 import com.bpt.repository.DerivativeAccountRepository;
 import com.bpt.util.StringUtils;
@@ -25,6 +26,10 @@ public class DerivativeAccountService {
 		}
 		
 		return derivativeAccountRepository.findByName(accountName);
+	}
+	
+	public DerivativeAccount findByTeam(CompanyTeam team){
+		return derivativeAccountRepository.findByTeam(team);
 	}
 
 	public DerivativeAccount save(DerivativeAccount derivativeAccount) {
