@@ -6,13 +6,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
-import com.bpt.entity.InvPostingEntry;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.FinIntegrationInvOppositeAccountCode;
+import com.bpt.entity.InvPostingEntry;
 import com.bpt.entity.Item;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.fin.integration.exception.FinIntegrationBankAccountNotDefinedException;
@@ -24,7 +22,6 @@ import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDef
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
-import com.bpt.listener.AutowireHelper;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
@@ -37,16 +34,16 @@ public class FinIntegrationUtil {
 //	@Autowired
 //	private static CommodityService commodityService;
 
-	public static String getPayRecDocType(ContractPayment cp, ContractInvoice ci){
+	public static String getPayRecDocType(ContractInvoice ci , ContractCost cc){
 		
 		String ret = null;
-		if(cp.getPayRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+		if(cc.getContract().getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()){
 			if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
 				ret = "ADR";
 			}else{
 				ret = "R";
 			}
-		}else if(cp.getPayRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+		}else if(cc.getContract().getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()){
 			if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
 				ret = "ADP";
 			}else{
@@ -54,6 +51,7 @@ public class FinIntegrationUtil {
 			}
 		}
 		return ret;
+		
 	}
 	
 	public static String getPayRecAccount(ContractPayment cp,TrustReceipt tr) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{

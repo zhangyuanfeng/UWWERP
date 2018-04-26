@@ -96,8 +96,8 @@ public class PayRecPostingEntryService {
 					// to do - fix payment currency problem - if not registered any currency use invoice currency.,
 					ccy = ci.getCurrency().getName();
 				}
-				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(cp, ci),tr.getSettleDate(),cp.getPaymentRef()+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
+				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),cp.getPaymentRef()+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
@@ -113,7 +113,7 @@ public class PayRecPostingEntryService {
 					//There are cases that the CI does not have the invoice details. (under investigation)
 					continue;
 				}
-				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				
 				String resourceNo =cc.getContractresource().getResourceRef();
 				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
 					if(cc.getContractresource().getCounterpartyResource()!=null){
@@ -201,24 +201,18 @@ public class PayRecPostingEntryService {
 					// to do - fix payment currency problem - if not registered any currency use invoice currency.,
 					ccy = ci.getCurrency().getName();
 				}
+				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(cp, ci),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
-//				String dc = "";
-//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
-//					dc = "C";
-//				}
-//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
-//					dc = "D";
-//				}
-//				data.setDc(dc);
+
 				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
 					System.out.println(ci.getId());
 					//There are cases that the CI does not have the invoice details. (under investigation)
 					continue;
 				}
-				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				
 				String resourceNo =cc.getContractresource().getResourceRef();
 				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
 					if(cc.getContractresource().getCounterpartyResource()!=null){
