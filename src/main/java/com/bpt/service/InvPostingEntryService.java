@@ -149,8 +149,12 @@ public class InvPostingEntryService {
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_value_stage = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
-			"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' and cse.event_id = "+ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId() +" "+
-			"left join ship on ship.id = cse.vessel_id "+
+			//"left join contract_shipment_event cse on cse.contract_id = cr.contract_id and cr.id = cse.contractresource_id and event_name = 'Vessel Nomination' and cse.event_id = "+ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId() +" "+
+			
+			"left join (select DISTINCT cse.contract_id,cse.vessel_id from contract_shipment_event cse where event_name = 'Vessel Nomination' AND cse.event_id = "+ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId()+") vn on vn.contract_id = cr.contract_id "+" "+
+//			"left join ship on ship.id = cse.vessel_id "+
+			"left join ship on ship.id = vn.vessel_id "+
+
 			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
 			") res_ref on res_ref.id = ci.id  "+
 			"join company c on c.id = ci.counterparty_id "+
