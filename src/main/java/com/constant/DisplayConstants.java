@@ -10,7 +10,7 @@ public class DisplayConstants {
 	public static final String PHYSICAL = "Phyiscal Book";
 	public static final String COMPANY = "Company List";
 	public static final String EXCEL = "Excel Import";
-	public static final String DERIVATIVE = "Derivative";
+	public static final String DERIVATIVE = "Risk Management";
 	public static final String FINANCE = "Finance";
 	public static final String USER = "Organization";
 	public static final String MANAGE = "Data Manage";
