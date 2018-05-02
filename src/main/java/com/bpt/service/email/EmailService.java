@@ -63,6 +63,8 @@ public class EmailService {
 				e.printStackTrace();
 			}
 
+	 }else{
+		 properties.put("mail.smtp.starttls.enable", "true");
 	 }
 
 		properties.setProperty("mail.smtp.socketFactory.port", emailConfiguration.getPort());
