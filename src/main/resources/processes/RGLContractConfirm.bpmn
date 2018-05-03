@@ -9,7 +9,7 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="MO Assistant Approve" activiti:async="true">
+    <userTask id="Approve" name="MO Law Mgr Approve" activiti:async="true">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
@@ -23,10 +23,10 @@
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
-            <activiti:string><![CDATA[03]]></activiti:string>
+            <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
-            <activiti:string><![CDATA[MO Management]]></activiti:string>
+            <activiti:string><![CDATA[MO Law Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -96,14 +96,14 @@
         <omgdi:waypoint x="210.0" y="45.0"></omgdi:waypoint>
         <omgdi:waypoint x="210.0" y="75.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="227.0" y="49.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="84.0" x="227.0" y="49.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow6" id="BPMNEdge_flow6">
         <omgdi:waypoint x="210.0" y="141.0"></omgdi:waypoint>
         <omgdi:waypoint x="210.0" y="180.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="219.0" y="149.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="219.0" y="149.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow9" id="BPMNEdge_flow9">
