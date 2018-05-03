@@ -1629,6 +1629,14 @@ public class AddLCWindow extends Window implements AddLC {
 		availableByBankValue.setValue(lc.getAvailableByBank());
 
 		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+		
+		for (LcResourceMapping lcresource : LcResourceMappingList) {
+			lcresource.setLetterofcredit(lc);
+			lcResourceService.save(lcresource);
+
+			if (this.contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
+				contract = lcresource.getResource().getContract();
+		}
 
 		LcResourceMappingContainer.removeAllItems();
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
