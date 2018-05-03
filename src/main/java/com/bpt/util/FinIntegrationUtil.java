@@ -6,6 +6,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.bpt.entity.BankAccount;
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -22,6 +24,7 @@ import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDef
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.FinIntegrationInvOppositeAccountCodeService;
@@ -96,6 +99,20 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
+	
+	public static String getTRPayRecOppositeAccount(ContractPayment cp, Company defaultIntLe , BankAccountService repoSvc ) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
+		// Current System Design - > Only allow same bank / Same Currency TR Settlement
+		cp.getBankAccount().getBank();
+		cp.getBankAccount().getAccountCcyType();
+		
+		BankAccount ba = repoSvc.findByCompanyAndBankAndAccountTypeAndAccountCcyType(defaultIntLe, cp.getBankAccount().getBank(),ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem(),cp.getBankAccount().getAccountCcyType());
+		
+		
+		
+		return ba.getUfidaAccountCode();
+	} 
+	
+	
 	public static String getArApAccount(String docType, String invType) throws FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException{
 		String ret = null;
 		String prefix = null;
@@ -109,18 +126,58 @@ public class FinIntegrationUtil {
 		}
 		
 		switch(invType){
+//		case "Advance Invoice" :
+//			appendix = "103";
+//			break;
+//		case "Provision Invoice" :
+//			appendix = "103";
+//			break;
+//		case "Adjustment Invoice" :
+//			appendix = "104";
+//			break;
+//		case "Final Invoice":
+//			appendix = "105";
+//			break;
+//		default :
+//				throw new FinIntegrationInvTypeNotDefinedException();
+//		}
+		
+		
 		case "Advance Invoice" :
 			appendix = "103";
 			break;
 		case "Provision Invoice" :
 			appendix = "103";
 			break;
+		case "Commercial Invoice" :
+			appendix = "103";
+			break;
 		case "Adjustment Invoice" :
 			appendix = "104";
 			break;
-		case "Final Invoice":
+		case "Freight Adjustmentc" :
+			appendix = "104";
+			break;
+			
+		case "Final Invoice" :
 			appendix = "105";
 			break;
+		case "Debit Note" :
+			appendix = "105";
+			break;
+		case "Credit Note" :
+			appendix = "105";
+			break;	
+		case "Demurrage":
+			appendix = "105";
+			break;	
+		case "Despatch" :
+			appendix = "105";
+			break;	
+		case "Freight" :
+			appendix = "105";
+			break;	
+		
 		default :
 				throw new FinIntegrationInvTypeNotDefinedException();
 		}
@@ -168,7 +225,9 @@ public class FinIntegrationUtil {
 			appendixB = "Final Inv";
 			break;
 		default :
-				throw new FinIntegrationInvTypeNotDefinedException();
+				//throw new FinIntegrationInvTypeNotDefinedException();
+			appendixB = invType;
+			break;
 		}
 		
 		//Inv, Debit, Credit Note
@@ -300,19 +359,44 @@ public class FinIntegrationUtil {
 	
 	public static Integer getPhase(String invType) throws FinIntegrationInvTypeNotDefinedException{
 		Integer ret = 0;
+		
 		switch(invType){
+		
 		case "Advance Invoice" :
 			ret = 0;
 			break;
 		case "Provision Invoice" :
 			ret = 0;
 			break;
+		case "Commercial Invoice" :
+			ret = 0;
+			break;
 		case "Adjustment Invoice" :
 			ret = 1;
 			break;
-		case "Final Invoice":
+		case "Freight Adjustmentc" :
+			ret = 1;
+			break;
+			
+		case "Final Invoice" :
 			ret = 2;
 			break;
+		case "Debit Note" :
+			ret = 2;
+			break;
+		case "Credit Note" :
+			ret = 2;
+			break;	
+		case "Demurrage":
+			ret = 2;
+			break;	
+		case "Despatch" :
+			ret = 2;
+			break;	
+		case "Freight" :
+			ret = 2;
+			break;	
+		
 		default :
 				throw new FinIntegrationInvTypeNotDefinedException();
 		}

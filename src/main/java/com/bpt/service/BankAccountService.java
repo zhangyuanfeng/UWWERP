@@ -32,6 +32,10 @@ public class BankAccountService {
 		return bankAccountRepository.findByCompanyAndBankAndAccountType(company, bank, accountType);
 	}
 	
+	public BankAccount findByCompanyAndBankAndAccountTypeAndAccountCcyType(Company company, Company bank, Item accountType,Item accountCcyType) {
+		return bankAccountRepository.findByCompanyAndBankAndAccountTypeAndAccountCcyType(company, bank, accountType, accountCcyType);
+	}
+	
 	public List<Company> findCompanyBank(Company company) {
 		return bankAccountRepository.findCompanyBank(company);
 	}

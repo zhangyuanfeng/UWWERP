@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -50,7 +51,12 @@ public class PayRecPostingEntryService {
 	private ContractShipmentEventService cseSvc;
 	@Autowired
 	private TrustReceiptService trSvc;
-
+	@Autowired
+	private ApplicationConfiguration appConfig;
+	@Autowired
+	private BankAccountService baSvc;
+	
+	
 	public void save(PayRecPostingEntry data) {
 		payRecPostingEntryRepo.save(data);
 	}
@@ -101,12 +107,13 @@ public class PayRecPostingEntryService {
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
-				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
-					dc = "C";
-				}
-				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
-					dc = "D";
-				}
+//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
+//					dc = "C";
+//				}
+//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
+//					dc = "D";
+//				}
+				dc = "D";
 				data.setDc(dc);
 				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
 					System.out.println(ci.getId());
@@ -128,13 +135,14 @@ public class PayRecPostingEntryService {
 				
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
-					data.setAccount("220105");
+//					data.setAccount("220105");
 				}else{
 					customerCode = c.getCustomerCode();
-					data.setAccount("120105");
-					
+//					data.setAccount("120105");
 				}
 				
+				data.setAccount(tr.getBankAccount().getUfidaAccountCode());
+
 				String invType = ci.getInvoiceType().getName();
 				String vessel = null;
 				ContractShipmentEvent cse = cseSvc.findByContractresourceAndEventName(cc.getContractresource(), ItemStrConst.Vessel_Nomination);
@@ -153,7 +161,7 @@ public class PayRecPostingEntryService {
 				data.setInvType(invType);
 				
 				try{
-					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
+					data.setOppositeAccount(FinIntegrationUtil.getTRPayRecOppositeAccount(cp,appConfig.getDefaultIntLE(),baSvc));
 					data.setDescription(FinIntegrationUtil.getTRTranDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 					
 					data.setPostFlag(PostFlagConst.Pending_File_Gen);

@@ -113,7 +113,9 @@ public class ItemEnum {
 	public Content INV_TYPE_CREDIT_NOTE = new Content("Credit Note", "Invoice Type");
 	public Content INV_TYPE_FREIGHT_ADJUSTMENT = new Content("Freight Adjustment", "Invoice Type");
 	public Content INV_TYPE_COMMERCIAL_INVOICE = new Content("Commercial Invoice", "Invoice Type");
-
+	public Content INV_TYPE_DEMURRAGE = new Content("Demurrage", "Invoice Type");
+	public Content INV_TYPE_DESPATCH = new Content("Despatch", "Invoice Type");
+	public Content INV_TYPE_FREIGHT = new Content("Freight", "Invoice Type");
 	// Price Component Type
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content("Quantity Component", "Price Component Type");
 	public Content COMMODITY_COMPONENT = new Content("Commodity Component", "Price Component Type");
