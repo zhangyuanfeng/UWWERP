@@ -1911,9 +1911,9 @@ public class AddCommodityWindow extends Window {
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()!=null?typicalValue.getStandardValue():"0"));
-				if(typicalValue.getMaxValue()!=null)
+				if(typicalValue.getMaxValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
 					resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-				if(typicalValue.getMinValue()!=null)
+				if(typicalValue.getMinValue()!=null&&NumberUtils.isFloatNumber(typicalValue.getMinValue()))
 					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 

@@ -764,6 +764,58 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			else
 				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
 
+
+
+			// Detail集赋予contractInvoice
+			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				tmp.setContractInvoice(contractInvoice);
+			}
+
+			// 批量新增Details
+			contractInvoiceDetailService.save(contractInvoiceDetails);
+
+			checkOffsetDetailTable(contractInvoiceOffsetDetails);
+
+			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
+				offset.setContractInvoice(contractInvoice);
+			}
+			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+
+			List<Contract> contractList = new Vector<Contract>();
+
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				Contract costContract = invoiceDetail.getContractCost().getContract();
+				if (!contractList.contains(costContract)) {
+					contractList.add(costContract);
+				}
+			}
+
+			Set<ContractEventFile> fileList = new HashSet<>();
+			fileList.addAll(blEventFileList);
+			fileList.addAll(contractEventFileList);
+
+			ContractShipmentEvent contractShipmentEventt = null;
+			for (ContractEventFile contractEventFile : fileList) {
+				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractShipmentEventt = contractEventFile.getContractShipmentEvent();
+				fileList.add(contractEventFile);
+			}
+
+			for (Contract contract : contractList) {
+				if (contractShipmentEventt == null) {
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, fileList);
+				} else {
+					contractShipmentEventService.save(contractShipmentEventt, fileList);
+				}
+			}
+			
 			// 如果不是RPO、 PA、 FIN直接审批通过
 			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
 					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
@@ -837,56 +889,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 								variables);
 					}
-				}
-			}
-
-			// Detail集赋予contractInvoice
-			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
-				tmp.setContractInvoice(contractInvoice);
-			}
-
-			// 批量新增Details
-			contractInvoiceDetailService.save(contractInvoiceDetails);
-
-			checkOffsetDetailTable(contractInvoiceOffsetDetails);
-
-			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
-				offset.setContractInvoice(contractInvoice);
-			}
-			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
-
-			List<Contract> contractList = new Vector<Contract>();
-
-			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-				Contract costContract = invoiceDetail.getContractCost().getContract();
-				if (!contractList.contains(costContract)) {
-					contractList.add(costContract);
-				}
-			}
-
-			Set<ContractEventFile> fileList = new HashSet<>();
-			fileList.addAll(blEventFileList);
-			fileList.addAll(contractEventFileList);
-
-			ContractShipmentEvent contractShipmentEventt = null;
-			for (ContractEventFile contractEventFile : fileList) {
-				contractEventFile.setEventLinkId(contractInvoice.getId());
-				contractShipmentEventt = contractEventFile.getContractShipmentEvent();
-				fileList.add(contractEventFile);
-			}
-
-			for (Contract contract : contractList) {
-				if (contractShipmentEventt == null) {
-					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-					contractShipmentEvent.setContract(contract);
-					Item docGenerate = new Item();
-					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-					contractShipmentEvent.setEventId(docGenerate);
-					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-					contractShipmentEvent.setEventTime(new Date());
-					contractShipmentEventService.save(contractShipmentEvent, fileList);
-				} else {
-					contractShipmentEventService.save(contractShipmentEventt, fileList);
 				}
 			}
 			commitAfter();
@@ -1033,6 +1035,60 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
+
+
+			// .........
+
+			// Detail集赋予contractInvoice
+			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				tmp.setContractInvoice(contractInvoice);
+			}
+
+			// 批量新增Details
+			contractInvoiceDetailService.save(contractInvoiceDetails);
+
+			checkOffsetDetailTable(contractInvoiceOffsetDetails);
+
+			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
+				offset.setContractInvoice(contractInvoice);
+			}
+			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+
+			List<Contract> contractList = new Vector<Contract>();
+
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				Contract costContract = invoiceDetail.getContractCost().getContract();
+				if (!contractList.contains(costContract)) {
+					contractList.add(costContract);
+				}
+			}
+
+			Set<ContractEventFile> fileList = new HashSet<>();
+			fileList.addAll(blEventFileList);
+			fileList.addAll(contractEventFileList);
+
+			ContractShipmentEvent contractShipmentEventt = null;
+			for (ContractEventFile contractEventFile : fileList) {
+				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractShipmentEventt = contractEventFile.getContractShipmentEvent();
+				fileList.add(contractEventFile);
+			}
+
+			for (Contract contract : contractList) {
+				if (contractShipmentEventt == null) {
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, fileList);
+				} else {
+					contractShipmentEventService.save(contractShipmentEventt, fileList);
+				}
+			}
+			
 			if (contractInvoiceDetails.size() > 0) {
 				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
@@ -1118,58 +1174,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 
 			}
-
-			// .........
-
-			// Detail集赋予contractInvoice
-			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
-				tmp.setContractInvoice(contractInvoice);
-			}
-
-			// 批量新增Details
-			contractInvoiceDetailService.save(contractInvoiceDetails);
-
-			checkOffsetDetailTable(contractInvoiceOffsetDetails);
-
-			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
-				offset.setContractInvoice(contractInvoice);
-			}
-			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
-
-			List<Contract> contractList = new Vector<Contract>();
-
-			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-				Contract costContract = invoiceDetail.getContractCost().getContract();
-				if (!contractList.contains(costContract)) {
-					contractList.add(costContract);
-				}
-			}
-
-			Set<ContractEventFile> fileList = new HashSet<>();
-			fileList.addAll(blEventFileList);
-			fileList.addAll(contractEventFileList);
-
-			ContractShipmentEvent contractShipmentEventt = null;
-			for (ContractEventFile contractEventFile : fileList) {
-				contractEventFile.setEventLinkId(contractInvoice.getId());
-				contractShipmentEventt = contractEventFile.getContractShipmentEvent();
-				fileList.add(contractEventFile);
-			}
-
-			for (Contract contract : contractList) {
-				if (contractShipmentEventt == null) {
-					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-					contractShipmentEvent.setContract(contract);
-					Item docGenerate = new Item();
-					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-					contractShipmentEvent.setEventId(docGenerate);
-					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-					contractShipmentEvent.setEventTime(new Date());
-					contractShipmentEventService.save(contractShipmentEvent, fileList);
-				} else {
-					contractShipmentEventService.save(contractShipmentEventt, fileList);
-				}
-			}
+			
 			commitAfter();
 		});
 
