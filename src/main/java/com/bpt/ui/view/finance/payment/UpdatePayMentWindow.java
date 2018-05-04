@@ -32,6 +32,7 @@ import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -583,8 +584,13 @@ public class UpdatePayMentWindow extends Window {
 		accountValueContainer.addAll(accountValueList);
 		accountBox.setEnabled(true);
 		accountBox.setContainerDataSource(accountValueContainer);
-		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		accountBox.setItemCaptionPropertyId("accountNo");
+		accountBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		List<BankAccount> bankAccounts = accountValueContainer.getItemIds();
+		for (BankAccount bankAccount : bankAccounts) {
+			String caption = bankAccount.getAccountNo()+" "+bankAccount.getAccountCcyType().getName();
+			accountBox.setItemCaption(bankAccount, caption);
+		}
 
 		if(accountValueList.size()==1){
 			//if the value has only one choice, set the value and disable it

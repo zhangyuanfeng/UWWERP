@@ -653,7 +653,7 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getBroker() != null) {
 
 			String txt = contract.getBroker().getCompanyName();
-			if (amendContract != null) {
+			if (amendContract != null&&amendContract.getBroker()!=null) {
 				String amendTxt = amendContract.getBroker().getCompanyName();
 				broker.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -1098,7 +1098,7 @@ public class ContractApproveView extends CustomComponent {
 		amendTxt = "";
 
 		if (amendResource != null) {
-			amendTxt = amendResource.getUint() == null ? " " : amendResource.getUint().getName();
+			amendTxt = amendResource.getUint() == null ? "" : amendResource.getUint().getName();
 		}
 		unit.setValue(this.getAmend(txt, amendTxt));
 

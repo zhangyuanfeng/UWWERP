@@ -25,6 +25,7 @@ import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
 import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
+import com.bpt.ui.view.report.pnl.MonthlyPNLView;
 import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.CompleteInvoiceTaskView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
@@ -52,6 +53,7 @@ public enum ReportType {
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
 	COMPLETED_INVOICE_VIEW("Completed Inovice", CompleteInvoiceTaskView.REMIND_TASK_VIEW, "Completed Inovice Report"),
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
+	Monthly_PNL_VIEW("Monthly PNL", MonthlyPNLView.PNL_VIEW, "Monthly PNL Report"),
 	Position_VIEW("Position Report", PositionView.POSITION_VIEW, "Position Report"),
 	INDEX_VIEW("Index", IndexView.INDEX_VIEW, "Index Report"),
 	MONTH_INDEX_VIEW("Month Index", MonthIndexView.MONTH_INDEX_VIEW, "Month Index Report"),
