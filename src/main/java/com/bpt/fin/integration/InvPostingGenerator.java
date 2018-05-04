@@ -48,20 +48,35 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
  		List<InvPostingEntry>failedList = svc.findByPostFlagFailed();
  		//find latest info for failed list
  		List<InvPostingEntry>updateFailedList = svc.findByInvDate(log,null,null,failedList,null);
-		//update everything except id
- 		for(InvPostingEntry toSave : updateFailedList){
- 			toSave.setId(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getId());
- 			toSave.setAction(failedList.stream().filter(x->x.getInvNo().equalsIgnoreCase(toSave.getInvNo())).findFirst().get().getAction());
- 			svc.save(toSave);
- 		}
+ 		svc.save(updateFailedList);
  		//generate file
  		generateFile(subDateFolder,svc.findByPostFlag(PostFlagConst.Pending_File_Gen));
 		
  		//process the cancel - if invoice is cancel in the system. 
- 		
 		List<InvPostingEntry>cancelList = svc.findByInvDate(log,startDate,endDate,null,ItemEnum.getInstance().INV_STATUS_Cancel.getId());
 		
+		//CancelList - only generate the reverse xml is previously generated the invoice
+		for(InvPostingEntry cancelEntry : cancelList) {
+			//posted before including both invoice and reversed invoice
+			List<InvPostingEntry> postedBefore = svc.findByInvNoAndPostFlag(cancelEntry.getInvNo(), PostFlagConst.File_Gen_Success);
+			//Reverse posting must be in pair with posting - there is a change that one single invoice is being updated multiple times
+			// posting -> cancel -> post agin -> cancel again , the second post of cancel should be paired with the second post
+			// so if the list is odd, then post the cancel, otherwise don't post
+			
+			int size = 0;
+			if(postedBefore == null) { // no previous record found
+			}else {
+				size = postedBefore.size();
+			}
+			
+			if(size % 2 !=0) { //odd number
+				
+			}else { //event
+				cancelEntry.setPostFlag(PostFlagConst.Cancel_But_Posting_Not_Generated_Before);
+			}
+		}
 		svc.save(cancelList);
+		
 		cancelList = processCancel(cancelList);
 		
 		// generate file at last
@@ -71,7 +86,6 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 	}
 	
 	private void generateFile(String subDateFolder, List<InvPostingEntry> list){
-		
 		
 		for(InvPostingEntry d: list){
 			//only process the rows that is ready for xml generation
