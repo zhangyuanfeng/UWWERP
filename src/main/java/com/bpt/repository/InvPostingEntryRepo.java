@@ -14,7 +14,7 @@ public interface InvPostingEntryRepo extends CrudRepository<InvPostingEntry, Int
 	
 	public List<InvPostingEntry> findByPostFlag(Integer x);
 	
-	public InvPostingEntry findByInvNoAndAction(String invNO,String action);
+	public List<InvPostingEntry> findByInvNoAndPostFlag(String invNO,Integer postFlag);
 	
 	@Query(value = "select * from inv_posting_entry where post_flag < 0", nativeQuery = true)
 	public List<InvPostingEntry> findByPostFlagFailed();

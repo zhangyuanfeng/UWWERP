@@ -350,8 +350,8 @@ public class InvPostingEntryService {
 	
 
 	
-	public InvPostingEntry findByInvNoAndAction(String invNo,String action){
-		return invPostingEntryRepo.findByInvNoAndAction(invNo,action);
+	public List<InvPostingEntry> findByInvNoAndPostFlag(String invNo,Integer postFlag){
+		return invPostingEntryRepo.findByInvNoAndPostFlag(invNo,postFlag);
 
 	}
 

@@ -23,4 +23,5 @@ public class PostFlagConst {
 	
 	public static Integer UNDEFINED = -100;
 	
+	
 }
