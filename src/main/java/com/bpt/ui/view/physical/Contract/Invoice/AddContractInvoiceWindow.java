@@ -764,7 +764,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			else
 				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
 
-
+			contractInvoiceService.save(contractInvoice);
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
