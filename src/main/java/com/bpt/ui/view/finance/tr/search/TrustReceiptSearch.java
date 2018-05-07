@@ -330,10 +330,10 @@ public class TrustReceiptSearch extends CustomComponent {
 		});
 
 		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
-			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "statusName", "account", "bankName", "amount",
+			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
 					"currency", "usageDate", "expireDate", "settledAction");
 		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
-			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "statusName", "account", "bankName", "amount",
+			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
 					"settledAmt", "remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt", "activeAction");
 		}
 

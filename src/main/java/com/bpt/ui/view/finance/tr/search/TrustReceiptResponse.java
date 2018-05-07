@@ -42,7 +42,9 @@ public class TrustReceiptResponse {
 	private BigDecimal settledAmt;
 
 	private BigDecimal settlingAmt;
-
+	
+	private String invRef;
+	
 	public Integer getJobNo() {
 		return jobNo;
 	}
@@ -145,6 +147,14 @@ public class TrustReceiptResponse {
 
 	public void setSettlingAmt(BigDecimal settlingAmt) {
 		this.settlingAmt = settlingAmt;
+	}
+
+	public String getInvRef() {
+		return invRef;
+	}
+
+	public void setInvRef(String invRef) {
+		this.invRef = invRef;
 	}
 
 }

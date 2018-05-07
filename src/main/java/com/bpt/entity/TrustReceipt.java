@@ -81,7 +81,7 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	private Date settleDate;
 
 	@ManyToOne
-	@JoinColumn(name = "contact_invoice_id")
+	@JoinColumn(name = "contract_invoice_id")
 	private ContractInvoice contractInvoice;
 	
 	public ContractInvoice getContractInvoice() {
