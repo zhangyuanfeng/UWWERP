@@ -508,40 +508,49 @@ public class UpdatePayMentWindow extends Window {
 
 			//payment term选择tr时
 			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
-				TrustReceipt trustReceipt = new TrustReceipt();
-				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
-				trustReceipt.setExpireDate(trExpriedDate.getValue());
-				trustReceipt.setCreateUser(getCurrentUser());
-				trustReceipt.setCreateDate(new Date());
-				trustReceipt.setCurrency(contractPayment.getCurrency());
-				trustReceipt.setUsageDate(contractPayment.getPaymentDate());
-				trustReceipt.setUpdateDate(new Date());
-				trustReceipt.setCreateDate(new Date());
-				trustReceipt.setUpdateUser(getCurrentUser());
-				trustReceipt.setCreateUser(getCurrentUser());
-				Item trStatus = itemService.findById(165);
-				trustReceipt.setStatus(trStatus);
-				trustReceipt.setAmount(contractPayment.getAmount());
-				trustReceipt.setLetterOfCredit(contractPayment.getLc());
-				trustReceipt.setContractPayment(contractPayment);
-				trustReceiptService.save(trustReceipt);
+				
+				//create TR for each invoice 
+				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
+					TrustReceipt trustReceipt = new TrustReceipt();
+					trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
+					trustReceipt.setExpireDate(trExpriedDate.getValue());
+					trustReceipt.setCreateUser(getCurrentUser());
+					trustReceipt.setCreateDate(new Date());
+					trustReceipt.setCurrency(contractPayment.getCurrency());
+					trustReceipt.setUsageDate(contractPayment.getPaymentDate());
+					trustReceipt.setUpdateDate(new Date());
+					trustReceipt.setCreateDate(new Date());
+					trustReceipt.setUpdateUser(getCurrentUser());
+					trustReceipt.setCreateUser(getCurrentUser());
+					Item trStatus = itemService.findById(165);
+					trustReceipt.setStatus(trStatus);
+					trustReceipt.setAmount(cpd.getAmount());
+					trustReceipt.setLetterOfCredit(contractPayment.getLc());
+					trustReceipt.setContractPayment(contractPayment);
+					trustReceipt.setContractInvoice(cpd.getContractInvoice());
+					trustReceiptService.save(trustReceipt);
+				}
 			}
 			//payment term选择mix时,trMix值不能小于0且不能大于界面上的amount
 			if(contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
 				//判断trMix值
 				if(!trMixCompare())		
 					return;
-				TrustReceipt trustReceipt = new TrustReceipt();
-				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
-				trustReceipt.setExpireDate(trExpriedDate.getValue());
-				trustReceipt.setCreateUser(getCurrentUser());
-				trustReceipt.setCreateDate(new Date());
-				Item trStatus = itemService.findById(165);
-				trustReceipt.setStatus(trStatus);
-				trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
-				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
-				trustReceipt.setContractPayment(contractPayment);
-				trustReceiptService.save(trustReceipt);
+				
+				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
+					TrustReceipt trustReceipt = new TrustReceipt();
+					trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
+					trustReceipt.setExpireDate(trExpriedDate.getValue());
+					trustReceipt.setCreateUser(getCurrentUser());
+					trustReceipt.setCreateDate(new Date());
+					Item trStatus = itemService.findById(165);
+					trustReceipt.setStatus(trStatus);
+					trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
+					trustReceipt.setLetterOfCredit(contractPayment.getLc());				
+					trustReceipt.setContractPayment(contractPayment);
+					trustReceipt.setContractInvoice(cpd.getContractInvoice());
+					trustReceiptService.save(trustReceipt);
+				}
 			}
 
 			submitAfter();

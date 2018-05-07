@@ -133,11 +133,6 @@
 			<version>1.0.1.v8</version>
 		</dependency>
 		<dependency>
-			<groupId>com.vaadin</groupId>
-			<artifactId>vaadin-charts</artifactId>
-			<version>4.0.0</version>
-		</dependency>
-		<dependency>
    			 <groupId>com.vaadin</groupId>
     		<artifactId>vaadin-charts-compatibility</artifactId>
     		<version>4.0.0</version>

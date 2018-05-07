@@ -1,1 +1,0 @@
--Dvaadin.charts.developer.license=cece90a9-f030-4a7b-bf48-73a33c016e35

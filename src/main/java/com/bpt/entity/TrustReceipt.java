@@ -80,6 +80,18 @@ public class TrustReceipt implements Serializable, BaseEntity {
 	@Column(name = "settle_date")
 	private Date settleDate;
 
+	@ManyToOne
+	@JoinColumn(name = "contact_invoice_id")
+	private ContractInvoice contractInvoice;
+	
+	public ContractInvoice getContractInvoice() {
+		return contractInvoice;
+	}
+
+	public void setContractInvoice(ContractInvoice contractInvoice) {
+		this.contractInvoice = contractInvoice;
+	}
+
 	public BigDecimal getSettlingAmt() {
 		return settlingAmt == null
 				? this.amount.subtract(this.settledAmt == null ? new BigDecimal("0") : this.settledAmt)

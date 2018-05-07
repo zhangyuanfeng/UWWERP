@@ -135,6 +135,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.setColumnHeader("jobNo", StringConstants.Job_No);
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("invRef", StringConstants.Invoice_Ref);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("account", StringConstants.USER_ACCOUNT);
 		table.setColumnHeader("bankName", StringConstants.Bank_Name);

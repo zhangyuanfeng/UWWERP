@@ -24,11 +24,20 @@ public class TrustReceiptSearchService {
 		String sql = "SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef,"
 				+ "st.`name` AS statusName,ba.account_no AS account,cp.company_code AS bankName,"
 				+ "tr.amount AS amount,cyit.`name` AS currency,tr.usage_date AS usageDate,"
-				+ "tr.expire_date AS expireDate,tr.settled_amt AS settledAmt FROM trust_receipt tr "
+				+ "tr.expire_date AS expireDate,tr.settled_amt AS settledAmt, "
+				+ "ci.invoice_ref As invRef "
+				
+				+ "FROM trust_receipt tr "
 				+ " LEFT JOIN letterofcredit lc ON tr.lc_id = lc.id"
-				+ " LEFT JOIN (SELECT lrm.lc_id,GROUP_CONCAT(cr.resource_ref SEPARATOR '/') AS resource_ref FROM"
-				+ " lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
-				+ " GROUP BY lrm.lc_id) AS rr ON lc.id = rr.lc_id" + " LEFT JOIN item st ON tr.tr_status = st.id"
+				
+				+" LEFT JOIN (SELECT DISTINCT lrm.lc_id,cr.resource_ref AS resource_ref,cid.invoice_id FROM "
+				+"		lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
+				+"		join contract_cost cc on cc.contractresource_id = cr.id and cc.cost_type in (29,142,144) "
+				+"		join contract_invoice_detail cid on cid.cost_id = cc.id) AS rr ON lc.id = rr.lc_id and tr.contract_invoice_id = rr.invoice_id"
+						
+				+ " LEFT JOIN contract_invoice ci on ci.id = tr.contract_invoice_id "
+				+ " "
+				+ " LEFT JOIN item st ON tr.tr_status = st.id"
 				+ " LEFT JOIN bank_account ba ON tr.account_id = ba.id" + " LEFT JOIN company cp ON ba.bank = cp.id"
 				+ " LEFT JOIN item cyit ON tr.currency_id = cyit.id" + " WHERE 1 = 1";
 
@@ -62,6 +71,10 @@ public class TrustReceiptSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and tr.expire_date <='" + format.format(request.getExpireDate()) + "'";
 		}
+		if (request.getInvRef() != null) {
+			sql += " and ci.invoice_ref ='" + request.getInvRef() + "'";
+		}
+		
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
