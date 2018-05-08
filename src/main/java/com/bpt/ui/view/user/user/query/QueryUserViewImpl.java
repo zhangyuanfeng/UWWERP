@@ -154,7 +154,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 				panellyt.removeAllComponents();
 
-				pageable = new PageRequest(0, 12);
+				pageable = new PageRequest(0, Integer.MAX_VALUE);
 				String str = event.getText();
 				presenter.search(str);
 
@@ -215,7 +215,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	public void buttonSearch() {
 		panellyt.removeAllComponents();
 
-		pageable = new PageRequest(0, 12);
+		pageable = new PageRequest(0, Integer.MAX_VALUE);
 
 		presenter.search(searchtext.getValue());
 

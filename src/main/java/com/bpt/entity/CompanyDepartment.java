@@ -29,6 +29,12 @@ public class CompanyDepartment implements Serializable, BaseEntity {
 	@Column(name = "department_code")
 	private String departmentCode;
 
+	/**
+	 * 如果当前部门为特殊部门，则可以看到所有品种、以及下面的团队菜单
+	 */
+	@Column(name = "is_special")
+	private Boolean isSpecial;
+
 	public CompanyDepartment() {
 	}
 
@@ -62,6 +68,14 @@ public class CompanyDepartment implements Serializable, BaseEntity {
 
 	public void setDepartmentCode(String departmentCode) {
 		this.departmentCode = departmentCode;
+	}
+
+	public Boolean getIsSpecial() {
+		return isSpecial;
+	}
+
+	public void setIsSpecial(Boolean isSpecial) {
+		this.isSpecial = isSpecial;
 	}
 
 	@Override
@@ -117,6 +131,11 @@ public class CompanyDepartment implements Serializable, BaseEntity {
 			if (other.name != null)
 				return false;
 		} else if (!name.equals(other.name))
+			return false;
+		if (isSpecial == null) {
+			if (other.isSpecial != null)
+				return false;
+		} else if (!isSpecial.equals(other.isSpecial))
 			return false;
 		return true;
 	}

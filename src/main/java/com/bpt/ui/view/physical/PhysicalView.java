@@ -9,6 +9,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -17,6 +18,8 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class PhysicalView extends CustomComponent implements BaseView {
 
 	public final static String PHYSICAL_VIEW = "physicalView";
+
+	private CssLayout selectLayout;
 
 	public PhysicalView() {
 		setSizeFull();
@@ -29,31 +32,43 @@ public class PhysicalView extends CustomComponent implements BaseView {
 
 		// 网格布局
 		/*
-		GridLayout selectLayout = new GridLayout(3, 1);
-		//gridlayout布局样式
-		selectLayout.addStyleName("erp-gridLayout");
-		selectLayout.setWidth("100%");
-		selectLayout.setSpacing(true);
-		selectLayout.setMargin(true);
-		mainLayout.addComponent(selectLayout);
+		 * GridLayout selectLayout = new GridLayout(3, 1); //gridlayout布局样式
+		 * selectLayout.addStyleName("erp-gridLayout"); selectLayout.setWidth("100%");
+		 * selectLayout.setSpacing(true); selectLayout.setMargin(true);
+		 * mainLayout.addComponent(selectLayout);
 		 */
-		
-		//自定义布局
-		CssLayout selectLayout = new CssLayout();
+
+		// 自定义布局
+		selectLayout = new CssLayout();
 		selectLayout.addStyleName("erp-customCardView");
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
-		
-		if(PhysicalType.values().length > 6){
-			selectLayout.setSizeFull();
-		}
-		
+		selectLayout.setSizeFull();
+
+		// Offer
+		buildModuleGroup("Offer", PhysicalType.CONTRACTiNTENTION_VIEW);
+		// Contract Traffic
+		buildModuleGroup("Contract Traffic", PhysicalType.CONTRACT_VIEW, PhysicalType.LONGTERMCONTRACT_VIEW,
+				PhysicalType.INSURANCE_VIEW);
+		// LC Traffic
+		buildModuleGroup("LC Traffic", PhysicalType.LC_VIEW);
+		// Settlement Traffic
+		buildModuleGroup("Settlement Traffic", PhysicalType.COST_VIEW, PhysicalType.PAYMENT_VIEW,
+				PhysicalType.CONFIRMPAYMENT_VIEW, PhysicalType.NOTICEDEBET_VIEW, PhysicalType.INVOICE_VIEW);
+		// BL Traffic
+		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW);
+
+	}
+
+	private void buildModuleGroup(String groupName, PhysicalType... physicalTypes) {
+		Label groupLabel = new Label(groupName);
+		groupLabel.setWidth("100%");
+		selectLayout.addComponent(groupLabel);
+
 		// 添加模块
-		PhysicalCard card = null;
-		for (PhysicalType manageType : PhysicalType.values()) {
-			card = new PhysicalCard(manageType);
+		for (PhysicalType physicalType : physicalTypes) {
+			PhysicalCard card = new PhysicalCard(physicalType);
 			selectLayout.addComponent(card);
-			//selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
 		}
 	}
 

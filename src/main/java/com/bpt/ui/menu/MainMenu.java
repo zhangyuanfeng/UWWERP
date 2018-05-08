@@ -3,6 +3,13 @@ package com.bpt.ui.menu;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.PostConstruct;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +18,12 @@ import org.springframework.context.annotation.Scope;
 
 import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.configuration.FtpConfiguration;
+import com.bpt.entity.CommodityGroup;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
+import com.bpt.service.CommodityGroupService;
+import com.bpt.service.CommodityGroupTeamMappingService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
@@ -23,28 +35,29 @@ import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
 import com.bpt.ui.view.physical.PhysicalType;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
-import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Image;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.label.ContentMode;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.VerticalLayout;
 
 /**
  * 菜单页，根据用户的选择来导航视图
@@ -59,12 +72,17 @@ public final class MainMenu extends CustomComponent {
 
 	// private MenuItem menuItem;
 	private Label userName;
-	private ApplicationContext context;
 	private Image picture;
 	private Button action;
 	private VerticalLayout left;
 	private CssLayout mainLayout;
-
+	
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private CommodityGroupService commodityGroupService;
+	@Autowired
+	private CommodityGroupTeamMappingService commodityGroupTeamMappingService;
 	@Autowired
 	private FtpConfiguration ftpConfiguration;
 	@Autowired
@@ -77,21 +95,22 @@ public final class MainMenu extends CustomComponent {
 	private FtpService ftpService;
 	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
+	@Autowired
+	private UserMemeberService userMemeberService;
 
 	// 当前选中菜单
 	private MenuItemButton selectedButton;
 	// 当前选中二级菜单
 	private ChildMenuItemButton selectedChildMenuItem;
 
+	private List<UserMemeber> userMemebers;
+
 	private static final Logger logger = LoggerFactory.getLogger(MainMenu.class);
 
-	public MainMenu(@Autowired ApplicationContext context) {
-		this.context = context;
-		umaSvc = context.getBean(UserMenuAccessService.class);
-		context.getBean(UserMemeberService.class);
-		ftpConfiguration = context.getBean(FtpConfiguration.class);
-		ftpService = context.getBean(FtpService.class);
-		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
+	@PostConstruct
+	private void init() {
+		// 获取当前登录人员的团队信息，用于生成相关菜单
+		userMemebers = userMemeberService.findByUser(getCurrentUser());
 
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
@@ -196,7 +215,7 @@ public final class MainMenu extends CustomComponent {
 		// 资源搜索框
 		ComboBox cb = buildresourceComboBox();
 		menuContent.addComponent(cb);
-		
+
 		// 系统菜单
 		Component menus = buildMenuItems();
 		menuContent.addComponent(menus);
@@ -256,9 +275,9 @@ public final class MainMenu extends CustomComponent {
 		if (ftpConfiguration.getStage() != null
 				&& ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)) {
 			title.setValue("ERP-UAT");
-		}else{
-			title.setValue(applicationConfiguration.getDefaultIntLE().getCompanyCode()+" ERP");
-		} 
+		} else {
+			title.setValue(applicationConfiguration.getDefaultIntLE().getCompanyCode() + " ERP");
+		}
 		title.addStyleName("erp-sidebar-header");
 		return title;
 	}
@@ -370,6 +389,7 @@ public final class MainMenu extends CustomComponent {
 		// }
 		// }
 
+		// 原有的菜单（除之前的physical）
 		for (final ViewType view : ViewType.values()) {
 			if (!view.getViewName().equals("signout")) {
 				// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
@@ -400,8 +420,88 @@ public final class MainMenu extends CustomComponent {
 
 			}
 		}
+
+		// 新增的菜单（physial替换的品种）
+		List<CommodityGroup> commodityGroups = getCommodityGroup();
+		int i = 1;
+		for (CommodityGroup commodityGroup : commodityGroups) {
+			MenuItemButton menuItemComponent = new MenuItemButton(commodityGroup);
+			menuItems.addComponent(menuItemComponent, i);
+			i++;
+		}
+
 		return menuItems;
 
+	}
+
+	/**
+	 * 获取品种超类列表
+	 * 
+	 * @return
+	 */
+	private List<CommodityGroup> getCommodityGroup() {
+		List<CommodityGroup> commodityGroups = commodityGroupService.findAll();
+		if (isSpecialDepartment()) {
+			return commodityGroups;
+		}
+
+		List<CommodityGroup> tempCommodityGroups = new ArrayList<>();
+		// 如不属于特殊部门则加载相关的品种
+		for (UserMemeber userMemeberm : userMemebers) {
+			tempCommodityGroups
+					.addAll(commodityGroupTeamMappingService.findCommodityGroupByCompanyTeam(userMemeberm.getTeam()));
+		}
+
+		List<CommodityGroup> targetCommodityGroups = new ArrayList<>();
+		for (CommodityGroup commodityGroup : commodityGroups) {
+			if (tempCommodityGroups.contains(commodityGroup)) {
+				targetCommodityGroups.add(commodityGroup);
+			}
+		}
+
+		return targetCommodityGroups;
+	}
+
+	private List<CompanyTeam> getCompanyTeam(CommodityGroup commodityGroup) {
+		List<CompanyTeam> companyTeams = commodityGroupTeamMappingService
+				.findCompanyTeamByCommodityGroup(commodityGroup);
+		if (isSpecialDepartment()) {
+			return companyTeams;
+		}
+
+		// 不是特殊部门需要过滤
+		List<CompanyTeam> tempCompanyTeams = new ArrayList<>();
+		for (CompanyTeam companyTeam : companyTeams) {
+			// 假设不存在
+			boolean flag = false;
+			for (UserMemeber userMemeberm : userMemebers) {
+				if (companyTeam.equals(userMemeberm.getTeam())) {
+					flag = true;
+					break;
+				}
+			}
+			if (!flag) {
+				tempCompanyTeams.add(companyTeam);
+			}
+		}
+		companyTeams.removeAll(tempCompanyTeams);
+		return companyTeams;
+	}
+
+	/**
+	 * 判断是否为特殊的部门
+	 */
+	private boolean isSpecialDepartment() {
+		for (UserMemeber userMemeberm : userMemebers) {
+			if (userMemeberm.getTeam().getDepartment().getIsSpecial()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void openPhysicalView(CommodityGroup commodityGroup, CompanyTeam companyTeam) {
+		UI.getCurrent().getNavigator().navigateTo(PhysicalView.PHYSICAL_VIEW);
 	}
 
 	/**
@@ -412,12 +512,68 @@ public final class MainMenu extends CustomComponent {
 	 */
 	public final class MenuItemButton extends CustomComponent {
 
-		@SuppressWarnings("unused")
-		private final ViewType view;
 		private boolean isOpen = false;
 
+		private CommodityGroup commodityGroup;
+		private List<CompanyTeam> companyTeams;
+
+		public MenuItemButton(CommodityGroup commodityGroup) {
+			this.commodityGroup = commodityGroup;
+			setStyleName("erp-menu-item");
+			CssLayout layout = new CssLayout();
+			// 含有子级菜单
+			layout.addStyleName("erp-menu-item-hasChild");
+			layout.setWidth("100%");
+			setCompositionRoot(layout);
+
+			// 图标
+			Label icon = new Label((FontAwesome.LIST).getHtml(), ContentMode.HTML);
+			icon.setWidth("30px");
+			icon.addStyleName("erp-menu-item-icon");
+			layout.addComponent(icon);
+
+			// 名称
+			// Label name = new Label(view.getCaption(), ContentMode.HTML);
+			Button name = new Button(commodityGroup.getName());
+			name.setWidth("");
+			name.addStyleName("erp-menu-item-name");
+			layout.addComponent(name);
+
+			CssLayout childListlayout = new CssLayout();
+			childListlayout.addStyleName("erp-menu-item-children");
+			layout.addComponent(childListlayout);
+
+			companyTeams = getCompanyTeam(commodityGroup);
+			for (CompanyTeam companyTeam : companyTeams) {
+				ChildMenuItemButton childItem = new ChildMenuItemButton(commodityGroup, companyTeam);
+				childListlayout.addComponent(childItem);
+			}
+
+			name.addClickListener(e -> {
+
+				if (this != selectedButton) {
+					selectedButton.removeStyleName("erp-menu-item-selected");
+					selectedButton = this;
+					addStyleName("erp-menu-item-selected");
+				}
+				// 如有子级，点击展开
+
+				if (isOpen) {
+					layout.removeStyleName("toggled");
+					isOpen = false;
+				} else {
+					layout.addStyleName("toggled");
+					isOpen = true;
+				}
+
+				// 如果只有一个团队直接打开界面
+				if (companyTeams.size() == 1) {
+					openPhysicalView(commodityGroup, companyTeams.get(0));
+				}
+			});
+		}
+
 		public MenuItemButton(final ViewType view) {
-			this.view = view;
 			setStyleName("erp-menu-item");
 
 			CssLayout layout = new CssLayout();
@@ -488,6 +644,37 @@ public final class MainMenu extends CustomComponent {
 
 	// 二级菜单子项
 	public final class ChildMenuItemButton extends CustomComponent {
+		private CommodityGroup commodityGroup;
+		private CompanyTeam companyTeam;
+
+		public ChildMenuItemButton(CommodityGroup commodityGroup, CompanyTeam companyTeam) {
+			this.commodityGroup = commodityGroup;
+			this.companyTeam = companyTeam;
+
+			CssLayout childlayout = new CssLayout();
+			childlayout.addStyleName("erp-menu-item");
+			childlayout.setWidth("100%");
+			setCompositionRoot(childlayout);
+
+			// 名称
+			Label modluleLabel = new Label(companyTeam.getName(), ContentMode.HTML);
+			modluleLabel.addStyleName("erp-menu-item-name");
+			childlayout.addComponent(modluleLabel);
+			// 点击切换页面
+			childlayout.addLayoutClickListener(e -> {
+				if (this != selectedChildMenuItem && selectedChildMenuItem != null) {
+					selectedChildMenuItem.removeStyleName("erp-menu-item-selected");
+					selectedChildMenuItem = this;
+					addStyleName("erp-menu-item-selected");
+				} else {
+					selectedChildMenuItem = this;
+					addStyleName("erp-menu-item-selected");
+				}
+				
+				openPhysicalView(commodityGroup, companyTeam);
+			});
+		}
+
 		public ChildMenuItemButton(final PhysicalType manageType) {
 
 			CssLayout childlayout = new CssLayout();
