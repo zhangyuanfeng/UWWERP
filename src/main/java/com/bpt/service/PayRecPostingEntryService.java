@@ -91,9 +91,9 @@ public class PayRecPostingEntryService {
 				continue; //payment not linked with any invoice
 			}
 						
-			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
+//			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
 			
-				ContractInvoice ci = cpd.getContractInvoice();
+				ContractInvoice ci = tr.getContractInvoice();
 				
 				String ccy = null;
 				if(cp.getCurrency()!=null){
@@ -178,7 +178,7 @@ public class PayRecPostingEntryService {
 				}
 				
 				result.add(data);
-			}
+			//}
 		}
 
 		return result;
@@ -281,7 +281,6 @@ public class PayRecPostingEntryService {
 				data.setInvType(invType);
 				
 				try{
-					TrustReceipt tr = trSvc.findByContractPayment(cp);
 					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
 					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 					

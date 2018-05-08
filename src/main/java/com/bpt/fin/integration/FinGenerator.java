@@ -100,13 +100,22 @@ public interface FinGenerator extends JavaDelegate {
 			for(int i = 0; i<datas.length;i++) {
 				PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
 				
-				//changing sign - C(Credit)-> position , D(Debit)->Negative
-				//the final sign should be the opposite of the total amount sign . ie : totalAmt<0 , set the opposite dc to credit.
-				String dc = d.getDc();
-				BigDecimal multi = new BigDecimal ("-1");
+				//For Export AR "C" -> incoming cashflow "+" , Import AP "D" -> outgoing cashflow "-"
 				
-				totalOAmt = totalOAmt.add(d.getOriginalAMT().multiply(multi));
-				totalLAmt = totalLAmt.add(d.getLocalAMT().multiply(multi));
+				
+				BigDecimal oAmt = d.getOriginalAMT();
+				BigDecimal lAmt = d.getLocalAMT();
+				if(d.getDc().equalsIgnoreCase("C")){
+					//do nothing
+				}else { // "D" sign oppostie
+					oAmt = oAmt.multiply(new BigDecimal("-1"));
+					lAmt = lAmt.multiply(new BigDecimal("-1"));
+				}
+				
+				totalOAmt = totalOAmt.add(oAmt);
+				
+				
+				totalLAmt = totalLAmt.add(lAmt);
 			}
 			
 			String oppositeDC = "";
