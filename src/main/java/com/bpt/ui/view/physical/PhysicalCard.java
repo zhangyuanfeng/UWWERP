@@ -29,7 +29,7 @@ public class PhysicalCard extends CustomComponent {
 		*/
 		
 		//卡片展示样式
-		this.addStyleName("erp-customCardView-item erp-physicalView-item");
+		this.addStyleName("erp-customCardView-item erp-physicalView-item erp-physicalView-item-2");
 		
 		
 		// 主布局

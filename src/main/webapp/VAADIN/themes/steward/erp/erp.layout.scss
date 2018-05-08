@@ -1302,6 +1302,22 @@
   .erp-physicalView-item .erp-physicalView-item-desc {
     font-size: 14px;
   }
+
+.erp-physicalView-item-2{
+	 height:150px;
+	 width:290px !important;
+	 background:#fff;
+	 .erp-physicalView-item-layout{
+	 	height:150px;
+	 	padding:15% 10px;
+	 }
+}
+.CardView-title{
+	font-size:16px;
+	font-weight:bold;
+	color:$erp-primary-light;
+}
+      
   
   /*--------------------------------------------------*/
   .erp-process-card {

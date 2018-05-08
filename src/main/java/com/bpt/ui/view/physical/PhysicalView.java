@@ -62,6 +62,7 @@ public class PhysicalView extends CustomComponent implements BaseView {
 
 	private void buildModuleGroup(String groupName, PhysicalType... physicalTypes) {
 		Label groupLabel = new Label(groupName);
+		groupLabel.addStyleName("CardView-title");
 		groupLabel.setWidth("100%");
 		selectLayout.addComponent(groupLabel);
 
