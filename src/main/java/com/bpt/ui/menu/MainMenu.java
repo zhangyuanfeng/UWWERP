@@ -76,7 +76,7 @@ public final class MainMenu extends CustomComponent {
 	private Button action;
 	private VerticalLayout left;
 	private CssLayout mainLayout;
-	
+
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -133,6 +133,8 @@ public final class MainMenu extends CustomComponent {
 		initUser();
 
 		MainUI.getEventBus().register(this);
+		
+		UI.getCurrent().setData(this);
 	}
 
 	@Subscribe
@@ -422,7 +424,7 @@ public final class MainMenu extends CustomComponent {
 		}
 
 		// 新增的菜单（physial替换的品种）
-		List<CommodityGroup> commodityGroups = getCommodityGroup();
+		List<CommodityGroup> commodityGroups = findCommodityGroup();
 		int i = 1;
 		for (CommodityGroup commodityGroup : commodityGroups) {
 			MenuItemButton menuItemComponent = new MenuItemButton(commodityGroup);
@@ -439,7 +441,7 @@ public final class MainMenu extends CustomComponent {
 	 * 
 	 * @return
 	 */
-	private List<CommodityGroup> getCommodityGroup() {
+	private List<CommodityGroup> findCommodityGroup() {
 		List<CommodityGroup> commodityGroups = commodityGroupService.findAll();
 		if (isSpecialDepartment()) {
 			return commodityGroups;
@@ -462,7 +464,7 @@ public final class MainMenu extends CustomComponent {
 		return targetCommodityGroups;
 	}
 
-	private List<CompanyTeam> getCompanyTeam(CommodityGroup commodityGroup) {
+	private List<CompanyTeam> findCompanyTeam(CommodityGroup commodityGroup) {
 		List<CompanyTeam> companyTeams = commodityGroupTeamMappingService
 				.findCompanyTeamByCommodityGroup(commodityGroup);
 		if (isSpecialDepartment()) {
@@ -500,8 +502,22 @@ public final class MainMenu extends CustomComponent {
 		return false;
 	}
 
+	private CommodityGroup commodityGroup;
+
+	private CompanyTeam companyTeam;
+
 	private void openPhysicalView(CommodityGroup commodityGroup, CompanyTeam companyTeam) {
+		this.commodityGroup = commodityGroup;
+		this.companyTeam = companyTeam;
 		UI.getCurrent().getNavigator().navigateTo(PhysicalView.PHYSICAL_VIEW);
+	}
+
+	public Integer getCompanyTeamId() {
+		return companyTeam.getId();
+	}
+
+	public Integer getCommodityGroupId() {
+		return commodityGroup.getId();
 	}
 
 	/**
@@ -543,7 +559,7 @@ public final class MainMenu extends CustomComponent {
 			childListlayout.addStyleName("erp-menu-item-children");
 			layout.addComponent(childListlayout);
 
-			companyTeams = getCompanyTeam(commodityGroup);
+			companyTeams = findCompanyTeam(commodityGroup);
 			for (CompanyTeam companyTeam : companyTeams) {
 				ChildMenuItemButton childItem = new ChildMenuItemButton(commodityGroup, companyTeam);
 				childListlayout.addComponent(childItem);
@@ -670,7 +686,7 @@ public final class MainMenu extends CustomComponent {
 					selectedChildMenuItem = this;
 					addStyleName("erp-menu-item-selected");
 				}
-				
+
 				openPhysicalView(commodityGroup, companyTeam);
 			});
 		}

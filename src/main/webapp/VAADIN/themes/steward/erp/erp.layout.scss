@@ -1263,6 +1263,14 @@
     margin: 0 auto;
     overflow: auto;
   }
+  
+  //调整宽度，不自动居中
+  .erp-customCardView-2 {
+    width: 100% !important;
+    margin: 0 auto;
+    overflow: auto;
+  }
+  
   .erp-customCardView-item {
     float: left;
     margin: 0 16px 16px;

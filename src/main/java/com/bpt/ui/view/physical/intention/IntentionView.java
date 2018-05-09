@@ -3,6 +3,8 @@ package com.bpt.ui.view.physical.intention;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
@@ -60,30 +63,46 @@ public class IntentionView extends ExtendedBaseView {
 	public final static String INTENTION_VIEW = "IntentionView";
 
 	private BeanItemContainer<OfferResponse> container;
+	@Autowired
 	private ContractService contractService;
 	private Button addIntention;
 	private MenuBar status;
+	@Autowired
 	private ContractStatusService contractStatusService;
+	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
 	private HistoryService historyService;
+	@Autowired
 	private OfferService offerService;
 	private Button searchBtn;
+	@Autowired
 	private ApplicationContext context;
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
+	private MainMenu mainMenu;
 
 	private OfferRequest offerRequest = new OfferRequest();
 
-	public IntentionView(@Autowired ApplicationContext context) {
-		this.context = context;
-
-		contractService = context.getBean(ContractService.class);
-		contractStatusService = context.getBean(ContractStatusService.class);
-		contractresourceService = context.getBean(ContractresourceService.class);
-		historyService = context.getBean(HistoryService.class);
-		offerService = context.getBean(OfferService.class);
+//	public IntentionView(@Autowired ApplicationContext context) {
+//		this.context = context;
+//
+//		contractService = context.getBean(ContractService.class);
+//		contractStatusService = context.getBean(ContractStatusService.class);
+//		contractresourceService = context.getBean(ContractresourceService.class);
+//		historyService = context.getBean(HistoryService.class);
+//		offerService = context.getBean(OfferService.class);
+//		
+//
+//		
+//	}
+//	
+	
+	@PostConstruct
+	private void init() {
 		offerRequest.setCreateBy(getCurrentUser().getId());
-
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -273,8 +292,10 @@ public class IntentionView extends ExtendedBaseView {
 		}
 	}
 
-	public void refresh() {
+	public void refresh() {		
 		container.removeAllItems();
+		offerRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		offerRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
 		container.addAll(offerResponses);
 	}

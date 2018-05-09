@@ -15378,6 +15378,12 @@ div.v-layout.v-horizontal.v-widget {
 	overflow: auto;
 }
 
+.steward .erp-customCardView-2 {
+	width: 100% !important;
+	margin: 0 auto;
+	overflow: auto;
+}
+
 .steward .erp-customCardView-item {
 	float: left;
 	margin: 0 16px 16px;

@@ -34,10 +34,10 @@ public class OfferService {
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
 				+ " )AS rr ON  rr.contract_id = c.id LEFT JOIN  ( "
 				+ " SELECT r.contract_id, group_concat(m.`name` separator '/') AS commodity ,"
-				+ "group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn, "
+				+ "group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn, g.commodity_group_id, "
 				+ " SUM(quantity) AS quantity, group_concat(r.price_short_form separator '/') AS priceShortForm ,r.id "
 				+ "	from contractresource AS r  LEFT JOIN commodity m ON m.id= r.commodity_id "
-				+ "  LEFT JOIN item i ON i.id=m.group_id GROUP BY r.contract_id "
+				+ "  LEFT JOIN item i ON i.id=m.group_id LEFT JOIN commodity_group_item_mapping g ON g.item_id = i.id GROUP BY r.contract_id "
 				+ " )AS cr ON  cr.contract_id = c.id  ";
 
 		sql += " WHERE (CASE WHEN cs.status_name = 'Offer Draft' then c.create_by = '"
@@ -46,7 +46,11 @@ public class OfferService {
 		sql += " AND ( c.trader_id = '" + offerRequest.getCreateBy().toString() + "' OR "
 				+ offerRequest.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
-
+		//
+		sql += " AND c.profit_center_id = " + offerRequest.getCompanyTeamId();
+		
+		sql += " AND ( cr.commodity_group_id IS NULL OR  cr.commodity_group_id = " + offerRequest.getCommodityGroupId() + ")";
+		
 		if (offerRequest.getStatusName() != null && !offerRequest.getStatusName().isEmpty()) {
 			sql = sql + " and cs.status_name='" + offerRequest.getStatusName() + "'";
 		}
@@ -88,7 +92,7 @@ public class OfferService {
 		sql = sql + " ORDER BY c.create_time DESC";
 
 		RowMapper<OfferResponse> rm = new BeanPropertyRowMapper<>(OfferResponse.class);
-		
+		System.out.println(sql);
 		return query.query(sql, rm);
 	}
 

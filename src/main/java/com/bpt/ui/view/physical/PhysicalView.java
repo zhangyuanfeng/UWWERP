@@ -1,9 +1,19 @@
 package com.bpt.ui.view.physical;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.entity.User;
+import com.bpt.service.UserMenuAccessService;
 import com.bpt.ui.view.BaseView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -20,6 +30,9 @@ public class PhysicalView extends CustomComponent implements BaseView {
 	public final static String PHYSICAL_VIEW = "physicalView";
 
 	private CssLayout selectLayout;
+
+	@Autowired
+	private UserMenuAccessService umaSvc;
 
 	public PhysicalView() {
 		setSizeFull();
@@ -40,11 +53,15 @@ public class PhysicalView extends CustomComponent implements BaseView {
 
 		// 自定义布局
 		selectLayout = new CssLayout();
-		selectLayout.addStyleName("erp-customCardView");
+		selectLayout.addStyleName("erp-customCardView erp-customCardView-2");
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
 		selectLayout.setSizeFull();
 
+	}
+
+	@PostConstruct
+	private void init() {
 		// Offer
 		buildModuleGroup("Offer", PhysicalType.CONTRACTiNTENTION_VIEW);
 		// Contract Traffic
@@ -57,19 +74,32 @@ public class PhysicalView extends CustomComponent implements BaseView {
 				PhysicalType.CONFIRMPAYMENT_VIEW, PhysicalType.NOTICEDEBET_VIEW, PhysicalType.INVOICE_VIEW);
 		// BL Traffic
 		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW);
+	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	private void buildModuleGroup(String groupName, PhysicalType... physicalTypes) {
-		Label groupLabel = new Label(groupName);
-		groupLabel.addStyleName("CardView-title");
-		groupLabel.setWidth("100%");
-		selectLayout.addComponent(groupLabel);
-
-		// 添加模块
+		List<PhysicalType> allowedPhysicalTypes = new ArrayList<>();
 		for (PhysicalType physicalType : physicalTypes) {
-			PhysicalCard card = new PhysicalCard(physicalType);
-			selectLayout.addComponent(card);
+			// 权限过滤
+			if (umaSvc.isAllowed(getCurrentUser(), physicalType.getViewName(), 2)) {
+				allowedPhysicalTypes.add(physicalType);
+			}
+		}
+
+		if (allowedPhysicalTypes.size() > 0) {
+			Label groupLabel = new Label(groupName);
+			groupLabel.addStyleName("CardView-title");
+			groupLabel.setWidth("100%");
+			selectLayout.addComponent(groupLabel);
+
+			// 添加模块
+			for (PhysicalType physicalType : allowedPhysicalTypes) {
+				PhysicalCard card = new PhysicalCard(physicalType);
+				selectLayout.addComponent(card);
+			}
 		}
 	}
 
