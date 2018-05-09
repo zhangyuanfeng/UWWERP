@@ -7,11 +7,11 @@ spring:
       trigger-file: MainPage.class
 logging:
   level:
-    root: WARN
+    root: ERROR
     com:
       bpt: DEBUG
     org:
-      springframework: WARN
+      springframework: ERROR
       hibernate: ERROR
 vaadin:
   servlet:

@@ -408,6 +408,8 @@ public class IntentionView extends ExtendedBaseView {
 
 	public void search(OfferRequest offerRequest) {
 		container.removeAllItems();
+		offerRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		offerRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
 		container.addAll(offerResponses);
 
