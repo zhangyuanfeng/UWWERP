@@ -52,7 +52,7 @@ public class InsuranceMainView extends ExtendedBaseView {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initData();
+		//initData();
 	}
 
 	private void initUI() {

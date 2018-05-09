@@ -17,6 +17,7 @@ import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
@@ -52,12 +53,16 @@ public class NoticeDebetSearch extends CustomComponent {
 	private Button addDebitNotice;
 
 	private BeanItemContainer<NoticeDebetResponse> container;
-
+	
+	private NoticeDebetRequest noticeDebetRequest = new NoticeDebetRequest();
+	private MainMenu mainMenu;
+	
 	public NoticeDebetSearch(NoticeDebetView noticeDebetView) {
 	}
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -70,7 +75,8 @@ public class NoticeDebetSearch extends CustomComponent {
 	}
 
 	public void updateData() {
-		List<NoticeDebetResponse> noticeDebetResponses = noticeDebetSearchService.findNoticeDebetBySql();
+		noticeDebetRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
+		List<NoticeDebetResponse> noticeDebetResponses = noticeDebetSearchService.findNoticeDebetBySql(noticeDebetRequest);
 
 		container.removeAllItems();
 		container.addAll(noticeDebetResponses);

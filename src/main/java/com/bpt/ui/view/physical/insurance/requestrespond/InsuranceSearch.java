@@ -1,8 +1,5 @@
 package com.bpt.ui.view.physical.insurance.requestrespond;
 
-import java.text.SimpleDateFormat;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +14,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -27,7 +25,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.HorizontalLayout;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -38,7 +35,8 @@ public class InsuranceSearch extends CustomComponent {
 
 	@Autowired
 	private InsurqnceRequest insurqnceRequest;
-	private InsuranceRespond insuranceRespond;
+	
+	private InsuranceRespond insuranceRespond= new InsuranceRespond();
 
 	private BeanItemContainer<InsuranceRespond> insuranceRespondContainer;
 
@@ -52,10 +50,12 @@ public class InsuranceSearch extends CustomComponent {
 
 	@Autowired
 	private ApplicationContext context;
+	
+	private MainMenu mainMenu;
 
 	@PostConstruct
 	public void init() {
-		insuranceRespond = new InsuranceRespond();
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -166,7 +166,7 @@ public class InsuranceSearch extends CustomComponent {
 				"traderTerms", "counteryParty", "issueDate", "insuranceRef", "insuranceRatio", "insuranceFee", "amount",
 				"payDate", "compensateRecord", "action");
 
-		refresh();
+	
 		return filterTable;
 	}
 
@@ -184,13 +184,9 @@ public class InsuranceSearch extends CustomComponent {
 		// });
 	}
 
-	public void search(InsuranceRespond insuranceRespond) {
-		insuranceRespondContainer.removeAllItems();
-		insuranceRespondContainer.addAll(insurqnceRequest.queryInsurance(insuranceRespond));
-	}
-
 	public void refresh() {
 		insuranceRespondContainer.removeAllItems();
-		insuranceRespondContainer.addAll(insurqnceRequest.queryInsurance(null));
+		insuranceRespond.setCompanyTeamId(mainMenu.getCompanyTeamId());
+		insuranceRespondContainer.addAll(insurqnceRequest.queryInsurance(insuranceRespond));
 	}
 }

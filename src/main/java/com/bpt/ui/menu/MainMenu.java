@@ -133,7 +133,8 @@ public final class MainMenu extends CustomComponent {
 		initUser();
 
 		MainUI.getEventBus().register(this);
-		
+
+		//存到到UI中，部分界面查询数据可以将它作为条件。
 		UI.getCurrent().setData(this);
 	}
 
@@ -502,8 +503,10 @@ public final class MainMenu extends CustomComponent {
 		return false;
 	}
 
+	// 一级菜单数据：品种超类
 	private CommodityGroup commodityGroup;
 
+	// 二级菜单数据：团队
 	private CompanyTeam companyTeam;
 
 	private void openPhysicalView(CommodityGroup commodityGroup, CompanyTeam companyTeam) {

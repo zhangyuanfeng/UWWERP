@@ -29,15 +29,12 @@ public class NoticeDebetView extends ExtendedBaseView implements BaseView {
 
 	@Autowired
 	private ApplicationContext context;
-	@Autowired
-	private NoticeDebetService noticeDebetService;
 	
 	private NoticeDebetSearch noticeDebetSearch;
 
 	@PostConstruct
 	public void init() {
 		initUI();
-		initData();
 	}
 
 	public void initUI() {

@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetRequest;
 import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetResponse;
 import com.constant.ItemEnum;
 
@@ -17,7 +18,7 @@ public class NoticeDebetSearchService {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
-	public List<NoticeDebetResponse> findNoticeDebetBySql(){
+	public List<NoticeDebetResponse> findNoticeDebetBySql(NoticeDebetRequest noticeDebetRequest){
 		RowMapper<NoticeDebetResponse> rowMappernew = new BeanPropertyRowMapper<>(NoticeDebetResponse.class);
 		String sql = "SELECT nd.id AS debetNoticeId,nd.debet_notice_ref AS debetNoticeRef,it.`name` AS noticeType,"
 				+ "nd.amount AS amount,cp.company_name AS counterParty,"
@@ -26,8 +27,26 @@ public class NoticeDebetSearchService {
 				+ " LEFT JOIN item it ON nd.notice_type = it.id"
 				+ " LEFT JOIN company cp ON nd.counter_party =cp.id"
 				+ " LEFT JOIN `user` us on nd.create_by =us.id"
-				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId() +" order by nd.notice_date desc";		
+				+ " LEFT JOIN ( " + 
+				"	SELECT " + 
+				"		d.dn_id, " + 
+				"		GROUP_CONCAT(DISTINCT CONCAT('[',c.profit_center_id,']') SEPARATOR '/') AS company_team " + 
+				"	FROM " + 
+				"		notice_debet_detail d " + 
+				"	LEFT JOIN contract_invoice i ON i.id = d.invoice_id " + 
+				"	LEFT JOIN contract_invoice_detail id ON id.invoice_id = i.id " + 
+				"	LEFT JOIN contract_cost cc ON cc.id = id.cost_id " + 
+				"	LEFT JOIN contract c ON c.id = cc.contract_id " + 
+				"	GROUP BY d.dn_id " + 
+				")dd ON dd.dn_id = nd.id"
+				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId() ;		
 		
+		//团队
+		sql += " AND dd.company_team like '%["+noticeDebetRequest.getCompanyTeamId()+"]%'";
+		
+		sql += " order by nd.notice_date desc";
+		
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 	

@@ -92,7 +92,6 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
-		lcRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
 		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();

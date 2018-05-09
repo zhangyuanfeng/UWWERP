@@ -21,6 +21,7 @@ import com.bpt.service.PaymentSearchService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -79,10 +80,17 @@ public class PaymentSearch extends CustomComponent {
 	private PaymentRequest paymentRequest = new PaymentRequest();
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
-
+	private MainMenu mainMenu;
 	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
 		this.paymentView = paymentView;
+	}
+	
+	@PostConstruct
+	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
+		initUI();
+		initEvent();
 	}
 
 	public PaymentRequest getPaymentRequest() {
@@ -91,6 +99,7 @@ public class PaymentSearch extends CustomComponent {
 
 	public void updateData() {
 		container.removeAllItems();
+		paymentRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
 		container.addAll(paymentResponses);
 	}
@@ -119,11 +128,7 @@ public class PaymentSearch extends CustomComponent {
 		}
 	}
 
-	@PostConstruct
-	private void init() {
-		initUI();
-		initEvent();
-	}
+
 
 	private void initEvent() {
 		setPaymentRequest.addClickListener(e -> {

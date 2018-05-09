@@ -80,25 +80,25 @@ public class IntentionView extends ExtendedBaseView {
 	private ApplicationContext context;
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-	
+
 	private MainMenu mainMenu;
 
 	private OfferRequest offerRequest = new OfferRequest();
 
-//	public IntentionView(@Autowired ApplicationContext context) {
-//		this.context = context;
-//
-//		contractService = context.getBean(ContractService.class);
-//		contractStatusService = context.getBean(ContractStatusService.class);
-//		contractresourceService = context.getBean(ContractresourceService.class);
-//		historyService = context.getBean(HistoryService.class);
-//		offerService = context.getBean(OfferService.class);
-//		
-//
-//		
-//	}
-//	
-	
+	// public IntentionView(@Autowired ApplicationContext context) {
+	// this.context = context;
+	//
+	// contractService = context.getBean(ContractService.class);
+	// contractStatusService = context.getBean(ContractStatusService.class);
+	// contractresourceService = context.getBean(ContractresourceService.class);
+	// historyService = context.getBean(HistoryService.class);
+	// offerService = context.getBean(OfferService.class);
+	//
+	//
+	//
+	// }
+	//
+
 	@PostConstruct
 	private void init() {
 		offerRequest.setCreateBy(getCurrentUser().getId());
@@ -292,10 +292,9 @@ public class IntentionView extends ExtendedBaseView {
 		}
 	}
 
-	public void refresh() {		
+	public void refresh() {
 		container.removeAllItems();
-		offerRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
-		offerRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
+		offerRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
 		container.addAll(offerResponses);
 	}

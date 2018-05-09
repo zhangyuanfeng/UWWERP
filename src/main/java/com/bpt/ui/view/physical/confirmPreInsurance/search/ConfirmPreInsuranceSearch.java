@@ -114,7 +114,7 @@ public class ConfirmPreInsuranceSearch extends Window {
 	public void sureAfter() {
 		close();
 		ConfirmPreInsuranceView view = (ConfirmPreInsuranceView) UI.getCurrent().getNavigator().getCurrentView();
-		view.search(request);
+		view.refresh();
 	}
 
 	private void initUI() {

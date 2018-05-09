@@ -57,6 +57,9 @@ public class InvoiceSearchService {
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 
+		//团队
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();		
+		
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
 			sql += " and c.role_id = " + request.getRole().getId();
@@ -82,7 +85,7 @@ public class InvoiceSearchService {
 		if (request.getCounterParty() != null)
 			sql += " and ic.id = " + request.getCounterParty().getId();
 		sql += "  GROUP BY ci.id  order by ci.create_time desc";
-
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 	

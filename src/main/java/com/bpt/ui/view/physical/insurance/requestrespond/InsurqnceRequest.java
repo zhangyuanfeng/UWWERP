@@ -45,7 +45,7 @@ public class InsurqnceRequest {
         +"	FROM  insurance  ir"
 	    +" LEFT JOIN contractresource cr ON cr.id=ir.resource_id"
 	    +" LEFT JOIN "
-	    +"    (SELECT c.id,c.operation_user_id,c.contract_id,c.counterparty_id FROM contract c WHERE c.role_id=2) co "
+	    +"    (SELECT c.id,c.operation_user_id,c.contract_id,c.counterparty_id,c.profit_center_id FROM contract c WHERE c.role_id=2) co "
 	    +"        ON co.id=cr.contract_id " 
 	    +" LEFT JOIN user u ON u.id=co.operation_user_id"
 	    +" LEFT JOIN"
@@ -62,55 +62,60 @@ public class InsurqnceRequest {
 	    +"           group by cs.id ) as icc"
 	    +"       on icc.id=ir.insurance_cost_id";
 		
-		if(insuranceRespond!=null){
-			sql+=" where 1=1 ";
-			if(insuranceRespond.getResourceRef()!=null){
-				sql+=" and  cr.resource_ref='"+insuranceRespond.getResourceRef()+"'";
-			}
+		sql += " where 1=1 ";
+		
+		//团队
+		sql += " AND co.profit_center_id = " + insuranceRespond.getCompanyTeamId();		
+		
+		if(insuranceRespond.getResourceRef()!=null){
+			sql+=" and  cr.resource_ref='"+insuranceRespond.getResourceRef()+"'";
+		}
+		if(insuranceRespond.getPreInsurance()!=null) {
 			if(insuranceRespond.getPreInsurance().equals("Yes")){
 				sql+=" and  isnull(cs.insurance_cover_id)=0";
 			}else
 				sql+=" and  isnull(cs.insurance_cover_id)=1";
-			if(insuranceRespond.getContractRef()!=null){
-				sql+=" and  co.contract_id='"+insuranceRespond.getContractRef()+"'";
-			}
-			if(insuranceRespond.getShipName()!=null){
-				sql+=" and  s.name='"+insuranceRespond.getShipName()+"'";
-			}
-			if(insuranceRespond.getTraderTerms()!=null){
-				sql+=" and  ie.name='"+insuranceRespond.getTraderTerms()+"'";
-			}
-			if(insuranceRespond.getCounteryParty()!=null){
-				sql+=" and com.company_code='"+insuranceRespond.getCounteryParty()+"'";
-			}
-			if(insuranceRespond.getInvoiceRef()!=null){
-				sql+=" and icc.invoiceRef like'%"+insuranceRespond.getInvoiceRef()+"%'";
-			}
-			if(insuranceRespond.getUserName()!=null){
-				sql+=" and u.userid ='"+insuranceRespond.getUserName()+"'";
-			}
-			if(insuranceRespond.getInsuranceRef()!=null){
-				sql+=" and ir.insurance_ref ='"+insuranceRespond.getInsuranceRef()+"'";
-			}
-			
-			if(insuranceRespond.getIssueDateFrom()!=null){
-				sql+=" and ir.issue_date >='"+sdf.format(insuranceRespond.getIssueDateFrom())+"'";
-			}
-			if(insuranceRespond.getIssueDateTo()!=null){
-				sql+=" and ir.issue_date <='"+sdf.format(insuranceRespond.getIssueDateTo())+"'";
-			}
-			if(insuranceRespond.getPayDateFrom()!=null){
-				sql+=" and ir.payment_date >='"+sdf.format(insuranceRespond.getPayDateFrom())+"'";
-			}
-			if(insuranceRespond.getPaydateTo()!=null){
-				sql+=" and ir.payment_date <='"+sdf.format(insuranceRespond.getPaydateTo())+"'";
-			}
-			
 		}
+		if(insuranceRespond.getContractRef()!=null){
+			sql+=" and  co.contract_id='"+insuranceRespond.getContractRef()+"'";
+		}
+		if(insuranceRespond.getShipName()!=null){
+			sql+=" and  s.name='"+insuranceRespond.getShipName()+"'";
+		}
+		if(insuranceRespond.getTraderTerms()!=null){
+			sql+=" and  ie.name='"+insuranceRespond.getTraderTerms()+"'";
+		}
+		if(insuranceRespond.getCounteryParty()!=null){
+			sql+=" and com.company_code='"+insuranceRespond.getCounteryParty()+"'";
+		}
+		if(insuranceRespond.getInvoiceRef()!=null){
+			sql+=" and icc.invoiceRef like'%"+insuranceRespond.getInvoiceRef()+"%'";
+		}
+		if(insuranceRespond.getUserName()!=null){
+			sql+=" and u.userid ='"+insuranceRespond.getUserName()+"'";
+		}
+		if(insuranceRespond.getInsuranceRef()!=null){
+			sql+=" and ir.insurance_ref ='"+insuranceRespond.getInsuranceRef()+"'";
+		}
+		
+		if(insuranceRespond.getIssueDateFrom()!=null){
+			sql+=" and ir.issue_date >='"+sdf.format(insuranceRespond.getIssueDateFrom())+"'";
+		}
+		if(insuranceRespond.getIssueDateTo()!=null){
+			sql+=" and ir.issue_date <='"+sdf.format(insuranceRespond.getIssueDateTo())+"'";
+		}
+		if(insuranceRespond.getPayDateFrom()!=null){
+			sql+=" and ir.payment_date >='"+sdf.format(insuranceRespond.getPayDateFrom())+"'";
+		}
+		if(insuranceRespond.getPaydateTo()!=null){
+			sql+=" and ir.payment_date <='"+sdf.format(insuranceRespond.getPaydateTo())+"'";
+		}
+		
+		
 		
 
 		RowMapper<InsuranceRespond> rm = new BeanPropertyRowMapper<InsuranceRespond>(InsuranceRespond.class);		
-		logger.debug(sql);
+		//logger.debug(sql);
 		
 		return query.query(sql, rm);
 

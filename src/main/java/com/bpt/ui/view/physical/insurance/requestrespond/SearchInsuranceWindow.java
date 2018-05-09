@@ -379,7 +379,7 @@ public class SearchInsuranceWindow extends Window{
 	public void sureAfter() {
 		close();
 		InsuranceSearch view = (InsuranceSearch) UI.getCurrent().getNavigator().getCurrentView();
-		view.search(insuranceRespond);
+		view.refresh();
 	}
 
 

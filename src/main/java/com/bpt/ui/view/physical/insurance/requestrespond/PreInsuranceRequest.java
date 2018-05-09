@@ -17,6 +17,16 @@ public class PreInsuranceRequest {
 	private Date createDateFrom;
 	private Date createDateTo;
 	
+	private Integer companyTeamId;
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+	
 	public Date getCreateDateFrom() {
 		return createDateFrom;
 	}

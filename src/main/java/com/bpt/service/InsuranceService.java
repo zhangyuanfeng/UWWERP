@@ -59,6 +59,9 @@ public class InsuranceService {
 				+ " LEFT JOIN (SELECT e.link_id	FROM email_log e where e.link_type = 'Insurance' GROUP BY e.link_id) e ON e.link_id = r.id"
 				+ " WHERE c.role_id = 1";
 
+		//团队
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();		
+		
 		if (request.getResourceRef() != null && !request.getResourceRef().equals(""))
 			sql += " AND r.resource_ref like '%" + request.getResourceRef() + "%'";
 
@@ -93,6 +96,7 @@ public class InsuranceService {
 			sql += " AND ins.issue_date <= '" + dateFormater.format(request.getInsuranceIssueDateTo()) + "'";
 
 		RowMapper<VesselInsuranceResponse> rowMapper = new BeanPropertyRowMapper<>(VesselInsuranceResponse.class);
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMapper);
 
 	}

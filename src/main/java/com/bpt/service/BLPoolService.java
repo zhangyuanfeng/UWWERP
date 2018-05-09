@@ -75,13 +75,15 @@ public class BLPoolService {
 				+ " ON bm.bl_transfer_id = b.id GROUP BY bm.lading_bill_id) bt ON bt.lading_bill_id = bp.bl_id"
 				+ " LEFT JOIN user ou ON ou.id = bp.operator_user_id"
 				+ " WHERE 1=1 ";
+		//团队
+		sql += " AND cc.profit_center_id = " + bLPoolRequest.getCompanyTeamId();		
 
 		if (bLPoolRequest.getStatus() != null) {
 			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
 		}
 		
 		sql += " Order By bp.create_date desc ";
-
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 

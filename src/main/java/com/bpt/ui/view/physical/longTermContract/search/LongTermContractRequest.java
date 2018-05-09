@@ -49,17 +49,7 @@ public class LongTermContractRequest {
 
 	private String additionalRemarks;
 
-	private Integer commodityGroupId;
-
 	private Integer companyTeamId;
-
-	public Integer getCommodityGroupId() {
-		return commodityGroupId;
-	}
-
-	public void setCommodityGroupId(Integer commodityGroupId) {
-		this.commodityGroupId = commodityGroupId;
-	}
 
 	public Integer getCompanyTeamId() {
 		return companyTeamId;

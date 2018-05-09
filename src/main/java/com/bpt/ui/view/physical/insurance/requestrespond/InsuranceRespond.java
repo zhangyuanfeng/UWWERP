@@ -49,6 +49,17 @@ public class InsuranceRespond {
 	//查询付款日(from..to..)
 	private Date payDateFrom;
 	private Date paydateTo;
+	
+	private Integer companyTeamId;
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+	
 	public Integer getInsuranceId() {
 		return insuranceId;
 	}

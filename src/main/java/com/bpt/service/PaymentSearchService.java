@@ -54,6 +54,9 @@ public class PaymentSearchService {
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = 22  or um.team_id = 23  or um.team_id = 24  or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 		
+		//团队
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();		
+		
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
 			sql += " and cc.resourceRef like '%" + request.getResourceRef() + "%'";
@@ -83,6 +86,7 @@ public class PaymentSearchService {
 		
 		sql += " ORDER BY p.create_time DESC";
 
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 	public List<ResourceResponse> findResourceBySql(Integer paymentId) {

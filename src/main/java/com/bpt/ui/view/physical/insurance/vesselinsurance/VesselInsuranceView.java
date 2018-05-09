@@ -11,6 +11,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.constant.StringConstants;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -36,9 +37,12 @@ public class VesselInsuranceView extends CustomComponent {
 	private VesselInsuranceRequest request = new VesselInsuranceRequest();
 	private BeanItemContainer<VesselInsuranceResponse> vesselInsuranceContainer;
 	private Button searchBtn;
+	
+	private MainMenu mainMenu;
 
 	@PostConstruct
 	public void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -127,6 +131,7 @@ public class VesselInsuranceView extends CustomComponent {
 
 	public void refresh() {
 		vesselInsuranceContainer.removeAllItems();
+		request.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		vesselInsuranceContainer.addAll(insuranceService.findByVesselInsuranceRequest(request));
 	}
 

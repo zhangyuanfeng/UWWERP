@@ -44,6 +44,16 @@ public class InvoiceRequest {
 	// paymentRole
 	private Item paymentRole;
 
+	private Integer companyTeamId;
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+
 	public Item getRole() {
 		return role;
 	}

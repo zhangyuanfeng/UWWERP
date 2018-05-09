@@ -32,6 +32,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.finance.blpool.BLPoolRequest;
 import com.bpt.ui.view.finance.blpool.BLPoolResponse;
@@ -111,9 +112,12 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 	private String counterparty;
 	private List<Ladingbill> blList;
+	private MainMenu mainMenu;
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
+		
 		setSizeFull();
 
 		// 主布局
@@ -382,6 +386,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 	public void refreshData() {
 		container.removeAllItems();
+		bLPoolRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		container.addAll(bLPoolService.findByBLPoolRequest(bLPoolRequest));
 	}
 

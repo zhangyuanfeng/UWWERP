@@ -20,6 +20,7 @@ import com.bpt.service.ShipService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
@@ -56,9 +57,12 @@ public class PreInsuranceSearch extends CustomComponent {
 	private PreInsuranceRequest preInsuranceRequest = new PreInsuranceRequest();
 
 	private ErpPagedFilterTable<IndexedContainer> table;
+	
+	private MainMenu mainMenu;
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -142,7 +146,7 @@ public class PreInsuranceSearch extends CustomComponent {
 		// 控制排序，与字段
 		table.setVisibleColumns("resourceRef", "vesselName", "insuranceCover", "insuredAmount", "preInsuranced",
 				"createDate", "action");
-		updateData();
+		
 		return table;
 	}
 
@@ -161,8 +165,9 @@ public class PreInsuranceSearch extends CustomComponent {
 	}
 
 	public void updateData() {
+		preInsuranceRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		List<PreInsuranceResponse> responses = preInsuranceSearchService.queryPreInsurance(preInsuranceRequest);
-
+		
 		container.removeAllItems();
 		container.addAll(responses);
 	}

@@ -100,7 +100,6 @@ public class CostSearch extends CustomComponent {
 	}
 
 	public void updateData() {
-		costRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
 		costRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
 		container.removeAllItems();

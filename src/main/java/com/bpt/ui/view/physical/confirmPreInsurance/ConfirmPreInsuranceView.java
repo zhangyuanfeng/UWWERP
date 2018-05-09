@@ -13,6 +13,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
@@ -42,10 +43,13 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 	@Autowired
 	private PreInsuranceSearchService preInsuranceSearchService;
 	
+	private MainMenu mainMenu;
+	
 	private ConfirmPreInsuranceRequest confirmPreInsuranceRequest = new ConfirmPreInsuranceRequest();
 	
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -120,7 +124,6 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		// 控制排序，与字段
 		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "insuredAmount", "action");
 
-		refresh();
 		return table;
 	}
 
@@ -136,11 +139,9 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 
 	public void refresh() {
 		container.removeAllItems();
+		confirmPreInsuranceRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		container.addAll(preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest));
 	}
 	
-	public void search(ConfirmPreInsuranceRequest confirmPreInsuranceRequest) {
-		container.removeAllItems();
-		container.addAll(preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest));
-	}
+
 }

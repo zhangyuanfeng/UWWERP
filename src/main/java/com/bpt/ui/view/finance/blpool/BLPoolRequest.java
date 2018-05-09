@@ -10,6 +10,16 @@ public class BLPoolRequest {
 
 	private String bLRef;
 
+	private Integer companyTeamId;
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+
 	public Item getStatus() {
 		return status;
 	}

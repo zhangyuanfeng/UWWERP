@@ -40,6 +40,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
@@ -114,7 +115,8 @@ public class InvoiceSearch extends CustomComponent {
 
 	private TableExport tableExport;
 	private ErpPagedFilterTable<IndexedContainer> table;
-
+	private MainMenu mainMenu;
+	
 	public InvoiceSearch(Item role, InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
 		this.invoiceView = invoiceView;
@@ -122,6 +124,7 @@ public class InvoiceSearch extends CustomComponent {
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -489,6 +492,7 @@ public class InvoiceSearch extends CustomComponent {
 	}
 
 	public void updateData() {
+		invoiceRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);

@@ -27,6 +27,15 @@ public class VesselInsuranceRequest {
 
 	private Date insuranceIssueDateFrom;
 	private Date insuranceIssueDateTo;
+	private Integer companyTeamId;
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
 
 	public String getResourceRef() {
 		return resourceRef;

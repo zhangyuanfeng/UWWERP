@@ -216,7 +216,6 @@ public class LongTermContractView extends ExtendedBaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		longTermContractRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
 		longTermContractRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
 	}

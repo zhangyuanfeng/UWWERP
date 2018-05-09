@@ -30,43 +30,47 @@ public class PreInsuranceSearchService {
 				+ "p.create_date createDate "
 				+ "from pre_insurance p "
 				+ "left outer join contractresource cr on cr.id = p.resource_id "
+				+ "LEFT JOIN contract cc ON cc.id = cr.contract_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join item c on c.id = p.insurance_cover_id "
 //				+ "left outer join user uc on uc.id = p.create_by "
 				+ "where 1=1 and c.`name`!='No Insurance' ";
-
-		if (request != null) {
-			if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
-				sql += "and cr.resource_ref like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
-			}
-			if (request.getVessel() != null && request.getVessel().getName() != null) {
-				sql += "and s.name like '%" + request.getVessel().getName() + "%' ";
-			} 
-			if (request.getInsuranceCover() != null && request.getInsuranceCover().getName() != null) {
-				sql += "and c.name like '%" + request.getInsuranceCover().getName() + "%' ";
-			}
-			if (request.getInsuredAmountFrom() != null) {
-				sql += " and p.insured_amount >= " + request.getInsuredAmountFrom() + " ";
-			}
-			if (request.getInsuredAmountTo() != null) {
-				sql += " and p.insured_amount <= " + request.getInsuredAmountTo() + " ";
-			}
-			if (!StringUtils.isTrimEmpty(request.getPreInsuranced())) {
-				sql += "and p.pre_insuranced = '" + StringUtils.trimSpaces(request.getPreInsuranced()) + "' ";
-			} else {
-				if (request.getPreInsuranced() != null) {
-					sql += "and (p.pre_insuranced is null or p.pre_insuranced='') ";
-				}
-			}
-			if (request.getCreateDateFrom() != null) {
-				sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";
-			}
-			if (request.getCreateDateTo() != null) {
-				sql += "and p.create_date <='" + sdf.format(request.getCreateDateTo()) + "'";
+		//团队
+		sql += " AND cc.profit_center_id = " + request.getCompanyTeamId()+" ";		
+		
+		if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
+			sql += "and cr.resource_ref like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
+		}
+		if (request.getVessel() != null && request.getVessel().getName() != null) {
+			sql += "and s.name like '%" + request.getVessel().getName() + "%' ";
+		} 
+		if (request.getInsuranceCover() != null && request.getInsuranceCover().getName() != null) {
+			sql += "and c.name like '%" + request.getInsuranceCover().getName() + "%' ";
+		}
+		if (request.getInsuredAmountFrom() != null) {
+			sql += " and p.insured_amount >= " + request.getInsuredAmountFrom() + " ";
+		}
+		if (request.getInsuredAmountTo() != null) {
+			sql += " and p.insured_amount <= " + request.getInsuredAmountTo() + " ";
+		}
+		if (!StringUtils.isTrimEmpty(request.getPreInsuranced())) {
+			sql += "and p.pre_insuranced = '" + StringUtils.trimSpaces(request.getPreInsuranced()) + "' ";
+		} else {
+			if (request.getPreInsuranced() != null) {
+				sql += "and (p.pre_insuranced is null or p.pre_insuranced='') ";
 			}
 		}
+		if (request.getCreateDateFrom() != null) {
+			sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";
+		}
+		if (request.getCreateDateTo() != null) {
+			sql += "and p.create_date <='" + sdf.format(request.getCreateDateTo()) + "'";
+		}
+	
 
 		RowMapper<PreInsuranceResponse> rm = new BeanPropertyRowMapper<PreInsuranceResponse>(PreInsuranceResponse.class);
+		
+		//System.out.println(sql);
 		return query.query(sql, rm);
 	}
 	
@@ -84,6 +88,7 @@ public class PreInsuranceSearchService {
 				+ ") pr "
 				+ "left outer join pre_insurance p on p.id = pr.id "
 				+ "left outer join contractresource cr ON cr.id = p.resource_id "
+				+ "LEFT OUTER JOIN contract c ON c.id = cr.contract_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join ("
 					+ "SELECT MAX(cr.id) resourceId, MAX(cr.resource_ref) resourceRef, MAX(itm.name) incoterms, "
@@ -97,37 +102,40 @@ public class PreInsuranceSearchService {
 					+ "GROUP BY CONCAT(cr.id,'_', cp.id) "
 				+ ") r on r.resourceId = p.resource_id "
 				+ "where 1=1 ";
-
-		if (request != null) {
-			if (request.getVessel() != null && request.getVessel().getName() != null) {
-				sql += "and s.name like '%" + request.getVessel().getName() + "%' ";
-			} 
-			if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
-				sql += "and r.resourceRef like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
-			}
-			if (!StringUtils.isTrimEmpty(request.getSellContractRef())) {
-				sql += "and r.sellContractRef like '%" + StringUtils.trimSpaces(request.getSellContractRef()) + "%' ";
-			}
-			if (request.getIncoterms() != null && request.getIncoterms().getName() != null) {
-				sql += "and r.incoterms like '%" + request.getIncoterms().getName() + "%' ";
-			} 
-			if (request.getInsuredAmountFrom() != null) {
-				sql += " and p.p.insured_amount >= " + request.getInsuredAmountFrom() + " ";
-			}
-			if (request.getInsuredAmountTo() != null) {
-				sql += " and p.p.insured_amount <= " + request.getInsuredAmountTo() + " ";
-			}
-			if (request.getCreateDateFrom() != null) {
-				sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";
-			}
-			if (request.getCreateDateTo() != null) {
-				sql += "and p.create_date <='" + sdf.format(request.getCreateDateTo()) + "'";
-			}
+		
+		//团队
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId()+ " ";		
+		
+		if (request.getVessel() != null && request.getVessel().getName() != null) {
+			sql += "and s.name like '%" + request.getVessel().getName() + "%' ";
+		} 
+		if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
+			sql += "and r.resourceRef like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
 		}
+		if (!StringUtils.isTrimEmpty(request.getSellContractRef())) {
+			sql += "and r.sellContractRef like '%" + StringUtils.trimSpaces(request.getSellContractRef()) + "%' ";
+		}
+		if (request.getIncoterms() != null && request.getIncoterms().getName() != null) {
+			sql += "and r.incoterms like '%" + request.getIncoterms().getName() + "%' ";
+		} 
+		if (request.getInsuredAmountFrom() != null) {
+			sql += " and p.p.insured_amount >= " + request.getInsuredAmountFrom() + " ";
+		}
+		if (request.getInsuredAmountTo() != null) {
+			sql += " and p.p.insured_amount <= " + request.getInsuredAmountTo() + " ";
+		}
+		if (request.getCreateDateFrom() != null) {
+			sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";
+		}
+		if (request.getCreateDateTo() != null) {
+			sql += "and p.create_date <='" + sdf.format(request.getCreateDateTo()) + "'";
+		}
+		
 
 		RowMapper<ConfirmPreInsuranceResponse> rm = 
 				new BeanPropertyRowMapper<ConfirmPreInsuranceResponse>(ConfirmPreInsuranceResponse.class);
 		
+		//System.out.println(sql);
 		return query.query(sql, rm);
 	}
 }

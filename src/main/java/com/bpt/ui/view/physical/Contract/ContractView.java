@@ -552,7 +552,6 @@ public class ContractView extends ExtendedBaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		contractRespond.setCommodityGroupId(mainMenu.getCommodityGroupId());
 		contractRespond.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
 		container.addAll(respondOfferList);
