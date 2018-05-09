@@ -27,6 +27,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FinPostingLog;
 import com.bpt.fin.integration.exception.FinIntegrationDocTypeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationInvTypeNotDefinedException;
+import com.bpt.fin.integration.exception.FinIntegrationInvoiceOffsetLinkedInvoiceNullExpcetion;
 import com.bpt.fin.integration.exception.FinIntegrationOppositeAccountCodeNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
@@ -253,7 +254,11 @@ public class InvPostingEntryService {
 						
 						boolean chk = false;
 						for(ContractInvoice other : otherLinkedInvs){
-							 chk = chk||checkIfAppearInOthers(offsetInv.getLinkContractInvoice(), other);
+							
+							if(offsetInv.getLinkContractInvoice()== null) {
+								throw new FinIntegrationInvoiceOffsetLinkedInvoiceNullExpcetion();
+							}
+							chk = chk||checkIfAppearInOthers(offsetInv.getLinkContractInvoice(), other);
 						}
 						if(chk){
 							rmInvs.add(offsetInv);
@@ -300,7 +305,7 @@ public class InvPostingEntryService {
 				
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					//| FinIntegrationReveralInvNotPostedBeforeException
-					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException e) {
+					| FinIntegrationInvTypeNotDefinedException | FinIntegrationDocTypeNotDefinedException | FinIntegrationOppositeAccountCodeNotDefinedException | FinIntegrationInvoiceOffsetLinkedInvoiceNullExpcetion e) {
 				d.setPostFlag(e.getErrorCode());
 			} catch (NoSuchMethodException | SecurityException ex){
 				d.setPostFlag(PostFlagConst.UNDEFINED);
@@ -334,7 +339,6 @@ public class InvPostingEntryService {
 	
 	private boolean checkIfAppearInOthers(ContractInvoice searchInvoice, ContractInvoice otherInvs){
 		boolean ret = false;
-		
 		if(searchInvoice.getId().equals(otherInvs.getId())){
 			ret = true;
 		}else if(cioSvc.findByContractInvoice(otherInvs).size()==0){
