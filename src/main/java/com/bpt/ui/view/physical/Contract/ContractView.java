@@ -6,6 +6,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
@@ -76,9 +79,9 @@ public class ContractView extends ExtendedBaseView {
 	public final static String CONTRACT_VIEW = "contractView";
 
 	private BeanItemContainer<ContractRespond> container;
-
+	@Autowired
 	private ContractService contractService;
-
+	@Autowired
 	private ContractStatusService contractStatusService;
 	@Autowired
 	private ContractresourceService contractresourceService;
@@ -92,7 +95,7 @@ public class ContractView extends ExtendedBaseView {
 	private HistoryService historyService;
 
 	private MenuBar status;
-
+	@Autowired
 	private ApplicationContext context;
 	@Autowired
 	private ContractRequest contractRequest;
@@ -104,14 +107,13 @@ public class ContractView extends ExtendedBaseView {
 	private TableExport tableExport;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
-	public ContractView(@Autowired ApplicationContext context) {
-		this.context = context;
-		contractService = context.getBean(ContractService.class);
-		contractStatusService = context.getBean(ContractStatusService.class);
-		contractRequest = context.getBean(ContractRequest.class);
-		historyService = context.getBean(HistoryService.class);
+	
+	private MainMenu mainMenu;
+	
+	@PostConstruct
+	private void initView() {
 		contractRespond.setCreateBy(getCurrentUser().getId());
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		init();
 		initEvent();
 	}
@@ -550,10 +552,12 @@ public class ContractView extends ExtendedBaseView {
 
 	public void refresh() {
 		container.removeAllItems();
+		contractRespond.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		contractRespond.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
 		container.addAll(respondOfferList);
-
 	}
+		
 
 	private CssLayout buildMenuBar() {
 		// 工具条布局
@@ -692,11 +696,7 @@ public class ContractView extends ExtendedBaseView {
 		return ActionLayout;
 	}
 
-	public void search(ContractRespond contractRespond) {
-		container.removeAllItems();
-		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
-		container.addAll(respondOfferList);
-	}
+	
 
 	
 

@@ -406,15 +406,6 @@ public class IntentionView extends ExtendedBaseView {
 		return ActionLayout;
 	}
 
-	public void search(OfferRequest offerRequest) {
-		container.removeAllItems();
-		offerRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
-		offerRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
-		List<OfferResponse> offerResponses = offerService.queryOffer(offerRequest);
-		container.addAll(offerResponses);
-
-	}
-
 	@Override
 	public String getPathName() {
 		return "Offer Book";

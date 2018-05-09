@@ -21,6 +21,8 @@ public class LongTermContractSearchService {
 	private JdbcTemplate jdbcTemplate;
 	
 	private static final Logger logger = LoggerFactory.getLogger(LongTermContractSearchService.class);
+	
+	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 
 	public List<LongTermContractResponse> findLongTermContractBySql(LongTermContractRequest request) {
 		RowMapper<LongTermContractResponse> rowMappernew = new BeanPropertyRowMapper<LongTermContractResponse>(LongTermContractResponse.class);
@@ -40,9 +42,15 @@ public class LongTermContractSearchService {
 				+ "LEFT JOIN item q ON ltc.quantity_unit = q.id "
 				+ "LEFT JOIN company r ON ltc.regard_as_id = r.id "
 				+ "LEFT JOIN company s ON ltc.counterparty = s.id "
+				+ "LEFT JOIN (SELECT r.long_term_contract_id, g.commodity_group_id FROM long_term_contract_commodity r "
+				+ "LEFT JOIN commodity m ON m.id = r.commodity_id LEFT JOIN commodity_group_item_mapping g ON g.item_id= m.group_id " 
+				+ "GROUP BY r.long_term_contract_id)cr ON cr.long_term_contract_id = ltc.id "
 				+ "WHERE 1 = 1 ";
 
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+		//团队、品种
+		sql += " AND ltc.int_bu = " + request.getCompanyTeamId();
+		
+		sql += " AND ( cr.commodity_group_id IS NULL OR  cr.commodity_group_id = " + request.getCommodityGroupId() + ") ";
 		
 		// 添加搜索条件
 		if (!StringUtils.isTrimEmpty(request.getLtContractRef()))
@@ -93,7 +101,6 @@ public class LongTermContractSearchService {
 			sql += "and ltc.additional_remarks = '%" + StringUtils.trimSpaces(request.getAdditionalRemarks()) + "%' ";
 		
 		logger.debug(sql);
-		
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

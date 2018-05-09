@@ -42,8 +42,8 @@ public class ContractRequest {
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
 				+ " select r.contract_id, group_concat(r.rmb_sales separator '/') as rmbSales , group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
 				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan,r.laycan_start_date as laycanFromDate"
-				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
-				+ " left join country cu on cu.id= m.country_id "
+				+ " ,g.commodity_group_id from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
+				+ " left join country cu on cu.id= m.country_id LEFT JOIN commodity_group_item_mapping g ON g.item_id= m.group_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
 		sql += " WHERE ( c.trader_id = '" + contractRespond.getCreateBy().toString() + "' OR "
@@ -52,13 +52,16 @@ public class ContractRequest {
 
 		sql += " AND (cs.status_name like 'Contract%')";
 
-		String sqql = "";
+		//团队、品种
+		sql += " AND c.profit_center_id = " + contractRespond.getCompanyTeamId();
+		
+		sql += " AND ( cr.commodity_group_id IS NULL OR  cr.commodity_group_id = " + contractRespond.getCommodityGroupId() + ")";
+		
 
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (contractRespond.getLaycanFromDate() != null) {
-			sqql = " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_start_date>='"
-					+ sdf.format(contractRespond.getLaycanFromDate()) + "'" + " GROUP BY r.contract_id ) ";
-			sql = sql + sqql;
+			sql = sql+ " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_start_date>='"
+					+ sdf.format(contractRespond.getLaycanFromDate()) + "'" + " GROUP BY r.contract_id ) ";			
 		}
 		// 查装期to
 		if (contractRespond.getLaycanToDate() != null) {
@@ -121,6 +124,7 @@ public class ContractRequest {
 
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		//System.out.println(sql);
 		return query.query(sql, rm);
 
 	}

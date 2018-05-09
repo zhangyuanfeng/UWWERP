@@ -141,7 +141,7 @@ public class SearchOfferWindow extends Window {
 	public void sureAfter() {
 		close();
 		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-		view.search(offerRequest);
+		view.refresh();;
 	}
 
 	public GridLayout buildGrid() {

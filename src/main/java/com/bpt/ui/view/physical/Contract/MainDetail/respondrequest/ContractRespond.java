@@ -81,6 +81,26 @@ public class ContractRespond {
 
 	private String rmbSales;
 
+	private Integer commodityGroupId;
+
+	private Integer companyTeamId;
+
+	public Integer getCommodityGroupId() {
+		return commodityGroupId;
+	}
+
+	public void setCommodityGroupId(Integer commodityGroupId) {
+		this.commodityGroupId = commodityGroupId;
+	}
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+
 	public String getRmbSales() {
 		return rmbSales;
 	}

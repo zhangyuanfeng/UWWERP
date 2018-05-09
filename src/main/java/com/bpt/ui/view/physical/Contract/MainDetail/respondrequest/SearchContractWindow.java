@@ -269,7 +269,7 @@ public class SearchContractWindow extends Window {
 	public void sureAfter() {
 		close();
 		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-		view.search(contractRespond);
+		view.refresh();;
 	}
 
 	public GridLayout buildGrid() {

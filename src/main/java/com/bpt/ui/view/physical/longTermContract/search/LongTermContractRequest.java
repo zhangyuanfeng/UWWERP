@@ -44,10 +44,30 @@ public class LongTermContractRequest {
 	private Item quantityUnit;
 	// 实际买家/等同效力方
 	private Company regardAs;
-	
+
 	private String counterpartyRef;
-	
+
 	private String additionalRemarks;
+
+	private Integer commodityGroupId;
+
+	private Integer companyTeamId;
+
+	public Integer getCommodityGroupId() {
+		return commodityGroupId;
+	}
+
+	public void setCommodityGroupId(Integer commodityGroupId) {
+		this.commodityGroupId = commodityGroupId;
+	}
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
 
 	public String getLtContractRef() {
 		return ltContractRef;
@@ -200,7 +220,7 @@ public class LongTermContractRequest {
 	public void setAdditionalRemarks(String additionalRemarks) {
 		this.additionalRemarks = additionalRemarks;
 	}
-	
+
 	public void clear() {
 		this.ltContractRef = null;
 		this.intBu = null;

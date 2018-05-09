@@ -46,7 +46,7 @@ public class OfferService {
 		sql += " AND ( c.trader_id = '" + offerRequest.getCreateBy().toString() + "' OR "
 				+ offerRequest.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center) ) ";
-		//
+		//团队、品种
 		sql += " AND c.profit_center_id = " + offerRequest.getCompanyTeamId();
 		
 		sql += " AND ( cr.commodity_group_id IS NULL OR  cr.commodity_group_id = " + offerRequest.getCommodityGroupId() + ")";
@@ -92,7 +92,7 @@ public class OfferService {
 		sql = sql + " ORDER BY c.create_time DESC";
 
 		RowMapper<OfferResponse> rm = new BeanPropertyRowMapper<>(OfferResponse.class);
-		System.out.println(sql);
+		//System.out.println(sql);
 		return query.query(sql, rm);
 	}
 

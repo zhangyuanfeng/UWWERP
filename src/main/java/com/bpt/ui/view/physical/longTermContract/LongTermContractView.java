@@ -3,6 +3,8 @@ package com.bpt.ui.view.physical.longTermContract;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -14,6 +16,7 @@ import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractAddView;
@@ -51,30 +54,28 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class LongTermContractView extends ExtendedBaseView {
 
 	public final static String LONGTERMCONTRACT_VIEW = "longTermContractView";
-
+	@Autowired
 	private ApplicationContext context;
 	private BeanItemContainer<LongTermContractResponse> container;
 
 	private MenuBar status;
 	private Button searchBtn;
 	private Button addLongTermContract;
-
+	@Autowired
 	private LongTermContractService longTermContractService;
+	@Autowired
 	private LongTermContractSearchService longTermContractSearchService;
+	@Autowired
 	private ContractStatusService contractStatusService;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private TableExport tableExport;
 
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
-
-	public LongTermContractView(@Autowired ApplicationContext context) {
-		this.context = context;
-
-		longTermContractService = context.getBean(LongTermContractService.class);
-		longTermContractSearchService = context.getBean(LongTermContractSearchService.class);
-		contractStatusService = context.getBean(ContractStatusService.class);
-
+	private MainMenu mainMenu;
+	@PostConstruct
+	private void initView() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -215,6 +216,8 @@ public class LongTermContractView extends ExtendedBaseView {
 
 	public void refresh() {
 		container.removeAllItems();
+		longTermContractRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		longTermContractRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		container.addAll(longTermContractSearchService.findLongTermContractBySql(longTermContractRequest));
 	}
 
