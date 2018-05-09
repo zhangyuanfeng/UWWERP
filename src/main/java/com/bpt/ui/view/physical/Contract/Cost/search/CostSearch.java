@@ -27,6 +27,7 @@ import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
@@ -86,7 +87,9 @@ public class CostSearch extends CustomComponent {
 	private ConfirmButton costCancel;
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private CostRequest costRequest = new CostRequest();
-
+	private MainMenu mainMenu;
+	
+	
 	public CostSearch(Item costRole, CostView costView) {
 		costRequest.setCostRole(costRole);
 		this.costView = costView;
@@ -97,6 +100,8 @@ public class CostSearch extends CustomComponent {
 	}
 
 	public void updateData() {
+		costRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		costRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
 		container.removeAllItems();
 		container.addAll(costResponses);
@@ -111,6 +116,7 @@ public class CostSearch extends CustomComponent {
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}
@@ -365,9 +371,7 @@ public class CostSearch extends CustomComponent {
 			}
 		}
 
-		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
-		container.removeAllItems();
-		container.addAll(costResponses);
+		updateData();
 	}
 
 	private CssLayout buildMenuBar() {

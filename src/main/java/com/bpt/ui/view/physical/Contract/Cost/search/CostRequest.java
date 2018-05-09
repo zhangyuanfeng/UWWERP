@@ -41,6 +41,26 @@ public class CostRequest {
 	// 进口、出口
 	private Item costRole;
 
+	private Integer commodityGroupId;
+
+	private Integer companyTeamId;
+
+	public Integer getCommodityGroupId() {
+		return commodityGroupId;
+	}
+
+	public void setCommodityGroupId(Integer commodityGroupId) {
+		this.commodityGroupId = commodityGroupId;
+	}
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
+
 	public Item getStatus() {
 		return status;
 	}

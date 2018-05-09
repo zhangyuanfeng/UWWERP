@@ -21,6 +21,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.NumberLabel;
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
@@ -77,6 +78,7 @@ public class LCPanel extends CustomComponent {
 	private MenuBar statusMenuBar;
 	private TableExport tableExport;
 	private Item lcRole;
+	private MainMenu mainMenu;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 
@@ -90,6 +92,8 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
+		lcRequest.setCommodityGroupId(mainMenu.getCommodityGroupId());
+		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
@@ -97,6 +101,7 @@ public class LCPanel extends CustomComponent {
 
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
 	}

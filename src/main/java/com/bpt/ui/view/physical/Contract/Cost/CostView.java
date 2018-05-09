@@ -33,7 +33,7 @@ public class CostView extends ExtendedBaseView implements CostRefresh {
 	@PostConstruct
 	private void init() {
 		initUI();
-		initDate();
+		//initDate();
 	}
 
 	private void initUI() {

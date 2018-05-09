@@ -70,7 +70,9 @@ public class LCService {
 						+ " minpd.importProvInvPmtDueDate AS importProvInvPmtDueDate, "
 						+ " group_concat(lrm.provisional_price SEPARATOR '/' ) AS provisional_price, "
 						+ " group_concat( cm.`name` SEPARATOR '/') AS commodity_name, c.contract_id, c.payment_due_date, c.payment_term_id, "
-						+ "	ct.team_name, ct.id, u.userid,c.id as contractId, c.trader_id,c.profit_center_id,c.cost_center FROM lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
+						+ "	ct.team_name, ct.id, u.userid,c.id as contractId, c.trader_id,c.profit_center_id,c.cost_center,"
+						+ "GROUP_CONCAT(DISTINCT CONCAT(c.profit_center_id, ',', g.commodity_group_id) SEPARATOR '/') AS company_team_commodity_group "
+						+ " FROM lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
 						+ "	LEFT JOIN contractresource cont ON cont.id = cr.counterparty_resource 	"
 						+ " LEFT JOIN "
 						+" (select icimv.contract_id as cid,min(cp.payment_due_date) as importProvInvPmtDueDate "
@@ -80,7 +82,7 @@ public class LCService {
 						+" JOIN contract_payment_detail cpd on cpd.contract_invoice_id = ci.id "
 						+" JOIN contract_payment cp on cp.id = cpd.payment_id and cp.payment_status in (36,37,38,246) "
 						+" group by icimv.contract_id) minpd on minpd.cid = cont.contract_id" 
-						+ " LEFT JOIN commodity cm ON cm.id = cr.commodity_id "
+						+ " LEFT JOIN commodity cm ON cm.id = cr.commodity_id LEFT JOIN commodity_group_item_mapping g ON g.item_id = cm.group_id "
 						+ "	LEFT JOIN contract c on c.id = cr.contract_id "
 						+ "	LEFT JOIN company_team ct ON ct.id = c.cost_center "
 						+ "	LEFT JOIN `user` u ON u.id = c.operation_user_id  "
@@ -106,7 +108,9 @@ public class LCService {
 		sql.append(" AND ( AResourceR.contractId is null OR AResourceR.trader_id = '" + getCurrentUser().getId() + "' OR "
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = AResourceR.profit_center_id or team_id = AResourceR.cost_center ) ) ");
-
+		
+		sql.append(" AND (AResourceR.company_team_commodity_group is NULL OR AResourceR.company_team_commodity_group like '%"
+				+request.getCompanyTeamId()+","+request.getCommodityGroupId()+"%') ");
 		
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {
@@ -184,6 +188,8 @@ public class LCService {
 		}
 
 		sql.append(" order by letterofcredit.create_time desc ");
+		
+		//System.out.println(sql.toString());
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 

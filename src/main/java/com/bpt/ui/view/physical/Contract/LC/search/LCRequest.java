@@ -47,17 +47,36 @@ public class LCRequest {
 	private CompanyTeam group;
 	// 品名
 	private Commodity commodity;
-	//最迟付款日期 DUE DATE
+	// 最迟付款日期 DUE DATE
 	private Date dueDate;
 
-	//到单状态 Documents presentation status
+	// 到单状态 Documents presentation status
 	private String docPresentationStatus;
 	private Date documentsPresentationDate;
-	
+
 	private Item lcRole;
 
 	private String imported;
-	
+
+	private Integer commodityGroupId;
+
+	private Integer companyTeamId;
+
+	public Integer getCommodityGroupId() {
+		return commodityGroupId;
+	}
+
+	public void setCommodityGroupId(Integer commodityGroupId) {
+		this.commodityGroupId = commodityGroupId;
+	}
+
+	public Integer getCompanyTeamId() {
+		return companyTeamId;
+	}
+
+	public void setCompanyTeamId(Integer companyTeamId) {
+		this.companyTeamId = companyTeamId;
+	}
 
 	public Date getDocumentsPresentationDate() {
 		return documentsPresentationDate;
@@ -98,7 +117,6 @@ public class LCRequest {
 	public void setImported(String imported) {
 		this.imported = imported;
 	}
-
 
 	public String getLcstatus() {
 		return lcstatus;

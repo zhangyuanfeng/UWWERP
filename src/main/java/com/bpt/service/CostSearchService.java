@@ -31,6 +31,8 @@ public class CostSearchService {
 				+ " FROM contract_cost AS cc" + " LEFT JOIN item AS si ON cc.cost_status = si.id"
 				+ " LEFT JOIN item AS ti ON cc.cost_type = ti.id" + " LEFT JOIN item AS pi ON cc.payment_role = pi.id"
 				+ " LEFT JOIN contractresource AS r ON cc.contractresource_id = r.id"
+				+ " LEFT JOIN commodity m ON m.id = r.commodity_id"
+				+ " LEFT JOIN commodity_group_item_mapping g ON g.item_id = m.group_id"
 				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id" + " LEFT JOIN item AS ri ON ri.id = c.role_id"
 				+ " LEFT JOIN company AS cp ON cp.id = cc.counterparty_id"
 				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id"
@@ -43,6 +45,11 @@ public class CostSearchService {
 				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 
+		//
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();
+		
+		sql += " AND ( g.commodity_group_id IS NULL OR g.commodity_group_id = "+request.getCommodityGroupId()+")";
+		
 		// 添加搜索条件
 		if (request.getResourceRef() != null)
 			sql += " and r.resource_ref = '" + request.getResourceRef() + "'";
@@ -77,7 +84,7 @@ public class CostSearchService {
 			sql += " and cc.id in (SELECT DISTINCT(cid.cost_id) FROM contract_invoice as ci"
 					+ " LEFT JOIN contract_invoice_detail as cid ON cid.invoice_id=ci.id WHERE ci.invoice_ref = '"
 					+ request.getInvoiceRef() + "')";
-
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
