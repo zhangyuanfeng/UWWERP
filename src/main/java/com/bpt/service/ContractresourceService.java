@@ -191,8 +191,8 @@ public class ContractresourceService {
 		return contractresourceRepository.findAll();
 	}
 
-	public Contractresource save(Contractresource contract) {
-		return contractresourceRepository.findById(contractresourceRepository.save(contract).getId());
+	public Contractresource save(Contractresource contractresource) {
+		return contractresourceRepository.findById(contractresourceRepository.save(contractresource).getId());
 	}
 
 	public void delete(Contractresource resourceItem) {

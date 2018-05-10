@@ -62,6 +62,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public void deleteByContractresource(Contractresource resource);
 	
 	@Transactional
+	public void deleteByContractresourceAndComponentValueStage(Contractresource contractresource, String componentValueStage);
+	
+	@Transactional
 	public void deleteByDisportDeclaration(DisportDeclaration dd);
 	
 	@Transactional
