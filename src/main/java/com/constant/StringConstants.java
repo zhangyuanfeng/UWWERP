@@ -1725,4 +1725,8 @@ public class StringConstants {
 	public static final String FILE_TEMPLATE_TYPE = "FileTemplateType";
 	public static final String FILE_TEMPLATE_LIST = "FileTemplateList";
 	public static final String FILE_TEMPLATE_UPLOAD = "Template File Upload";
+	
+	public static final String NOTICE_ID = "Notice ID";
+	public static final String NOTICE_TYPE_NAME = "Notice Type";
+	public static final String NOTICE_DATA_REF = "Data Ref";
 }

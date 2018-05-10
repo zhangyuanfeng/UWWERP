@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
@@ -397,5 +398,22 @@ public class ContractInvoiceService {
 			return contractInvoiceRepository.findById(invoiceIds.get(0));
 
 		return null;
+	}
+	
+	
+	public List<Map<String, Object>> findNeedCompleteInvoice(){
+		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 354 "
+				+" AND invoice_status_id = 63 AND TO_DAYS(update_time) + 6 < TO_DAYS(NOW()) "
+				+" AND id NOT IN (	SELECT notice_data_id	FROM notice	WHERE	notice_type_id = 1 AND STATUS = 1)";
+		
+		return jdbcTemplate.queryForList(sql);		
+	}
+	
+	public Integer getContractIdByInvoiceId(Integer invoiceId) {
+		String sql = "SELECT c.contract_id FROM contract_invoice i " + 
+				"LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id " + 
+				"LEFT JOIN contract_cost c ON c.id = d.cost_id "
+				+ "where i.id = "+ invoiceId+ " LIMIT 1 ";
+		return jdbcTemplate.queryForObject(sql, Integer.class);		
 	}
 }

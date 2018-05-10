@@ -1,128 +1,73 @@
 package com.bpt.ui.view.home;
 
-import java.util.List;
-import java.util.Vector;
-import org.activiti.engine.FormService;
-import org.activiti.engine.IdentityService;
-import org.activiti.engine.RepositoryService;
-import org.activiti.engine.TaskService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.task.Task;
-import org.activiti.engine.task.TaskQuery;
+import java.text.SimpleDateFormat;
+
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
-import com.bpt.entity.ContractCost;
+import com.bpt.entity.Notice;
 import com.bpt.entity.User;
-import com.bpt.service.CompanyService;
-import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.LCService;
+import com.bpt.service.NoticeService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.activiti.NoticeView;
-import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
-import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
-import com.bpt.util.NumberUtils;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.v7.ui.Table;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
 @UIScope
 public class MyNoticeView extends CustomComponent implements BaseView, LCFinanceRefresh {
 
-	public final static String HOME_VIEW = "homeView";
+	private static final String HOME_VIEW = "homeView";
 
-	@Autowired
-	TaskService taskService;
-
-	@Autowired
-	IdentityService identityService;
-
-	@Autowired
-	FormService formService;
-
-	@Autowired
-	RepositoryService repositoryService;
-
-	@Autowired
-	public ContractService contractService;
-	@Autowired
-	public ContractCostService contractCostService;
-	@Autowired
-	public LCService lcService;
-	@Autowired
-	public ContractInvoiceService contractInvoiceService;
-	@Autowired
-	public ContractPaymentService contractPaymentService;
-	@Autowired
-	private ContractShipmentEventService contractShipmentEventService;
-	@Autowired
-	private CompanyService companyService;
-
-	private BeanItemContainer<TaskRespond> container;
-
-	// private Table table;
+	private BeanItemContainer<Notice> container;
 	private ErpPagedFilterTable<IndexedContainer> table;
 
 	private User user;
 
+	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private NoticeService noticeService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractService contractService;
 
-	public MyNoticeView(@Autowired ApplicationContext context) {
-		this.context = context;
-		setCaption(StringConstants.My_Notice_Task);
-
-		taskService = context.getBean(TaskService.class);
-		identityService = context.getBean(IdentityService.class);
-		formService = context.getBean(FormService.class);
-		repositoryService = context.getBean(RepositoryService.class);
-		contractService = context.getBean(ContractService.class);
-		contractCostService = context.getBean(ContractCostService.class);
-		lcService = context.getBean(LCService.class);
-		contractInvoiceService = context.getBean(ContractInvoiceService.class);
-		contractPaymentService = context.getBean(ContractPaymentService.class);
-		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		companyService = context.getBean(CompanyService.class);
-		init();
-	}
-
-	public void init() {
+	@PostConstruct
+	private void init() {
 		setSizeFull();
-
-		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
+		setCaption(StringConstants.My_Notice_Task);
 
 		user = getCurrentUser();
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
-		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-
-		// mainLayout.addComponent(new Label("MainPage"));
-
-		mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
+		setCompositionRoot(mainLayout);
 
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -130,14 +75,12 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
+
 		// 筛选功能的表格布局
 		VerticalLayout table = buildTable();
 		table.setSizeFull();
-
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1f);
-		// 添加主菜单
-
 	}
 
 	private VerticalLayout buildTable() {
@@ -159,61 +102,65 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 
 		table.setFilterDecorator(new PendingApproveDecorator());
 
-		// 将task转换成taskRespond
-		// getTaskRespond(taskList);
+		container = new BeanItemContainer<Notice>(Notice.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("taskId", StringConstants.Task_Id);
-		table.setColumnHeader("processName", StringConstants.Process_Name);
-		table.setColumnHeader("taskName", StringConstants.Task_Name);
-		table.setColumnHeader("taskRef", StringConstants.Task_Reference);
-		table.setColumnHeader("taskTime", StringConstants.Task_Time);
-		table.setColumnHeader("eventUser", StringConstants.Submit_By);
-		table.setColumnHeader("action", StringConstants.ACTION);
+		table.setColumnHeader("id", StringConstants.NOTICE_ID);
+		table.setColumnHeader("noticeTypeName", StringConstants.NOTICE_TYPE_NAME);
+		table.setColumnHeader("noticeDataRef", StringConstants.NOTICE_DATA_REF);
+		table.setColumnHeader("createTime", StringConstants.Create_Time);
 
-		table.addGeneratedColumn("action", new ColumnGenerator() {
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		table.addGeneratedColumn("createTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TaskRespond taskRespond = (TaskRespond) itemId;
-				Button Approve = new Button("Action");
-				Approve.addStyleName("link erp-txt-blue");
-				Approve.addClickListener(e -> {
-					Task elementData = taskRespond.getTask();
-					if (elementData.getTaskDefinitionKey().startsWith("Update")) {
-						EditLCWindow editLCWindow = new EditLCWindow(context, MyNoticeView.this);
-						String costId = (String) taskService.getVariable(elementData.getId(), "eventId");
-						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
-						editLCWindow.setWidth("1200");
-						UI.getCurrent().addWindow(editLCWindow);
-					} else if (taskRespond.getProcessName().equals("Notice of Arrival Doc")) {
-						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
-						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(elementData);
-					} else if (taskRespond.getProcessName().startsWith("Notice of Approve")) {
-						TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
-						for (Task task : usertask.list()) {
-							if (task.getTaskDefinitionKey().startsWith("Notice")) {
-								String processId = task.getProcessDefinitionId();
-								ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-										.processDefinitionId(processId).singleResult();
-								String processName = processDefinition.getName();
-								if (processName != null && processName.startsWith("Notice of Approve")) {
-									taskService.claim(task.getId(), getCurrentUser().getUserid());
-									taskService.complete(task.getId());
-								}
-							}
-						}
-						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
-					}
-				});
-				return Approve;
+				Notice notice = (Notice) itemId;
+				return dateFormat.format(notice.getCreateTime());
 			}
 		});
 
-		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "taskTime", "eventUser", "action");
+		table.addGeneratedColumn("noticeTypeName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Notice notice = (Notice) itemId;
+				return notice.getNoticeType().getName();
+			}
+		});
+
+		table.addGeneratedColumn("noticeDataRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Notice notice = (Notice) itemId;
+				Button btn = new Button(notice.getNoticeDataRef());
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener(new ClickListener() {
+					@Override
+					public void buttonClick(ClickEvent event) {
+						navigateByNotice(notice);
+					}
+				});
+
+				return btn;
+			}
+		});
+
+		table.setVisibleColumns("id", "noticeTypeName", "noticeDataRef", "createTime");
 		table.setWidth("100%");
 
 		return table;
+	}
+	
+	private void navigateByNotice(Notice notice) {
+		//跳转到合同发票
+		if(notice.getNoticeType().getId().equals(1)) {
+			Integer contractId = contractInvoiceService.getContractIdByInvoiceId(notice.getNoticeDataId());
+			if(contractId!=null) {
+				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+				view.initData(contractService.findById(contractId));
+				view.setSelectedTab(view.getContractInvoiceView());				
+			}
+		}
 	}
 
 	@Override
@@ -222,86 +169,12 @@ public class MyNoticeView extends CustomComponent implements BaseView, LCFinance
 	}
 
 	public void refreshPendingList() {
-		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
-		List<Task> listApproveTask = new Vector<Task>();
-		for (Task task : usertask.list()) {
-			if (task.getTaskDefinitionKey().startsWith("Update")) {
-				listApproveTask.add(task);
-			}
-			if (task.getTaskDefinitionKey().startsWith("Notice")) {
-				listApproveTask.add(task);
-			}
-		}
-		TaskQuery userAssiggntask = taskService.createTaskQuery().taskAssignee((String) user.getUserid());
-		for (Task task : userAssiggntask.list()) {
-
-			if (task.getTaskDefinitionKey().startsWith("Update")) {
-				listApproveTask.add(task);
-			}
-			if (task.getTaskDefinitionKey().startsWith("Notice")) {
-				listApproveTask.add(task);
-			}
-		}
 		container.removeAllItems();
-		getTaskRespond(listApproveTask);
+		container.addAll(noticeService.findByTargetUserId(user.getId()));
 	}
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
-
-	public void getTaskRespond(List<Task> taskList) {
-		List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
-
-		for (Task task : taskList) {
-			// taskId
-			TaskRespond taskRespond = new TaskRespond();
-			taskRespond.setTask(task);
-			taskRespond.setTaskId(task.getId());
-			// taskProcessName
-			String processId = task.getProcessDefinitionId();
-			ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionId(processId).singleResult();
-			taskRespond.setProcessName(processDefinition.getName());
-			// taskName
-			taskRespond.setTaskName(task.getName());
-
-			/*-------task Reference-----------------------------------------------*/
-			String refNo = "";
-			String costId = (String) taskService.getVariable(task.getId(), "eventId");
-			String costType = (String) taskService.getVariable(task.getId(), "eventType");
-			if (costType.equals("Contract")) {
-				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
-				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-				if (contractCost != null) {
-					refNo = contractCost.getContract().getContractId();
-				}
-			} else if (costType.equals("Company")) {
-				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
-			} else if (costType.equals("LC")) {
-				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Payment")) {
-				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Invoice")) {
-				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
-			} else if (costType.equals("Event")) {
-				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
-						.getContractId();
-			} else if (costType.equals("MarketIndex")) {
-				refNo = costId;
-			}
-			taskRespond.setTaskRef(refNo);
-			/*-----------------------------------------------------------------------*/
-			// taskTime
-			taskRespond.setTaskTime(task.getCreateTime());
-			// submitBy
-			String user = (String) taskService.getVariable(task.getId(), "eventUser");
-			taskRespond.setEventUser(user);
-
-			taskRespondList.add(taskRespond);
-		}
-		container.addAll(taskRespondList);
 	}
 
 	@Override

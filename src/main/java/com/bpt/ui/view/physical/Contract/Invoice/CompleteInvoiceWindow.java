@@ -25,6 +25,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.NoticeType;
 import com.bpt.entity.User;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
@@ -33,6 +34,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
+import com.bpt.service.NoticeService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.util.FtpFileReceiver;
@@ -41,25 +43,25 @@ import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class CompleteInvoiceWindow extends Window {
@@ -80,7 +82,7 @@ public class CompleteInvoiceWindow extends Window {
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
-
+	private NoticeService noticeService;
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
 
@@ -118,6 +120,7 @@ public class CompleteInvoiceWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
+		noticeService = context.getBean(NoticeService.class);
 		// 主布局panel
 		// Panel panel = new Panel();
 		// setContent(panel);
@@ -630,6 +633,11 @@ public class CompleteInvoiceWindow extends Window {
 					contractCostService.save(cost);
 				}
 			}
+			
+			//撤销通知
+			NoticeType noticeType = new NoticeType();
+			noticeType.setId(1);
+			noticeService.revokeByNoticeTypeAndNoticeDataId(noticeType, contractInvoice.getId());
 
 			commitAfter();
 		});

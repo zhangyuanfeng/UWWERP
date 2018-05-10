@@ -1,7 +1,10 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
@@ -15,6 +18,8 @@ import com.bpt.BPTSettings;
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
+import com.bpt.entity.Notice;
+import com.bpt.entity.NoticeType;
 import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
@@ -69,9 +74,10 @@ public class ScheduleService {
 	private BPTSettings bptSettings;
 	@Autowired
 	private DerivativeProductService derivativeProductService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
-
 
 	public void initDate() {
 		logger.info("buildDerivativeProduct..init..start");
@@ -117,7 +123,7 @@ public class ScheduleService {
 			sinaInterface.synchronousData();
 			logger.info("SinaInterface...end");
 		} else {
-		//	sinaInterface.synchronousData();
+			// sinaInterface.synchronousData();
 			logger.info("cronJob turnoff");
 		}
 	}
@@ -287,5 +293,30 @@ public class ScheduleService {
 		updateFutureGroupBalanceInterface.readData(path);
 		logger.info("FutureGroupBalanceInterface...end");
 
+	}
+
+	@Autowired
+	private NoticeService noticeService;
+
+	// 发票通知
+	@Scheduled(cron = "0 0 0 * * ?")
+	private void invoiceNotice() {
+		List<Notice> notices = new ArrayList<>();
+		Date date = new Date();
+		NoticeType noticeType = new NoticeType();
+		noticeType.setId(1);
+		// 需要生成通知的发票信息
+		List<Map<String, Object>> maps = contractInvoiceService.findNeedCompleteInvoice();
+		for (Map<String, Object> map : maps) {
+			Notice notice = new Notice();
+			notice.setCreateTime(date);
+			notice.setNoticeType(noticeType);
+			notice.setTargetUserId((Integer) map.get("create_by"));
+			notice.setNoticeDataId((Integer) map.get("id"));
+			notice.setNoticeDataRef((String) map.get("invoice_ref"));
+			notice.setStatus(1);
+			notices.add(notice);
+		}
+		noticeService.save(notices);
 	}
 }
