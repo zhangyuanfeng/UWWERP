@@ -1721,12 +1721,21 @@ public class StringConstants {
 
 	public static final String EDIT_LC = "Edit LC";
 	public static final String SUPPLIER_INVOICE_NUMBER = "Supplier Invoice Number";
-	
+
 	public static final String FILE_TEMPLATE_TYPE = "FileTemplateType";
 	public static final String FILE_TEMPLATE_LIST = "FileTemplateList";
 	public static final String FILE_TEMPLATE_UPLOAD = "Template File Upload";
-	
+
 	public static final String NOTICE_ID = "Notice ID";
 	public static final String NOTICE_TYPE_NAME = "Notice Type";
 	public static final String NOTICE_DATA_REF = "Data Ref";
+
+	public static final String CONTRACT_SUMMARY = "Contract Summary";
+	public static final String OFFER_SUMMARY = "Offer Summary";
+
+	public static final String DAY_BUY = "Day Buy";
+	public static final String DAY_SELL = "Day Sell";
+	public static final String MONTH_BUY = "Month Buy";
+	public static final String MONTH_SELL = "Month Sell";
+
 }

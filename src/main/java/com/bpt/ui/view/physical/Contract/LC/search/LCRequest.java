@@ -59,6 +59,16 @@ public class LCRequest {
 	private String imported;
 
 	private Integer companyTeamId;
+	
+	private Integer currentUserId;
+
+	public Integer getCurrentUserId() {
+		return currentUserId;
+	}
+
+	public void setCurrentUserId(Integer currentUserId) {
+		this.currentUserId = currentUserId;
+	}
 
 
 	public Integer getCompanyTeamId() {

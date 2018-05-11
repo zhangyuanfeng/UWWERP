@@ -38,6 +38,10 @@ public class OfferRequest {
 
 	private Date toDate;
 
+	private Date fromCreateTime;
+
+	private Date toCreateTime;
+
 	private Date createDate;
 	// 创建者
 	private Integer createBy;
@@ -47,6 +51,32 @@ public class OfferRequest {
 	private String regardCounterparty;
 
 	private Integer companyTeamId;
+
+	private Integer currentUserId;
+
+	public Integer getCurrentUserId() {
+		return currentUserId;
+	}
+
+	public void setCurrentUserId(Integer currentUserId) {
+		this.currentUserId = currentUserId;
+	}
+
+	public Date getFromCreateTime() {
+		return fromCreateTime;
+	}
+
+	public void setFromCreateTime(Date fromCreateTime) {
+		this.fromCreateTime = fromCreateTime;
+	}
+
+	public Date getToCreateTime() {
+		return toCreateTime;
+	}
+
+	public void setToCreateTime(Date toCreateTime) {
+		this.toCreateTime = toCreateTime;
+	}
 
 	public Integer getCompanyTeamId() {
 		return companyTeamId;

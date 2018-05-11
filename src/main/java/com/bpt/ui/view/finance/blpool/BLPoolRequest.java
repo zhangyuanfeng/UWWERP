@@ -11,6 +11,16 @@ public class BLPoolRequest {
 	private String bLRef;
 
 	private Integer companyTeamId;
+	
+	private Integer currentUserId;
+
+	public Integer getCurrentUserId() {
+		return currentUserId;
+	}
+
+	public void setCurrentUserId(Integer currentUserId) {
+		this.currentUserId = currentUserId;
+	}
 
 	public Integer getCompanyTeamId() {
 		return companyTeamId;

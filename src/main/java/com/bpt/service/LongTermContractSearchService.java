@@ -43,9 +43,11 @@ public class LongTermContractSearchService {
 				+ "LEFT JOIN company r ON ltc.regard_as_id = r.id "
 				+ "LEFT JOIN company s ON ltc.counterparty = s.id "				
 				+ "WHERE 1 = 1 ";
-
+		
 		//团队
-		sql += " AND ltc.int_bu = " + request.getCompanyTeamId();
+		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR ltc.int_bu = " + request.getCompanyTeamId()+") ";
+
 		
 		// 添加搜索条件
 		if (!StringUtils.isTrimEmpty(request.getLtContractRef()))

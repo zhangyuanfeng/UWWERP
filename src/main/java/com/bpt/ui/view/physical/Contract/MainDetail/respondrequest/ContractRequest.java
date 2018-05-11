@@ -46,16 +46,10 @@ public class ContractRequest {
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
-		sql += " WHERE ( c.trader_id = '" + contractRespond.getCreateBy().toString() + "' OR "
-				+ contractRespond.getCreateBy().toString() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
-
-		sql += " AND (cs.status_name like 'Contract%')";
-
+		sql += " WHERE (cs.status_name like 'Contract%') ";
 		//团队
-		sql += " AND c.profit_center_id = " + contractRespond.getCompanyTeamId();
-		
-		
+		sql += " AND ( "+contractRespond.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + contractRespond.getCompanyTeamId()+") ";
 
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (contractRespond.getLaycanFromDate() != null) {
@@ -109,16 +103,16 @@ public class ContractRequest {
 			sql = sql + " and ct.team_name ='" + contractRespond.getTeamName() + "'";
 		}
 		if (contractRespond.getCreateFromDate() != null) {
-			sql = sql + " and c.create_time >='" + sdf.format(contractRespond.getCreateFromDate()) + "'";
+			sql = sql + " and DATE(c.create_time) >= DATE(" + sdf.format(contractRespond.getCreateFromDate()) + ")";
 		}
 		if (contractRespond.getCreateToDate() != null) {
-			sql = sql + " and c.create_time <='" + sdf.format(contractRespond.getCreateToDate()) + "'";
+			sql = sql + " and DATE(c.create_time) <= DATE(" + sdf.format(contractRespond.getCreateToDate()) + ")";
 		}
 		if (contractRespond.getOfferFromDate() != null) {
-			sql = sql + " and c.offer_date >='" + sdf.format(contractRespond.getOfferFromDate()) + "'";
+			sql = sql + " and DATE(c.offer_date) >= DATE(" + sdf.format(contractRespond.getOfferFromDate()) + ")";
 		}
 		if (contractRespond.getOfferToDate() != null) {
-			sql = sql + " and c.offer_date <='" + sdf.format(contractRespond.getOfferToDate()) + "'";
+			sql = sql + " and DATE(c.offer_date) <= DATE(" + sdf.format(contractRespond.getOfferToDate()) + ")";
 		}
 
 		sql = sql + " order by c.update_time desc ";

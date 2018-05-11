@@ -112,7 +112,7 @@ public class ContractView extends ExtendedBaseView {
 	
 	@PostConstruct
 	private void initView() {
-		contractRespond.setCreateBy(getCurrentUser().getId());
+		contractRespond.setCurrentUserId(getCurrentUser().getId());
 		mainMenu = (MainMenu) UI.getCurrent().getData();
 		init();
 		initEvent();

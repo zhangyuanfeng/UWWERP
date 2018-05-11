@@ -21,6 +21,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
@@ -43,6 +44,7 @@ import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -92,7 +94,12 @@ public class CostSearch extends CustomComponent {
 	
 	public CostSearch(Item costRole, CostView costView) {
 		costRequest.setCostRole(costRole);
+		costRequest.setCurrentUserId(getCurrentUser().getId());
 		this.costView = costView;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public CostRequest getCostRequest() {

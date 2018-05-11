@@ -11,6 +11,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.LongTermContract;
+import com.bpt.entity.User;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.LongTermContractSearchService;
 import com.bpt.service.LongTermContractService;
@@ -33,6 +34,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -73,11 +75,17 @@ public class LongTermContractView extends ExtendedBaseView {
 
 	private LongTermContractRequest longTermContractRequest = new LongTermContractRequest();
 	private MainMenu mainMenu;
+	
 	@PostConstruct
 	private void initView() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		longTermContractRequest.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void initUI() {

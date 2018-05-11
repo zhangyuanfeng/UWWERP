@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical;
 
+import com.bpt.ui.view.physical.Contract.ContractSummaryView;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
@@ -10,6 +11,7 @@ import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.view.physical.intention.OfferSummaryView;
 import com.bpt.ui.view.physical.longTermContract.LongTermContractView;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 
@@ -25,6 +27,8 @@ public enum PhysicalType {
 	LONGTERMCONTRACT_VIEW("Long Term Contract",LongTermContractView.LONGTERMCONTRACT_VIEW,"Long Term Contract Book"),
 	CONTRACTiNTENTION_VIEW("Offer",IntentionView.INTENTION_VIEW,"Offer Book"),
 	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
+	CONTRACT_SUMMARY_VIEW("Contract Summary", ContractSummaryView.CONTRACT_SUMMARY_VIEW, "Contract Summary Book"),
+	OFFER_SUMMARY_VIEW("Offer Summary", OfferSummaryView.OFFER_SUMMARY_VIEW, "Offer Summary Book"),
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
 	LC_VIEW("LC", LCView.LC_VIEW, "LC Book"),
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),

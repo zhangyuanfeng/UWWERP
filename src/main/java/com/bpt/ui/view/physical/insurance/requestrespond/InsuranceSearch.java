@@ -10,6 +10,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
@@ -19,6 +20,7 @@ import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -56,10 +58,16 @@ public class InsuranceSearch extends CustomComponent {
 	@PostConstruct
 	public void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		insuranceRespond.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
 	}
-
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
+	
 	public void initUI() {
 		setSizeFull();
 		// 主布局

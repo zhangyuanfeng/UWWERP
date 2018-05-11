@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.NoticeDebet;
+import com.bpt.entity.User;
 import com.bpt.service.NoticeDebetSearchService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.component.ConfirmButton;
@@ -27,6 +28,7 @@ import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -62,9 +64,14 @@ public class NoticeDebetSearch extends CustomComponent {
 
 	@PostConstruct
 	private void init() {
+		noticeDebetRequest.setCurrentUserId(getCurrentUser().getId());
 		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	private void initEvent() {

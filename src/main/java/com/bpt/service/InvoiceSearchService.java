@@ -51,14 +51,12 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN (SELECT pd.contract_invoice_id, SUM(pd.amount) as settlementAmount "
 				+ " FROM contract_payment p	LEFT JOIN contract_payment_detail pd ON pd.payment_id = p.id"
 				+ " LEFT JOIN item s ON s.id = p.payment_status	WHERE s.`name` = 'Completed'"
-				+ " GROUP BY pd.contract_invoice_id)ps on ps.contract_invoice_id = ci.id" + " where 1= 1 ";
-		
-		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
-				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
-
+				+ " GROUP BY pd.contract_invoice_id)ps on ps.contract_invoice_id = ci.id" 
+				+ " where 1= 1 ";
 		//团队
-		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();		
+		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + request.getCompanyTeamId()+") ";
+		
 		
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)

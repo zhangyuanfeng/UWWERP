@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.User;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -21,6 +22,7 @@ import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSe
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
@@ -50,8 +52,13 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		confirmPreInsuranceRequest.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void initUI() {

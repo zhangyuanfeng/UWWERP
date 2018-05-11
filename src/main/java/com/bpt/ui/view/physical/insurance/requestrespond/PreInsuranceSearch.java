@@ -13,6 +13,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.PreInsurance;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.service.PreInsuranceService;
@@ -26,6 +27,7 @@ import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
@@ -63,8 +65,13 @@ public class PreInsuranceSearch extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		preInsuranceRequest.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	private void initEvent() {

@@ -63,9 +63,10 @@ public class InsurqnceRequest {
 	    +"       on icc.id=ir.insurance_cost_id";
 		
 		sql += " where 1=1 ";
-		
+	
 		//团队
-		sql += " AND co.profit_center_id = " + insuranceRespond.getCompanyTeamId();		
+		sql += " AND ( "+insuranceRespond.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR co.profit_center_id = " + insuranceRespond.getCompanyTeamId()+") ";
 		
 		if(insuranceRespond.getResourceRef()!=null){
 			sql+=" and  cr.resource_ref='"+insuranceRespond.getResourceRef()+"'";

@@ -16,6 +16,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.User;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.CustFileDownloader;
@@ -40,6 +41,7 @@ import com.vaadin.v7.data.util.IndexedContainer;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -90,6 +92,10 @@ public class LCPanel extends CustomComponent {
 	public LCRequest getLcRequest() {
 		return lcRequest;
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 
 	public void updateData() {
 		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
@@ -101,6 +107,7 @@ public class LCPanel extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		lcRequest.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
 	}

@@ -74,10 +74,11 @@ public class BLPoolService {
 				+ " LEFT JOIN ( SELECT bm.lading_bill_id, b.send_date, b.dhl_no FROM bl_transfer b LEFT JOIN bl_transfer_mapping bm "
 				+ " ON bm.bl_transfer_id = b.id GROUP BY bm.lading_bill_id) bt ON bt.lading_bill_id = bp.bl_id"
 				+ " LEFT JOIN user ou ON ou.id = bp.operator_user_id"
-				+ " WHERE 1=1 ";
+				+ " WHERE 1=1 ";	
 		//团队
-		sql += " AND cc.profit_center_id = " + bLPoolRequest.getCompanyTeamId();		
-
+		sql += " AND ( "+bLPoolRequest.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR cc.profit_center_id = " + bLPoolRequest.getCompanyTeamId()+") ";
+		
 		if (bLPoolRequest.getStatus() != null) {
 			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
 		}

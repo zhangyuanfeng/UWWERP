@@ -103,12 +103,10 @@ public class LCService {
 						+ " GROUP BY `contractresource_id` ) g LEFT OUTER JOIN `contract_shipment_event` e ON e.`id` = g.id 	) s"
 						+ " ON s.contractresource_id = r.`id` 	ORDER BY r.`id` ) cs ON cs.id = l.resource_id GROUP BY	l.`lc_id` ) "
 						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 ");
-
-		sql.append(" AND ( AResourceR.contractId is null OR AResourceR.trader_id = '" + getCurrentUser().getId() + "' OR "
-				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = AResourceR.profit_center_id or team_id = AResourceR.cost_center ) ) ");
+		
 		//团队
-		sql.append(" AND AResourceR.profit_center_id = " + request.getCompanyTeamId());
+		sql.append( " AND (AResourceR.contractId is null OR "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR AResourceR.profit_center_id = " + request.getCompanyTeamId()+") ");
 		
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {

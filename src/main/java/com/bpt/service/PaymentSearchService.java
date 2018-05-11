@@ -49,13 +49,11 @@ public class PaymentSearchService {
 				+ " FROM contract_payment p LEFT JOIN contract_event_file f ON p.id = f.event_link_id AND f.event_link_type = 'Payment'"
 				+ " LEFT JOIN item ti ON f.attachment_type = ti.id WHERE ti.`name` = 'MT' GROUP BY p.id ) mt ON p.id = mt.id "
 				+" WHERE 1 = 1 ";
-
-		sql += " AND ( c.trader_id = '" + getCurrentUser().getId() + "' OR "
-				+ getCurrentUser().getId() + " in (select um.user_id from user_memeber um WHERE "
-				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = 22  or um.team_id = 23  or um.team_id = 24  or um.team_id = c.profit_center_id or team_id = c.cost_center ) ) ";
 		
 		//团队
-		sql += " AND c.profit_center_id = " + request.getCompanyTeamId();		
+		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + request.getCompanyTeamId()+") ";
+		
 		
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
@@ -86,7 +84,7 @@ public class PaymentSearchService {
 		
 		sql += " ORDER BY p.create_time DESC";
 
-		System.out.println(sql);
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 	public List<ResourceResponse> findResourceBySql(Integer paymentId) {

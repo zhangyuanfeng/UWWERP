@@ -22,6 +22,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.User;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BillLadingService;
@@ -47,6 +48,7 @@ import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -117,7 +119,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	@PostConstruct
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
-		
+		bLPoolRequest.setCurrentUserId(getCurrentUser().getId());
 		setSizeFull();
 
 		// 主布局
@@ -137,6 +139,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 		mainLayout.setExpandRatio(table, 1.0f);
 
 		blList = new ArrayList<>();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	@SuppressWarnings("unchecked")

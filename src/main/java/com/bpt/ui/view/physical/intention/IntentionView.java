@@ -101,7 +101,7 @@ public class IntentionView extends ExtendedBaseView {
 
 	@PostConstruct
 	private void init() {
-		offerRequest.setCreateBy(getCurrentUser().getId());
+		offerRequest.setCurrentUserId(getCurrentUser().getId());
 		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 		initEvent();

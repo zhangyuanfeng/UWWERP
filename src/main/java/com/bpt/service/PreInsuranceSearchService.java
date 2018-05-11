@@ -35,8 +35,10 @@ public class PreInsuranceSearchService {
 				+ "left outer join item c on c.id = p.insurance_cover_id "
 //				+ "left outer join user uc on uc.id = p.create_by "
 				+ "where 1=1 and c.`name`!='No Insurance' ";
+		
 		//团队
-		sql += " AND cc.profit_center_id = " + request.getCompanyTeamId()+" ";		
+		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR cc.profit_center_id = " + request.getCompanyTeamId()+") ";
 		
 		if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
 			sql += "and cr.resource_ref like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
@@ -104,7 +106,8 @@ public class PreInsuranceSearchService {
 				+ "where 1=1 ";
 		
 		//团队
-		sql += " AND c.profit_center_id = " + request.getCompanyTeamId()+ " ";		
+		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + request.getCompanyTeamId()+") ";
 		
 		if (request.getVessel() != null && request.getVessel().getName() != null) {
 			sql += "and s.name like '%" + request.getVessel().getName() + "%' ";

@@ -8,11 +8,13 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.User;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -43,8 +45,13 @@ public class VesselInsuranceView extends CustomComponent {
 	@PostConstruct
 	public void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		request.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	private void initUI() {
