@@ -154,7 +154,10 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TradeRecord item = (TradeRecord) itemId;
-				return item.getSettlement().getName();
+				if(item.getSettlement()!=null)
+					return item.getSettlement().getName();
+				else
+					return "";
 			}
 		});
 		

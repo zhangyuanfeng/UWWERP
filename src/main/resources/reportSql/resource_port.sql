@@ -2,7 +2,7 @@
     SELECT
         contractresource.counterparty_resource as 'PORT_ID',
         TRIM(
-            GROUP_CONCAT(`port`.`name` SEPARATOR '/')
+            GROUP_CONCAT(`port`.`shortname` SEPARATOR '/')
         ) AS 'DISPORT',
         TRIM(
             GROUP_CONCAT(

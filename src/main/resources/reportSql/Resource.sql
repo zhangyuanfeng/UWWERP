@@ -261,7 +261,7 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
-		max(item.`name`) AS eventName,
+		max(item.description) AS eventName,
 		max(event_time) AS eventTime
 	FROM
 		contract_shipment_event

@@ -32,6 +32,7 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
@@ -117,6 +118,7 @@ public class AddTradeRecordCNWindow extends Window {
 		
 		commodityBox = new ComboBox();
 		commodityBox.setRequired(true);
+		commodityBox.setRequiredError("Comodity can not be null.");
 		commodityBox.addStyleName("erp-form-control");
 		editGrid.addComponent(commodityBox, 1, 0);
 		List<Commodity> commodityList = commodityService.findAll();
@@ -135,6 +137,7 @@ public class AddTradeRecordCNWindow extends Window {
 				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		price.addStyleName("erp-form-control");
 		price.setRequired(true);
+		price.setRequiredError("Price can not be null.");
 		editGrid.addComponent(price, 1, 1);
 		
 		Label qtyLabel = new Label(StringConstants.Qty);
@@ -146,6 +149,7 @@ public class AddTradeRecordCNWindow extends Window {
 				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		qty.addStyleName("erp-form-control");
 		qty.setRequired(true);
+		qty.setRequiredError("Qty can not be null.");
 		editGrid.addComponent(qty, 1, 2);
 
 		Label tradeDateLabel = new Label(StringConstants.trade_date);
@@ -162,6 +166,7 @@ public class AddTradeRecordCNWindow extends Window {
 		portBox = new ComboBox();
 		portBox.setRequired(true);
 		portBox.addStyleName("erp-form-control");
+		portBox.setRequiredError("Port can not be null.");
 		editGrid.addComponent(portBox, 1, 4);
 		List<Port> portList = portService.findChinesePort();
 		BeanItemContainer<Port> portContainer = new BeanItemContainer<Port>(Port.class);
@@ -179,6 +184,7 @@ public class AddTradeRecordCNWindow extends Window {
 				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		fe.addStyleName("erp-form-control");
 		fe.setRequired(true);
+		fe.setRequiredError("Fe can not be null.");
 		editGrid.addComponent(fe, 1, 5);
 		
 		return editGrid;
@@ -189,6 +195,18 @@ public class AddTradeRecordCNWindow extends Window {
 		Button submitBtn = new Button(StringConstants.SAVE);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
+			try {
+				commodityBox.validate();
+				price.validate();
+				qty.validate();
+				fe.validate();
+				portBox.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				return;
+			}
+			
+			
 			tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPrice(new BigDecimal(price.getValue()));

@@ -821,7 +821,7 @@ public class StringConstants {
 	public static final String COMMODITY_COUNTRY = "Origin";
 	public static final String COMMODITY_MANUFACTORY = "Manufactory";
 	public static final String COMMODITY_GRADE = "Grade";
-	public static final String COMMODITY_DESC = "Description";
+	public static final String COMMODITY_DESC = "类别";
 	public static final String ADD_COMMODITY = "Add Commodity";
 	public static final String EDIT_COMMODITY = "Edit Commodity Details";
 	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Commodity Name can not be null.";
