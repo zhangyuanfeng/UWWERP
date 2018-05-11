@@ -103,7 +103,18 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),cp.getPaymentRef()+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
+				
+				String payRecNo = cp.getPaymentRef();
+				
+				if(payRecNo==null) {
+					payRecNo = cp.getId().toString();
+				}else if(payRecNo.equalsIgnoreCase("NA")) {
+					payRecNo = payRecNo+"-"+cp.getId();
+				}else {
+					//do nothing
+				}
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
@@ -210,8 +221,17 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				String payRecNo = cp.getPaymentRef();
 				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				if(payRecNo==null) {
+					payRecNo = cp.getId().toString();
+				}else if(payRecNo.equalsIgnoreCase("NA")) {
+					payRecNo = payRecNo+"-"+cp.getId();
+				}else {
+					//do nothing
+				}
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),payRecNo,ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 
