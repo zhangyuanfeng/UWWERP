@@ -1,5 +1,0 @@
-ALTER TABLE letterofcredit ADD COLUMN `amend_memo` VARCHAR (255) NULL;
-
-ALTER TABLE letterofcredit_copy ADD COLUMN `amend_memo` VARCHAR (255) NULL;
-
-ALTER TABLE letterofcredit_history ADD COLUMN `amend_memo` VARCHAR (255) NULL;

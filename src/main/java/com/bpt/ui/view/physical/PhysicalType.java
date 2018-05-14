@@ -10,6 +10,7 @@ import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
+import com.bpt.ui.view.physical.Contract.resource.ResourceNotFinalInvoiceView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.intention.OfferSummaryView;
@@ -29,6 +30,7 @@ public enum PhysicalType {
 	CONTRACTiNTENTION_VIEW("Offer",IntentionView.INTENTION_VIEW,"Offer Book"),
 	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
 	CONTRACT_SUMMARY_VIEW("Contract Summary", ContractSummaryView.CONTRACT_SUMMARY_VIEW, "Contract Summary Book"),
+	RESOURCE_NOT_FINAL_INVOICE_VIEW("Resource Not Final Invoice", ResourceNotFinalInvoiceView.RESOURCE_NOT_FINAL_INVOICE_VIEW , "Resource Not Final Invoice Book"),
 	OFFER_SUMMARY_VIEW("Offer Summary", OfferSummaryView.OFFER_SUMMARY_VIEW, "Offer Summary Book"),
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
 	LC_VIEW("LC", LCView.LC_VIEW, "LC Book"),

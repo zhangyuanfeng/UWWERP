@@ -1,2 +1,2 @@
-INSERT INTO `psu_erp_20180507`.`function_menu_def` (`id`, `menu_view_name`, `level`, `basic_function`) VALUES ('31', 'contractSummaryView', '2', '1');
-INSERT INTO `psu_erp_20180507`.`function_menu_def` (`id`, `menu_view_name`, `level`, `basic_function`) VALUES ('32', 'offerSummaryView', '2', '1');
+INSERT INTO function_menu_def (`id`, `menu_view_name`, `level`, `basic_function`) VALUES ('31', 'contractSummaryView', '2', '1');
+INSERT INTO function_menu_def (`id`, `menu_view_name`, `level`, `basic_function`) VALUES ('32', 'offerSummaryView', '2', '1');
