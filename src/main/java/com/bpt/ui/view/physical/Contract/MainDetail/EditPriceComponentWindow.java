@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
+
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -26,24 +28,24 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class EditPriceComponentWindow extends Window {
@@ -374,6 +376,11 @@ public class EditPriceComponentWindow extends Window {
 			if (contractResourcePrice.getPriceType().getName().equals("Final Price")) {
 				view.getMainSheet().getAddShipPartyWindow()
 						.refreshFinalPriceTable(contractResource.getContractResourcePrices());
+			}
+			
+			if (contractResourcePrice.getPriceType().getName().equals("Freight Price")) {
+				view.getMainSheet().getAddShipPartyWindow()
+						.refreshFreightPriceTable(contractResource.getContractResourcePrices());
 			}
 
 			close();

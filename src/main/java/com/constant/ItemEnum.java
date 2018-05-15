@@ -274,6 +274,11 @@ public class ItemEnum {
 	public Content TR_STATUS_SETTLED = new Content("Settled", "TR Status");
 	public Content TR_STATUS_PARTIAL_SETTLED = new Content("Partial_Settled", "TR Status");
 	
+	// Price Formula Type
+	public Content PROVISIONAL_PRICE = new Content("Provisional Price", "Price Formula Type");
+	public Content FINAL_PRICE = new Content("Final Price", "Price Formula Type");
+	public Content FREIGHT_PRICE = new Content("Freight Price", "Price Formula Type");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

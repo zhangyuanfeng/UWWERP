@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -15,13 +14,10 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -30,7 +26,6 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
@@ -56,33 +51,32 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddCommodityWindow extends Window {
@@ -149,10 +143,16 @@ public class AddCommodityWindow extends Window {
 	private Table provisionalPriceTable;
 
 	private Table finalPriceTable;
+	
+	private Table freightPriceTable;
 
 	private BeanItemContainer<ContractResourcePrice> provisionalPriceContainer;
 
 	private BeanItemContainer<ContractResourcePrice> finalPriceContainer;
+	
+	private BeanItemContainer<ContractResourcePrice> freightPriceContainer;
+	
+	private HorizontalLayout freightBtnLayout;
 
 	private Contractresource counterpartyResource;
 
@@ -695,6 +695,9 @@ public class AddCommodityWindow extends Window {
 			basisPortValue.setRequired(false);
 			basisPortValue.setValue(qingdaoPort);
 			basisPortValue.setRequired(true);
+			
+			freightPriceTable.setVisible(false);
+			freightBtnLayout.setVisible(false);
 
 			if (incotermsValue.getValue() == null) {
 				return;
@@ -708,6 +711,10 @@ public class AddCommodityWindow extends Window {
 				basisPortValue.setVisible(false);
 			}
 
+			if (item.getId() == ItemEnum.getInstance().INCORTERM_TYPE_FOB.getId()) {
+				freightPriceTable.setVisible(true);
+				freightBtnLayout.setVisible(true);
+			}
 		});
 
 		// Settlement
@@ -1328,6 +1335,103 @@ public class AddCommodityWindow extends Window {
 
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
+		
+		// Price Term为FOB的资源增加 运费公式 
+		freightPriceTable = new Table();
+		
+		freightPriceTable.setVisible(false);
+		
+		freightPriceTable.addStyleName("erp-table erp-table-striped");
+		freightPriceTable.setCaption("Freight Price");
+		freightPriceTable.setWidth("90%");
+		freightPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+		freightPriceTable.setContainerDataSource(freightPriceContainer);
+		freightPriceTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		freightPriceTable.setColumnHeader("componentDetail", StringConstants.Detail);
+		freightPriceTable.setColumnHeader("uom", StringConstants.UOM);
+		freightPriceTable.setColumnHeader("precision", StringConstants.PRECISION);
+		freightPriceTable.setColumnHeader("action", StringConstants.ACTION);
+
+		freightPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				if (elementData.getUomType() != null)
+					return new Label(elementData.getUomType().getName());
+				else
+					return new Label();
+			}
+		});
+
+		freightPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editButton = new Button(StringConstants.EDIT);
+				editButton.addClickListener(e -> {
+					editPriceComponentWindow = new EditPriceComponentWindow(context);
+					editPriceComponentWindow.initValue(elementData, AddCommodityWindow.this.resourceItem);
+					editPriceComponentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				editButton.setStyleName("link");
+				operationLayout.addComponents(editButton);
+				// 首款价table的delete按钮
+				ConfirmButton deleteButton = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
+				deleteButton.addClickListener(e -> {
+					deleteFreightPrice(elementData);
+				});
+
+				deleteButton.setStyleName("link");
+				operationLayout.addComponents(deleteButton);
+				return operationLayout;
+			}
+		});
+		freightPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+		freightBtnLayout = new HorizontalLayout();
+		
+		freightBtnLayout.setVisible(false);
+		
+		freightBtnLayout.setSpacing(true);
+
+		Button addFreight = new Button(StringConstants.Add_New_Component);
+		addFreight.addStyleName("erp-btn erp-primary erp-mb-15");
+		freightBtnLayout.addComponent(addFreight);
+		addFreight.addClickListener(e -> {
+			editPriceComponentWindow = new EditPriceComponentWindow(context);
+			Item priceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+
+			editPriceComponentWindow.initNewValue(priceType, resourceItem);
+			editPriceComponentWindow.setWidth("1500");
+			UI.getCurrent().addWindow(editPriceComponentWindow);
+		});
+
+		Button selectFreight = new Button(StringConstants.Select_Price_Temple);
+		selectFreight.addStyleName("erp-btn erp-dark erp-mb-15");
+		freightBtnLayout.addComponent(selectFreight);
+		selectFreight.addClickListener(e -> {
+			AfterSelectPriceTemplate prvAfter = new AfterSelectPriceTemplate() {
+				@Override
+				public void afterSelected(List<ContractResourcePrice> contractResourcePrices) {
+					resourceItem.addContractResourcePrice(contractResourcePrices);
+					Item priceType = new Item();
+					priceType.setId(ItemEnum.getInstance().FREIGHT_PRICE.getId());
+					freightPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
+					freightPriceTable.setPageLength(freightPriceContainer.size());
+				}
+			};
+			Item priceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+			SelectPriceTempleWindow window = context.getBean(SelectPriceTempleWindow.class, priceType, resourceItem,
+					prvAfter);
+			UI.getCurrent().addWindow(window);
+		});
+
+		mainLayout.addComponent(freightPriceTable);
+		mainLayout.addComponent(freightBtnLayout);
 
 		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark erp-mb-15");
@@ -1390,6 +1494,22 @@ public class AddCommodityWindow extends Window {
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
+	}
+	
+	public void deleteFreightPrice(ContractResourcePrice elementData) {
+		resourceItem.remove(elementData);
+		Item priceType = new Item();
+		priceType.setId(ItemEnum.getInstance().FREIGHT_PRICE.getId());
+
+		// 只有已经持久化的数据才可以这么干，需要先判断
+		if (elementData.getId() != null) {
+			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractresourcePriceService.delete(elementData);
+		}
+
+		freightPriceContainer.removeAllItems();
+		freightPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
+		freightPriceTable.setPageLength(freightPriceContainer.size());
 	}
 
 	private void initEvent() {
@@ -1830,6 +1950,25 @@ public class AddCommodityWindow extends Window {
 				resourcePriceQPService.save(resourcePriceQp);
 			}
 		}
+		
+		for (ContractResourcePrice freightPriceItem : freightPriceContainer.getItemIds()) {
+			if (freightPriceItem.getId() != null) {
+				// 已有PRICE
+				ContractResourcePrice oldpriceItem = contractresourcePriceService.findById(freightPriceItem.getId());
+				if (oldpriceItem != null
+						&& !oldpriceItem.getComponentDetail().equalsIgnoreCase(freightPriceItem.getComponentDetail())) {
+					resourcePriceQPService.deleteByContractResourcePrice(oldpriceItem);
+				}
+			} else {
+				// 新PRICE
+				freightPriceItem.setContractResource(resourceItem);
+			}
+			ContractResourcePrice priceItem = contractresourcePriceService.save(freightPriceItem);
+			for (ResourcePriceQp resourcePriceQp : freightPriceItem.getResourcePriceQps()) {
+				resourcePriceQp.setContractResourcePrice(priceItem);
+				resourcePriceQPService.save(resourcePriceQp);
+			}
+		}
 
 		// 这一步可能没必要，暂且保留
 		refreshCounterPartyResourceBal(resourceItem);
@@ -2060,10 +2199,20 @@ public class AddCommodityWindow extends Window {
 		finalPriceContainer.addAll(finalPriceList);
 
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+		
+		Item freightPriceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+
+		List<ContractResourcePrice> freightPriceList = contractresourcePriceService
+				.findByContractResourceAndPriceType(resourceItem, freightPriceType);
+
+		freightPriceContainer.addAll(freightPriceList);
+
+		freightPriceTable.setPageLength(freightPriceTable.getItemIds().size());
 
 		// 为修改页面显示时提供数据
 		this.resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
 		this.resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+		this.resourceItem.addContractResourcePrice(freightPriceContainer.getItemIds());
 
 		// 恢复
 		this.resourceItem = initResourceItem;
@@ -2100,6 +2249,7 @@ public class AddCommodityWindow extends Window {
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+		freightPriceTable.setPageLength(freightPriceTable.getItemIds().size());
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
@@ -2187,6 +2337,18 @@ public class AddCommodityWindow extends Window {
 		}
 
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
+	}
+	
+	public void refreshFreightPriceTable(List<ContractResourcePrice> contractResourcePrices) {
+		freightPriceContainer.removeAllItems();
+		for (ContractResourcePrice price : contractResourcePrices) {
+			logger.debug("5|" + price.getComponentName() + "|" + price.getPriceType().getId());
+			if (price.getPriceType().getId() == ItemEnum.getInstance().FREIGHT_PRICE.getId()) {
+				freightPriceContainer.addItem(price);
+			}
+		}
+
+		freightPriceTable.setPageLength(freightPriceContainer.getItemIds().size());
 	}
 
 	// 每次"点×"关闭窗口时，清空价格模版集合，防止下次进来时有值导致不能选
