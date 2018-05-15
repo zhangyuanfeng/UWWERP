@@ -21,6 +21,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
 import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -281,6 +282,11 @@ public class SearchContractWindow extends Window {
 		
 		if (obj instanceof UnsignedContractView) {
 			UnsignedContractView view = (UnsignedContractView) obj;
+			view.refresh();
+		}
+		
+		if (obj instanceof NeedingLCContractView) {
+			NeedingLCContractView view = (NeedingLCContractView) obj;
 			view.refresh();
 		}
 	}

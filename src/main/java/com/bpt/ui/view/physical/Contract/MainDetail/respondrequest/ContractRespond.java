@@ -3,6 +3,8 @@ package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.bpt.entity.Item;
+
 /**
  * 根据条件查询合同，返回的对象
  * 
@@ -84,6 +86,8 @@ public class ContractRespond {
 	private Integer companyTeamId;
 
 	private Integer currentUserId;
+	
+	private String paymentTerm;
 
 	public Integer getCurrentUserId() {
 		return currentUserId;
@@ -379,6 +383,14 @@ public class ContractRespond {
 
 	public void setLastLC(String lastLC) {
 		this.lastLC = lastLC;
+	}
+
+	public String getPaymentTerm() {
+		return paymentTerm;
+	}
+
+	public void setPaymentTerm(String paymentTerm) {
+		this.paymentTerm = paymentTerm;
 	}
 
 }

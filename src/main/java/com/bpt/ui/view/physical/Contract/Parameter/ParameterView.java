@@ -55,6 +55,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -217,6 +218,40 @@ public class ParameterView extends ExtendedBaseView {
 			}
 		});
 
+		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ParameterResponse parameterResponse = (ParameterResponse) itemId;
+				String shipName = parameterResponse.getShipName();
+				if (shipName == null || shipName.isEmpty())
+					return null;
+
+				StringBuffer buffer = new StringBuffer();
+
+				String[] ships = shipName.split("/");
+				for (int i = 0; i < ships.length; i++) {
+					String ship = ships[i];
+					String[] shipInfo = ship.split("#");
+					if (ship.contains("#")){
+						if(shipInfo[1].equals("1")) {
+							buffer.append("<font style=\"color:red;\">");
+							buffer.append(shipInfo[0]);
+							buffer.append("</font>");
+						}else{
+							buffer.append(shipInfo[0]);
+						}
+					} else {
+						buffer.append(shipInfo[0]);
+					}
+
+					if (i < (ships.length - 1)) {
+						buffer.append("/");
+					}
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
 
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -302,7 +337,7 @@ public class ParameterView extends ExtendedBaseView {
 		
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", 
 				"roleName", "shipName", "commodity", "commodityNameCn",
-				"updateTime", "blStatus", "ddStatus");
+				"updateTime", "blStatus", "ddStatus", "settleStatus");
 		return filterTable;
 	}
 
