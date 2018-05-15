@@ -256,4 +256,8 @@ public class ContractShipmentEventService {
 	public void deleteByContractresourceIdAndEventId(Integer contractresourceId, Item type) {
 		contractShipmentEventRepository.deleteByContractresourceIdAndEventId(contractresourceId, type);
 	}
+	
+	public ContractShipmentEvent findByBdmId(Integer bdmId) {
+		return contractShipmentEventRepository.findByBdmId(bdmId);
+	}
 }

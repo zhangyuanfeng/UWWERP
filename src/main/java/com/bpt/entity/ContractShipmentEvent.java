@@ -149,6 +149,18 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@Column(name = "out_database_name")
 	private String databaseName;
 
+	//bl_disport_mapping
+	@Column(name = "bdm_id")
+	private Integer bdmId;
+
+	public Integer getBdmId() {
+		return bdmId;
+	}
+
+	public void setBdmId(Integer bdmId) {
+		this.bdmId = bdmId;
+	}
+
 	public Integer getDatabaseId() {
 		return databaseId;
 	}
@@ -564,6 +576,11 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 			if (other.databaseName != null)
 				return false;
 		} else if (!databaseName.equals(other.databaseName))
+			return false;
+		if (bdmId == null) {
+			if (other.bdmId != null)
+				return false;
+		} else if (!bdmId.equals(other.bdmId))
 			return false;
 		return true;
 	}

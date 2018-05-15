@@ -65,16 +65,18 @@ public class PhysicalView extends CustomComponent implements BaseView {
 		// Offer
 		buildModuleGroup("Offer", PhysicalType.CONTRACTiNTENTION_VIEW, PhysicalType.OFFER_SUMMARY_VIEW);
 		// Contract Traffic
-		buildModuleGroup("Contract Traffic", PhysicalType.CONTRACT_VIEW, PhysicalType.LONGTERMCONTRACT_VIEW, PhysicalType.PARAMETER_VIEW,
-				PhysicalType.UNSIGNED_CONTRACT_VIEW, PhysicalType.INSURANCE_VIEW, PhysicalType.CONTRACT_SUMMARY_VIEW, 
-				PhysicalType.NEEDING_LC_CONTRACT_VIEW, PhysicalType.RESOURCE_NOT_FINAL_INVOICE_VIEW);
+
+		buildModuleGroup("Contract Traffic", PhysicalType.CONTRACT_VIEW, PhysicalType.LONGTERMCONTRACT_VIEW,
+				PhysicalType.PARAMETER_VIEW, PhysicalType.UNSIGNED_CONTRACT_VIEW, PhysicalType.INSURANCE_VIEW,
+				PhysicalType.CONTRACT_SUMMARY_VIEW, PhysicalType.NEEDING_LC_CONTRACT_VIEW,
+				PhysicalType.RESOURCE_NOT_FINAL_INVOICE_VIEW);
 		// LC Traffic
 		buildModuleGroup("LC Traffic", PhysicalType.LC_VIEW);
 		// Settlement Traffic
 		buildModuleGroup("Settlement Traffic", PhysicalType.COST_VIEW, PhysicalType.PAYMENT_VIEW,
 				PhysicalType.CONFIRMPAYMENT_VIEW, PhysicalType.NOTICEDEBET_VIEW, PhysicalType.INVOICE_VIEW);
 		// BL Traffic
-		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW);
+		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW, PhysicalType.RETURN_BL_VIEW);
 	}
 
 	private User getCurrentUser() {

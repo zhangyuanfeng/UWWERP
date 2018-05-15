@@ -167,7 +167,9 @@ public class AddContractEventWindow extends Window {
 	private ComboBox ftzportComboBox;
 
 	private CommodityService commodityService;
-	
+
+	private BLDDMapping bLDDMapping;
+
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
 		this.context = context;
@@ -190,7 +192,7 @@ public class AddContractEventWindow extends Window {
 		companyService = context.getBean(CompanyService.class);
 		commodityService = context.getBean(CommodityService.class);
 		portService = context.getBean(PortService.class);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
@@ -327,7 +329,7 @@ public class AddContractEventWindow extends Window {
 		confirmLcBankComboBox.setNullSelectionAllowed(false);
 
 		confirmLcBankLayout.addComponent(confirmLcBankComboBox);
-		
+
 		// confirm ftz port
 		ftzportLayout = new GridLayout(2, 1);
 		ftzportLayout.setSpacing(true);
@@ -475,7 +477,13 @@ public class AddContractEventWindow extends Window {
 
 				ftzportLayout.setVisible(false);
 				ftzportComboBox.setValue(null);
-				
+
+				//OBL Return Event
+				eventTypeValue.setEnabled(true);
+				resourceValue.setEnabled(true);
+				eventDateValue.setEnabled(true);
+				eventNameValue.setEnabled(true);			
+								
 				submit.setCaption("Submit");
 
 				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_INTERNAL_TRANSFER.getId()
@@ -501,13 +509,16 @@ public class AddContractEventWindow extends Window {
 					cardLayout.addComponent(dischargePortNorCard);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()) {
 					dhlLayout.setVisible(true);
+					eventTypeValue.setEnabled(false);
+					resourceValue.setEnabled(false);
+					eventDateValue.setEnabled(false);
+					eventNameValue.setEnabled(false);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
 						.getId()) {
 					confirmLcBankLayout.setVisible(true);
-				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT
-						.getId()) {
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getId()) {
 					ftzportLayout.setVisible(true);
-				}
+				} 
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
@@ -639,7 +650,7 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
 					else
 						contractShipmentEvent.setConfirmLcBank(null);
-					
+
 					ContractConfirmedTransfer contractConfirmedTransfer = transferCard.getContractConfirmedTransfer();
 
 					contractShipmentEvent = contractShipmentEventService.saveForTransfer(contractShipmentEvent,
@@ -791,8 +802,10 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 						contractShipmentEvent.setEventTime(eventDateValue.getValue());
 						contractShipmentEvent.setCreateBy(getCurrentUser());
-						
-						if(ftzportComboBox.getValue()!=null){
+						if (bLDDMapping != null)
+							contractShipmentEvent.setBdmId(bLDDMapping.getId());
+
+						if (ftzportComboBox.getValue() != null) {
 							contractShipmentEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
 						}
 
@@ -1005,7 +1018,7 @@ public class AddContractEventWindow extends Window {
 				Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
 				eventTypeContainer.removeItem(it);
 
-				eventTypeContainer.removeItem(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+
 			}
 
 			if (contract.getStatusId() == null && !statusSet.contains(contract.getStatusId().getId())) {
@@ -1027,6 +1040,34 @@ public class AddContractEventWindow extends Window {
 			dischargePortNorCard = context.getBean(DischargePortNorCard.class);
 			dischargePortNorCard.initNewEvent();
 		}
+		
+		eventTypeContainer.removeItem(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+	}
+
+	// OBL Return Event
+	public void initNewEventForOblReturnEvent(BLDDMapping bLDDMapping) {
+		//
+		Contractresource resource = bLDDMapping.getDisportDeclaration().getResource();
+		
+		//
+		initNewEvent(resource.getContract());
+
+		
+		// OBL RETURN TYPE EVENT
+		eventTypeContainer.addItem(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+		eventTypeValue.setValue(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+
+		// Special Resource
+		List<Contractresource> resoruces = resourceValueContainer.getItemIds();
+		for (Contractresource res : resoruces) {
+			if (res.getId().equals(resource.getId())) {
+				resourceValue.setValue(res);
+				break;
+			}
+		}
+
+		//
+		this.bLDDMapping = bLDDMapping;
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
@@ -1188,6 +1229,10 @@ public class AddContractEventWindow extends Window {
 			layTimeView.init(contractShipmentEvents);
 			break;
 		default:
+			//OBL Return View donot need refresh
+			if(bLDDMapping!=null)
+				break;
+			
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.getContractDetailEventView().initDate(contract);

@@ -59,6 +59,16 @@ public class DisportDeclaration implements Serializable, BaseEntity {
 	@JoinColumn(name = "create_by")
 	private User createBy;
 
+	private String memo;
+
+	public String getMemo() {
+		return memo;
+	}
+
+	public void setMemo(String memo) {
+		this.memo = memo;
+	}
+
 	public DisportDeclaration() {
 	}
 
@@ -199,6 +209,11 @@ public class DisportDeclaration implements Serializable, BaseEntity {
 			if (other.resource != null)
 				return false;
 		} else if (!resource.equals(other.resource))
+			return false;
+		if (memo == null) {
+			if (other.memo != null)
+				return false;
+		} else if (!memo.equals(memo))
 			return false;
 		return true;
 	}
