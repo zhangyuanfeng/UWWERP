@@ -10,6 +10,7 @@ import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
+import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
 import com.bpt.ui.view.physical.Contract.resource.ResourceNotFinalInvoiceView;
 import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLView;
 import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
@@ -47,7 +48,8 @@ public enum PhysicalType {
 	CONTRACT_BL_POOL_VIEW("Contract BL Pool", ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "Contract BL Pool"),
 	RETURN_BL_VIEW("Return BL", ReturnBLView.RETURN_BL_VIEW, "Return BL Book"),
 	PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
-	UNSIGNED_CONTRACT_VIEW("Unsigned Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "Unsigned Contract Book");
+	UNSIGNED_CONTRACT_VIEW("On Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "On Sign Contract Book"),
+	NEEDING_LC_CONTRACT_VIEW("Contract Needing the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book");
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**

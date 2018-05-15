@@ -73,7 +73,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SpringView(name = UnsignedContractView.UNSIGNED_CONTRACT_VIEW)
 // public class ContractView extends CustomComponent implements BaseView {
 public class UnsignedContractView extends ExtendedBaseView {
-	public final static String UNSIGNED_CONTRACT_VIEW = "unsignedContractView";
+	public final static String UNSIGNED_CONTRACT_VIEW = "OnSignContract";
 
 	private BeanItemContainer<ContractRespond> container;
 	@Autowired
@@ -621,7 +621,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Unsigned Contract Book";
+		return "On Sign Contract Book";
 	}
 
 	@Override
