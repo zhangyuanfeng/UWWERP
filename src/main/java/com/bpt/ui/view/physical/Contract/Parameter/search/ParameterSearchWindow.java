@@ -20,7 +20,7 @@ import com.bpt.service.CountryService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ErpComboBox;
-import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
@@ -42,7 +42,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class ParameterSearch extends Window {
+public class ParameterSearchWindow extends Window {
 
 	private TextField contractRefValue;
 	private TextField resourceRefValue;
@@ -271,7 +271,7 @@ public class ParameterSearch extends Window {
 
 	public void sureAfter() {
 		close();
-		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		ParameterView view = (ParameterView) UI.getCurrent().getNavigator().getCurrentView();
 		view.refresh();;
 	}
 

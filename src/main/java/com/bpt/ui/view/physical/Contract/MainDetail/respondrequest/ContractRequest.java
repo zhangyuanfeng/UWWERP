@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -47,9 +48,76 @@ public class ContractRequest {
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
 
 		sql += " WHERE (cs.status_name like 'Contract%') ";
+		
+		sql += getCondition(contractRespond);
+
+		sql = sql + " order by c.update_time desc ";
+		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		//System.out.println(sql);
+		return query.query(sql, rm);
+
+	}
+
+	public List<ContractRespond> queryUnsignedContract(ContractRespond contractRespond) {
+		String sql = " select c.id as contractId,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
+				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
+				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
+				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
+				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan"
+				
+				+ "	 from contract c"
+				+ "  left join contract_status cs on cs.id=c.status_id"
+				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
+				+ "	 left join  company  co on co.id=c.counterparty_id"
+				+ "	 left join  company  bc on bc.id=c.broker_id"
+				+ "	 left join  company  rc on rc.id=c.regard_counterparty_id"
+				+ "	 left join company_team ct on ct.id =c.cost_center"
+				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
+				
+				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
+				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
+				+ "	 else null end SEPARATOR '/') AS NAME from contract_shipment_event con "
+				+ "	 left join ship   s on s.id=con.vessel_id LEFT JOIN company sc ON sc.id = s.owner_id"
+				+ "	 where con.event_id=170 group by contract_id ) cse on cse.contract_id=c.id "
+				
+				+ "	 left join item ie on ie.id=c.contract_type_id"
+				
+				+ "  LEFT JOIN  ("
+				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
+				+ "  from contractresource as r " 
+				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
+				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
+				+ " )as rr on  rr.contract_id = c.id" 
+				
+				+ "  LEFT JOIN ("
+				+ " select r.contract_id, group_concat(r.rmb_sales separator '/') as rmbSales , group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
+				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan,r.laycan_start_date as laycanFromDate"
+				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
+				+ " left join country cu on cu.id= m.country_id "
+				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
+				
+				+ "  LEFT JOIN ("
+				+ " SELECT r.`contract_id`, COUNT(t.`id`) insurance_count FROM `insurance` t"
+				+ " LEFT OUTER JOIN `contractresource` r ON r.`id` = t.`resource_id`"
+				+ " GROUP BY r.contract_id )as csr on  csr.contract_id = c.id ";
+
+		sql += " WHERE (cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') OR csr.contract_id is null) ";
+		
+		sql += getCondition(contractRespond);
+		
+		sql = sql + " order by c.update_time desc ";
+		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		//System.out.println(sql);
+		return query.query(sql, rm);
+
+	}
+	
+	private String getCondition(ContractRespond contractRespond) {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
 		//团队
-		sql += " AND ( "+contractRespond.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + contractRespond.getCompanyTeamId()+") ";
+		String sql = " AND ( "+contractRespond.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
+						+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + contractRespond.getCompanyTeamId()+") ";
 
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (contractRespond.getLaycanFromDate() != null) {
@@ -67,8 +135,14 @@ public class ContractRequest {
 			String date = sdfMonth.format(contractRespond.getLaycanMonth());
 			sql = sql + " and SUBSTRING(rr.resourceRef FROM 2 FOR 4) ='" + date + "'";
 		}
+		
 		if (contractRespond.getStatusName() != null) {
-			sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
+			if (StringUtils.equals(contractRespond.getStatusName(), "Not pre-insured")) {
+				sql = sql + " and csr.contract_id is null";
+			}
+			else {
+				sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
+			}
 		}
 
 		if (contractRespond.getRoleName() != null) {
@@ -76,7 +150,7 @@ public class ContractRequest {
 		}
 
 		if (contractRespond.getContractRef() != null) {
-			sql = sql + " and c.contract_id='" + contractRespond.getContractRef() + "'";
+			sql = sql + " and c.contract_id like '%" + contractRespond.getContractRef() + "%'";
 		}
 
 		if (contractRespond.getContractResourceRef() != null) {
@@ -114,12 +188,7 @@ public class ContractRequest {
 		if (contractRespond.getOfferToDate() != null) {
 			sql = sql + " and DATE(c.offer_date) <= DATE(" + sdf.format(contractRespond.getOfferToDate()) + ")";
 		}
-
-		sql = sql + " order by c.update_time desc ";
-		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		//System.out.println(sql);
-		return query.query(sql, rm);
-
+		
+		return sql;
 	}
-
 }

@@ -1,10 +1,13 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
 import java.util.List;
+
 import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Country;
@@ -18,23 +21,24 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -268,8 +272,17 @@ public class SearchContractWindow extends Window {
 
 	public void sureAfter() {
 		close();
-		ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh();;
+		Object obj = UI.getCurrent().getNavigator().getCurrentView();
+		
+		if (obj instanceof ContractView) {
+			ContractView view = (ContractView) obj;
+			view.refresh();
+		}
+		
+		if (obj instanceof UnsignedContractView) {
+			UnsignedContractView view = (UnsignedContractView) obj;
+			view.refresh();
+		}
 	}
 
 	public GridLayout buildGrid() {

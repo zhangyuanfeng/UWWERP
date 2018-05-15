@@ -11,6 +11,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.resource.ResourceNotFinalInvoiceView;
+import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.intention.OfferSummaryView;
@@ -44,7 +45,8 @@ public enum PhysicalType {
 	NOTICEOFARRIVAL_VIEW("NoticeArrival", NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival"),
 	CONTRACT_BL_POOL_VIEW("Contract BL Pool", ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "Contract BL Pool"),
 	
-	PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),;
+	PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
+	UNSIGNED_CONTRACT_VIEW("Unsigned Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "Unsigned Contract Book");
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**

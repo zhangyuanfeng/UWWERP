@@ -1,7 +1,5 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -13,9 +11,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
-import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
@@ -34,7 +30,7 @@ import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.Parameter.search.ParameterRequest;
 import com.bpt.ui.view.physical.Contract.Parameter.search.ParameterResponse;
-import com.bpt.ui.view.physical.Contract.Parameter.search.ParameterSearch;
+import com.bpt.ui.view.physical.Contract.Parameter.search.ParameterSearchWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
@@ -42,7 +38,6 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-//import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
@@ -60,7 +55,6 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
-import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -98,7 +92,6 @@ public class ParameterView extends ExtendedBaseView {
 	private ParameterRequest parameterRequest = new ParameterRequest();
 
 	private Button searchBtn;
-	private Button addContractBtn;
 
 	private TableExport tableExport;
 
@@ -148,7 +141,7 @@ public class ParameterView extends ExtendedBaseView {
 	public void initEvent() {
 		// 搜索按钮点击事件
 		searchBtn.addClickListener(e -> {
-			ParameterSearch window = context.getBean(ParameterSearch.class);
+			ParameterSearchWindow window = context.getBean(ParameterSearchWindow.class);
 			window.initData(parameterRequest);
 			UI.getCurrent().addWindow(window);
 		});
@@ -344,11 +337,6 @@ public class ParameterView extends ExtendedBaseView {
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
-		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
-		addContractBtn.setIcon(FontAwesome.PLUS);
-		addContractBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(addContractBtn);
-
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -382,7 +370,7 @@ public class ParameterView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Contract Book";
+		return "Parameter Book";
 	}
 
 	@Override

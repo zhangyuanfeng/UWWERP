@@ -53,7 +53,7 @@ public class ParameterSearchService {
 		.append(") cr ON c.id = cr.contract_id ")
 		
 		.append("LEFT OUTER JOIN (")
-		.append("SELECT cs.contract_id, GROUP_CONCAT(s.name) vessel_name ")
+		.append("SELECT cs.contract_id, GROUP_CONCAT(s.name SEPARATOR '/') vessel_name ")
 		.append("FROM contract_shipment_event cs LEFT OUTER JOIN ship s ON cs.vessel_id = s.id ")
 		.append("WHERE cs.event_name = 'Vessel Nomination' ")
 		.append("GROUP BY cs.contract_id ")
@@ -145,7 +145,7 @@ public class ParameterSearchService {
 		}
 
 		if (request.getContractRef() != null) {
-			sql.append("and c.contract_id='" + request.getContractRef() + "' ");
+			sql.append("and c.contract_id like '%" + request.getContractRef() + "%' ");
 		}
 
 		if (request.getContractResourceRef() != null) {
