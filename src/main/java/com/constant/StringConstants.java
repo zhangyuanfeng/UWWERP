@@ -1737,5 +1737,10 @@ public class StringConstants {
 	public static final String DAY_SELL = "Day Sell";
 	public static final String MONTH_BUY = "Month Buy";
 	public static final String MONTH_SELL = "Month Sell";
+	
+	public static final String RETURN_BL = "Return BL";
+	public static final String IMPORT_COUNTERPARTY = "Import Counterparty";
+	public static final String NOR_DATE = "NOR Date";
+	public static final String DISPORT = "Disport";
 
 }

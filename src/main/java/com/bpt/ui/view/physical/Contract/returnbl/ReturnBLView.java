@@ -1,0 +1,209 @@
+package com.bpt.ui.view.physical.Contract.returnbl;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.User;
+import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.ReturnBLService;
+import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = ReturnBLView.RETURN_BL_VIEW)
+public class ReturnBLView extends CustomComponent implements BaseView {
+
+	public static final String RETURN_BL_VIEW = "returnBLView";
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ReturnBLService returnBLService;
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
+
+	private ReturnBLRequest request = new ReturnBLRequest();
+	private BeanItemContainer<ReturnBLResponse> container;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	private MainMenu mainMenu;
+
+	@PostConstruct
+	private void init() {
+		request.setCurrentUserId(getCurrentUser().getId());
+		mainMenu = (MainMenu) UI.getCurrent().getData();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+
+		// 工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
+
+		// 表格数据布局
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		refresh();
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			refresh();
+		});
+		mainLayout.addComponent(refreshBtn);
+
+		return mainLayout;
+	}
+
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+				"18adb6c0-57ff-11e8-aa2c-005056be5fdf");
+		filterTable.setWidth("100%");
+		filterTable.setSizeFull();
+		filterTable.setFilterBarVisible(true);
+
+		filterTable.setFilterDecorator(new PaymentDecorator());
+
+		ErpFilterGenerator contractFilterGenerator = new ErpFilterGenerator();
+		filterTable.setFilterGenerator(contractFilterGenerator);
+
+		container = new BeanItemContainer<>(ReturnBLResponse.class);
+		filterTable.setContainerDataSource(container);
+
+		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
+		filterTable.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
+		filterTable.setColumnHeader("importCounterparty", StringConstants.IMPORT_COUNTERPARTY);
+		filterTable.setColumnHeader("norDate", StringConstants.NOR_DATE);
+		filterTable.setColumnHeader("disport", StringConstants.DISPORT);
+		filterTable.setColumnHeader("disportAgent", StringConstants.Disport_Agent);
+		filterTable.setColumnHeader("loadingQuantity", StringConstants.Loading_Quantity);
+		filterTable.setColumnHeader("disportDeclarationMemo", StringConstants.Comment);
+		filterTable.setColumnHeader("action", StringConstants.ACTION);
+
+		filterTable.addGeneratedColumn("disportDeclarationMemo", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ReturnBLResponse response = (ReturnBLResponse) itemId;
+				TextField textField = new TextField();
+				if (response.getDisportDeclarationMemo() != null) {
+					textField.setValue(response.getDisportDeclarationMemo());
+				}
+				textField.addValueChangeListener((e) -> {
+					DisportDeclaration disportDeclaration = disportDeclarationService
+							.findById(response.getDisportDeclarationId());
+					disportDeclaration.setMemo(textField.getValue());
+					disportDeclarationService.save(disportDeclaration);
+					NotificationUtil.success("Update DisportDeclaration Comment success!");
+					response.setDisportDeclarationMemo(disportDeclaration.getMemo());
+					filterTable.refreshRowCache();
+				});
+				return textField;
+			}
+		});
+
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ReturnBLResponse response = (ReturnBLResponse) itemId;
+				Button btn = new Button(StringConstants.ACTION);
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					ReturnBLWindow window = context.getBean(ReturnBLWindow.class);
+					window.initData(response.getDisportDeclarationId());
+					UI.getCurrent().addWindow(window);
+				});
+				return btn;
+			}
+		});
+
+		filterTable.setVisibleColumns("resourceRef", "oblStatus", "counterparty", "importCounterparty", "norDate",
+				"disport", "disportAgent", "loadingQuantity", "disportDeclarationMemo", "action");
+		return filterTable;
+	}
+
+	public void refresh() {
+		container.removeAllItems();
+		request.setCompanyTeamId(mainMenu.getCompanyTeamId());
+		List<ReturnBLResponse> returnBLResponses = returnBLService.findReturnBLRequest(request);
+		container.addAll(returnBLResponses);
+	}
+
+	@Override
+	public String getPathName() {
+		return StringConstants.RETURN_BL;
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return RETURN_BL_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
+	}
+}

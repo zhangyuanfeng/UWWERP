@@ -1,0 +1,108 @@
+package com.bpt.ui.view.physical.Contract.returnbl;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class ReturnBLResponse {
+
+	private Integer disportDeclarationId;
+
+	private String resourceRef;
+
+	private String oblStatus;
+
+	private String counterparty;
+
+	private String importCounterparty;
+
+	private Date norDate;
+
+	private String disport;
+
+	private String disportAgent;
+
+	private BigDecimal loadingQuantity;
+
+	private String disportDeclarationMemo;
+
+	public Integer getDisportDeclarationId() {
+		return disportDeclarationId;
+	}
+
+	public void setDisportDeclarationId(Integer disportDeclarationId) {
+		this.disportDeclarationId = disportDeclarationId;
+	}
+
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getOblStatus() {
+		return oblStatus;
+	}
+
+	public void setOblStatus(String oblStatus) {
+		this.oblStatus = oblStatus;
+	}
+
+	public String getCounterparty() {
+		return counterparty;
+	}
+
+	public void setCounterparty(String counterparty) {
+		this.counterparty = counterparty;
+	}
+
+	public String getImportCounterparty() {
+		return importCounterparty;
+	}
+
+	public void setImportCounterparty(String importCounterparty) {
+		this.importCounterparty = importCounterparty;
+	}
+
+	public Date getNorDate() {
+		return norDate;
+	}
+
+	public void setNorDate(Date norDate) {
+		this.norDate = norDate;
+	}
+
+	public String getDisport() {
+		return disport;
+	}
+
+	public void setDisport(String disport) {
+		this.disport = disport;
+	}
+
+	public String getDisportAgent() {
+		return disportAgent;
+	}
+
+	public void setDisportAgent(String disportAgent) {
+		this.disportAgent = disportAgent;
+	}
+
+	public BigDecimal getLoadingQuantity() {
+		return loadingQuantity;
+	}
+
+	public void setLoadingQuantity(BigDecimal loadingQuantity) {
+		this.loadingQuantity = loadingQuantity;
+	}
+
+	public String getDisportDeclarationMemo() {
+		return disportDeclarationMemo;
+	}
+
+	public void setDisportDeclarationMemo(String disportDeclarationMemo) {
+		this.disportDeclarationMemo = disportDeclarationMemo;
+	}
+
+}

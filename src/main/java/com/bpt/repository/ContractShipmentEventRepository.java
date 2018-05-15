@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
 /**
@@ -34,9 +35,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContractCounterpartyIdOrderById(Company counterpartyId);
 
 	public List<ContractShipmentEvent> findByContract(Contract contract);
-	
-	public List<ContractShipmentEvent> findByContractresourceId(
-			Integer contractresourceId);
+
+	public List<ContractShipmentEvent> findByContractresourceId(Integer contractresourceId);
 
 	public List<ContractShipmentEvent> findByContractresourceIdAndEventIdOrderByEventTimeDesc(
 			Integer contractresourceId, Item eventType);
@@ -78,5 +78,7 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public void deleteByContractresourceIdAndEventId(Integer contractresourceId, Item type);
 
 	public List<ContractShipmentEvent> findAll();
+
+	public ContractShipmentEvent findByBdmId(Integer bdmId);
 
 }
