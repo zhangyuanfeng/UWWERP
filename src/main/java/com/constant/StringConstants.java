@@ -1272,6 +1272,7 @@ public class StringConstants {
 	public static final String Select_Price_Temple = "Select Price Temple";
 	public static final String Add_New_Component = "Add New Component";
 	public static final String Final_Price = "Final Price";
+	public static final String Freight_Price = "Freight Price";
 	public static final String QP_Detail = "QP Detail";
 	public static final String Index_Name = "Index Name";
 	public static final String Index_Precision = "Index Precision";

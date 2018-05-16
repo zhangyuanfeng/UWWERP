@@ -1425,8 +1425,8 @@ public class AddCommodityWindow extends Window {
 				}
 			};
 			Item priceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
-			SelectPriceTempleWindow window = context.getBean(SelectPriceTempleWindow.class, priceType, resourceItem,
-					prvAfter);
+			SelectPriceTempleWindow window = 
+					context.getBean(SelectPriceTempleWindow.class, priceType, resourceItem, prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
 
