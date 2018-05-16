@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -9,10 +10,12 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
@@ -47,8 +50,10 @@ public class IntentionCopyView extends Window {
 
 	private ConfirmButton submit;
 
-	@Autowired
+	
 	private CommodityService commodityService;
+	
+	private ContractEventFileService contractEventFileService;
 	
 	public IntentionCopyView(@Autowired ApplicationContext context, OfferResponse offerResponse) {
 		super();
@@ -56,7 +61,7 @@ public class IntentionCopyView extends Window {
 		contractService = context.getBean(ContractService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
 		commodityService = context.getBean(CommodityService.class);
-				
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 		initUI();
 		initEvent();
 		initData();
@@ -120,7 +125,9 @@ public class IntentionCopyView extends Window {
 
 		/* 创建新草稿意向 */
 		Contract newContract = new Contract();
-
+		Date newDate = new Date();
+		User currentUser = getCurrentUser();
+		
 		// 复制contract
 		BeanUtils.copyProperties(contract, newContract, "id");
 
@@ -128,10 +135,10 @@ public class IntentionCopyView extends Window {
 		newContract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
 		// newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
 		newContract.setStatusId(ContractStatusEnum.getInstance().Offer_Draft.getStatus());
-		newContract.setOfferDate(new Date());
-		newContract.setOperationUserId(getCurrentUser());
-		newContract.setCreateBy(getCurrentUser());
-		newContract.setCreateTime(new Date());
+		newContract.setOfferDate(newDate);
+		newContract.setOperationUserId(currentUser);
+		newContract.setCreateBy(currentUser);
+		newContract.setCreateTime(newDate);
 
 		newContract = contractService.save(newContract);
 
@@ -144,13 +151,37 @@ public class IntentionCopyView extends Window {
 				BeanUtils.copyProperties(resource, contractResource, "id");
 
 				contractResource.setContract(newContract);
-				contractResource
-						.setResourceRef(contractresourceService.findResourceRef(newContract, commodityService.findById(resource.getCommodityId())));
+				contractResource.setResourceRef(contractresourceService.findResourceRef(newContract,
+						commodityService.findById(resource.getCommodityId())));
 
 				contractresourceService.save(contractResource);
 			}
 		}
+
+		// 复制附件
+		List<ContractEventFile> newContractEventFiles = new ArrayList<>();
+		
+		
+		//获取源Offer的所有附件
+		List<ContractEventFile> contractEventFiles = contractEventFileService.findByEventLinkTypeAndEventLinkId("Offer",
+				contract.getId());
+		for (ContractEventFile contractEventFile : contractEventFiles) {
+			ContractEventFile file = new ContractEventFile();
+			file.setEventLinkType("Offer");
+			file.setEventLinkId(newContract.getId());
+			file.setFileDescription(contractEventFile.getFileDescription());
+			file.setFileLocation(contractEventFile.getFileLocation());
+			file.setFileName(contractEventFile.getFileName());
+			file.setUploadTime(newDate);
+			file.setUpLoadUser(currentUser);
+			file.setAttachmentType(contractEventFile.getAttachmentType());
+			
+			newContractEventFiles.add(file);
+		}
+		contractEventFileService.save(newContractEventFiles);
 	}
+
+
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());

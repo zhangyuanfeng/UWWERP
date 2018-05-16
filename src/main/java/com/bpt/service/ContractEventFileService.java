@@ -49,6 +49,15 @@ public class ContractEventFileService {
 		contractEventFileRepository.save(contractEventFile);
 	}
 	
+	public void save(List<ContractEventFile> contractEventFiles) {
+		for(ContractEventFile contractEventFile: contractEventFiles) {
+			if(contractEventFile.getStatus()==null){
+				contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
+			}
+		}
+		contractEventFileRepository.save(contractEventFiles);
+	}
+	
 	/**
 	 * 最近上传附件时间
 	 * @param contract
