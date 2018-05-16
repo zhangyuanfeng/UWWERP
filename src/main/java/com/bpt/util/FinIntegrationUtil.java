@@ -155,7 +155,7 @@ public class FinIntegrationUtil {
 		case "Adjustment Invoice" :
 			appendix = "104";
 			break;
-		case "Freight Adjustmentc" :
+		case "Freight Adjustment" :
 			appendix = "104";
 			break;
 			
