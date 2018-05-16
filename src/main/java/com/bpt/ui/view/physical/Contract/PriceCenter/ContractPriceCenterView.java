@@ -953,6 +953,259 @@ public class ContractPriceCenterView extends CustomComponent {
 						finalparameterPeriod, finaltotalValueLabel, finalunitValueLabel, finalPriceType, UOMValue);
 			});
 
+			// freight 
+			ERPPanel freightPanel = new ERPPanel();
+			
+			boolean freightIsVisible = false;
+			if (resourceItem.getIncoterms() != null 
+					&& resourceItem.getIncoterms().getId() == ItemEnum.getInstance().INCORTERM_TYPE_FOB.getId()) {
+				freightIsVisible = true;
+			}
+			freightPanel.setVisible(freightIsVisible);
+			
+			freightPanel.setHeight("");
+			freightPanel.setPanelHeight("200");
+
+			freightPanel.setHeader("Commodity:" + resourceItem.getResourceRef());
+			mainLayout.addComponent(freightPanel);
+
+			// 鏈€缁堜环鏍�
+			Label freightPrice = new Label(StringConstants.Freight_Price);
+			freightPanel.addBodyContent(freightPrice);
+
+			// 閫夋嫨
+			CssLayout freightLayout = new CssLayout();
+			freightLayout.addStyleName("erp-form-group erp-mb-0");
+			freightPanel.addHeaderComponents(freightLayout);
+
+			ComboBox freightQuantityPeriod = new ComboBox("Choose Quantity Period: ");
+			freightQuantityPeriod.setVisible(false);
+			freightLayout.addComponent(freightQuantityPeriod);
+
+			Button freightQuantityPeriodSeletctBtn = new Button("Seletct Quantity Period");
+			freightQuantityPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			freightQuantityPeriodSeletctBtn.setWidth("400px");
+			freightLayout.addComponent(freightQuantityPeriodSeletctBtn);
+			freightQuantityPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(freightQuantityPeriodSeletctBtn,
+						freightQuantityPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
+			ComboBox freightparameterPeriod = new ComboBox("Choose Parameter Period: ");
+			freightparameterPeriod.setVisible(false);
+			freightLayout.addComponent(freightparameterPeriod);
+
+			//
+			Button freightparameterPeriodSeletctBtn = new Button("Seletct Parameter Period");
+			freightparameterPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			freightparameterPeriodSeletctBtn.setWidth("400px");
+			freightLayout.addComponent(freightparameterPeriodSeletctBtn);
+			freightparameterPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(freightparameterPeriodSeletctBtn,
+						freightparameterPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
+			for (String name : ComponentNamelist) {
+				freightQuantityPeriod.addItem(name);
+				freightparameterPeriod.addItem(name);
+			}
+
+			//if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+				// 在数量类型上添加按总提单量类型
+				freightQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+				freightQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+				freightQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+				freightQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			//}
+
+			for (String name : ComponentDelearNamelist) {
+				freightQuantityPeriod.addItem(name);
+			}
+
+			// 在添加了所有的选择项之后，再处理Disport And Delear按Port分选
+			freightQuantityPeriod
+					.addItems(groupByPortForDeclareOrDisport((List<String>) freightQuantityPeriod.getItemIds()));
+
+			// 搴曢儴甯冨眬
+			VerticalLayout freightSummaryLayout = new VerticalLayout();
+			freightSummaryLayout.setWidth("100%");
+			freightPanel.addBottomComponents(freightSummaryLayout, "right");
+
+			// 鎬讳环
+			CssLayout freightTotalLayout = new CssLayout();
+			freightTotalLayout.addStyleName("erp-pr-100");
+			freightTotalLayout.setWidth("100%");
+			freightSummaryLayout.addComponent(freightTotalLayout);
+
+			Label freightTotalValueLabel = new Label("0.00");
+			freightTotalValueLabel.setWidth("");
+			freightTotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			freightTotalLayout.addComponent(freightTotalValueLabel);
+			Label freightTotalLabel = new Label("Total Price: ");
+			freightTotalLabel.setWidth("");
+			freightTotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			freightTotalLayout.addComponent(freightTotalLabel);
+
+			Label freightUnitValueLabel = new Label("0.00");
+			freightUnitValueLabel.setWidth("");
+			freightUnitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+			freightTotalLayout.addComponent(freightUnitValueLabel);
+			Label freightUnitLabel = new Label(StringConstants.Unit_Price);
+			freightUnitLabel.setWidth("");
+			freightUnitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			freightTotalLayout.addComponent(freightUnitLabel);
+
+			Label freightUOMValueLabel = new Label(UOMValue);
+			freightUOMValueLabel.setWidth("");
+			freightUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+			freightTotalLayout.addComponent(freightUOMValueLabel);
+			Label freightUOMLabel = new Label(StringConstants.UOM);
+			freightUOMLabel.setWidth("");
+			freightUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			freightTotalLayout.addComponent(freightUOMLabel);
+
+			// 鎸夐挳甯冨眬
+			HorizontalLayout freightALayout = new HorizontalLayout();
+			freightALayout.setSpacing(true);
+			freightSummaryLayout.addComponent(freightALayout);
+			freightSummaryLayout.setComponentAlignment(freightALayout, Alignment.MIDDLE_RIGHT);
+
+			// 淇濆瓨鎸夐挳
+			Button freightSave = new Button(StringConstants.Save_the_changes);
+			freightSave.addStyleName("erp-btn erp-primary");
+			freightALayout.addComponent(freightSave);
+
+			// 鏁版嵁
+			Item freightPriceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+			List<ContractResourcePrice> freightTypicalValueList = contractresourcePriceService
+					.findByContractResourceAndPriceType(resourceItem, freightPriceType);
+
+			// 鏌ヨ鍑轰环鏍肩殑qp,骞朵复鏃跺瓨璧锋潵
+			for (ContractResourcePrice contractResourcePrice : freightTypicalValueList) {
+				contractResourcePrice
+						.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(contractResourcePrice));
+			}
+
+			// 琛ㄦ牸
+			Table freightPriceTable = buildProvisionalPriceTable(resourceItem, freightparameterPeriod, freightQuantityPeriod,
+					freightTypicalValueList, freightTotalValueLabel, freightUnitValueLabel, freightPriceType);
+			freightPanel.addBodyContent(freightPriceTable);
+
+			BeanItemContainer<ContractResourcePrice> freightPriceContainer = 
+					(BeanItemContainer<ContractResourcePrice>) freightPriceTable.getContainerDataSource();
+			
+			freightPriceContainer.addAll(freightTypicalValueList);
+			// 璁剧疆琛ㄦ牸楂樺害
+			freightPriceTable.setPageLength(freightPriceContainer.size());
+
+			freightSave.addClickListener(e -> {
+				if (freightTypicalValueList.size() == 0) {
+					return;
+				}
+				for (ContractResourcePrice contractResourcePrice : freightTypicalValueList) {
+					saveContractResourcePrice(contractResourcePrice);
+				}
+				NotificationUtil.success("Save OK");
+			});
+
+			// 璐圭敤 鎸夐挳
+			Button freightApprove = new Button(StringConstants.Approve_Price);
+			freightApprove.addStyleName("erp-btn erp-primary");
+			freightALayout.addComponent(freightApprove);
+
+			if (edit) {
+				freightApprove.setEnabled(true);
+				freightSave.setEnabled(true);
+			} else {
+				freightApprove.setEnabled(false);
+				freightSave.setEnabled(false);
+			}
+
+			freightApprove.addClickListener(e -> {
+				if (freightparameterPeriod.getValue() == null) {
+					NotificationUtil.errorrYellowCenter("Please select a parameter period");
+					return;
+				}
+				if (freightQuantityPeriod.getValue() == null) {
+					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
+					return;
+				}
+
+				List<ContractResourcePrice> typicalValueList = new ArrayList<ContractResourcePrice>();
+
+				for (Iterator<?> iterator = freightPriceTable.getItemIds().iterator(); iterator.hasNext();) {
+					ContractResourcePrice contractResourcePrice = (ContractResourcePrice) iterator.next();
+					typicalValueList.add(contractResourcePrice);
+				}
+
+				if (typicalValueList.size() == 0) {
+					NotificationUtil
+							.errorrYellowCenter("There is no data in this " + StringConstants.Final_Price + ".");
+					return;
+				}
+
+				BigDecimal unitPrice = new BigDecimal(freightUnitValueLabel.getValue().replaceAll(",", ""));
+
+				BigDecimal unitAmount = new BigDecimal(freightTotalValueLabel.getValue().replaceAll(",", ""));
+				//
+				//
+				List<String> quantityPeriods = new ArrayList<>();
+				String quantityComponent = freightQuantityPeriod.getValue().toString();
+
+				//
+				if (quantityComponent.equals(StringConstants.ALL_LOAD)
+						|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
+						|| quantityComponent.equals(StringConstants.ALL_DISPORT_CIQ)
+						|| quantityComponent.equals(StringConstants.ALL_DISPORT_SGS)) {
+					String separator = resourceComponentService.getSeparatorByQuantityPeriod(quantityComponent);
+					for (String quantityPeriod : (List<String>) freightQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+				} else if (quantityComponent.contains(StringConstants.ALL_DISPORT)) {
+					String separator = "|Disport|" + quantityComponent.replace("All Disport ", "");
+					for (String quantityPeriod : (List<String>) freightQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+
+				} else if (quantityComponent.contains(StringConstants.ALL_DECLARE)) {
+					String separator = "|Declare|" + quantityComponent.replace("All Declare ", "");
+					for (String quantityPeriod : (List<String>) freightQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+
+				} else {
+					quantityPeriods.add(quantityComponent);
+				}
+				//
+				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
+				approvePriceViewWindow.initData(resourceItem, freightparameterPeriod.getValue().toString(),
+						freightQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
+						quantityPeriods);
+				approvePriceViewWindow.setWidth("800px");
+				UI.getCurrent().addWindow(approvePriceViewWindow);
+
+			});
+
+			freightparameterPeriod.addValueChangeListener(e -> {
+				UpdatePirce(freightQuantityPeriod, freightPriceContainer, freightTypicalValueList, resourceItem,
+						freightparameterPeriod, freightTotalValueLabel, freightUnitValueLabel, freightPriceType, UOMValue);
+			});
+
+			freightQuantityPeriod.addValueChangeListener(e -> {
+				UpdatePirce(freightQuantityPeriod, freightPriceContainer, freightTypicalValueList, resourceItem,
+						freightparameterPeriod, freightTotalValueLabel, freightUnitValueLabel, freightPriceType, UOMValue);
+			});
 		}
 
 		forecasPriceTable.setPageLength(forecasPriceTable.getItemIds().size());
