@@ -107,11 +107,11 @@ public class PayRecPostingEntryService {
 				String payRecNo = cp.getPaymentRef();
 				
 				if(payRecNo==null) {
-					payRecNo = cp.getId().toString();
+					payRecNo = "NIL-"+cp.getId().toString();
 				}else if(payRecNo.equalsIgnoreCase("NA")) {
 					payRecNo = payRecNo+"-"+cp.getId();
-				}else {
-					//do nothing
+				}else if(payRecNo.isEmpty()){
+					payRecNo = "NIL-"+cp.getId().toString();
 				}
 				
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
@@ -224,11 +224,11 @@ public class PayRecPostingEntryService {
 				String payRecNo = cp.getPaymentRef();
 				
 				if(payRecNo==null) {
-					payRecNo = cp.getId().toString();
+					payRecNo = "NIL-"+cp.getId().toString();
 				}else if(payRecNo.equalsIgnoreCase("NA")) {
 					payRecNo = payRecNo+"-"+cp.getId();
-				}else {
-					//do nothing
+				}else if(payRecNo.isEmpty()){
+					payRecNo = "NIL-"+cp.getId().toString();
 				}
 				
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),payRecNo,ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");

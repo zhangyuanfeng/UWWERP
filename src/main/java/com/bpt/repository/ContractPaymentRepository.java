@@ -39,7 +39,7 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 	@Query("select cp from ContractPayment cp where cp.updateTime >= ?1 and cp.updateTime <= ?2 and cp.paymentStatus in (?3)")
 	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item... status);
 
-	@Query("select cp from ContractPayment cp where cp.createTime >= ?1 and cp.createTime <= ?2 and cp.paymentStatus in (?3)")
+	@Query("select cp from ContractPayment cp where cp.createTime >= ?1 and cp.createTime <= ?2 and cp.paymentStatus in (?3) and cp.updateTime is null")
 	public List<ContractPayment> findByCreateDateRangeStatus(Date startDate, Date endDate, Item... status);
 	
 	@Query(value = "select cp.* from contract_payment cp "
