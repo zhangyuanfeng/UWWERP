@@ -897,6 +897,7 @@ public class StringConstants {
 	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String IMPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_import.sql";
 	public static final String EXPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_export.sql";
+	public static final String EXPORTLC_PRESENT_Query = "reportSql" + File.separator + "present_lc_export.sql";
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
@@ -1210,6 +1211,7 @@ public class StringConstants {
 	public static final String Date_of_Issue = "Date of Issue";
 	// LCPanel
 	public static final String Amend = "Amend";
+	public static final String Present = "Present";
 	public static final String LC_Date = "L/C Date";
 	public static final String LC_Price = "L/C Price";
 	public static final String LC_Quantity = "L/C Quantity";

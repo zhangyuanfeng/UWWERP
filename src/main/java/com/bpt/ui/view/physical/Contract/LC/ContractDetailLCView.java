@@ -285,8 +285,19 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					DownloaderUtil importApprovalDownloader = new DownloaderUtil(wordTemplate,
 							lcReference + "Import_Approval.docx");
 					importApprovalDownloader.extend(download);
+					
+					if(elementData.getPresentationStage()==null||!elementData.getPresentationStage().equals("Submitted")){
+						Button presentBtn = new Button(StringConstants.Present);
+						presentBtn.addStyleName("link erp-txt-blue");
+						horLayout.addComponents(presentBtn);
+						presentBtn.addClickListener(e -> {
+							UpdateLCPresent window = new UpdateLCPresent(context);;
+							window.initDate(elementData);
+							UI.getCurrent().addWindow(window);
+						});
+					}
 				}
-				
+
 				return horLayout;
 			}
 		});
