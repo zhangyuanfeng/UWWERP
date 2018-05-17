@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://10.0.1.235:13308/erp_20171221?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/psu_erp_test_20180507?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -10,8 +10,8 @@ spring:
       testWhileIdle: true
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
-    secondary:
-      url: jdbc:mysql://10.0.1.235:13308/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+    activity:
+      url: jdbc:mysql://10.0.1.235:13308/psu_activiti_20180507?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -19,6 +19,23 @@ spring:
       testWhileIdle: true
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
+    second:
+      url: jdbc:mysql://10.0.1.235:13308/psu_share_20180502?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: root
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+  cache:
+    type: ehcache
+    cache-names: local
+    ehcache:
+      config: classpath:ehcache.xml
 ftp:
   root: ERP
   address: 10.0.1.212
@@ -29,17 +46,18 @@ ftp:
   timeout: 2000
   stage: develop
 application:
-  defaultIntLE: BP
+  defaultIntLE: PSU
   equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
 BPT:
   ownCompanyCode: BP
 server:
   context-path: /erp
-  port: 8081
+  port: 8080
 api:  
   database:
-    current.name: BP
+    current.name: PSU
     target:
-      name: PSU
+      name: BP
       ip: 10.0.1.3
-      port: 8080
+      port: 8081
+    
