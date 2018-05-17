@@ -31,6 +31,7 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.PayRecPostingEntryRepo;
+import com.bpt.repository.history.TrustReceiptHistoryRepository;
 import com.bpt.util.FinIntegrationUtil;
 import com.constant.ItemEnum;
 import com.constant.ItemStrConst;
@@ -55,7 +56,8 @@ public class PayRecPostingEntryService {
 	private ApplicationConfiguration appConfig;
 	@Autowired
 	private BankAccountService baSvc;
-	
+	@Autowired
+	private TrustReceiptHistoryService trHSvc;
 	
 	public void save(PayRecPostingEntry data) {
 		payRecPostingEntryRepo.save(data);
@@ -114,7 +116,10 @@ public class PayRecPostingEntryService {
 					payRecNo = "NIL-"+cp.getId().toString();
 				}
 				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
+				
+				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";

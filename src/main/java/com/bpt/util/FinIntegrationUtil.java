@@ -316,7 +316,7 @@ public class FinIntegrationUtil {
 			//import/export TT
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId() 
 					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
-				return resourceRef+"-"+vessel+":"+"TT Pymt Recd";
+				return resourceRef+"-"+vessel+":"+"Pymt Recd";
 			}
 			
 			// export
@@ -327,7 +327,7 @@ public class FinIntegrationUtil {
 					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()){
 				return resourceRef+"-"+vessel+":"+"Pymt Recd";
 			}else if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()) {
-				return resourceRef+"-"+vessel+":"+"Discounting Recd";
+				return resourceRef+"-"+vessel+":"+"Disc Recd";
 			}
 			
 		}
@@ -335,7 +335,7 @@ public class FinIntegrationUtil {
 		//Pay
 		if(docType.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName())){
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
-				return resourceRef+"-"+vessel+":"+"TT Pymt Imp Prov Inv";
+				return resourceRef+"-"+vessel+":"+"TT Pymt";
 			}
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 				return resourceRef+"-"+vessel+":"+"TR";
@@ -353,7 +353,7 @@ public class FinIntegrationUtil {
 			FinIntegrationDocTypeNotDefinedException,
 			FinIntegrationDescriptionNotDefinedException{
 		
-		return resourceRef+"-"+vessel+": Debit Acct";
+		return resourceRef+"-"+vessel+": TR Repay";
 	}
 
 	

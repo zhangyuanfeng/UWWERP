@@ -8,9 +8,12 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.TrustReceipt;
 
 @Entity
@@ -75,6 +78,10 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 	@Column(name = "settle_date")
 	private Date settleDate;
 
+	@ManyToOne
+	@JoinColumn(name = "contract_invoice_id")
+	private ContractInvoice contractInvoice;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -235,6 +242,14 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 		this.settleDate = settleDate;
 	}
 
+	public ContractInvoice getContractInvoice() {
+		return contractInvoice;
+	}
+
+	public void setContractInvoice(ContractInvoice contractInvoice) {
+		this.contractInvoice = contractInvoice;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		TrustReceipt trustReceipt = (TrustReceipt) obj;
@@ -270,6 +285,7 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 			this.contractPaymentId = trustReceipt.getContractPayment().getId();
 
 		this.settleDate = trustReceipt.getSettleDate();
+		this.contractInvoice = trustReceipt.getContractInvoice();
 	}
 
 }
