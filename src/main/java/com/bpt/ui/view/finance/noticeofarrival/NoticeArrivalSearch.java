@@ -37,6 +37,8 @@ public class NoticeArrivalSearch extends CustomComponent {
 	@Autowired
 	private ApplicationContext context;
 
+	private NoticeArrivalRequest request = new NoticeArrivalRequest();
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -101,7 +103,7 @@ public class NoticeArrivalSearch extends CustomComponent {
 	// 更新数据
 	public void updateData() {
 		container.removeAllItems();
-		container.addAll(arrivalNoticeService.findAllResponse());
+		container.addAll(arrivalNoticeService.findAllResponse(request));
 	}
 
 }

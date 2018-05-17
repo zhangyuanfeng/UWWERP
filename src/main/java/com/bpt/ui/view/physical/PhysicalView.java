@@ -71,7 +71,7 @@ public class PhysicalView extends CustomComponent implements BaseView {
 				PhysicalType.CONTRACT_SUMMARY_VIEW, PhysicalType.NEEDING_LC_CONTRACT_VIEW,
 				PhysicalType.RESOURCE_NOT_FINAL_INVOICE_VIEW);
 		// LC Traffic
-		buildModuleGroup("LC Traffic", PhysicalType.LC_VIEW);
+		buildModuleGroup("LC Traffic", PhysicalType.LC_VIEW, PhysicalType.NOTICEOFARRIVAL_VIEW);
 		// Settlement Traffic
 		buildModuleGroup("Settlement Traffic", PhysicalType.COST_VIEW, PhysicalType.PAYMENT_VIEW,
 				PhysicalType.CONFIRMPAYMENT_VIEW, PhysicalType.NOTICEDEBET_VIEW, PhysicalType.INVOICE_VIEW);
