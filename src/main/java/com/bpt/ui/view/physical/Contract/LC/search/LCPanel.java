@@ -26,6 +26,7 @@ import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
+import com.bpt.ui.view.physical.Contract.LC.UpdateLCPresent;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
@@ -198,6 +199,7 @@ public class LCPanel extends CustomComponent {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
+				
 				if (elementData.getStatus() != null) {
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT
 							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected
@@ -246,14 +248,27 @@ public class LCPanel extends CustomComponent {
 								amendBtn.setVisible(true);
 							else
 								amendBtn.setVisible(false);
-						} else
+						} else{
 							amendBtn.setVisible(false);
+						}
 						amendBtn.addClickListener(e -> {
 							LCAmendWindow window = context.getBean(LCAmendWindow.class, lcView);
 							window.initEditLCData(elementData, null);
 							UI.getCurrent().addWindow(window);
 						});
+						
+						if(elementData.getPresentationStage()==null||!elementData.getPresentationStage().equals("Submitted")){
+							Button presentBtn = new Button(StringConstants.Present);
+							presentBtn.addStyleName("link erp-txt-blue");
+							horLayout.addComponents(presentBtn);
+							presentBtn.addClickListener(e -> {
+								UpdateLCPresent window = new UpdateLCPresent(context);
+								window.initDate(elementData);
+								UI.getCurrent().addWindow(window);
+							});
+						}
 					}
+					
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved) {
 						Button EditBtn = new Button(StringConstants.Request_Issue);
 						horLayout.addComponents(EditBtn);
@@ -266,6 +281,8 @@ public class LCPanel extends CustomComponent {
 						});
 					}
 				}
+				
+				
 				return horLayout;
 			}
 		});

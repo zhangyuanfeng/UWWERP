@@ -240,6 +240,18 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	@Column(name = "edit_times")
 	private Integer editTimes = 0;
+	
+	@Column(name = "dhl_no")
+	private String dhlNo;
+	
+	@Column(name = "presentation_stage")
+	private String presentationStage;
+	
+	@Column(name = "presentation_comment")
+	private String presentationComment;
+	
+	@Column(name = "presentation_date")
+	private Date presentationDate;
 
 	public Integer getEditTimes() {
 		if(editTimes==null)
@@ -742,6 +754,40 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	public void setAvailableByBank(Item availableByBank) {
 		this.availableByBank = availableByBank;
+	}
+
+	
+	public String getDhlNo() {
+		return dhlNo;
+	}
+
+	public void setDhlNo(String dhlNo) {
+		this.dhlNo = dhlNo;
+	}
+
+	public String getPresentationStage() {
+		return presentationStage;
+	}
+
+	public void setPresentationStage(String presentationStage) {
+		this.presentationStage = presentationStage;
+	}
+
+	public String getPresentationComment() {
+		return presentationComment;
+	}
+
+	public void setPresentationComment(String presentationComment) {
+		this.presentationComment = presentationComment;
+	}
+
+	
+	public Date getPresentationDate() {
+		return presentationDate;
+	}
+
+	public void setPresentationDate(Date presentationDate) {
+		this.presentationDate = presentationDate;
 	}
 
 	@Override

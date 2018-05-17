@@ -10,6 +10,7 @@ import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceImportView;
 import com.bpt.ui.view.report.LCforcast.ExportLCForecastView;
+import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
 import com.bpt.ui.view.report.LCforcast.ImportLCForecastView;
 import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
@@ -60,7 +61,8 @@ public enum ReportType {
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
 	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",LCManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
-	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,"");
+	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,""),
+	LC_PRESENT_VIEW("LC Present Report",ExportLCPresentView.ExportLCPresentView_VIEW,"");
 	/**
 	 * 模块
 	 */
