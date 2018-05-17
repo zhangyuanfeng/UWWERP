@@ -108,6 +108,10 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	@Column(name = "out_database_name")
 	private String databaseName;
+	
+	@Temporal(TemporalType.DATE)
+	@Column(name = "payment_due_date")
+	private Date paymentDueDate;
 
 	public Integer getDatabaseId() {
 		return databaseId;
@@ -296,6 +300,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 		this.supplierInvoiceNumber = supplierInvoiceNumber;
 	}
 
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -432,6 +444,12 @@ public class ContractInvoice implements Serializable, BaseEntity {
 			if (other.databaseName != null)
 				return false;
 		} else if (!databaseName.equals(other.databaseName))
+			return false;
+		
+		if (paymentDueDate == null) {
+			if (other.paymentDueDate != null)
+				return false;
+		} else if (!paymentDueDate.equals(other.paymentDueDate))
 			return false;
 		return true;
 	}

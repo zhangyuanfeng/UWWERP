@@ -155,6 +155,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
 		tabsMap.put("fd_amount", BigDecimal.class.getName());
 		tabsMap.put("laytime_amount", BigDecimal.class.getName());
+		tabsMap.put("Due_In_Days", Integer.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
@@ -177,6 +178,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Outstanding", "Outstanding");
 		headerEndatas.put("fd_amount", "FD Value");
 		headerEndatas.put("laytime_amount", "LayTime Value");
+		headerEndatas.put("Due_In_Days", "Due In Days");
 	}
 
 	/**

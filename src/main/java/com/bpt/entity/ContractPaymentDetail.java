@@ -2,6 +2,7 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,6 +14,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Item;
@@ -43,6 +45,9 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
 	private Item currency;
+	
+	@Transient
+	private Date paymentDueDate;
 
 	public ContractPaymentDetail() {
 	}
@@ -85,6 +90,14 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 
 	public void setCurrency(Item currency) {
 		this.currency = currency;
+	}
+
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
 	}
 
 	@Override

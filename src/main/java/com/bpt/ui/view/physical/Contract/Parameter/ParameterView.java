@@ -166,7 +166,7 @@ public class ParameterView extends ExtendedBaseView {
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-
+					view.setSelectedTab(view.getParameterSheet());
 				}
 
 			}
@@ -212,6 +212,7 @@ public class ParameterView extends ExtendedBaseView {
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(parameterResponse.getContractRef()));
+					view.setSelectedTab(view.getParameterSheet());
 				});
 
 				return btnLayout;

@@ -1541,12 +1541,24 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractInvoiceContainer.removeAllItems();
 		// contractInvoiceContainer.addAll(PaymentDetailList);
 		BigDecimal amount = new BigDecimal("0.0");
+		Date paymentDueDate = estimatePaymentDateValue.getValue();
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
 			amount = amount.add(paymentDetail.getAmount());
 			contractInvoiceContainer.addBean(paymentDetail);
+			
+			if (paymentDetail.getPaymentDueDate() != null) {
+				if (paymentDueDate == null) {
+					paymentDueDate = paymentDetail.getPaymentDueDate();
+				} else {
+					if (paymentDueDate.after(paymentDetail.getPaymentDueDate())) {
+						paymentDueDate = paymentDetail.getPaymentDueDate();
+					}
+				}
+			}
 		}
 		AmountValue.setValue(amount.toString());
+		estimatePaymentDateValue.setValue(paymentDueDate);
 		table.setPageLength(PaymentDetailList.size());
 	}
 

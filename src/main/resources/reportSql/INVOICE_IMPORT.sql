@@ -36,11 +36,14 @@ FROM
 		) AS 'Settled_Date',
 		CASE WHEN ci.payment_role = 192 THEN 0 - ci.Outstanding
 		ELSE ci.Outstanding 
-		END AS 'Outstanding',cid.fd_amount,cid.laytime_amount
+		END AS 'Outstanding',cid.fd_amount,cid.laytime_amount,
+		CASE cid.payment_due_date WHEN NULL THEN NULL 
+		ELSE DATEDIFF(IFNULL(cpy.payment_date, DATE_FORMAT(NOW(), '%Y-%m-%d')), cid.payment_due_date) 
+		END Due_In_Days
 	FROM
 		(
 			SELECT
-				contract_invoice_detail.*, contract_cost.contractresource_id,contract_invoice.update_time,
+				contract_invoice_detail.*, contract_cost.contractresource_id,contract_invoice.update_time,contract_invoice.payment_due_date,
 				CASE WHEN contract_cost.cost_type=288 THEN (
 					CASE
 					WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
@@ -185,6 +188,13 @@ FROM
 		OR contract_invoice.invoice_status_id = 154
 	) ci ON ci.id = cid.invoice_id
 	LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
+	LEFT JOIN (
+		SELECT ci.`id`, MAX(cp.`payment_date`) payment_date
+		FROM `contract_invoice` ci
+		LEFT OUTER JOIN `contract_payment_detail` cpd ON cpd.`contract_invoice_id` = ci.`id`
+		LEFT OUTER JOIN `contract_payment` cp ON cp.`id` = cpd.`payment_id`
+		GROUP BY ci.`id`
+	) cpy ON cpy.id = cid.invoice_id
 	WHERE
 		cc.cost_status = 129
 	AND cr.role_id = 1
