@@ -54,8 +54,7 @@ public class InvoiceSearchService {
 				+ " GROUP BY pd.contract_invoice_id)ps on ps.contract_invoice_id = ci.id" 
 				+ " where 1= 1 ";
 		//团队
-		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + request.getCompanyTeamId()+") ";
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId()+" ";
 		
 		
 		// 根据参数来添加查询条件

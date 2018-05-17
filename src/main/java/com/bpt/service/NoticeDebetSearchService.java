@@ -41,8 +41,7 @@ public class NoticeDebetSearchService {
 				")dd ON dd.dn_id = nd.id"
 				+ " WHERE nd.status_id <> "+ItemEnum.getInstance().NOTICE_DEBET_STATUS_DELETED.getId() ;		
 		//团队
-		sql += " AND ( "+noticeDebetRequest.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR dd.company_team like '%[" + noticeDebetRequest.getCompanyTeamId()+"]%') ";
+		sql += " AND  dd.company_team like '%[" + noticeDebetRequest.getCompanyTeamId()+"]%' ";
 		
 		
 		sql += " order by nd.notice_date desc";

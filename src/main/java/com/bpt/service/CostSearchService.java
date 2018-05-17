@@ -40,8 +40,7 @@ public class CostSearchService {
 				+ " LEFT JOIN `port` AS pt ON pt.id = r.discharging_port_id"
 				+ " LEFT JOIN `user` AS us ON us.id = cc.create_by " + "WHERE 1 = 1";
 		//团队
-		sql += " AND ( "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + request.getCompanyTeamId()+") ";
+		sql += " AND c.profit_center_id = " + request.getCompanyTeamId()+" ";
 
 		
 		// 添加搜索条件

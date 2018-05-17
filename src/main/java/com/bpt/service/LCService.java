@@ -105,8 +105,7 @@ public class LCService {
 						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 ");
 		
 		//团队
-		sql.append( " AND (AResourceR.contractId is null OR "+request.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR AResourceR.profit_center_id = " + request.getCompanyTeamId()+") ");
+		sql.append( " AND  AResourceR.profit_center_id = " + request.getCompanyTeamId()+" ");
 		
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {

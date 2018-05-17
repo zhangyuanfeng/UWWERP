@@ -24,6 +24,8 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
+import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalRequest;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -70,12 +72,17 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ApplicationContext context;
+	
+	private NoticeArrivalRequest request = new NoticeArrivalRequest();
 
+	private MainMenu mainMenu;
+	
 	@PostConstruct
 	private void init() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
 		initUI();
 	}
-
+	
 	private void initUI() {
 		setSizeFull();
 
@@ -206,7 +213,8 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 	// 更新数据
 	public void updateData() {
 		container.removeAllItems();
-		container.addAll(arrivalNoticeService.findAllResponse());
+		request.setCompanyTeamId(mainMenu.getCompanyTeamId());	
+		container.addAll(arrivalNoticeService.findAllResponse(request));
 	}
 
 	private User getCurrentUser() {

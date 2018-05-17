@@ -19,6 +19,7 @@ import com.bpt.entity.UserMemeber;
 import com.bpt.repository.ArrivalNoticeRepository;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.UserMemeberRepository;
+import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalRequest;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalResponse;
 import com.constant.ItemEnum;
 import com.vaadin.server.VaadinSession;
@@ -57,56 +58,41 @@ public class ArrivalNoticeService {
 		return ids;
 	}
 
-	public List<NoticeArrivalResponse> findAllResponse() {
-		List<Item> itemList = new Vector();
-		
+	public List<NoticeArrivalResponse> findAllResponse(NoticeArrivalRequest request) {
+		List<Item> itemList = new Vector<>();
 		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
 		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
-		
-		List<ArrivalNotice> list = arrivalNoticeRepository.findByPaymentIsNullOrderByPaymentDueDateDesc();
-		
-		System.out.println("Null List:"+list.size());
-		
-		list.addAll(arrivalNoticeRepository.findByNotCompleteCancelPaymentOrderByPaymentDueDate(itemList));
-		
+
+		List<ArrivalNotice> list = new ArrayList<>();
+
+		List<ArrivalNotice> datas = new ArrayList<>();
+		datas.addAll(arrivalNoticeRepository.findByPaymentIsNullOrderByPaymentDueDateDesc());
+		datas.addAll(arrivalNoticeRepository.findByNotCompleteCancelPaymentOrderByPaymentDueDate(itemList));
+
+		if (request.getCompanyTeamId() != null) {
+			for (ArrivalNotice arrivalNotice : datas) {
+				if (arrivalNotice.getContractId() != null
+						&& arrivalNotice.getContractId().getProfitCenter().getId().equals(request.getCompanyTeamId())) {
+					list.add(arrivalNotice);
+				}
+			}
+		} else {
+			list.addAll(datas);
+		}
+
 		List<NoticeArrivalResponse> responseList = new Vector<>();
-		User user = getCurrentUser();
-		List<CompanyTeam> teamList = userMemberRepository.findTeamByUser(user);
-		CompanyTeam financeTeam = new CompanyTeam();
-
-		financeTeam.setId(3);
-		UserMemeber financeMember = userMemberRepository.findByUserAndTeam(user, financeTeam);
-
-		Boolean isFiance = false;
-		if (financeMember != null) {
-			isFiance = true;
-		}
-
-		CompanyTeam riskTeam = new CompanyTeam();
-		riskTeam.setId(1);
-		UserMemeber riskMember = userMemberRepository.findByUserAndTeam(user, riskTeam);
-		Boolean isRisk = false;
-
-		if (riskMember != null) {
-			isRisk = true;
-		}
 
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
-			
-			if(item.getPayment()!=null&&(item.getPayment().getPaymentStatus().getId()== ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId() ||
-					item.getPayment().getPaymentStatus().getId()== ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem().getId())){
+
+			if (item.getPayment() != null && (item.getPayment().getPaymentStatus()
+					.getId() == ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId()
+					|| item.getPayment().getPaymentStatus().getId() == ItemEnum.getInstance().PAYMENT_STATUS_CANCEL
+							.getItem().getId())) {
 				continue;
 			}
 
 			if (item.getContractId() != null) {
-				if (!isFiance && !isRisk) {
-					CompanyTeam profitTeam = item.getContractId().getProfitCenter();
-					CompanyTeam operateTeam = item.getContractId().getCostCenter();
-					if (!teamList.contains(profitTeam) && !teamList.contains(operateTeam)) {
-						continue;
-					}
-				}
 				response.setContractRef(item.getContractId().getContractId());
 				response.setContractOperatorUserName(item.getContractId().getOperationUserId().getName());
 			}
@@ -119,16 +105,17 @@ public class ArrivalNoticeService {
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
 					vessel.add(lcmap.getResource().getShipName());
-//					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
-//							.findByContractresourceAndEventId(lcmap.getResource(),
-//									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-//
-//					if (contractShipmentEvents.size() > 0) {
-//						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-//						if (contractShipmentEvent.getVessel() != null) {
-//							vessel.add(contractShipmentEvent.getVessel().getName());
-//						}
-//					}
+					// List<ContractShipmentEvent> contractShipmentEvents =
+					// contractShipmentEventService
+					// .findByContractresourceAndEventId(lcmap.getResource(),
+					// ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
+					//
+					// if (contractShipmentEvents.size() > 0) {
+					// ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+					// if (contractShipmentEvent.getVessel() != null) {
+					// vessel.add(contractShipmentEvent.getVessel().getName());
+					// }
+					// }
 				}
 				response.setResourceRef(result.toString());
 				response.setVesselName(vessel.toString());
