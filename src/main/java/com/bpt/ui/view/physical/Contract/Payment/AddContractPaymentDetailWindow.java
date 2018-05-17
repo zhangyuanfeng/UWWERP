@@ -288,6 +288,8 @@ public class AddContractPaymentDetailWindow extends Window {
 					}
 					
 					PaymentDetail.setCurrency(contractInvoice.getCurrency());
+					PaymentDetail.setPaymentDueDate(contractInvoice.getPaymentDueDate());
+					
 					PaymentDetailList.add(PaymentDetail);
 				}
 			}

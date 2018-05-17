@@ -131,6 +131,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private ComboBox LCValue;
 	private BeanItemContainer<Letterofcredit> lcContainer;
 	private ComboBox paymentRoleValue;
+	private DateField paymentDueDateValue;
 	private ComboBox paymentModeValue;
 
 	private Button save;
@@ -539,6 +540,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 
+			contractInvoice.setPaymentDueDate(paymentDueDateValue.getValue());
+			
 			if (paymentModeValue.getValue() == null)
 				contractInvoice.setPaymentMode(null);
 			else
@@ -758,6 +761,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoice.setSupplierInvoiceNumber(null);
 			}
 
+			contractInvoice.setPaymentDueDate(paymentDueDateValue.getValue());
 
 			if (paymentModeValue.getValue() == null)
 				contractInvoice.setPaymentMode(null);
@@ -1016,6 +1020,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
+			
+			contractInvoice.setPaymentDueDate(paymentDueDateValue.getValue());
 
 			if (paymentModeValue.getValue() == null)
 				contractInvoice.setPaymentMode(null);
@@ -1447,7 +1453,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDateValue = new DateField();
 		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
-		InvoiceDateValue.setValue(new Date());
+//		InvoiceDateValue.setValue(new Date());
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
@@ -1505,6 +1511,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		supplierInvoiceNumberValue.setRequired(true);
 		supplierInvoiceNumberValue.setRequiredError("The Supplier Invoice Number can be null for import resource.");
 
+		Label paymentDueDate = new Label(StringConstants.PAYMENT_DUE_DATE);
+		paymentDueDateValue = new DateField();
+		paymentDueDateValue.setDateFormat("yyyy-MM-dd");
+//		paymentDueDateValue.setValue(new Date());
+		
 		Label paymentMode = new Label(StringConstants.PAYMENT_MODE);
 		ItemGroup exportPaymentTypeGroup = new ItemGroup();
 		exportPaymentTypeGroup.setId(ItemConstants.Export_Payment_Type);
@@ -1548,9 +1559,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		mainInfo.addComponent(supplierInvoiceNumberLabel, 0, 4);
 		mainInfo.addComponent(supplierInvoiceNumberValue, 1, 4);
-
+		
 		mainInfo.addComponent(paymentMode, 2, 4);
 		mainInfo.addComponent(paymentModeValue, 3, 4);
+		mainInfo.addComponent(paymentDueDate, 4, 4);
+		mainInfo.addComponent(paymentDueDateValue, 5, 4);
 
 		return leftlayout;
 	}
@@ -1888,6 +1901,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		resubmit.setVisible(false);
 		cancel.setVisible(false);
 		j = 1;
+		
+		InvoiceDateValue.setData(new Date());
+		paymentDueDateValue.setData(new Date());
 	}
 
 	private void inputControlByContract() {
@@ -2181,6 +2197,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		if (contractInvoice.getSupplierInvoiceNumber() != null) {
 			supplierInvoiceNumberValue.setValue(contractInvoice.getSupplierInvoiceNumber());
+		}
+		
+		if (contractInvoice.getPaymentDueDate() != null) {
+			paymentDueDateValue.setValue(contractInvoice.getPaymentDueDate());
 		}
 
 		calculateAmount();
@@ -2942,6 +2962,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		detailValue.setEnabled(false);
 		LCValue.setEnabled(false);
 		paymentRoleValue.setEnabled(false);
+		paymentDueDateValue.setEnabled(false);
 		percentageValue.setEnabled(false);
 	}
 

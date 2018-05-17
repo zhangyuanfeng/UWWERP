@@ -90,6 +90,8 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private Label paymentModeValue;
 	private Label needFDValue;
+	
+	private Label paymentDueDateValue;
 
 	private VerticalLayout rightlayout;
 
@@ -312,6 +314,11 @@ public class ViewContractInvoiceWindow extends Window {
 		paymentMode.addStyleName("erp-control-label");
 		paymentModeValue = new Label();
 		paymentModeValue.addStyleName("erp-form-control");
+		
+		Label paymentDueDate = new Label(StringConstants.PAYMENT_DUE_DATE);
+		paymentDueDate.addStyleName("erp-control-label");
+		paymentDueDateValue = new Label();
+		paymentDueDateValue.addStyleName("erp-form-control");
 
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);
@@ -345,6 +352,8 @@ public class ViewContractInvoiceWindow extends Window {
 
 		mainInfo.addComponent(detail, 2, 4);
 		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
+		mainInfo.addComponent(paymentDueDate, 4, 4);
+		mainInfo.addComponent(paymentDueDateValue, 5, 4);
 
 		return leftlayout;
 	}
@@ -757,6 +766,10 @@ public class ViewContractInvoiceWindow extends Window {
 
 		if (contractInvoice.getUpdateBy() != null) {
 			updateUserValue.setValue(contractInvoice.getUpdateBy().getName());
+		}
+		
+		if (contractInvoice.getPaymentDueDate() != null) {
+			paymentDueDateValue.setValue(sdf.format(contractInvoice.getPaymentDueDate()));
 		}
 
 		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()
