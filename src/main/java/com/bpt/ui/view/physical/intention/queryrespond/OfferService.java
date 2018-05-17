@@ -79,18 +79,18 @@ public class OfferService {
 		}
 		
 		if(offerRequest.getFromCreateTime()!=null) {
-			sql += " and DATE(c.create_time) >= DATE(" + dateFormat.format(offerRequest.getFromCreateTime()) + ")";
+			sql += " and DATE(c.create_time) >= DATE('" + dateFormat.format(offerRequest.getFromCreateTime()) + "')";
 		}
 		
 		if(offerRequest.getToCreateTime()!=null) {
-			sql += " and DATE(c.create_time) <= DATE(" + dateFormat.format(offerRequest.getToCreateTime()) + ")";
+			sql += " and DATE(c.create_time) <= DATE('" + dateFormat.format(offerRequest.getToCreateTime()) + "')";
 		}
 
 		if (offerRequest.getFromDate() != null) {
-			sql = sql + " and DATE(c.offer_date) >= DATE(" + dateFormat.format(offerRequest.getFromDate()) + ")";
+			sql = sql + " and DATE(c.offer_date) >= DATE('" + dateFormat.format(offerRequest.getFromDate()) + "')";
 		}
 		if (offerRequest.getToDate() != null) {
-			sql = sql + " and DATE(c.offer_date) <= DATE(" + dateFormat.format(offerRequest.getToDate()) + ")";
+			sql = sql + " and DATE(c.offer_date) <= DATE('" + dateFormat.format(offerRequest.getToDate()) + "')";
 		}
 		
 		sql = sql + " ORDER BY c.create_time DESC";
@@ -141,11 +141,11 @@ public class OfferService {
 		}
 		
 		if(offerRequest.getFromCreateTime()!=null) {
-			sql += " and DATE(c.create_time) >= DATE(" + dateFormat.format(offerRequest.getFromCreateTime()) + ")";
+			sql += " and DATE(c.create_time) >= DATE('" + dateFormat.format(offerRequest.getFromCreateTime()) + "')";
 		}
 		
 		if(offerRequest.getToCreateTime()!=null) {
-			sql += " and DATE(c.create_time) <= DATE(" + dateFormat.format(offerRequest.getToCreateTime()) + ")";
+			sql += " and DATE(c.create_time) <= DATE('" + dateFormat.format(offerRequest.getToCreateTime()) + "')";
 		}
 		
 		sql = sql + " ORDER BY c.create_time DESC";

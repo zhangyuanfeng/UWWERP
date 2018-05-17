@@ -244,16 +244,16 @@ public class ContractRequest {
 			sql = sql + " and ct.team_name ='" + contractRespond.getTeamName() + "'";
 		}
 		if (contractRespond.getCreateFromDate() != null) {
-			sql = sql + " and DATE(c.create_time) >= DATE(" + sdf.format(contractRespond.getCreateFromDate()) + ")";
+			sql = sql + " and DATE(c.create_time) >= DATE('" + sdf.format(contractRespond.getCreateFromDate()) + "')";
 		}
 		if (contractRespond.getCreateToDate() != null) {
-			sql = sql + " and DATE(c.create_time) <= DATE(" + sdf.format(contractRespond.getCreateToDate()) + ")";
+			sql = sql + " and DATE(c.create_time) <= DATE('" + sdf.format(contractRespond.getCreateToDate()) + "')";
 		}
 		if (contractRespond.getOfferFromDate() != null) {
-			sql = sql + " and DATE(c.offer_date) >= DATE(" + sdf.format(contractRespond.getOfferFromDate()) + ")";
+			sql = sql + " and DATE(c.offer_date) >= DATE('" + sdf.format(contractRespond.getOfferFromDate()) + "')";
 		}
 		if (contractRespond.getOfferToDate() != null) {
-			sql = sql + " and DATE(c.offer_date) <= DATE(" + sdf.format(contractRespond.getOfferToDate()) + ")";
+			sql = sql + " and DATE(c.offer_date) <= DATE('" + sdf.format(contractRespond.getOfferToDate()) + "')";
 		}
 		
 		return sql;
