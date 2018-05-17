@@ -232,7 +232,7 @@ public class OfferSummaryItemView extends CustomComponent {
 		contractStatusList.add(ContractStatusEnum.getInstance().Contract_Hedged.getStatus());
 		
 		for (ContractStatus contractStatus : contractStatusList) {
-			String newName = contractStatus.getStatusName().replace("Contract ", "");
+			String newName = contractStatus.getStatusName().replace("Contract", "Ctr");
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
