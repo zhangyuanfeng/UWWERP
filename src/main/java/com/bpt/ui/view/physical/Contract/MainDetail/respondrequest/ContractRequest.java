@@ -183,8 +183,7 @@ public class ContractRequest {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		//团队
-		String sql = " AND ( "+contractRespond.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-						+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + contractRespond.getCompanyTeamId()+") ";
+		String sql = " AND c.profit_center_id = " + contractRespond.getCompanyTeamId()+" ";
 
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (contractRespond.getLaycanFromDate() != null) {

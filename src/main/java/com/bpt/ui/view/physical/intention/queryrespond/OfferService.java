@@ -45,8 +45,7 @@ public class OfferService {
 		sql += " WHERE cs.status_name like 'Offer%' ";
 
 		//团队
-		sql += " AND ( "+offerRequest.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + offerRequest.getCompanyTeamId()+") ";
+		sql += " AND c.profit_center_id = " + offerRequest.getCompanyTeamId()+" ";
 		
 		if (offerRequest.getStatusName() != null && !offerRequest.getStatusName().isEmpty()) {
 			sql = sql + " and cs.status_name='" + offerRequest.getStatusName() + "'";
@@ -129,8 +128,7 @@ public class OfferService {
 		sql += " WHERE cs.id in (1,3,4,5,6,7,11,14,15,16,17,18,24,25) ";
 
 		//团队
-		sql += " AND ( "+offerRequest.getCurrentUserId()+ " in (SELECT DISTINCT m.user_id  from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id " 
-				+ "LEFT JOIN company_department d ON d.id = t.department_id where d.is_special = TRUE) OR c.profit_center_id = " + offerRequest.getCompanyTeamId()+") ";
+		sql += " AND  c.profit_center_id = " + offerRequest.getCompanyTeamId()+" ";
 		
 		if (offerRequest.getStatusName() != null && !offerRequest.getStatusName().isEmpty()) {
 			sql = sql + " and cs.status_name='" + offerRequest.getStatusName() + "'";

@@ -49,7 +49,7 @@ public enum PhysicalType {
 	RETURN_BL_VIEW("Return BL", ReturnBLView.RETURN_BL_VIEW, "Return BL Book"),
 	PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
 	UNSIGNED_CONTRACT_VIEW("On Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "On Sign Contract Book"),
-	NEEDING_LC_CONTRACT_VIEW("Contract Needing the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book");
+	NEEDING_LC_CONTRACT_VIEW("Contract Needing  the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book");
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**

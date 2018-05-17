@@ -3,3 +3,5 @@ INSERT INTO function_menu_def (`id`, `menu_view_name`, `level`, `basic_function`
 
 -- ÐÂÔö×Ö¶Î
 ALTER TABLE contract_shipment_event ADD COLUMN bdm_id int(11) DEFAULT NULL;
+
+ALTER TABLE disport_declaration ADD COLUMN memo VARCHAR(255) DEFAULT NULL;

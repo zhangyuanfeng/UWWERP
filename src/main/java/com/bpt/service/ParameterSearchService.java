@@ -145,16 +145,9 @@ public class ParameterSearchService {
 		.append("OR stt.component_count < stt.dd_count OR stt.dd_count = 0 ")
 		.append(") ")
 		//团队
-		.append("AND (")
-		.append(request.getCurrentUserId())
-		.append(" in (")
-		.append("SELECT DISTINCT m.user_id ")
-		.append("from user_memeber m LEFT JOIN company_team t ON t.id = m.team_id ")
-		.append("LEFT JOIN company_department d ON d.id = t.department_id ")
-		.append("where d.is_special = TRUE ")
-		.append(") OR c.profit_center_id = ")
+		.append("AND c.profit_center_id = ")
 		.append(request.getCompanyTeamId())
-		.append(") ");
+		.append(" ");
 		
 		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
 		if (request.getLaycanFromDate() != null) {
@@ -226,7 +219,7 @@ public class ParameterSearchService {
 		
 //		sql.append("order by c.update_time desc");
 
-		logger.debug(sql.toString());
+		//logger.debug(sql.toString());
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 }
