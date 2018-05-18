@@ -198,11 +198,12 @@ public class CompanyConfirmView extends CustomComponent {
 						ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, buffer);
+
+							return new ByteArrayInputStream(buffer.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(buffer.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));

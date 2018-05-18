@@ -121,22 +121,24 @@ public class DownloaderCertFile {
 			// FTP文件处理器
 			try {
 				ftpService.storeFile("EventFile", newFilename, inputStream);
+				
+
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile
+						.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
+				contractEventFile.setFileLocation(newFilename);
+				contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
+				contractEventFile.setEventLinkId(resource.getContract().getId());
+				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+
+				contractEventFileList.add(contractEventFile);
 			} catch (Exception e) {
 				NotificationUtil.error(e.getMessage());
 				return contractEventFileList;
 			}
 
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile
-					.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
-			contractEventFile.setEventLinkId(resource.getContract().getId());
-			contractEventFile.setEventLinkType("Contract");
-			contractEventFile.setUpLoadUser(getCurrentUser());
-			contractEventFile.setUploadTime(new Date());
-
-			contractEventFileList.add(contractEventFile);
 		}
 
 		return contractEventFileList;
@@ -218,21 +220,23 @@ public class DownloaderCertFile {
 
 			try {
 				ftpService.storeFile("EventFile", newFilename, inputStream);
+				
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile
+						.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
+				contractEventFile.setFileLocation(newFilename);
+				contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
+				contractEventFile.setEventLinkId(contract.getId());
+				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+
+				contractEventFileList.add(contractEventFile);
 			} catch (Exception e) {
 				NotificationUtil.error(e.getMessage());
 				return contractEventFileList;
 			}
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile
-					.setFileName("BL_" + blResourceMapping.getBl().getBlRef() + "_" + waterRemark + "_" + filename);
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成" + waterRemark + "版本文件" + filename);
-			contractEventFile.setEventLinkId(contract.getId());
-			contractEventFile.setEventLinkType("Contract");
-			contractEventFile.setUpLoadUser(getCurrentUser());
-			contractEventFile.setUploadTime(new Date());
-
-			contractEventFileList.add(contractEventFile);
+			
 		}
 
 		return contractEventFileList;

@@ -101,10 +101,12 @@ public class ContractExcelTemplate implements ContractTemplate {
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
+			return new ByteArrayInputStream(target.toByteArray());
 		} catch (Exception e) {
-			logger.warn(e.getMessage().toString());
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
-		return new ByteArrayInputStream(target.toByteArray());
+		
 
 	}
 

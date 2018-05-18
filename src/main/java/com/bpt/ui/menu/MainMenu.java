@@ -37,6 +37,7 @@ import com.bpt.ui.view.ViewType;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.FontAwesome;
@@ -346,7 +347,7 @@ public final class MainMenu extends CustomComponent {
 				};
 				picture.setSource(new StreamResource(source, user.getPicture()));
 			} catch (Exception e) {
-				e.printStackTrace();
+				NotificationUtil.error(e.getMessage());
 			}
 		} else {
 			picture.setSource(new ThemeResource("img/profile-pic-300px.jpg"));

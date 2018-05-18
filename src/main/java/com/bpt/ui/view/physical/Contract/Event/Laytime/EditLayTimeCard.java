@@ -580,16 +580,16 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 				deleteBtn.addClickListener(e -> {
 					try {
 						ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+						if (contractEventFile.getId() != null) {
+							contractEventFileService.delete(contractEventFile);
+						}
+						contractEventFileList.remove(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
 					} catch (Exception e1) {
 						NotificationUtil.error(e1.getMessage());
-						return;
 					}
-					if (contractEventFile.getId() != null) {
-						contractEventFileService.delete(contractEventFile);
-					}
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 

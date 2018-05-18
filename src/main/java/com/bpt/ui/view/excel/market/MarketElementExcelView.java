@@ -132,8 +132,12 @@ public class MarketElementExcelView extends ExtendedBaseView {
 						if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 							contractEventFileService.save(contractEventFile);
 
+							try {
 							ftpService.storeFile("EventFile", receiver.getNewName(),
 									new ByteArrayInputStream(receiver.getFos().toByteArray()));
+							}catch(Exception e1) {
+								NotificationUtil.error(e1.getMessage());
+							}
 							// 提示信息
 							// NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
 						}

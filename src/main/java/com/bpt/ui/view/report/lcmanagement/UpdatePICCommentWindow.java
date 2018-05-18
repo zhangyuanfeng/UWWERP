@@ -1,10 +1,5 @@
 package com.bpt.ui.view.report.lcmanagement;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.util.UUID;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,27 +8,11 @@ import org.springframework.context.annotation.Scope;
 
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LCRequest;
-import com.bpt.entity.User;
-import com.bpt.service.ContractresourceService;
-import com.bpt.service.FtpService;
 import com.bpt.service.LCRequestService;
-import com.bpt.ui.MainUI;
-import com.bpt.ui.component.CustomTextField;
-import com.bpt.ui.event.UpdateUserEvent;
-import com.bpt.util.FileUtil;
-import com.bpt.util.ImageReceiver;
-import com.bpt.util.NotificationUtil;
-import com.vaadin.v7.data.Validator.InvalidValueException;
-import com.vaadin.v7.data.validator.RegexpValidator;
-import com.vaadin.server.StreamResource;
-import com.vaadin.server.ThemeResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Image;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.TextArea;
-import com.vaadin.v7.ui.TextField;
-import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 

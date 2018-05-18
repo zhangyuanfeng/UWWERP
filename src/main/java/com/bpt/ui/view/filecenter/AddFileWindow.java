@@ -191,15 +191,14 @@ public class AddFileWindow extends Window {
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						
+						contractEventFileService.save(contractEventFile);
+						close();
+						view.refresh();
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
-						return;
 					}
 
-					contractEventFileService.save(contractEventFile);
-					close();
-					view.refresh();
-					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}

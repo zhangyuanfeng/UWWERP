@@ -29,6 +29,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
+import com.bpt.util.NotificationUtil;
 
 @SuppressWarnings("serial")
 @Component
@@ -171,10 +172,14 @@ public class ContractWordTemplate implements ContractTemplate {
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
+			
+			return new ByteArrayInputStream(target.toByteArray());
 		} catch (Exception e) {
-			logger.warn(e.getMessage());
+			
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
-		return new ByteArrayInputStream(target.toByteArray());
+		
 	}
 
 }

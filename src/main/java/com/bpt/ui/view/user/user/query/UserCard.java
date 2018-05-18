@@ -95,10 +95,11 @@ public class UserCard extends CustomComponent {
 					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 					try {
 						ftpService.retrieveFile("user", user.getPicture(), outputStream);
-					} catch (Exception e) {
 
+						return new ByteArrayInputStream(outputStream.toByteArray());
+					} catch (Exception e) {						
+						return null;
 					}
-					return new ByteArrayInputStream(outputStream.toByteArray());
 				}
 			};
 			modluleIcon.setSource(new StreamResource(source, user.getPicture()));

@@ -122,9 +122,13 @@ public class FtpService {
 
 			@Override
 			public void handle(FTPClient ftpClient) throws Exception {
-				checkFile(ftpClient, filename);
-				if (!ftpClient.retrieveFile(filename, outputStream)) {
-					throw new RuntimeException(getExceptionInfo());
+				try {
+					checkFile(ftpClient, filename);
+					if (!ftpClient.retrieveFile(filename, outputStream)) {
+						throw new RuntimeException(getExceptionInfo());
+					}
+				} catch (Exception e) {
+					throw e;
 				}
 			}
 
@@ -147,9 +151,13 @@ public class FtpService {
 
 			@Override
 			public void handle(FTPClient ftpClient) throws Exception {
-				checkFile(ftpClient, filename);
-				if (!ftpClient.deleteFile(filename))
-					throw new RuntimeException(getExceptionInfo());
+				try {
+					checkFile(ftpClient, filename);
+					if (!ftpClient.deleteFile(filename))
+						throw new RuntimeException(getExceptionInfo());
+				} catch (Exception e) {
+					throw e;
+				}
 			}
 
 			@Override
@@ -204,7 +212,8 @@ public class FtpService {
 
 		} catch (Exception e) {
 			e.printStackTrace();
-			//throw new RuntimeException(ftpHandler.getExceptionInfo());
+			throw e;
+			// throw new RuntimeException(ftpHandler.getExceptionInfo());
 		} finally {
 			if (ftpClient == null)
 				return;

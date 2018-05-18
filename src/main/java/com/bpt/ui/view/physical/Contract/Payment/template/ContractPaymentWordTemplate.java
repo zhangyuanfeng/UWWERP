@@ -56,6 +56,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -650,10 +651,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
+			return new ByteArrayInputStream(target.toByteArray());
 		} catch (Exception e) {
-			logger.warn(e.getMessage());
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
-		return new ByteArrayInputStream(target.toByteArray());
 	}
 
 }

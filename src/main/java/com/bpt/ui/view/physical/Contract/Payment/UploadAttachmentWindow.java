@@ -216,11 +216,11 @@ public class UploadAttachmentWindow extends Window {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
-						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
+						}						
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -275,15 +275,16 @@ public class UploadAttachmentWindow extends Window {
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						
+						contractEventFileService.save(contractEventFile);
+						// 提示信息
+						NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
+						// 刷新附件表格
+						initFileTable();
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
-						return;
 					}
-					contractEventFileService.save(contractEventFile);
-					// 提示信息
-					NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
-					// 刷新附件表格
-					initFileTable();
+					
 				}else{
 					NotificationUtil.error(StringConstants.UPLOAD_ERR);
 				}
@@ -310,17 +311,18 @@ public class UploadAttachmentWindow extends Window {
 
 			try {
 				ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+				// 从数据库删除
+				contractEventFileService.delete(contractEventFile);
+				// 刷新
+				initFileTable();
+				box.close();
+				NotificationUtil.error("Delete successfully !");
 			} catch (Exception e1) {
 				NotificationUtil.error(e1.getMessage());
 				return;
 			}
 
-			// 从数据库删除
-			contractEventFileService.delete(contractEventFile);
-			// 刷新
-			initFileTable();
-			box.close();
-			NotificationUtil.error("Delete successfully !");
+			
 		});
 		box.setNoBtnEvent(e -> {
 			box.close();

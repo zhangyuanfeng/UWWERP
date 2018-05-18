@@ -1215,11 +1215,12 @@ public class EditLCWindow extends Window {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -1267,13 +1268,13 @@ public class EditLCWindow extends Window {
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						contractEventFileList.add(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
-						return;
 					}
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+				
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}

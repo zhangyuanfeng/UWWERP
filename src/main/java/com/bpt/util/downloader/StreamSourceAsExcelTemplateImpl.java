@@ -100,10 +100,12 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
-		} catch (Exception e) {
-			e.printStackTrace();
+
+			return new ByteArrayInputStream(target.toByteArray());
+		} catch (Exception e) {			
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
-		return new ByteArrayInputStream(target.toByteArray());
 	}
 
 	@SuppressWarnings({ "unchecked", "deprecation" })
@@ -1019,8 +1021,7 @@ public class StreamSourceAsExcelTemplateImpl implements StreamSourceAsExcelTempl
 			// 从FTP服务器读取模板文件
 			ftpService.retrieveFile("Template", waterRemarkName, source);
 		} catch (Exception e) {
-			e.printStackTrace();
-
+			NotificationUtil.error(e.getMessage());
 			return;
 		}
 

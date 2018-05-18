@@ -229,10 +229,12 @@ public class UpdateUserWindow extends Window {
 					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 					try {
 						ftpService.retrieveFile("user", user.getPicture(), outputStream);
+
+						return new ByteArrayInputStream(outputStream.toByteArray());
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
+						return null;
 					}
-					return new ByteArrayInputStream(outputStream.toByteArray());
 				}
 			};
 			userImage.setSource(new StreamResource(source, user.getPicture()));

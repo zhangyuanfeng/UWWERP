@@ -1042,11 +1042,12 @@ public class LongTermContractApproveView extends CustomComponent {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				
@@ -1092,14 +1093,14 @@ public class LongTermContractApproveView extends CustomComponent {
 				try {
 					ftpService.storeFile("EventFile", contractEventFile.getFileLocation(),
 							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					
+					contractEventFileService.save(contractEventFile);
+
+					// 更新Table数据
+					refreshUploadFile(table);
 				} catch (Exception e) {
 					NotificationUtil.error(e.getMessage());
-					return;
-				}
-				contractEventFileService.save(contractEventFile);
-
-				// 更新Table数据
-				refreshUploadFile(table);
+				}				
 
 			}
 
