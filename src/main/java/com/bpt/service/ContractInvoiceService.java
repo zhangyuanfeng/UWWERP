@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.Vector;
 
@@ -73,9 +74,14 @@ public class ContractInvoiceService {
 	public ContractInvoice findByInvoiceRefAndStatus(String id, Integer... statusIds) {
 		if (statusIds != null && statusIds.length > 0) {
 			List<Integer> statusList = Arrays.asList(statusIds);
-
-			return contractInvoiceRepository.findByInvoiceRef(id).stream()
-					.filter(x -> statusList.contains(x.getInvoiceStatusId().getId())).findFirst().get();
+			Optional<ContractInvoice> element = 
+			 contractInvoiceRepository.findByInvoiceRef(id).stream()
+					.filter(x -> statusList.contains(x.getInvoiceStatusId().getId())).findFirst();
+			if(element.isPresent()) {
+				return element.get();
+			}else {
+				return null;
+			}
 		} else {
 			return contractInvoiceRepository.findByInvoiceRef(id).get(0);
 		}
