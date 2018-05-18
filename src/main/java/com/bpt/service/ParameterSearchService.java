@@ -33,7 +33,7 @@ public class ParameterSearchService {
 		.append("c.contract_id contractRef, cs.status_name statusName, ")
 		.append("cr.resource_ref contractResourceRef, cr.commodity_name commodity, cr.commodity_name_cn commodityNameCn, ")
 		.append("cv.vessel_name as shipName, ict.name contractType,")
-		.append("case when bl.component_count = 0 or bl.bl_count then '未录入' else (case when bl.bl_count > bl.component_count then '部分录入' else '录入' end) end blStatus, ")
+		.append("case when bl.component_count = 0 or bl.bl_count = 0 then '未录入' else (case when bl.bl_count > bl.component_count then '部分录入' else '录入' end) end blStatus, ")
 		
 		.append("case when dd.component_count = 0 or dd.dd_count = 0 then '未录入' else (case when dd.dd_count > dd.component_count then '部分录入' else '录入' end) end ddStatus, ")
 		
@@ -65,75 +65,118 @@ public class ParameterSearchService {
 		
 		// 装港状态
 		.append("LEFT OUTER JOIN (")
-		.append("SELECT ctr.id contract_id, COUNT(b.bl_id) bl_count, SUM(CASE crc.component_count WHEN 1 THEN 1 ELSE 0 END) component_count ")
+		.append("SELECT t.contract_id, COUNT(t.bl_id) bl_count, SUM(CASE WHEN tt.component_count >= 1 THEN 1 ELSE 0 END) component_count ")
+		.append("FROM (")
+		
+		.append("SELECT ctr.id contract_id, r.id resource_id, b.bl_id, ")
+		.append("CONCAT(IFNULL(bl.bl_ref, 'null'), '|Load|', p.name) component_value_stage ")
 		.append("FROM contract ctr ")
-		.append("LEFT OUTER JOIN contractresource r ON ctr.id = r.contract_id ")
-		.append("LEFT OUTER JOIN bl_resource_mapping b ON r.id = b.resource_id ")
+		.append("LEFT OUTER JOIN contractresource r ON ctr.id = r.contract_id LEFT OUTER JOIN bl_resource_mapping b ON b.resource_id = r.id ")
+		.append("LEFT OUTER JOIN ladingbill bl ON bl.id = b.bl_id LEFT OUTER JOIN `PORT` p ON p.id = bl.loading_port ")
+		.append(") t ")
 		.append("LEFT OUTER JOIN (")
 		
-		.append("SELECT rc.contractresource_id, rc.bl_id, COUNT(rc.component_id) component_count ")
+		.append("SELECT rc.contractresource_id resource_id,rc.component_value_stage, COUNT(rc.component_id) component_count ")
 		.append("FROM resource_component rc ")
 		.append("WHERE rc.component_id IN (SELECT p.id FROM price_index p WHERE p.index_name = 'WMT') ")// IN ('Fe', 'Moisture'))
-		.append("AND rc.component_value_stage LIKE '%|Load|%' AND rc.bl_id IS NOT NULL ")
-		.append("GROUP BY rc.contractresource_id,rc.bl_id ")
+		.append("AND rc.component_value_stage LIKE '%|Load|%' ")
+		.append("GROUP BY rc.contractresource_id,rc.component_value_stage ")
 		
-		.append(")crc ON crc.contractresource_id= b.resource_id AND crc.bl_id = b.bl_id ")
-		.append("GROUP BY ctr.id ")
+		.append(") tt ON tt.resource_id= t.resource_id AND tt.component_value_stage = t.component_value_stage ")
+		.append("GROUP BY t.contract_id ")
 		.append(") bl ON c.id = bl.contract_id ")
 		
 		// 卸港状态
 		.append("LEFT OUTER JOIN (")
-		.append("SELECT t.contract_id, COUNT(t.dd_id) dd_count, SUM(CASE tt.component_count WHEN 1 THEN 1 ELSE 0 END) component_count ")
+		.append("SELECT t.contract_id, COUNT(t.dd_id) dd_count, SUM(CASE WHEN tt.component_count >= 1 THEN 1 ELSE 0 END) component_count ")
 		.append("FROM (")
 		
-		.append("SELECT ctr.id contract_id, r.id resource_id, ")
-		.append("CASE ctr.role_id WHEN 2 THEN b.bl_id ELSE m.c_bl_id END bl_id, ")
-		.append("CASE ctr.role_id WHEN 2 THEN d.dd_id ELSE p.dd_id END dd_id ")
+		.append("SELECT ctr.id contract_id, r.id resource_id, CASE ctr.role_id WHEN 2 THEN b.bl_id ELSE m.c_bl_id END bl_id, ")
+		.append("CASE ctr.role_id WHEN 2 THEN d.dd_id ELSE pd.dd_id END dd_id, ")
+		.append("CONCAT(")
+		.append("CASE ctr.role_id WHEN 2 THEN IFNULL(bl.bl_ref, 'null') ELSE IFNULL(pbl.bl_ref, 'null') END, ")
+		.append("'|Disport|', CASE ctr.role_id WHEN 2 THEN d.port_name ELSE pd.port_name END")
+		.append(") component_value_stage ")
+		
 		.append("FROM contract ctr ")
 		.append("LEFT OUTER JOIN contractresource r ON ctr.id = r.contract_id ")
 		.append("LEFT OUTER JOIN bl_resource_mapping b ON b.resource_id = r.id ")
-		.append("LEFT OUTER JOIN bl_disport_mapping d ON b.bl_id = d.bl_id ")
+		// Sell Bl
+		.append("LEFT OUTER JOIN ladingbill bl ON bl.id = b.bl_id ")
+		// Sell disport
+		.append("LEFT OUTER JOIN (")
+		.append("SELECT t.bl_id, t.dd_id, IFNULL(p.name, '') port_name ")
+		.append("FROM bl_disport_mapping t LEFT OUTER JOIN disport_declaration d ON d.id = t.dd_id LEFT OUTER JOIN `PORT` p ON p.id = d.port_id ")
+		.append("WHERE p.name IS NOT NULL")
+		.append(") d ON b.bl_id = d.bl_id ")
 		
 		.append("LEFT OUTER JOIN bl_mapping m ON m.p_bl_id = b.bl_id ")
-		.append("LEFT OUTER JOIN bl_disport_mapping p ON p.bl_id = m.c_bl_id ")
+		// Buy Bl
+		.append("LEFT OUTER JOIN ladingbill pbl ON pbl.id = m.c_bl_id ")
+		// Buy disport
+		.append("LEFT OUTER JOIN (")
+		.append("SELECT t.bl_id, t.dd_id, IFNULL(p.name, '') port_name ")
+		.append("FROM bl_disport_mapping t LEFT OUTER JOIN disport_declaration d ON d.id = t.dd_id LEFT OUTER JOIN `PORT` p ON p.id = d.port_id ")
+		.append("WHERE p.name IS NOT NULL")
+		.append(") pd ON pd.bl_id = m.c_bl_id ")
+		
 		.append(") t ")
 		.append("LEFT OUTER JOIN (")
 		
-		.append("SELECT rc.contractresource_id,rc.bl_id, rc.dd_id, COUNT(rc.component_id) component_count ")
+		.append("SELECT rc.contractresource_id resource_id,rc.component_value_stage, COUNT(rc.component_id) component_count ")
 		.append("FROM resource_component rc ")
 		.append("WHERE rc.component_id IN (SELECT p.id FROM price_index p WHERE p.index_name = 'WMT') ")// IN ('Fe', 'Moisture'))
-		.append("AND rc.component_value_stage LIKE '%|Disport|%' AND rc.bl_id IS NOT NULL AND rc.dd_id IS NOT NULL ")
-		.append("GROUP BY rc.contractresource_id,rc.bl_id,rc.dd_id ")
+		.append("AND rc.component_value_stage LIKE '%|Disport|%' ")
+		.append("GROUP BY rc.contractresource_id,rc.component_value_stage ")
 		
-		.append(")tt ON tt.contractresource_id= t.resource_id AND tt.bl_id = t.bl_id AND tt.dd_id= t.dd_id ")
+		.append(") tt ON tt.resource_id= t.resource_id AND tt.component_value_stage = t.component_value_stage ")
 		.append("GROUP BY t.contract_id ")
 		.append(") dd ON c.id = dd.contract_id ")
 		
 		// 结算状态
 		.append("LEFT OUTER JOIN (")
-		.append("SELECT t.contract_id, COUNT(t.dd_id) dd_count, SUM(CASE tt.component_count WHEN 1 THEN 1 ELSE 0 END) component_count ")
+		.append("SELECT t.contract_id, COUNT(t.dd_id) dd_count, SUM(CASE WHEN tt.component_count >= 1 THEN 1 ELSE 0 END) component_count ")
 		.append("FROM (")
 		
-		.append("SELECT ctr.id contract_id, r.id resource_id, ")
-		.append("CASE ctr.role_id WHEN 2 THEN b.bl_id ELSE m.c_bl_id END bl_id, ")
-		.append("CASE ctr.role_id WHEN 2 THEN d.dd_id ELSE p.dd_id END dd_id ")
+		.append("SELECT ctr.id contract_id, r.id resource_id, CASE ctr.role_id WHEN 2 THEN b.bl_id ELSE m.c_bl_id END bl_id, ")
+		.append("CASE ctr.role_id WHEN 2 THEN d.dd_id ELSE pd.dd_id END dd_id, ")
+		.append("CONCAT(")
+		.append("CASE ctr.role_id WHEN 2 THEN IFNULL(bl.bl_ref, 'null') ELSE IFNULL(pbl.bl_ref, 'null') END, ")
+		.append("'|Actual Results|', CASE ctr.role_id WHEN 2 THEN d.port_name ELSE pd.port_name END")
+		.append(") component_value_stage ")
+		
 		.append("FROM contract ctr ")
 		.append("LEFT OUTER JOIN contractresource r ON ctr.id = r.contract_id ")
 		.append("LEFT OUTER JOIN bl_resource_mapping b ON b.resource_id = r.id ")
-		.append("LEFT OUTER JOIN bl_disport_mapping d ON b.bl_id = d.bl_id ")
+		// Sell Bl
+		.append("LEFT OUTER JOIN ladingbill bl ON bl.id = b.bl_id ")
+		// Sell disport
+		.append("LEFT OUTER JOIN (")
+		.append("SELECT t.bl_id, t.dd_id, IFNULL(p.name, '') port_name ")
+		.append("FROM bl_disport_mapping t LEFT OUTER JOIN disport_declaration d ON d.id = t.dd_id LEFT OUTER JOIN `PORT` p ON p.id = d.port_id ")
+		.append("WHERE p.name IS NOT NULL")
+		.append(") d ON b.bl_id = d.bl_id ")
 		
 		.append("LEFT OUTER JOIN bl_mapping m ON m.p_bl_id = b.bl_id ")
-		.append("LEFT OUTER JOIN bl_disport_mapping p ON p.bl_id = m.c_bl_id ")
+		// Buy Bl
+		.append("LEFT OUTER JOIN ladingbill pbl ON pbl.id = m.c_bl_id ")
+		// Buy disport
+		.append("LEFT OUTER JOIN (")
+		.append("SELECT t.bl_id, t.dd_id, IFNULL(p.name, '') port_name ")
+		.append("FROM bl_disport_mapping t LEFT OUTER JOIN disport_declaration d ON d.id = t.dd_id LEFT OUTER JOIN `PORT` p ON p.id = d.port_id ")
+		.append("WHERE p.name IS NOT NULL")
+		.append(") pd ON pd.bl_id = m.c_bl_id ")
+		
 		.append(") t ")
 		.append("LEFT OUTER JOIN (")
 		
-		.append("SELECT rc.contractresource_id,rc.bl_id, rc.dd_id, COUNT(rc.component_id) component_count ")
+		.append("SELECT rc.contractresource_id resource_id,rc.component_value_stage, COUNT(rc.component_id) component_count ")
 		.append("FROM resource_component rc ")
 		.append("WHERE rc.component_id IN (SELECT p.id FROM price_index p WHERE p.index_name = 'WMT') ")// IN ('Fe', 'Moisture'))
-		.append("AND rc.component_value_stage LIKE '%|Actual Results|%' AND rc.bl_id IS NOT NULL AND rc.dd_id IS NOT NULL ")
-		.append("GROUP BY rc.contractresource_id,rc.bl_id,rc.dd_id ")
+		.append("AND rc.component_value_stage LIKE '%|Actual Results|%' ")
+		.append("GROUP BY rc.contractresource_id,rc.component_value_stage ")
 		
-		.append(")tt ON tt.contractresource_id= t.resource_id AND tt.bl_id = t.bl_id AND tt.dd_id= t.dd_id ")
+		.append(") tt ON tt.resource_id= t.resource_id AND tt.component_value_stage = t.component_value_stage ")
 		.append("GROUP BY t.contract_id ")
 		.append(") stt ON c.id = stt.contract_id ")
 				

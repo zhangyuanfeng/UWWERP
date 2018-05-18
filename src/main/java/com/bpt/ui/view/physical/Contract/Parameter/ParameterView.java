@@ -161,11 +161,11 @@ public class ParameterView extends ExtendedBaseView {
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
-					ContractRespond contractRespond = (ContractRespond) event.getItemId();
+					ParameterResponse parameterResponse = (ParameterResponse) event.getItemId();
 
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+					view.initData(contractService.findByContractId(parameterResponse.getContractRef()));
 					view.setSelectedTab(view.getParameterSheet());
 				}
 

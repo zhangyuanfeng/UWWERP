@@ -351,7 +351,7 @@ public class ViewContractInvoiceWindow extends Window {
 		mainInfo.addComponent(supplierInvoiceNumberValue, 1, 4);
 
 		mainInfo.addComponent(detail, 2, 4);
-		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
+		mainInfo.addComponent(detailValue, 3, 4);
 		mainInfo.addComponent(paymentDueDate, 4, 4);
 		mainInfo.addComponent(paymentDueDateValue, 5, 4);
 
