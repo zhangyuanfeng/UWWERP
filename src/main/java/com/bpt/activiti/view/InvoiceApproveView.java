@@ -1255,11 +1255,12 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));

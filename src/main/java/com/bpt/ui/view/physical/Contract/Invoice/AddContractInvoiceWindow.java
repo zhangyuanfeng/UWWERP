@@ -206,6 +206,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private VerticalLayout filelayout;
 	private Button addLinkVoice;
 	private Button addCost;
+	private boolean isInitData = false;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
@@ -280,7 +281,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table = buildAddCostTable();
 		mainLayout.addComponent(table);
 
-		fdcheckbox.addValueChangeListener(e -> {
+		fdcheckbox.addValueChangeListener(e -> {			
+			if(isInitData) {
+				return;
+			}
 			if (fdcheckbox.getValue()) {
 				// 消息提示框
 				MessageBox box = new MessageBox();
@@ -1311,12 +1315,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					contractEventFile.setUpLoadUser(getCurrentUser());
 					contractEventFile.setUploadTime(new Date());
 					blEventFileList.add(contractEventFile);
+					blEventFileContainer.removeAllItems();
+					blEventFileContainer.addAll(blEventFileList);
 				} catch (Exception e1) {
 					NotificationUtil.error(e1.getMessage());
 				}
-
-				blEventFileContainer.removeAllItems();
-				blEventFileContainer.addAll(blEventFileList);
+				
 			}
 		});
 	}
@@ -1668,11 +1672,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
+						
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -1952,6 +1957,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 初始化
 	// bianji
 	public void initEditData(ContractInvoice contractInvoice) {
+		isInitData = true;
 		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		this.contractInvoice = contractInvoice;
 
@@ -2263,6 +2269,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		inputControlByContract();
+		isInitData = false;
 	}
 
 	// 提交后关闭
@@ -2830,11 +2837,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
-						} catch (Exception e) {
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						} catch (Exception e) {						
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -2876,13 +2883,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						contractEventFileList.add(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
 						return;
 					}
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}

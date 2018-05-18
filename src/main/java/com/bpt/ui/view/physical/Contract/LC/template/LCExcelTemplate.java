@@ -59,10 +59,12 @@ public class LCExcelTemplate implements LCTemplate {
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
-		} catch (Exception e) {
-			e.printStackTrace();
+			return new ByteArrayInputStream(target.toByteArray());
+		} catch (Exception e) {			
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
-		return new ByteArrayInputStream(target.toByteArray());
+		
 
 	}
 	

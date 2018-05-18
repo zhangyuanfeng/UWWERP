@@ -571,11 +571,12 @@ public class AddCostWindow extends Window {
 							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 							try {
 								ftpService.retrieveFile("EventFile", newName, outputStream);
+								return new ByteArrayInputStream(outputStream.toByteArray());
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
 							}
-							return new ByteArrayInputStream(outputStream.toByteArray());
+							
 						}
 					};
 					fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -825,17 +826,18 @@ public class AddCostWindow extends Window {
 			if (contractEventFile.getId() != null) {
 				contractEventFileService.delete(contractEventFile);
 			}
+			// 从set中删除
+			contractEventFileList.remove(contractEventFile);
+			// 从Map中删除
+			contractEventFileMap.remove(contractEventFile);
+			paymentEventFileContainer.removeAllItems();
+			paymentEventFileContainer.addAll(contractEventFileList);
+			attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 		}
 
-		// 从set中删除
-		contractEventFileList.remove(contractEventFile);
-		// 从Map中删除
-		contractEventFileMap.remove(contractEventFile);
-		paymentEventFileContainer.removeAllItems();
-		paymentEventFileContainer.addAll(contractEventFileList);
-		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		
 
 	}
 

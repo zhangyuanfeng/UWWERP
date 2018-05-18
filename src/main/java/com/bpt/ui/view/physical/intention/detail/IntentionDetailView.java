@@ -1501,11 +1501,12 @@ public class IntentionDetailView extends CustomComponent {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -1551,13 +1552,15 @@ public class IntentionDetailView extends CustomComponent {
 							new ByteArrayInputStream(receiver.getFos().toByteArray()));
 					contractEventFileService.save(contractEventFile);
 					NotificationUtil.success("上传成功！");
+					
+					// 更新Table数据
+					refreshUploadFile(table);
 				} catch (Exception e) {
 					// TODO Auto-generated catch block
 					NotificationUtil.error(e.getMessage());
 				}
 
-				// 更新Table数据
-				refreshUploadFile(table);
+				
 
 			}
 
@@ -1583,16 +1586,18 @@ public class IntentionDetailView extends CustomComponent {
 		}
 		try {
 			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			
+			contractEventFileService.delete(contractEventFile);
+
+			contractEventFileList.remove(contractEventFile);
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+			table.setPageLength(table.getItemIds().size());
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 			return;
 		}
-		contractEventFileService.delete(contractEventFile);
-
-		contractEventFileList.remove(contractEventFile);
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileList);
-		table.setPageLength(table.getItemIds().size());
+		
 
 	}
 

@@ -234,11 +234,12 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
+						
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -310,25 +311,25 @@ public class PostContractDetailView extends CustomComponent implements BaseView 
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						
+						Item contractEvent = new Item();
+						contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+
+						ContractShipmentEvent contractShipEvent = contractShipmentEventService
+								.findByContractAndEventId(contract, contractEvent);
+						contractEventFile.setContractShipmentEvent(contractShipEvent);
+						contractEventFileList.clear();
+						contractEventFileList.add(contractEventFile);
+						contractShipmentEventService.save(contractShipEvent, contractEventFileList);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileList.clear();
+						contractEventFileList = contractEventFileService.findByContractShipmentEvent(contractShipEvent);
+						contractEventFileContainer.addAll(contractEventFileList);
+						table.setPageLength(table.getItemIds().size());
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
 						return;
-					}
-
-					Item contractEvent = new Item();
-					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-
-					ContractShipmentEvent contractShipEvent = contractShipmentEventService
-							.findByContractAndEventId(contract, contractEvent);
-					contractEventFile.setContractShipmentEvent(contractShipEvent);
-					contractEventFileList.clear();
-					contractEventFileList.add(contractEventFile);
-					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileList.clear();
-					contractEventFileList = contractEventFileService.findByContractShipmentEvent(contractShipEvent);
-					contractEventFileContainer.addAll(contractEventFileList);
-					table.setPageLength(table.getItemIds().size());
+					}					
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}

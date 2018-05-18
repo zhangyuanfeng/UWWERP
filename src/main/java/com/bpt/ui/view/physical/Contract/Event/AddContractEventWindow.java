@@ -418,11 +418,12 @@ public class AddContractEventWindow extends Window {
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
+						
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -557,14 +558,14 @@ public class AddContractEventWindow extends Window {
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						
+						contractEventFileList.add(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
-						return;
 					}
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -959,16 +960,16 @@ public class AddContractEventWindow extends Window {
 		// 删除
 		try {
 			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			if (contractEventFile.getId() != null) {
+				contractEventFileService.delete(contractEventFile);
+			}
+			contractEventFileList.remove(contractEventFile);
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
-			return;
 		}
-		if (contractEventFile.getId() != null) {
-			contractEventFileService.delete(contractEventFile);
-		}
-		contractEventFileList.remove(contractEventFile);
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileList);
+		
 
 	}
 

@@ -561,11 +561,12 @@ public class ConfirmLoiView extends CustomComponent {
 							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 							try {
 								ftpService.retrieveFile("EventFile", newName, outputStream);
+
+								return new ByteArrayInputStream(outputStream.toByteArray());
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
 							}
-							return new ByteArrayInputStream(outputStream.toByteArray());
 						}
 					};
 					// 未存到FTP及数据库

@@ -189,7 +189,7 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.RETURN_BL;
+		return StringConstants.OBL_RETURN;
 	}
 
 	@Override

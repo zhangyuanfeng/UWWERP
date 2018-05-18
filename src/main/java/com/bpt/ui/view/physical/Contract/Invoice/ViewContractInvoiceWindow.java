@@ -409,11 +409,11 @@ public class ViewContractInvoiceWindow extends Window {
 							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 							try {
 								ftpService.retrieveFile("EventFile", newName, outputStream);
+								return new ByteArrayInputStream(outputStream.toByteArray());
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
-							}
-							return new ByteArrayInputStream(outputStream.toByteArray());
+							}						
 						}
 					};
 					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -500,11 +500,11 @@ public class ViewContractInvoiceWindow extends Window {
 							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 							try {
 								ftpService.retrieveFile("EventFile", newName, outputStream);
+								return new ByteArrayInputStream(outputStream.toByteArray());
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
-							}
-							return new ByteArrayInputStream(outputStream.toByteArray());
+							}							
 						}
 					};
 					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));

@@ -29,12 +29,12 @@ public class DownloaderUtil {
 				ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 				try {
 					ftpService.retrieveFile("EventFile", templateRemote, outputStream);
+
+					return new ByteArrayInputStream(outputStream.toByteArray());
 				} catch (Exception e) {
 					NotificationUtil.error(e.getMessage());
-					System.out.println(e.getMessage());
 					return null;
 				}
-				return new ByteArrayInputStream(outputStream.toByteArray());
 			}
 		};
 		StreamResource streamResource = new StreamResource(streamSource, filename);

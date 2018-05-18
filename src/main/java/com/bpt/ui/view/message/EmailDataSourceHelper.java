@@ -365,12 +365,13 @@ public class EmailDataSourceHelper {
 					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 					try {
 						ftpService.retrieveFile("EventFile", file.getFileLocation(), outputStream);
+						
+						attachment.setData(outputStream.toByteArray());
+						attachments.add(attachment);
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
-						continue;
 					}
-					attachment.setData(outputStream.toByteArray());
-					attachments.add(attachment);
+					
 				}
 
 				return attachments;

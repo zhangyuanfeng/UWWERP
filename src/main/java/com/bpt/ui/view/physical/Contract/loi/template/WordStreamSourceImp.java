@@ -28,6 +28,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.service.FtpService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 
 @SuppressWarnings("serial")
@@ -57,11 +58,13 @@ public class WordStreamSourceImp implements WordStreamSource {
 			ftpService.retrieveFile("Template", templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
-		} catch (Exception e) {
-			e.printStackTrace();
+			return new ByteArrayInputStream(target.toByteArray());
+		} catch (Exception e) {			
+			NotificationUtil.error(e.getMessage());
+			return null;
 		}
 
-		return new ByteArrayInputStream(target.toByteArray());
+		
 	}
 
 	public void fillDoc(InputStream soruce, OutputStream target, Map<String, Object> map) throws IOException {

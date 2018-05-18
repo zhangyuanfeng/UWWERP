@@ -317,14 +317,14 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 					try {
 						ftpService.storeFile("EventFile", receiver.getNewName(),
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+
+						contractEventFileList.add(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
 					} catch (Exception e) {
-						NotificationUtil.error(e.getMessage());
-						return;
+						NotificationUtil.error(e.getMessage());						
 					}
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-					logger.debug(contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -372,29 +372,29 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 			try {
 				ftpService.storeFile("EventFile", newFilename, inputStream);
+				
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileLocation(newFilename);
+				contractEventFile.setFileDescription("模版生成文件");
+				String contractId = "";
+				if (contractShipmentEvent.getContract() != null) {
+					contractId = contractShipmentEvent.getContract().getContractId() + "_";
+
+					contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
+				}
+				contractEventFile.setFileName(contractId + newFilename);
+				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setUpLoadUser(getCurrentUser());
+
+				contractEventFileList.add(contractEventFile);
+
+				contractEventFileContainer.removeAllItems();
+				contractEventFileContainer.addAll(contractEventFileList);
 			} catch (Exception e1) {
 				NotificationUtil.error(e1.getMessage());
 				return;
 			}
-
-			ContractEventFile contractEventFile = new ContractEventFile();
-			contractEventFile.setFileLocation(newFilename);
-			contractEventFile.setFileDescription("模版生成文件");
-			String contractId = "";
-			if (contractShipmentEvent.getContract() != null) {
-				contractId = contractShipmentEvent.getContract().getContractId() + "_";
-
-				contractEventFile.setEventLinkId(contractShipmentEvent.getContract().getId());
-			}
-			contractEventFile.setFileName(contractId + newFilename);
-			contractEventFile.setEventLinkType("Contract");
-			contractEventFile.setUploadTime(new Date());
-			contractEventFile.setUpLoadUser(getCurrentUser());
-
-			contractEventFileList.add(contractEventFile);
-
-			contractEventFileContainer.removeAllItems();
-			contractEventFileContainer.addAll(contractEventFileList);
 
 		});
 	}
@@ -637,11 +637,12 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 						try {
 							ftpService.retrieveFile("EventFile", newName, outputStream);
+
+							return new ByteArrayInputStream(outputStream.toByteArray());
 						} catch (Exception e) {
 							NotificationUtil.error(e.getMessage());
 							return null;
 						}
-						return new ByteArrayInputStream(outputStream.toByteArray());
 					}
 				};
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -678,13 +679,14 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			if (contractEventFile.getId() != null) {
 				contractEventFileService.delete(contractEventFile);
 			}
+			contractEventFileList.remove(contractEventFile);
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 		}
 
-		contractEventFileList.remove(contractEventFile);
-		contractEventFileContainer.removeAllItems();
-		contractEventFileContainer.addAll(contractEventFileList);
+	
 
 	}
 

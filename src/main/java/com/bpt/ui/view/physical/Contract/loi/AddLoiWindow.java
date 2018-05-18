@@ -781,11 +781,11 @@ public class AddLoiWindow extends Window {
 							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 							try {
 								ftpService.retrieveFile("EventFile", newName, outputStream);
+								return new ByteArrayInputStream(outputStream.toByteArray());
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
-							}
-							return new ByteArrayInputStream(outputStream.toByteArray());
+							}							
 						}
 					};
 					fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -873,17 +873,18 @@ public class AddLoiWindow extends Window {
 			if (contractEventFile.getId() != null) {
 				contractEventFileService.delete(contractEventFile);
 			}
+			// 从set中删除
+			contractEventFileList.remove(contractEventFile);
+			// 从Map中删除
+			contractEventFileMap.remove(contractEventFile);
+			loiEventFileContainer.removeAllItems();
+			loiEventFileContainer.addAll(contractEventFileList);
+			attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 		}
 
-		// 从set中删除
-		contractEventFileList.remove(contractEventFile);
-		// 从Map中删除
-		contractEventFileMap.remove(contractEventFile);
-		loiEventFileContainer.removeAllItems();
-		loiEventFileContainer.addAll(contractEventFileList);
-		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		
 	}
 
 	// 刷新附件表格
