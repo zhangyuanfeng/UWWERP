@@ -1567,7 +1567,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		if (!ObjectUtils.isEmpty(PaymentDetailList)) {
 			CurrencyValue.clear();
 			// CounterpartyValue.clear();
+			// estimatePaymentDateValue.clear();
 		}
+		
+		Date paymentDueDate = estimatePaymentDateValue.getValue();
 
 		Set<Integer> existSet = new HashSet<Integer>();
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
@@ -1594,6 +1597,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				CurrencyValue.setValue(paymentDetail.getCurrency());
 			if (CounterpartyValue.getValue() == null && contractInvoice.getCounterpartyId() != null)
 				CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
+			if (paymentDetail.getPaymentDueDate() != null) {
+				if (paymentDueDate == null) {
+					paymentDueDate = paymentDetail.getPaymentDueDate();
+				} else {
+					if (paymentDueDate.after(paymentDetail.getPaymentDueDate())) {
+						paymentDueDate = paymentDetail.getPaymentDueDate();
+					}
+				}
+			}
 
 			if (!existSet.contains(contractInvoice.getId())) {
 				dtailList.add(paymentDetail);
@@ -1694,6 +1706,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				j++;
 			}
 		}
+		
+		estimatePaymentDateValue.setValue(paymentDueDate);
 
 		// table.setPageLength(table.getItemIds().size());
 		table.setPageLength(3);

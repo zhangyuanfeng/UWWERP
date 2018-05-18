@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Payment;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -221,6 +222,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
 		
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
@@ -229,10 +231,11 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
+		table.addContainerProperty("paymentDueDate", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
 		table.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
-				"currency");
+				"currency", "paymentDueDate");
 		
 		table.setWidth("100%");
 
@@ -316,6 +319,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		}
 		
 		DecimalFormat decimalFormat = new DecimalFormat("0.00");
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 		
 		for (ContractInvoice contractInvoice : contractInvoiceList) {
 			CheckBox select = new CheckBox();
@@ -346,9 +350,12 @@ public class AddContractPaymentDetailWindow extends Window {
 			Label balAmount = new Label(decimalFormat.format(bal));
 			
 			Label currency = new Label(contractInvoice.getCurrency() == null ? "" : contractInvoice.getCurrency().getName());
+			
+			Label paymentDueDate = new Label(contractInvoice.getPaymentDueDate() == null ? "" : format.format(contractInvoice.getPaymentDueDate()));
+			
 			Label id = new Label(contractInvoice.getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
 			linesTypical[2] = invoiceType;
@@ -357,6 +364,7 @@ public class AddContractPaymentDetailWindow extends Window {
 			linesTypical[5] = amount;
 			linesTypical[6] = balAmount;
 			linesTypical[7] = currency;
+			linesTypical[8] = paymentDueDate;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
