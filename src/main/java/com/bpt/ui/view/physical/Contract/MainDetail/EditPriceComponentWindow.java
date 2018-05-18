@@ -317,6 +317,8 @@ public class EditPriceComponentWindow extends Window {
 				try {
 					periodTypeValue.validate();
 					precisionValue.validate();
+					daysBefore.validate();
+					daysAfter.validate();
 				} catch (InvalidValueException invalidValueException) {
 					NotificationUtil.show(invalidValueException.getMessage());
 					periodTypeValue.setValidationVisible(true);
@@ -526,7 +528,7 @@ public class EditPriceComponentWindow extends Window {
 			referenceEventValue.setValue(elementData.getReferenceEventId());
 
 			TextField daysBefore = new TextField();
-
+			daysBefore.setRequiredError("The daysBefore can not be null.");
 			daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$", "The Before Days Value is a positive Integer"));
 			daysBefore.addValueChangeListener(e -> {
 				try {
@@ -541,7 +543,7 @@ public class EditPriceComponentWindow extends Window {
 			});
 
 			TextField daysAfter = new TextField();
-
+			daysAfter.setRequiredError("The daysAfter can not be null.");
 			daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$", "The After Days Value is a positive Integer"));
 			daysAfter.addValueChangeListener(e -> {
 				try {
@@ -560,6 +562,9 @@ public class EditPriceComponentWindow extends Window {
 
 			// 根据不同的QP Type设定可以录入的字段
 			periodTypeValue.addValueChangeListener(e -> {
+				daysBefore.setRequired(false);
+				daysAfter.setRequired(false);
+				
 				Item item = (Item) periodTypeValue.getValue();
 				if (item.getId() == ItemConstants.ITEM_QP_Continue_Period
 						|| item.getId() == ItemConstants.ITEM_QP_UnContinue_Period
@@ -576,7 +581,9 @@ public class EditPriceComponentWindow extends Window {
 					if (elementData.getDayBefore() != null)
 						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setEnabled(true);
-
+					//必填
+					daysBefore.setRequired(true);
+					daysAfter.setRequired(true);
 				} else if (item.getId() == ItemConstants.ITEM_QP_Event_Month
 						|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1
 						|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus2
@@ -634,6 +641,9 @@ public class EditPriceComponentWindow extends Window {
 					if (elementData.getDayBefore() != null)
 						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setEnabled(true);
+					
+					daysBefore.setRequired(true);
+					daysAfter.setRequired(true);
 				} else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month
 						|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1
 						|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2

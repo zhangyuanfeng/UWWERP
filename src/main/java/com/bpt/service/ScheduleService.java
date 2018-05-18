@@ -300,7 +300,7 @@ public class ScheduleService {
 
 	// 发票通知
 	@Scheduled(cron = "0 0 0 * * ?")
-	private void invoiceNotice() {
+	public void invoiceNotice() {
 		List<Notice> notices = new ArrayList<>();
 		Date date = new Date();
 		NoticeType noticeType = new NoticeType();

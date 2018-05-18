@@ -41,10 +41,12 @@ public class NoticeService {
 	 */
 	public void revokeByNoticeTypeAndNoticeDataId(NoticeType noticeType, Integer noticeDataId) {
 		Notice notice = noticeRepository.findByNoticeTypeAndNoticeDataId(noticeType, noticeDataId);
-		notice.setStatus(0);
-		noticeRepository.save(notice);
+		if (notice != null) {
+			notice.setStatus(0);
+			noticeRepository.save(notice);
+		}
 	}
-	
+
 	public void save(List<Notice> notices) {
 		noticeRepository.save(notices);
 	}
