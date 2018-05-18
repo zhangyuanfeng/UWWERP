@@ -2962,7 +2962,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		detailValue.setEnabled(false);
 		LCValue.setEnabled(false);
 		paymentRoleValue.setEnabled(false);
-		paymentDueDateValue.setEnabled(false);
 		percentageValue.setEnabled(false);
 	}
 
