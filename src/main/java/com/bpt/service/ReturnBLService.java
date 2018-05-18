@@ -21,7 +21,7 @@ public class ReturnBLService {
 		String sql = "SELECT " +
 				"	d.id as disportDeclarationId, " +
 				"	r.resource_ref, " +
-				"	CASE WHEN nor_now_days <= 28 THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Expired' ELSE 'Due Soon' END AS oblStatus, " +
+				"	CASE WHEN nor_now_days <= 28 THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Due Soon' ELSE 'Expired' END AS oblStatus, " +
 				"	cc.company_name AS counterparty, " +
 				"	icc.company_name AS import_counterparty, " +
 				"	ve.nor_date AS norDate, " +

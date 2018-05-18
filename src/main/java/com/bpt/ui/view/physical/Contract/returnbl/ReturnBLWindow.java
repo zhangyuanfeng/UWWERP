@@ -61,7 +61,7 @@ public class ReturnBLWindow extends Window {
 
 		setCaption(StringConstants.BL);
 		center();
-		setWidth("300px");
+		setWidth("600px");
 		setModal(true);
 		setContent(mainLayout);
 	}
