@@ -206,6 +206,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private VerticalLayout filelayout;
 	private Button addLinkVoice;
 	private Button addCost;
+	private boolean isInitData = false;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super();
@@ -280,7 +281,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table = buildAddCostTable();
 		mainLayout.addComponent(table);
 
-		fdcheckbox.addValueChangeListener(e -> {
+		fdcheckbox.addValueChangeListener(e -> {			
+			if(isInitData) {
+				return;
+			}
 			if (fdcheckbox.getValue()) {
 				// 消息提示框
 				MessageBox box = new MessageBox();
@@ -1952,6 +1956,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 初始化
 	// bianji
 	public void initEditData(ContractInvoice contractInvoice) {
+		isInitData = true;
 		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		this.contractInvoice = contractInvoice;
 
@@ -2263,6 +2268,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		inputControlByContract();
+		isInitData = false;
 	}
 
 	// 提交后关闭
