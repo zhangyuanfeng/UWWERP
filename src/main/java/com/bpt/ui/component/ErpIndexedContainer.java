@@ -46,13 +46,13 @@ public class ErpIndexedContainer extends IndexedContainer {
 				if (value == null)
 					continue;
 
-				if(getContainerProperty(i, property)==null)
+				if (getContainerProperty(i, property) == null)
 					continue;
-				
+
 				if (value instanceof Long || value instanceof Double || value instanceof BigDecimal) {
 					getContainerProperty(i, property).setValue(new BigDecimal(value.toString()));
 				} else if (value instanceof Timestamp) {
-					getContainerProperty(i, property).setValue(new Date(((Timestamp) value).getTime())); 
+					getContainerProperty(i, property).setValue(new Date(((Timestamp) value).getTime()));
 				} else if (value instanceof Date) {
 					getContainerProperty(i, property).setValue(value);
 				} else {
@@ -76,5 +76,19 @@ public class ErpIndexedContainer extends IndexedContainer {
 			super.fireItemAdded(position, itemId, item);
 		}
 	}
+
+	/**
+	 * 修复当存在过滤条件时数据刷新不显示的bug
+	 */
+	@Override
+    public boolean containsId(Object itemId) {
+        // only look at visible items after filtering
+        if (itemId == null) {
+            return false;
+        } else {
+        	// return getVisibleItemIds().contains(itemId);
+            return getAllItemIds().contains(itemId);
+        }
+    }
 
 }
