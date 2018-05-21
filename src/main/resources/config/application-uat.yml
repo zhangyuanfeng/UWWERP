@@ -1,0 +1,63 @@
+spring:
+  datasource:
+    type: org.apache.commons.dbcp.BasicDataSource
+    primary:
+      url: jdbc:mysql://172.16.128.25:3306/psu_erp_20180521?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+    activity:
+      url: jdbc:mysql://172.16.128.25:3306/psu_activiti_20180521?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+    second:
+      url: jdbc:mysql://172.16.128.25:3306/bpt_erp_20180521?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      username: root
+      password: psuadmin
+      driver-class-name: com.mysql.jdbc.Driver
+      sql-script-encoding: UTF-8
+      testWhileIdle: true
+      timeBetweenEvictionRunsMillis: 3600000
+      validationQuery: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+  cache:
+    type: ehcache
+    cache-names: local
+    ehcache:
+      config: classpath:ehcache.xml
+ftp:
+  root: ERP
+  address: 10.0.1.212
+  port: 21
+  username: esteel
+  password: esteel123
+  maxConnections: 5
+  timeout: 2000
+  stage: develop
+application:
+  defaultIntLE: PSU
+  equivalentIntLe: SPRING CENTURY,ST,RGL,RYL,RGL METAL
+BPT:
+  ownCompanyCode: BP
+server:
+  context-path: /erp
+  port: 8080
+api:  
+  database:
+    current.name: PSU
+    target:
+      name: BP
+      ip: 10.0.1.3
+      port: 8081
+    
