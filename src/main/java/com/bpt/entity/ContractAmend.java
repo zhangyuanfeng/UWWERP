@@ -188,6 +188,17 @@ public class ContractAmend implements Serializable {
 	@Column(name = "signed_date")
 	private Date signedDate;
 
+	@Column(name = "signer")
+	private String signer;
+
+	public String getSigner() {
+		return signer;
+	}
+
+	public void setSigner(String signer) {
+		this.signer = signer;
+	}
+
 	public ContractAmend() {
 	}
 
@@ -781,6 +792,11 @@ public class ContractAmend implements Serializable {
 			if (other.signedDate != null)
 				return false;
 		} else if (!signedDate.equals(other.signedDate))
+			return false;
+		if (signer == null) {
+			if (other.signer != null)
+				return false;
+		} else if (!signer.equals(other.signer))
 			return false;
 		return true;
 	}

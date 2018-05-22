@@ -1,0 +1,3 @@
+ALTER TABLE contract ADD COLUMN signer VARCHAR(255) NULL;
+ALTER TABLE contract_amend ADD COLUMN signer VARCHAR(255) NULL;
+ALTER TABLE contract_history ADD COLUMN signer VARCHAR(255) NULL;

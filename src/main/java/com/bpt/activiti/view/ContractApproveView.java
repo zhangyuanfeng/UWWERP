@@ -73,6 +73,8 @@ public class ContractApproveView extends CustomComponent {
 	private Label refName;
 	private Label additionalRemarksLabel;
 	// private Label strategyLabel;
+	private Label signerValue;
+	private Label signerLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -412,6 +414,13 @@ public class ContractApproveView extends CustomComponent {
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 7, 5, 7);
+		
+		signerLabel = new Label(StringConstants.SIGNER);
+		signerLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(signerLabel, 0,8);
+		signerValue = new Label();
+		signerValue.addStyleName("erp-form-control");
+		mainInfo.addComponent(signerValue, 1, 8, 5, 8);
 
 		// ...................................
 		// 自定义容器
@@ -923,6 +932,30 @@ public class ContractApproveView extends CustomComponent {
 		}
 
 		additionalRemarksLabel.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		txt = "";
+		amendTxt = "";
+		signerValue.setValue(null);
+		signerValue.setContentMode(ContentMode.HTML);
+		if (contract.getSigner() != null) {
+			txt = contract.getSigner();
+		}
+		if (amendContract != null && amendContract.getSigner() != null) {
+			amendTxt = amendContract.getSigner();
+		}
+		signerValue.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		boolean isVisible = false;
+		if(amendContract!=null ) {
+			isVisible = amendContract.getCostCenter().getCostCenterCode().equals("1010406");
+		}else {
+			isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
+		}
+		
+		signerValue.setVisible(isVisible);
+		signerLabel.setVisible(isVisible);
 
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);

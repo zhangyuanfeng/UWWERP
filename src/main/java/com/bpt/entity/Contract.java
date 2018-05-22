@@ -193,6 +193,17 @@ public class Contract implements Serializable, BaseEntity {
 	@Column(name = "out_database_name")
 	private String databaseName;
 
+	@Column(name = "signer")
+	private String signer;
+
+	public String getSigner() {
+		return signer;
+	}
+
+	public void setSigner(String signer) {
+		this.signer = signer;
+	}
+
 	public Integer getDatabaseId() {
 		return databaseId;
 	}
@@ -812,6 +823,11 @@ public class Contract implements Serializable, BaseEntity {
 			if (other.databaseName != null)
 				return false;
 		} else if (!databaseName.equals(other.databaseName))
+			return false;
+		if (signer == null) {
+			if (other.signer != null)
+				return false;
+		} else if (!signer.equals(other.signer))
 			return false;
 		return true;
 	}

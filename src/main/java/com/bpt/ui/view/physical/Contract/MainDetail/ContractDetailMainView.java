@@ -210,6 +210,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label refName;
 	private Label additionalRemarksLabel;
 	private Label paymentTermsRemarksLabel;
+	private Label signerLabel;
 	private Label signedDateLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -254,7 +255,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ConfirmButton terminated;
 	private ConfirmButton hedged;
-	
+	private Label SignerLabel;
 	//private Button addOtherCost;
 
 	private Upload upload;
@@ -289,6 +290,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
+	private Label signer;
+	private TextField signerValue;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -1462,7 +1465,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoLayout.addComponent(mainInfoPanel);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 10);
+		GridLayout mainInfo = new GridLayout(6, 11);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -2072,6 +2075,23 @@ public class ContractDetailMainView extends CustomComponent {
 			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
 		// additionalRemarksValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
+		
+		//
+		signer = new Label(StringConstants.SIGNER + ":");
+		signer.addStyleName("erp-form-label");
+		signer.setVisible(false);
+		mainInfo.addComponent(signer, 0, 10);
+
+		signerValue = new TextField();
+		signerValue.setVisible(false);
+		if (contract.getSigner() != null && !contract.getSigner().equals(""))
+			signerValue.setValue(contract.getSigner());
+		mainInfo.addComponent(signerValue, 1, 10);
+		
+		if(contract.getProfitCenter().getCostCenterCode().equals("1010406")) {
+			signer.setVisible(true);
+			signerValue.setVisible(true);
+		}
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			roleValue.setEnabled(false);
@@ -2095,8 +2115,10 @@ public class ContractDetailMainView extends CustomComponent {
 			PaymentTermsValue.setEnabled(false);
 			// strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
+			signerValue.setEnabled(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
 			signedDateValue.setEnabled(false);
+			signerValue.setEnabled(false);
 		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
@@ -2119,6 +2141,7 @@ public class ContractDetailMainView extends CustomComponent {
 			signedDateValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
 			paymentTermsRemarksValue.setEnabled(true);
+			signerValue.setEnabled(true);
 		}
 
 		// 删除所有自定义容器头部组件
@@ -2326,6 +2349,12 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setAdditionalRemarks(null);
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
+		
+		if(signerValue.getValue()==null||signerValue.getValue().equals("")) {
+			contract.setSigner(null);
+		}else {
+			contract.setSigner(signerValue.getValue());
+		}
 
 		if (offerCounterpartyValue.getValue() == null)
 			contract.setOfferCounterparty(null);
@@ -2597,7 +2626,13 @@ public class ContractDetailMainView extends CustomComponent {
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 8, 5, 8);
-
+		
+		SignerLabel = new Label(StringConstants.SIGNER + ":");
+		SignerLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(SignerLabel, 0, 9);
+		signerLabel = new Label();
+		signerLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(signerLabel, 1, 9, 5,9);
 		// ...................................
 		// 自定义容器
 		ERPPanel basicInfoPanel = new ERPPanel();
@@ -3058,6 +3093,31 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		additionalRemarksLabel.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		signerLabel.setValue(null);
+		signerLabel.setContentMode(ContentMode.HTML);
+		if (contract.getSigner() != null) {
+			txt = contract.getSigner();
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getSigner() != null) {
+			amendTxt = amendContract.getSigner();
+		} else {
+			amendTxt = "";
+		}
+
+		signerLabel.setValue(this.getAmend(txt, amendTxt));
+		if(contract.getProfitCenter().getCostCenterCode().equals("1010406")) {
+			signerLabel.setVisible(true);
+			SignerLabel.setVisible(true);
+		}else {
+			signerLabel.setVisible(false);
+			SignerLabel.setVisible(false);
+		}
+		
 
 		// 根据合同的状态控制可操作的功能
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft

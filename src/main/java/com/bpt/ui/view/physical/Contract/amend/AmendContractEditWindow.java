@@ -72,6 +72,8 @@ public class AmendContractEditWindow extends Window{
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea additionalRemarksValue;
+	private TextField signerValue;
+	private Label signerLabel;
 	private TextArea strategyValue;
 	private ComboBox PaymentTermsValue;
 	private ComboBox TeamValue;
@@ -206,6 +208,13 @@ public class AmendContractEditWindow extends Window{
 			contract.setAdditionalRemarks(null);
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
+		
+		if(signerValue.getValue()==null || signerValue.getValue().equals("")) {
+			contract.setSigner(null);
+		}else {
+			contract.setSigner(signerValue.getValue());
+		}
+		
 		if (OperationUserValue.getValue() != null)
 			contract.setOperationUserId((User) OperationUserValue.getValue());
 
@@ -266,7 +275,7 @@ public class AmendContractEditWindow extends Window{
 	}
 	
 	public GridLayout buildGrid(){
-		GridLayout grid=new GridLayout(6, 10);
+		GridLayout grid=new GridLayout(6, 11);
 		grid.setSpacing(true);
 		grid.addStyleName("erp-form");
 		// ****************************** Line 1 *****************************
@@ -553,6 +562,11 @@ public class AmendContractEditWindow extends Window{
 		additionalRemarksValue.setHeight("60px");
 		additionalRemarksValue.setWidth("100%");
 		// additionalRemarksValue.addStyleName("erp-form-control");
+		
+		//
+		signerLabel = new Label(StringConstants.SIGNER);
+		signerLabel.addStyleName("erp-form-label");
+		signerValue = new TextField();
 
 		grid.addComponent(ContractReference, 0, 0);
 		grid.addComponent(ContractRefValue, 1, 0);
@@ -596,6 +610,8 @@ public class AmendContractEditWindow extends Window{
 		grid.addComponent(strategyValue, 1, 8, 5, 8);
 		grid.addComponent(additionalRemarksLabel, 0, 9);
 		grid.addComponent(additionalRemarksValue, 1, 9, 5, 9);
+		grid.addComponent(signerLabel, 0, 10);
+		grid.addComponent(signerValue, 1, 10);
 		return grid;
 	}
 	
@@ -721,6 +737,9 @@ public class AmendContractEditWindow extends Window{
 
 		if (contract.getAdditionalRemarks() != null && !contract.getAdditionalRemarks().equals(""))
 			additionalRemarksValue.setValue(contract.getAdditionalRemarks());		
+		
+		if(contract.getSigner()!=null && !contract.getSigner().equals(""))
+			signerValue.setValue(contract.getSigner());
 	}
 	
 	
@@ -789,6 +808,17 @@ public class AmendContractEditWindow extends Window{
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
 				TeamValue.setValidationVisible(true);
+			}
+			if(TeamValue.getValue()!=null) {
+				CompanyTeam companyTeam= (com.bpt.entity.CompanyTeam) TeamValue.getValue();
+				if(companyTeam.getCostCenterCode().equals("1010406")) {
+					signerValue.setVisible(true);
+					signerLabel.setVisible(true);
+				}else {
+					signerValue.clear();
+					signerValue.setVisible(false);
+					signerLabel.setVisible(false);
+				}
 			}
 		});
 

@@ -127,6 +127,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 	private Label paymentDueDate;
+	private Label signer;
+	private TextField signerValue;
 	
 	@PostConstruct
 	private void init() {
@@ -349,6 +351,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		if (contract.getPaymentTermsRemarks() != null)
 			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
 
+		signerValue.clear();
+		if(contract.getSigner()!=null) {
+			signerValue.setValue(contract.getSigner());
+		}
+		
 		PaymentTermsValue.clear();
 		if (contract.getPaymentTermId() != null)
 			PaymentTermsValue.setValue(contract.getPaymentTermId().getName());
@@ -586,6 +593,19 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
 		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		profitCenterBox.setItemCaptionPropertyId("name");
+		profitCenterBox.addValueChangeListener((e)->{
+			if(profitCenterBox.getValue()!=null) {
+				CompanyTeam companyTeam = (CompanyTeam) profitCenterBox.getValue();
+				if(companyTeam.getCostCenterCode().equals("1010406")) {
+					signer.setVisible(true);
+					signerValue.setVisible(true);
+				}else {
+					signer.setVisible(false);
+					signerValue.setVisible(false);
+					signerValue.clear();
+				}
+			}
+		});
 
 		// Contract Type
 		Label ContractType = new Label(StringConstants.CONTRACT_TYPE + ":");
@@ -861,6 +881,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		resourceMonthDateField.setValue(new Date());
 		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
 
+		signer = new Label(StringConstants.SIGNER + ":");
+		signer.setVisible(false);
+		signer.addStyleName("erp-form-label");
+		signerValue = new TextField();
+		signerValue.setVisible(false);
+		
 		mainInfo.addComponent(ContractReference, 0, 0);
 		mainInfo.addComponent(ContractRefValue, 1, 0);
 		mainInfo.addComponent(Role, 2, 0);
@@ -914,6 +940,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(additionalRemarksLabel, 0, 8);
 		mainInfo.addComponent(additionalRemarksValue, 1, 8, 5, 8);
 
+		mainInfo.addComponent(signer, 0, 9);
+		mainInfo.addComponent(signerValue, 1, 9);
 		return panel;
 	}
 
@@ -995,6 +1023,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			contract.setPaymentTermsRemarks(null);
 		else
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
+		
+		if(signerValue.getValue()==null|| signerValue.getValue().equals("")) {
+			contract.setSigner(null);
+		}else {
+			contract.setSigner(signerValue.getValue());
+		}
 
 		CompanyTeam team = companyTeamService.findOne(24);
 		contract.setCostCenter(team);

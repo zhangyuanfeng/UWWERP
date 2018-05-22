@@ -56,6 +56,8 @@ public class AmendContractDetailWindow extends Window {
 
 	private Label refName;
 	private Label additionalRemarksLabel;
+	private Label SignerLabel;
+	private Label signerLabel;
 	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
@@ -135,7 +137,7 @@ public class AmendContractDetailWindow extends Window {
 		mainLayout.addComponent(mainInfoPanel);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 10);
+		GridLayout mainInfo = new GridLayout(6, 11);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 		// mainInfo.setSpacing(true);
@@ -343,6 +345,13 @@ public class AmendContractDetailWindow extends Window {
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
 
+		Label SignerLabel = new Label(StringConstants.SIGNER);
+		SignerLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(SignerLabel, 0, 10);
+		signerLabel = new Label();
+		signerLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(signerLabel, 1, 10, 5, 10);
+		
 		// 右边的上传文件文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
@@ -527,6 +536,18 @@ public class AmendContractDetailWindow extends Window {
 		additionalRemarksLabel.setValue(null);
 		if (contractAmend.getAdditionalRemarks() != null)
 			additionalRemarksLabel.setValue(contractAmend.getAdditionalRemarks());
+		
+		signerLabel.setValue("");
+		if(contractAmend.getSigner()!=null) {
+			signerLabel.setValue(contractAmend.getSigner());
+		}
+		if(contractAmend.getCostCenter().getCostCenterCode().equals("1010406")) {
+			signerLabel.setVisible(true);
+			SignerLabel.setVisible(true);
+		}else {
+			signerLabel.setVisible(false);
+			SignerLabel.setVisible(false);
+		}
 
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
