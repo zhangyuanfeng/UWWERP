@@ -88,7 +88,7 @@ public class ResourceParameter extends CustomComponent {
 			blParameterList.add(bLParameter);
 			bLSummary.addBLParameter(bLParameter);
 			contractParameter.addBLParameter(bLParameter);
-			bLSummary.refreshSummary();
+			//bLSummary.refreshSummary();
 		}
 	}
 

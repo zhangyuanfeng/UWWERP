@@ -116,7 +116,7 @@ public class BLSummary extends CustomComponent {
 	}
 
 	public void refreshSummary() {
-		logger.debug("updateVariance...");
+		logger.debug("refreshSummary...");
 
 		wmtSum = new BigDecimal("0");
 		dmtSum = new BigDecimal("0");

@@ -128,6 +128,8 @@ public class BLParameter extends CustomComponent {
 
 	private ContractParameter contractParameter;
 
+	private boolean isInited = false;
+
 	@PostConstruct
 	private void init() {
 		resourceComponents.clear();
@@ -185,6 +187,11 @@ public class BLParameter extends CustomComponent {
 	@Override
 	public void attach() {
 		super.attach();
+		refreshData();
+		isInited = true;
+	}
+		
+	private void refreshData() {
 		updateVariance();
 		bLSummary.refreshSummary();
 	}
@@ -202,7 +209,15 @@ public class BLParameter extends CustomComponent {
 
 	private Table buildTable() {
 		// 表格
-		Table table = new Table();
+		Table table = new Table() {
+			@Override
+			public void refreshRowCache() {
+				super.refreshRowCache();
+				if (isInited) {
+					refreshData();
+				}
+			}
+		};
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.addStyleName("components-inside");
@@ -236,7 +251,8 @@ public class BLParameter extends CustomComponent {
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, SGSItem));
 		Item actualItem = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, actualItem));
-		ftzEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem()));
+		ftzEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource,
+				ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem()));
 	}
 
 	public void initResourceParameterData(ResourceParameter resourceParameter) {
@@ -721,117 +737,116 @@ public class BLParameter extends CustomComponent {
 	}
 
 	// 创建保税区列、结算列
-		private void createFTZDisportColumn(Contractresource resource, Ladingbill ladingbill) {
-			// 这里使用提单中的资源
-			String propertyName = "";
-			
-			for (ContractShipmentEvent ftzEvent : ftzEvents) {
-				propertyName = ladingbill.getBlRef() + "|FTZPort|"
+	private void createFTZDisportColumn(Contractresource resource, Ladingbill ladingbill) {
+		// 这里使用提单中的资源
+		String propertyName = "";
+
+		for (ContractShipmentEvent ftzEvent : ftzEvents) {
+			propertyName = ladingbill.getBlRef() + "|FTZPort|" + ftzEvent.getUnloadingPort().getName();
+			String displayName = propertyName.replace(ftzEvent.getUnloadingPort().getName(),
+					ftzEvent.getUnloadingPort().getShortname());
+			columnNames.add(displayName);
+			String pName = propertyName;
+
+			disportColumnIds.add(displayName);
+			table.addGeneratedColumn(displayName, new ColumnGenerator() {
+
+				@Override
+				public Object generateCell(Table source, Object itemId, Object columnId) {
+					PriceIndex priceIndex = (PriceIndex) itemId;
+					// 对于复制，粘贴特殊处理
+					if (priceIndex.getId() == null) {
+						// 生成复制，粘贴
+						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						return layout;
+					}
+
+					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+						TextField textField = buildTextField(new BigDecimal(0));
+						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+						return buildLabel(columnId.toString(), priceIndex, textField);
+					}
+					ResourceComponent resourceComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
+
+					if (resourceComponent == null) {
+						resourceComponent = new ResourceComponent();
+						resourceComponent.setContractresource(resource);
+						resourceComponent.setBl(ladingbill);
+						resourceComponent.setEvent(ftzEvent);
+						resourceComponent.setPriceComponent(priceIndex);
+						resourceComponent.setComponentValueStage(pName);
+						ResourceComponent disportresourceComponent = resourceComponentService
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+										ladingbill, null, priceIndex, ftzEvent);
+						if (disportresourceComponent != null) {
+							resourceComponent.setValue(disportresourceComponent.getValue());
+						}
+					}
+
+					TextField textField = buildTextField(resourceComponent, pName);
+					String name = resourceComponent.getComponentValueStage()
+							.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
+					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
+
+					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+
+					return buildLabel(columnId.toString(), priceIndex, textField);
+				}
+			});
+
+			for (ContractShipmentEvent actualEvent : actualEvents) {
+				propertyName = ladingbill.getBlRef() + "|FTZ" + actualEvent.getEventName() + "|"
 						+ ftzEvent.getUnloadingPort().getName();
-				String displayName = propertyName.replace(ftzEvent.getUnloadingPort().getName(),
+				String displayResultName = propertyName.replace(ftzEvent.getUnloadingPort().getName(),
 						ftzEvent.getUnloadingPort().getShortname());
-				columnNames.add(displayName);
-				String pName = propertyName;
-
-				disportColumnIds.add(displayName);
-				table.addGeneratedColumn(displayName, new ColumnGenerator() {
-
+				columnNames.add(displayResultName);
+				String ppName = propertyName;
+				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {
 						PriceIndex priceIndex = (PriceIndex) itemId;
 						// 对于复制，粘贴特殊处理
 						if (priceIndex.getId() == null) {
-							// 生成复制，粘贴
-							HorizontalLayout layout = buildAction(columnId.toString(), pName);
-							return layout;
+							return buildAction(columnId.toString(), ppName);
 						}
 
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-							TextField textField = buildTextField(new BigDecimal(0));
+							TextField textField = buildTextField(null);
 							textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-							return buildLabel(columnId.toString(), priceIndex, textField);
+							return textField;
 						}
 						ResourceComponent resourceComponent = resourceComponentService
-								.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
-
+								.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
 						if (resourceComponent == null) {
 							resourceComponent = new ResourceComponent();
 							resourceComponent.setContractresource(resource);
 							resourceComponent.setBl(ladingbill);
-							resourceComponent.setEvent(ftzEvent);
 							resourceComponent.setPriceComponent(priceIndex);
-							resourceComponent.setComponentValueStage(pName);
-							ResourceComponent disportresourceComponent = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-											resource, ladingbill,null, priceIndex, ftzEvent);
-							if (disportresourceComponent != null) {
-								resourceComponent.setValue(disportresourceComponent.getValue());
-							}
+							resourceComponent.setComponentValueStage(ppName);
+							resourceComponent.setEvent(actualEvent);
 						}
 
-						TextField textField = buildTextField(resourceComponent, pName);
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							ResourceComponent resourcecomponentEventCIQ = resourceComponentService
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+											ladingbill, null, priceIndex, actualEvent);
+							if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
+								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
+							}
+						}
+						TextField textField = buildTextField(resourceComponent, ppName);
 						String name = resourceComponent.getComponentValueStage()
 								.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 						nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
-
 						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-
-						return buildLabel(columnId.toString(), priceIndex, textField);
+						return textField;
 					}
 				});
-
-				for (ContractShipmentEvent actualEvent : actualEvents) {
-					propertyName = ladingbill.getBlRef() + "|FTZ" + actualEvent.getEventName() + "|"
-							+ ftzEvent.getUnloadingPort().getName();
-					String displayResultName = propertyName.replace(ftzEvent.getUnloadingPort().getName(),
-							ftzEvent.getUnloadingPort().getShortname());
-					columnNames.add(displayResultName);
-					String ppName = propertyName;
-					table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
-						@Override
-						public Object generateCell(Table source, Object itemId, Object columnId) {
-							PriceIndex priceIndex = (PriceIndex) itemId;
-							// 对于复制，粘贴特殊处理
-							if (priceIndex.getId() == null) {
-								return buildAction(columnId.toString(), ppName);
-							}
-
-							if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
-								TextField textField = buildTextField(null);
-								textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-								return textField;
-							}
-							ResourceComponent resourceComponent = resourceComponentService
-									.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
-							if (resourceComponent == null) {
-								resourceComponent = new ResourceComponent();
-								resourceComponent.setContractresource(resource);
-								resourceComponent.setBl(ladingbill);
-								resourceComponent.setPriceComponent(priceIndex);
-								resourceComponent.setComponentValueStage(ppName);
-								resourceComponent.setEvent(actualEvent);
-							}
-
-							if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
-								ResourceComponent resourcecomponentEventCIQ = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
-												ladingbill, null, priceIndex, actualEvent);
-								if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
-									resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
-								}
-							}
-							TextField textField = buildTextField(resourceComponent, ppName);
-							String name = resourceComponent.getComponentValueStage()
-									.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
-							nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
-							textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-							return textField;
-						}
-					});
-				}
 			}
 		}
-		
+	}
+
 	private HorizontalLayout buildLabel(String columnId, PriceIndex priceIndex, TextField textField) {
 		varianceMap.put(columnId.toString() + priceIndex.getComponentCode(), textField);
 
