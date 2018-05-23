@@ -406,7 +406,7 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(futureTotalAmount, 0, 3);
 		mainInfo.addComponent(futureTotalAmountValue, 1, 3);
 		
-		Label otherInitalAmount = new Label("期货账户初始金额");
+		Label otherInitalAmount = new Label("股票账户初始金额");
 		otherInitalAmount.addStyleName("erp-control-label");
 		
 		Label otherInitalAmountValue = new Label();

@@ -109,6 +109,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObjBySQL(sql);
 		
 		// 处理数据 获得所有列名
+//		tabsMap.put("LC_NO", String.class.getName());
 		tabsMap.put("RESOURCE", String.class.getName());
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("LC_DATE", Date.class.getName());
@@ -172,12 +173,18 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					com.vaadin.v7.data.Item item = event.getItem();
-					String lcReference = (String) item.getItemProperty("LC_NO").getValue();
-					Letterofcredit lc = lcService.findByLcReference(lcReference);
-					UpdateLCPresent window = new UpdateLCPresent(context);;
-					window.initDate(lc);
-					window.intiReport(ExportLCPresentView.this);
-					UI.getCurrent().addWindow(window);
+					String reference = (String) item.getItemProperty("RESOURCE").getValue();
+					for(Map<String, Object> data:datas){
+						if(data.get("RESOURCE").toString().equalsIgnoreCase(reference)){
+							String lcReference = data.get("LC_NO").toString();
+							Letterofcredit lc = lcService.findByLcReference(lcReference);
+							UpdateLCPresent window = new UpdateLCPresent(context);;
+							window.initDate(lc);
+							window.intiReport(ExportLCPresentView.this);
+							UI.getCurrent().addWindow(window);
+							break;
+						}
+					}
 				}
 
 			}

@@ -1,6 +1,7 @@
 package com.bpt.ui.view.derivative.teamPorfit;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -42,6 +43,7 @@ import com.bpt.service.DerivativePositionService;
 import com.bpt.service.DerivativeProductService;
 import com.bpt.service.DerivativeStockBalanceDetailService;
 import com.bpt.service.DerivativeStockBalanceService;
+import com.bpt.service.DerivativeSwapService;
 import com.bpt.service.DerivativeTrustDetailService;
 import com.bpt.service.DerivativeTrustService;
 import com.bpt.service.ItemService;
@@ -128,6 +130,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	private ReportService reportService;
 	@Autowired
 	private CompanyTeamService companyTeamService;
+	@Autowired
+	private DerivativeSwapService derivativeSwapService;
 	
 	private List<Label> nameLabels = new Vector();
 	private List<Label> yestProfitLabels= new Vector();
@@ -153,8 +157,6 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	
 	@PostConstruct
 	private void init() {
-		tradeDate = new Date();
-		
 		initUI();
 	}
 	
@@ -240,6 +242,8 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 	private void refreshDate(){
 		verticalLayout.removeAllComponents();
 		
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.##");
+		
 		if(teamValue.getValue()!=null){
 			
 			companyTeam = (CompanyTeam) teamValue.getValue();
@@ -251,12 +255,36 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 			
 				Table futurePosTable = buildFuturePosTable();
 				verticalLayout.addComponent(futurePosTable);
+				
+				DerivativeBalance balance = derivativeBalanceService.findLatestSetByAccount(account.getId());
+				DerivativeTrust trust = derivativeTrustService.findByDerivativeAccount(account);
+				if(balance!=null&&trust!=null){
+					futureDisportValue.setValue(decimalFormat.format(balance.getDepositAmount()));
+					futureProfitValue.setValue(decimalFormat.format(balance.getBalanceAmount().subtract(trust.getInitialFutureAmount())));
+				}
+				
 			}
+			
+			BigDecimal swapProfit = derivativeSwapService.findSumProfitByTeamId(companyTeam.getId());
+			if(swapProfit!=null)
+				swapProfitValue.setValue(decimalFormat.format(swapProfit));
+			BigDecimal swapAmount =derivativeSwapService.findSumMarketAmountByTeamId(companyTeam.getId());
+			if(swapAmount!=null)
+				swapAmountValue.setValue(decimalFormat.format(swapAmount));
+			BigDecimal swapQtyAmount =derivativeSwapService.findTotalQtyByTeamId(companyTeam.getId());
+			if(swapQtyAmount!=null)
+				swapQtyAmountValue.setValue(decimalFormat.format(swapQtyAmount));
 			
 			ErpPagedFilterTable commodityPosTable = buildComodityPosTable();
 			verticalLayout.addComponent(commodityPosTable);
 			verticalLayout.setExpandRatio(commodityPosTable, 1.0f);
 			verticalLayout.addComponent(commodityPosTable.createControls(new PagedFilterControlConfig()));
+			
+			ErpPagedFilterTable swapPosTable = buildSwapPosTable();
+			verticalLayout.addComponent(swapPosTable);
+			verticalLayout.setExpandRatio(swapPosTable, 1.0f);
+			verticalLayout.addComponent(swapPosTable.createControls(new PagedFilterControlConfig()));
+
 		}
 	}
 
@@ -709,8 +737,58 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 			}
 		}
 		
+		if(datas.size()<25){
+			comodityPosTable.setPageLength(datas.size());
+		}
+			
 		container.addAll(datas);
 		return comodityPosTable;
+	}
+	
+	private ErpPagedFilterTable buildSwapPosTable() {
+		ErpPagedFilterTable swapPosTable = context.getBean(ErpPagedFilterTable.class,
+				"b02842af-ca81-11e7-9a79-0894ef04d73c");
+		Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
+		List<Map<String, Object>> datas = null;
+		
+		Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
+		
+		tabsMap.put("swap_type", String.class.getName());
+		tabsMap.put("swap_contract", String.class.getName());
+		tabsMap.put("qty", BigDecimal.class.getName());
+		tabsMap.put("open_price", BigDecimal.class.getName());
+		tabsMap.put("current_price", BigDecimal.class.getName());
+		tabsMap.put("market_amount", BigDecimal.class.getName());
+		tabsMap.put("profit", BigDecimal.class.getName());
+		
+		headerEndatas.put("swap_type", "掉期种类");
+		headerEndatas.put("swap_contract", "掉期合约");
+		headerEndatas.put("qty", "总头寸");
+		headerEndatas.put("current_price", "当前价格");
+		headerEndatas.put("market_amount", "当前市值");
+		headerEndatas.put("open_price", "开仓成本");
+		headerEndatas.put("profit", "浮动损益");
+		
+		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		swapPosTable.setContainerDataSource(container);
+		
+		String sql = reportService.getSQL(StringConstants.TeamSwapSummary);
+		
+		if(teamValue.getValue()!=null){
+			sql += " team_id = "+((CompanyTeam)teamValue.getValue()).getId();
+			datas = reportService.findMapObjBySQL(sql);
+			
+			for (Entry<String, String> entry : headerEndatas.entrySet()) {
+				swapPosTable.setColumnHeader(entry.getKey(), entry.getValue());
+			}
+		}
+		
+		if(datas.size()<25){
+			swapPosTable.setPageLength(datas.size());
+		}
+			
+		container.addAll(datas);
+		return swapPosTable;
 	}
 	
 

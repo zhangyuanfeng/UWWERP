@@ -187,19 +187,10 @@ public class TrustReceiptSearch extends CustomComponent {
 				expireDateField.setDateFormat("yyyy-MM-dd");
 				expireDateField.setValue(trustReceipt.getExpireDate());
 
-				expireDateField.addBlurListener((e) -> {
-					if (e.getSource() != null) {
-						String ep = e.getSource().toString();
-						SimpleDateFormat df = new SimpleDateFormat("EEE MMM dd HH:mm:ss Z yyyy", Locale.UK);
-						try {
-							Date date = df.parse(ep);
-							trustReceipt.setExpireDate(date);
-						} catch (Exception e1) {
-							e1.printStackTrace();
-						}
-					}
-
+				expireDateField.addValueChangeListener(e->{
+					trustReceipt.setExpireDate(expireDateField.getValue());
 				});
+				
 
 				return expireDateField;
 			}
@@ -241,16 +232,17 @@ public class TrustReceiptSearch extends CustomComponent {
 				saveDateBtn.addStyleName("link");
 				saveDateBtn.addClickListener((e) -> {
 					TrustReceipt tr = trustReceiptService.findById(trustReceipt.getJobNo());
-					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-					String expireDate = sdf
-							.format(table.getItem(trustReceipt).getItemProperty("expireDate").getValue());
-
-					try {
-						Date da = sdf.parse(expireDate);
-						tr.setExpireDate(da);
-					} catch (Exception e1) {
-						e1.printStackTrace();
-					}
+//					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+//					String expireDate = sdf
+//							.format(table.getItem(trustReceipt).getItemProperty("expireDate").getValue());
+//
+//					try {
+//						Date da = sdf.parse(expireDate);
+//						tr.setExpireDate(da);
+//					} catch (Exception e1) {
+//						e1.printStackTrace();
+//					}
+					tr.setExpireDate(trustReceipt.getExpireDate());
 
 					trustReceiptService.save(tr);
 					NotificationUtil.success("Save successfully!");

@@ -417,8 +417,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 					if (value != null) {
 						BigDecimal charge = new BigDecimal(value.toString());
-						if (charge.compareTo(new BigDecimal("100")) > 0) {
-							throw new InvalidValueException("Bank Charge Cannot Exceed 100");
+						if (charge.compareTo(new BigDecimal("200")) > 0) {
+							throw new InvalidValueException("Bank Charge Cannot Exceed 200");
 						}
 						if (charge.add(new BigDecimal(payAmount.getValue()))
 								.compareTo(paymentDetail.getContractInvoice().getAmount()) > 0) {
@@ -562,8 +562,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				public void validate(Object value) throws InvalidValueException {
 					if (value != null && !value.toString().isEmpty()) {
 						BigDecimal charge = new BigDecimal(value.toString());
-						if (charge.compareTo(new BigDecimal("100")) > 0) {
-							throw new InvalidValueException("Bank Charge Cannot Exceed 100");
+						if (charge.compareTo(new BigDecimal("200")) > 0) {
+							throw new InvalidValueException("Bank Charge Cannot Exceed 200");
 						}
 						if (charge.add(new BigDecimal(payAmount.getValue()))
 								.compareTo(paymentDetail.getContractInvoice().getAmount()) > 0) {
@@ -769,8 +769,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 			if (bcSel != null && !bcSel.isEmpty()) {
 				BigDecimal d = new BigDecimal(bcSel.getValue().toString());
-				if (d.compareTo(new BigDecimal("100")) > 0) {
-					NotificationUtil.error("Bank Charge Cannot Exceed 100");
+				if (d.compareTo(new BigDecimal("200")) > 0) {
+					NotificationUtil.error("Bank Charge Cannot Exceed 200");
 					return null;
 				}
 
@@ -819,8 +819,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			contractPaymentDetails.add(paymentDetail);
 		}
 
-		if (totalBc.compareTo(new BigDecimal("100")) > 0) {
-			NotificationUtil.error("Total Bank Charge Should Not Exceed 100 For a Payment");
+		if (totalBc.compareTo(new BigDecimal("200")) > 0) {
+			NotificationUtil.error("Total Bank Charge Should Not Exceed 200 For a Payment");
 		}
 		// 判断付款上的金额与表格中的总金额是否一致
 		if (totalAmount.subtract(totalBc).compareTo(contractPayment.getAmount()) != 0) {

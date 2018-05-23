@@ -147,7 +147,8 @@ public class ContractresourceController {
 		contractresourceModel.setPreInsurance(contractresource.getPreInsurance());
 		contractresourceModel.setIsRequestLc(contractresource.getIsRequestLc());
 		contractresourceModel.setRequestLCIssueDate(contractresource.getRequestLCIssueDate());
-
+		contractresourceModel.setShipName(contractresource.getShipName());
+		
 		return contractresourceModel;
 	}
 
@@ -217,6 +218,6 @@ public class ContractresourceController {
 		contractresource.setIsRequestLc(contractresourceModel.getIsRequestLc());
 		contractresource.setRequestLCIssueDate(contractresourceModel.getRequestLCIssueDate());
 		contractresource.setLatestCiqDateDesc(contractresourceModel.getLatestCiqDateDesc());
-
+		contractresource.setShipName(contractresourceModel.getShipName());
 	}
 }

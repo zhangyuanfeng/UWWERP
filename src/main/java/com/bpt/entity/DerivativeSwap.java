@@ -47,7 +47,7 @@ public class DerivativeSwap{
 	@Column(name = "open_tradecode")
 	private String openTradecode;
 	
-	@Column(name = "lose_tradecode")
+	@Column(name = "close_tradecode")
 	private String closeTradecode;
 	
 	@Column(name = "open_price")

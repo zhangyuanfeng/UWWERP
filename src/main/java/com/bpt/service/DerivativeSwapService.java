@@ -24,11 +24,15 @@ public class DerivativeSwapService {
 	}
 
 	public BigDecimal findSumProfitByTeamId(Integer teamId){
-		return derivativeSwapRepository.findSumProfitByTeamId(teamId);
+		return derivativeSwapRepository.getSumProfitByTeamId(teamId);
 	}
 	
 	public BigDecimal findSumMarketAmountByTeamId(Integer teamId){
-		return derivativeSwapRepository.findSumMarketAmountByTeamId(teamId);
+		return derivativeSwapRepository.getSumMarketAmountByTeamId(teamId);
+	}
+	
+	public BigDecimal findTotalQtyByTeamId(Integer teamId){
+		return derivativeSwapRepository.findTotalQtyByTeamId(teamId);
 	}
 	
 	public DerivativeSwap save(DerivativeSwap entity){

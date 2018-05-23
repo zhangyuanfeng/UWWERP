@@ -186,8 +186,7 @@ FROM
 	) ci ON ci.id = cid.invoice_id
 	LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
 	WHERE
-		cc.cost_status = 129
-	AND cr.role_id = 1
+	 cr.role_id = 1
 	AND ci.invoice_ref IS NOT NULL
 	GROUP BY
 		cid.cost_id

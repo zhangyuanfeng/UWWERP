@@ -934,7 +934,8 @@ public class StringConstants {
 	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";
-
+	public static final String TeamSwapSummary = "reportSql" + File.separator + "team_swap_summary.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";

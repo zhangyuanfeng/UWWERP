@@ -89,6 +89,8 @@ public class ContractresourceModel {
 	private Boolean isRequestLc;
 
 	private Date requestLCIssueDate;
+	
+	private String shipName;
 
 	public String getDatabaseName() {
 		return databaseName;
@@ -432,6 +434,14 @@ public class ContractresourceModel {
 
 	public void setRequestLCIssueDate(Date requestLCIssueDate) {
 		this.requestLCIssueDate = requestLCIssueDate;
+	}
+
+	public String getShipName() {
+		return shipName;
+	}
+
+	public void setShipName(String shipName) {
+		this.shipName = shipName;
 	}
 
 }

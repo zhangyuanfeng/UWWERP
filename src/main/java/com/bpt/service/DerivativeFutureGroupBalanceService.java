@@ -31,6 +31,10 @@ public class DerivativeFutureGroupBalanceService {
 		return derivativeFutureGroupBalanceRepository.findOneByTradeDateByAccountAndFutureGroup(tradeDate, account, futureGroup);
 	}
 	
+	public List<DerivativeFutureGroupBalance> findByAccountAndTradeDate(DerivativeAccount account,Date tradeDate){
+		return derivativeFutureGroupBalanceRepository.findByAccountAndTradeDate(account, tradeDate);
+	}
+	
 	public DerivativeFutureGroupBalance save(DerivativeFutureGroupBalance FutureGroupBalance) {
 		if (FutureGroupBalance == null || FutureGroupBalance.getTradeDate() == null 
 				|| FutureGroupBalance.getFutureGroup() == null)
