@@ -439,7 +439,7 @@ public class StringConstants {
 	public static final String SHIP_RADIO = "船舶无线电";
 	public static final String CARRYING_WEIGHT = "载重";
 	// public static final String DRAUGHT = "吃水";
-	public static final String SIZE = "尺寸";
+	public static final String SIZE = "SIZE";
 	public static final String ORE_NAME = "品种名称";
 	public static final String DIGGINGS = "矿山";
 	public static final String GROUP_ID = "组号";
@@ -1728,4 +1728,25 @@ public class StringConstants {
 	public static final String FILE_TEMPLATE_TYPE = "FileTemplateType";
 	public static final String FILE_TEMPLATE_LIST = "FileTemplateList";
 	public static final String FILE_TEMPLATE_UPLOAD = "Template File Upload";
+	
+	public static final String SWAP_TYPE = "Swap Type";
+	public static final String SWAP_CONTRACT = "Swap Contract";
+	public static final String STRATEGIC = "Strategic";
+	public static final String OPEN_DATE = "Open Date";
+	public static final String CLOSE_DATE = "Close Date";
+	public static final String OPEN_BROKER = "Open Broker";
+	public static final String CLOSE_BROKER = "Close Broker";
+	public static final String OPEN_TRADECODE = "Open Tradecode";
+	public static final String CLOSE_TRADECODE = "Close Tradecode";
+	public static final String OPEN_PRICE = "Open Price";
+	public static final String CLOSE_PRICE = "Close Price";
+	public static final String OPEN_QTY = "Open Qty";
+	public static final String CLOSE_QTY = "Close Qty";
+	public static final String OPEN_COMMISSON = "Open Commisson";
+	public static final String CLOSE_COMMISSON = "Close Commisson";
+	public static final String CLEAR_FEE = "Clear Fee";
+	public static final String CURRENT_PRICE = "Current Price";
+	public static final String MARKET_AMOUNT = "Market Amount";
+	public static final String PROFIT = "Profit";
+	
 }
