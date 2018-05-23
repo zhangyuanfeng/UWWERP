@@ -20,6 +20,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.User;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -33,6 +34,7 @@ import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -450,6 +452,17 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 					});
 				}
+				
+				//copy
+				ConfirmButton copyButton = new ConfirmButton(StringConstants.COPY,StringConstants.CONFIRM_COPY);
+				operationLayout.addComponent(copyButton);
+				copyButton.addStyleName("link erp-txt-blue");
+				copyButton.addClickListener(e -> {
+					ContractCost newContractCost = contractCostService.copyCost(elementData, getCurrentUser());
+					container.addBean(newContractCost);
+					NotificationUtil.success("Copy Cost success!");
+				});
+				
 				return operationLayout;
 			}
 		});
@@ -785,6 +798,16 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 					});
 				}
+				
+				//copy
+				ConfirmButton copyButton = new ConfirmButton(StringConstants.COPY,StringConstants.CONFIRM_COPY);
+				operationLayout.addComponent(copyButton);
+				copyButton.addStyleName("link erp-txt-blue");
+				copyButton.addClickListener(e -> {
+					ContractCost newContractCost = contractCostService.copyCost(elementData, getCurrentUser());
+					otherContainer.addBean(newContractCost);
+					NotificationUtil.success("Copy Cost success!");
+				});
 
 				return operationLayout;
 			}
@@ -876,6 +899,11 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherContainer.removeAllItems();
 		otherContainer.addAll(filterCost(contractCostService.findByContractAndCostTypeItemGroup(contract, group)));
 		otherTable.setPageLength(otherContainer.size());
+	}
+	
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	// 使用java8Stream来过滤非Cancel状态的元素，杀鸡焉用牛刀

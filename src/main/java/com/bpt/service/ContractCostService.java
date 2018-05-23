@@ -1,25 +1,27 @@
 package com.bpt.service;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
+import javax.transaction.Transactional;
+
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.User;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.util.ObjectUtils;
@@ -47,21 +49,23 @@ public class ContractCostService {
 		return contractCostRepository.findById(id);
 	}
 
-	public void deleteByContractresource(Contractresource contractresource){
+	public void deleteByContractresource(Contractresource contractresource) {
 		List<ContractCost> contractCostList = contractCostRepository.findByContractresource(contractresource);
-		for(ContractCost contractCost:contractCostList){
+		for (ContractCost contractCost : contractCostList) {
 			contractCostDetailService.deleteByCost(contractCost);
 			contractInvoiceDetailRepository.deleteByContractCost(contractCost);
 		}
 		contractCostRepository.deleteByContractresource(contractresource);
 	}
-	
+
 	public List<ContractCost> findByContractresourceAndBlAndCostType(Contractresource contractresource,
 			Ladingbill ladingBill, Item costType) {
 		List<ContractCost> list = new Vector();
-		list.addAll(contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType));
-		if(list.size()==0){
-			list.addAll(contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, null, costType));
+		list.addAll(
+				contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, ladingBill, costType));
+		if (list.size() == 0) {
+			list.addAll(
+					contractCostRepository.findByContractresourceAndBlAndCostType(contractresource, null, costType));
 		}
 		return list;
 	}
@@ -108,7 +112,7 @@ public class ContractCostService {
 	public void delete(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}
-	
+
 	public void deleteBy(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}
@@ -262,5 +266,37 @@ public class ContractCostService {
 
 	public List<ContractCost> findByPayment(Integer paymentId) {
 		return contractCostRepository.findByPayment(paymentId);
+	}
+
+	/**
+	 * 复制Cost<br/>
+	 * ContractCost & ContractCostDetail
+	 * 
+	 * @param cost
+	 * @return
+	 */
+	@Transactional
+	public ContractCost copyCost(ContractCost contractCost, User createUser) {
+		
+		// 复制合同主项
+		ContractCost newContractCost = new ContractCost();
+		BeanUtils.copyProperties(contractCost, newContractCost, "id", "status","createTime", "create_by","updateTime", "updateBy");
+		newContractCost.setCreateBy(createUser);
+		newContractCost.setCreateTime(new Date());
+		newContractCost.setStatus(ItemEnum.getInstance().COST_STATUS_DRAFT.getItem());
+		newContractCost = contractCostRepository.save(newContractCost);
+
+		// 复制合同子项
+		List<ContractCostDetail> newContractCostDetails = new ArrayList<>();
+		List<ContractCostDetail> contractCostDetails = contractCostDetailService.findByCost(contractCost);
+		for (ContractCostDetail contractCostDetail : contractCostDetails) {
+			ContractCostDetail newContractCostDetail = new ContractCostDetail();
+			BeanUtils.copyProperties(contractCostDetail, newContractCostDetail, "id", "cost");
+			newContractCostDetail.setCost(newContractCost);
+			newContractCostDetails.add(newContractCostDetail);
+		}
+		contractCostDetailService.save(newContractCostDetails);
+		
+		return newContractCost;
 	}
 }
