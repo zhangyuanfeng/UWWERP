@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://10.0.1.235:13308/psu_erp_20180507?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/psu_erp_20180521?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
