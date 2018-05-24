@@ -503,7 +503,7 @@ public class PaymentContact {
             List<HistoricTaskInstance> tasks = 
                     historyService
                     .createHistoricTaskInstanceQuery()
-                    .processInstanceId(hpi.getId())
+                    .processInstanceId(hpi.getId()).orderByHistoricTaskInstanceEndTime().asc()
                     .list();
  
             for (HistoricTaskInstance task : tasks) {

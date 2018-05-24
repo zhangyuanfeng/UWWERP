@@ -381,7 +381,7 @@ public class ApprovalView extends CustomComponent implements BaseView, View {
 		table.setPageLength(5);
 
 		List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
-				.processInstanceId(processInstanceId).orderByExecutionId().asc().finished().list();
+				.processInstanceId(processInstanceId).orderByHistoricTaskInstanceEndTime().asc().finished().list();
 		for (HistoricTaskInstance task : tasks) {
 
 			ApprovalInfo approvalInfo = new ApprovalInfo();

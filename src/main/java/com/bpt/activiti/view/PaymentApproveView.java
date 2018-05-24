@@ -13,10 +13,10 @@ import java.util.StringJoiner;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -35,36 +35,33 @@ import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
-import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
-@UIScope
+@Scope("prototype")
 public class PaymentApproveView extends CustomComponent implements InvoiceRefresh {
 
 	private Label PaymentRefValue;

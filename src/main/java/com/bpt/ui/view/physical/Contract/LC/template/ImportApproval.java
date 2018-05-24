@@ -282,7 +282,7 @@ public class ImportApproval {
 
 		for (HistoricProcessInstance hpi : historicProcessInstances) {
 			List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
-					.processInstanceId(hpi.getId()).list();
+					.processInstanceId(hpi.getId()).orderByHistoricTaskInstanceEndTime().asc().list();
 
 			if (!lcMain.containsKey("${SubmitTime}")) {
 				lcMain.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
