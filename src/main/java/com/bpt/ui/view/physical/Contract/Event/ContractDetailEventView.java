@@ -469,7 +469,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		// 船动
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
 		// 结算指标
-		Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUALRESULTS.getItem();
+		Item aResultsEvent = ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem();
 
 		if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
 			list.clear();

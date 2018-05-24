@@ -295,7 +295,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 						}
 						if (lastDay >= 0) {
 							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+									.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getItem());
 							if (events.size() != 0) {
 								ContractShipmentEvent event = events.get(0);
 								Calendar lastTime = Calendar.getInstance();
@@ -306,7 +306,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 						}
 					} else {
 						List<ContractShipmentEvent> events = contractShipmentEventService
-								.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUANTITY.getItem());
+								.findByContractAndEventIdOrderByEventTime(contract, ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getItem());
 						if (events.size() != 0) {
 							ContractShipmentEvent event = events.get(0);
 							Calendar lastTime = Calendar.getInstance();

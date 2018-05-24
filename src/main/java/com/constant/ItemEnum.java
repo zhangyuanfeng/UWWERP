@@ -124,7 +124,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_NOMINATION = new Content("Vessel Nomination", "Contract Event");
 	public Content CONTRACT_EVENT_LAYTIME = new Content("Laytime", "Contract Event");
 	public Content CONTRACT_EVENT_MOVEMENT = new Content("Vessel Movement", "Contract Event");
-	public Content CONTRACT_EVENT_ACTUALRESULTS = new Content("Actual Results", "Contract Event");
+	//public Content CONTRACT_EVENT_ACTUALRESULTS = new Content("Actual Results", "Contract Event");
 	public Content LOI = new Content("LOI", "Contract Event");
 	public Content CONTRACT_CREATE = new Content("Contract Create", "Contract Event");
 
@@ -133,11 +133,12 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_DISPORT_QUALITY = new Content("Disport Results", "Contract Event");
 	public Content CONTRACT_EVENT_LOADING_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_DISPORT_DECLARATION = new Content("Disport Declaration", "Contract Event");
-	public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
+	//public Content CONTRACT_EVENT_LOAD_QUANTITY = new Content("Loading Quantity", "Contract Event");
 	public Content CONTRACT_EVENT_ACTUAL_RESULTS = new Content("Actual Results", "Contract Event");
 	public Content CONTRACT_EVENT_OBL_RETURN = new Content("OBL Return", "Contract Event");
 	public Content CONTRACT_EVENT_CONFIRM_LC_BANK = new Content("Confirm LC Bank", "Contract Event");
 	public Content CONTRACT_EVENT_FTZ_PORT = new Content("FreeTradeZone Disport", "Contract Event");
+	public Content CONTRACT_EVENT_NOTICE_OF_ARRIVAL = new Content("Notice of Arrival", "Contract Event");
 	
 	public Content CONTRACT_EVENT_SG_ETA = new Content("Singapore ETA","Vessel Movement Type");
 
