@@ -1,7 +1,5 @@
 package com.bpt.ui.view.physical;
 
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import com.bpt.ui.menu.MainMenu;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.ui.Alignment;
