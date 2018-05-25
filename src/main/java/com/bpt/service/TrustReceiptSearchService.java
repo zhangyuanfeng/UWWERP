@@ -21,25 +21,19 @@ public class TrustReceiptSearchService {
 	public List<TrustReceiptResponse> findTRBySql(TrustReceiptRequest request) {
 		RowMapper<TrustReceiptResponse> rowMappernew = new BeanPropertyRowMapper<TrustReceiptResponse>(
 				TrustReceiptResponse.class);
-		String sql = "SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef,"
-				+ "st.`name` AS statusName,ba.account_no AS account,cp.company_code AS bankName,"
-				+ "tr.amount AS amount,cyit.`name` AS currency,tr.usage_date AS usageDate,"
-				+ "tr.expire_date AS expireDate,tr.settled_amt AS settledAmt, "
-				+ "ci.invoice_ref As invRef "
-				
-				+ "FROM trust_receipt tr "
-				+ " LEFT JOIN letterofcredit lc ON tr.lc_id = lc.id"
-				
-				+" LEFT JOIN (SELECT DISTINCT lrm.lc_id,cr.resource_ref AS resource_ref,cid.invoice_id FROM "
-				+"		lc_resource_mapping lrm LEFT JOIN contractresource cr ON lrm.resource_id = cr.id "
-				+"		join contract_cost cc on cc.contractresource_id = cr.id and cc.cost_type in (29,142,144) "
-				+"		join contract_invoice_detail cid on cid.cost_id = cc.id) AS rr ON lc.id = rr.lc_id and tr.contract_invoice_id = rr.invoice_id"
-						
-				+ " LEFT JOIN contract_invoice ci on ci.id = tr.contract_invoice_id "
-				+ " "
-				+ " LEFT JOIN item st ON tr.tr_status = st.id"
-				+ " LEFT JOIN bank_account ba ON tr.account_id = ba.id" + " LEFT JOIN company cp ON ba.bank = cp.id"
-				+ " LEFT JOIN item cyit ON tr.currency_id = cyit.id" + " WHERE 1 = 1";
+		String sql = " SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef, " +
+				"st.`name` AS statusName,ba.account_no AS account,cp.company_code AS bankName, "+
+				"tr.amount AS amount,cyit.`name` AS currency,tr.usage_date AS usageDate, "+
+				"tr.expire_date AS expireDate,tr.settled_amt AS settledAmt FROM trust_receipt tr "+
+				" LEFT JOIN letterofcredit lc ON tr.lc_id = lc.id "+
+				" LEFT JOIN (select cid.invoice_id,GROUP_CONCAT(cr.resource_ref SEPARATOR '/') AS resource_ref FROM "+
+				 "contract_invoice_detail cid "+
+				 "LEFT JOIN contract_cost cct ON cid.cost_id = cct.id "+
+				 "LEFT JOIN contractresource cr ON cct.contractresource_id = cr.id "+
+				 "GROUP BY cid.invoice_id) AS rr ON tr.contract_invoice_id = rr.invoice_id "+
+				"	LEFT JOIN item st ON tr.tr_status = st.id "+
+				 "LEFT JOIN bank_account ba ON tr.account_id = ba.id LEFT JOIN company cp ON ba.bank = cp.id "+
+				 "LEFT JOIN item cyit ON tr.currency_id = cyit.id WHERE 1 = 1";
 
 		// 添加搜索条件
 		if (request.getJobNo() != null) {

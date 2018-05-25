@@ -264,6 +264,7 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 			swapPostLayout.addComponent(swapPosInfoBtn);
 			swapPosInfoBtn.addClickListener((e) -> {
 				Window window = context.getBean(DerivativeSwapWindow.class, companyTeam);
+				window.setWidth("1800");
 				UI.getCurrent().addWindow(window);
 			});
 
@@ -727,9 +728,13 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 				comodityPosTable.setColumnHeader(entry.getKey(), entry.getValue());
 			}
 		}
-
-		if (datas.size() < 25) {
-			comodityPosTable.setPageLength(datas.size());
+		
+		if (datas.size() < 10) {
+			comodityPosTable.setPageLength(5);
+		}else if (datas.size() < 25) {
+			comodityPosTable.setPageLength(10);
+		}else{
+			comodityPosTable.setPageLength(25);
 		}
 
 		container.addAll(datas);
@@ -775,9 +780,12 @@ public class DerivativeTeamProfitView extends CustomComponent implements BaseVie
 				swapPosTable.setColumnHeader(entry.getKey(), entry.getValue());
 			}
 		}
-
-		if (datas.size() < 25) {
-			swapPosTable.setPageLength(datas.size());
+		if (datas.size() < 10){
+			swapPosTable.setPageLength(5);
+		}else if (datas.size() < 25) {
+			swapPosTable.setPageLength(10);
+		}else{
+			swapPosTable.setPageLength(25);
 		}
 
 		container.addAll(datas);

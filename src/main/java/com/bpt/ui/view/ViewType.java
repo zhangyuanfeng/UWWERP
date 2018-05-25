@@ -11,6 +11,8 @@ import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.message.MessageView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
+import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.sysaction.sysActionView;
 import com.bpt.ui.view.tmpreport.TmpReportView;
@@ -30,6 +32,8 @@ public enum ViewType {
 
 	HOME(HomeView.HOME_VIEW, DisplayConstants.HOME, HomeView.class, FontAwesome.HOME, true),
 	//PHYISCAL(PhysicalView.PHYSICAL_VIEW, DisplayConstants.PHYSICAL, PhysicalView.class, FontAwesome.LIST, true),
+	PARAMETER(ParameterView.PARAMETER_VIEW, "Parameter Book", ParameterView.class, FontAwesome.FILE_EXCEL_O, true),
+	CONFIRMPAYMENT(ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Fund Received", ConfirmPaymentView.class, FontAwesome.FILE_EXCEL_O, true),
 	DERIVATIVE(DerivativeView.DERIVATIVE_VIEW, DisplayConstants.DERIVATIVE, DerivativeView.class, FontAwesome.FILE_EXCEL_O, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, ExcelView.class, FontAwesome.FILE_EXCEL_O, true),
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),
