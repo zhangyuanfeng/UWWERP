@@ -4589,6 +4589,10 @@ public class ContractDetailMainView extends CustomComponent {
 				window.setCCAddress("peikai@brightpointtrd.com");
 			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
 				window.setCCAddress("xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com");
+			}else if(teamName!=null && teamName.contains("Chen Yubo")){
+				window.setCCAddress("chenyubo@psu.com.sg");
+			}else if(teamName!=null && teamName.contains("YueLei")){
+				window.setCCAddress("yuelei@psu.com.sg; zhangcheng@psu.com.sg");
 			}
 
 			UI.getCurrent().addWindow(window);

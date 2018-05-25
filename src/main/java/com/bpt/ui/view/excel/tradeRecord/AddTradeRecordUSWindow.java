@@ -2,6 +2,7 @@ package com.bpt.ui.view.excel.tradeRecord;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -33,6 +34,7 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
@@ -132,6 +134,7 @@ public class AddTradeRecordUSWindow extends Window {
 		
 		commodityBox = new ComboBox();
 		commodityBox.setRequired(true);
+		commodityBox.setRequiredError("Comodity can not be null.");
 		commodityBox.addStyleName("erp-form-control");
 		editGrid.addComponent(commodityBox, 1, 0);
 		List<Commodity> commodityList = commodityService.findAll();
@@ -160,6 +163,7 @@ public class AddTradeRecordUSWindow extends Window {
 		
 		tradeMethodBox = new ComboBox();
 		tradeMethodBox.setRequired(true);
+		tradeMethodBox.setRequiredError("Trade Type can not be null.");
 		tradeMethodBox.addStyleName("erp-form-control");
 		editGrid.addComponent(tradeMethodBox, 1, 2);
 		List<Item> tradeMethodList = itemService.findByGroup(ItemConstants.ITEM_GROUP_TRADEMETHOD);
@@ -177,6 +181,7 @@ public class AddTradeRecordUSWindow extends Window {
 		price = new TextField();
 		price.addStyleName("erp-form-control");
 		price.setRequired(true);
+		price.setRequiredError("Price can not be null.");
 		editGrid.addComponent(price, 1, 3);
 		
 		Label qtyLabel = new Label(StringConstants.Qty);
@@ -186,6 +191,7 @@ public class AddTradeRecordUSWindow extends Window {
 		qty = new TextField();
 		qty.addStyleName("erp-form-control");
 		qty.setRequired(true);
+		qty.setRequiredError("Qty can not be null.");
 		editGrid.addComponent(qty, 1, 4);
 
 		Label tradeDateLabel = new Label(StringConstants.trade_date);
@@ -202,6 +208,7 @@ public class AddTradeRecordUSWindow extends Window {
 		fe = new TextField();
 		fe.addStyleName("erp-form-control");
 		fe.setRequired(true);
+		fe.setRequiredError("Fe can not be null.");
 		editGrid.addComponent(fe, 1, 6);
 		
 		// Load port Laycan Start
@@ -211,6 +218,15 @@ public class AddTradeRecordUSWindow extends Window {
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 		editGrid.addComponent(laycanStartDateValue, 1, 7);
+		
+		laycanStartDateValue.addValueChangeListener(e->{
+			if (laycanStartDateValue.getValue() != null) {
+				Calendar c = Calendar.getInstance();
+				c.setTime(laycanStartDateValue.getValue());
+				c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + 9);
+				laycanEndDateValue.setValue(c.getTime());
+			}
+		});
 		
 		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateLabel.addStyleName("erp-form-label");
@@ -225,6 +241,7 @@ public class AddTradeRecordUSWindow extends Window {
 		
 		settlementBox = new ComboBox();
 		settlementBox.setRequired(true);
+		settlementBox.setRequiredError("Settlement can not be null.");
 		settlementBox.addStyleName("erp-form-control");
 		editGrid.addComponent(settlementBox, 1, 9);
 		List<Item> settlementList = itemService.findByGroup(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
@@ -250,6 +267,19 @@ public class AddTradeRecordUSWindow extends Window {
 		Button submitBtn = new Button(StringConstants.SAVE);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		submitBtn.addClickListener((e) -> {
+			
+			try {
+				commodityBox.validate();
+				tradeMethodBox.validate();
+				price.validate();
+				qty.validate();
+				fe.validate();
+				settlementBox.validate();
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.error(invalidValueException.getMessage());
+				return;
+			}
+			
 			Commodity commodity = (Commodity) commodityBox.getValue();
 			Commodity commodity2 = (Commodity) commodity2Box.getValue();
 			String commodityName = "";

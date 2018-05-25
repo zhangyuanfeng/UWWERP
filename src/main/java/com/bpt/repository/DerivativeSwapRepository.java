@@ -22,9 +22,16 @@ public interface DerivativeSwapRepository extends CrudRepository<DerivativeSwap,
 
 	public DerivativeSwap findById(Integer id);
 
+	public List<DerivativeSwap> findBySwapTypeAndSwapContract(String swapType, String swapContract);
+
 	public List<DerivativeSwap> findByTeamId(Integer teamId);
 
-	public BigDecimal findSumProfitByTeamId(Integer teamId);
-	
-	public BigDecimal findSumMarketAmountByTeamId(Integer teamId);
+	@Query(value = "select SUM(open_qty) from derivative_swap where team_id = ?1 ", nativeQuery = true)
+	public BigDecimal getSumProfitByTeamId(Integer teamId);
+
+	@Query(value = "select SUM(market_amount) from derivative_swap where team_id = ?1  ", nativeQuery = true)
+	public BigDecimal getSumMarketAmountByTeamId(Integer teamId);
+
+	@Query(value = "select SUM(open_qty*size) from derivative_swap where team_id = ?1 and close_qty = 0 ", nativeQuery = true)
+	public BigDecimal findTotalQtyByTeamId(Integer teamId);
 }

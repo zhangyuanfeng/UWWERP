@@ -34,7 +34,9 @@ FROM
 	GROUP_CONCAT(
 		DISTINCT (ci.create_date) SEPARATOR '/'
 	) AS 'Settled_Date',
-	ci.Outstanding AS 'Outstanding',cid.fd_amount,cid.laytime_amount
+	 CASE WHEN ci.payment_role = 192 THEN 0 - ci.Outstanding
+		ELSE ci.Outstanding 
+		END AS 'Outstanding' ,cid.fd_amount,cid.laytime_amount
 FROM
 	(
 		SELECT

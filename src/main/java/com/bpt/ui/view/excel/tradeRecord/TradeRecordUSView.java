@@ -34,6 +34,7 @@ import com.bpt.ui.view.finance.receivepayment.EditReceivePayMent;
 import com.bpt.ui.view.finance.receivepayment.ReceivePayMentWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
+import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
@@ -124,9 +125,15 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 
-		table.setFilterDecorator(new LCDecorator());
+		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
+		rfg.setSelectFilterColumns("commodityName");
+		// rfg.setFilterItems(filterItems);
+		table.setFilterGenerator(rfg);
+		
 		container = new BeanItemContainer<>(TradeRecord.class);
 		table.setContainerDataSource(container);
+		
+
 
 		// 控制标题
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
@@ -154,7 +161,10 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				TradeRecord item = (TradeRecord) itemId;
-				return item.getSettlement().getName();
+				if(item.getSettlement()!=null)
+					return item.getSettlement().getName();
+				else
+					return "";
 			}
 		});
 		

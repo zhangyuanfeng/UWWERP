@@ -799,7 +799,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				contractShipmentEventService.save(event);
 				
 				resource.setShipName(contractShipmentEvent.getVessel().getName());
-				resource.setDemurrageRate(contractShipmentEvent.getDemurrageRate().toString());
+				if(contractShipmentEvent.getDemurrageRate()!=null)
+					resource.setDemurrageRate(contractShipmentEvent.getDemurrageRate().toString());
 				contractresourceService.save(resource);
 				/**
 				 * 处理附件

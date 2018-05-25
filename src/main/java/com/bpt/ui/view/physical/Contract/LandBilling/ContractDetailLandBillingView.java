@@ -108,7 +108,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("##,###,###.00");
+		DecimalFormat df = new DecimalFormat("##,###,###.000");
 		
 		table.addGeneratedColumn("weight", new ColumnGenerator() {
 			@Override

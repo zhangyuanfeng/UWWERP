@@ -35,6 +35,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
@@ -125,8 +126,12 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
-
-		table.setFilterDecorator(new PaymentDecorator());
+		
+		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
+		rfg.setSelectFilterColumns("commodityName");
+		// rfg.setFilterItems(filterItems);
+		table.setFilterGenerator(rfg);
+		
 		container = new BeanItemContainer<>(TradeRecord.class);
 		table.setContainerDataSource(container);
 	

@@ -121,7 +121,12 @@ public class ContractPaymentService {
 	}
 
 	public List<ContractPayment> findByPaymentDateRangeStatus(Date startDate, Date endDate, Item... status) {
-		return contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
+		List<ContractPayment> byCreation = contractPaymentRepository.findByCreateDateRangeStatus(startDate, endDate, status);
+		List<ContractPayment> byUpdate = contractPaymentRepository.findByPaymentDateRangeStatus(startDate, endDate, status);
+		byCreation.removeAll(byUpdate);
+		
+		byUpdate.addAll(byCreation);
+		return byUpdate;
 	}
 
 	public void autoLinkLCPayment(ContractPayment payment) {

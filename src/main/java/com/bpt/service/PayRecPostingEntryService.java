@@ -31,6 +31,7 @@ import com.bpt.fin.integration.exception.FinIntegrationResourceRefNotDefinedExce
 import com.bpt.fin.integration.exception.FinIntegrationTRNotDefinedException;
 import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException;
 import com.bpt.repository.PayRecPostingEntryRepo;
+import com.bpt.repository.history.TrustReceiptHistoryRepository;
 import com.bpt.util.FinIntegrationUtil;
 import com.constant.ItemEnum;
 import com.constant.ItemStrConst;
@@ -55,7 +56,8 @@ public class PayRecPostingEntryService {
 	private ApplicationConfiguration appConfig;
 	@Autowired
 	private BankAccountService baSvc;
-	
+	@Autowired
+	private TrustReceiptHistoryService trHSvc;
 	
 	public void save(PayRecPostingEntry data) {
 		payRecPostingEntryRepo.save(data);
@@ -91,9 +93,9 @@ public class PayRecPostingEntryService {
 				continue; //payment not linked with any invoice
 			}
 						
-			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
+//			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
 			
-				ContractInvoice ci = cpd.getContractInvoice();
+				ContractInvoice ci = tr.getContractInvoice();
 				
 				String ccy = null;
 				if(cp.getCurrency()!=null){
@@ -103,7 +105,21 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),cp.getPaymentRef()+"TrSettle",ccy,new BigDecimal("1.0"),tr.getSettledAmt(),tr.getSettledAmt(),"M");
+				
+				String payRecNo = cp.getPaymentRef();
+				
+				if(payRecNo==null) {
+					payRecNo = "NIL-"+cp.getId().toString();
+				}else if(payRecNo.equalsIgnoreCase("NA")) {
+					payRecNo = payRecNo+"-"+cp.getId();
+				}else if(payRecNo.isEmpty()){
+					payRecNo = "NIL-"+cp.getId().toString();
+				}
+				
+				
+				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
@@ -178,7 +194,7 @@ public class PayRecPostingEntryService {
 				}
 				
 				result.add(data);
-			}
+			//}
 		}
 
 		return result;
@@ -210,8 +226,17 @@ public class PayRecPostingEntryService {
 					ccy = ci.getCurrency().getName();
 				}
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
+				String payRecNo = cp.getPaymentRef();
 				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),cp.getPaymentRef(),ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
+				if(payRecNo==null) {
+					payRecNo = "NIL-"+cp.getId().toString();
+				}else if(payRecNo.equalsIgnoreCase("NA")) {
+					payRecNo = payRecNo+"-"+cp.getId();
+				}else if(payRecNo.isEmpty()){
+					payRecNo = "NIL-"+cp.getId().toString();
+				}
+				
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci, cc),cp.getPaymentDate(),payRecNo,ccy,new BigDecimal("1.0"),cpd.getAmount(),cpd.getAmount(),"M");
 				
 				data.setInvoiceNo(ci.getInvoiceRef());
 
@@ -281,7 +306,6 @@ public class PayRecPostingEntryService {
 				data.setInvType(invType);
 				
 				try{
-					TrustReceipt tr = trSvc.findByContractPayment(cp);
 					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
 					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
 					

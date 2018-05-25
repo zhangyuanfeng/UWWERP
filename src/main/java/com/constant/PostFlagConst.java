@@ -20,7 +20,7 @@ public class PostFlagConst {
 	public static Integer Cancel_But_Posting_Not_Generated_Before = -10;
 	public static Integer Reversal_Inv_Not_Posted_Before = -11;
 	public static Integer Payment_Term_Not_Defined = -12;
-	
+	public static Integer OFFSET_INVOICE_LINKED_NULL = -14;
 	public static Integer UNDEFINED = -100;
 	
 	

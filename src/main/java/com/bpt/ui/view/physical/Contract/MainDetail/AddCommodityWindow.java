@@ -2006,6 +2006,11 @@ public class AddCommodityWindow extends Window {
 				event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
 				event.setUponObl(contractShipmentEvent.getUponObl());
 				contractShipmentEventService.save(event);
+				
+				resourceItem.setShipName(contractShipmentEvent.getVessel().getName());
+				if(contractShipmentEvent.getDemurrageRate()!=null)
+					resourceItem.setDemurrageRate(contractShipmentEvent.getDemurrageRate().toString());
+				contractresourceService.save(resourceItem);
 			}
 		}
 

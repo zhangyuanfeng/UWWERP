@@ -541,7 +541,8 @@ public class ExpressionCalculateService {
 
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
-			return new BigDecimal(result.getRealValue());
+			//消除浮点计算8位以后不准的问题
+			return new BigDecimal(result.getRealValue()).setScale(8, BigDecimal.ROUND_HALF_UP);
 
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block

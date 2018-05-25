@@ -440,7 +440,7 @@ public class StringConstants {
 	public static final String SHIP_RADIO = "船舶无线电";
 	public static final String CARRYING_WEIGHT = "载重";
 	// public static final String DRAUGHT = "吃水";
-	public static final String SIZE = "尺寸";
+	public static final String SIZE = "SIZE";
 	public static final String ORE_NAME = "品种名称";
 	public static final String DIGGINGS = "矿山";
 	public static final String GROUP_ID = "组号";
@@ -822,7 +822,7 @@ public class StringConstants {
 	public static final String COMMODITY_COUNTRY = "Origin";
 	public static final String COMMODITY_MANUFACTORY = "Manufactory";
 	public static final String COMMODITY_GRADE = "Grade";
-	public static final String COMMODITY_DESC = "Description";
+	public static final String COMMODITY_DESC = "类别";
 	public static final String ADD_COMMODITY = "Add Commodity";
 	public static final String EDIT_COMMODITY = "Edit Commodity Details";
 	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Commodity Name can not be null.";
@@ -898,6 +898,7 @@ public class StringConstants {
 	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String IMPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_import.sql";
 	public static final String EXPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_export.sql";
+	public static final String EXPORTLC_PRESENT_Query = "reportSql" + File.separator + "present_lc_export.sql";
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
@@ -934,7 +935,8 @@ public class StringConstants {
 	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";
-
+	public static final String TeamSwapSummary = "reportSql" + File.separator + "team_swap_summary.sql";
+	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
@@ -1211,6 +1213,7 @@ public class StringConstants {
 	public static final String Date_of_Issue = "Date of Issue";
 	// LCPanel
 	public static final String Amend = "Amend";
+	public static final String Present = "Present";
 	public static final String LC_Date = "L/C Date";
 	public static final String LC_Price = "L/C Price";
 	public static final String LC_Quantity = "L/C Quantity";
@@ -1728,6 +1731,7 @@ public class StringConstants {
 	public static final String FILE_TEMPLATE_LIST = "FileTemplateList";
 	public static final String FILE_TEMPLATE_UPLOAD = "Template File Upload";
 
+
 	public static final String NOTICE_ID = "Notice ID";
 	public static final String NOTICE_TYPE_NAME = "Notice Type";
 	public static final String NOTICE_DATA_REF = "Data Ref";
@@ -1745,5 +1749,27 @@ public class StringConstants {
 	public static final String IMPORT_COUNTERPARTY = "Import Counterparty";
 	public static final String NOR_DATE = "NOR Date";
 	public static final String DISPORT = "Disport";
+
+
+	
+	public static final String SWAP_TYPE = "Swap Type";
+	public static final String SWAP_CONTRACT = "Swap Contract";
+	public static final String STRATEGIC = "Strategic";
+	public static final String OPEN_DATE = "Open Date";
+	public static final String CLOSE_DATE = "Close Date";
+	public static final String OPEN_BROKER = "Open Broker";
+	public static final String CLOSE_BROKER = "Close Broker";
+	public static final String OPEN_TRADECODE = "Open Tradecode";
+	public static final String CLOSE_TRADECODE = "Close Tradecode";
+	public static final String OPEN_PRICE = "Open Price";
+	public static final String CLOSE_PRICE = "Close Price";
+	public static final String OPEN_QTY = "Open Qty";
+	public static final String CLOSE_QTY = "Close Qty";
+	public static final String OPEN_COMMISSON = "Open Commisson";
+	public static final String CLOSE_COMMISSON = "Close Commisson";
+	public static final String CLEAR_FEE = "Clear Fee";
+	public static final String CURRENT_PRICE = "Current Price";
+	public static final String MARKET_AMOUNT = "Market Amount";
+	public static final String PROFIT = "Profit";
 
 }

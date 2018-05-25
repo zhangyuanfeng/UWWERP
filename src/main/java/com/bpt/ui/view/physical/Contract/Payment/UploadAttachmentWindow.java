@@ -277,6 +277,12 @@ public class UploadAttachmentWindow extends Window {
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
 						
 						contractEventFileService.save(contractEventFile);
+						
+						
+						// 上传附件 付款的更新时间 更新
+						contractPayment.setUpdateTime(new Date());
+						contractPaymentService.save(contractPayment);
+						
 						// 提示信息
 						NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);
 						// 刷新附件表格
@@ -284,7 +290,7 @@ public class UploadAttachmentWindow extends Window {
 					} catch (Exception e) {
 						NotificationUtil.error(e.getMessage());
 					}
-					
+
 				}else{
 					NotificationUtil.error(StringConstants.UPLOAD_ERR);
 				}

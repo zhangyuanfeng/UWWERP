@@ -10,76 +10,74 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-
-@SuppressWarnings("serial")
 @Entity
 @Table(name = "derivative_swap")
-public class DerivativeSwap{
+public class DerivativeSwap {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@Column(name = "team_id")
 	private Integer teamId;
-	
+
 	@Column(name = "swap_type")
 	private String swapType;
-	
+
 	@Column(name = "swap_contract")
 	private String swapContract;
-	
+
 	@Column(name = "strategic")
 	private String strategic;
-	
+
 	@Column(name = "open_date")
 	private Date openDate;
-	
+
 	@Column(name = "close_date")
 	private Date closeDate;
-	
+
 	@Column(name = "open_broker")
 	private String openBroker;
-	
+
 	@Column(name = "close_broker")
 	private String closeBroker;
-	
+
 	@Column(name = "open_tradecode")
 	private String openTradecode;
-	
-	@Column(name = "lose_tradecode")
+
+	@Column(name = "close_tradecode")
 	private String closeTradecode;
-	
+
 	@Column(name = "open_price")
 	private BigDecimal openPrice;
-	
+
 	@Column(name = "close_price")
 	private BigDecimal closePrice;
-	
+
 	@Column(name = "open_qty")
 	private Integer openQty;
-	
+
 	@Column(name = "size")
 	private Integer size;
-	
+
 	@Column(name = "close_qty")
 	private Integer closeQty;
-	
+
 	@Column(name = "open_commisson")
 	private BigDecimal openCommisson;
-	
+
 	@Column(name = "close_commisson")
 	private BigDecimal closeCommisson;
-	
+
 	@Column(name = "clear_fee")
-	private BigDecimal clear_fee;
-	
+	private BigDecimal clearFee;
+
 	@Column(name = "current_price")
 	private BigDecimal currentPrice;
-	
+
 	@Column(name = "market_amount")
 	private BigDecimal marketAmount;
-	
+
 	@Column(name = "profit")
 	private BigDecimal profit;
 
@@ -227,14 +225,6 @@ public class DerivativeSwap{
 		this.closeCommisson = closeCommisson;
 	}
 
-	public BigDecimal getClear_fee() {
-		return clear_fee;
-	}
-
-	public void setClear_fee(BigDecimal clear_fee) {
-		this.clear_fee = clear_fee;
-	}
-
 	public BigDecimal getCurrentPrice() {
 		return currentPrice;
 	}
@@ -258,6 +248,13 @@ public class DerivativeSwap{
 	public void setProfit(BigDecimal profit) {
 		this.profit = profit;
 	}
-	
-	
+
+	public BigDecimal getClearFee() {
+		return clearFee;
+	}
+
+	public void setClearFee(BigDecimal clearFee) {
+		this.clearFee = clearFee;
+	}
+
 }

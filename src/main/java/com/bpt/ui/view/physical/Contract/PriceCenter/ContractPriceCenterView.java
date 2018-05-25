@@ -27,6 +27,7 @@ import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -302,6 +303,9 @@ public class ContractPriceCenterView extends CustomComponent {
 
 			// 鏌ヨ鎵€鏈夋彁鍗�
 			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);
+			
+			//调用系统程序自动计算出的数值
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForecastservice.findByContractresource(resourceItem);
 
 			for (Ladingbill bl : blList) {
 				StringJoiner regards = new StringJoiner("/");
@@ -311,99 +315,129 @@ public class ContractPriceCenterView extends CustomComponent {
 						regards.add(sellReource.getContract().getRegardCounterpartyId().getCompanyNameCn());
 					}
 				}
-				regards.setEmptyValue("UnSold");	
-				List<ResourceComponent> ComponentNamelist = resourceComponentService
-						.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-
-				Label totalValue = new Label("0");
-				Label priceValue = new Label("0");
-
-				if (ComponentNamelist.size() >= 3) {
-					countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
-							ItemConstants.ITEM_PROVISIONAL_PRICE);
-				} else {
-					countPrice(resourceItem, "Contract Value", totalValue, priceValue,
-							ItemConstants.ITEM_PROVISIONAL_PRICE);
-				}
-
-
-				Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
-				List<BLDDMapping> ddMappingList =  blDDMappingService.findByBl(bl);
-				List<ContractShipmentEvent> resulteventList = contractShipmentEventService
-						.findByContractresourceAndEventId(resourceItem, actualResult);
-
-				Label MTDpriceValue = new Label("0");
-				Label MTDtotalValue = new Label("0");
+				regards.setEmptyValue("UnSold");
 				
-				Boolean resultflag = false;
-
-				if (resulteventList.size() > 0 && ddMappingList.size() > 0) {
-					List<ResourceComponent> resultlist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
-									resulteventList.get(0), bl, ddMappingList.get(0).getDisportDeclaration());
-					if (resultlist.size() >= 3) {
-						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
-								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-						resultflag = true;
-					}
-				}  
-				
-				if( ddMappingList.size() > 0 && !resultflag){
-					List<ResourceComponent> resultlist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
-									null, bl, ddMappingList.get(0).getDisportDeclaration());
-					if (resultlist.size() >= 3) {
-						countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
-								MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
-						resultflag = true;
-					}
-				}
-				
-				if(!resultflag){
-					List<ResourceComponent> bllist = resourceComponentService
-							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
-					if (bllist.size() >= 3) {
-						countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
-					} else {
-						countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
-								ItemConstants.ITEM_FINAL_PRICE);
-					}
-				}
-
 				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
 				String priceUint = resourceItem.getPriceUint() == null ? ""
 						: "/" + resourceItem.getPriceUint().getName();
-
-				// 濡傛灉褰撳墠鏃ユ湡鏅氫簬QP鏈€鍚庣殑鏃堕棿锛孎inalUnit鍜孎inalTotal鐨勫€艰窡MTD涓€鏍凤紝鍚﹁€匜inalUnit鍜孎inalTotal鐨勫€间负0
-				Label finalpriceValue = new Label(currency + " 0.00" + priceUint);
-				Label finaltotalValue = new Label(currency + " 0.00");
-
-				BigDecimal finalTotalValue = new BigDecimal("0");
-				BigDecimal finalUnitValue = new BigDecimal("0");
 				
-				List<ContractCost> costList = contractCostService.findByContractresourceAndBlAndCostType(resourceItem,
-						bl, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+				Label totalValue = new Label("0");
+				Label priceValue = new Label("0");
+				Label MTDpriceValue = new Label("0");
+				Label MTDtotalValue = new Label("0");
+				Label finalpriceValue = new Label("0");
+				Label finaltotalValue = new Label("0");
 				
-				for (ContractCost finalcost : costList) {
-					if (finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
-						finalUnitValue = finalcost.getUnit_price();
-						finalTotalValue = finalTotalValue.add(finalcost.getAmount());
+				if(priceForcast!=null){
+					//调用系统程序自动计算出的数值计算单价和总价
+					PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
+					ResourceComponent componet = resourceComponentService.findByContractresourceAndBlAndEventAndPriceComponent(resourceItem, bl, null, priceIndexDMT);
+					BigDecimal pricepro = priceForcast.getPricecenterPro().setScale(2, BigDecimal.ROUND_HALF_UP);
+					priceValue.setValue(currency + " "+ decimalFormat.format(pricepro) + priceUint);
+					BigDecimal priceMTD = priceForcast.getPricecenterMTD().setScale(2, BigDecimal.ROUND_HALF_UP);
+					MTDpriceValue.setValue(currency + " "+ decimalFormat.format(priceMTD) + priceUint);
+					BigDecimal priceFinal = priceForcast.getPricecenterFinal().setScale(2, BigDecimal.ROUND_HALF_UP);
+					finalpriceValue.setValue(currency + " "+ decimalFormat.format(priceFinal) + priceUint);
+					if(resourceItem.getPriceUint().getName().equals("DMT")&&componet!=null&&componet.getValue()!=null){
+						BigDecimal proTotal = pricepro.multiply(componet.getValue());
+						BigDecimal MTDTotal = priceMTD.multiply(componet.getValue());
+						BigDecimal FinalTotal = priceFinal.multiply(componet.getValue());
+						totalValue.setValue(currency + " "+ decimalFormat.format(proTotal));
+						MTDtotalValue.setValue(currency + " "+ decimalFormat.format(MTDTotal));
+						finaltotalValue.setValue(currency + " "+ decimalFormat.format(FinalTotal));
+					}else{
+						BigDecimal proTotal = pricepro.multiply(bl.getWeight());
+						BigDecimal MTDTotal = priceMTD.multiply(bl.getWeight());
+						BigDecimal FinalTotal = priceFinal.multiply(bl.getWeight());
+						totalValue.setValue(currency + " "+ decimalFormat.format(proTotal));
+						MTDtotalValue.setValue(currency + " "+ decimalFormat.format(MTDTotal));
+						finaltotalValue.setValue(currency + " "+ decimalFormat.format(FinalTotal));
 					}
-				}
-
-				if (finalTotalValue.compareTo(new BigDecimal("0")) > 0) {
-					finaltotalValue.setValue(
-							resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalTotalValue));
-					finalpriceValue.setValue(resourceItem.getCurrency().getName() + " "
-							+ decimalFormat.format(finalUnitValue) + "/" + resourceItem.getPriceUint().getName());
-					MTDpriceValue.setValue(finalpriceValue.getValue());
-					MTDtotalValue.setValue(finaltotalValue.getValue());
-					finalTotal = finalTotal.add(finalTotalValue);
-				} else {
-					String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
-					if (arr.length > 1) {
-						finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
+				}else{
+				
+					List<ResourceComponent> ComponentNamelist = resourceComponentService
+							.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
+	
+					if (ComponentNamelist.size() >= 3) {
+						countPrice(resourceItem, ComponentNamelist.get(0).getComponentValueStage(), totalValue, priceValue,
+								ItemConstants.ITEM_PROVISIONAL_PRICE);
+					} else {
+						countPrice(resourceItem, "Contract Value", totalValue, priceValue,
+								ItemConstants.ITEM_PROVISIONAL_PRICE);
+					}
+	
+	
+					Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
+					List<BLDDMapping> ddMappingList =  blDDMappingService.findByBl(bl);
+					List<ContractShipmentEvent> resulteventList = contractShipmentEventService
+							.findByContractresourceAndEventId(resourceItem, actualResult);
+					
+					Boolean resultflag = false;
+	
+					if (resulteventList.size() > 0 && ddMappingList.size() > 0) {
+						List<ResourceComponent> resultlist = resourceComponentService
+								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
+										resulteventList.get(0), bl, ddMappingList.get(0).getDisportDeclaration());
+						if (resultlist.size() >= 3) {
+							countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
+									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+							resultflag = true;
+						}
+					}  
+					
+					if( ddMappingList.size() > 0 && !resultflag){
+						List<ResourceComponent> resultlist = resourceComponentService
+								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,
+										null, bl, ddMappingList.get(0).getDisportDeclaration());
+						if (resultlist.size() >= 3) {
+							countPrice(resourceItem, resultlist.get(0).getComponentValueStage(), MTDtotalValue,
+									MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+							resultflag = true;
+						}
+					}
+					
+					if(!resultflag){
+						List<ResourceComponent> bllist = resourceComponentService
+								.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem, null, bl, null);
+						if (bllist.size() >= 3) {
+							countPrice(resourceItem, bllist.get(0).getComponentValueStage(), MTDtotalValue, MTDpriceValue,
+									ItemConstants.ITEM_FINAL_PRICE);
+						} else {
+							countPrice(resourceItem, "Contract Value", MTDtotalValue, MTDpriceValue,
+									ItemConstants.ITEM_FINAL_PRICE);
+						}
+					}
+	
+					// 濡傛灉褰撳墠鏃ユ湡鏅氫簬QP鏈€鍚庣殑鏃堕棿锛孎inalUnit鍜孎inalTotal鐨勫€艰窡MTD涓€鏍凤紝鍚﹁€匜inalUnit鍜孎inalTotal鐨勫€间负0
+					finalpriceValue = new Label(currency + " 0.00" + priceUint);
+					finaltotalValue = new Label(currency + " 0.00");
+	
+					BigDecimal finalTotalValue = new BigDecimal("0");
+					BigDecimal finalUnitValue = new BigDecimal("0");
+					
+					List<ContractCost> costList = contractCostService.findByContractresourceAndBlAndCostType(resourceItem,
+							bl, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
+					
+					for (ContractCost finalcost : costList) {
+						if (finalcost.getStatus().getId() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
+							finalUnitValue = finalcost.getUnit_price();
+							finalTotalValue = finalTotalValue.add(finalcost.getAmount());
+						}
+					}
+	
+					if (finalTotalValue.compareTo(new BigDecimal("0")) > 0) {
+						finaltotalValue.setValue(
+								resourceItem.getCurrency().getName() + " " + decimalFormat.format(finalTotalValue));
+						finalpriceValue.setValue(resourceItem.getCurrency().getName() + " "
+								+ decimalFormat.format(finalUnitValue) + "/" + resourceItem.getPriceUint().getName());
+						MTDpriceValue.setValue(finalpriceValue.getValue());
+						MTDtotalValue.setValue(finaltotalValue.getValue());
+						finalTotal = finalTotal.add(finalTotalValue);
+					} else {
+						String[] arr = StringUtils.trimSpaces(MTDtotalValue.getValue()).split("\\s+");
+						if (arr.length > 1) {
+							finalTotal = finalTotal.add(new BigDecimal(arr[1].replaceAll(",", "")));
+						}
 					}
 				}
 
@@ -413,8 +447,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					linesTypical[1] = new Label(resourceItem.getResourceRef());
 					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
 					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
-					Ship vessel = contractShipmentEventService.findVesselByContractresource(resourceItem);
-					linesTypical[4] = new Label(vessel!=null?vessel.getName():"");
+					linesTypical[4] = new Label(resourceItem.getShipName());
 					linesTypical[5] = new Label(regards.toString());
 					linesTypical[6] = priceValue;
 					linesTypical[7] = totalValue;
@@ -429,8 +462,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					linesTypical[1] = new Label(resourceItem.getResourceRef());
 					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
 					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
-					Ship vessel = contractShipmentEventService.findVesselByContractresource(resourceItem);
-					linesTypical[4] = new Label(vessel!=null?vessel.getName():"");
+					linesTypical[4] = new Label(resourceItem.getShipName());
 					linesTypical[5] = priceValue;
 					linesTypical[6] = totalValue;
 					linesTypical[7] = MTDpriceValue;

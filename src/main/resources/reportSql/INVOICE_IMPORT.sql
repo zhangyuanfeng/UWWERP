@@ -196,8 +196,7 @@ FROM
 		GROUP BY ci.`id`
 	) cpy ON cpy.id = cid.invoice_id
 	WHERE
-		cc.cost_status = 129
-	AND cr.role_id = 1
+	 cr.role_id = 1
 	AND ci.invoice_ref IS NOT NULL
 	GROUP BY
 		cid.cost_id

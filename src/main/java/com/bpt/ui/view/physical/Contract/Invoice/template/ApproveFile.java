@@ -1104,17 +1104,17 @@ public class ApproveFile {
 
 		// 精确3位小数
 		if (countLP > 0)
-			aveLP = sumLP.divide(new BigDecimal(countLP), 3, BigDecimal.ROUND_HALF_UP);
+			aveLP = sumLP.divide(new BigDecimal(countLP), 5, BigDecimal.ROUND_HALF_UP);
 		if (countCIQ > 0)
-			aveCIQ = sumCIQ.divide(new BigDecimal(countCIQ), 3, BigDecimal.ROUND_HALF_UP);
+			aveCIQ = sumCIQ.divide(new BigDecimal(countCIQ), 5, BigDecimal.ROUND_HALF_UP);
 		if (countStt > 0)
-			aveStt = sumStt.divide(new BigDecimal(countStt), 3, BigDecimal.ROUND_HALF_UP);
+			aveStt = sumStt.divide(new BigDecimal(countStt), 5, BigDecimal.ROUND_HALF_UP);
 		if (count > 0)
 			ave = sum.divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
 		if (countMin > 0)
-			aveMin = sumMin.divide(new BigDecimal(countMin), 3, BigDecimal.ROUND_HALF_UP);
+			aveMin = sumMin.divide(new BigDecimal(countMin), 5, BigDecimal.ROUND_HALF_UP);
 		if (countMax > 0)
-			aveMax = sumMax.divide(new BigDecimal(countMax), 3, BigDecimal.ROUND_HALF_UP);
+			aveMax = sumMax.divide(new BigDecimal(countMax), 5, BigDecimal.ROUND_HALF_UP);
 
 		return new BigDecimal[] { aveLP, aveCIQ, aveStt, ave, aveMin, aveMax };
 	}

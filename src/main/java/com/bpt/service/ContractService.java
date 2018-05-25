@@ -416,13 +416,15 @@ public class ContractService {
 					contractInvoiceDetailController.sendContractInvoiceDetail(contractInvoiceDetail);
 
 				}
+			}
+			
+			for (ContractInvoice contractInvoice : contractInvoices) {
 				// 资源发票关联明细
 				List<ContractInvoiceOffset> contractInvoiceOffsets = contractInvoiceOffsetService
 						.findByContractInvoice(contractInvoice);
 				for (ContractInvoiceOffset contractInvoiceOffset : contractInvoiceOffsets) {
 					contractInvoiceOffsetController.sendContractInvoiceOffset(contractInvoiceOffset);
 				}
-
 			}
 
 		} catch (Exception e) {
