@@ -1127,7 +1127,8 @@ public class AddInvoiceWindow extends Window {
 		contractCost.setContract(contract);
 		contractCost.setContractresource(resource);
 
-		contractCost.setPaymentTerm(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
+		//contractCost.setPaymentTerm(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
+		contractCost.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getItem());
 
 		if (typeMap.containsKey(invoiceType.getId())) {
 			contractCost.setCostType(typeMap.get(invoiceType.getId()));

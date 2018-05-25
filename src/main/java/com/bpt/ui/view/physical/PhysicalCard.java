@@ -41,7 +41,7 @@ public class PhysicalCard extends CustomComponent {
 				mainMenu.getCompanyTeamId();
 				UI.getCurrent().getNavigator().navigateTo(excelType.getViewName());
 			} catch (Exception e1) {
-				NotificationUtil.show("Please select the team!");
+				NotificationUtil.show("Please select a team first!");
 			}
 		});
 

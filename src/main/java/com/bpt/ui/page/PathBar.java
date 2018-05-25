@@ -2,7 +2,9 @@ package com.bpt.ui.page;
 
 import java.util.List;
 
+import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.BaseView;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.navigator.Navigator;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -53,8 +55,17 @@ public class PathBar extends CustomComponent {
 			setIcon(view.getPathIcon());
 			setCaption(view.getPathName());
 			addClickListener(e -> {
-				Navigator navigator = UI.getCurrent().getNavigator();
-				navigator.navigateTo(view.getViewName());
+				
+				MainMenu mainMenu = (MainMenu) UI.getCurrent().getData();
+				try {
+					mainMenu.getCompanyTeamId();
+					Navigator navigator = UI.getCurrent().getNavigator();
+					navigator.navigateTo(view.getViewName());
+				} catch (Exception e1) {
+					NotificationUtil.show("Please select a team first!");
+				}
+				
+				
 			});
 		}
 	}
