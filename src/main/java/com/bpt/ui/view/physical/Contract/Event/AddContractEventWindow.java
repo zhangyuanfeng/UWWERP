@@ -757,6 +757,15 @@ public class AddContractEventWindow extends Window {
 							}
 						}
 					}
+					
+					if(eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId()) {
+						if (contractresource.getCounterpartyResource() == null) {
+							NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+									+ " has not the Counterparty Resouce!");
+							submit.setEnabled(true);
+							return;
+						}
+					}
 				}
 
 				/*
@@ -919,8 +928,85 @@ public class AddContractEventWindow extends Window {
 										resourceComponentService.save(component);
 									}
 								}
+							}							
+						}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())) {
+							//对于Disport Declaration Event，如果当前资源没有做过结算事件的话则新增一笔
+							List<ContractShipmentEvent> actualList = contractShipmentEventService
+									.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem());
+							if(ObjectUtils.isEmpty(actualList)) {
+								
+								//新增宣港以后自动生成一个Actual Results Event
+								ContractShipmentEvent actualResultEvent = new ContractShipmentEvent();
+								actualResultEvent.setContract(contract);
+								actualResultEvent.setContractresource(contractresource);						
+								actualResultEvent.setDhl(dhlField.getValue());
+								actualResultEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem());
+								actualResultEvent.setEventTime(eventDateValue.getValue());
+								actualResultEvent.setCreateBy(getCurrentUser());
+								if (bLDDMapping != null)
+									actualResultEvent.setBdmId(bLDDMapping.getId());
+	
+								if (ftzportComboBox.getValue() != null) {
+									actualResultEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+								}
+	
+								if (confirmLcBankComboBox.getValue() != null)
+									actualResultEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+								else
+									actualResultEvent.setConfirmLcBank(null);
+	
+								actualResultEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem().getName());							
+							
+								actualResultEvent = contractShipmentEventService.save(actualResultEvent,
+											contractEventFileList);
+								
+								List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
+										actualResultEvent);
+								if (!ObjectUtils.isEmpty(eventTypeContainer.getItemIds())) {
+									for (ResourceComponent component : resourceComponentList) {
+										resourceComponentService.save(component);
+									}
+								}
 							}
 							
+							//同时处理对手（进口）资源的结算事件情况
+							List<ContractShipmentEvent> counterpartyResourceActualList = contractShipmentEventService
+									.findByContractresourceAndEventId(contractresource.getCounterpartyResource(), ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem());
+							if(ObjectUtils.isEmpty(counterpartyResourceActualList)) {
+								
+								//新增宣港以后自动生成一个Actual Results Event
+								ContractShipmentEvent actualResultEvent = new ContractShipmentEvent();
+								actualResultEvent.setContract(contractresource.getCounterpartyResource().getContract());
+								actualResultEvent.setContractresource(contractresource.getCounterpartyResource());						
+								actualResultEvent.setDhl(dhlField.getValue());
+								actualResultEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem());
+								actualResultEvent.setEventTime(eventDateValue.getValue());
+								actualResultEvent.setCreateBy(getCurrentUser());
+								if (bLDDMapping != null)
+									actualResultEvent.setBdmId(bLDDMapping.getId());
+	
+								if (ftzportComboBox.getValue() != null) {
+									actualResultEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+								}
+	
+								if (confirmLcBankComboBox.getValue() != null)
+									actualResultEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+								else
+									actualResultEvent.setConfirmLcBank(null);
+	
+								actualResultEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem().getName());							
+							
+								actualResultEvent = contractShipmentEventService.save(actualResultEvent,
+											contractEventFileList);
+								
+								List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource.getCounterpartyResource(),
+										actualResultEvent);
+								if (!ObjectUtils.isEmpty(eventTypeContainer.getItemIds())) {
+									for (ResourceComponent component : resourceComponentList) {
+										resourceComponentService.save(component);
+									}
+								}
+							}
 						}
 						
 						
