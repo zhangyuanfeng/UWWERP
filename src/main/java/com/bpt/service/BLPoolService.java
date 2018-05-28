@@ -76,7 +76,8 @@ public class BLPoolService {
 				+ " LEFT JOIN user ou ON ou.id = bp.operator_user_id"
 				+ " WHERE 1=1 ";	
 		//团队
-		sql += " AND  cc.profit_center_id = " + bLPoolRequest.getCompanyTeamId()+" ";
+		if(bLPoolRequest.getCompanyTeamId()!=null)
+			sql += " AND  cc.profit_center_id = " + bLPoolRequest.getCompanyTeamId()+" ";
 		
 		if (bLPoolRequest.getStatus() != null) {
 			sql += " AND bp.status_id = " + bLPoolRequest.getStatus().getId();
