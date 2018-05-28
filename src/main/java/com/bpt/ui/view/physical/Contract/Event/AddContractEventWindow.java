@@ -881,8 +881,8 @@ public class AddContractEventWindow extends Window {
 							loadingQualityEvent = contractShipmentEventService.save(loadingQualityEvent,
 										contractEventFileList);							
 							
-						}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem())) {
-							//如果当前资源没有做过结算事件的话
+						}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_QUALITY.getItem())) {
+							//对于Disport Results Event，如果当前资源没有做过结算事件的话则新增一笔
 							List<ContractShipmentEvent> actualList = contractShipmentEventService
 									.findByContractresourceAndEventId(contractresource, ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem());
 							if(ObjectUtils.isEmpty(actualList)) {
