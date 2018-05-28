@@ -174,8 +174,9 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 				if (event.isDoubleClick()) {
 					com.vaadin.v7.data.Item item = event.getItem();
 					String reference = (String) item.getItemProperty("RESOURCE").getValue();
+					String customer = (String) item.getItemProperty("CUSTOMER").getValue();
 					for(Map<String, Object> data:datas){
-						if(data.get("RESOURCE").toString().equalsIgnoreCase(reference)){
+						if(data.get("RESOURCE").toString().equalsIgnoreCase(reference)&&data.get("CUSTOMER").toString().equalsIgnoreCase(customer)){
 							String lcReference = data.get("LC_NO").toString();
 							Letterofcredit lc = lcService.findByLcReference(lcReference);
 							UpdateLCPresent window = new UpdateLCPresent(context);;

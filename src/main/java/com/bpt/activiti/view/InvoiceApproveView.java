@@ -737,9 +737,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			});
 			costId = btn;
 
-			Button remove = new Button("Remove");
-			remove.addClickListener(new RowDeleteListener(new Integer(j)));
-
 			Contract tmp = contractCost.getContract();
 			if (tmp == null && contractresource != null)
 				tmp = contractresource.getContract();
@@ -1033,36 +1030,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		this.contract = contract;
 	}
 
-	public class RowDeleteListener implements Button.ClickListener {
-		Object rowId;
-
-		public RowDeleteListener(Object rowId) {
-			this.rowId = rowId;
-		}
-
-		public void buttonClick(ClickEvent event) {
-			com.vaadin.v7.data.Item item = table.getItem(rowId);
-			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
-			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
-			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
-					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
-			if (InvoiceDetail != null) {
-				contractInvoiceDetailService.delete(InvoiceDetail);
-			}
-			table.removeItem(rowId);
-
-			for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
-				if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
-					InvoiceDetailList.remove(InvoiceDetailOld);
-					break;
-				}
-			}
-			// AmountValue.setValue(totalAmount.toString());
-			table.setPageLength(table.getItemIds().size());
-			setCounterParty();
-			calculateAmount();
-		}
-	}
 
 	public void initEditInvoiceData(List<ContractInvoiceDetail> InvoiceDetailList) {
 		Set<Integer> existSet = new HashSet<Integer>();
@@ -1104,8 +1071,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				// Label(invoiceDetail.getContractCost().getId().toString());
 				TextField payAmount = new TextField();
 				Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
-				Button remove = new Button("Remove");
-				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[11];
 				linesTypical[0] = contractRef;
@@ -1146,8 +1111,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
 		linkInvoiceTable.setPageLength(linkInvoiceContainer.size());
 		setCounterParty();
-		calculateAmount();
-
 	}
 
 	// 控制当前发票的交易单位
@@ -1168,24 +1131,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		CounterpartyValue.setValue(company.getCompanyName());
 	}
 
-	private void calculateAmount() {
-		DecimalFormat df = new DecimalFormat("##,###.##");
-		BigDecimal amount = new BigDecimal(0);
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-			int id = (Integer) ids.next();
-			com.vaadin.v7.data.Item item = table.getItem(id);
-			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-			amount = amount.add(StringUtils.isTrimEmpty(payAmountSelect.getValue()) ? new BigDecimal(0)
-					: new BigDecimal(payAmountSelect.getValue()));
-		}
-		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
-			ContractInvoice invoice = offset.getLinkContractInvoice();
-			if (invoice.getAmount() != null) {
-				amount = amount.subtract(invoice.getAmount());
-			}
-		}
-		AmountValue.setValue(df.format(amount));
-	}
 
 	private VerticalLayout buildFileTable() {
 		VerticalLayout fileLayout = new VerticalLayout();
