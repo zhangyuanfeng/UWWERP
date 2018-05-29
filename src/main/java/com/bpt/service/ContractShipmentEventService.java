@@ -15,6 +15,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractConfirmedTransfer;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
@@ -22,6 +23,8 @@ import com.bpt.repository.ContractConfirmedTransferRepository;
 import com.bpt.repository.ContractEventFileRepository;
 import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
+import com.constant.ContractStatusEnum;
+import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
@@ -36,6 +39,8 @@ public class ContractShipmentEventService {
 	private ContractRepository contractRepository;
 	@Autowired
 	private ContractConfirmedTransferRepository contractConfirmedTransferRepository;
+	@Autowired
+	private ContractService contractService;
 
 	public ContractShipmentEvent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return contractShipmentEventRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
@@ -203,6 +208,16 @@ public class ContractShipmentEventService {
 
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent) {
 		contractShipmentEventRepository.save(contractShipmentEvent);
+		
+		//如果一个Signed状态的合同上传了一个子类型为Discharge Nor的Vessel Movement事件，将合同的状态调整为Delivered
+		if(ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem().equals(contractShipmentEvent.getSubeventType())) {
+			Contract contract = contractShipmentEvent.getContract();
+			if(contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Signed.getStatus())) {			
+				contract.setStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
+				contractService.save(contract);
+			}
+		}
+		
 		return contractShipmentEventRepository.findById(contractShipmentEvent.getId());
 	}
 
