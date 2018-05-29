@@ -618,10 +618,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			try {
 				CurrencyValue.validate();
 				payRoleBox.validate();
+				PaymentTermsValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
+				PaymentTermsValue.setValidationVisible(true);
 				save.setEnabled(true);
 
 				return;
@@ -758,10 +760,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			try {
 				CurrencyValue.validate();
 				payRoleBox.validate();
+				PaymentTermsValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
+				PaymentTermsValue.setValidationVisible(true);
 				save.setEnabled(true);
 
 				return;
@@ -961,10 +965,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			try {
 				CurrencyValue.validate();
 				payRoleBox.validate();
+				PaymentTermsValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
+				PaymentTermsValue.setValidationVisible(true);
 				save.setEnabled(true);
 
 				return;
