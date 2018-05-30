@@ -17,6 +17,7 @@ import java.util.Vector;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -999,7 +1000,7 @@ public class AddContractEventWindow extends Window {
 								actualResultEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS.getItem().getName());							
 							
 								actualResultEvent = contractShipmentEventService.save(actualResultEvent,
-											contractEventFileList);
+										buildNewCollection(contractEventFileList,contractresource.getCounterpartyResource().getContract().getId()));
 								
 								List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource.getCounterpartyResource(),
 										actualResultEvent);
@@ -1012,29 +1013,29 @@ public class AddContractEventWindow extends Window {
 						}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem())) {
 							//OBL Return 模块会新增OBL Return事件，该事件是针对宣泄港对应的出口资源。需要在对应的进口资源也生成一个事件
 							Contractresource counterpartyResource  = contractresource.getCounterpartyResource();
-							ContractShipmentEvent loadingQualityEvent = new ContractShipmentEvent();
-							loadingQualityEvent.setContract(counterpartyResource.getContract());
-							loadingQualityEvent.setContractresource(counterpartyResource);						
-							loadingQualityEvent.setDhl(dhlField.getValue());
-							loadingQualityEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
-							loadingQualityEvent.setEventTime(eventDateValue.getValue());
-							loadingQualityEvent.setCreateBy(getCurrentUser());
+							ContractShipmentEvent oblReturnEvent = new ContractShipmentEvent();
+							oblReturnEvent.setContract(counterpartyResource.getContract());
+							oblReturnEvent.setContractresource(counterpartyResource);						
+							oblReturnEvent.setDhl(dhlField.getValue());
+							oblReturnEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+							oblReturnEvent.setEventTime(eventDateValue.getValue());
+							oblReturnEvent.setCreateBy(getCurrentUser());
 							if (bLDDMapping != null)
-								loadingQualityEvent.setBdmId(bLDDMapping.getId());
+								oblReturnEvent.setBdmId(bLDDMapping.getId());
 
 							if (ftzportComboBox.getValue() != null) {
-								loadingQualityEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+								oblReturnEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
 							}
 
 							if (confirmLcBankComboBox.getValue() != null)
-								loadingQualityEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+								oblReturnEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
 							else
-								loadingQualityEvent.setConfirmLcBank(null);
+								oblReturnEvent.setConfirmLcBank(null);
 
-							loadingQualityEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem().getName());							
+							oblReturnEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem().getName());							
 						
-							loadingQualityEvent = contractShipmentEventService.save(loadingQualityEvent,
-										contractEventFileList);							
+							 contractShipmentEventService.save(oblReturnEvent,
+									 buildNewCollection(contractEventFileList, counterpartyResource.getContract().getId()));							
 							
 						}
 						
@@ -1147,6 +1148,17 @@ public class AddContractEventWindow extends Window {
 
 			commitAfter();
 		});
+	}
+	
+	private Set<ContractEventFile> buildNewCollection(Set<ContractEventFile> contractEventFileLis, Integer eventLinkId){
+		Set<ContractEventFile> newContractEventFileLis = new HashSet();
+		for(ContractEventFile file: contractEventFileLis) {
+			ContractEventFile newFile = new ContractEventFile();
+			BeanUtils.copyProperties(file, newFile, "eventLinkId");
+			newFile.setEventLinkId(eventLinkId);
+			newContractEventFileLis.add(newFile);
+		}		
+		return newContractEventFileLis;
 	}
 
 	private User getCurrentUser() {
