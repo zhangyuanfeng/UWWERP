@@ -105,7 +105,8 @@ public class PaymentSearch extends CustomComponent {
 
 	public void updateData() {
 		container.removeAllItems();
-		paymentRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
+		if(mainMenu!=null&&mainMenu.getCompanyTeamId()!=null)
+			paymentRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());
 		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
 		container.addAll(paymentResponses);
 	}

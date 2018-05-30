@@ -7,10 +7,12 @@ import com.bpt.ui.view.finance.blpool.BLPoolView;
 import com.bpt.ui.view.finance.creditusage.CreditUsageView;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeLCArrivalView;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 
 public enum FinanceType {
 	TRUST_RECEIPT("Trust Receipt", TrustReceiptView.TRUST_RECEIPT_VIEW, "Trust Receipt..."),
-	PAYMENT_VIEW("Make Payment",PayMentView.PAYMENT_VIEW,"Make a Payment"),
+	NAKE_PAYMENT_VIEW("Make Payment",PayMentView.PAYMENT_VIEW,"Make a Payment"),
+	PAYMENT_VIEW("Payment",PaymentView.PAYMENT_VIEW,"Payment Detail"),
 	FINANCE_LC_VIEW("LC Pending Update",LCFinanceView.FINANCE_LC_VIEW, "LC Pending Update"),
 	RECEIVE_PAYMENT("Receive PayMent",ReceivePayMent.RECEIVEPAYMENT_VIEW,"Create a payment"),
 	Credit_Usage("Credit Usage",CreditUsageView.CREDIT_USAGE_VIEW,"处理trust_receipt"),

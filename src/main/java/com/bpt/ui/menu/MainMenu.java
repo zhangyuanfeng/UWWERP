@@ -517,7 +517,10 @@ public final class MainMenu extends CustomComponent {
 	}
 
 	public Integer getCompanyTeamId() {
-		return companyTeam.getId();
+		if(companyTeam!=null)
+			return companyTeam.getId();
+		else
+			return null;
 	}
 
 	public Integer getCommodityGroupId() {
