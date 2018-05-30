@@ -169,6 +169,8 @@ public class AddContractEventWindow extends Window {
 	private CommodityService commodityService;
 
 	private BLDDMapping bLDDMapping;
+	
+	private BLDDMappingService bLDDMappingService;
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
 		super();
@@ -179,7 +181,7 @@ public class AddContractEventWindow extends Window {
 		itemService = context.getBean(ItemService.class);
 		itemGroupService = context.getBean(ItemGroupService.class);
 		contractService = context.getBean(ContractService.class);
-
+		bLDDMappingService = context.getBean(BLDDMappingService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
@@ -1007,6 +1009,33 @@ public class AddContractEventWindow extends Window {
 									}
 								}
 							}
+						}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem())) {
+							//OBL Return 模块会新增OBL Return事件，该事件是针对宣泄港对应的出口资源。需要在对应的进口资源也生成一个事件
+							Contractresource counterpartyResource  = contractresource.getCounterpartyResource();
+							ContractShipmentEvent loadingQualityEvent = new ContractShipmentEvent();
+							loadingQualityEvent.setContract(counterpartyResource.getContract());
+							loadingQualityEvent.setContractresource(counterpartyResource);						
+							loadingQualityEvent.setDhl(dhlField.getValue());
+							loadingQualityEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem());
+							loadingQualityEvent.setEventTime(eventDateValue.getValue());
+							loadingQualityEvent.setCreateBy(getCurrentUser());
+							if (bLDDMapping != null)
+								loadingQualityEvent.setBdmId(bLDDMapping.getId());
+
+							if (ftzportComboBox.getValue() != null) {
+								loadingQualityEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+							}
+
+							if (confirmLcBankComboBox.getValue() != null)
+								loadingQualityEvent.setConfirmLcBank((Company) confirmLcBankComboBox.getValue());
+							else
+								loadingQualityEvent.setConfirmLcBank(null);
+
+							loadingQualityEvent.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem().getName());							
+						
+							loadingQualityEvent = contractShipmentEventService.save(loadingQualityEvent,
+										contractEventFileList);							
+							
 						}
 						
 						
@@ -1242,7 +1271,8 @@ public class AddContractEventWindow extends Window {
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
 		this.contractShipmentEvent = contractShipmentEvent;
 		this.contract = contractShipmentEvent.getContract();
-
+		if(contractShipmentEvent.getBdmId()!=null)
+			this.bLDDMapping =bLDDMappingService.findById(contractShipmentEvent.getBdmId());
 		buildData();
 
 		//Loading Quality Event/Actual Results Event

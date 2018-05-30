@@ -272,7 +272,7 @@ public class ContractShipmentEventService {
 		contractShipmentEventRepository.deleteByContractresourceIdAndEventId(contractresourceId, type);
 	}
 	
-	public ContractShipmentEvent findByBdmId(Integer bdmId) {
-		return contractShipmentEventRepository.findByBdmId(bdmId);
+	public ContractShipmentEvent findByContractresourceIdAndBdmId(Integer contractresourceId, Integer bdmId) {
+		return contractShipmentEventRepository.findByContractresourceIdAndBdmId(contractresourceId, bdmId);
 	}
 }
