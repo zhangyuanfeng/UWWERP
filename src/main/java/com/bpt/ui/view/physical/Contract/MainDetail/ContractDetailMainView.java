@@ -464,7 +464,8 @@ public class ContractDetailMainView extends CustomComponent {
 				// ComboBox的值改变时间
 				typeBox.addValueChangeListener(e -> {
 					contractEventFile.setAttachmentType((Item) typeBox.getValue());
-					contractEventFileService.save(contractEventFile);
+					saveFile(contractEventFile);
+					
 				});
 
 				return typeBox;
@@ -490,7 +491,7 @@ public class ContractDetailMainView extends CustomComponent {
 				actionDate.setEnabled(isEnableOfFileTable(contractEventFile));
 				actionDate.addValueChangeListener((e) -> {
 					contractEventFile.setActionDate(actionDate.getValue());
-					contractEventFileService.save(contractEventFile);
+					saveFile(contractEventFile);
 				});
 				return actionDate;
 			}
@@ -555,14 +556,11 @@ public class ContractDetailMainView extends CustomComponent {
 							.getId()) {
 						contractEventFile.setStatus(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem());
 					}
-					contractEventFileService.save(contractEventFile);
+					saveFile(contractEventFile);
 					table.refreshRowCache();
 				});
 
-				Button toInValid = new Button(StringConstants.TO_INVALID);
-				toInValid.addClickListener((e) -> {
-
-				});
+				
 
 				operationLayout.addComponents(downloadButton, deleteBtn, switchValid);
 
@@ -1124,6 +1122,28 @@ public class ContractDetailMainView extends CustomComponent {
 		panel.setContent(mainLayout);
 
 		setCompositionRoot(panel);
+	}
+	
+	/**
+	 * 保存附件
+	 * @param contractEventFile
+	 */
+	private void saveFile(ContractEventFile contractEventFile) {			
+		contractEventFileService.save(contractEventFile);
+		
+		//如果状态为Confirm的合同的某个附件的类型为Singed Contract，并且状态为Valid和Action Date不为空，则将Contract的状态调整为Signed
+		if(contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus())
+				&& contractEventFile.getAttachmentType().equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getItem())
+				&& !ObjectUtils.isEmpty(contractEventFile.getActionDate()) 
+				&& contractEventFile.getStatus().equals(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem())){
+			
+			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
+			contractService.save(contract);
+			
+			//refresh ui			
+			buildMainInfo();
+			initDate(contract);
+		}
 	}
 
 	private void deleteFile(ContractEventFile contractEventFile) {

@@ -115,7 +115,9 @@ public class ReturnBLWindow extends Window {
 				btn.addStyleName("link erp-txt-blue");
 				btn.addClickListener((e) -> {
 					//
-					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByBdmId(bLDDMapping.getId());
+					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
+							.findByContractresourceIdAndBdmId(bLDDMapping.getDisportDeclaration().getResource().getId(),
+									bLDDMapping.getId());
 
 					//
 					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);

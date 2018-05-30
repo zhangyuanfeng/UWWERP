@@ -382,7 +382,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
 
 		// 根据合同数据以及模板文件，进行初始化
-		if(contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
+		if(contractPayment.getPaymentTerm()!=null && contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
 			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
 		}else{
 			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);

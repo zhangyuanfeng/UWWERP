@@ -23,37 +23,102 @@ public class PaymentSearchService {
 
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
-		String sql = " SELECT p.id AS paymentId,	p.payment_ref AS paymentRef, si.id AS statusId,	si.`name` AS statusName, cc.resourceRef,"
-				+ "	cc.contractRef, ri.`name` AS roleName, cp.company_name AS counterCompanyCode, sp.company_name AS settlementCompanyCode,"
-				+ "	pi.`name` AS paymentTermsName, 	p.amount AS amount, (cc.recorded-p.amount) AS bankCharge, concat(ru.lastname, ru.firstname) AS operationUserName,"
-				+ " concat(cu.lastname, cu.firstname) AS inputUserName, ba.account_no AS account, b.company_name AS bankCompanyCode,"
-				+ "	p.payment_date AS paymentDate, 	p.update_time AS updateTime, p.create_time AS inputDate, p.payment_due_date AS paymentDueDate,"
-				+ "	p.payment_role_id AS paymentRoleId ,  CASE WHEN mt.fileCount>0 THEN 'Y' ELSE ''END AS MT"
-				+ " FROM contract_payment AS p LEFT JOIN item AS si ON si.id = p.payment_status"
-				+ " LEFT JOIN item AS pi ON pi.id = p.payment_term LEFT JOIN company AS cp ON cp.id = p.counterparty"
-				+ " LEFT JOIN bank_account ba ON ba.id = p.bank_account LEFT JOIN company b ON b.id = ba.bank"
-				+ " LEFT JOIN USER AS ru ON ru.id = p.request_user LEFT JOIN USER AS cu ON cu.id = p.create_by"
-				+ " LEFT JOIN (	SELECT sum(cpd.amount) as recorded ,cp.id, c.id AS contract_id, c.contract_id AS contractRef,"
-				+ "			GROUP_CONCAT(CASE WHEN cr.resource_ref is null THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ' ) AS resourceRef"
-				+ "			FROM contract_payment cp LEFT JOIN contract_payment_detail cpd ON cpd.payment_id = cp.id"
-				+ "			LEFT JOIN contract_invoice ci ON ci.id = cpd.contract_invoice_id"
-				+ "			LEFT JOIN contract_invoice_detail cid ON cid.invoice_id = ci.id"
-				+ "			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id"
-				+ "			LEFT JOIN contractresource r ON r.id = cc.contractresource_id"
-				+ "			LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource "
-				+ "			LEFT JOIN contract c ON c.id = CASE 	WHEN r.contract_id IS NULL THEN"
-				+ "			cp.contract_id ELSE r.contract_id END GROUP BY cp.id ) cc ON cc.id = p.id"
-				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id LEFT JOIN item AS ri ON ri.id = c.role_id"
-				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id "
-				+ " LEFT JOIN (SELECT COUNT(p.id) AS fileCount, p.id "
-				+ " FROM contract_payment p LEFT JOIN contract_event_file f ON p.id = f.event_link_id AND f.event_link_type = 'Payment'"
-				+ " LEFT JOIN item ti ON f.attachment_type = ti.id WHERE ti.`name` = 'MT' GROUP BY p.id ) mt ON p.id = mt.id "
-				+" WHERE 1 = 1 ";
-		
-		//团队
-		sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
-		
-		
+		String sql = "SELECT " +
+				"	p.id AS paymentId, " +
+				"	p.payment_ref AS paymentRef, " +
+				"	si.id AS statusId, " +
+				"	si.`name` AS statusName, " +
+				"	cc.resourceRef, " +
+				"	cc.contractRef, " +
+				"	ri.`name` AS roleName, " +
+				"	cp.company_name AS counterCompanyCode, " +
+				"	sp.company_name AS settlementCompanyCode, " +
+				"	pi.`name` AS paymentTermsName, " +
+				"	p.amount AS amount, " +
+				"	(pd.recorded - p.amount) AS bankCharge, " +
+				"	concat(ru.lastname, ru.firstname) AS operationUserName, " +
+				"	concat(cu.lastname, cu.firstname) AS inputUserName, " +
+				"	ba.account_no AS account, " +
+				"	b.company_name AS bankCompanyCode, " +
+				"	p.payment_date AS paymentDate, " +
+				"	p.update_time AS updateTime, " +
+				"	p.create_time AS inputDate, " +
+				"	p.payment_due_date AS paymentDueDate, " +
+				"	p.payment_role_id AS paymentRoleId, " +
+				"	CASE " +
+				"WHEN mt.fileCount > 0 THEN " +
+				"	'Y' " +
+				"ELSE " +
+				"	'' " +
+				"END AS MT " +
+				"FROM " +
+				"	contract_payment AS p " +
+				"LEFT JOIN item AS si ON si.id = p.payment_status " +
+				"LEFT JOIN item AS pi ON pi.id = p.payment_term " +
+				"LEFT JOIN company AS cp ON cp.id = p.counterparty " +
+				"LEFT JOIN bank_account ba ON ba.id = p.bank_account " +
+				"LEFT JOIN company b ON b.id = ba.bank " +
+				"LEFT JOIN USER AS ru ON ru.id = p.request_user " +
+				"LEFT JOIN USER AS cu ON cu.id = p.create_by " +
+				"LEFT JOIN (	 " +
+				"	SELECT " +
+				"		payment_id, SUM(amount) as recorded " +
+				"	FROM " +
+				"		contract_payment_detail " +
+				"	GROUP BY payment_id " +
+				")pd ON pd.payment_id = p.id " +
+				"LEFT JOIN ( " +
+				"	SELECT	 " +
+				"		cp.id, " +
+				"		c.id AS contract_id, " +
+				"		c.contract_id AS contractRef, " +
+				"		GROUP_CONCAT( " +
+				"			CASE " +
+				"			WHEN cr.resource_ref IS NULL THEN " +
+				"				r.resource_ref " +
+				"			ELSE " +
+				"				cr.resource_ref " +
+				"			END SEPARATOR ' / ' " +
+				"		) AS resourceRef " +
+				"	FROM " +
+				"		contract_payment cp " +
+				"	LEFT JOIN contract_payment_detail cpd ON cpd.payment_id = cp.id " +
+				"	LEFT JOIN contract_invoice ci ON ci.id = cpd.contract_invoice_id " +
+				"	LEFT JOIN contract_invoice_detail cid ON cid.invoice_id = ci.id " +
+				"	LEFT JOIN contract_cost cc ON cc.id = cid.cost_id " +
+				"	LEFT JOIN contractresource r ON r.id = cc.contractresource_id " +
+				"	LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
+				"	LEFT JOIN contract c ON c.id = CASE " +
+				"	WHEN r.contract_id IS NULL THEN " +
+				"		cp.contract_id " +
+				"	ELSE " +
+				"		r.contract_id " +
+				"	END " +
+				"	GROUP BY " +
+				"		cp.id " +
+				") cc ON cc.id = p.id " +
+				"LEFT JOIN contract AS c ON c.id = cc.contract_id " +
+				"LEFT JOIN item AS ri ON ri.id = c.role_id " +
+				"LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id " +
+				"LEFT JOIN ( " +
+				"	SELECT " +
+				"		COUNT(p.id) AS fileCount, " +
+				"		p.id " +
+				"	FROM " +
+				"		contract_payment p " +
+				"	LEFT JOIN contract_event_file f ON p.id = f.event_link_id " +
+				"	AND f.event_link_type = 'Payment' " +
+				"	LEFT JOIN item ti ON f.attachment_type = ti.id " +
+				"	WHERE " +
+				"		ti.`name` = 'MT' " +
+				"	GROUP BY " +
+				"		p.id " +
+				") mt ON p.id = mt.id " +
+				"WHERE 	1 = 1";
+
+		// 团队
+		sql += " AND  c.profit_center_id = " + request.getCompanyTeamId() + " ";
+
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
 			sql += " and cc.resourceRef like '%" + request.getResourceRef() + "%'";
@@ -80,12 +145,13 @@ public class PaymentSearchService {
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 			sql += " and p.payment_date = '" + format.format(request.getReceivingDate()) + "'";
 		}
-		
+
 		sql += " ORDER BY p.create_time DESC";
 
 		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
+
 	public List<ResourceResponse> findResourceBySql(Integer paymentId) {
 		RowMapper<ResourceResponse> rowMappernew = new BeanPropertyRowMapper<ResourceResponse>(ResourceResponse.class);
 		String sql = "select c.contract_id contractRef, cr.resource_ref resourceRef from contract_payment cp "
@@ -99,7 +165,7 @@ public class PaymentSearchService {
 
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

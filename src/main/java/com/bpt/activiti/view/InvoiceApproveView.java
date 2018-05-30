@@ -789,7 +789,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
 		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
-		InvoiceDateValue.setValue(contractInvoice.getCreateDate().toString());
+		if(contractInvoice.getCreateDate()!=null)
+			InvoiceDateValue.setValue(contractInvoice.getCreateDate().toString());
 		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
 
 		if (contractInvoice.getNoNeedFd() != null && contractInvoice.getNoNeedFd() == 1) {
