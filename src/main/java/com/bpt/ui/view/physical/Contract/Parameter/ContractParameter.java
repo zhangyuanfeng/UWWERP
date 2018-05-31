@@ -128,7 +128,7 @@ public class ContractParameter extends CustomComponent {
 			}
 			resourceParameter.save();
 			NotificationUtil.success("Resource Parameter has saved!");
-			resourceParameter.initData(resource);
+			resourceParameter.refreshUI();
 		});
 		// 新增
 		addOneRow.addClickListener(e -> {
@@ -458,16 +458,16 @@ public class ContractParameter extends CustomComponent {
 					}
 
 					resourceComponentService.delete(resourceComponent);
-					resourceParameter.initData(resource);
+					resourceParameter.refreshUI();
 
 				}
 			} else {
-				resourceParameter.initData(resource);
+				resourceParameter.refreshUI();
 
 			}
 
 		} else {
-			resourceParameter.initData(resource);
+			resourceParameter.refreshUI();
 
 		}
 

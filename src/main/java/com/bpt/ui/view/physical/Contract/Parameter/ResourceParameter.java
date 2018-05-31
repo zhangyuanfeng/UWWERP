@@ -42,10 +42,17 @@ public class ResourceParameter extends CustomComponent {
 
 	// 资源组成
 	private List<ResourceComponent> copyComponents = new ArrayList<>();
+	
+	private Contractresource resource;
 
 	@PostConstruct
 	private void initInit() {
 		initUI();
+	}
+
+	public void setResource(Contractresource resource) {
+		this.resource = resource;
+		initCaption(resource);
 	}
 
 	private void initUI() {
@@ -59,9 +66,8 @@ public class ResourceParameter extends CustomComponent {
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
-	public void initData(Contractresource resource) {
-		mainLayout.removeAllComponents();
-		initCaption(resource);
+	public void refreshUI() {
+		mainLayout.removeAllComponents();		
 		ContractParameter contractParameter = context.getBean(ContractParameter.class, this);
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
@@ -88,7 +94,7 @@ public class ResourceParameter extends CustomComponent {
 			blParameterList.add(bLParameter);
 			bLSummary.addBLParameter(bLParameter);
 			contractParameter.addBLParameter(bLParameter);
-			//bLSummary.refreshSummary();
+			bLSummary.refreshSummary();
 		}
 	}
 
