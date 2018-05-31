@@ -75,6 +75,14 @@ public class ContractApproveView extends CustomComponent {
 	// private Label strategyLabel;
 	private Label signerValue;
 	private Label signerLabel;
+	private Label contractLanguageValue;
+	private Label contractLanguageLabel;
+	private Label applicableLawValue;
+	private Label applicableLawLabel;
+	private Label arbitrationPlaceValue;
+	private Label arbitrationPlaceLabel;
+	
+	
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -414,13 +422,34 @@ public class ContractApproveView extends CustomComponent {
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 7, 5, 7);
-		
+		//
 		signerLabel = new Label(StringConstants.SIGNER);
 		signerLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(signerLabel, 0,8);
 		signerValue = new Label();
 		signerValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(signerValue, 1, 8, 5, 8);
+		mainInfo.addComponent(signerValue, 1, 8);
+		//
+		contractLanguageLabel = new Label(StringConstants.CONTRACT_LANGUAGE);
+		contractLanguageLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(contractLanguageLabel, 2,8);
+		contractLanguageValue = new Label();
+		contractLanguageValue.addStyleName("erp-form-control");
+		mainInfo.addComponent(contractLanguageValue, 3, 8);
+		//
+		applicableLawLabel = new Label(StringConstants.APPLICABLE_LAW);
+		applicableLawLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(applicableLawLabel, 4,8);
+		applicableLawValue = new Label();
+		applicableLawValue.addStyleName("erp-form-control");
+		mainInfo.addComponent(applicableLawValue, 5, 8);
+		//
+		arbitrationPlaceLabel = new Label(StringConstants.ARBITRATION_PLACE);
+		arbitrationPlaceLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(arbitrationPlaceLabel, 0,9);
+		arbitrationPlaceValue = new Label();
+		arbitrationPlaceValue.addStyleName("erp-form-control");
+		mainInfo.addComponent(arbitrationPlaceValue, 1, 9, 5, 9);
 
 		// ...................................
 		// 自定义容器
@@ -947,15 +976,59 @@ public class ContractApproveView extends CustomComponent {
 		signerValue.setValue(this.getAmend(txt, amendTxt));
 		
 		//
+		txt = "";
+		amendTxt = "";
+		contractLanguageValue.setValue(null);
+		contractLanguageValue.setContentMode(ContentMode.HTML);
+		if (contract.getContractLanguage() != null) {
+			txt = contract.getContractLanguage();
+		}
+		if (amendContract != null && amendContract.getContractLanguage() != null) {
+			amendTxt = amendContract.getContractLanguage();
+		}
+		contractLanguageValue.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		txt = "";
+		amendTxt = "";
+		applicableLawValue.setValue(null);
+		applicableLawValue.setContentMode(ContentMode.HTML);
+		if (contract.getApplicableLaw() != null) {
+			txt = contract.getApplicableLaw();
+		}
+		if (amendContract != null && amendContract.getApplicableLaw() != null) {
+			amendTxt = amendContract.getApplicableLaw();
+		}
+		applicableLawValue.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		txt = "";
+		amendTxt = "";
+		arbitrationPlaceValue.setValue(null);
+		arbitrationPlaceValue.setContentMode(ContentMode.HTML);
+		if (contract.getArbitrationPlace() != null) {
+			txt = contract.getArbitrationPlace();
+		}
+		if (amendContract != null && amendContract.getArbitrationPlace() != null) {
+			amendTxt = amendContract.getArbitrationPlace();
+		}
+		arbitrationPlaceValue.setValue(this.getAmend(txt, amendTxt));
+		//
 		boolean isVisible = false;
 		if(amendContract!=null ) {
-			isVisible = amendContract.getCostCenter().getCostCenterCode().equals("1010406");
+			isVisible = amendContract.getProfitCenter().getCostCenterCode().equals("1010406");
 		}else {
 			isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
 		}
 		
 		signerValue.setVisible(isVisible);
 		signerLabel.setVisible(isVisible);
+		contractLanguageValue.setVisible(isVisible);
+		contractLanguageLabel.setVisible(isVisible);
+		applicableLawValue.setVisible(isVisible);
+		applicableLawLabel.setVisible(isVisible);
+		arbitrationPlaceValue.setVisible(isVisible);
+		arbitrationPlaceLabel.setVisible(isVisible);
 
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);

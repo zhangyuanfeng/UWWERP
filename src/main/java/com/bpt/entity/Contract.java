@@ -196,6 +196,39 @@ public class Contract implements Serializable, BaseEntity {
 	@Column(name = "signer")
 	private String signer;
 
+	@Column(name = "contract_language")
+	private String contractLanguage;
+
+	@Column(name = "applicable_law")
+	private String applicableLaw;
+
+	@Column(name = "arbitration_place")
+	private String arbitrationPlace;
+
+	public String getContractLanguage() {
+		return contractLanguage;
+	}
+
+	public void setContractLanguage(String contractLanguage) {
+		this.contractLanguage = contractLanguage;
+	}
+
+	public String getApplicableLaw() {
+		return applicableLaw;
+	}
+
+	public void setApplicableLaw(String applicableLaw) {
+		this.applicableLaw = applicableLaw;
+	}
+
+	public String getArbitrationPlace() {
+		return arbitrationPlace;
+	}
+
+	public void setArbitrationPlace(String arbitrationPlace) {
+		this.arbitrationPlace = arbitrationPlace;
+	}
+
 	public String getSigner() {
 		return signer;
 	}
@@ -828,6 +861,21 @@ public class Contract implements Serializable, BaseEntity {
 			if (other.signer != null)
 				return false;
 		} else if (!signer.equals(other.signer))
+			return false;
+		if (contractLanguage == null) {
+			if (other.contractLanguage != null)
+				return false;
+		} else if (!contractLanguage.equals(other.contractLanguage))
+			return false;
+		if (applicableLaw == null) {
+			if (other.applicableLaw != null)
+				return false;
+		} else if (!applicableLaw.equals(other.applicableLaw))
+			return false;
+		if (arbitrationPlace == null) {
+			if (other.arbitrationPlace != null)
+				return false;
+		} else if (!arbitrationPlace.equals(other.arbitrationPlace))
 			return false;
 		return true;
 	}

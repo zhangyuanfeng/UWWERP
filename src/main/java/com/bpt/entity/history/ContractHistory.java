@@ -176,6 +176,39 @@ public class ContractHistory implements BaseEntityHistory {
 	@Column(name = "signer")
 	private String signer;
 
+	@Column(name = "contract_language")
+	private String contractLanguage;
+
+	@Column(name = "applicable_law")
+	private String applicableLaw;
+
+	@Column(name = "arbitration_place")
+	private String arbitrationPlace;
+
+	public String getContractLanguage() {
+		return contractLanguage;
+	}
+
+	public void setContractLanguage(String contractLanguage) {
+		this.contractLanguage = contractLanguage;
+	}
+
+	public String getApplicableLaw() {
+		return applicableLaw;
+	}
+
+	public void setApplicableLaw(String applicableLaw) {
+		this.applicableLaw = applicableLaw;
+	}
+
+	public String getArbitrationPlace() {
+		return arbitrationPlace;
+	}
+
+	public void setArbitrationPlace(String arbitrationPlace) {
+		this.arbitrationPlace = arbitrationPlace;
+	}
+
 	public String getSigner() {
 		return signer;
 	}
@@ -719,6 +752,9 @@ public class ContractHistory implements BaseEntityHistory {
 		this.databaseId = contract.getDatabaseId();
 		this.databaseName = contract.getDatabaseName();
 		this.signer = contract.getSigner();
+		this.contractLanguage = contract.getContractLanguage();
+		this.applicableLaw = contract.getApplicableLaw();
+		this.arbitrationPlace = contract.getArbitrationPlace();
 	}
 
 }

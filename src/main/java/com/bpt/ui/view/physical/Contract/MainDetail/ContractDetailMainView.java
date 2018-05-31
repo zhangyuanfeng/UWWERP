@@ -211,6 +211,10 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label additionalRemarksLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label signerLabel;
+	private Label contractLanguageLabel;
+	private Label applicableLawLabel;
+	private Label arbitrationPlaceLabel;
+	
 	private Label signedDateLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
@@ -256,6 +260,9 @@ public class ContractDetailMainView extends CustomComponent {
 	private ConfirmButton terminated;
 	private ConfirmButton hedged;
 	private Label SignerLabel;
+	private Label ContractLanguageLabel;
+	private Label ApplicableLawLabel;
+	private Label ArbitrationPlaceLabel;
 	//private Button addOtherCost;
 
 	private Upload upload;
@@ -292,6 +299,13 @@ public class ContractDetailMainView extends CustomComponent {
 	private BeanItemContainer<LongTermContract> longTermContractContainer;
 	private Label signer;
 	private TextField signerValue;
+	
+	private Label contractLanguage;
+	private TextField contractLanguageValue;
+	private Label applicableLaw;
+	private TextField applicableLawValue;
+	private Label arbitrationPlace;
+	private TextField arbitrationPlaceValue;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -1485,7 +1499,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoLayout.addComponent(mainInfoPanel);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 11);
+		GridLayout mainInfo = new GridLayout(6, 12);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -2107,10 +2121,52 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getSigner() != null && !contract.getSigner().equals(""))
 			signerValue.setValue(contract.getSigner());
 		mainInfo.addComponent(signerValue, 1, 10);
+						
+		//
+		contractLanguage = new Label(StringConstants.CONTRACT_LANGUAGE + ":");
+		contractLanguage.addStyleName("erp-form-label");
+		contractLanguage.setVisible(false);
+		mainInfo.addComponent(contractLanguage, 2, 10);
+
+		contractLanguageValue = new TextField();
+		contractLanguageValue.setVisible(false);
+		if (contract.getContractLanguage() != null && !contract.getContractLanguage().equals(""))
+			contractLanguageValue.setValue(contract.getContractLanguage());
+		mainInfo.addComponent(contractLanguageValue, 3, 10);
+		
+		//
+		applicableLaw = new Label(StringConstants.APPLICABLE_LAW + ":");
+		applicableLaw.addStyleName("erp-form-label");
+		applicableLaw.setVisible(false);
+		mainInfo.addComponent(applicableLaw, 4, 10);
+
+		applicableLawValue = new TextField();
+		applicableLawValue.setVisible(false);
+		if (contract.getApplicableLaw() != null && !contract.getApplicableLaw().equals(""))
+			applicableLawValue.setValue(contract.getApplicableLaw());
+		mainInfo.addComponent(applicableLawValue, 5, 10);
+		
+		//
+		arbitrationPlace = new Label(StringConstants.ARBITRATION_PLACE + ":");
+		arbitrationPlace.addStyleName("erp-form-label");
+		arbitrationPlace.setVisible(false);
+		mainInfo.addComponent(arbitrationPlace, 0, 11);
+
+		arbitrationPlaceValue = new TextField();
+		arbitrationPlaceValue.setVisible(false);
+		if (contract.getArbitrationPlace() != null && !contract.getArbitrationPlace().equals(""))
+			arbitrationPlaceValue.setValue(contract.getArbitrationPlace());
+		mainInfo.addComponent(arbitrationPlaceValue, 1, 11);
 		
 		if(contract.getProfitCenter().getCostCenterCode().equals("1010406")) {
 			signer.setVisible(true);
 			signerValue.setVisible(true);
+			contractLanguage.setVisible(true);
+			contractLanguageValue.setVisible(true);
+			applicableLaw.setVisible(true);
+			applicableLawValue.setVisible(true);
+			arbitrationPlace.setVisible(true);
+			arbitrationPlaceValue.setVisible(true);
 		}
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
@@ -2136,9 +2192,15 @@ public class ContractDetailMainView extends CustomComponent {
 			// strategyValue.setEnabled(false);
 			additionalRemarksValue.setEnabled(true);
 			signerValue.setEnabled(false);
+			contractLanguageValue.setEnabled(false);
+			applicableLawValue.setEnabled(false);
+			arbitrationPlaceValue.setEnabled(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
 			signedDateValue.setEnabled(false);
 			signerValue.setEnabled(false);
+			contractLanguageValue.setEnabled(false);
+			applicableLawValue.setEnabled(false);
+			arbitrationPlaceValue.setEnabled(false);
 		} else {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
@@ -2162,6 +2224,9 @@ public class ContractDetailMainView extends CustomComponent {
 			additionalRemarksValue.setEnabled(true);
 			paymentTermsRemarksValue.setEnabled(true);
 			signerValue.setEnabled(true);
+			contractLanguageValue.setEnabled(true);
+			applicableLawValue.setEnabled(true);
+			arbitrationPlaceValue.setEnabled(true);
 		}
 
 		// 删除所有自定义容器头部组件
@@ -2369,13 +2434,33 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setAdditionalRemarks(null);
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
-		
+		//
 		if(signerValue.getValue()==null||signerValue.getValue().equals("")) {
 			contract.setSigner(null);
 		}else {
 			contract.setSigner(signerValue.getValue());
 		}
-
+		//
+		if(contractLanguageValue.isEmpty()) {
+			contract.setContractLanguage(null);;
+		}else {
+			contract.setContractLanguage(contractLanguageValue.getValue());
+		}
+		//
+		if(applicableLawValue.isEmpty()) {
+			contract.setApplicableLaw(null);
+		}else {
+			contract.setApplicableLaw(applicableLawValue.getValue());
+		}
+		//
+		if(arbitrationPlaceValue.isEmpty()) {
+			contract.setArbitrationPlace(null);
+		}else {
+			contract.setArbitrationPlace(arbitrationPlaceValue.getValue());
+		}
+		
+		
+		//
 		if (offerCounterpartyValue.getValue() == null)
 			contract.setOfferCounterparty(null);
 		else
@@ -2414,7 +2499,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.setExpandRatio(mainInfoPanel, 3.0f);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 10);
+		GridLayout mainInfo = new GridLayout(6, 11);
 		mainInfo.setColumnExpandRatio(0, 1f);
 		mainInfo.setColumnExpandRatio(1, 1.5f);
 		mainInfo.setColumnExpandRatio(2, 1f);
@@ -2646,13 +2731,35 @@ public class ContractDetailMainView extends CustomComponent {
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 8, 5, 8);
-		
+		//
 		SignerLabel = new Label(StringConstants.SIGNER + ":");
 		SignerLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(SignerLabel, 0, 9);
 		signerLabel = new Label();
 		signerLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(signerLabel, 1, 9, 5,9);
+		mainInfo.addComponent(signerLabel, 1, 9);
+		//
+		ContractLanguageLabel = new Label(StringConstants.CONTRACT_LANGUAGE + ":");
+		ContractLanguageLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ContractLanguageLabel, 2, 9);
+		contractLanguageLabel = new Label();
+		contractLanguageLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(contractLanguageLabel, 3,9);
+		//
+		ApplicableLawLabel = new Label(StringConstants.APPLICABLE_LAW + ":");
+		ApplicableLawLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ApplicableLawLabel, 4, 9);
+		applicableLawLabel = new Label();
+		applicableLawLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(applicableLawLabel, 5,9);
+		//
+		ArbitrationPlaceLabel = new Label(StringConstants.ARBITRATION_PLACE + ":");
+		ArbitrationPlaceLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ArbitrationPlaceLabel, 0, 10);
+		arbitrationPlaceLabel = new Label();
+		arbitrationPlaceLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(arbitrationPlaceLabel, 1,10, 5, 10);		
+		
 		// ...................................
 		// 自定义容器
 		ERPPanel basicInfoPanel = new ERPPanel();
@@ -3128,16 +3235,67 @@ public class ContractDetailMainView extends CustomComponent {
 		} else {
 			amendTxt = "";
 		}
-
 		signerLabel.setValue(this.getAmend(txt, amendTxt));
-		if(contract.getProfitCenter().getCostCenterCode().equals("1010406")) {
-			signerLabel.setVisible(true);
-			SignerLabel.setVisible(true);
-		}else {
-			signerLabel.setVisible(false);
-			SignerLabel.setVisible(false);
-		}
+				
 		
+		//
+		contractLanguageLabel.setValue(null);
+		contractLanguageLabel.setContentMode(ContentMode.HTML);
+		if (contract.getContractLanguage()!= null) {
+			txt = contract.getContractLanguage();
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getContractLanguage() != null) {
+			amendTxt = amendContract.getContractLanguage();
+		} else {
+			amendTxt = "";
+		}
+		contractLanguageLabel.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		applicableLawLabel.setValue(null);
+		applicableLawLabel.setContentMode(ContentMode.HTML);
+		if (contract.getApplicableLaw()!= null) {
+			txt = contract.getApplicableLaw();
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getApplicableLaw() != null) {
+			amendTxt = amendContract.getApplicableLaw();
+		} else {
+			amendTxt = "";
+		}
+		applicableLawLabel.setValue(this.getAmend(txt, amendTxt));
+		
+		//
+		arbitrationPlaceLabel.setValue(null);
+		arbitrationPlaceLabel.setContentMode(ContentMode.HTML);
+		if (contract.getArbitrationPlace()!= null) {
+			txt = contract.getArbitrationPlace();
+		} else {
+			txt = "";
+		}
+
+		if (amendContract != null && amendContract.getArbitrationPlace() != null) {
+			amendTxt = amendContract.getArbitrationPlace();
+		} else {
+			amendTxt = "";
+		}
+		arbitrationPlaceLabel.setValue(this.getAmend(txt, amendTxt));
+		
+		
+		boolean isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
+		signerLabel.setVisible(isVisible);
+		SignerLabel.setVisible(isVisible);
+		contractLanguageLabel.setVisible(isVisible);
+		ContractLanguageLabel.setVisible(isVisible);
+		applicableLawLabel.setVisible(isVisible);
+		ApplicableLawLabel.setVisible(isVisible);
+		arbitrationPlaceLabel.setVisible(isVisible);
+		ArbitrationPlaceLabel.setVisible(isVisible);
 
 		// 根据合同的状态控制可操作的功能
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft

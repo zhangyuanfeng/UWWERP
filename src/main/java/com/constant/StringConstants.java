@@ -243,6 +243,10 @@ public class StringConstants {
 	public static final String NOTICEDATE = "Noticed Date";
 	public static final String RECEIVEAMOUNT = "Receive Amount";
 	public static final String SIGNER = "Signer";
+	
+	public static final String CONTRACT_LANGUAGE = "Contract Language";
+	public static final String APPLICABLE_LAW = "Applicable Law";
+	public static final String ARBITRATION_PLACE = "Arbitration Place";
 
 	// 意向
 	public static final String REVOKE = "Revoke"; // 撤销

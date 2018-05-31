@@ -129,6 +129,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private Label paymentDueDate;
 	private Label signer;
 	private TextField signerValue;
+	private Label contractLanguage;
+	private TextField contractLanguageValue;
+	private Label applicableLaw;
+	private TextField applicableLawValue;
+	private Label arbitrationPlace;
+	private TextField arbitrationPlaceValue;
 	
 	@PostConstruct
 	private void init() {
@@ -356,6 +362,21 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			signerValue.setValue(contract.getSigner());
 		}
 		
+		contractLanguageValue.clear();
+		if(contract.getContractLanguage()!=null) {
+			contractLanguageValue.setValue(contract.getContractLanguage());
+		}
+		
+		applicableLawValue.clear();
+		if(contract.getApplicableLaw()!=null) {
+			applicableLawValue.setValue(contract.getApplicableLaw());
+		}
+		
+		arbitrationPlaceValue.clear();
+		if(contract.getArbitrationPlace()!=null) {
+			arbitrationPlaceValue.setValue(contract.getArbitrationPlace());
+		}
+		
 		PaymentTermsValue.clear();
 		if (contract.getPaymentTermId() != null)
 			PaymentTermsValue.setValue(contract.getPaymentTermId().getName());
@@ -387,7 +408,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.Main_Detail);
 
-		GridLayout mainInfo = new GridLayout(6, 10);
+		GridLayout mainInfo = new GridLayout(6, 11);
 		mainInfo.addStyleName("erp-form");
 		panel.addBodyContent(mainInfo);
 		mainInfo.setSpacing(true);
@@ -599,10 +620,25 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				if(companyTeam.getCostCenterCode().equals("1010406")) {
 					signer.setVisible(true);
 					signerValue.setVisible(true);
+					contractLanguage.setVisible(true);
+					contractLanguageValue.setVisible(true);
+					applicableLaw.setVisible(true);
+					applicableLawValue.setVisible(true);
+					arbitrationPlace.setVisible(true);
+					arbitrationPlaceValue.setVisible(true);
 				}else {
 					signer.setVisible(false);
 					signerValue.setVisible(false);
 					signerValue.clear();
+					contractLanguage.setVisible(false);
+					contractLanguageValue.setVisible(false);
+					contractLanguageValue.clear();
+					applicableLaw.setVisible(false);
+					applicableLawValue.setVisible(false);
+					applicableLawValue.clear();
+					arbitrationPlace.setVisible(false);
+					arbitrationPlaceValue.setVisible(false);
+					arbitrationPlaceValue.clear();
 				}
 			}
 		});
@@ -880,12 +916,32 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		resourceMonthDateField.setRequired(true);
 		resourceMonthDateField.setValue(new Date());
 		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
-
+		//
 		signer = new Label(StringConstants.SIGNER + ":");
 		signer.setVisible(false);
 		signer.addStyleName("erp-form-label");
 		signerValue = new TextField();
 		signerValue.setVisible(false);
+		
+		//
+		contractLanguage = new Label(StringConstants.CONTRACT_LANGUAGE + ":");
+		contractLanguage.setVisible(false);
+		contractLanguage.addStyleName("erp-form-label");
+		contractLanguageValue = new TextField();
+		contractLanguageValue.setVisible(false);
+		
+		//
+		applicableLaw = new Label(StringConstants.APPLICABLE_LAW + ":");
+		applicableLaw.setVisible(false);
+		applicableLaw.addStyleName("erp-form-label");
+		applicableLawValue = new TextField();
+		applicableLawValue.setVisible(false);
+		//
+		arbitrationPlace = new Label(StringConstants.ARBITRATION_PLACE + ":");
+		arbitrationPlace.setVisible(false);
+		arbitrationPlace.addStyleName("erp-form-label");
+		arbitrationPlaceValue = new TextField();
+		arbitrationPlaceValue.setVisible(false);
 		
 		mainInfo.addComponent(ContractReference, 0, 0);
 		mainInfo.addComponent(ContractRefValue, 1, 0);
@@ -941,7 +997,15 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(additionalRemarksValue, 1, 8, 5, 8);
 
 		mainInfo.addComponent(signer, 0, 9);
-		mainInfo.addComponent(signerValue, 1, 9);
+		mainInfo.addComponent(signerValue, 1, 9);		
+		mainInfo.addComponent(contractLanguage, 2, 9);
+		mainInfo.addComponent(contractLanguageValue, 3, 9);
+		mainInfo.addComponent(applicableLaw, 4, 9);
+		mainInfo.addComponent(applicableLawValue, 5, 9);
+		
+		mainInfo.addComponent(arbitrationPlace, 0, 10);
+		mainInfo.addComponent(arbitrationPlaceValue, 1, 10);
+		
 		return panel;
 	}
 
@@ -1028,6 +1092,24 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			contract.setSigner(null);
 		}else {
 			contract.setSigner(signerValue.getValue());
+		}
+		
+		if(contractLanguageValue.isEmpty()) {
+			contract.setContractLanguage(null);
+		}else {
+			contract.setContractLanguage(contractLanguageValue.getValue());
+		}
+		
+		if(applicableLawValue.isEmpty()) {
+			contract.setApplicableLaw(null);
+		}else {
+			contract.setApplicableLaw(applicableLawValue.getValue());
+		}
+		
+		if(arbitrationPlaceValue.isEmpty()) {
+			contract.setArbitrationPlace(null);
+		}else {
+			contract.setArbitrationPlace(arbitrationPlaceValue.getValue());
 		}
 
 		CompanyTeam team = companyTeamService.findOne(24);

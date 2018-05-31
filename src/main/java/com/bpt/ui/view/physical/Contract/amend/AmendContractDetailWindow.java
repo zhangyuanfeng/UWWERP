@@ -58,6 +58,13 @@ public class AmendContractDetailWindow extends Window {
 	private Label additionalRemarksLabel;
 	private Label SignerLabel;
 	private Label signerLabel;
+	private Label ContractLanguageLabel;
+	private Label contractLanguageLabel;
+	private Label ApplicableLawLabel;
+	private Label applicableLawLabel;
+	private Label ArbitrationPlaceLabel;
+	private Label arbitrationPlaceLabel;
+	
 	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
@@ -137,7 +144,7 @@ public class AmendContractDetailWindow extends Window {
 		mainLayout.addComponent(mainInfoPanel);
 
 		// gridview
-		GridLayout mainInfo = new GridLayout(6, 11);
+		GridLayout mainInfo = new GridLayout(6, 12);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
 		// mainInfo.setSpacing(true);
@@ -344,13 +351,34 @@ public class AmendContractDetailWindow extends Window {
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksLabel, 1, 9, 5, 9);
-
+		//
 		Label SignerLabel = new Label(StringConstants.SIGNER);
 		SignerLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(SignerLabel, 0, 10);
 		signerLabel = new Label();
 		signerLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(signerLabel, 1, 10, 5, 10);
+		mainInfo.addComponent(signerLabel, 1, 10);
+		//
+		Label ContractLanguageLabel = new Label(StringConstants.CONTRACT_LANGUAGE);
+		ContractLanguageLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ContractLanguageLabel, 2, 10);
+		contractLanguageLabel = new Label();
+		contractLanguageLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(contractLanguageLabel, 3,10);
+		//
+		Label ApplicableLawLabel = new Label(StringConstants.APPLICABLE_LAW);
+		ApplicableLawLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ApplicableLawLabel, 4, 10);
+		applicableLawLabel = new Label();
+		applicableLawLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(applicableLawLabel, 5,10);
+		//
+		Label ArbitrationPlaceLabel = new Label(StringConstants.ARBITRATION_PLACE);
+		ArbitrationPlaceLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(ArbitrationPlaceLabel, 0, 10);
+		arbitrationPlaceLabel = new Label();
+		arbitrationPlaceLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(arbitrationPlaceLabel, 1, 10, 5, 10);
 		
 		// 右边的上传文件文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
@@ -541,13 +569,32 @@ public class AmendContractDetailWindow extends Window {
 		if(contractAmend.getSigner()!=null) {
 			signerLabel.setValue(contractAmend.getSigner());
 		}
-		if(contractAmend.getCostCenter().getCostCenterCode().equals("1010406")) {
-			signerLabel.setVisible(true);
-			SignerLabel.setVisible(true);
-		}else {
-			signerLabel.setVisible(false);
-			SignerLabel.setVisible(false);
+		
+		contractLanguageLabel.setValue("");
+		if(contractAmend.getContractLanguage()!=null) {
+			contractLanguageLabel.setValue(contractAmend.getContractLanguage());
 		}
+		
+		applicableLawLabel.setValue("");
+		if(contractAmend.getApplicableLaw()!=null) {
+			applicableLawLabel.setValue(contractAmend.getApplicableLaw());
+		}
+		
+		arbitrationPlaceLabel.setValue("");
+		if(contractAmend.getArbitrationPlace()!=null) {
+			arbitrationPlaceLabel.setValue(contractAmend.getArbitrationPlace());
+		}
+		
+		boolean isVisible = contractAmend.getCostCenter().getCostCenterCode().equals("1010406");
+		signerLabel.setVisible(isVisible);
+		SignerLabel.setVisible(isVisible);
+		contractLanguageLabel.setVisible(isVisible);
+		ContractLanguageLabel.setVisible(isVisible);
+		applicableLawLabel.setVisible(isVisible);
+		ApplicableLawLabel.setVisible(isVisible);
+		arbitrationPlaceLabel.setVisible(isVisible);
+		ArbitrationPlaceLabel.setVisible(isVisible);
+		
 
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);

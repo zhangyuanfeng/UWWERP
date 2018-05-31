@@ -152,7 +152,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	public PendingApproveView(@Autowired ApplicationContext context) {
 		this.context = context;
 		setCaption("Pending Task");
-		logger.debug("Start "+new Date());
+		//logger.debug("Start "+new Date());
 //		taskService = context.getBean(TaskService.class);
 //		identityService = context.getBean(IdentityService.class);
 //		formService = context.getBean(FormService.class);
@@ -349,7 +349,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			taskRespond.setProcessName(processDefinition.getName());
 			// taskName
 			taskRespond.setTaskName(task.getName());
-			logger.debug("Start L3 "+task.getId()+" "+new Date());
+			//logger.debug("Start L3 "+task.getId()+" "+new Date());
 			/*-------task Reference-----------------------------------------------*/
 			String refNo = "";
 			// 资源编号
@@ -789,11 +789,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			// taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
 			// submitBy
-			logger.debug("Start L4 "+new Date());
+			//logger.debug("Start L4 "+new Date());
 			String user = (String) taskService.getVariable(task.getId(), "eventUser");
 			taskRespond.setEventUser(user);
 			taskRespond.setAction(action);
-			logger.debug("Start L5 "+new Date());
+			//logger.debug("Start L5 "+new Date());
 			taskRespondList.add(taskRespond);
 		}
 		container.addAll(taskRespondList);

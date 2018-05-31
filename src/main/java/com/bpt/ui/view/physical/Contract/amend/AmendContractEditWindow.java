@@ -74,6 +74,12 @@ public class AmendContractEditWindow extends Window{
 	private TextArea additionalRemarksValue;
 	private TextField signerValue;
 	private Label signerLabel;
+	private TextField contractLanguageValue;
+	private Label contractLanguageLabel;
+	private TextField applicableLawValue;
+	private Label applicableLawLabel;
+	private TextField arbitrationPlaceValue;
+	private Label arbitrationPlaceLabel;
 	private TextArea strategyValue;
 	private ComboBox PaymentTermsValue;
 	private ComboBox TeamValue;
@@ -208,13 +214,17 @@ public class AmendContractEditWindow extends Window{
 			contract.setAdditionalRemarks(null);
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
-		
+		//
 		if(signerValue.getValue()==null || signerValue.getValue().equals("")) {
 			contract.setSigner(null);
 		}else {
 			contract.setSigner(signerValue.getValue());
 		}
-		
+		//
+		contract.setContractLanguage(contractLanguageValue.isEmpty()?null:contractLanguageValue.getValue());
+		contract.setApplicableLaw(applicableLawValue.isEmpty()?null:applicableLawValue.getValue());
+		contract.setArbitrationPlace(arbitrationPlaceValue.isEmpty()?null:arbitrationPlaceValue.getValue());
+		//
 		if (OperationUserValue.getValue() != null)
 			contract.setOperationUserId((User) OperationUserValue.getValue());
 
@@ -275,7 +285,7 @@ public class AmendContractEditWindow extends Window{
 	}
 	
 	public GridLayout buildGrid(){
-		GridLayout grid=new GridLayout(6, 11);
+		GridLayout grid=new GridLayout(6, 12);
 		grid.setSpacing(true);
 		grid.addStyleName("erp-form");
 		// ****************************** Line 1 *****************************
@@ -567,6 +577,19 @@ public class AmendContractEditWindow extends Window{
 		signerLabel = new Label(StringConstants.SIGNER);
 		signerLabel.addStyleName("erp-form-label");
 		signerValue = new TextField();
+		//
+		contractLanguageLabel = new Label(StringConstants.CONTRACT_LANGUAGE);
+		contractLanguageLabel.addStyleName("erp-form-label");
+		contractLanguageValue = new TextField();
+		//
+		applicableLawLabel = new Label(StringConstants.APPLICABLE_LAW);
+		applicableLawLabel.addStyleName("erp-form-label");
+		applicableLawValue = new TextField();
+
+		//
+		arbitrationPlaceLabel = new Label(StringConstants.ARBITRATION_PLACE);
+		arbitrationPlaceLabel.addStyleName("erp-form-label");
+		arbitrationPlaceValue = new TextField();
 
 		grid.addComponent(ContractReference, 0, 0);
 		grid.addComponent(ContractRefValue, 1, 0);
@@ -612,6 +635,12 @@ public class AmendContractEditWindow extends Window{
 		grid.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 		grid.addComponent(signerLabel, 0, 10);
 		grid.addComponent(signerValue, 1, 10);
+		grid.addComponent(contractLanguageLabel, 2, 10);
+		grid.addComponent(contractLanguageValue, 3, 10);
+		grid.addComponent(applicableLawLabel, 4, 10);
+		grid.addComponent(applicableLawValue, 5, 10);
+		grid.addComponent(arbitrationPlaceLabel, 0, 11);
+		grid.addComponent(arbitrationPlaceValue, 1, 11);
 		return grid;
 	}
 	
@@ -740,6 +769,15 @@ public class AmendContractEditWindow extends Window{
 		
 		if(contract.getSigner()!=null && !contract.getSigner().equals(""))
 			signerValue.setValue(contract.getSigner());
+		
+		if(contract.getContractLanguage()!=null && !contract.getContractLanguage().equals(""))
+			contractLanguageValue.setValue(contract.getContractLanguage());
+		
+		if(contract.getApplicableLaw()!=null && !contract.getApplicableLaw().equals(""))
+			applicableLawValue.setValue(contract.getApplicableLaw());
+		
+		if(contract.getArbitrationPlace()!=null && !contract.getArbitrationPlace().equals(""))
+			arbitrationPlaceValue.setValue(contract.getArbitrationPlace());
 	}
 	
 	
@@ -811,14 +849,15 @@ public class AmendContractEditWindow extends Window{
 			}
 			if(TeamValue.getValue()!=null) {
 				CompanyTeam companyTeam= (com.bpt.entity.CompanyTeam) TeamValue.getValue();
-				if(companyTeam.getCostCenterCode().equals("1010406")) {
-					signerValue.setVisible(true);
-					signerLabel.setVisible(true);
-				}else {
-					signerValue.clear();
-					signerValue.setVisible(false);
-					signerLabel.setVisible(false);
-				}
+				boolean isVisible = companyTeam.getCostCenterCode().equals("1010406");
+				signerValue.setVisible(isVisible);
+				signerLabel.setVisible(isVisible);
+				contractLanguageValue.setVisible(isVisible);
+				contractLanguageLabel.setVisible(isVisible);
+				applicableLawValue.setVisible(isVisible);
+				applicableLawLabel.setVisible(isVisible);
+				arbitrationPlaceValue.setVisible(isVisible);
+				arbitrationPlaceLabel.setVisible(isVisible);				
 			}
 		});
 
