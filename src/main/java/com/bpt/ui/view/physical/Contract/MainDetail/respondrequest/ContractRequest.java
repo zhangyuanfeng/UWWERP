@@ -54,7 +54,7 @@ public class ContractRequest {
 
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		//System.out.println(sql);
+		System.out.println(sql);
 		return query.query(sql, rm);
 
 	}
@@ -253,6 +253,12 @@ public class ContractRequest {
 		}
 		if (contractRespond.getOfferToDate() != null) {
 			sql = sql + " and DATE(c.offer_date) <= DATE('" + sdf.format(contractRespond.getOfferToDate()) + "')";
+		}
+		if (contractRespond.getFromContractDate() != null) {
+			sql = sql + " and DATE(c.contract_date) >= DATE('" + sdf.format(contractRespond.getFromContractDate()) + "')";
+		}
+		if (contractRespond.getToContractDate() != null) {
+			sql = sql + " and DATE(c.contract_date) <= DATE('" + sdf.format(contractRespond.getToContractDate()) + "')";
 		}
 		
 		return sql;

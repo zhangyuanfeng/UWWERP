@@ -68,12 +68,12 @@ public class ContractSummaryItemView extends CustomComponent {
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	private MainMenu mainMenu;
 
-	public ContractSummaryItemView(String caption, Item role, Date fromCreateTime, Date toCreateTime) {
+	public ContractSummaryItemView(String caption, Item role, Date fromContractDate, Date toContractDate) {
 		setCaption(caption);
 		contractRespond.setCurrentUserId(getCurrentUser().getId());
 		contractRespond.setRoleName(role.getName());
-		contractRespond.setCreateFromDate(fromCreateTime);
-		contractRespond.setCreateToDate(toCreateTime);
+		contractRespond.setFromContractDate(fromContractDate);
+		contractRespond.setToContractDate(toContractDate);
 	}
 
 	@PostConstruct

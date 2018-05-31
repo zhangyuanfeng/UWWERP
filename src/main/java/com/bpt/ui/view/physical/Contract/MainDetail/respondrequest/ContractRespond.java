@@ -86,8 +86,28 @@ public class ContractRespond {
 	private Integer companyTeamId;
 
 	private Integer currentUserId;
-	
+
 	private String paymentTerm;
+
+	private Date fromContractDate;
+
+	private Date toContractDate;
+
+	public Date getFromContractDate() {
+		return fromContractDate;
+	}
+
+	public void setFromContractDate(Date fromContractDate) {
+		this.fromContractDate = fromContractDate;
+	}
+
+	public Date getToContractDate() {
+		return toContractDate;
+	}
+
+	public void setToContractDate(Date toContractDate) {
+		this.toContractDate = toContractDate;
+	}
 
 	public Integer getCurrentUserId() {
 		return currentUserId;
