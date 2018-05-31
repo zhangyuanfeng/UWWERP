@@ -55,18 +55,18 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private LCService lcService;
-	
+
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	/**
 	 * 列名
 	 */
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	
+
 	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 
 	private ErpIndexedContainer container;
-	
+
 	/**
 	 * 数据集合
 	 */
@@ -98,18 +98,18 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
+
 	/**
 	 * 查询和处理数据
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		String sql = reportService.getSQL(fileName);
-		
+
 		datas = reportService.findMapObjBySQL(sql);
-		
+
 		// 处理数据 获得所有列名
-//		tabsMap.put("LC_NO", String.class.getName());
+		// tabsMap.put("LC_NO", String.class.getName());
 		tabsMap.put("RESOURCE", String.class.getName());
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("LC_DATE", Date.class.getName());
@@ -117,7 +117,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		tabsMap.put("PRESENTATION", String.class.getName());
 		tabsMap.put("DHL", String.class.getName());
 		tabsMap.put("OTHER", String.class.getName());
-		
+
 		headerEndatas.put("RESOURCE", "Resource no.");
 		headerEndatas.put("CUSTOMER", "Customer");
 		headerEndatas.put("LC_DATE", "收证日期");
@@ -125,8 +125,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		headerEndatas.put("PRESENTATION", "交单情况");
 		headerEndatas.put("DHL", "DHL NO.");
 		headerEndatas.put("OTHER", "Others");
-		
-		
+
 	}
 
 	/**
@@ -172,20 +171,16 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
-					com.vaadin.v7.data.Item item = event.getItem();
-					String reference = (String) item.getItemProperty("RESOURCE").getValue();
-					String customer = (String) item.getItemProperty("CUSTOMER").getValue();
-					for(Map<String, Object> data:datas){
-						if(data.get("RESOURCE").toString().equalsIgnoreCase(reference)&&data.get("CUSTOMER").toString().equalsIgnoreCase(customer)){
-							String lcReference = data.get("LC_NO").toString();
-							Letterofcredit lc = lcService.findByLcReference(lcReference);
-							UpdateLCPresent window = new UpdateLCPresent(context);;
-							window.initDate(lc);
-							window.intiReport(ExportLCPresentView.this);
-							UI.getCurrent().addWindow(window);
-							break;
-						}
-					}
+					Map<String, Object> data = datas.get(Integer.parseInt(event.getItemId().toString()));
+
+					String lcReference = data.get("LC_NO").toString();
+					Letterofcredit lc = lcService.findByLcReference(lcReference);
+					UpdateLCPresent window = new UpdateLCPresent(context);
+					
+					window.initDate(lc);
+					window.intiReport(ExportLCPresentView.this);
+					UI.getCurrent().addWindow(window);
+
 				}
 
 			}
@@ -204,7 +199,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		
+
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
@@ -213,12 +208,12 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		return filterTable;
 	}
 
-	public void refresh(){
+	public void refresh() {
 		container.removeAllItems();
 		datas = reportService.findMapObjBySQL(reportService.getSQL(StringConstants.EXPORTLC_PRESENT_Query));
 		container.addAll(datas);
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 
