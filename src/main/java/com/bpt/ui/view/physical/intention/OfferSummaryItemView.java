@@ -86,12 +86,12 @@ public class OfferSummaryItemView extends CustomComponent {
 
 	private OfferRequest offerRequest = new OfferRequest();
 
-	public OfferSummaryItemView(String caption, Item role, Date fromCreateTime, Date toCreateTime) {
+	public OfferSummaryItemView(String caption, Item role, Date fromOfferDate, Date toOfferDate) {
 		setCaption(caption);
 		offerRequest.setCurrentUserId(getCurrentUser().getId());
 		offerRequest.setRoleName(role.getName());
-		offerRequest.setFromCreateTime(fromCreateTime);
-		offerRequest.setToCreateTime(toCreateTime);
+		offerRequest.setFromOfferDate(fromOfferDate);
+		offerRequest.setToOfferDate(toOfferDate);
 	}
 
 	private User getCurrentUser() {

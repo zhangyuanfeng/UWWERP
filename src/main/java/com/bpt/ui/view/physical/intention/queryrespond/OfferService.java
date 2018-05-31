@@ -146,6 +146,14 @@ public class OfferService {
 			sql += " and DATE(c.create_time) <= DATE('" + dateFormat.format(offerRequest.getToCreateTime()) + "')";
 		}
 		
+		if(offerRequest.getFromOfferDate()!=null) {
+			sql += " and DATE(c.offer_date) >= DATE('" + dateFormat.format(offerRequest.getFromOfferDate()) + "')";
+		}
+		
+		if(offerRequest.getToOfferDate()!=null) {
+			sql += " and DATE(c.offer_date) <= DATE('" + dateFormat.format(offerRequest.getToOfferDate()) + "')";
+		}
+		
 		sql = sql + " ORDER BY c.create_time DESC";
 
 		RowMapper<OfferResponse> rm = new BeanPropertyRowMapper<>(OfferResponse.class);

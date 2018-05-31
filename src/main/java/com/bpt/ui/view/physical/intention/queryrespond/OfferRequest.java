@@ -34,6 +34,10 @@ public class OfferRequest {
 	// 意向日期
 	private Date offerDate;
 
+	private Date fromOfferDate;
+
+	private Date toOfferDate;
+
 	private Date fromDate;
 
 	private Date toDate;
@@ -53,6 +57,22 @@ public class OfferRequest {
 	private Integer companyTeamId;
 
 	private Integer currentUserId;
+
+	public Date getFromOfferDate() {
+		return fromOfferDate;
+	}
+
+	public void setFromOfferDate(Date fromOfferDate) {
+		this.fromOfferDate = fromOfferDate;
+	}
+
+	public Date getToOfferDate() {
+		return toOfferDate;
+	}
+
+	public void setToOfferDate(Date toOfferDate) {
+		this.toOfferDate = toOfferDate;
+	}
 
 	public Integer getCurrentUserId() {
 		return currentUserId;
