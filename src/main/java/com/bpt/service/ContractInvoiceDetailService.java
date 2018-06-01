@@ -242,6 +242,10 @@ public class ContractInvoiceDetailService {
 
 		return contractInvoiceDetailRepository.findByContractAndInvoiceAndNotStatus(contractId, invoiceRef, statusIds);
 	}
+	
+	public List<ContractInvoice> findByContractAndNotStatus(String contractId, Set<Integer> statusIds){
+		return contractInvoiceDetailRepository.findByContractAndNotStatus(contractId, statusIds);
+	}
 
 	public List<ContractInvoice> findByContractAndNoticeDebetAndNotStatus(String contractId, String noticeDebetRef) {
 		if (StringUtils.isTrimEmpty(contractId) && StringUtils.isTrimEmpty(noticeDebetRef)) {

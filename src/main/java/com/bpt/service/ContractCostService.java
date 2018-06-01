@@ -104,6 +104,11 @@ public class ContractCostService {
 
 		return contractCostRepository.findByContract(contract);
 	}
+	
+
+	public List<ContractCost> findByContractAndStatusNot(Contract contract, Item status){
+		return contractCostRepository.findByContractAndStatusNot(contract, status);
+	}
 
 	public ContractCost save(ContractCost contract) {
 		return contractCostRepository.save(contract);
