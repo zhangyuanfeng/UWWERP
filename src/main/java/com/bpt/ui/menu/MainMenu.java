@@ -135,7 +135,7 @@ public final class MainMenu extends CustomComponent {
 
 		MainUI.getEventBus().register(this);
 
-		//存到到UI中，部分界面查询数据可以将它作为条件。
+		// 存到到UI中，部分界面查询数据可以将它作为条件。
 		UI.getCurrent().setData(this);
 	}
 
@@ -517,10 +517,22 @@ public final class MainMenu extends CustomComponent {
 	}
 
 	public Integer getCompanyTeamId() {
-		if(companyTeam!=null)
+		if (companyTeam != null)
 			return companyTeam.getId();
 		else
 			return null;
+	}
+
+	public String getCompanyTeamName() {
+		if (companyTeam != null)
+			return companyTeam.getName();
+		return "";
+	}
+
+	public String getCommodityGroupName() {
+		if (commodityGroup != null)
+			return commodityGroup.getName();
+		return "";
 	}
 
 	public Integer getCommodityGroupId() {
