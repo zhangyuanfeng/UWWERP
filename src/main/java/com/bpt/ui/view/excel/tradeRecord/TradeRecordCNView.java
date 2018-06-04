@@ -199,7 +199,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.BL_POOL;
+		return "Trade Record CN";
 	}
 
 	@Override

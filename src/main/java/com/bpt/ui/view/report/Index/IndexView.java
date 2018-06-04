@@ -32,6 +32,7 @@ import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
@@ -326,7 +327,7 @@ public class IndexView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getParentViewName() {
-		return ReportView.REPORT_VIEW;
+		return ExcelView.EXCEL_VIEW;
 	}
 
 	public IndexReportRespond getIndexReportRespond() {

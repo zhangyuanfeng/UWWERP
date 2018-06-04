@@ -279,7 +279,7 @@ public class TsiSwapManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Market data list";
+		return "Tsi Swap Manage";
 	}
 
 	@Override

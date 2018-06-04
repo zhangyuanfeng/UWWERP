@@ -18,6 +18,7 @@ import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.ReportView;
+import com.bpt.ui.view.report.export.ErpPagedFilterTablesExport;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.ui.view.report.export.TablesExport;
 import com.constant.StringConstants;
@@ -64,7 +65,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 	 */
 	private List<Map<String, Object>> datasSell = null;
 
-	private TableExport tableExport;
+	private ErpPagedFilterTablesExport tableExport;
 
 	@PostConstruct
 	public void OperationView() {
@@ -178,9 +179,10 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 		pagedFilterTables.add(pagedFilterTableBuy);
 		pagedFilterTables.add(pagedFilterTableSell);
 
-		tableExport = context.getBean(TableExport.class);
+		tableExport = context.getBean(ErpPagedFilterTablesExport.class);
 
 		tableExport.initData(tableNames, pagedFilterTables);
+		
 
 		FileDownloader xlsxDownloader = new FileDownloader(
 				new StreamResource(tableExport, "WeeklySummary_Report.xlsx"));

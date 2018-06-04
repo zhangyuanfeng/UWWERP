@@ -26,13 +26,10 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.tepi.filtertable.paged.PagedFilterTable;
-
-import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.ui.Table;
 
 @SuppressWarnings("serial")
 @Component
@@ -40,9 +37,9 @@ import com.vaadin.v7.data.util.IndexedContainer;
 public class TablesExport implements StreamSource {
 
 	private List<String> tableNames;
-	private List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables;
+	private List<Table> pagedFilterTables;
 
-	public void initData(List<String> tableNames, List<ErpPagedFilterTable<IndexedContainer>> pagedFilterTables) {
+	public void initData(List<String> tableNames, List<Table> pagedFilterTables) {
 		this.tableNames = tableNames;
 		this.pagedFilterTables = pagedFilterTables;
 	}
@@ -62,7 +59,7 @@ public class TablesExport implements StreamSource {
 			Map<String, Integer> nameMap = new HashMap<String, Integer>();
 
 			int index = 0;
-			for (PagedFilterTable<IndexedContainer> pagedFilterTable : pagedFilterTables) {
+			for (Table pagedFilterTable : pagedFilterTables) {
 
 				if (pagedFilterTable == null) {
 					index++;

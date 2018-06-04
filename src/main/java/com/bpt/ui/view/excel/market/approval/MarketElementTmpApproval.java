@@ -79,7 +79,7 @@ public class MarketElementTmpApproval extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Approval Market Element Book";
+		return "Market Element Approval";
 	}
 
 	@Override

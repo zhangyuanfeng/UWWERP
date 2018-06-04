@@ -226,7 +226,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.BL_POOL;
+		return "Trade Record US";
 	}
 
 	@Override
