@@ -3,6 +3,7 @@ package com.bpt.ui.view.manage.commodity.commodity.edit.typical;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
@@ -43,7 +44,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		initEvent();
 	}
 
-	public void initUI(){
+	public void initUI() {
 		center();
 		setModal(true);
 
@@ -56,7 +57,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		mianLayout.setMargin(true);
 		mianLayout.setSpacing(true);
 		panel.setContent(mianLayout);
-		//表格
+		// 表格
 		GridLayout gridLayout = buildGrid();
 		// 提交按钮
 		submit = new Button(StringConstants.SUBMIT);
@@ -66,7 +67,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		mianLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
 
-	public GridLayout buildGrid(){
+	public GridLayout buildGrid() {
 		// 用于放置字段的表单布局
 		GridLayout gridLayout = new GridLayout(1, 2);
 		gridLayout.addStyleName("erp-form");
@@ -77,7 +78,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		priceComponentComboBox.addStyleName("erp-form-control");
 		priceComponentComboBox.setRequired(true);
 		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
-		priceComponentContainer= new BeanItemContainer<PriceIndex>(PriceIndex.class);
+		priceComponentContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		priceComponentComboBox.setContainerDataSource(priceComponentContainer);
 		priceComponentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceComponentComboBox.setItemCaptionPropertyId("componentCode");
@@ -87,28 +88,30 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		standardValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Standard Value is a BigDecimal and has 1-3 decimal places."));
+		standardValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Standard Value is a BigDecimal and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 
 		maxValue = new TextField(StringConstants.MAX_VALUE);
 		maxValue.addStyleName("erp-form-control");
 		maxValue.setRequired(true);
-		//maxValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		//maxValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The maxValue Value is a BigDecimal and has 1-3 decimal places."));
+		// maxValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+		// maxValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The
+		// maxValue Value is a BigDecimal and has 1-3 decimal places."));
 		maxValue.setImmediate(true);
 
 		minValue = new TextField(StringConstants.MIN_VALUE);
 		minValue.addStyleName("erp-form-control");
 		minValue.setRequired(true);
-		//minValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		//minValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The minValue Value is a BigDecimal and has 1-3 decimal places."));
+		// minValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+		// minValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The
+		// minValue Value is a BigDecimal and has 1-3 decimal places."));
 		minValue.setImmediate(true);
 
-		gridLayout.addComponents(priceComponentComboBox,standardValue,maxValue,minValue);
+		gridLayout.addComponents(priceComponentComboBox, standardValue, maxValue, minValue);
 
-		return gridLayout;		
+		return gridLayout;
 	}
-
 
 	public SaveTypicalValuePresenter getPresenter() {
 		return presenter;
@@ -162,18 +165,23 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 			if (typicalValue == null) { // 新增
 				CommodityTypicalValue commodityTypicalValue = new CommodityTypicalValue();
 				commodityTypicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
-				commodityTypicalValue.setStandardValue(standardValue.getValue());
-				commodityTypicalValue.setMaxValue(maxValue.getValue());
-				commodityTypicalValue.setMinValue(minValue.getValue());
-				presenter.save(commodityTypicalValue);	
-			}else{ // 修改
+				if (!ObjectUtils.isEmpty(standardValue.getValue()))
+					commodityTypicalValue.setStandardValue(standardValue.getValue());
+				if (!ObjectUtils.isEmpty(maxValue.getValue()))
+					commodityTypicalValue.setMaxValue(maxValue.getValue());
+				if (!ObjectUtils.isEmpty(minValue.getValue()))
+					commodityTypicalValue.setMinValue(minValue.getValue());
+				presenter.save(commodityTypicalValue);
+			} else { // 修改
 				typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
-				typicalValue.setStandardValue(standardValue.getValue());
-				typicalValue.setMaxValue(maxValue.getValue());
-				typicalValue.setMinValue(minValue.getValue());
-				presenter.save(typicalValue);	
+				if (!ObjectUtils.isEmpty(standardValue.getValue()))
+					typicalValue.setStandardValue(standardValue.getValue());
+				if (!ObjectUtils.isEmpty(maxValue.getValue()))
+					typicalValue.setMaxValue(maxValue.getValue());
+				if (!ObjectUtils.isEmpty(minValue.getValue()))
+					typicalValue.setMinValue(minValue.getValue());
+				presenter.save(typicalValue);
 			}
-
 
 		});
 	}
@@ -199,11 +207,11 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		minValue.setValue(min);
 	}
 
-	public void showInfo(String info){
+	public void showInfo(String info) {
 		NotificationUtil.show(info);
 	}
 
-	public void submitAfter(){
+	public void submitAfter() {
 		close();
 		CommodityInfoView commodityInfoView = (CommodityInfoView) UI.getCurrent().getNavigator().getCurrentView();
 		commodityInfoView.getPresenter().updateTypicalValueList();
@@ -212,7 +220,5 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	public void submitEnable() {
 		submit.setEnabled(true);
 	}
-
-
 
 }
