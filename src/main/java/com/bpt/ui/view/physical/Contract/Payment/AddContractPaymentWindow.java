@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
@@ -35,7 +36,6 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
@@ -58,6 +58,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -65,33 +66,33 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddContractPaymentWindow extends Window implements PaymentSelect {
@@ -174,7 +175,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private TaskService taskService;
 	@Autowired
 	private ActivityControlService activityControlService;
-	
+
 	private List<Letterofcredit> lcValueList = new Vector();
 
 	public AddContractPaymentWindow(@Autowired ApplicationContext context, PaymentRefresh paymentRefresh) {
@@ -319,9 +320,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
-		//PaymentTerms.setVisible(false);
+		// PaymentTerms.setVisible(false);
 		PaymentTermsValue = new ComboBox();
-		//PaymentTermsValue.setVisible(false);
+		// PaymentTermsValue.setVisible(false);
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -335,15 +336,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentTermsValue.setRequiredError("Payment Term can not be null");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
-		
-		PaymentTermsValue.addValueChangeListener(e->{
+
+		PaymentTermsValue.addValueChangeListener(e -> {
 			Item paymentTerm = (Item) PaymentTermsValue.getValue();
-			if(paymentTerm.getId()!=ItemConstants.ITEM_PAYMENT_TT&&LCValue.getValue()==null){
+			if (paymentTerm.getId() != ItemConstants.ITEM_PAYMENT_TT && LCValue.getValue() == null) {
 				if (lcValueList.size() > 0)
 					LCValue.select(lcValueList.get(0));
 			}
 		});
-
 
 		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDateValue = new DateField();
@@ -552,7 +552,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							} catch (Exception e) {
 								NotificationUtil.error(e.getMessage());
 								return null;
-							}							
+							}
 						}
 					};
 					fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
@@ -827,7 +827,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
 			}
-			
+
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
@@ -936,19 +936,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				costCenterCode = contract.getCostCenter().getCostCenterCode();
 				profitCenter = contract.getProfitCenter();
 			}
-			
+
 			String flowName = "";
-			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-						"LCPaymentConfirm");
+			if (contractPayment.getPaymentTerm() != null
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
-				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-						"TTPaymentConfirm");
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
 			}
 
 			processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
 					.latestVersion().singleResult();
-			
+
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", costCenterCode);
 			variables.put("eventType", "Payment");
@@ -1123,33 +1122,34 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
 			for (Task task : taskList) {
 				Boolean resubmit = true;
-				if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()==ItemConstants.ITEM_PAYMENT_TT) {
-					if(task.getProcessDefinitionId().equals("TTPaymentConfirm")){
+				if (contractPayment.getPaymentTerm() != null
+						&& contractPayment.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_TT) {
+					if (task.getProcessDefinitionId().equals("TTPaymentConfirm")) {
 						resubmit = true;
-					}else{
+					} else {
 						resubmit = false;
 					}
-				}else{
-					if(task.getProcessDefinitionId().equals("TTPaymentConfirm")){
+				} else {
+					if (task.getProcessDefinitionId().equals("TTPaymentConfirm")) {
 						resubmit = false;
-					}else{
+					} else {
 						resubmit = true;
 					}
 				}
-				
-				if(resubmit){
+
+				if (resubmit) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
 					taskService.setVariables(task.getId(), processInsteanceVariables);
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
-				}else{
+				} else {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "Delete");
 					taskService.setVariables(task.getId(), processInsteanceVariables);
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
-					
+
 					ProcessDefinition processDefintition;
 
 					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
@@ -1173,19 +1173,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						costCenterCode = contract.getCostCenter().getCostCenterCode();
 						profitCenter = contract.getProfitCenter();
 					}
-					
+
 					String flowName = "";
-					if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-								"LCPaymentConfirm");
+					if (contractPayment.getPaymentTerm() != null
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 					} else {
-						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-								"TTPaymentConfirm");
+						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
 					}
-					
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey(flowName).latestVersion().singleResult();
-				
+
+					processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
+							.latestVersion().singleResult();
+
 					Map<String, String> variables = new HashMap<String, String>();
 					variables.put("costCenter", costCenterCode);
 					variables.put("contractOperator", contract.getOperationUserId().getUserid());
@@ -1236,25 +1235,23 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			} else {
 				profitCenter = contract.getProfitCenter();
 			}
-			
+
 			String flowName = "";
-			if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId()!=ItemConstants.ITEM_PAYMENT_TT) {
-				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-						"LCPaymentConfirm");
+			if (contractPayment.getPaymentTerm() != null
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
-				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter,
-						"TTPaymentConfirm");
+				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
 			}
-			
+
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey(flowName).latestVersion().singleResult();
 			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
-				if (contract == null || contract.getCostCenter() == null){
+				if (contract == null || contract.getCostCenter() == null) {
 					variables.put("costCenter", "");
 					variables.put("contractOperator", contract.getOperationUserId().getUserid());
-				}
-				else{
+				} else {
 					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 					variables.put("contractOperator", contract.getOperationUserId().getUserid());
 				}
@@ -1306,8 +1303,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		} catch (Exception e) {
 			NotificationUtil.error(e.getMessage());
 		}
-
-		
 
 	}
 
@@ -1395,10 +1390,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		}
 
-		if(contractPayment.getLc()!=null&&!lcValueList.contains(contractPayment.getLc())){
+		if (contractPayment.getLc() != null && !lcValueList.contains(contractPayment.getLc())) {
 			lcValueList.add(contractPayment.getLc());
 		}
-		
+
 		lcValueContainer.removeAllItems();
 		lcValueContainer.addAll(lcValueList);
 
@@ -1553,7 +1548,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
 			amount = amount.add(paymentDetail.getAmount());
 			contractInvoiceContainer.addBean(paymentDetail);
-			
+
 			if (paymentDetail.getPaymentDueDate() != null) {
 				if (paymentDueDate == null) {
 					paymentDueDate = paymentDetail.getPaymentDueDate();
@@ -1575,7 +1570,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// CounterpartyValue.clear();
 			// estimatePaymentDateValue.clear();
 		}
-		
+
 		Date paymentDueDate = estimatePaymentDateValue.getValue();
 
 		Set<Integer> existSet = new HashSet<Integer>();
@@ -1712,7 +1707,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				j++;
 			}
 		}
-		
+
 		estimatePaymentDateValue.setValue(paymentDueDate);
 
 		// table.setPageLength(table.getItemIds().size());
@@ -1721,6 +1716,48 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		lcValueContainer.removeAllItems();
 		lcValueContainer.addAll(lcValueList);
+
+		copyFileFromInvoiceToPayment(dtailList);
+	}
+
+	/**
+	 * 将发票的附件复制到付款附件中
+	 * 
+	 * @param dtailList
+	 */
+	private void copyFileFromInvoiceToPayment(List<ContractPaymentDetail> dtailList) {
+		for (ContractPaymentDetail contractPaymentDetail : dtailList) {
+			// 查询出发票的附件
+			List<ContractEventFile> contractEventFiles = contractEventFileService
+					.findByEventLinkTypeAndEventLinkId("Invoice", contractPaymentDetail.getContractInvoice().getId());
+			// 将每个附件复制给付款
+			for (ContractEventFile contractEventFile : contractEventFiles) {
+				try {
+					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+					ftpService.retrieveFile("EventFile", contractEventFile.getFileLocation(), outputStream);
+
+					ContractEventFile newFile = new ContractEventFile();
+					newFile.setFileName(contractEventFile.getFileName());
+					newFile.setFileLocation(UUID.randomUUID().toString() + "."
+							+ FileUtil.getExtensionName(contractEventFile.getFileName()));
+					newFile.setUploadTime(new Date());
+					newFile.setEventLinkType("Payment");
+					newFile.setUpLoadUser(getCurrentUser());
+					// 添加到set中
+					contractEventFileList.add(newFile);
+					// 添加到Map中
+					contractEventFileMap.put(newFile, outputStream.toByteArray());
+
+				} catch (Exception e) {
+					// e.printStackTrace();
+					NotificationUtil.error("Error:copy the file from invoice to payment." + e.getMessage());
+				}
+			}
+		}
+
+		// 刷新附件表格
+		paymentEventFileContainer.removeAllItems();
+		paymentEventFileContainer.addAll(contractEventFileList);
 	}
 
 	// 提交后关闭

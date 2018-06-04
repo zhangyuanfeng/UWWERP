@@ -158,6 +158,11 @@ public class ContractEventFile implements Serializable, BaseEntity {
 				return false;
 		} else if (!id.equals(other.id))
 			return false;
+		if (fileLocation == null) {
+			if (other.fileLocation != null)
+				return false;
+		} else if (!fileLocation.equals(other.fileLocation))
+			return false;
 		return true;
 	}
 
