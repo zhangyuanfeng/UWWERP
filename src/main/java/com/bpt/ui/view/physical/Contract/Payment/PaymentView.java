@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.ExtendedBaseView;
+import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Payment.search.PaymentSearch;
 import com.constant.ItemConstants;
@@ -113,6 +114,6 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 
 	@Override
 	public String getParentViewName() {
-		return PhysicalView.PHYSICAL_VIEW;
+		return FinanceView.FINANCE_VIEW;
 	}
 }
