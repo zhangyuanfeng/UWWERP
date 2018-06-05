@@ -86,8 +86,8 @@ public class SelectDebetInvoiceWindow extends Window {
 		// 查询条件(选择公司)
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ErpComboBox();
-		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
+				//companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
@@ -243,8 +243,8 @@ public class SelectDebetInvoiceWindow extends Window {
 			linesTypical[1] = id;
 			linesTypical[2] = invoiceRef;
 			linesTypical[3] = invoiceType;
-			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = counterParty;
+			linesTypical[4] = counterParty;
+			linesTypical[5] = invoiceDetail;
 			linesTypical[6] = paymentRole;
 			linesTypical[7] = amount;
 			linesTypical[8] = currency;
