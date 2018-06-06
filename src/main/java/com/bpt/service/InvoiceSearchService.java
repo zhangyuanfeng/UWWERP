@@ -41,7 +41,7 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN contract_cost cc on cc.id =cid.cost_id"
 				+ " LEFT JOIN contractresource as r on r.id = cc.contractresource_id"
 				+ " LEFT JOIN contractresource as cr on cr.id = r.counterparty_resource"
-				+ " LEFT JOIN contract as c on c.id = r.contract_id"
+				+ " LEFT JOIN contract as c on (c.id = r.contract_id or c.id = cc.contract_id)"
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "

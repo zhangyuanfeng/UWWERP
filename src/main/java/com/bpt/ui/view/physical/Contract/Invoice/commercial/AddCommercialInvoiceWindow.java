@@ -67,6 +67,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
@@ -102,6 +103,10 @@ import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 public class AddCommercialInvoiceWindow extends Window {
+	
+	private TextField contractNoValue;
+	private OptionGroup roleValue;
+	private ComboBox porfitCenterValue;
 
 	private ComboBox regardCounterpartyValue;
 
@@ -122,6 +127,7 @@ public class AddCommercialInvoiceWindow extends Window {
 	private Button save;
 	private Button submit;
 
+	private Contract contract;
 	private ContractInvoice contractInvoice;
 	private ContractCost contractCost;
 
@@ -270,6 +276,10 @@ public class AddCommercialInvoiceWindow extends Window {
 
 	private Boolean checkForm() {
 		try {
+			contractNoValue.validate();
+			roleValue.validate();
+			porfitCenterValue.validate();
+			
 			regardCounterpartyValue.validate();
 
 			invoiceRefValue.validate();
@@ -284,6 +294,11 @@ public class AddCommercialInvoiceWindow extends Window {
 			detailValue.validate();
 		} catch (InvalidValueException invalidValueException) {
 			NotificationUtil.show(invalidValueException.getMessage());
+			
+			contractNoValue.setValidationVisible(true);
+			roleValue.setValidationVisible(true);
+			porfitCenterValue.setValidationVisible(true);
+			
 			regardCounterpartyValue.setValidationVisible(true);
 
 			invoiceRefValue.setValidationVisible(true);
@@ -317,12 +332,104 @@ public class AddCommercialInvoiceWindow extends Window {
 		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.Invoice_Detail);
 
-		GridLayout mainInfo = new GridLayout(6, 4);
+		GridLayout mainInfo = new GridLayout(6, 5);
 		panel.addBodyContent(mainInfo);
 
 		mainInfo.setSpacing(true);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
+		
+		Label contractNo = new Label(StringConstants.Contract_No);
+		contractNo.addStyleName("erp-form-label");
+		contractNoValue = new TextField();
+		contractNoValue.addStyleName("erp-form-control");
+		contractNoValue.setRequired(true);
+		contractNoValue.setRequiredError(StringConstants.Contract_No + " can not be null.");
+		contractNoValue.addValueChangeListener(e -> {
+			try {
+				contractNoValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				contractNoValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+		contractNoValue.addBlurListener(e -> {
+			if (contractNoValue.isEnabled()) {
+				contract = null;
+
+				roleValue.setEnabled(true);
+				porfitCenterValue.setEnabled(true);
+				regardCounterpartyValue.setEnabled(true);
+
+				if (!StringUtils.isTrimEmpty(contractNoValue.getValue())) {
+					String contractId = contractNoValue.getValue().trim().toUpperCase();
+					contract = contractService.findByContractId(contractId);
+					if (contract != null) {
+						String msg = StringConstants.Contract_No + " already exists."
+								+ StringConstants.CONTRACT_BUY_SELL + ", " + StringConstants.ProfitCenter
+								+ " already exists too.";
+						NotificationUtil.show(msg);
+
+						roleValue.setValue(contract.getRoleId());
+						roleValue.setEnabled(false);
+
+						porfitCenterValue.setValue(contract.getProfitCenter());
+						porfitCenterValue.setEnabled(false);
+
+						regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+						regardCounterpartyValue.setEnabled(false);
+					}
+				}
+			}
+		});
+
+		Label role = new Label(StringConstants.CONTRACT_BUY_SELL);
+		role.addStyleName("erp-form-label");
+		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
+		roleValue.setRequired(true);
+		roleValue.setRequiredError(StringConstants.CONTRACT_BUY_SELL + " can not be null.");
+		ItemGroup roleValueGroup = itemGroupService.findByName(ItemGroupConst.Contract_Role);
+		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
+		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
+		roleValueContainer.addAll(roleValueList);
+		roleValue.setContainerDataSource(roleValueContainer);
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");
+		roleValue.addStyleName("horizontal");
+
+		Label porfitCenter = new Label(StringConstants.ProfitCenter);
+		porfitCenter.addStyleName("erp-form-label");
+		porfitCenterValue = new ComboBox();
+		porfitCenterValue.addStyleName("erp-form-control");
+		porfitCenterValue.setRequired(true);
+		porfitCenterValue.setRequiredError(StringConstants.ProfitCenter + " can not be null.");
+		CompanyDepartment psu = companyDepartmentService
+				.findByCompanyAndName(applicationConfiguration.getDefaultIntLE(), StringConstants.BUSS_DEPARTMENT);
+		List<CompanyTeam> priceCenterValueList = companyTeamService.findByDepartment(psu);
+		BeanItemContainer<CompanyTeam> priceCenterValueContainer = new BeanItemContainer<CompanyTeam>(
+				CompanyTeam.class);
+		priceCenterValueContainer.addAll(priceCenterValueList);
+		porfitCenterValue.setContainerDataSource(priceCenterValueContainer);
+		porfitCenterValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		porfitCenterValue.setItemCaptionPropertyId("name");
+		porfitCenterValue.setNullSelectionAllowed(false);
+		porfitCenterValue.addValueChangeListener(e -> {
+			try {
+				porfitCenterValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				porfitCenterValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 
 		//
 		Label regardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
@@ -547,38 +654,47 @@ public class AddCommercialInvoiceWindow extends Window {
 		costType.addStyleName("erp-form-label");
 		costTypeValue = new TextArea();
 		statusValue.addStyleName("erp-form-control");
+		
+		mainInfo.addComponent(contractNo, 0, 0);
+		mainInfo.addComponent(contractNoValue, 1, 0);
+		mainInfo.addComponent(role, 2, 0);
+		mainInfo.addComponent(roleValue, 3, 0);
+		mainInfo.addComponent(porfitCenter, 4, 0);
+		mainInfo.addComponent(porfitCenterValue, 5, 0);
 
-		mainInfo.addComponent(invoiceRef, 0, 0);
-		mainInfo.addComponent(invoiceRefValue, 1, 0);
-		mainInfo.addComponent(counterParty, 2, 0);
-		mainInfo.addComponent(counterpartyValue, 3, 0);
-		mainInfo.addComponent(paymentRole, 4, 0);
-		mainInfo.addComponent(paymentRoleValue, 5, 0);
+		mainInfo.addComponent(invoiceRef, 0, 1);
+		mainInfo.addComponent(invoiceRefValue, 1, 1);
+		mainInfo.addComponent(counterParty, 2, 1);
+		mainInfo.addComponent(counterpartyValue, 3, 1);
+		mainInfo.addComponent(paymentRole, 4, 1);
+		mainInfo.addComponent(paymentRoleValue, 5, 1);
 
-		mainInfo.addComponent(invoiceType, 0, 1);
-		mainInfo.addComponent(invoiceTypeValue, 1, 1);
-		mainInfo.addComponent(amount, 2, 1);
-		mainInfo.addComponent(amountValue, 3, 1);
-		mainInfo.addComponent(currency, 4, 1);
-		mainInfo.addComponent(currencyValue, 5, 1);
+		mainInfo.addComponent(invoiceType, 0, 2);
+		mainInfo.addComponent(invoiceTypeValue, 1, 2);
+		mainInfo.addComponent(amount, 2, 2);
+		mainInfo.addComponent(amountValue, 3, 2);
+		mainInfo.addComponent(currency, 4, 2);
+		mainInfo.addComponent(currencyValue, 5, 2);
 
-		mainInfo.addComponent(costType, 0, 2);
-		mainInfo.addComponent(costTypeValue, 1, 2);
-		mainInfo.addComponent(invoiceDate, 2, 2);
-		mainInfo.addComponent(invoiceDateValue, 3, 2);
-		mainInfo.addComponent(regardCounterparty, 4, 2);
-		mainInfo.addComponent(regardCounterpartyValue, 5, 2);
+		mainInfo.addComponent(costType, 0, 3);
+		mainInfo.addComponent(costTypeValue, 1, 3);
+		mainInfo.addComponent(invoiceDate, 2, 3);
+		mainInfo.addComponent(invoiceDateValue, 3, 3);
+		mainInfo.addComponent(regardCounterparty, 4, 3);
+		mainInfo.addComponent(regardCounterpartyValue, 5, 3);
 
-		mainInfo.addComponent(status, 0, 3);
-		mainInfo.addComponent(statusValue, 1, 3);
-		mainInfo.addComponent(detail, 2, 3);
-		mainInfo.addComponent(detailValue, 3, 3, 5, 3);
+		mainInfo.addComponent(status, 0, 4);
+		mainInfo.addComponent(statusValue, 1, 4);
+		mainInfo.addComponent(detail, 2, 4);
+		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
 
 		return panel;
 	}
 
-	public void initNewData() {
+	public void initNewData(Item role) {
 		contractInvoice = new ContractInvoice();
+		
+		roleValue.select(role);
 		
 		invoiceTypeValue.setValue(ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getName());
 		invoiceTypeValue.setEnabled(false);
@@ -596,7 +712,7 @@ public class AddCommercialInvoiceWindow extends Window {
 		}
 
 		/*
-		 * 不关联任何资源和合同，只增加Cost 和 Invoice. 
+		 * 不关联任何资源，只增加Cost 和 Invoice. 
 		 * Invoice Type 固定为Commercial Invoice. 
 		 * Cost Type 固定为 Others
 		 */
@@ -627,10 +743,53 @@ public class AddCommercialInvoiceWindow extends Window {
 		contractInvoice.setDetail(detailValue.getValue());
 
 		contractInvoice = contractInvoiceService.save(contractInvoice);
+		
+		if (contract == null) {
+			contract = new Contract();
+
+			String contractId = contractNoValue.getValue().trim().toUpperCase();
+			contract.setContractId(contractId);
+
+			contract.setRoleId((Item) roleValue.getValue());
+			contract.setProfitCenter((CompanyTeam) porfitCenterValue.getValue());
+			contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
+
+			CompanyTeam team = companyTeamService.findOne(24);
+			contract.setCostCenter(team);
+
+			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
+
+			contract.setTraderId(getCurrentUser());
+			contract.setOperationUserId(getCurrentUser());
+
+			contract.setCounterpartyId(counterparty);
+			contract.setInvoiceCounterpartyId(counterparty);
+			contract.setShipCounterpartyId(counterparty);
+
+			contract.setCreateBy(getCurrentUser());
+			contract.setCreateTime(new Date());
+			contract.setUpdateBy(getCurrentUser());
+			contract.setUpdateTime(new Date());
+
+			contract = contractService.save(contract);
+
+			ContractShipmentEvent createEvent = new ContractShipmentEvent();
+			createEvent.setContract(contract);
+			createEvent.setEventId(ItemEnum.getInstance().CONTRACT_CREATE.getItem());
+			createEvent.setEventName("Contract Create");
+			createEvent.setCreateBy(getCurrentUser());
+			createEvent.setEventTime(new Date());
+			createEvent.setParamenterUpdateNeed(1);
+
+			contractShipmentEventService.save(createEvent);
+		}
 
 		contractCost = new ContractCost();
+		
+		contractCost.setContract(contract);
 
-		contractCost.setPaymentTerm(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
+//		contractCost.setPaymentTerm(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
+		contractCost.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getItem());
 
 		contractCost.setCostType(ItemEnum.getInstance().OTHER_COST_TYPE_OTHERS.getItem());
 
@@ -668,6 +827,7 @@ public class AddCommercialInvoiceWindow extends Window {
 		}
 
 		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		contractShipmentEvent.setContract(contract);
 		Item docGenerate = new Item();
 		docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
 		contractShipmentEvent.setEventId(docGenerate);
