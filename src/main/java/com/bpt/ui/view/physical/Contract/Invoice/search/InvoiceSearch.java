@@ -476,6 +476,14 @@ public class InvoiceSearch extends CustomComponent {
 		addCommercialInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addCommercialInvoice);
 
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			updateData();
+		});
+		mainLayout.addComponent(refreshBtn);
+		
 		return mainLayout;
 	}
 
