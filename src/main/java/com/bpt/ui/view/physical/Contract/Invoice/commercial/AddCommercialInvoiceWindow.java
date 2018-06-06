@@ -108,7 +108,7 @@ public class AddCommercialInvoiceWindow extends Window {
 	private OptionGroup roleValue;
 	private ComboBox porfitCenterValue;
 
-	private ComboBox regardCounterpartyValue;
+//	private ComboBox regardCounterpartyValue;
 
 	private TextField invoiceRefValue;
 	private ErpComboBox counterpartyValue;
@@ -266,7 +266,8 @@ public class AddCommercialInvoiceWindow extends Window {
 
 			submitForm();
 
-			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Completed.getItem());
+//			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Completed.getItem());
+			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
@@ -280,7 +281,7 @@ public class AddCommercialInvoiceWindow extends Window {
 			roleValue.validate();
 			porfitCenterValue.validate();
 			
-			regardCounterpartyValue.validate();
+//			regardCounterpartyValue.validate();
 
 			invoiceRefValue.validate();
 			counterpartyValue.validate();
@@ -299,7 +300,7 @@ public class AddCommercialInvoiceWindow extends Window {
 			roleValue.setValidationVisible(true);
 			porfitCenterValue.setValidationVisible(true);
 			
-			regardCounterpartyValue.setValidationVisible(true);
+//			regardCounterpartyValue.setValidationVisible(true);
 
 			invoiceRefValue.setValidationVisible(true);
 			counterpartyValue.setValidationVisible(true);
@@ -363,7 +364,7 @@ public class AddCommercialInvoiceWindow extends Window {
 
 				roleValue.setEnabled(true);
 				porfitCenterValue.setEnabled(true);
-				regardCounterpartyValue.setEnabled(true);
+//				regardCounterpartyValue.setEnabled(true);
 
 				if (!StringUtils.isTrimEmpty(contractNoValue.getValue())) {
 					String contractId = contractNoValue.getValue().trim().toUpperCase();
@@ -430,8 +431,7 @@ public class AddCommercialInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
-		//
+/*
 		Label regardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
 		regardCounterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
@@ -463,7 +463,7 @@ public class AddCommercialInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
+*/
 		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRef.addStyleName("erp-form-label");
 		invoiceRefValue = new TextField();
@@ -680,13 +680,14 @@ public class AddCommercialInvoiceWindow extends Window {
 		mainInfo.addComponent(costTypeValue, 1, 3);
 		mainInfo.addComponent(invoiceDate, 2, 3);
 		mainInfo.addComponent(invoiceDateValue, 3, 3);
-		mainInfo.addComponent(regardCounterparty, 4, 3);
-		mainInfo.addComponent(regardCounterpartyValue, 5, 3);
+//		mainInfo.addComponent(regardCounterparty, 4, 3);
+//		mainInfo.addComponent(regardCounterpartyValue, 5, 3);
 
-		mainInfo.addComponent(status, 0, 4);
-		mainInfo.addComponent(statusValue, 1, 4);
-		mainInfo.addComponent(detail, 2, 4);
-		mainInfo.addComponent(detailValue, 3, 4, 5, 4);
+		mainInfo.addComponent(status, 4, 3);
+		mainInfo.addComponent(statusValue, 5, 3);
+		
+		mainInfo.addComponent(detail, 0, 4);
+		mainInfo.addComponent(detailValue, 1, 4, 5, 4);
 
 		return panel;
 	}
@@ -702,7 +703,7 @@ public class AddCommercialInvoiceWindow extends Window {
 		costTypeValue.setValue(ItemEnum.getInstance().OTHER_COST_TYPE_OTHERS.getName());
 		costTypeValue.setEnabled(false);
 		
-		statusValue.setValue(ItemEnum.getInstance().INV_STATUS_DRAFT.getName());
+		statusValue.setValue(ItemEnum.getInstance().INV_STATUS_Approved.getName());
 		statusValue.setEnabled(false);
 	}
 
