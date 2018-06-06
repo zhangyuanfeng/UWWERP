@@ -884,8 +884,8 @@ public class AddInvoiceWindow extends Window {
 		invoiceDate.addStyleName("erp-form-label");
 		invoiceDateValue = new DateField();
 		invoiceDateValue.addStyleName("erp-form-control");
-		invoiceTypeValue.setRequired(true);
-		invoiceTypeValue.setRequiredError(StringConstants.INVOICE_DATE + " can not be null.");
+		invoiceDateValue.setRequired(true);
+		invoiceDateValue.setRequiredError(StringConstants.INVOICE_DATE + " can not be null.");
 		invoiceDateValue.setDateFormat("yyyy-MM-dd");
 		invoiceDateValue.setValue(new Date());
 		invoiceDateValue.addValueChangeListener(e -> {
