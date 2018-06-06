@@ -380,8 +380,8 @@ public class AddCommercialInvoiceWindow extends Window {
 						porfitCenterValue.setValue(contract.getProfitCenter());
 						porfitCenterValue.setEnabled(false);
 
-						regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
-						regardCounterpartyValue.setEnabled(false);
+//						regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+//						regardCounterpartyValue.setEnabled(false);
 					}
 				}
 			}
@@ -752,7 +752,7 @@ public class AddCommercialInvoiceWindow extends Window {
 
 			contract.setRoleId((Item) roleValue.getValue());
 			contract.setProfitCenter((CompanyTeam) porfitCenterValue.getValue());
-			contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
+//			contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
 
 			CompanyTeam team = companyTeamService.findOne(24);
 			contract.setCostCenter(team);
