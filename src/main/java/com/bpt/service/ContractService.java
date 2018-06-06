@@ -45,6 +45,7 @@ import com.bpt.interfaces.api.LadingbillController;
 import com.bpt.interfaces.api.ResourceComponentController;
 import com.bpt.interfaces.api.ResourcePriceQpController;
 import com.bpt.repository.ContractRepository;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
@@ -144,7 +145,23 @@ public class ContractService {
 
 	@Transactional
 	public Contract save(Contract contract) {
+		if(contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Cancel.getStatus())) {
+			//合同取消时，取消相关的cost
+			cancelCost(contract);
+		}
+			
 		return contractRepository.save(contract);
+	}
+	
+	private void cancelCost(Contract contract) {
+		Item cancelStatus = ItemEnum.getInstance().COST_STATUS_CANCEL.getItem();
+		List<ContractCost> contractCosts = contractCostService.findByContract(contract);
+		for(ContractCost contractCost:contractCosts) {
+			if(!contractCost.getStatus().equals(cancelStatus)) {
+				contractCost.setStatus(cancelStatus);
+				contractCostService.save(contractCost);
+			}
+		}
 	}
 
 	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm, ContractStatus statusId) {
