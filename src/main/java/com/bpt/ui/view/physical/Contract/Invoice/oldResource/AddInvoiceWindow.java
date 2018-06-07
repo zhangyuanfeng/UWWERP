@@ -67,6 +67,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
@@ -231,8 +232,8 @@ public class AddInvoiceWindow extends Window {
 
 		initEvent();
 
-		// actionLayout.addComponent(save);
-		// actionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
+		actionLayout.addComponent(save);
+		actionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		actionLayout.addComponent(submit);
 		actionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
@@ -1047,8 +1048,8 @@ public class AddInvoiceWindow extends Window {
 			CompanyTeam team = companyTeamService.findOne(24);
 			contract.setCostCenter(team);
 
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractClose);
-			contract.setStatusId(status);
+//			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractClose);
+			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
 
 			contract.setTraderId(getCurrentUser());
 			contract.setOperationUserId(getCurrentUser());
@@ -1174,15 +1175,17 @@ public class AddInvoiceWindow extends Window {
 			contractEventFile.setEventLinkId(contractInvoice.getId());
 			fileList.add(contractEventFile);
 		}
-
-		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-		contractShipmentEvent.setContract(contract);
-		Item docGenerate = new Item();
-		docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-		contractShipmentEvent.setEventId(docGenerate);
-		contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-		contractShipmentEvent.setEventTime(new Date());
-		contractShipmentEventService.save(contractShipmentEvent, fileList);
+		
+		if (fileList.size() > 0) {
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+			contractShipmentEvent.setContract(contract);
+			Item docGenerate = new Item();
+			docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+			contractShipmentEvent.setEventId(docGenerate);
+			contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+			contractShipmentEvent.setEventTime(new Date());
+			contractShipmentEventService.save(contractShipmentEvent, fileList);
+		}
 	}
 
 	// 提交后关闭
