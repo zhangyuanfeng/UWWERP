@@ -1223,6 +1223,9 @@ public class ContractDetailMainView extends CustomComponent {
 		buildEditMainInfo();
 	}
 
+	/**
+	 * 合同只有在草稿状态（未开启审批流），被拒绝状态（有审批流但走到拒绝环节了）
+	 */
 	public void contactCancel() {
 		String invoiceMsg = "";
 		String paymentMsg = "";
@@ -1304,24 +1307,21 @@ public class ContractDetailMainView extends CustomComponent {
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 		}
 
-		for (Task task : taskList) {
-			Map<String, String> processInsteanceVariables = new HashMap<>();
-			processInsteanceVariables.put("RejectedAction", "Delete");
-			taskService.setVariables(task.getId(), processInsteanceVariables);
-			taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-			taskService.complete(task.getId());
+		if(!ObjectUtils.isEmpty(taskList)) {
+			//对于被拒绝状态的合同，存在审批流，根据流程图可知，此时只有一个任务，完成这个任务，流程就结束了
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+		}else {
+			//对于草稿状态无法通过流程修改状态只能手动处理一下了。			
+			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Cancel.getStatus());
+			contractService.save(contract);
 		}
-
-		if (taskList.size() == 0) {
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "Contract");
-			variables.put("eventAction", "Delete");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(contract.getId()).toString());
-			formService.submitStartFormData(processDefintition.getId(), variables);
-		}
-
+		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		for (Contractresource resource : resourceList) {
 			blResourceMappingService.cancelResource(resource);
