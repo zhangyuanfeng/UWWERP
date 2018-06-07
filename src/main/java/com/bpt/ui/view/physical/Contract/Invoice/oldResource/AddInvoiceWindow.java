@@ -1175,15 +1175,17 @@ public class AddInvoiceWindow extends Window {
 			contractEventFile.setEventLinkId(contractInvoice.getId());
 			fileList.add(contractEventFile);
 		}
-
-		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-		contractShipmentEvent.setContract(contract);
-		Item docGenerate = new Item();
-		docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-		contractShipmentEvent.setEventId(docGenerate);
-		contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-		contractShipmentEvent.setEventTime(new Date());
-		contractShipmentEventService.save(contractShipmentEvent, fileList);
+		
+		if (fileList.size() > 0) {
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+			contractShipmentEvent.setContract(contract);
+			Item docGenerate = new Item();
+			docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+			contractShipmentEvent.setEventId(docGenerate);
+			contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+			contractShipmentEvent.setEventTime(new Date());
+			contractShipmentEventService.save(contractShipmentEvent, fileList);
+		}
 	}
 
 	// 提交后关闭
