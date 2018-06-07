@@ -1232,9 +1232,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			for (ContractInvoice contractInvoice : invoiceList) {
 
-				if (contractInvoice.getInvoiceStatusId() != null && (contractInvoice.getInvoiceStatusId()
-						.getId() == ItemConstants.ITEM_INVOICE_CANCEL
-						|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED)) {
+				if (contractInvoice.getInvoiceStatusId() != null && contractInvoice.getInvoiceStatusId().getId()
+						== ItemConstants.ITEM_INVOICE_CANCEL) {
 					continue;
 				} else {
 					invoiceMsg = "Some of invoices related to the Contract have not been canceled or have not been completed and can not be canceled.";
@@ -1247,9 +1246,8 @@ public class ContractDetailMainView extends CustomComponent {
 		if (!ObjectUtils.isEmpty(paymentList)) {
 			for (ContractPayment contractPayment : paymentList) {
 
-				if (contractPayment.getPaymentStatus() != null && (contractPayment.getPaymentStatus()
-						.getId() == ItemConstants.ITEM_PAYMENT_CANCEL
-						|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_COMPLETED)) {
+				if (contractPayment.getPaymentStatus() != null && contractPayment.getPaymentStatus().getId()
+						== ItemConstants.ITEM_PAYMENT_CANCEL) {
 					continue;
 				} else {
 					paymentMsg = "Some of payments related to the Contract have not been canceled or have not been completed and can not be canceled.";
@@ -1321,7 +1319,6 @@ public class ContractDetailMainView extends CustomComponent {
 			variables.put("eventAction", "Delete");
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contract.getId()).toString());
-
 			formService.submitStartFormData(processDefintition.getId(), variables);
 		}
 

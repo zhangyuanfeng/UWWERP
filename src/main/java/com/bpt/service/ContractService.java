@@ -1,8 +1,12 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.transaction.Transactional;
 
@@ -27,7 +31,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.interfaces.api.BLResourceMappingController;
@@ -45,6 +48,7 @@ import com.bpt.interfaces.api.LadingbillController;
 import com.bpt.interfaces.api.ResourceComponentController;
 import com.bpt.interfaces.api.ResourcePriceQpController;
 import com.bpt.repository.ContractRepository;
+import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 
@@ -119,7 +123,7 @@ public class ContractService {
 	BPTSettings bptSettings;
 	@Autowired
 	private GlobalDataConfiguration globalDataConfiguration;
-	
+
 	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
 	}
@@ -144,7 +148,23 @@ public class ContractService {
 
 	@Transactional
 	public Contract save(Contract contract) {
+		if(contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Cancel.getStatus())) {
+			//合同取消时，取消相关的cost
+			cancelCost(contract);
+		}
+			
 		return contractRepository.save(contract);
+	}
+	
+	private void cancelCost(Contract contract) {
+		Item cancelStatus = ItemEnum.getInstance().COST_STATUS_CANCEL.getItem();
+		List<ContractCost> contractCosts = contractCostService.findByContract(contract);
+		for(ContractCost contractCost:contractCosts) {
+			if(!contractCost.getStatus().equals(cancelStatus)) {
+				contractCost.setStatus(cancelStatus);
+				contractCostService.save(contractCost);
+			}
+		}
 	}
 
 	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm, ContractStatus statusId) {
@@ -182,16 +202,18 @@ public class ContractService {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
 			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-			if(contract_ref.contains("BPT")){
-				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
+			if (contract_ref.contains("BPT")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('B'," + sdf.format(current) + ")",
+						String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
 				} else if (number.length() == 2) {
 					number = "0" + number;
 				}
 				contract_ref = contract_ref + number;
-			}else{
-				String number = jdbcTemplate.queryForObject("select nextval4('C',"+sdf.format(current)+")", String.class);
+			} else {
+				String number = jdbcTemplate.queryForObject("select nextval4('C'," + sdf.format(current) + ")",
+						String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
 				} else if (number.length() == 2) {
@@ -228,16 +250,18 @@ public class ContractService {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 			contract_ref = contract_ref + sdf.format(current);
 			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-			if(contract_ref.contains("BPT")){
-				String number = jdbcTemplate.queryForObject("select nextval4('B',"+sdf.format(current)+")", String.class);
+			if (contract_ref.contains("BPT")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('B'," + sdf.format(current) + ")",
+						String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
 				} else if (number.length() == 2) {
 					number = "0" + number;
 				}
 				contract_ref = contract_ref + number;
-			}else{
-				String number = jdbcTemplate.queryForObject("select nextval4('C',"+sdf.format(current)+")", String.class);
+			} else {
+				String number = jdbcTemplate.queryForObject("select nextval4('C'," + sdf.format(current) + ")",
+						String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
 				} else if (number.length() == 2) {
@@ -366,8 +390,9 @@ public class ContractService {
 			List<ContractCost> contractCosts = contractCostService.findByContract(contract);
 			for (ContractCost contractCost : contractCosts) {
 				// 状态过滤
-//				if (contractCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getItem()))
-//					continue;
+				// if
+				// (contractCost.getStatus().equals(ItemEnum.getInstance().COST_STATUS_CANCEL.getItem()))
+				// continue;
 
 				if (contractCost.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
 					contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
@@ -387,8 +412,9 @@ public class ContractService {
 			List<ContractInvoice> contractInvoices = contractInvoiceService.findByContract(contract);
 			for (ContractInvoice contractInvoice : contractInvoices) {
 				// 状态过滤
-//				if (contractInvoice.getInvoiceStatusId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem()))
-//					continue;
+				// if
+				// (contractInvoice.getInvoiceStatusId().equals(ItemEnum.getInstance().INV_STATUS_Cancel.getItem()))
+				// continue;
 
 				if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
 					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
@@ -396,7 +422,7 @@ public class ContractService {
 					contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 				}
 				contractInvoice.setCounterpartyId(currentCompany);
-				
+
 				// ContractId、 ResourceId
 				List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
 						.findByContractInvoice(contractInvoice);
@@ -408,8 +434,8 @@ public class ContractService {
 						break;
 					}
 				}
-				
-				contractInvoiceController.sendContractInvoice(contractInvoice,resouceItem);
+
+				contractInvoiceController.sendContractInvoice(contractInvoice, resouceItem);
 
 				// 资源发票明细
 				for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
@@ -417,7 +443,7 @@ public class ContractService {
 
 				}
 			}
-			
+
 			for (ContractInvoice contractInvoice : contractInvoices) {
 				// 资源发票关联明细
 				List<ContractInvoiceOffset> contractInvoiceOffsets = contractInvoiceOffsetService
@@ -432,4 +458,94 @@ public class ContractService {
 		}
 	}
 
+	/**
+	 * 合同状态更新- 从Delivered 到 Close
+	 */
+	public void closeContract() {
+		Date currentDate = new Date();
+		List<Contract> targetContracts = new ArrayList<>();
+
+		// 获取所有Delivered状态的合同
+		List<Contract> contracts = contractRepository
+				.findByStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
+		for (Contract contract : contracts) {
+			// 处理资源尾款发票情况
+			if (!resourceWithFinalInvoice(contract))
+				continue;
+
+			// 处理费用关联发票情况
+			if (!costWithInvoice(contract))
+				continue;
+
+			// 处理发票结算情况
+			if (!invoiceWithSettle(contract))
+				continue;
+
+			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Closed.getStatus());
+			contract.setUpdateTime(currentDate);
+			targetContracts.add(contract);
+		}
+
+		contractRepository.save(targetContracts);
+	}
+
+	// 所有非Cancel 发票都已经结算完毕
+	private boolean invoiceWithSettle(Contract contract) {
+		Set<Integer> notStatusIds = new HashSet<>();
+		notStatusIds.add(ItemEnum.getInstance().INV_STATUS_Cancel.getId());
+		List<ContractInvoice> contractInvoices = contractInvoiceDetailService
+				.findByContractAndNotStatus(contract.getContractId(), notStatusIds);
+		if (contractInvoices.isEmpty())
+			return false;
+
+		for (ContractInvoice contractInvoice : contractInvoices) {
+			BigDecimal amount = jdbcTemplate.queryForObject("SELECT	SUM(pd.amount) AS inv_amount_sum "
+					+ "FROM contract_payment_detail pd LEFT JOIN contract_payment p ON p.id = pd.payment_id "
+					+ "where pd.contract_invoice_id = " + contractInvoice.getId() + " AND p.payment_status <> 68",
+					BigDecimal.class);
+			if (amount == null || contractInvoice.getAmount().compareTo(amount) != 0) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	// 所有非Cancel Cost都已经关联发票
+	private boolean costWithInvoice(Contract contract) {
+		List<ContractCost> contractCosts = contractCostService.findByContractAndStatusNot(contract,
+				ItemEnum.getInstance().COST_STATUS_CANCEL.getItem());
+		if (contractCosts.isEmpty())
+			return false;
+
+		for (ContractCost contractCost : contractCosts) {
+			Integer count = jdbcTemplate.queryForObject("SELECT count(o.id) FROM contract_cost o "
+					+ "INNER JOIN contract_invoice_detail d ON d.cost_id = o.id "
+					+ "INNER JOIN contract_invoice i ON i.id = d.invoice_id WHERE o.id = " + contractCost.getId()
+					+ " AND i.invoice_status_id <> 67 ", Integer.class);
+			if (count == 0)
+				return false;
+		}
+		return true;
+	}
+
+	// 所有资源都有尾款发票
+	private boolean resourceWithFinalInvoice(Contract contract) {
+		List<Contractresource> contractresources = contractresourceService.findByContract(contract);
+		if (contractresources.isEmpty())
+			return false;
+
+		for (Contractresource contractresource : contractresources) {
+			// 查询资源是否存在非Cancel状态的Final类型的发票
+			Integer count = jdbcTemplate.queryForObject("SELECT	count(r.id) FROM contractresource r "
+					+ "INNER JOIN contract_cost o ON o.contractresource_id = r.id  "
+					+ "INNER JOIN contract_invoice_detail d ON d.cost_id = o.id "
+					+ "INNER JOIN contract_invoice i ON i.id = d.invoice_id  WHERE r.id = " + contractresource.getId()
+					+ " AND o.cost_status != 131 AND i.invoice_status_id != 67 AND i.invoice_type_id=156 ",
+					Integer.class);
+			if (count == 0)
+				return false;
+		}
+		return true;
+	}
 }

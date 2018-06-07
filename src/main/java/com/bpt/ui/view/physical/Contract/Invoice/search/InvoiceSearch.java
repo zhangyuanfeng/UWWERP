@@ -1,11 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -15,17 +12,13 @@ import org.activiti.engine.HistoryService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.history.HistoricProcessInstance;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
@@ -46,6 +39,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.commercial.AddCommercialInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.oldResource.AddInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
@@ -54,10 +48,6 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.util.IndexedContainer;
-import com.vaadin.v7.event.ItemClickEvent;
-import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -66,16 +56,19 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.v7.ui.Table;
-import com.vaadin.v7.ui.Table.ColumnGenerator;
-import com.vaadin.v7.ui.HorizontalLayout;
-import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
-import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -111,6 +104,7 @@ public class InvoiceSearch extends CustomComponent {
 	private Button setRequest;
 	private Button addInvoice;
 	private Button addoldResourceInvoice;
+	private Button addCommercialInvoice;
 	private BeanItemContainer<InvoiceResponse> container;
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
@@ -152,6 +146,13 @@ public class InvoiceSearch extends CustomComponent {
 
 		addoldResourceInvoice.addClickListener(e -> {
 			AddInvoiceWindow addInvoiceWindow = new AddInvoiceWindow(context);
+			addInvoiceWindow.initNewData(invoiceRequest.getRole());
+			addInvoiceWindow.setWidth("1200px");
+			UI.getCurrent().addWindow(addInvoiceWindow);
+		});
+		
+		addCommercialInvoice.addClickListener(e -> {
+			AddCommercialInvoiceWindow addInvoiceWindow = new AddCommercialInvoiceWindow(context);
 			addInvoiceWindow.initNewData(invoiceRequest.getRole());
 			addInvoiceWindow.setWidth("1200px");
 			UI.getCurrent().addWindow(addInvoiceWindow);
@@ -469,7 +470,20 @@ public class InvoiceSearch extends CustomComponent {
 		setRequest.setIcon(FontAwesome.SEARCH);
 		setRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setRequest);
+		
+		addCommercialInvoice = new Button("Commercial Invoice");
+		addCommercialInvoice.setIcon(FontAwesome.PLUS);
+		addCommercialInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addCommercialInvoice);
 
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			updateData();
+		});
+		mainLayout.addComponent(refreshBtn);
+		
 		return mainLayout;
 	}
 

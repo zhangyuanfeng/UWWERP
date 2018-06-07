@@ -42,6 +42,9 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	public List<ContractCost> findByContractresourceAndCostTypeAndStatus(Contractresource contractresource, Item costType, Item status);
 
 	public List<ContractCost> findByContract(Contract contract);
+	
+
+	public List<ContractCost> findByContractAndStatusNot(Contract contract, Item status);
 
 	public List<ContractCost> findByContractContractId(String contractId);
 

@@ -76,6 +76,8 @@ public class ScheduleService {
 	private DerivativeProductService derivativeProductService;
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractService contractService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
@@ -318,5 +320,11 @@ public class ScheduleService {
 			notices.add(notice);
 		}
 		noticeService.save(notices);
+	}
+
+	// 发票通知
+	@Scheduled(cron = "0 0 6,12 * * ?")
+	public void closeContractSchedule() {
+		contractService.closeContract();
 	}
 }
