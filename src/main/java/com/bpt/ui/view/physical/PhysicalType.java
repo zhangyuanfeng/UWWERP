@@ -48,7 +48,7 @@ public enum PhysicalType {
 	CONTRACT_BL_POOL_VIEW("Contract BL Pool", ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "Contract BL Pool"),
 	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book"),
 	//PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
-	UNSIGNED_CONTRACT_VIEW("On Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "On Sign Contract Book"),
+	UNSIGNED_CONTRACT_VIEW("Un-Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "Un-Sign Contract Book"),
 	NEEDING_LC_CONTRACT_VIEW("Contract Needing  the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book");
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
