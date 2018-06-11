@@ -1430,12 +1430,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 发票-费用-资源，是否有OBL Return事件
 			Label oblStatus = new Label(StringConstants.OBL_PENDING);
-			if (contractShipmentEventService.findByContractresourceAndEventId(
-					contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
-					ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
-				oblStatus.setValue(StringConstants.OBL_RETURNED);
+			if(contractCostService.findByInvoice(contractInvoice).size()>0){
+				if (contractShipmentEventService.findByContractresourceAndEventId(
+						contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+						ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+					oblStatus.setValue(StringConstants.OBL_RETURNED);
+				}
 			}
-
 			//
 
 			Label currency = new Label();
@@ -1634,10 +1635,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 				// 发票-费用-资源，是否有OBL Return事件
 				Label oblStatus = new Label(StringConstants.OBL_PENDING);
-				if (contractShipmentEventService.findByContractresourceAndEventId(
-						contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
-						ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
-					oblStatus.setValue(StringConstants.OBL_RETURNED);
+				if(contractCostService.findByInvoice(contractInvoice).size()>0){
+					if (contractShipmentEventService.findByContractresourceAndEventId(
+							contractCostService.findByInvoice(contractInvoice).get(0).getContractresource(),
+							ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getItem()).size() > 0) {
+						oblStatus.setValue(StringConstants.OBL_RETURNED);
+					}
 				}
 
 				//

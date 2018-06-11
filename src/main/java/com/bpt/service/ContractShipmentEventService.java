@@ -99,6 +99,8 @@ public class ContractShipmentEventService {
 	}
 
 	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource, Item eventType) {
+		if(resource==null)
+			return new Vector();
 		return contractShipmentEventRepository.findByContractresourceIdAndEventIdOrderByEventTimeDesc(resource.getId(),
 				eventType);
 	}
