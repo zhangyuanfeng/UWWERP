@@ -238,6 +238,8 @@ public class AddContractPaymentDetailWindow extends Window {
 				"currency", "paymentDueDate");
 		
 		table.setWidth("100%");
+		
+		table.setPageLength(10);
 
 		mainLayout.addComponent(table);
 		// 提交
