@@ -4024,44 +4024,41 @@ public class ContractDetailMainView extends CustomComponent {
 				preInsuranceGroupValue.setValue("No");
 			}
 		}
+		
+		// Disport Rate
+		Label disportRateLabel = new Label(StringConstants.Disport_Rate + ":");
+		disportRateLabel.addStyleName("erp-control-label");
+		Label disportRateValue = new Label();
+		disportRateValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getDisportRate() == null ? "" : resourceItem.getDisportRate().toString();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getDisportRate() == null ? " " : amendResource.getDisportRate().toString();
+		}
+		disportRateValue.setValue(this.getAmend(txt, amendTxt));
+		disportRateValue.addStyleName("erp-form-control");
+		disportRateValue.setWidth("100%");
 
 		commodityInfo.addComponent(Commodity, 0, 0);
 		commodityInfo.addComponent(CommodityValue, 1, 0);
 		commodityInfo.addComponent(Brand, 2, 0);
 		commodityInfo.addComponent(BrandValue, 3, 0);
+		
 		commodityInfo.addComponent(commodityNameCn, 0, 1);
 		commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
+		
 		commodityInfo.addComponent(Quantity, 0, 2);
 		commodityInfo.addComponent(QuantityValue, 1, 2);
 		commodityInfo.addComponent(Tolerance, 2, 2, 3, 2);
+		
 		commodityInfo.addComponent(unitform, 0, 3);
 		commodityInfo.addComponent(unit, 1, 3);
 		commodityInfo.addComponent(currency, 2, 3);
 		commodityInfo.addComponent(cuurencyValue, 3, 3);
+		
 		commodityInfo.addComponent(priceshortform, 0, 4);
 		commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
-		commodityInfo.addComponent(priceformula, 0, 6);
-		commodityInfo.addComponent(priceformulaValue, 1, 6, 3, 6);
-		commodityInfo.addComponent(laycanStartDateLabel, 0, 7);
-		commodityInfo.addComponent(laycanStartDateValue, 1, 7);
-		commodityInfo.addComponent(laycanEndDateLabel, 2, 7);
-		commodityInfo.addComponent(laycanEndDateValue, 3, 7);
-		commodityInfo.addComponent(loadPortLabel, 0, 8);
-		commodityInfo.addComponent(loadPortValue, 1, 8);
-		commodityInfo.addComponent(latestShipmentDateLabel, 2, 8);
-		commodityInfo.addComponent(latestShipmentDateValue, 3, 8);
-		// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
-		// commodityInfo.addComponent(loadStartDateValue, 1, 9);
-		// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
-		// commodityInfo.addComponent(loadEndDateValue, 3, 9);
-		commodityInfo.addComponent(dischargingPortLabel, 0, 9);
-		commodityInfo.addComponent(dischargingPortValue, 1, 9);
-		// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
-		// 10);
-		// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
-		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 9);
-		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
-
+		
 		Item incoterms = resourceItem.getIncoterms();
 		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId()) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
@@ -4072,40 +4069,53 @@ public class ContractDetailMainView extends CustomComponent {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5, 3, 5);
 		}
+		
+		commodityInfo.addComponent(priceformula, 0, 6);
+		commodityInfo.addComponent(priceformulaValue, 1, 6, 3, 6);
+		
+		commodityInfo.addComponent(laycanStartDateLabel, 0, 7);
+		commodityInfo.addComponent(laycanStartDateValue, 1, 7);
+		commodityInfo.addComponent(laycanEndDateLabel, 2, 7);
+		commodityInfo.addComponent(laycanEndDateValue, 3, 7);
+		
+		commodityInfo.addComponent(loadPortLabel, 0, 8);
+		commodityInfo.addComponent(loadPortValue, 1, 8);
+		commodityInfo.addComponent(latestShipmentDateLabel, 2, 8);
+		commodityInfo.addComponent(latestShipmentDateValue, 3, 8);
+		
+		commodityInfo.addComponent(dischargingPortLabel, 0, 9);
+		commodityInfo.addComponent(dischargingPortValue, 1, 9);
+		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 9);
+		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 9);
 
-		commodityInfo.addComponent(settlementLabel, 0, 12);
-		commodityInfo.addComponent(settlementValue, 1, 12);
 		commodityInfo.addComponent(priceUintLabel, 2, 10);
 		commodityInfo.addComponent(priceUintValue, 3, 10);
 		commodityInfo.addComponent(feSettlementLabel, 0, 10);
 		commodityInfo.addComponent(feSettlementValue, 1, 10);
+		
 		commodityInfo.addComponent(chemicalSettlementLabel, 0, 11);
 		commodityInfo.addComponent(chemicalSettlementValue, 1, 11);
-		// commodityInfo.addComponent(isFloorPriceLabel, 0, 12);
-		// commodityInfo.addComponent(isFloorPriceValue, 1, 12, 3, 12);
-		// commodityInfo.addComponent(floorPriceDetailsLabel, 0, 13);
-		// commodityInfo.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
-		commodityInfo.addComponent(memoLabel, 0, 14);
-		commodityInfo.addComponent(memoValue, 1, 14, 3, 14);
 		commodityInfo.addComponent(turntimeLabel, 2, 11);
 		commodityInfo.addComponent(turntimeValue, 3, 11);
+		
+		commodityInfo.addComponent(settlementLabel, 0, 12);
+		commodityInfo.addComponent(settlementValue, 1, 12);
 		commodityInfo.addComponent(demurrageRateLabel, 2, 12);
 		commodityInfo.addComponent(demurrageRateValue, 3, 12);
-		commodityInfo.addComponent(rmbSalesLabel, 0, 13);
-		commodityInfo.addComponent(rmbSalesValue, 1, 13, 3, 13);
+		
+		commodityInfo.addComponent(disportRateLabel, 0, 13);
+		commodityInfo.addComponent(disportRateValue, 1, 13, 3, 13);
+		
+		commodityInfo.addComponent(rmbSalesLabel, 0, 14);
+		commodityInfo.addComponent(rmbSalesValue, 1, 14, 3, 14);
+		
+		commodityInfo.addComponent(memoLabel, 0, 15);
+		commodityInfo.addComponent(memoValue, 1, 15, 3, 15);
 
-		// commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
-		// commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
-		// commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);
-		// commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
 		if (resourceItem.getContract().getRoleId().getId() == 2) {
-			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
-			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15, 3, 15);
+			commodityInfo.addComponent(preInsuranceLabel, 0, 16);
+			commodityInfo.addComponent(preInsuranceGroupValue, 1, 16, 3, 16);
 		}
-		// commodityLayout.addComponent(commodityInfo);
-		// HorizontalLayout commoperation = new HorizontalLayout();
-		// commodityLayout.addComponent(commoperation);
-		// commoperation.setWidth("100%");
 
 		Table provisionalPriceTable = new Table();
 

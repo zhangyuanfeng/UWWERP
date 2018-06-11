@@ -47,6 +47,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
+import com.bpt.ui.component.BigDecimalField;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -114,6 +115,7 @@ public class AddCommodityWindow extends Window {
 	private TextField demurrageRateValue;
 	private TextArea latestLcDateDescValue;
 	private TextArea latestCiqDateDescValue;
+	private BigDecimalField disportRateValue;
 
 	private Button EdidCounterparty;
 	private Button CloneCounterparty;
@@ -322,6 +324,7 @@ public class AddCommodityWindow extends Window {
 		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 		commodityNameCn.addStyleName("erp-control-label");
 		commodityNameCnValue = new TextField();
+		commodityNameCnValue.setWidth("100%");
 		commodityNameCnValue.addStyleName("erp-form-control");
 		commodityNameCnValue.setEnabled(false);
 
@@ -990,13 +993,6 @@ public class AddCommodityWindow extends Window {
 
 		});
 
-		/*
-		 * // latestLcDate Label latestLcDateLabel = new
-		 * Label(StringConstants.LATEST_LC_DATE);
-		 * latestLcDateLabel.addStyleName("erp-form-label"); latestLcDateValue = new
-		 * DateField(); latestLcDateValue.addStyleName("erp-form-control");
-		 */
-
 		// latestLcDateDesc
 		Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
 		latestLcDateDescLabel.addStyleName("erp-form-label");
@@ -1005,40 +1001,58 @@ public class AddCommodityWindow extends Window {
 		latestLcDateDescValue.setWidth("100%");
 		latestLcDateDescValue.setHeight("60px");
 
-		/*
-		 * // latestCiqDate Label latestCiqDateLabel = new
-		 * Label(StringConstants.LATEST_CIQ_DATE);
-		 * latestCiqDateLabel.addStyleName("erp-form-label"); latestCiqDateValue = new
-		 * DateField(); latestCiqDateValue.addStyleName("erp-form-control");
-		 */
-
-		// latestCiqDateDesc
 		Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
 		latestCiqDateDescLabel.addStyleName("erp-form-label");
 		latestCiqDateDescValue = new TextArea();
 		latestCiqDateDescValue.addStyleName("erp-form-control");
 		latestCiqDateDescValue.setWidth("100%");
 		latestCiqDateDescValue.setHeight("60px");
+		
+		// Disport Rate
+		Label disportRateLabel = new Label(StringConstants.Disport_Rate);
+		disportRateLabel.addStyleName("erp-form-label");
+		disportRateValue = new BigDecimalField();
+		disportRateValue.setRequired(true);
+		disportRateValue.setRequiredError("Disport Rate can not be null.");
+		disportRateValue.addStyleName("erp-form-control");
+		disportRateValue.addValueChangeListener(e -> {
+			try {
+				disportRateValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				NotificationUtil.show(invalidValueException.getMessage());
+				disportRateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.addComponent(CommodityValue, 1, 0);
 		gridLayout.addComponent(Brand, 2, 0);
 		gridLayout.addComponent(BrandValue, 3, 0);
+		
 		gridLayout.addComponent(CounterParty, 0, 1);
 		gridLayout.addComponent(resouceLayout, 1, 1);
-		// gridLayout.addComponent(AllcateAmount, 2, 1);
-		// gridLayout.addComponent(AllcateAmountValue, 3, 1);
+		
 		gridLayout.addComponent(commodityNameCn, 0, 2);
 		gridLayout.addComponent(commodityNameCnValue, 1, 2, 3, 2);
+		
 		gridLayout.addComponent(Quantity, 0, 3);
 		gridLayout.addComponent(QuantityValue, 1, 3);
 		gridLayout.addComponent(ToleranceLayout, 2, 3, 3, 3);
+		
 		gridLayout.addComponent(unitForm, 0, 4);
 		gridLayout.addComponent(unitValue, 1, 4);
 		gridLayout.addComponent(Currency, 2, 4);
 		gridLayout.addComponent(currencyValue, 3, 4);
+		
 		gridLayout.addComponent(PriceShortForm, 0, 5);
 		gridLayout.addComponent(PriceShortFormValue, 1, 5, 3, 5);
+		
+		gridLayout.addComponent(incotermsLabel, 0, 6);
+		gridLayout.addComponent(incotermsValue, 1, 6);
+		gridLayout.addComponent(basisPortLabel, 2, 6);
+		gridLayout.addComponent(basisPortValue, 3, 6);
 
 		gridLayout.addComponent(priceFormulaLabel, 0, 7);
 		gridLayout.addComponent(priceFormulaValue, 1, 7, 3, 7);
@@ -1047,28 +1061,17 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(laycanStartDateValue, 1, 8);
 		gridLayout.addComponent(laycanEndDateLabel, 2, 8);
 		gridLayout.addComponent(laycanEndDateValue, 3, 8);
+		
 		gridLayout.addComponent(loadPortLabel, 0, 9);
 		gridLayout.addComponent(loadPortValue, 1, 9);
 		gridLayout.addComponent(latestShipmentDateLabel, 2, 9);
 		gridLayout.addComponent(latestShipmentDateValue, 3, 9);
-		// gridLayout.addComponent(loadStartDateValueLabel, 0, 8);
-		// gridLayout.addComponent(loadStartDateValue, 1, 8);
-		// gridLayout.addComponent(loadEndDateValueLabel, 2, 8);
-		// gridLayout.addComponent(loadEndDateValue, 3, 8);
+		
 		gridLayout.addComponent(dischargingPortLabel, 0, 10);
 		gridLayout.addComponent(dischargingPortValue, 1, 10);
-		// gridLayout.addComponent(dischargeEndDateValueLabel, 2, 9);
-		// gridLayout.addComponent(dischargeEndDateValue, 3, 9);
 		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 10);
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 10);
 
-		gridLayout.addComponent(incotermsLabel, 0, 6);
-		gridLayout.addComponent(incotermsValue, 1, 6);
-		gridLayout.addComponent(basisPortLabel, 2, 6);
-		gridLayout.addComponent(basisPortValue, 3, 6);
-
-		gridLayout.addComponent(settlementLabel, 0, 13);
-		gridLayout.addComponent(settlementValue, 1, 13);
 		gridLayout.addComponent(priceUintLabel, 2, 11);
 		gridLayout.addComponent(priceUintValue, 3, 11);
 		gridLayout.addComponent(feSettlementLabel, 0, 11);
@@ -1076,32 +1079,20 @@ public class AddCommodityWindow extends Window {
 
 		gridLayout.addComponent(chemicalSettlementLabel, 0, 12);
 		gridLayout.addComponent(chemicalSettlementValue, 1, 12);
-		// gridLayout.addComponent(isFloorPriceLabel, 0, 13);
-		// gridLayout.addComponent(isFloorPriceValue, 1, 13);
-		// gridLayout.addComponent(floorPriceDetailsLabel, 0, 14);
-		// gridLayout.addComponent(floorPriceDetailsValue, 1, 14, 3, 14);
-		// gridLayout.addComponent(ProvisionalQPRemarks, 0, 15);
-		// gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 15);
-		// gridLayout.addComponent(FinalQPRemarks, 2, 15);
-		// gridLayout.addComponent(FinalQPRemarksValue, 3, 15);
-		gridLayout.addComponent(memoLabel, 0, 16);
-		gridLayout.addComponent(memoValue, 1, 16, 3, 16);
 		gridLayout.addComponent(turntimeLabel, 2, 12);
 		gridLayout.addComponent(turntimeValue, 3, 12);
+		
+		gridLayout.addComponent(settlementLabel, 0, 13);
+		gridLayout.addComponent(settlementValue, 1, 13);
 		gridLayout.addComponent(demurrageRateLabel, 2, 13);
 		gridLayout.addComponent(demurrageRateValue, 3, 13);
-		/*
-		 * gridLayout.addComponent(latestLcDateLabel, 0, 17);
-		 * gridLayout.addComponent(latestLcDateValue, 1, 17);
-		 */
-		// gridLayout.addComponent(latestLcDateDescLabel, 0, 18);
-		// gridLayout.addComponent(latestLcDateDescValue, 1, 18, 3, 18);
-		/*
-		 * gridLayout.addComponent(latestCiqDateLabel, 0, 19);
-		 * gridLayout.addComponent(latestCiqDateValue, 1, 19);
-		 */
-		// gridLayout.addComponent(latestCiqDateDescLabel, 0, 19);
-		// gridLayout.addComponent(latestCiqDateDescValue, 1, 19, 3, 19);
+		
+		gridLayout.addComponent(disportRateLabel, 0, 14);
+		gridLayout.addComponent(disportRateValue, 1, 14);
+		
+		gridLayout.addComponent(memoLabel, 0, 16);
+		gridLayout.addComponent(memoValue, 1, 16, 3, 16);
+		
 		// 首款价
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -1794,6 +1785,11 @@ public class AddCommodityWindow extends Window {
 			NotificationUtil.error("Demurrage Ratecannot be null");
 			return;
 		}
+		
+		if (disportRateValue.getValue().equals("")) {
+			NotificationUtil.error("Disport Ratecannot be null");
+			return;
+		}
 
 		Integer commodityId = resourceItem.getCommodityId();
 
@@ -1901,6 +1897,9 @@ public class AddCommodityWindow extends Window {
 
 		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
+		
+		if (!StringUtils.isTrimEmpty(disportRateValue.getValue()))
+			resourceItem.setDisportRate(disportRateValue.getBigDecimalValue());
 
 		resourceItem = contractresourceService.save(resourceItem);
 		clearBeforeUpdate(oldCounterpartyResource);
@@ -2148,6 +2147,9 @@ public class AddCommodityWindow extends Window {
 
 		if (resourceItem.getDemurrageRate() != null)
 			demurrageRateValue.setValue(resourceItem.getDemurrageRate().toString());
+		
+		if (resourceItem.getDisportRate() != null)
+			disportRateValue.setBigDecimalValue(resourceItem.getDisportRate());
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());

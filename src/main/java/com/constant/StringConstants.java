@@ -1122,6 +1122,7 @@ public class StringConstants {
 	// ShipCard
 	public static final String Vessel_Movement = "Vessel Movement";
 	public static final String Demurrage_Rate = "Demurrage Rate";
+	public static final String Disport_Rate = "Disport Rate";
 	public static final String Insured_Amount = "Insured Amount";
 	public static final String Insurance_Cover = "Insurance Cover";
 	public static final String Upon_OBL = "Upon OBL";

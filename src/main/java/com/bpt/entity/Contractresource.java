@@ -194,6 +194,9 @@ public class Contractresource implements Serializable, BaseEntity {
 	
 	@Column(name = "ship")
 	private String shipName;
+	
+	@Column(name = "disport_rate")
+	private BigDecimal disportRate;
 
 	public String getRmbSales() {
 		return rmbSales;
@@ -630,6 +633,14 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.finalInvoice = finalInvoice;
 	}
 
+	public BigDecimal getDisportRate() {
+		return disportRate;
+	}
+
+	public void setDisportRate(BigDecimal disportRate) {
+		this.disportRate = disportRate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -860,6 +871,17 @@ public class Contractresource implements Serializable, BaseEntity {
 				return false;
 		} else if (!rmbSales.equals(other.rmbSales))
 			return false;
+		if (shipName == null) {
+			if (other.shipName != null)
+				return false;
+		} else if (!shipName.equals(other.shipName))
+			return false;	
+		if (disportRate == null) {
+			if (other.disportRate != null)
+				return false;
+		} else if (!disportRate.equals(other.disportRate))
+			return false;
+	
 		return true;
 	}
 
