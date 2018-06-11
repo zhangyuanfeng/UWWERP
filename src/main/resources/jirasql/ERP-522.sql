@@ -1,0 +1,1 @@
+ALTER TABLE`contract_shipment_event` MODIFY COLUMN `event_time` DATETIME;
