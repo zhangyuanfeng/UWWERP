@@ -265,7 +265,8 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 					});
 				}
 				
-				if (!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())) {
+				if (!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_RECEIVED.getName())
+						&&!StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getName())) {
 					Button viewButton = new Button(StringConstants.View);
 					operationLayout.addComponent(viewButton);
 					viewButton.addStyleName("link erp-txt-blue");

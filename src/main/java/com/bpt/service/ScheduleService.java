@@ -241,9 +241,9 @@ public class ScheduleService {
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
 
-		logger.info("FutureGroupBalanceInterface...start");
-		updateFutureGroupBalanceInterface.readData(path);
-		logger.info("FutureGroupBalanceInterface...end");
+//		logger.info("FutureGroupBalanceInterface...start");
+//		updateFutureGroupBalanceInterface.readData(path);
+//		logger.info("FutureGroupBalanceInterface...end");
 
 		newFutureBalanceInterface.readData(path);
 

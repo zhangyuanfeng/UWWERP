@@ -1,0 +1,1 @@
+ALTER TABLE `contractresource` ADD COLUMN `disport_rate` DOUBLE NULL;
