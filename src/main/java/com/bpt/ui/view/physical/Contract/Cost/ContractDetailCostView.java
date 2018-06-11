@@ -176,7 +176,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				checkBox.setValue(commodityCostList.contains(commodityCost));
 				checkBox.addValueChangeListener((e) -> {
 					if (checkBox.getValue()) {
-						if (commodityCostList.size() > 0) {
+						if (commodityCostList.size() > 0 && commodityCostList.get(0).getContractresource()!=null) {
 							if (!commodityCostList.get(0).getContractresource().getId()
 									.equals(commodityCost.getContractresource().getId())) {
 								NotificationUtil.error("Please select the cost of the same resource!");
@@ -543,7 +543,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				checkBox.setValue(otherCostList.contains(commodityCost));
 				checkBox.addValueChangeListener((e) -> {
 					if (checkBox.getValue()) {
-						if (otherCostList.size() > 0) {
+						if (otherCostList.size() > 0 && otherCostList.get(0).getContractresource()!=null) {
 							if (!otherCostList.get(0).getContractresource().getId()
 									.equals(commodityCost.getContractresource().getId())) {
 								NotificationUtil.error("Please select the cost of the same resource!");

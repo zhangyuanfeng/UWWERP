@@ -474,7 +474,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			
 			if (contractInvoice != null) {
 				List<ContractCost> costList = contractCostService.findByInvoice(contractInvoice);
-				if(costList.size() > 0){
+				if(costList.size() > 0 && costList.get(0).getContractresource()!=null){
 					resourceRef.setValue(costList.get(0).getContractresource().getResourceRef());
 					// 船 名-Cost
 					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
@@ -484,6 +484,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 					}
 				}
 			}
+			
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
