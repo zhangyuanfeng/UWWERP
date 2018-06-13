@@ -131,7 +131,6 @@ public class CostExportView extends CustomComponent implements BaseView {
 		tabsMap.put("fd_Inv_Status", String.class.getName());
 		tabsMap.put("laytime_Inv", BigDecimal.class.getName());
 		tabsMap.put("laytime_Inv_Status", String.class.getName());
-		tabsMap.put("laytime_FD", String.class.getName());
 		tabsMap.put("OTHERCOST", BigDecimal.class.getName());
 		tabsMap.put("Unsettled_Cost", BigDecimal.class.getName());
 		tabsMap.put("TotalSettled_Value", BigDecimal.class.getName());
@@ -165,7 +164,6 @@ public class CostExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("fd_Inv_Status", "FD Status");
 		headerEndatas.put("laytime_Inv", "LAYTIME");
 		headerEndatas.put("laytime_Inv_Status", "LAYTIME Status");
-		headerEndatas.put("laytime_FD", "LAYTIME/FD");
 		headerEndatas.put("OTHERCOST", "OTHERCOST");
 		headerEndatas.put("Unsettled_Cost", "Unsettled Other Cost");
 		headerEndatas.put("TotalSettled_Value", "TotalSettled Value");
@@ -246,7 +244,7 @@ public class CostExportView extends CustomComponent implements BaseView {
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
 		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Crt_Party", "Regard_As",
 				"Invoice_Party", "Commodity_CN", "Commodity","pro_Inv_Status","pa_Inv_Status","fd_Inv_Status",
-				"fd_Inv_Status","laytime_Inv_Status","laytime_FD");
+				"fd_Inv_Status","laytime_Inv_Status");
 		settlementImportFilterGenerator.setCalFilterColumns("PrePaid_Inv", "pro_Inv", "pa_Inv", "final_Inv", "fd_Inv",
 				"laytime_Inv", "OTHERCOST", "Unsettled_Cost", "TotalSettled_Value", "Outstanding");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
