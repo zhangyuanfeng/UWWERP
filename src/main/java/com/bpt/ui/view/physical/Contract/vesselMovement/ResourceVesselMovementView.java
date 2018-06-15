@@ -159,7 +159,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"69cbe96b-276d-41bd-a0a5-12cb3c41295c");
+				"d6f59299-c669-4440-9bb9-2e85d95b744f");
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
@@ -193,16 +193,12 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
 		filterTable.setColumnHeader("statusName", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
-		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
 		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
-		filterTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
-		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
-		filterTable.setColumnHeader("paymentTerm", "Payment Terms");
-		filterTable.setColumnHeader("commodity", StringConstants.COMMODITY);
-		filterTable.setColumnHeader("commodityNameCn", StringConstants.Commodity_CN);
-		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
-		filterTable.setColumnHeader("updateDate", StringConstants.UPDATE_TIME);
-//		filterTable.setColumnHeader("action", StringConstants.ACTION);
+		filterTable.setColumnHeader("eventName", StringConstants.Event_Name);
+		filterTable.setColumnHeader("eventTime", StringConstants.Event_Time);
+		filterTable.setColumnHeader("locationName", StringConstants.Location);
+		filterTable.setColumnHeader("vesselMovement", StringConstants.Vessel_Movement);
+		filterTable.setColumnHeader("dhl", StringConstants.DHL);
 
 		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
 			@Override
@@ -257,182 +253,6 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractRespond contractRespond = (ContractRespond) itemId;
-				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-				Contract contract = contractService.findById(contractRespond.getContractId());
-				String paymentDueDatevalue = contract.getPaymentDueDate();
-				if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
-					return new Label("Unfilled", ContentMode.HTML);
-				else {
-					String preName = paymentDueDatevalue.substring(0, 2);
-					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
-					String txt = "";
-					/*
-					 * if (preName.equals("LD")) { txt = lastName + " days after B/L Issue Date"; }
-					 * else if (preName.equals("CD")) { txt = lastName +
-					 * " days after Contract Date"; } else if (preName.equals("DD")) { txt =
-					 * "Determine the date " + lastName; } else if (preName.equals("BD")) { txt =
-					 * lastName + " days before Laycan Start"; } else if (preName.equals("SD")) {
-					 * txt = lastName + " days after Vessel Pass SG"; } else if
-					 * (preName.equals("DC")) { txt = lastName + " days after Custom Declaration"; }
-					 */
-					if (preName.startsWith("LD")) {
-						// after B/L Issue，取最早提单事件日期后几天
-
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndEventIdOrderByEventTime(contract, eventType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-							Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
-							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndEventIdOrderByEventTime(contract, eventType);
-							if (events.size() != 0) {
-								ContractShipmentEvent event = events.get(0);
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-						}
-					} else if (preName.startsWith("CD")) {
-						// after Contract，取合同签订日期后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(contract.getContractDate());
-								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-								txt = format.format(lastTime.getTime());
-							}
-						} else {
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(contract.getContractDate());
-							lastTime.add(Calendar.DAY_OF_YEAR, 0);
-							txt = format.format(lastTime.getTime());
-						}
-					} else if (preName.startsWith("DD")) {
-						// Determine the date，取准确日期
-						txt = lastName;
-
-					} else if (preName.startsWith("BD")) {
-						// days before Laycan Start
-						Integer lastDay = 0;
-						if (!lastName.equals("")) {
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0 && contractRespond.getLaycanFromDate()!=null) {
-								Calendar date = Calendar.getInstance();
-								date.setTime(contractRespond.getLaycanFromDate());
-								date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
-								txt = format.format(date.getTime());
-							}
-						} else  if(contractRespond.getLaycanFromDate()!=null){
-							Calendar date = Calendar.getInstance();
-							date.setTime(contractRespond.getLaycanFromDate());
-							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
-							txt = format.format(date.getTime());
-						}
-					} else if (preName.startsWith("SD")) {
-						// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-							Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
-							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
-							if (events.size() != 0) {
-								ContractShipmentEvent event = events.get(0);
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-						}
-					} else if (preName.startsWith("DC")) {
-						// after Custom Declaration，取报关事件后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndEventIdOrderByEventTime(contract, eventType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-
-							Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
-							List<ContractShipmentEvent> events = contractShipmentEventService
-									.findByContractAndEventIdOrderByEventTime(contract, eventType);
-							if (events.size() != 0) {
-								ContractShipmentEvent event = events.get(0);
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-
-						}
-					}
-					return new Label(txt, ContentMode.HTML);
-				}
-			}
-		});
 
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -517,7 +337,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		});
 		
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", 
-				"roleName", "shipName", "counterParty", "contractType", "paymentTerm", "lastLC", "updateTime");
+				"shipName", "eventName", "eventTime", "locationName", "vesselMovement", "dhl");
 		return filterTable;
 	}
 
@@ -533,7 +353,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 	public void refresh() {
 		container.removeAllItems();
 		contractRespond.setCompanyTeamId(mainMenu.getCompanyTeamId());		
-		List<ContractRespond> respondOfferList = contractRequest.queryNeedingLCContract(contractRespond);
+		List<ContractRespond> respondOfferList = contractRequest.queryResourceVesselMovement(contractRespond);
 		container.addAll(respondOfferList);
 	}
 		
@@ -560,7 +380,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		searchBtn = new Button("Set Condition");
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);
+//		mainLayout.addComponent(searchBtn);
 
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
@@ -568,7 +388,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		refreshBtn.addClickListener(e -> {
 			refresh();
 		});
-		mainLayout.addComponent(refreshBtn);
+//		mainLayout.addComponent(refreshBtn);
 
 		return mainLayout;
 	}
@@ -590,7 +410,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Contract Needing the LC ";
+		return "Vessel Movement";
 	}
 
 	@Override

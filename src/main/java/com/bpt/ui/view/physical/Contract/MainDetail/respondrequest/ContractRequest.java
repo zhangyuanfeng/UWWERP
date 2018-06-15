@@ -179,6 +179,43 @@ public class ContractRequest {
 
 	}
 	
+	public List<ContractRespond> queryResourceVesselMovement(ContractRespond contractRespond) {
+		String sql = "SELECT c.id AS contractId,  c.status_id AS statusId, c.contract_id AS contractRef,cs.status_name AS statusName,"
+				+ "  cse.`name` AS shipName, rr.`resource_ref`, csm.*"
+				
+				+ "	 from contract c"
+				+ "  left join contract_status cs on cs.id=c.status_id"
+				+ "  LEFT JOIN contractresource rr ON rr.contract_id = c.id " 
+				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
+				
+				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
+				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
+				+ "	 else null end SEPARATOR '/') AS NAME from contract_shipment_event con "
+				+ "	 left join ship s on s.id=con.vessel_id LEFT JOIN company sc ON sc.id = s.owner_id"
+				+ "  WHERE con.event_id=170 GROUP BY contractresource_id ) cse ON cse.contractresource_id=rr.id"
+				
+				+ "  LEFT JOIN (SELECT con.contractresource_id, con.event_time eventName, vm.name vesselMovement, con.dhl, con.event_name eventName,"
+				+ "  CASE WHEN con.port_of_loading IS NOT NULL THEN lp.name ELSE up.name END locationName "
+				+ "  FROM (SELECT MAX(id) id, contractresource_id FROM contract_shipment_event WHERE contractresource_id IS NOT NULL AND event_id = 224 GROUP BY contractresource_id" 
+				+ "  ) sm "
+				+ "  LEFT JOIN contract_shipment_event con ON con.id = sm.id"
+				+ "  LEFT JOIN item vm ON con.subevent_type = vm.id" 
+				
+				+ "  LEFT JOIN `port` lp ON con.port_of_loading = lp.id"
+				+ "  LEFT JOIN `port` up ON con.port_of_unloading = up.id"
+				+ "  ) csm ON csm.contractresource_id=rr.id ";
+
+		sql += " WHERE c.role_id = 1 ";
+		
+		sql += getCondition(contractRespond);
+		
+		sql = sql + " order by c.update_time desc ";
+		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		//System.out.println(sql);
+		return query.query(sql, rm);
+
+	}
+	
 	private String getCondition(ContractRespond contractRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
