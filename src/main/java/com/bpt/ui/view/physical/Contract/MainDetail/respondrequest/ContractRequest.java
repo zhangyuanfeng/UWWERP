@@ -188,13 +188,13 @@ public class ContractRequest {
 				+ "  LEFT JOIN contractresource rr ON rr.contract_id = c.id " 
 				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
 				
-				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
+				+ "	 left join (select contractresource_id,	group_concat(case WHEN s.NAME is NOT null "
 				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
 				+ "	 else null end SEPARATOR '/') AS NAME from contract_shipment_event con "
 				+ "	 left join ship s on s.id=con.vessel_id LEFT JOIN company sc ON sc.id = s.owner_id"
 				+ "  WHERE con.event_id=170 GROUP BY contractresource_id ) cse ON cse.contractresource_id=rr.id"
 				
-				+ "  LEFT JOIN (SELECT con.contractresource_id, con.event_time eventName, vm.name vesselMovement, con.dhl, con.event_name eventName,"
+				+ "  LEFT JOIN (SELECT con.contractresource_id, con.event_time eventTime, vm.name vesselMovement, con.dhl, con.event_name eventName,"
 				+ "  CASE WHEN con.port_of_loading IS NOT NULL THEN lp.name ELSE up.name END locationName "
 				+ "  FROM (SELECT MAX(id) id, contractresource_id FROM contract_shipment_event WHERE contractresource_id IS NOT NULL AND event_id = 224 GROUP BY contractresource_id" 
 				+ "  ) sm "
