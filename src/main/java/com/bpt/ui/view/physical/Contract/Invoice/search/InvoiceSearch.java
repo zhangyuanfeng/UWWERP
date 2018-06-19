@@ -313,10 +313,17 @@ public class InvoiceSearch extends CustomComponent {
 				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
 					// complete按钮
-					ConfirmButton completeButton = new ConfirmButton(StringConstants.Complete,
-							StringConstants.CONFIRM_COMPLETE);
+					Button completeButton = new Button(StringConstants.Complete);
+					// ConfirmButton(StringConstants.Complete, StringConstants.CONFIRM_COMPLETE);
 					completeButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(completeButton);
+					completeButton.addClickListener(e -> {
+						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
+								invoiceView);
+						viewContractInvoiceWindow.initEditData(contractInvoice);
+						UI.getCurrent().addWindow(viewContractInvoiceWindow);
+					});
+					
 					// cancel按钮
 					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,
 							StringConstants.CONFIRM_CANCEL);
@@ -325,12 +332,6 @@ public class InvoiceSearch extends CustomComponent {
 					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
-					});
-					completeButton.addClickListener(e -> {
-						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
-								invoiceView);
-						viewContractInvoiceWindow.initEditData(contractInvoice);
-						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 				}
 
