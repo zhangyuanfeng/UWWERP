@@ -275,29 +275,11 @@ public class InvoiceSearch extends CustomComponent {
 						List<HistoricProcessInstance> contractHistoricProcessInstances = new ArrayList<>();
 
 						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
-								// 流程定义名称
-								.processDefinitionKey("ExportInvoiceConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Invoice")
 								// 数据主键
 								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-
-						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
-								// 流程定义名称
-								.processDefinitionKey("FinalInvoiceConfirm")
-								// 数据类型
-								.variableValueEquals("eventType", "Invoice")
-								// 数据主键
-								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-
-						contractHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
-								// 流程定义名称
-								.processDefinitionKey("LCInvoiceConfirm")
-								// 数据类型
-								.variableValueEquals("eventType", "Invoice")
-								// 数据主键
-								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
-
+						
 						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance);
 							UI.getCurrent().addWindow(window);
