@@ -99,6 +99,68 @@ public class ContractRequest {
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
 				
+				+ "	 left join item pt on pt.id=c.payment_term_id";
+/*				
+				+ "  LEFT JOIN ("
+				+ " SELECT ctr.`id` contract_id, COUNT(t.`resource_id`) insurance_count, COUNT(r.`id`) resource_count"
+				+ " FROM contract ctr LEFT OUTER JOIN `contractresource` r ON r.`contract_id` = ctr.`id`"
+				+ " LEFT OUTER JOIN (SELECT DISTINCT resource_id FROM `pre_insurance`) t ON r.`id` = t.`resource_id`"
+				+ " GROUP BY ctr.`id` )as csr on  csr.contract_id = c.id ";
+*/
+		// 展示所有未签合同(Draft,post,approve)，以及所有未进行预保的合同
+//		sql += " WHERE (cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') OR (csr.insurance_count < csr.resource_count OR csr.resource_count = 0)) ";
+		
+		sql += " WHERE cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') ";
+		
+		sql += getCondition(contractRespond);
+		
+		sql = sql + " order by c.update_time desc ";
+		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		//System.out.println(sql);
+		return query.query(sql, rm);
+
+	}
+	
+	public List<ContractRespond> queryNotPreInsuredContract(ContractRespond contractRespond) {
+		String sql = " select c.id as contractId,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
+				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
+				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
+				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
+				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType,"
+				+ "  c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, pt.name paymentTerm"
+				
+				+ "	 from contract c"
+				+ "  left join contract_status cs on cs.id=c.status_id"
+				+ "  left join item itm on itm.id = c.role_id" 
+				+ "	 left join `user` u on u.id=c.operation_user_id"
+				+ "	 left join  company  co on co.id=c.counterparty_id"
+				+ "	 left join  company  bc on bc.id=c.broker_id"
+				+ "	 left join  company  rc on rc.id=c.regard_counterparty_id"
+				+ "	 left join company_team ct on ct.id =c.cost_center"
+				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
+				
+				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
+				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
+				+ "	 else null end SEPARATOR '/') AS NAME from contract_shipment_event con "
+				+ "	 left join ship   s on s.id=con.vessel_id LEFT JOIN company sc ON sc.id = s.owner_id"
+				+ "	 where con.event_id=170 group by contract_id ) cse on cse.contract_id=c.id "
+				
+				+ "	 left join item ie on ie.id=c.contract_type_id"
+				
+				+ "  LEFT JOIN  ("
+				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
+				+ "  from contractresource as r " 
+				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
+				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
+				+ " )as rr on  rr.contract_id = c.id" 
+				
+				+ "  LEFT JOIN ("
+				+ " select r.contract_id, group_concat(r.rmb_sales separator '/') as rmbSales , group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
+				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan,r.laycan_start_date as laycanFromDate"
+				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
+				+ " left join country cu on cu.id= m.country_id "
+				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
+				
 				+ "	 left join item pt on pt.id=c.payment_term_id"
 				
 				+ "  LEFT JOIN ("
@@ -108,7 +170,7 @@ public class ContractRequest {
 				+ " GROUP BY ctr.`id` )as csr on  csr.contract_id = c.id ";
 
 		// 展示所有未签合同(Draft,post,approve)，以及所有未进行预保的合同
-		sql += " WHERE (cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') OR (csr.insurance_count < csr.resource_count OR csr.resource_count = 0)) ";
+		sql += " WHERE cs.status_name like 'Contract%' and (csr.insurance_count < csr.resource_count OR csr.resource_count = 0) ";
 		
 		sql += getCondition(contractRespond);
 		
