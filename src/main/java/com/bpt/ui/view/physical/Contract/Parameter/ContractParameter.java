@@ -503,9 +503,31 @@ public class ContractParameter extends CustomComponent {
 			// 存放的集合中，用于处理超出范围的情况
 			rangeMap.put(resourceComponent.getPriceComponent(), resourceComponent);
 		}
-
+		
+		specialSort(this.resourceComponents);
 		container.addAll(this.resourceComponents);
 		table.setPageLength(container.size());
+	}
+	
+	private static void specialSort(List<ResourceComponent> resourceComponents) {
+		List<ResourceComponent> targetResourceComponents = new ArrayList<>();
+		
+		resourceComponents.stream().filter((resourceComponent) -> {
+			return resourceComponent.getPriceComponent().getComponentCode().equals("DMT");
+		}).findFirst().ifPresent((resourceComponent) -> {
+			targetResourceComponents.add(resourceComponent);
+		});
+		
+		resourceComponents.stream().filter((resourceComponent) -> {
+			return resourceComponent.getPriceComponent().getComponentCode().equals("WMT");
+		}).findFirst().ifPresent((resourceComponent) -> {
+			targetResourceComponents.add(resourceComponent);
+		});
+		
+		resourceComponents.removeAll(targetResourceComponents);
+		targetResourceComponents.addAll(resourceComponents);
+		resourceComponents.clear();
+		resourceComponents.addAll(targetResourceComponents);
 	}
 
 	// 根据合同状态控制按钮操作

@@ -190,7 +190,7 @@ public class BLParameter extends CustomComponent {
 		refreshData();
 		isInited = true;
 	}
-		
+
 	private void refreshData() {
 		updateVariance();
 		bLSummary.refreshSummary();
@@ -966,8 +966,36 @@ public class BLParameter extends CustomComponent {
 			typicalValueMap.put(commodityTypicalValue.getPriceComponent(), commodityTypicalValue);
 		}
 
+		specialSort(this.priceIndexs);
 		container.addAll(this.priceIndexs);
 		table.setPageLength(container.size());
+	}
+
+	private static void specialSort(List<PriceIndex> priceIndexs) {
+		List<PriceIndex> targetPriceIndexs = new ArrayList<>();
+
+		priceIndexs.stream().filter((priceIndex) -> {
+			return priceIndex.getComponentCode().equals("BL/Declare MT");
+		}).findFirst().ifPresent((priceIndex) -> {
+			targetPriceIndexs.add(priceIndex);
+		});
+		
+		priceIndexs.stream().filter((priceIndex) -> {
+			return priceIndex.getComponentCode().equals("DMT");
+		}).findFirst().ifPresent((priceIndex) -> {
+			targetPriceIndexs.add(priceIndex);
+		});
+
+		priceIndexs.stream().filter((priceIndex) -> {
+			return priceIndex.getComponentCode().equals("WMT");
+		}).findFirst().ifPresent((priceIndex) -> {
+			targetPriceIndexs.add(priceIndex);
+		});
+
+		priceIndexs.removeAll(targetPriceIndexs);
+		targetPriceIndexs.addAll(priceIndexs);
+		priceIndexs.clear();
+		priceIndexs.addAll(targetPriceIndexs);
 	}
 
 	// 根据合同类型显示标题
