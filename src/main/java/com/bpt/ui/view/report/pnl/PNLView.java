@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report.pnl;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpFilterGenerator;
@@ -26,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
@@ -34,6 +37,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -53,6 +57,13 @@ public class PNLView extends CustomComponent implements BaseView {
 	 */
 	private static final long serialVersionUID = 1L;
 	public final static String PNL_VIEW = "PNL View";
+	
+	/**
+	 * sql语句存放路径
+	 */
+	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
+			.replace("file:", "") + File.separator;
+	
 	@Autowired
 	private ReportService reportService;
 	@Autowired
@@ -104,7 +115,14 @@ public class PNLView extends CustomComponent implements BaseView {
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
-		datas = reportService.findMapObj(fileName);
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		
+		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR " + getCurrentUser().getId()
+				+ " in (select um.user_id from user_memeber um WHERE "
+				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
+		
+		datas = reportService.findMapObjBySQL(sql);
+		
 		List<Object> temp = new ArrayList<Object>();
 		List<Object> tempSum = new ArrayList<Object>();
 		List<Map<String, Object>> tempPNL = new ArrayList<Map<String, Object>>();
@@ -168,6 +186,7 @@ public class PNLView extends CustomComponent implements BaseView {
 			data.put("PNL", ex.subtract(im));
 		}
 
+		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
@@ -196,6 +215,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("CommodityDescription", String.class.getName());
 		tabsMap.put("LoadMoisture", BigDecimal.class.getName());
 
+		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("resource_ref", "Ref");
 		headerEndatas.put("ship_name", "Ship Name");
 		headerEndatas.put("Regard_As", "Buy From");
@@ -293,7 +313,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		ErpFilterGenerator filterGenerator = new ErpFilterGenerator();
 		// 设置多选查询列
-		filterGenerator.setSelectFilterColumns("resource_ref", "ship_name", "Regard_As", "Sell_To");
+		filterGenerator.setSelectFilterColumns("COST_CONTER", "resource_ref", "ship_name", "Regard_As", "Sell_To");
 		// 设置计算列
 		filterGenerator.setCalFilterColumns("ImportAmount", "ExportAmount", "PNL");
 		filterTable.setFilterGenerator(filterGenerator);
@@ -351,5 +371,9 @@ public class PNLView extends CustomComponent implements BaseView {
 				list.remove(item);
 			}
 		}
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

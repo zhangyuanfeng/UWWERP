@@ -3,6 +3,7 @@ SELECT distinct  contractresource.id,
 	contractresource.resource_ref,
 	shipcse.ship_name,
 	contractall.company_code AS 'Regard_As',
+	contractall.cost_center_name AS 'COST_CONTER',
 	bls.issue_weight AS 'BL_Weight',
 bls.issue_date AS 'BL_DATE',
 	CASE
@@ -45,13 +46,13 @@ FROM
 LEFT JOIN commodity cm ON cm.id = contractresource.commodity_id
 LEFT JOIN (
 	SELECT
-		contract.id,
-		contract.role_id,
+		contract.*,
 		company.company_code,
-		contract.status_id
+		company_team.team_name AS 'cost_center_name'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractall.id = contractresource.contract_id 
 LEFT JOIN (
 		SELECT DISTINCT

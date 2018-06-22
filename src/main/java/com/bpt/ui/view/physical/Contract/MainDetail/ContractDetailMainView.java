@@ -1871,6 +1871,8 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.setItemCaption("LD", "after B/L Issue");
 		paymentDueDatePre.addItem("CD");
 		paymentDueDatePre.setItemCaption("CD", "after Contract");
+		paymentDueDatePre.addItem("LA");
+		paymentDueDatePre.setItemCaption("LA", "after receiving written notice about actual laycan");
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 		paymentDueDatePre.select("DD");
@@ -1923,7 +1925,10 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("BD");
 			} else if (preName.equals("SD")) {
 				paymentDueDatePre.select("SD");
+			} else if (preName.equals("LA")) {
+				paymentDueDatePre.select("LA");
 			}
+			
 			lastName = name.substring(2, name.length());
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
@@ -1989,7 +1994,10 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("BD");
 					} else if (paymentDueDatevalue.startsWith("SD")) {
 						paymentDueDatePre.select("SD");
-					} else if (paymentDueDatevalue.startsWith("DC")) {
+						
+					} else if (paymentDueDatevalue.startsWith("LA")) {
+						paymentDueDatePre.select("LA");
+					}else if (paymentDueDatevalue.startsWith("DC")) {
 						paymentDueDatePre.select("DC");
 					}
 
@@ -3107,6 +3115,8 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = lastName + " days after Vessel Pass SG";
 			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
+			} else if (preName.equals("LA")) {
+				txt = lastName + " after receiving written notice about actual laycan";
 			}
 		}
 		if (amendContract != null) {
@@ -3127,6 +3137,8 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = lastName + " days after Vessel Pass SG";
 				} else if (preName.equals("DC")) {
 					amendTxt = lastName + " days after Custom Declaration";
+				}else if (preName.equals("LA")) {
+					amendTxt = lastName + " after receiving written notice about actual laycan";
 				}
 			} else {
 				amendTxt = " ";

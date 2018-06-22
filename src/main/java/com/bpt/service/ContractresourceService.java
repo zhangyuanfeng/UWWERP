@@ -693,6 +693,7 @@ public class ContractresourceService {
 					}
 				} else {
 					proValue = countPrice(resource, "Contract Value", proValue, ItemConstants.ITEM_PROVISIONAL_PRICE);
+					mtdValue = countPrice(resource, "Contract Value", mtdValue, ItemConstants.ITEM_FINAL_PRICE);
 				}
 
 				priceForcast.setPricecenterFinal(finalValue);

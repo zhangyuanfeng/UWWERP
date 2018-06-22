@@ -873,7 +873,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
 						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
-						|| paymentDueDatePre.getValue().equals("DC")) {
+						|| paymentDueDatePre.getValue().equals("DC") || paymentDueDatePre.getValue().equals("LA")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 

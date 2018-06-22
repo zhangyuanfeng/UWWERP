@@ -1061,7 +1061,11 @@ public class ContractDetaiAmendView extends CustomComponent {
 		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
 		paymentDueDatePre.addItem("CD");
 		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.addItem("SD");
+		paymentDueDatePre.setItemCaption("SD", "after Vessel Pass SG");
 		paymentDueDatePre.addItem("DD");
+		paymentDueDatePre.addItem("LA");
+		paymentDueDatePre.setItemCaption("LA", "after receiving written notice about actual laycan");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 		paymentDueDatePre.select("DD");
 
@@ -1075,6 +1079,10 @@ public class ContractDetaiAmendView extends CustomComponent {
 				paymentDueDatePre.select("CD");
 			} else if (preName.equals("DD")) {
 				paymentDueDatePre.select("DD");
+			}else if (preName.equals("LA")) {
+				paymentDueDatePre.select("LA");
+			}else if (preName.equals("SD")) {
+				paymentDueDatePre.select("SD");
 			}
 			lastName = name.substring(2, name.length());
 		}
@@ -1134,6 +1142,12 @@ public class ContractDetaiAmendView extends CustomComponent {
 						paymentDueDatePre.select("LD");
 					} else if (paymentDueDatevalue.startsWith("CD")) {
 						paymentDueDatePre.select("CD");
+					} else if (paymentDueDatevalue.startsWith("DD")) {
+						paymentDueDatePre.select("DD");
+					} else if (paymentDueDatevalue.startsWith("SD")) {
+						paymentDueDatePre.select("SD");
+					} else if (paymentDueDatevalue.startsWith("LA")) {
+						paymentDueDatePre.select("LA");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -1157,7 +1171,8 @@ public class ContractDetaiAmendView extends CustomComponent {
 					dayLabel.setVisible(false);
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
-				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")) {
+				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
+						|| paymentDueDatePre.getValue().equals("SD")|| paymentDueDatePre.getValue().equals("LA")) {
 					logger.debug("CD/LD");
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
@@ -1894,6 +1909,14 @@ public class ContractDetaiAmendView extends CustomComponent {
 				txt = lastName + " days after Contract Date";
 			} else if (preName.equals("DD")) {
 				txt = "Determine the date " + lastName;
+			} else if (preName.equals("BD")) {
+				txt = lastName + " days before Laycan Start";
+			} else if (preName.equals("SD")) {
+				txt = lastName + " days after Vessel Pass SG";
+			} else if (preName.equals("DC")) {
+				txt = lastName + " days after Custom Declaration";
+			}else if (preName.equals("LA")) {
+				txt = lastName + " after receiving written notice about actual laycan";
 			}
 		}
 		if (amendContract != null) {
@@ -1908,6 +1931,14 @@ public class ContractDetaiAmendView extends CustomComponent {
 					amendTxt = lastName + " days after Contract Date";
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
+				}else if (preName.equals("BD")) {
+					amendTxt = lastName + " days before Laycan Start";
+				} else if (preName.equals("SD")) {
+					amendTxt = lastName + " days after Vessel Pass SG";
+				} else if (preName.equals("DC")) {
+					amendTxt = lastName + " days after Custom Declaration";
+				}else if (preName.equals("LA")) {
+					amendTxt = lastName + " after receiving written notice about actual laycan";
 				}
 			} else {
 				amendTxt = " ";

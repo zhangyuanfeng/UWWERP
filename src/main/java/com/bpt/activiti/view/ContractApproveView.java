@@ -869,6 +869,8 @@ public class ContractApproveView extends CustomComponent {
 				txt = lastName + " days after Vessel Pass SG";
 			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
+			}else if (preName.equals("LA")) {
+				txt = lastName + " after receiving written notice about actual laycan";
 			}
 
 		}
