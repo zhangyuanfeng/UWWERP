@@ -145,8 +145,9 @@ public class ResourceComponentService {
 
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event) {
-		return resourceComponentRepository
-				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
+		return resourceComponentRepository.findByContractresourceAndEvent(contractresource, event);
+//		return resourceComponentRepository
+//				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
 
 	public List<ResourceComponent> findByContractresourceAndPriceIndex(Contractresource contractresource,
