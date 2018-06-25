@@ -496,7 +496,7 @@ public class ContractParameter extends CustomComponent {
 		List<ResourceComponent> resourceComponents = resourceComponentService.findByContractresourceAndEvent(resource,
 				contractShipEvent);
 		for (ResourceComponent resourceComponent : resourceComponents) {
-			if (resourceComponent.getPriceComponent().getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+			if (resourceComponent.getPriceComponent()==null||resourceComponent.getPriceComponent().getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 				continue;
 			}
 			this.resourceComponents.add(resourceComponent);

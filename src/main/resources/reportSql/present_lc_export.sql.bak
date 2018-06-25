@@ -11,7 +11,7 @@ LEFT JOIN contractresource bcr on bcr.id = cr.counterparty_resource
 LEFT JOIN lc_resource_mapping blrp on blrp.resource_id = bcr.id
 LEFT JOIN letterofcredit blc on blc.id = blrp.lc_id
 LEFT JOIN contract bc on bc.id = bcr.contract_id
-LEFT JOIN company scc on scc.id = c.counterparty_id
+LEFT JOIN company scc on scc.id = c.regard_counterparty_id
 LEFT JOIN company bcc on bcc.id = blc.issue_bank_id
 WHERE 
 lc.imported = 'Export' and lc.status_id = 121

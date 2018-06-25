@@ -150,6 +150,12 @@ public class ResourceComponentService {
 //				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
 
+	public List<ResourceComponent> findNonZeroByContractresourceAndEvent(Contractresource contractresource,
+			ContractShipmentEvent event) {
+		return resourceComponentRepository
+				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
+	}
+	
 	public List<ResourceComponent> findByContractresourceAndPriceIndex(Contractresource contractresource,
 			PriceIndex priceComponent) {
 		return resourceComponentRepository.findByContractresourceAndPriceComponent(contractresource, priceComponent);

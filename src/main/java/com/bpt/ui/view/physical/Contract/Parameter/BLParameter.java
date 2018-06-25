@@ -1059,6 +1059,9 @@ public class BLParameter extends CustomComponent {
 			return;
 		}
 
+		if(moistureTextFields.size()==0)
+			return;
+		
 		TextField dmtTextField = dmtTextFields.get(index);
 		TextField wmtTextField = wmtTextFields.get(index);
 		TextField moistureTextField = moistureTextFields.get(index);
@@ -1073,7 +1076,7 @@ public class BLParameter extends CustomComponent {
 
 			// 获取水份组件
 
-			if (!StringUtils.isTrimEmpty(moistureTextField.getValue())
+			if (moistureTextField.getValue()!=null&&!StringUtils.isTrimEmpty(moistureTextField.getValue())
 					&& moistureTextField.getValue().matches("^\\d+(.\\d*)?$"))
 				moistureValue = new BigDecimal(moistureTextField.getValue().replaceAll(",", ""));
 

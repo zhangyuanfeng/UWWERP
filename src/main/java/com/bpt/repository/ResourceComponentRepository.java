@@ -28,6 +28,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	public ResourceComponent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
+	@Query("select r FROM ResourceComponent r where r.contractresource = ?1 AND r.event = ?2 order by r.priceComponent.componentType,r.priceComponent.sort ")
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event);
 	
