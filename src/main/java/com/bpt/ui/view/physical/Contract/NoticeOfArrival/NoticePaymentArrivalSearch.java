@@ -213,7 +213,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 	// 更新数据
 	public void updateData() {
 		container.removeAllItems();
-		request.setCompanyTeamId(mainMenu.getCompanyTeamId());	
+		//request.setCompanyTeamId(mainMenu.getCompanyTeamId());	
 		container.addAll(arrivalNoticeService.findAllResponse(request));
 	}
 

@@ -251,7 +251,7 @@ public class ConfirmPaymentView extends ExtendedBaseView {
 
 	@Override
 	public String getParentViewName() {
-		return PhysicalView.PHYSICAL_VIEW;
+		return null;
 	}
 
 }
