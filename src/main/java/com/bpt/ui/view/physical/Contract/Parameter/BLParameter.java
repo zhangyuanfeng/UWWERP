@@ -121,6 +121,8 @@ public class BLParameter extends CustomComponent {
 	private TextField dmtLoadTextField;
 	private List<TextField> ciqWmtTextFieldList = new ArrayList<>();
 	private List<TextField> ciqDmtTextFieldList = new ArrayList<>();
+	private List<TextField> actualWmtTextFieldList = new ArrayList<>();
+	private List<TextField> actualDmtTextFieldList = new ArrayList<>();
 	// 存放典型值的映射
 	private Map<PriceIndex, CommodityTypicalValue> typicalValueMap = new HashMap<>();
 
@@ -360,6 +362,21 @@ public class BLParameter extends CustomComponent {
 				break;
 			case ItemConstants.PRICE_INDEX_DMT:
 				ciqDmtTextFieldList.add(textField);
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			}
+		} else if (itemProperty.contains("|Actual Results|")) {
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				actualWmtTextFieldList.add(textField);
+				textField.addValueChangeListener((e) -> {
+					bLSummary.refreshSummary();
+				});
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				actualDmtTextFieldList.add(textField);
 				textField.addValueChangeListener((e) -> {
 					bLSummary.refreshSummary();
 				});
@@ -1116,6 +1133,26 @@ public class BLParameter extends CustomComponent {
 	public BigDecimal getCiqDmtValue() {
 		BigDecimal value = new BigDecimal("0");
 		for (TextField textField : ciqDmtTextFieldList) {
+			if (!textField.getValue().trim().isEmpty()) {
+				value = value.add(new BigDecimal(textField.getValue().trim()));
+			}
+		}
+		return value;
+	}
+	
+	public BigDecimal getActualWmtValue() {
+		BigDecimal value = new BigDecimal("0");
+		for (TextField textField : actualWmtTextFieldList) {
+			if (!textField.getValue().trim().isEmpty()) {
+				value = value.add(new BigDecimal(textField.getValue().trim()));
+			}
+		}
+		return value;
+	}
+
+	public BigDecimal getActualDmtValue() {
+		BigDecimal value = new BigDecimal("0");
+		for (TextField textField : actualDmtTextFieldList) {
 			if (!textField.getValue().trim().isEmpty()) {
 				value = value.add(new BigDecimal(textField.getValue().trim()));
 			}
