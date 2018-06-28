@@ -1873,6 +1873,8 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.setItemCaption("CD", "after Contract");
 		paymentDueDatePre.addItem("LA");
 		paymentDueDatePre.setItemCaption("LA", "after receiving written notice about actual laycan");
+		paymentDueDatePre.addItem("LP");
+		paymentDueDatePre.setItemCaption("LP", "after load port documents");
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 		paymentDueDatePre.select("DD");
@@ -1927,6 +1929,8 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("SD");
 			} else if (preName.equals("LA")) {
 				paymentDueDatePre.select("LA");
+			}else if (preName.equals("LP")) {
+				paymentDueDatePre.select("LP");
 			}
 			
 			lastName = name.substring(2, name.length());
@@ -1994,11 +1998,12 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("BD");
 					} else if (paymentDueDatevalue.startsWith("SD")) {
 						paymentDueDatePre.select("SD");
-						
 					} else if (paymentDueDatevalue.startsWith("LA")) {
 						paymentDueDatePre.select("LA");
 					}else if (paymentDueDatevalue.startsWith("DC")) {
 						paymentDueDatePre.select("DC");
+					}else if (paymentDueDatevalue.startsWith("LP")) {
+						paymentDueDatePre.select("LP");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -2024,7 +2029,8 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
 						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
-						|| paymentDueDatePre.getValue().equals("DC")) {
+						|| paymentDueDatePre.getValue().equals("DC")|| paymentDueDatePre.getValue().equals("LA")
+						|| paymentDueDatePre.getValue().equals("LP")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 
@@ -3117,6 +3123,8 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = lastName + " days after Custom Declaration";
 			} else if (preName.equals("LA")) {
 				txt = lastName + " after receiving written notice about actual laycan";
+			} else if (preName.equals("LP")) {
+				txt = lastName + " after load port documents";
 			}
 		}
 		if (amendContract != null) {
@@ -3139,6 +3147,8 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = lastName + " days after Custom Declaration";
 				}else if (preName.equals("LA")) {
 					amendTxt = lastName + " after receiving written notice about actual laycan";
+				}else if (preName.equals("LP")) {
+					amendTxt = lastName + " after load port documents";
 				}
 			} else {
 				amendTxt = " ";

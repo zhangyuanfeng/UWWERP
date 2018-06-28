@@ -801,7 +801,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		paymentDueDatePre.addItem("CD");
 		paymentDueDatePre.setItemCaption("CD", "after Contract");
 		paymentDueDatePre.addItem("DD");
-		paymentDueDatePre.setItemCaption("DD", "Determine the date");
+		paymentDueDatePre.setItemCaption("DD", "determine the date");
 		paymentDueDatePre.select("DD");
 		Item its = (Item) PaymentTermsValue.getValue();
 		if (its != null) {
@@ -810,7 +810,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			} else {
 				paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
 				paymentDueDatePre.addItem("BD");
-				paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+				paymentDueDatePre.setItemCaption("BD", "before Laycan Start");
+				paymentDueDatePre.addItem("LP");
+				paymentDueDatePre.setItemCaption("LP", "after load port documents");
 			}
 		} else {
 			paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
@@ -824,15 +826,23 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 					if (!paymentDueDatePre.getItemCaption("BD").equals("")) {
 						paymentDueDatePre.removeItem("BD");
 					}
+					if (!paymentDueDatePre.getItemCaption("LP").equals("")) {
+						paymentDueDatePre.removeItem("LP");
+					}
 				} else {
 					paymentDueDate.setValue(StringConstants.LATEST_PAYMENT_DUE_DATE + ":");
 					paymentDueDatePre.addItem("BD");
 					paymentDueDatePre.setItemCaption("BD", "Before Laycan Start");
+					paymentDueDatePre.addItem("LP");
+					paymentDueDatePre.setItemCaption("LP", "after load port documents");
 				}
 			} else {
 				paymentDueDate.setValue(StringConstants.LATEST_LC_ISSUE_DATE + ":");
 				if (!paymentDueDatePre.getItemCaption("BD").equals("")) {
 					paymentDueDatePre.removeItem("BD");
+				}
+				if (!paymentDueDatePre.getItemCaption("LP").equals("")) {
+					paymentDueDatePre.removeItem("LP");
 				}
 			}
 		});
@@ -873,7 +883,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
 						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
-						|| paymentDueDatePre.getValue().equals("DC") || paymentDueDatePre.getValue().equals("LA")) {
+						|| paymentDueDatePre.getValue().equals("DC") || paymentDueDatePre.getValue().equals("LA")
+						|| paymentDueDatePre.getValue().equals("LP")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 

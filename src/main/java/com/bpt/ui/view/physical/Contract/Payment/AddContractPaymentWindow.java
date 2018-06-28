@@ -1123,7 +1123,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			for (Task task : taskList) {
 				Boolean resubmit = true;
 				if (contractPayment.getPaymentTerm() != null
-						&& contractPayment.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_TT) {
+						&& contractPayment.getPaymentTerm().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
 					if (task.getProcessDefinitionId().equals("TTPaymentConfirm")) {
 						resubmit = true;
 					} else {
@@ -1182,6 +1182,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
 					}
 
+					contractPayment.setPaymentStatus(paymentStatus);
+					// 1.保存付款
+					contractPayment = contractPaymentService.save(contractPayment);
+					
 					processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
 							.latestVersion().singleResult();
 
