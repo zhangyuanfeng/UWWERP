@@ -54,6 +54,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -77,6 +78,7 @@ public class CompleteInvoiceWindow extends Window {
 	private Label percentageValue;
 	private Label paymentRoleValue;
 	private Label paymentModeValue;
+	private DateField paymentDueDateValue;
 
 	private ContractInvoiceService contractInvoiceService;
 	private ContractInvoiceDetailService contractInvoiceDetailService;
@@ -197,6 +199,11 @@ public class CompleteInvoiceWindow extends Window {
 		paymentMode.addStyleName("erp-control-label");
 		paymentModeValue = new Label();
 		paymentModeValue.addStyleName("erp-form-control");
+		
+		Label paymentDueDate = new Label(StringConstants.PAYMENT_DUE_DATE);
+		paymentDueDate.addStyleName("erp-control-label");
+		paymentDueDateValue = new DateField();
+		paymentDueDateValue.setDateFormat("yyyy-MM-dd");
 
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -221,7 +228,9 @@ public class CompleteInvoiceWindow extends Window {
 		gridLayout.addComponent(InvoiceDate, 0, 3);
 		gridLayout.addComponent(InvoiceDateValue, 1, 3);
 		gridLayout.addComponent(detail, 2, 3);
-		gridLayout.addComponent(detailValue, 3, 3, 5, 3);
+		gridLayout.addComponent(detailValue, 3, 3);
+		gridLayout.addComponent(paymentDueDate, 4, 3);
+		gridLayout.addComponent(paymentDueDateValue, 5, 3);
 
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
@@ -577,6 +586,9 @@ public class CompleteInvoiceWindow extends Window {
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
+		if (contractInvoice.getPaymentDueDate() != null) {
+			paymentDueDateValue.setValue(contractInvoice.getPaymentDueDate());
+		}
 
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
@@ -621,6 +633,7 @@ public class CompleteInvoiceWindow extends Window {
 			Item completedStatus = new Item();
 			completedStatus.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 			contractInvoice.setInvoiceStatusId(completedStatus);
+			contractInvoice.setPaymentDueDate(paymentDueDateValue.getValue());
 			contractInvoiceService.save(contractInvoice);
 
 			// 发票完成的时候，如果关联的费用状态不是完成状态，则自动将其费用调整为完成状态
