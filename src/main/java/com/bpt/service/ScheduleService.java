@@ -322,7 +322,7 @@ public class ScheduleService {
 		noticeService.save(notices);
 	}
 
-	// 发票通知
+	// 合同状态更新- 从Delivered 到 Close
 	@Scheduled(cron = "0 0 6,12 * * ?")
 	public void closeContractSchedule() {
 		contractService.closeContract();

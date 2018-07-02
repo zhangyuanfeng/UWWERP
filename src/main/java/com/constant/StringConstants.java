@@ -1306,6 +1306,7 @@ public class StringConstants {
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
 	public static final String SEND_TO_PSU = "Send To PSU";
+	public static final String RE_OPEN = "ReOpen";
 	public static final String Amend_Cancel = "Cancel Amend";
 	public static final String Laycan_Period = "Laycan Period";
 	public static final String Price_Formula = "Price Formula";
@@ -1682,6 +1683,7 @@ public class StringConstants {
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 	public static final String CONFIRM_SEND_TO_PSU = "Do you want to send this to psu？";
+	public static final String CONFIRM_RE_OPEN = "Do you want to reopen this？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
