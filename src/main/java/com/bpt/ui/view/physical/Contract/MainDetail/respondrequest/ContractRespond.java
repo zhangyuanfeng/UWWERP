@@ -92,6 +92,12 @@ public class ContractRespond {
 	private Date fromContractDate;
 
 	private Date toContractDate;
+	
+	private String eventName;
+	private String eventTime;
+	private String locationName;
+	private String vesselMovement;
+	private String dhl;
 
 	public Date getFromContractDate() {
 		return fromContractDate;
@@ -411,6 +417,46 @@ public class ContractRespond {
 
 	public void setPaymentTerm(String paymentTerm) {
 		this.paymentTerm = paymentTerm;
+	}
+
+	public String getEventName() {
+		return eventName;
+	}
+
+	public void setEventName(String eventName) {
+		this.eventName = eventName;
+	}
+
+	public String getEventTime() {
+		return eventTime;
+	}
+
+	public void setEventTime(String eventTime) {
+		this.eventTime = eventTime;
+	}
+
+	public String getLocationName() {
+		return locationName;
+	}
+
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
+	}
+
+	public String getVesselMovement() {
+		return vesselMovement;
+	}
+
+	public void setVesselMovement(String vesselMovement) {
+		this.vesselMovement = vesselMovement;
+	}
+
+	public String getDhl() {
+		return dhl;
+	}
+
+	public void setDhl(String dhl) {
+		this.dhl = dhl;
 	}
 
 }
