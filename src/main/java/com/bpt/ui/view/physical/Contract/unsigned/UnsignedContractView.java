@@ -622,7 +622,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "On Sign Contract Book";
+		return "Un-Sign Contract Book";
 	}
 
 	@Override
