@@ -118,7 +118,7 @@ public class PaymentSearchService {
 
 		// 团队
 		if(request.getCompanyTeamId()!=null)
-			sql += " AND  c.profit_center_id = " + request.getCompanyTeamId() + " ";
+			sql += " AND  (c.profit_center_id = " + request.getCompanyTeamId() + " or cc.contract_id is null) ";
 
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())
