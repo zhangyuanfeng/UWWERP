@@ -108,7 +108,7 @@ public class BLSummary extends CustomComponent {
 		// ciqDmtLayout.setComponentAlignment(ciqDmtpercentageLabel,
 		// Alignment.MIDDLE_RIGHT);
 		
-		Label actualWmtLabel = new Label("WMT SUM");
+		Label actualWmtLabel = new Label("Actual WMT SUM");
 		actualWmtLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(actualWmtLabel, 0, 2);
 
@@ -116,7 +116,7 @@ public class BLSummary extends CustomComponent {
 		actualWmtValueLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(actualWmtValueLabel, 1, 2);
 
-		Label actualDmtLabel = new Label("DMT SUM");
+		Label actualDmtLabel = new Label("Actual DMT SUM");
 		actualDmtLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(actualDmtLabel, 2, 2);
 		
