@@ -608,8 +608,20 @@ public class ContractDetailMainView extends CustomComponent {
 
 		table.setVisibleColumns("fileName", "attachmentType", "status", "upLoadUser", "uploadTime", "actionDate",
 				"action");
+		
+		//
+		HorizontalLayout fileActionLayout = new HorizontalLayout();		
+		Button switchTable = new Button();
+		switchTable.addStyleName("erp-btn erp-primary");
+		switchTable.setCaption(table.isVisible()?"Hidden Attachment Table":"Show Attachment Table");
+		switchTable.addClickListener((e)->{
+			table.setVisible(!table.isVisible());
+			switchTable.setCaption(table.isVisible()?"Hidden Attachment Table":"Show Attachment Table");
+		});
+		
+		fileActionLayout.addComponents(upload, switchTable);
 
-		rightlayout.addComponents(filename, upload, table);
+		rightlayout.addComponents(filename, fileActionLayout, table);
 
 		// 点击上传
 		upload.addSucceededListener(new SucceededListener() {
