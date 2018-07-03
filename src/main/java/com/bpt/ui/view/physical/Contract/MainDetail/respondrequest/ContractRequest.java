@@ -243,7 +243,7 @@ public class ContractRequest {
 	
 	public List<ContractRespond> queryResourceVesselMovement(ContractRespond contractRespond) {
 		String sql = "SELECT c.id AS contractId,  c.status_id AS statusId, c.contract_id AS contractRef,cs.status_name AS statusName,"
-				+ "  cse.`name` AS shipName, rr.`resource_ref`, csm.*"
+				+ "  cse.`name` AS shipName, rr.`resource_ref` contractResourceRef, csm.*"
 				
 				+ "	 from contract c"
 				+ "  left join contract_status cs on cs.id=c.status_id"
