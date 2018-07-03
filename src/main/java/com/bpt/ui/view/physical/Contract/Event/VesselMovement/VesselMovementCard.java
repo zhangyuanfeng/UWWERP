@@ -325,6 +325,8 @@ public class VesselMovementCard extends CustomComponent {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
+		
+		movementTimeValue.setValue(contractShipmentEvent.getEventTime());
 	}
 
 	private GridLayout buildInfoLayout() {
