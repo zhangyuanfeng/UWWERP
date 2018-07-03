@@ -80,6 +80,11 @@ public class Port implements Serializable, BaseEntity, FilteringCaption {
 	public void setShortname(String shortname) {
 		this.shortname = shortname;
 	}
+	
+	@Override
+	public String toString(){
+		return name;
+	}
 
 	@Override
 	public int hashCode() {

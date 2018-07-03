@@ -35,6 +35,7 @@ import com.bpt.ui.view.finance.receivepayment.ReceivePayMentWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
+import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
@@ -44,7 +45,9 @@ import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -82,6 +85,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private BeanItemContainer<TradeRecord> container;
 	private Button addBtn;
+	private TableExport tableExport;
 	
 	@PostConstruct
 	private void init() {
@@ -113,7 +117,7 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-
+		mainLayout.addComponent(buildActionLayout());
 	}
 
 	@SuppressWarnings("unchecked")
@@ -213,6 +217,45 @@ public class TradeRecordUSView extends CustomComponent implements BaseView {
 		return table;
 	}
 
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("RMBTrading Report", table);
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "USTrading_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("USTrading Report", table);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "USTrading_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+
+		return ActionLayout;
+	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

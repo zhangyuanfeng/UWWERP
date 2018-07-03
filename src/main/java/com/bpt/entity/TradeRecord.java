@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -76,6 +77,9 @@ public class TradeRecord {
 	
 	@Column(name = "commodity_name")
 	private String commodityName;
+	
+	@Transient
+	private String laycan;
 	
 	public Integer getId() {
 		return id;
@@ -204,6 +208,20 @@ public class TradeRecord {
 
 	public void setSecondCommodity(Integer secondCommodity) {
 		this.secondCommodity = secondCommodity;
+	}
+
+	public String getLaycan() {
+		String laycan = "";
+		SimpleDateFormat df = new SimpleDateFormat("yyMMdd");
+		if(this.getLaycanStart()!=null)
+			laycan = laycan + df.format(this.getLaycanStart());
+		if(this.getLaycanEnd()!=null)
+			laycan = laycan +"-"+ df.format(this.getLaycanEnd());
+		return laycan;
+	}
+
+	public void setLaycan(String laycan) {
+		this.laycan = laycan;
 	}
 	
 	

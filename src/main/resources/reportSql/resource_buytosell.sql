@@ -17,9 +17,11 @@ SELECT
         2
     ) AS 'S_Adjustment_Amount_Cost',
     adjustment_payment.payment_term AS 'S_Adjustment_Term',
-    adjustment_payment.payment_description AS 'S_Adjustment_Status'
+    adjustment_payment.payment_description AS 'S_Adjustment_Status',
+		ROUND(contract_resource_forcast.pricecenter_mtd,2) AS export_MTD
 FROM
     contractresource
+LEFT JOIN contract_resource_forcast on contract_resource_forcast.contract_resource_id = contractresource.id
 LEFT JOIN (
     SELECT
         contract.*, company.company_code AS 'counterparty_name',

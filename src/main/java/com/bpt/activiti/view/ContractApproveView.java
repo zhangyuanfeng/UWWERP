@@ -1727,7 +1727,7 @@ public class ContractApproveView extends CustomComponent {
 
 		if (resourceItem.getContract().getRoleId().getId() == 2) {
 			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
-			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15, 3, 15);
+			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15);
 			commodityInfo.addComponent(disportRateLabel, 2, 15);
 			commodityInfo.addComponent(disportRateValue, 3, 15);
 		} else {

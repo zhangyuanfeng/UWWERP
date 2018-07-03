@@ -221,4 +221,8 @@ public class Item implements Serializable, BaseEntity {
 		return true;
 	}
 
+	@Override
+	public String toString(){
+		return name;
+	}
 }

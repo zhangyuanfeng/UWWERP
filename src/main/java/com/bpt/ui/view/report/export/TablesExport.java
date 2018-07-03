@@ -151,7 +151,7 @@ public class TablesExport implements StreamSource {
 					col = 0;
 					for (Object property : titlesProperty) {
 						Cell cell = row.createCell(col);
-						if (item.getItemProperty(property).getValue() != null) {
+						if (item.getItemProperty(property)!=null&&item.getItemProperty(property).getValue() != null) {
 							if (item.getItemProperty(property).getValue().getClass() == String.class) {
 								String value = item.getItemProperty(property).getValue().toString();
 								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
