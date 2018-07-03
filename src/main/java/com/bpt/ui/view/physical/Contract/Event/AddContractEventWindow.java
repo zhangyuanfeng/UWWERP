@@ -256,8 +256,7 @@ public class AddContractEventWindow extends Window {
 		// Event Time
 		Label eventDateLabel = new Label(StringConstants.Event_Time);
 		eventDateValue = new DateField();
-		eventDateValue.setResolution(DateField.RESOLUTION_MIN);
-		eventDateValue.setDateFormat("yyyy-MM-dd HH:mm");
+		eventDateValue.setDateFormat("yyyy-MM-dd");
 
 		// 资源
 		Label resourceLabel = new Label(StringConstants.RESOURCE_REF);
@@ -515,7 +514,16 @@ public class AddContractEventWindow extends Window {
 					confirmLcBankLayout.setVisible(true);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getId()) {
 					ftzportLayout.setVisible(true);
-				}
+
+				} 
+				
+				eventDateValue.setResolution(DateField.RESOLUTION_DAY);
+				eventDateValue.setDateFormat("yyyy-MM-dd");
+				if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getId()) {
+					eventDateValue.setResolution(DateField.RESOLUTION_MIN);
+					eventDateValue.setDateFormat("yyyy-MM-dd HH:mm");
+				} 
+
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
