@@ -198,7 +198,6 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		filterTable.setColumnHeader("eventTime", StringConstants.Event_Time);
 		filterTable.setColumnHeader("locationName", StringConstants.Location);
 		filterTable.setColumnHeader("vesselMovement", StringConstants.Vessel_Movement);
-		filterTable.setColumnHeader("dhl", StringConstants.DHL);
 
 		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
 			@Override
@@ -337,7 +336,7 @@ public class ResourceVesselMovementView extends ExtendedBaseView {
 		});
 		
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", 
-				"shipName", "eventName", "eventTime", "locationName", "vesselMovement", "dhl");
+				"shipName", "eventName", "eventTime", "locationName", "vesselMovement");
 		return filterTable;
 	}
 
