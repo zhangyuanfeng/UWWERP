@@ -75,8 +75,6 @@ public class ErpFilterGenerator implements FilterGenerator {
 							equals.add(new Compare.Equal(propertyId, (String) item));
 						}
 						
-						equals.add(new Compare.Equal(propertyId, ""));
-						
 						return new Or(equals.toArray(new Compare.Equal[equals.size()]));
 					}
 					return new SimpleStringFilter(propertyId, searchItem, true, false);
@@ -85,8 +83,6 @@ public class ErpFilterGenerator implements FilterGenerator {
 				for (String item : items) {
 					equals.add(new Compare.Equal(propertyId, (String) item));
 				}
-				
-				equals.add(new Compare.Equal(propertyId, ""));
 				
 				return new Or(equals.toArray(new Compare.Equal[equals.size()]));
 			}
