@@ -3,20 +3,21 @@ package com.bpt.ui.component;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.Map.Entry;
+import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.tepi.filtertable.FilterGenerator;
 import org.tepi.filtertable.FilterTable;
 import org.tepi.filtertable.numberfilter.NumberFilterPopup;
 
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.ui.view.report.SelectInterval;
+import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.v7.data.Container.Filter;
 import com.vaadin.v7.data.util.filter.Compare;
 import com.vaadin.v7.data.util.filter.Or;
 import com.vaadin.v7.data.util.filter.SimpleStringFilter;
-import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.v7.ui.AbstractField;
 import com.vaadin.v7.ui.Field;
 
@@ -68,8 +69,16 @@ public class ErpFilterGenerator implements FilterGenerator {
 			if (value != null) {
 				String searchItem = ((SelectInterval) value).getItem();
 				Set<String> items = ((SelectInterval) value).getItems();
-				if (searchItem != null && !"".equals(searchItem)) {
+				if (searchItem != null) {
 					if (items != null && items.size() > 0) {
+						if(items.size() == 1) {
+							for (String item : items) {
+								if (StringUtils.isEmpty(item)) {
+									return new ErpSimpleStringFilter(propertyId, "", true, false);
+								}
+							}
+						}
+						
 						List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
 						for (String item : items) {
 							equals.add(new Compare.Equal(propertyId, (String) item));
@@ -77,8 +86,10 @@ public class ErpFilterGenerator implements FilterGenerator {
 						
 						return new Or(equals.toArray(new Compare.Equal[equals.size()]));
 					}
+					
 					return new SimpleStringFilter(propertyId, searchItem, true, false);
 				}
+				
 				List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
 				for (String item : items) {
 					equals.add(new Compare.Equal(propertyId, (String) item));
