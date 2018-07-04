@@ -92,7 +92,7 @@ public class MarketElementEditView extends Window {
 		layout.addComponents(priceIndexValue, elementValue);
 		
 		Label valueLabel = new Label("Value");
-		valueValue = new BigDecimalField();
+		valueValue = new BigDecimalField(5);
 		valueValue.setRequired(true);
 		valueValue.setRequiredError("Value can not be null.");
 		

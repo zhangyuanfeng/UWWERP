@@ -365,7 +365,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 				if (dMap.get("ID").equals(eMap.get("ID"))) {
 					if (dMap.get("ID").equals(eMap.get("ID"))) {
 						if (eMap.get("CODE") != null) {
-							dMap.put(eMap.get("CODE").toString(), eMap.get("VALUE"));
+							dMap.put(eMap.get("CODE").toString(), new BigDecimal(eMap.get("VALUE").toString()));
 							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
 						}
 					}

@@ -53,7 +53,22 @@ public class BigDecimalField extends TextField {
 			addValidator(validator);
 		}
 	}
+	
+	public void setPrecision(int precision){
+		this.precision = precision;
+		clear();
 
+		Validator validator = new RegexpValidator("^[+-]?(((\\d+)?\\.\\d+)|((\\d+([,，]|\\s+))*\\d+(\\s+)?(\\.\\d*)?))$",
+				"The Text is not a number.");
+		addValidator(validator);
+
+		if (precision > 0) {
+			validator = new RegexpValidator("^[+-]?[\\d,，\\s]*(\\.\\d{0," + this.precision + "})?$",
+					"The number has 1-" + this.precision + " decimal places.");
+			addValidator(validator);
+		}
+	}
+	
 	/**
 	 * 格式化分隔符 分隔符,代替：，空格
 	 * 

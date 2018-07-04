@@ -675,7 +675,7 @@ public class ContractApproveView extends CustomComponent {
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
 			String txt = contract.getRegardCounterpartyId().getCompanyName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getRegardCounterpartyId()!=null) {
 				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
@@ -813,7 +813,7 @@ public class ContractApproveView extends CustomComponent {
 
 		if (contract.getCostCenter() != null) {
 			txt = contract.getCostCenter().getName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getCostCenter()!=null) {
 				amendTxt = amendContract.getCostCenter().getName();
 				costCenter.setValue(this.getAmend(txt, amendTxt));
 			} else {

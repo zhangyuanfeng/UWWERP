@@ -291,7 +291,7 @@ public class LongTermContractDetailView extends CustomComponent {
 
 			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Draft.getId()) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LongTermContractConfirm").latestVersion().singleResult();
+						.processDefinitionKey("LTCConfirm").latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", longTermContract.getIntBu().getCostCenterCode());

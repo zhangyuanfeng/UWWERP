@@ -473,6 +473,7 @@ public class AddCommodityWindow extends Window {
 		// ******************** Line 5 ****************
 		Label PriceShortForm = new Label(StringConstants.Price_Short_Form);
 		PriceShortFormValue = new TextField();
+		PriceShortFormValue.setRequired(true);
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		PriceShortFormValue.setWidth("100%");
@@ -1548,6 +1549,12 @@ public class AddCommodityWindow extends Window {
 				NotificationUtil.show("Incoterms can not be null.");
 				return;
 			}
+			
+			if(PriceShortFormValue.getValue()==null){
+				NotificationUtil.show("Price short form can not be null.");
+				return;	
+			}
+			
 			Item incoterms = (Item) incotermsValue.getValue();
 			if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
 				if (basisPortValue.getValue() == null) {
