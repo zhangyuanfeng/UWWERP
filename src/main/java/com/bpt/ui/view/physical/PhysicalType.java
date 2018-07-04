@@ -6,14 +6,15 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.NoticeOfArrival.NoticePaymentArrivalView;
-import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
+import com.bpt.ui.view.physical.Contract.notPreInsured.NotPreInsuredContractView;
 import com.bpt.ui.view.physical.Contract.resource.ResourceNotFinalInvoiceView;
 import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLView;
 import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
+import com.bpt.ui.view.physical.Contract.vesselMovement.ResourceVesselMovementView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.intention.OfferSummaryView;
@@ -49,7 +50,12 @@ public enum PhysicalType {
 	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book"),
 	//PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
 	UNSIGNED_CONTRACT_VIEW("Un-Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "Un-Sign Contract Book"),
-	NEEDING_LC_CONTRACT_VIEW("Contract Needing  the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book");
+	NEEDING_LC_CONTRACT_VIEW("Contract Needing  the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book"),
+
+	NOT_PRE_INSURED_CONTRACT_VIEW("Not Pre-insured Contract", NotPreInsuredContractView.NOT_PRE_INSURED_CONTRACT_VIEW, "Not Pre-insured Contract Book"),
+
+	VESSEL_MOVEMENT_VIEW("Vessel Movement", ResourceVesselMovementView.VESSEL_MOVEMENT_VIEW, "Vessel Movement Book");
+
 	//AMENDCONTRACT_VIEW("Past Contract", PostContractView.POSTCONTRACT_VIEW, "Past Contract Book");//合同补录功能
 
 	/**

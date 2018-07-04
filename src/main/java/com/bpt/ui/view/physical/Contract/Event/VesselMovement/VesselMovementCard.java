@@ -325,6 +325,8 @@ public class VesselMovementCard extends CustomComponent {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
+		
+		movementTimeValue.setValue(contractShipmentEvent.getEventTime());
 	}
 
 	private GridLayout buildInfoLayout() {
@@ -370,6 +372,8 @@ public class VesselMovementCard extends CustomComponent {
 		mainInfo.addComponent(movementTimeLabel, 0, 2);
 
 		movementTimeValue = new DateField();
+		movementTimeValue.setResolution(DateField.RESOLUTION_MIN);
+		movementTimeValue.setDateFormat("yyyy-MM-dd HH:mm");
 		movementTimeValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(movementTimeValue, 1, 2);
 		return mainInfo;

@@ -1,12 +1,9 @@
 package com.bpt.ui.view.report;
 
-import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
-import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
-import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
+import com.bpt.ui.view.report.CombineCost.CombineCostView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
 import com.bpt.ui.view.report.CostImport.CostImportView;
 import com.bpt.ui.view.report.Index.IndexView;
-import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceImportView;
 import com.bpt.ui.view.report.LCforcast.ExportLCForecastView;
@@ -14,17 +11,12 @@ import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
 import com.bpt.ui.view.report.LCforcast.ImportLCForecastView;
 import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
-import com.bpt.ui.view.report.Operation.OperationView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
-import com.bpt.ui.view.report.PSU_Purchase.PurchaseView;
-import com.bpt.ui.view.report.PSU_Sales.SalesView;
 import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
-import com.bpt.ui.view.report.WeeklyPayment.WeeklyPaymentView;
-import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
 import com.bpt.ui.view.report.pnl.MonthlyPNLView;
 import com.bpt.ui.view.report.pnl.PNLView;
@@ -60,6 +52,7 @@ public enum ReportType {
 	MONTH_INDEX_VIEW("Month Index", MonthIndexView.MONTH_INDEX_VIEW, "Month Index Report"),
 	Cost_Import_VIEW("Cost_Import", CostImportView.Cost_Import_VIEW, "Cost Report-Import"),
 	Cost_Export_VIEW("Cost_Export", CostExportView.Cost_Export_VIEW, "Cost Report-Export"),
+	COMBINE_COST_VIEW("Combine Cost", CombineCostView.COMBINE_COST_VIEW, "Combine Cost Report"),
 	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",LCManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
 	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,""),
 	LC_PRESENT_VIEW("LC Present Report",ExportLCPresentView.ExportLCPresentView_VIEW,"");

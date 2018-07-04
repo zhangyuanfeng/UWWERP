@@ -575,13 +575,14 @@ public class UnsignedContractView extends ExtendedBaseView {
 				status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 			}
 		}
-		
+/*		
 		ContractStatus contractStatus = new ContractStatus();
 		
 		contractStatus.setId(9999);
 		contractStatus.setStatusName("Not pre-insured");
 		
 		status.addItem("Not pre-insured", new SearchCommand(contractStatus)).setCheckable(true);
+*/
 /*
 		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
 		addContractBtn.setIcon(FontAwesome.PLUS);
@@ -621,7 +622,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "On Sign Contract Book";
+		return "Un-Sign Contract Book";
 	}
 
 	@Override

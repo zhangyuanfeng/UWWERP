@@ -927,6 +927,7 @@ public class StringConstants {
 	public static final String POSITION_FIXED_REPORT = "reportSql" + File.separator + "position_FIXED.sql";
 	public static final String Cost_IMPORT = "reportSql" + File.separator + "cost_import.sql";
 	public static final String Cost_EXPORT = "reportSql" + File.separator + "cost_export.sql";
+	public static final String COMBINE_COST = "reportSql" + File.separator + "combine_cost.sql";
 	public static final String FinalCost_IMPORT = "reportSql" + File.separator + "final_cost_import.sql";
 	public static final String FinalCost_EXPORT = "reportSql" + File.separator + "final_cost_export.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
@@ -1122,6 +1123,7 @@ public class StringConstants {
 	// ShipCard
 	public static final String Vessel_Movement = "Vessel Movement";
 	public static final String Demurrage_Rate = "Demurrage Rate";
+	public static final String Disport_Rate = "Disport Rate";
 	public static final String Insured_Amount = "Insured Amount";
 	public static final String Insurance_Cover = "Insurance Cover";
 	public static final String Upon_OBL = "Upon OBL";
@@ -1304,6 +1306,7 @@ public class StringConstants {
 	public static final String OverRide_Contract = "OverRide Contract";
 	public static final String Amend_Contract_Detail = "Amend Contract Detail";
 	public static final String SEND_TO_PSU = "Send To PSU";
+	public static final String RE_OPEN = "ReOpen";
 	public static final String Amend_Cancel = "Cancel Amend";
 	public static final String Laycan_Period = "Laycan Period";
 	public static final String Price_Formula = "Price Formula";
@@ -1680,6 +1683,7 @@ public class StringConstants {
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";
 	public static final String CONFIRM_SEND_TO_PSU = "Do you want to send this to psu？";
+	public static final String CONFIRM_RE_OPEN = "Do you want to reopen this？";
 	public static final String CONFIRM_TERMINATE = "Do You Want to Terminate this Contract?";
 	public static final String CONFIRM_HEDGE = "Do You Want to Hedge this Contract?";
 	public static final String UPLOAD_SUCCESS = "File upload successful !";

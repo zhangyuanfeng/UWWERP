@@ -50,7 +50,7 @@ END END AS 'Qty(DMT)',
  fd.amount AS 'fd_Inv',
  fd.`status` AS 'fd_Inv_Status',
  laytime.amount AS 'laytime_Inv',
- laytime.`status` AS 'laytime_Inv_Status',
+ concat((case laytime_fd.`invoice_count` when null then '' else '含 ' end),laytime.`status`) AS 'laytime_Inv_Status',
  other.amount AS 'OTHERCOST',
  IFNULL(other.invoiceamount,0) - IFNULL(other.paymentamount,0) AS 'Unsettled_Cost', 
  IFNULL(
@@ -822,6 +822,33 @@ LEFT JOIN (
 	GROUP BY it.resource_id
 ) iv ON iv.resource_id = contractresource.id
 --
+left join (
+	SELECT
+		pa2.contractresource_id,
+		COUNT(pa2.id) invoice_count,
+		pa2.contract_id
+	FROM
+		(
+			SELECT	contract_invoice.id,
+				contract_cost.contractresource_id,
+				
+				
+			contract_cost.contract_id
+			FROM contract_invoice
+			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
+			
+			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+
+			WHERE	contract_invoice.invoice_type_id IN (140,141,155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
+					AND contract_cost.contractresource_id IS NOT NULL 
+			GROUP BY contract_invoice.id
+		) pa2
+	GROUP BY
+		pa2.contractresource_id
+	ORDER BY
+		pa2.contractresource_id
+)laytime_fd ON laytime_fd.contractresource_id = contractresource.id
+-- ERP-518
 WHERE
 	contractall.role_id = 1
 AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 

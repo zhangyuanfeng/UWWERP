@@ -166,6 +166,9 @@ public class ContractresourceAmend implements Serializable {
 
 	@Column(name = "rmb_sales")
 	private String rmbSales;
+	
+	@Column(name = "disport_rate")
+	private BigDecimal disportRate;
 
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
@@ -530,6 +533,14 @@ public class ContractresourceAmend implements Serializable {
 		this.basisPort = basisPort;
 	}
 
+	public BigDecimal getDisportRate() {
+		return disportRate;
+	}
+
+	public void setDisportRate(BigDecimal disportRate) {
+		this.disportRate = disportRate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -763,6 +774,11 @@ public class ContractresourceAmend implements Serializable {
 			if (other.rmbSales != null)
 				return false;
 		} else if (!rmbSales.equals(other.rmbSales))
+			return false;
+		if (disportRate == null) {
+			if (other.disportRate != null)
+				return false;
+		} else if (!disportRate.equals(other.disportRate))
 			return false;
 		return true;
 	}

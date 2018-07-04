@@ -591,7 +591,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Contract Needing the LC ";
+		return "Contract Needing the LC";
 	}
 
 	@Override

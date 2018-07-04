@@ -23,7 +23,6 @@ import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
-import com.bpt.entity.Item;
 import com.bpt.listener.ContractShipmentEventListener;
 
 /**
@@ -50,7 +49,7 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@JoinColumn(name = "event_id")
 	private Item eventId;
 
-	@Temporal(TemporalType.DATE)
+	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "event_time")
 	private Date eventTime;
 
