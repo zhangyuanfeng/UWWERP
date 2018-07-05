@@ -610,7 +610,7 @@ public class ContractresourceService {
 					if (resulteventList.size() > 0) {
 						//结算值
 						List<ResourceComponent> resultlist = resourceComponentService
-								.findByContractresourceAndEvent(resource,
+								.findNonZeroByContractresourceAndEvent(resource,
 										resulteventList.get(0));
 						if (resultlist.size() >= 3*blList.size()) {
 							mtdValue = countPrice(resource, resultlist.get(0).getComponentValueStage(), mtdValue,

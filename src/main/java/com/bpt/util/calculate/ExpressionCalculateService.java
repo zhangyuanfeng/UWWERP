@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.BLMapping;
 import com.bpt.entity.CommodityMarketValue;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
@@ -37,6 +38,7 @@ import com.bpt.repositorySHARE.MarketElementRepository;
 import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
@@ -110,6 +112,9 @@ public class ExpressionCalculateService {
 	
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	
+	@Autowired
+	private BLMappingService blMappingService;
 
 	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -684,8 +689,19 @@ public class ExpressionCalculateService {
 								.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(
 										contractResourcePrice.getContractResource(), null,
 										resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
-						if (LPMComponentlists != null && LPMComponentlists.size() > 0)
+						if (LPMComponentlists != null && LPMComponentlists.size() > 0){
 							value = LPMComponentlists.get(0).getValue();
+						}else{
+							Ladingbill bl = resourceComponentlist.get(0).getBl();
+							BLMapping blmapping = blMappingService.findByChildBL(bl);
+							if(blmapping!=null){
+								LPMComponentlists = resourceComponentRepository
+										.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(
+												contractResourcePrice.getContractResource(), null,blmapping.getParentBL(), null, priceWaterIndex);
+								if (LPMComponentlists != null && LPMComponentlists.size() > 0)
+									value = LPMComponentlists.get(0).getValue();
+							}
+						}
 					}
 				}
 			} else {
@@ -1098,8 +1114,19 @@ public class ExpressionCalculateService {
 								.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(
 										contractResourcePrice.getContractResource(), null,
 										resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
-						if (LPMComponentlists != null && LPMComponentlists.size() > 0)
+						if (LPMComponentlists != null && LPMComponentlists.size() > 0){
 							value = LPMComponentlists.get(0).getValue();
+						}else{
+							Ladingbill bl = resourceComponentlist.get(0).getBl();
+							BLMapping blmapping = blMappingService.findByChildBL(bl);
+							if(blmapping!=null){
+								LPMComponentlists = resourceComponentRepository
+										.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(
+												contractResourcePrice.getContractResource(), null,blmapping.getParentBL(), null, priceWaterIndex);
+								if (LPMComponentlists != null && LPMComponentlists.size() > 0)
+									value = LPMComponentlists.get(0).getValue();
+							}
+						}
 					}
 				}
 			} else {
