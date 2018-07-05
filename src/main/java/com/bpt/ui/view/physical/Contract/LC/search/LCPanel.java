@@ -329,8 +329,8 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("quantity", StringConstants.LC_Quantity);
 		table.setColumnHeader("amount", StringConstants.LC_Amount);
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-			table.setColumnHeader("bl_weight", StringConstants.BL_Qty);
-			table.setColumnHeader("payment_amount", StringConstants.PAYMENT_AMOUNT);
+			table.setColumnHeader("bl_weight", "Blwmt");
+			table.setColumnHeader("payment_amount", "Total settled value under LC");
 			table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		}else{
 			table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
