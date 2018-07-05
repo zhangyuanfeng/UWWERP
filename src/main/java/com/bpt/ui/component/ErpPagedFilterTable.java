@@ -398,6 +398,15 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 					SelectFilterPopup selectFilterPopup = entry.getValue();
 					Object value = container.getContainerProperty(item, key).getValue();
 					if (value != null && !value.equals("")) {
+					}else{
+						selectFilterPopup.addItem("");
+					}
+				}
+				for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
+					String key = entry.getKey();
+					SelectFilterPopup selectFilterPopup = entry.getValue();
+					Object value = container.getContainerProperty(item, key).getValue();
+					if (value != null && !value.equals("")) {
 						selectFilterPopup.addItem(value.toString());
 					}
 				}
