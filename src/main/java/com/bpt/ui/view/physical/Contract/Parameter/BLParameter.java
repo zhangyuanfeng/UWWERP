@@ -300,7 +300,7 @@ public class BLParameter extends CustomComponent {
 	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
-		textField.setWidth("100px");
+		textField.setWidth("100%");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 			checkRangeValue(textField, resourceComponent.getPriceComponent());
@@ -425,7 +425,7 @@ public class BLParameter extends CustomComponent {
 
 	private TextField buildTextField(BigDecimal value) {
 		TextField textField = new TextField();
-		textField.setWidth("100");
+		textField.setWidth("100%");
 		textField.setEnabled(false);
 		if (value != null) {
 			textField.setValue(value.toString());
@@ -873,14 +873,15 @@ public class BLParameter extends CustomComponent {
 		Label percentLabel = new Label("%");
 
 		HorizontalLayout layout = new HorizontalLayout();
-		layout.setWidth("200px");
+		layout.setWidth("100%");
+		layout.setSpacing(true);
 
 		layout.addComponents(textField, varianceLabel, percentLabel);
 		layout.setComponentAlignment(textField, Alignment.MIDDLE_LEFT);
 		layout.setComponentAlignment(varianceLabel, Alignment.MIDDLE_CENTER);
 		layout.setComponentAlignment(percentLabel, Alignment.MIDDLE_RIGHT);
 		layout.setExpandRatio(textField, 6);
-		layout.setExpandRatio(varianceLabel, 3);
+		layout.setExpandRatio(varianceLabel, 2);
 		layout.setExpandRatio(percentLabel, 1);
 
 		return layout;
@@ -901,15 +902,16 @@ public class BLParameter extends CustomComponent {
 					return null;
 				}
 
-				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-				priceIndexContainer.addAll(priceIndexList);
-				ComboBox priceIndexComboBox = new ComboBox();
-				priceIndexComboBox.setEnabled(false);
-				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
-				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
-				priceIndexComboBox.setValue(priceIndex);
-				return priceIndexComboBox;
+//				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+//				priceIndexContainer.addAll(priceIndexList);
+//				ComboBox priceIndexComboBox = new ComboBox();
+//				priceIndexComboBox.setEnabled(false);
+//				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
+//				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
+//				priceIndexComboBox.setValue(priceIndex);
+//				return priceIndexComboBox;
+				return new Label(priceIndex.getComponentCode());
 			}
 		});
 	}

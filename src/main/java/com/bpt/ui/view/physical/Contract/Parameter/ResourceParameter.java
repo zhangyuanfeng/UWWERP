@@ -18,6 +18,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLResourceMappingService;
 import com.constant.ItemConstants;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.VerticalLayout;
 
 /**
@@ -81,7 +82,13 @@ public class ResourceParameter extends CustomComponent {
 		} else {
 			blParameterList.clear();
 		}
-
+		
+		//
+		GridLayout blLayout = new GridLayout(2, 1);
+		blLayout.setSpacing(true);
+		blLayout.setWidth("100%");
+		mainLayout.addComponent(blLayout);
+		
 		// 找到资源的所有提单
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
 		for (BLResourceMapping mapping : mappings) {
@@ -90,7 +97,7 @@ public class ResourceParameter extends CustomComponent {
 			bLParameter.initData(mapping);
 			bLParameter.initResourceParameterData(this);
 			bLParameter.setContractParameter(contractParameter);
-			mainLayout.addComponent(bLParameter);
+			blLayout.addComponent(bLParameter);
 			blParameterList.add(bLParameter);
 			bLSummary.addBLParameter(bLParameter);
 			contractParameter.addBLParameter(bLParameter);
