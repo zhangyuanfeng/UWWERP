@@ -34,6 +34,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
@@ -585,9 +586,70 @@ public class BLParameter extends CustomComponent {
 
 			NotificationUtil.success("Paste data completed!");
 		});
-		mainLayout.addComponents(copy, paste);
+		
+		//copy to all bl with the same stage and vessel
+		ConfirmButton copyToAllBL = new ConfirmButton(StringConstants.COPY_TO_ALL_BL,"确定要将所选列的指标复制到其他提单同阶段同港口的列中吗？");
+		copyToAllBL.addStyleName("erp-btn erp-primary");
+		copyToAllBL.addClickListener((e) -> {
+			//清空用于存放copy的component集合
+			resourceParameter.getCopyComponents().clear();
+			
+			//将点击的某一列的指标放到用于存放copy的component集合中
+			for (ResourceComponent resourceComponent : this.resourceComponents) {
+				PriceIndex priceIndex = resourceComponent.getPriceComponent();
+				// 过滤掉重量数据
+				if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					continue;
+				}
+				if (!resourceComponent.getComponentValueStage().equals(componentName)) {
+					continue;
+				}
+				resourceParameter.getCopyComponents().add(resourceComponent);
+			}
+			if (resourceParameter.getCopyComponents().size() == 0) {
+				NotificationUtil.errorrYellowCenter("wow, no data to Copy!");
+				return;
+			}
+			//			
+			resourceParameter.setStageAndPort(propertyName.substring(propertyName.indexOf("|")));
+			
+			//复制到其他列
+			resourceParameter.copyToAllBL();
+			
+			//
+			NotificationUtil.success("Copy To All BL completed!");
+
+		});
+		
+		mainLayout.addComponents(copy, paste, copyToAllBL);
 
 		return mainLayout;
+	}
+	
+	//粘贴指标
+	public void pasteComponent() {		
+		String stageAndPort = resourceParameter.getStageAndPort();
+		for (ResourceComponent resourceComponent : resourceParameter.getCopyComponents()) {
+			PriceIndex priceIndex = resourceComponent.getPriceComponent();
+			// 过滤掉重量数据
+			if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+					|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+					|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)
+					||(resourceComponent.getValue() == null)) {
+				continue;
+			}
+			
+			// 粘贴的输入框
+			String stageAndPortAndPriceIndex = stageAndPort+ priceIndex.getId();
+			for(String propertyName: textFieldMap.keySet()) {
+				if(propertyName.endsWith(stageAndPortAndPriceIndex)) {
+					TextField afterTextField = textFieldMap.get(propertyName);
+					afterTextField.setValue(resourceComponent.getValue().toString());
+				}
+			}							
+		}
 	}
 
 	// 如果是装港、卸港时，才有Email功能
