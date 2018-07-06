@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.loi;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,26 +10,33 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Loi;
 import com.bpt.entity.LoiDetail;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -40,6 +48,12 @@ public class LoiView extends CustomComponent {
 	private LoiService loiService;
 	@Autowired
 	private LoiDetailService loiDetailService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BLMappingService blMappingService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private ApplicationContext context;
 	
@@ -61,6 +75,26 @@ public class LoiView extends CustomComponent {
 
 	private void initEvetn() {
 		addLoi.addClickListener(e -> {
+			List<BLDDMapping> bLDDMappingList = new ArrayList<>() ;
+			List<Ladingbill> blList = blResourceMappingService.findBLByContract(contract);
+			if (!ObjectUtils.isEmpty(blList)) {
+				List<Ladingbill> tempList = new ArrayList<>();
+				for (Ladingbill bl : blList) {
+					tempList.addAll(blMappingService.findByParentBL(bl));
+				}
+				
+				if (!ObjectUtils.isEmpty(tempList)) {
+					for (Ladingbill temp: tempList) {
+						bLDDMappingList.addAll(blDDMappingService.findByBl(temp));
+					}
+				}
+			}
+			
+			if (ObjectUtils.isEmpty(bLDDMappingList)) {
+				NotificationUtil.error("Disport Declaration can not be null.");
+				return;
+			}
+			
 			AddLoiWindow window = context.getBean(AddLoiWindow.class);
 			window.setWidth("1600");
 			Loi loi = new Loi();
