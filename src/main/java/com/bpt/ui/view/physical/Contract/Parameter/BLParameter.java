@@ -51,6 +51,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -453,7 +454,7 @@ public class BLParameter extends CustomComponent {
 				// 对于复制，粘贴，邮件特殊处理
 				if (priceIndex.getId() == null) {
 					// 生成复制，粘贴
-					HorizontalLayout layout = buildAction(columnId.toString(), propertyName);
+					GridLayout layout = buildAction(columnId.toString(), propertyName);
 					// 如果是装港，卸港添加邮件功能
 					layout.addComponent(buildEmailBtn(columnId.toString(), null));
 					return layout;
@@ -536,8 +537,8 @@ public class BLParameter extends CustomComponent {
 		});
 	}
 
-	private HorizontalLayout buildAction(String propertyName, String componentName) {
-		HorizontalLayout mainLayout = new HorizontalLayout();
+	private GridLayout buildAction(String propertyName, String componentName) {
+		GridLayout mainLayout = new GridLayout(2, 2);
 		mainLayout.setSpacing(true);
 
 		Button copy = new Button(StringConstants.COPY);
@@ -721,7 +722,7 @@ public class BLParameter extends CustomComponent {
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
 						// 生成复制，粘贴
-						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						GridLayout layout = buildAction(columnId.toString(), pName);
 						// 如果是装港，卸港添加邮件功能
 						layout.addComponent(buildEmailBtn(columnId.toString(), bLDDMapping));
 						return layout;
@@ -836,7 +837,7 @@ public class BLParameter extends CustomComponent {
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
 						// 生成复制，粘贴
-						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						GridLayout layout = buildAction(columnId.toString(), pName);
 						return layout;
 					}
 
