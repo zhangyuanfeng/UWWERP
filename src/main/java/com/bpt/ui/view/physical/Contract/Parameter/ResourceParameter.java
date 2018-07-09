@@ -18,6 +18,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLResourceMappingService;
 import com.constant.ItemConstants;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.VerticalLayout;
 
 /**
@@ -42,7 +43,10 @@ public class ResourceParameter extends CustomComponent {
 
 	// 资源组成
 	private List<ResourceComponent> copyComponents = new ArrayList<>();
-	
+
+	// 阶段/船
+	private String stageAndPort;
+
 	private Contractresource resource;
 
 	@PostConstruct
@@ -67,7 +71,7 @@ public class ResourceParameter extends CustomComponent {
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void refreshUI() {
-		mainLayout.removeAllComponents();		
+		mainLayout.removeAllComponents();
 		ContractParameter contractParameter = context.getBean(ContractParameter.class, this);
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
@@ -82,6 +86,12 @@ public class ResourceParameter extends CustomComponent {
 			blParameterList.clear();
 		}
 
+		//
+		GridLayout blLayout = new GridLayout(2, 1);
+		blLayout.setSpacing(true);
+		blLayout.setWidth("100%");
+		mainLayout.addComponent(blLayout);
+
 		// 找到资源的所有提单
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
 		for (BLResourceMapping mapping : mappings) {
@@ -90,7 +100,7 @@ public class ResourceParameter extends CustomComponent {
 			bLParameter.initData(mapping);
 			bLParameter.initResourceParameterData(this);
 			bLParameter.setContractParameter(contractParameter);
-			mainLayout.addComponent(bLParameter);
+			blLayout.addComponent(bLParameter);
 			blParameterList.add(bLParameter);
 			bLSummary.addBLParameter(bLParameter);
 			contractParameter.addBLParameter(bLParameter);
@@ -133,4 +143,17 @@ public class ResourceParameter extends CustomComponent {
 		this.copyComponents = copyComponents;
 	}
 
+	public String getStageAndPort() {
+		return stageAndPort;
+	}
+
+	public void setStageAndPort(String stageAndPort) {
+		this.stageAndPort = stageAndPort;
+	}
+
+	public void copyToAllBL() {
+		for (BLParameter bLParameter : blParameterList) {
+			bLParameter.pasteComponent();
+		}
+	}
 }

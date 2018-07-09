@@ -1584,6 +1584,9 @@ public class AddContractEventWindow extends Window {
 					if (ObjectUtils.isEmpty(bLDDMappings)) {
 						componentName = bl.getBlRef() + "|Actual Results";
 
+						if (bLDDMapping.getDisportDeclaration().getPort() != null)
+							componentName += StringUtils
+									.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 						component.setComponentValueStage(componentName);
 						component.setDisportDeclaration(null);
 
@@ -1651,19 +1654,6 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 
-					if (nullDD) {
-						componentName = bl.getBlRef() + "|Actual Results";
-
-						component.setComponentValueStage(componentName);
-						component.setDisportDeclaration(null);
-
-						// name += 0;
-						String tempName = name + 0;
-
-						// index = setList(name, mark, component, arrList,
-						// mrkList, index, count, key, componentMap);
-						index = setList(tempName, mark, component, arrList, mrkList, index, count, key, componentMap);
-					}
 				}
 			} else {
 				// 下面的是宣港和结算

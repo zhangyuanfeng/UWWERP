@@ -34,6 +34,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
@@ -50,6 +51,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -300,7 +302,7 @@ public class BLParameter extends CustomComponent {
 	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
-		textField.setWidth("100px");
+		textField.setWidth("100%");
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 			checkRangeValue(textField, resourceComponent.getPriceComponent());
@@ -425,7 +427,7 @@ public class BLParameter extends CustomComponent {
 
 	private TextField buildTextField(BigDecimal value) {
 		TextField textField = new TextField();
-		textField.setWidth("100");
+		textField.setWidth("100%");
 		textField.setEnabled(false);
 		if (value != null) {
 			textField.setValue(value.toString());
@@ -452,7 +454,7 @@ public class BLParameter extends CustomComponent {
 				// 对于复制，粘贴，邮件特殊处理
 				if (priceIndex.getId() == null) {
 					// 生成复制，粘贴
-					HorizontalLayout layout = buildAction(columnId.toString(), propertyName);
+					GridLayout layout = buildAction(columnId.toString(), propertyName);
 					// 如果是装港，卸港添加邮件功能
 					layout.addComponent(buildEmailBtn(columnId.toString(), null));
 					return layout;
@@ -535,8 +537,8 @@ public class BLParameter extends CustomComponent {
 		});
 	}
 
-	private HorizontalLayout buildAction(String propertyName, String componentName) {
-		HorizontalLayout mainLayout = new HorizontalLayout();
+	private GridLayout buildAction(String propertyName, String componentName) {
+		GridLayout mainLayout = new GridLayout(2, 2);
 		mainLayout.setSpacing(true);
 
 		Button copy = new Button(StringConstants.COPY);
@@ -585,9 +587,70 @@ public class BLParameter extends CustomComponent {
 
 			NotificationUtil.success("Paste data completed!");
 		});
-		mainLayout.addComponents(copy, paste);
+		
+		//copy to all bl with the same stage and vessel
+		ConfirmButton copyToAllBL = new ConfirmButton(StringConstants.COPY_TO_ALL_BL,"确定要将所选列的指标复制到其他提单同阶段同港口的列中吗？");
+		copyToAllBL.addStyleName("erp-btn erp-primary");
+		copyToAllBL.addClickListener((e) -> {
+			//清空用于存放copy的component集合
+			resourceParameter.getCopyComponents().clear();
+			
+			//将点击的某一列的指标放到用于存放copy的component集合中
+			for (ResourceComponent resourceComponent : this.resourceComponents) {
+				PriceIndex priceIndex = resourceComponent.getPriceComponent();
+				// 过滤掉重量数据
+				if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+						|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+					continue;
+				}
+				if (!resourceComponent.getComponentValueStage().equals(componentName)) {
+					continue;
+				}
+				resourceParameter.getCopyComponents().add(resourceComponent);
+			}
+			if (resourceParameter.getCopyComponents().size() == 0) {
+				NotificationUtil.errorrYellowCenter("wow, no data to Copy!");
+				return;
+			}
+			//			
+			resourceParameter.setStageAndPort(propertyName.substring(propertyName.indexOf("|")));
+			
+			//复制到其他列
+			resourceParameter.copyToAllBL();
+			
+			//
+			NotificationUtil.success("Copy To All BL completed!");
+
+		});
+		
+		mainLayout.addComponents(copy, paste, copyToAllBL);
 
 		return mainLayout;
+	}
+	
+	//粘贴指标
+	public void pasteComponent() {		
+		String stageAndPort = resourceParameter.getStageAndPort();
+		for (ResourceComponent resourceComponent : resourceParameter.getCopyComponents()) {
+			PriceIndex priceIndex = resourceComponent.getPriceComponent();
+			// 过滤掉重量数据
+			if (priceIndex.getId() == null || priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)
+					|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)
+					|| priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)
+					||(resourceComponent.getValue() == null)) {
+				continue;
+			}
+			
+			// 粘贴的输入框
+			String stageAndPortAndPriceIndex = stageAndPort+ priceIndex.getId();
+			for(String propertyName: textFieldMap.keySet()) {
+				if(propertyName.endsWith(stageAndPortAndPriceIndex)) {
+					TextField afterTextField = textFieldMap.get(propertyName);
+					afterTextField.setValue(resourceComponent.getValue().toString());
+				}
+			}							
+		}
 	}
 
 	// 如果是装港、卸港时，才有Email功能
@@ -659,7 +722,7 @@ public class BLParameter extends CustomComponent {
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
 						// 生成复制，粘贴
-						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						GridLayout layout = buildAction(columnId.toString(), pName);
 						// 如果是装港，卸港添加邮件功能
 						layout.addComponent(buildEmailBtn(columnId.toString(), bLDDMapping));
 						return layout;
@@ -774,7 +837,7 @@ public class BLParameter extends CustomComponent {
 					// 对于复制，粘贴特殊处理
 					if (priceIndex.getId() == null) {
 						// 生成复制，粘贴
-						HorizontalLayout layout = buildAction(columnId.toString(), pName);
+						GridLayout layout = buildAction(columnId.toString(), pName);
 						return layout;
 					}
 
@@ -873,14 +936,15 @@ public class BLParameter extends CustomComponent {
 		Label percentLabel = new Label("%");
 
 		HorizontalLayout layout = new HorizontalLayout();
-		layout.setWidth("200px");
+		layout.setWidth("100%");
+		layout.setSpacing(true);
 
 		layout.addComponents(textField, varianceLabel, percentLabel);
 		layout.setComponentAlignment(textField, Alignment.MIDDLE_LEFT);
 		layout.setComponentAlignment(varianceLabel, Alignment.MIDDLE_CENTER);
 		layout.setComponentAlignment(percentLabel, Alignment.MIDDLE_RIGHT);
 		layout.setExpandRatio(textField, 6);
-		layout.setExpandRatio(varianceLabel, 3);
+		layout.setExpandRatio(varianceLabel, 2);
 		layout.setExpandRatio(percentLabel, 1);
 
 		return layout;
@@ -901,15 +965,16 @@ public class BLParameter extends CustomComponent {
 					return null;
 				}
 
-				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-				priceIndexContainer.addAll(priceIndexList);
-				ComboBox priceIndexComboBox = new ComboBox();
-				priceIndexComboBox.setEnabled(false);
-				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
-				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
-				priceIndexComboBox.setValue(priceIndex);
-				return priceIndexComboBox;
+//				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+//				priceIndexContainer.addAll(priceIndexList);
+//				ComboBox priceIndexComboBox = new ComboBox();
+//				priceIndexComboBox.setEnabled(false);
+//				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
+//				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
+//				priceIndexComboBox.setValue(priceIndex);
+//				return priceIndexComboBox;
+				return new Label(priceIndex.getComponentCode());
 			}
 		});
 	}

@@ -78,6 +78,9 @@ public class LCResponse {
 	private String vesselMovement;
 
 	private Date presentedDocsActionDate;
+	
+	private BigDecimal payment_amount;
+	private BigDecimal bl_weight;
 
 	public Item getStatus() {
 		return status;
@@ -293,6 +296,22 @@ public class LCResponse {
 
 	public void setAdvisingBank(String advisingBank) {
 		this.advisingBank = advisingBank;
+	}
+
+	public BigDecimal getPayment_amount() {
+		return payment_amount;
+	}
+
+	public void setPayment_amount(BigDecimal payment_amount) {
+		this.payment_amount = payment_amount;
+	}
+
+	public BigDecimal getBl_weight() {
+		return bl_weight;
+	}
+
+	public void setBl_weight(BigDecimal bl_weight) {
+		this.bl_weight = bl_weight;
 	}
 
 	
