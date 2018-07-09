@@ -78,6 +78,8 @@ public class AddTradeRecordCNWindow extends Window {
 	
 	private DateField tradeDate;
 	
+	private TextField comment;
+	
 	private ComboBox portBox;
 	
 	private TradeRecordCNView tradeRecordCNView;
@@ -107,7 +109,7 @@ public class AddTradeRecordCNWindow extends Window {
 	}
 
 	private GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(2, 6);
+		GridLayout editGrid = new GridLayout(2, 7);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -186,6 +188,14 @@ public class AddTradeRecordCNWindow extends Window {
 		fe.setRequired(true);
 		fe.setRequiredError("Fe can not be null.");
 		editGrid.addComponent(fe, 1, 5);
+		
+		Label commentLabel = new Label(StringConstants.Comment);
+		commentLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(commentLabel, 0, 6);
+		
+		comment = new TextField();
+		comment.addStyleName("erp-form-control");
+		editGrid.addComponent(comment, 1, 6);
 		
 		return editGrid;
 	}

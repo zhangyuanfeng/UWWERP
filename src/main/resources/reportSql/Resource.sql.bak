@@ -9,7 +9,7 @@ SELECT DISTINCT
 	commodity.cn_name AS 'GRADE',
 	CONCAT(
 		shipevent.eventName,
-		shipevent.eventTime
+		DATE_FORMAT(shipevent.eventTime,'%Y%m%d')
 	) AS 'VESSELMOV',
 	commodity.description AS 'COMGROUP',
 	CASE
@@ -87,7 +87,8 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_h2o,
  ciq.ciq_p,
  ciq.ciq_al,
- ciq.ciq_si
+ ciq.ciq_si,
+ ROUND(contract_resource_forcast.pricecenter_mtd,2) import_MTD
 FROM
 	contractresource
 INNER JOIN (
@@ -124,6 +125,7 @@ LEFT JOIN (
 	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN contract crt ON crt.id = contractresource.contract_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
+LEFT JOIN contract_resource_forcast ON contract_resource_forcast.contract_resource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		id,

@@ -278,6 +278,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("ciq_h2o", BigDecimal.class.getName());
 		tabsMap.put("import_MTD", BigDecimal.class.getName());
 		tabsMap.put("export_MTD", BigDecimal.class.getName());
+		tabsMap.put("resouce_month", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -315,6 +316,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("ciq_h2o", "CIQ H2O");
 		headerEndatas.put("import_MTD", "Import MTD Price");
 		headerEndatas.put("export_MTD", "Export MTD Price");
+		headerEndatas.put("resouce_month", "资源月份");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

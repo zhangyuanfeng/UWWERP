@@ -271,8 +271,10 @@ public class ApproveFile {
 					StringUtils.ObjectToString(contractresource.getCounterpartyResource().getResourceRef()));
 		}
 
-		if (invoice.getLc() != null)
+		if (invoice.getLc() != null){
 			main.put("${lcRef}", StringUtils.ObjectToString(invoice.getLc().getLcReference()));
+			main.put("${lc}", "Letter of Credit Number:");
+		}
 
 		main.put("${blRef}", blRef.toString());
 
@@ -297,13 +299,13 @@ public class ApproveFile {
 			main.put("${origin}", StringUtils.ObjectToString(commodity.getCountry().getName()));
 
 		// Chemical Analysis
-		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList");
+		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList",BL);
 
 		// Physical Analysis
-		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList");
+		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList",BL);
 
 		// Quantity Analysis
-		 setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList");
+		 setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList",BL);
 
 		// 如果两个或者多个提单的数据完全一样，显示一套数据
 		distinctParameterList(map);
@@ -400,6 +402,10 @@ public class ApproveFile {
 				} else {
 					totalShipmentValue = totalShipmentValue.subtract(amountTmp);
 					costAmount = costAmount.subtract(amountOdd);
+				}
+				if (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost){
+					String finalPriceDetail = "USD "+contractCost.getUnit_price()+" "+contractresource.getIncoterms().getName()+" "+StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();	
+					main.put("${finalPriceDetail}", finalPriceDetail);
 				}
 				continue;
 			}
@@ -561,8 +567,9 @@ public class ApproveFile {
 				currentName = "provisionalPriceList";
 			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost)
 				currentName = "finalPriceList";
-			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)
+			else if (cost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost){
 				currentName = "finalPriceList";
+			}
 			else
 				continue;
 
@@ -604,7 +611,7 @@ public class ApproveFile {
 	}
 
 	protected void setParameterList(int componentType, Contractresource contractresource, Map<String, Object> map,
-			Map<String, Object> main, String superName) {
+			Map<String, Object> main, String superName, Ladingbill bL) {
 		if (map == null)
 			return;
 
@@ -679,6 +686,8 @@ public class ApproveFile {
 			}
 
 			if (mark == 0)
+				continue;
+			if(mark < 4 && !blRef.equalsIgnoreCase(bL.getBlRef()))
 				continue;
 
 			String listName = superName + "_" + currentName + "_" + blRef;
@@ -778,7 +787,7 @@ public class ApproveFile {
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT:
 				tmp.put("${chemicalParam}", componentCode);
-				tmp.put("${chemicalValueLP}", value[0].toString());
+				tmp.put("${chemicalValueLP}", NumberUtils.numberToMoneryString(value[0],true));
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
@@ -798,21 +807,21 @@ public class ApproveFile {
 			case ItemConstants.ITEM_QUANTITY_COMPONENT:
 				tmp.put("${quantityParam}", componentCode);
 				if (componentCode.toLowerCase().equals("dmt")) {
-					tmp.put("${quantityDryLP}", value[0].toString());
+					tmp.put("${quantityDryLP}", NumberUtils.numberToMoneryString(value[0],true));
 					quantityDryLP = quantityDryLP.add(value[0]);
-					tmp.put("${quantityDryCIQ}", value[1].toString());
+					tmp.put("${quantityDryCIQ}", NumberUtils.numberToMoneryString(value[1],true));
 					quantityDryCIQ = quantityDryCIQ.add(value[1]);
-					tmp.put("${quantityDryStt}", value[2].toString());
+					tmp.put("${quantityDryStt}", NumberUtils.numberToMoneryString(value[2],true));
 					quantityDryStt = quantityDryStt.add(value[2]);
-					tmp.put("${quantityDry}", value[3].toString());
+					tmp.put("${quantityDry}", NumberUtils.numberToMoneryString(value[3],true));
 				} else {
 					// WMT MT
-					tmp.put("${quantityLP}", value[0].toString());
+					tmp.put("${quantityLP}", NumberUtils.numberToMoneryString(value[0],true));
 					quantityLP = quantityLP.add(value[0]);
-					tmp.put("${quantityCIQ}", value[1].toString());
+					tmp.put("${quantityCIQ}", NumberUtils.numberToMoneryString(value[1],true));
 					quantityCIQ = quantityCIQ.add(value[1]);
-					tmp.put("${quantityStt}", value[2].toString());
-					tmp.put("${quantity}", value[3].toString());
+					tmp.put("${quantityStt}", NumberUtils.numberToMoneryString(value[2],true));
+					tmp.put("${quantity}", NumberUtils.numberToMoneryString(value[3],true));
 				}
 				break;
 			default:
@@ -823,11 +832,11 @@ public class ApproveFile {
 		}
 
 		map.putAll(analysisList);
-		main.put("${quantityDryLP}", quantityDryLP);
-		main.put("${quantityDryCIQ}", quantityDryCIQ);
-		main.put("${quantityDryStt}", quantityDryStt);
-		main.put("${quantityLP}", quantityLP);
-		main.put("${quantityCIQ}", quantityCIQ);
+		main.put("${quantityDryLP}", NumberUtils.numberToMoneryString(quantityDryLP,true));
+		main.put("${quantityDryCIQ}", NumberUtils.numberToMoneryString(quantityDryCIQ,true));
+		main.put("${quantityDryStt}", NumberUtils.numberToMoneryString(quantityDryStt,true));
+		main.put("${quantityLP}", NumberUtils.numberToMoneryString(quantityLP,true));
+		main.put("${quantityCIQ}", NumberUtils.numberToMoneryString(quantityCIQ,true));
 		return;
 	}
 

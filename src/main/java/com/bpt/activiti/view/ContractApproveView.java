@@ -1645,7 +1645,7 @@ public class ContractApproveView extends CustomComponent {
 		}
 		
 		// Disport Rate
-		Label disportRateLabel = new Label("Disport Rate:");
+		Label disportRateLabel = new Label("Discharge Rate:");
 		disportRateLabel.addStyleName("erp-control-label");
 		Label disportRateValue = new Label();
 		disportRateValue.setContentMode(ContentMode.HTML);

@@ -1014,7 +1014,7 @@ public class AddCommodityWindow extends Window {
 		disportRateLabel.addStyleName("erp-form-label");
 		disportRateValue = new BigDecimalField();
 		disportRateValue.setRequired(true);
-		disportRateValue.setRequiredError("Disport Rate can not be null.");
+		disportRateValue.setRequiredError("Discharge Rate can not be null.");
 		disportRateValue.addStyleName("erp-form-control");
 		disportRateValue.addValueChangeListener(e -> {
 			try {
@@ -1794,7 +1794,7 @@ public class AddCommodityWindow extends Window {
 		}
 		
 		if (disportRateValue.getValue().equals("")) {
-			NotificationUtil.error("Disport Ratecannot be null");
+			NotificationUtil.error("Discharge Ratecannot be null");
 			return;
 		}
 

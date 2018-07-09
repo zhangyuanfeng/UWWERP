@@ -148,6 +148,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 		table.setColumnHeader("tradeDate", StringConstants.trade_date);
 		table.setColumnHeader("port", StringConstants.PORT);
 		table.setColumnHeader("fe", StringConstants.FE);
+		table.setColumnHeader("comment", StringConstants.Comment);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("port", new ColumnGenerator() {

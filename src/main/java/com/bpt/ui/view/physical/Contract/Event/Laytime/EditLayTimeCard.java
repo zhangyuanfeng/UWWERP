@@ -355,7 +355,7 @@ public class EditLayTimeCard extends CustomComponent implements ShipSubmitAfter 
 		mainInfo.addComponent(disportRateLabel, 1, 1);
 		disportRateLabel.setRequired(true);
 		disportRateLabel.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"Disport Rate is a BigDecimal and has 1-3 decimal places."));
+				"Discharge Rate is a BigDecimal and has 1-3 decimal places."));
 		disportRateLabel.addValueChangeListener(e -> {
 			try {
 				disportRateLabel.validate();
