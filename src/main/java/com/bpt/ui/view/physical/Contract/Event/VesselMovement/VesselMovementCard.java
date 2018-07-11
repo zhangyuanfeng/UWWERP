@@ -572,7 +572,7 @@ public class VesselMovementCard extends CustomComponent {
 			contract = contractShipmentEvent.getContract();
 		}
 		
-		if (contract != null) {
+		if (contract != null && ship != null && resource != null) {
 			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 			if (resourceList.size() <= 1) {
 				return;

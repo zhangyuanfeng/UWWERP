@@ -597,6 +597,7 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 						ContractShipmentEvent vesselMovementEvent = vesselMovementList.get(vesselMovementList.size() - 1);
 						
 						contractShipmentEvent.setId(vesselMovementEvent.getId());
+						contractShipmentEvent.setContractresource(resource);
 						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					}
 				});
