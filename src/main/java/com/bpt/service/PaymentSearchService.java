@@ -148,7 +148,7 @@ public class PaymentSearchService {
 
 		sql += " ORDER BY p.create_time DESC";
 
-		System.out.println(sql);
+		//System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 
