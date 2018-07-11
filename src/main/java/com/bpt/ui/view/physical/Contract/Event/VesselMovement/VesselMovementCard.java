@@ -5,8 +5,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,6 +21,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -31,6 +34,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
@@ -39,6 +43,7 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.Event.template.DownloaderCertFile;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -47,8 +52,10 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -91,6 +98,7 @@ public class VesselMovementCard extends CustomComponent {
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
+	private Ship ship;
 
 	@Autowired
 	private PortService portService;
@@ -100,6 +108,8 @@ public class VesselMovementCard extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -309,14 +319,14 @@ public class VesselMovementCard extends CustomComponent {
 		vesselNomination.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
 		List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService
 				.findByContractresourceAndEventId(resource, vesselNomination);
-		Ship shipp = null;
+		ship = null;
 		for (ContractShipmentEvent contractShipmentEventt : contractShipmentEventList) {
 			if (contractShipmentEventt.getVessel() != null) {
-				shipp = contractShipmentEventt.getVessel();
+				ship = contractShipmentEventt.getVessel();
 				break;
 			}
 		}
-		shipCard.init(shipp);
+		shipCard.init(ship);
 
 		// 设置附件信息
 		// 初始化附件
@@ -376,6 +386,17 @@ public class VesselMovementCard extends CustomComponent {
 		movementTimeValue.setDateFormat("yyyy-MM-dd HH:mm");
 		movementTimeValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(movementTimeValue, 1, 2);
+		
+		movementTypeValue.addValueChangeListener(e -> {
+			setCardByShip();
+		});
+		portValue.addValueChangeListener(e -> {
+			setCardByShip();
+		});
+		movementTimeValue.addValueChangeListener(e -> {
+			setCardByShip();
+		});
+		
 		return mainInfo;
 	}
 
@@ -545,6 +566,57 @@ public class VesselMovementCard extends CustomComponent {
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+		
+		Contract contract = resource == null ? null : resource.getContract();
+		if (contract == null) {
+			contract = contractShipmentEvent.getContract();
+		}
+		
+		if (contract != null) {
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			if (resourceList.size() <= 1) {
+				return;
+			}
+			
+			VesselMovementView view = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
+			List<VesselMovementCard> cards = view.getCards();
+			
+			if (cards.size() == resourceList.size()) {
+				return;
+			}
+			
+			Map<Integer, Contractresource> resourceMap = new HashMap<>();
+			
+			Item vesselNomination = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+			List<ContractShipmentEvent> vesselNominationList = contractShipmentEventService
+					.findByContractAndEventIdOrderByEventTime(contract, vesselNomination);
+			
+			for (ContractShipmentEvent shipmentEvent : vesselNominationList) {
+				if (shipmentEvent.getVessel() != null 
+						&& shipmentEvent.getVessel().getId().intValue() == ship.getId().intValue()
+						&& shipmentEvent.getContractresource() != null 
+						&& shipmentEvent.getContractresource().getId().intValue() != resource.getId().intValue()) {
+					resourceMap.put(shipmentEvent.getContractresource().getId(), shipmentEvent.getContractresource());
+				}
+			}
+			
+			if (!ObjectUtils.isEmpty(resourceMap)) {
+				Item vesselMovement = ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem();
+				
+				resourceMap.forEach((id, resource) -> {
+					List<ContractShipmentEvent> vesselMovementList = contractShipmentEventService
+							.findByContractresourceAndEventId(resource, vesselMovement);
+					
+					if (!ObjectUtils.isEmpty(vesselMovementList)) {
+						ContractShipmentEvent vesselMovementEvent = vesselMovementList.get(vesselMovementList.size() - 1);
+						
+						contractShipmentEvent.setId(null);
+						contractShipmentEvent.setContractresource(resource);
+						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+					}
+				});
+			}
+		}
 	}
 
 	public boolean getFail() {
@@ -608,5 +680,49 @@ public class VesselMovementCard extends CustomComponent {
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	public Contractresource getResource() {
+		return resource;
+	}
+
+	public Ship getShip() {
+		return ship;
+	}
+	
+	public DateField getMovementTimeValue() {
+		return movementTimeValue;
+	}
+
+	public ComboBox getMovementTypeValue() {
+		return movementTypeValue;
+	}
+
+	public ErpComboBox getPortValue() {
+		return portValue;
+	}
+
+	private void setCardByShip() {
+		if (ship == null || resource == null) {
+			return;
+		}
+		
+		VesselMovementView view = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
+		
+		List<VesselMovementCard> cards = view.getCards();
+		if (cards.size() == 1) {
+			return;
+		}
+		
+		for (VesselMovementCard card : cards) {
+			if (card.getShip() != null 
+					&& card.getShip().getId().intValue() == ship.getId().intValue()
+					&& card.getResource() != null 
+					&& card.getResource().getId().intValue() != resource.getId().intValue()) {
+				card.getMovementTypeValue().select(movementTypeValue.getValue());
+				card.getPortValue().select(portValue.getValue());
+				card.getMovementTimeValue().setValue(movementTimeValue.getValue());
+			}
+		}
 	}
 }

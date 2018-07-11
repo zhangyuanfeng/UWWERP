@@ -5,8 +5,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,6 +21,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -31,6 +34,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
@@ -48,27 +52,29 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
-import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Upload.SucceededEvent;
 import com.vaadin.v7.ui.Upload.SucceededListener;
@@ -91,6 +97,7 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
+	private Ship ship;
 
 	@Autowired
 	private PortService portService;
@@ -100,6 +107,8 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -306,14 +315,14 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 		vesselNomination.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
 		List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService
 				.findByContractresourceAndEventId(resource, vesselNomination);
-		Ship shipp = null;
+		ship = null;
 		for (ContractShipmentEvent contractShipmentEventt : contractShipmentEventList) {
 			if (contractShipmentEventt.getVessel() != null) {
-				shipp = contractShipmentEventt.getVessel();
+				ship = contractShipmentEventt.getVessel();
 				break;
 			}
 		}
-		shipCard.init(shipp);
+		shipCard.init(ship);
 
 		movementTypeValue.setValue(contractShipmentEvent.getSubeventType());
 
@@ -550,6 +559,49 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+		
+		Contract contract = resource == null ? null : resource.getContract();
+		if (contract == null) {
+			contract = contractShipmentEvent.getContract();
+		}
+		
+		if (contract != null && ship != null && resource != null) {
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			if (resourceList.size() <= 1) {
+				return;
+			}
+			
+			Map<Integer, Contractresource> resourceMap = new HashMap<>();
+			
+			Item vesselNomination = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();
+			List<ContractShipmentEvent> vesselNominationList = contractShipmentEventService
+					.findByContractAndEventIdOrderByEventTime(contract, vesselNomination);
+			
+			for (ContractShipmentEvent shipmentEvent : vesselNominationList) {
+				if (shipmentEvent.getVessel() != null 
+						&& shipmentEvent.getVessel().getId().intValue() == ship.getId().intValue()
+						&& shipmentEvent.getContractresource() != null 
+						&& shipmentEvent.getContractresource().getId().intValue() != resource.getId().intValue()) {
+					resourceMap.put(shipmentEvent.getContractresource().getId(), shipmentEvent.getContractresource());
+				}
+			}
+			
+			if (!ObjectUtils.isEmpty(resourceMap)) {
+				Item vesselMovement = ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem();
+				
+				resourceMap.forEach((id, resource) -> {
+					List<ContractShipmentEvent> vesselMovementList = contractShipmentEventService
+							.findByContractresourceAndEventId(resource, vesselMovement);
+					
+					if (!ObjectUtils.isEmpty(vesselMovementList)) {
+						ContractShipmentEvent vesselMovementEvent = vesselMovementList.get(vesselMovementList.size() - 1);
+						
+						contractShipmentEvent.setId(vesselMovementEvent.getId());
+						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+					}
+				});
+			}
+		}
 	}
 
 	public boolean getFail() {

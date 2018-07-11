@@ -92,6 +92,10 @@ public class VesselMovementView extends AbstractEventView implements BaseView {
 
 	}
 
+	public List<VesselMovementCard> getCards() {
+		return cards;
+	}
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 
