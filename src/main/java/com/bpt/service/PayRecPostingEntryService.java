@@ -245,13 +245,17 @@ public class PayRecPostingEntryService {
 					//There are cases that the CI does not have the invoice details. (under investigation)
 					continue;
 				}
+				String resourceNo = "";
 				
-				String resourceNo =cc.getContractresource().getResourceRef();
-				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
-					if(cc.getContractresource().getCounterpartyResource()!=null){
-						resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();
+				if(cc.getContractresource()!=null){
+					resourceNo =cc.getContractresource().getResourceRef();
+					if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
+						if(cc.getContractresource().getCounterpartyResource()!=null){
+							resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();
+						}
 					}
 				}
+				
 				Company c = cp.getCounterparty();
 				Item contractRole = cc.getContract().getRoleId();
 				String customerCode = null;

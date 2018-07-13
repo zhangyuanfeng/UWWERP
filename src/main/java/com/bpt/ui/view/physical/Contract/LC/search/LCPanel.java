@@ -243,7 +243,7 @@ public class LCPanel extends CustomComponent {
 									.variableValueEquals("eventId", lc.getLcId().toString()).list();
 
 							for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 								UI.getCurrent().addWindow(window);
 							}
 

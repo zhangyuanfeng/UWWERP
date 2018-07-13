@@ -344,7 +344,11 @@ public class AddInsuranceWindow extends Window {
 		String fee_s = "0";
 
 		if (insuranceCostValue.getValue() != null) {
-			BigDecimal amount_bd = new BigDecimal(insuranceCostValue.getValue());
+			String insuranceCost = insuranceCostValue.getValue();
+			if(!NumberUtils.isFloatNumber(insuranceCost)){
+				return "0";
+			}
+			BigDecimal amount_bd = new BigDecimal(insuranceCost);
 
 			BigDecimal ratio_bd = new BigDecimal(0);
 			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {

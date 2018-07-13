@@ -105,11 +105,11 @@ public class InvPostingEntryService {
 			"ci.create_date as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
 			"res_ref.resource_ref as resource_no, "+
-			"res_ref.role_id as role_id, "+
+			"contractrole.role_id as role_id, "+
 			"c.id as company_id, "+
-			"case when res_ref.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
+			"case when contractrole.role_id = 1 then c.supplier_code else NULL end as vendor_code, "+
 			//"case when res_ref.role_id = 2 then c.customer_code else null end as customer_code, "+
-			"case when res_ref.role_id = 2 then (case when ccy.id =28 and c.id =2 then CONCAT(c.customer_code,'CNY') else c.customer_code end) else null end as customer_code, "+
+			"case when contractrole.role_id = 2 then (case when ccy.id =28 and c.id =2 then CONCAT(c.customer_code,'CNY') else c.customer_code end) else null end as customer_code, "+
 			
 			"inv_type.name as inv_type,    "+
 			"res_ref.vessel as vessel, "+
@@ -134,6 +134,8 @@ public class InvPostingEntryService {
 			"contract_invoice ci "+ 
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
+			" LEFT JOIN (SELECT distinct cid.invoice_id,contract.role_id from contract_invoice_detail cid "+
+			" join contract_cost cc on cc.id = cid.cost_id join contract on contract.id = cc.contract_id ) contractrole on contractrole.invoice_id = ci.id "+
 //			"join item pr on pr.id = ci.payment_role "+
 			"left join (select ci.id, "+
 			//"cr.resource_ref, "+ 

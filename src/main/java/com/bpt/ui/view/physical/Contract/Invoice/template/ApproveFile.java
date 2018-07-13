@@ -651,13 +651,9 @@ public class ApproveFile {
 		Item type = new Item();
 		type.setId(componentType);
 		List<ResourceComponent> resourceComponentList = new Vector();
-		if(currentName.equalsIgnoreCase("quantityAnalysisList")){
-			for(String componentStageName:componentNameList){
-				resourceComponentList.addAll(resourceComponentService.findByContractresourceAndComponentValueStageAndComponentType(contractresource, componentStageName , type));
-			}
-		}else{
-			resourceComponentList.addAll(resourceComponentService.findByContractresourceAndComponentType(contractresource, type));
-		}
+		
+		resourceComponentList.addAll(resourceComponentService.findByContractresourceAndComponentType(contractresource, type));
+		
 
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return;
@@ -678,6 +674,7 @@ public class ApproveFile {
 				continue;
 
 			String blRef = "";
+			String port = "";
 			int mark = 0;
 			String componentName = component.getComponentValueStage();
 			if (componentName.toLowerCase().equals("contract value")) {
@@ -693,6 +690,7 @@ public class ApproveFile {
 				if (elements.size() >= 2) {
 					blRef = (String) elements.get(0);
 					String flag = (String) elements.get(1);
+					port = (String) elements.get(2);
 					if (flag.equals("Load")) {
 						mark = 1;
 					} else if (flag.equals("Disport")) {
@@ -705,8 +703,25 @@ public class ApproveFile {
 
 			if (mark == 0)
 				continue;
+			
 			if(mark < 4 && !blRef.equalsIgnoreCase(bL.getBlRef()))
 				continue;
+			
+			if(mark < 4){
+				Boolean countData = false ;
+				for(String componentStageName:componentNameList){
+					if(mark > 1 && componentStageName.contains(port)&& componentStageName.contains(blRef)){
+						countData = true;
+						break;
+					}else if(mark == 1 && componentStageName.contains(blRef)){
+						countData = true;
+						break;
+					}
+				}
+				if(!countData){
+					continue;
+				}
+			}
 
 			String listName = superName + "_" + currentName + "_" + blRef;
 			if (!analysisList.containsKey(listName))
@@ -841,6 +856,11 @@ public class ApproveFile {
 					tmp.put("${quantityStt}", NumberUtils.numberToString(value[2],true));
 					tmp.put("${quantity}", NumberUtils.numberToString(value[3],true));
 				}
+				main.put("${quantityDryLP}", NumberUtils.numberToString(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+				main.put("${quantityDryCIQ}", NumberUtils.numberToString(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+				main.put("${quantityDryStt}", NumberUtils.numberToString(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+				main.put("${quantityLP}", NumberUtils.numberToString(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+				main.put("${quantityCIQ}", NumberUtils.numberToString(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
 				break;
 			default:
 				break;
@@ -850,11 +870,6 @@ public class ApproveFile {
 		}
 
 		map.putAll(analysisList);
-		main.put("${quantityDryLP}", NumberUtils.numberToString(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityDryCIQ}", NumberUtils.numberToString(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityDryStt}", NumberUtils.numberToString(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityLP}", NumberUtils.numberToString(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityCIQ}", NumberUtils.numberToString(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
 		return;
 	}
 

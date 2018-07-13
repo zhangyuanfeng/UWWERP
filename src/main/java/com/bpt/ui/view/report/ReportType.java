@@ -22,6 +22,7 @@ import com.bpt.ui.view.report.pnl.MonthlyPNLView;
 import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.CompleteInvoiceTaskView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
+import com.bpt.ui.view.report.vesselMovement.VesselLaycanReportView;
 import com.bpt.ui.view.report.vesselMovement.VesselMovementReportView;
 
 public enum ReportType {
@@ -57,7 +58,8 @@ public enum ReportType {
 	ISSUANCE_MANAGEMENT_VIEW("L/C Management Report",LCManagementView.ISSUANCE_MANAGEMENT_VIEW,""),
 	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,""),
 	LC_PRESENT_VIEW("LC Present Report",ExportLCPresentView.ExportLCPresentView_VIEW,""),
-	VESSELMOV_VIEW("Vessel Mov Report",VesselMovementReportView.VesselMovemen_VIEW,"");
+	VESSELMOV_VIEW("Vessel Mov Report",VesselMovementReportView.VesselMovemen_VIEW,""),
+	VESSELAYTIME_VIEW("Vessel Laytime Report",VesselLaycanReportView.VesselLaytime_VIEW,"");
 	/**
 	 * 模块
 	 */
