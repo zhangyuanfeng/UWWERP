@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceBuilder;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
@@ -21,6 +22,11 @@ public class ActivitiDatasourceConfig extends AbstractProcessEngineAutoConfigura
 	@ConfigurationProperties(prefix = "spring.datasource.activity")
 	public DataSource activitiDataSource() {
 		return DataSourceBuilder.create().type(BasicDataSource.class).build();
+	}
+	
+	@Bean(name = "activitiJdbcTemplate")
+	public JdbcTemplate activitiJdbcTemplate() {
+		return new JdbcTemplate(activitiDataSource());
 	}
 
 	@Bean

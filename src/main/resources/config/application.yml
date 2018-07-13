@@ -3,4 +3,4 @@ spring:
   profiles:
     active:
     - basic
-    - test
+    - dev
