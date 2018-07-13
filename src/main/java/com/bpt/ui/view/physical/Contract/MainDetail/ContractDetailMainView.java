@@ -3422,7 +3422,7 @@ public class ContractDetailMainView extends CustomComponent {
 			reOpen.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
-			upload.setEnabled(false);
+			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
 			amendCancel.setVisible(false);

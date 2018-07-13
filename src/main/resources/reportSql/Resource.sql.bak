@@ -1,5 +1,6 @@
 SELECT DISTINCT
 	contractresource.id AS 'ID',
+  SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
 	cpidTocsid.ci AS 'SELLID',
 	contractall.contract_id,
 	contractall.cost_center_name AS 'COST_CONTER',
@@ -88,7 +89,8 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_p,
  ciq.ciq_al,
  ciq.ciq_si,
- ROUND(contract_resource_forcast.pricecenter_mtd,2) import_MTD
+ ROUND(contract_resource_forcast.pricecenter_mtd,2) import_MTD,
+ IFNULL(invoice_amount.amount,0) as import_amount
 FROM
 	contractresource
 INNER JOIN (
@@ -402,3 +404,9 @@ LEFT JOIN (
 	GROUP BY
 		rc.contractresource_id
 ) ciq ON ciq.contractresource_id = contractresource.id
+LEFT JOIN (select contractresource_id, round(sum(amount * (case when payment_role = 192 then 1 else -1 end) ),2) AS amount from
+(select DISTINCT contractresource_id,ci.id, ci.amount , ci.payment_role
+ from contract_invoice ci
+LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id
+LEFT JOIN contract_cost cc on  cc.id = cid.cost_id
+WHERE  ci.invoice_status_id not in (65,67)) invoice GROUP BY contractresource_id) invoice_amount ON invoice_amount.contractresource_id = contractresource.id

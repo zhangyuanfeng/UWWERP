@@ -167,6 +167,16 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclaration(contractresource,
 				event, bl, disportDeclaration);
 	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentValueStage(Contractresource contractresource,
+			String componentValueStage) {
+		return resourceComponentRepository.findByContractresourceAndComponentValueStage(contractresource, componentValueStage);
+	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,
+			String componentValueStage,Item componentType) {
+		return resourceComponentRepository.findByContractresourceAndComponentValueStageAndComponentType(contractresource, componentValueStage,componentType);
+	}
 
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent) {

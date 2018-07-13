@@ -31,9 +31,13 @@ END AS 'Invoice_Party',
 WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - h2o.h2o / 100)
+ELSE  CASE
+WHEN h2oL.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - h2oL.h2o / 100)
 ELSE
 	bls.issue_weight
-END AS 'Qty(DMT)',
+END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  advance.amount AS 'PrePaid_Inv',
  advance.`status` AS 'PrePaid_Inv_Status',
@@ -44,9 +48,9 @@ END AS 'Qty(DMT)',
  final.amount AS 'final_Inv',
  final.`status` AS 'final_Inv_Status',
  fd.amount AS 'fd_Inv',
- fd.`status` AS 'fd_Inv_Status',
+ concat((case fd_AF.`invoice_count` when null then '' else '含 ' end),fd.`status`) AS 'fd_Inv_Status',
  laytime.amount AS 'laytime_Inv',
- laytime.`status` AS 'laytime_Inv_Status',
+ concat((case laytime_AF.`invoice_count` when null then '' else '含 ' end),laytime.`status`) AS 'laytime_Inv_Status',
  other.amount AS 'OTHERCOST',
  IFNULL(other.invoiceamount,0) - IFNULL(other.paymentamount,0) AS 'Unsettled_Cost', 
  IFNULL(
@@ -742,19 +746,32 @@ LEFT JOIN (
 		(
 			SELECT
 				rc.contractresource_id,
-				rc.`value`,
-				rch.update_date
+				rc.`value`
 			FROM
 				resource_component rc
-			INNER JOIN resource_component_history rch ON rc.id = rch.resource_component_id
 			WHERE
-				rc.component_id = 9 AND (rc.component_value_stage like '%|Load|%' OR rc.component_value_stage like 'Contract Value')
-			ORDER BY
-				rch.update_date DESC
+				rc.component_id = 9 AND (rc.component_value_stage like '%|Load|%')
 		) t
 	GROUP BY
 		t.contractresource_id
 ) h2o ON h2o.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		t.`value` AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`
+			FROM
+				resource_component rc
+			WHERE
+				rc.component_id = 9 AND (rc.component_value_stage like 'Contract Value')
+		) t
+	GROUP BY
+		t.contractresource_id
+) h2oL ON h2oL.contractresource_id = contractresource.id
 --
 LEFT JOIN (
 	SELECT 
@@ -806,6 +823,70 @@ LEFT JOIN (
 	GROUP BY it.resource_id
 ) iv ON iv.resource_id = contractresource.id
 --
+left join (
+	SELECT
+		AF.contractresource_id,
+		COUNT(AF.id) invoice_count,
+		AF.contract_id
+	FROM
+		(
+			SELECT	contract_invoice.id,
+				contract_cost.contractresource_id,
+				
+				
+			contract_cost.contract_id
+			FROM contract_invoice
+			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
+			
+			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+
+			WHERE NOT EXISTS (SELECT 1 FROM contract_cost cost WHERE contract_cost.contractresource_id = cost.contractresource_id
+				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id) 
+				AND contract_cost.contractresource_id IS NOT NULL
+				AND contract_cost.cost_status IN (129,374) 
+				AND contract_cost.cost_type = 288
+				
+				AND contract_invoice.invoice_type_id IN (155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
+			GROUP BY contract_invoice.id
+		) AF
+	GROUP BY
+		AF.contractresource_id
+	ORDER BY
+		AF.contractresource_id
+)fd_AF ON fd_AF.contractresource_id = contractresource.id
+-- ERP-518
+left join (
+	SELECT
+		AF.contractresource_id,
+		COUNT(AF.id) invoice_count,
+		AF.contract_id
+	FROM
+		(
+			SELECT	contract_invoice.id,
+				contract_cost.contractresource_id,
+				
+				
+			contract_cost.contract_id
+			FROM contract_invoice
+			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
+			
+			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+
+			WHERE NOT EXISTS (SELECT 1 FROM contract_cost cost WHERE contract_cost.contractresource_id = cost.contractresource_id
+				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id) 
+				AND contract_cost.contractresource_id IS NOT NULL
+				AND contract_cost.cost_status IN (129,374) 
+				AND contract_cost.cost_type IN (251, 290)
+		
+				AND contract_invoice.invoice_type_id IN (155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
+			GROUP BY contract_invoice.id
+		) AF
+	GROUP BY
+		AF.contractresource_id
+	ORDER BY
+		AF.contractresource_id
+)laytime_AF ON laytime_AF.contractresource_id = contractresource.id
+-- ERP-518
 WHERE
 	contractall.role_id = 2
 AND contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 

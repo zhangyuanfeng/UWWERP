@@ -493,11 +493,7 @@ public class AddContractEventWindow extends Window {
 						dateLayout.setVisible(false);
 						cardLayout.setVisible(true);
 						cardLayout.addComponent(vesselMovementCard);
-					} else if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId()) {
-						dateLayout.setVisible(false);
-						cardLayout.setVisible(true);
-						cardLayout.addComponent(vesselMovementCard);
-					}
+					} 
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getId()
 						&& dischargePortNorCard != null) {
 					dateLayout.setVisible(false);
@@ -1369,9 +1365,6 @@ public class AddContractEventWindow extends Window {
 		 */
 		movementSet = new HashSet<>();
 		movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
-		movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getId());
-		movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getId());
-		movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId());
 
 		ItemGroup eventTypeGroup = itemGroupService.findByName(ItemGroupConst.Contract_Event);
 		eventTypeList = itemService.findByItemGroup(eventTypeGroup);
@@ -1576,7 +1569,7 @@ public class AddContractEventWindow extends Window {
 
 			// 装港逻辑，这里有点类似Parameter，以装港为主。
 			// 对于一个装港指标来说，有几个宣港，就有几个对应的结算指标
-			if (mark == 1) {
+			if (mark == 1 && bLDDMapping!=null) {
 				Ladingbill bl = component.getBl();
 
 				if (isSell) {// 卖盘
@@ -1584,7 +1577,7 @@ public class AddContractEventWindow extends Window {
 					if (ObjectUtils.isEmpty(bLDDMappings)) {
 						componentName = bl.getBlRef() + "|Actual Results";
 
-						if (bLDDMapping.getDisportDeclaration().getPort() != null)
+						if (bLDDMapping.getDisportDeclaration()!=null && bLDDMapping.getDisportDeclaration().getPort() != null)
 							componentName += StringUtils
 									.ObjectToString(bLDDMapping.getDisportDeclaration().getPort().getName());
 						component.setComponentValueStage(componentName);

@@ -222,7 +222,7 @@ LEFT JOIN (
 			)qi ON qi.contract_resource_id = r.id
 			LEFT JOIN (	
 				SELECT					
-					MIN(i.create_date) AS final_inv_date,
+					MIN(i.create_time) AS final_inv_date,
 					c.contractresource_id
 				FROM contract_invoice i
 				LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id
@@ -262,4 +262,4 @@ LEFT JOIN(
     GROUP BY
         contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
 WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
-AND (cq.final_inv_warning like '%未开票%')
+AND (cq.final_inv_warning like '%未开票%' OR cq.final_inv_warning like '无需开票' )

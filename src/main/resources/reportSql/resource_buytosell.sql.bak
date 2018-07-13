@@ -17,9 +17,11 @@ SELECT
         2
     ) AS 'S_Adjustment_Amount_Cost',
     adjustment_payment.payment_term AS 'S_Adjustment_Term',
-    adjustment_payment.payment_description AS 'S_Adjustment_Status'
+    adjustment_payment.payment_description AS 'S_Adjustment_Status',
+		ROUND(contract_resource_forcast.pricecenter_mtd,2) AS export_MTD, IFNULL(invoice_amount.amount,0) AS export_amount
 FROM
     contractresource
+LEFT JOIN contract_resource_forcast on contract_resource_forcast.contract_resource_id = contractresource.id
 LEFT JOIN (
     SELECT
         contract.*, company.company_code AS 'counterparty_name',
@@ -168,6 +170,11 @@ LEFT JOIN (
                 t2.counterparty_resource = t1.ci
         )
 ) cpidTocsid ON cpidTocsid.ci = contractresource.id
+LEFT JOIN ((select  contractresource_id, round(sum(ci.amount * (case when ci.payment_role = 192 then 1 else -1 end) ),2) AS amount
+ from contract_invoice ci
+LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id
+LEFT JOIN contract_cost cc on  cc.id = cid.cost_id
+WHERE  ci.invoice_status_id not in (65,67) group by cc.contractresource_id)) invoice_amount ON invoice_amount.contractresource_id = contractresource.id
 WHERE
     contractresource.id IN (
         SELECT

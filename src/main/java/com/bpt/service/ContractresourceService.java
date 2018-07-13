@@ -423,11 +423,11 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
-
 		for (Contractresource resource : contractResourceList) {
-//			 if(resource.getId().intValue() != 1854){
+//			 if(resource.getId().intValue() != 3184){
 //			 continue;
 //			 }
+			try{
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
 					.findByContractresource(resource);
 			if (priceForcast == null) {
@@ -715,6 +715,9 @@ public class ContractresourceService {
 			}
 
 			contractResourcePriceForcastRepository.save(priceForcast);
+			}catch(Exception e){
+				System.out.println("Some Exception as Resource:"+resource.getId()+"|"+e.getMessage());
+			}
 		}
 
 	}

@@ -63,7 +63,7 @@ public class AddInsuranceWindow extends Window {
 	private ErpComboBox companyValue;
 	private ComboBox resourceCostValue;
 	private BeanItemContainer<ContractCostVo> resourceCostContainer;
-	// private ComboBox insuranceCostValue;
+	private TextField insuranceCostValue;
 	// private BeanItemContainer<ContractCostVo> insuranceCostContainer;
 	private TextField ratioValue;
 	private TextField feeValue;
@@ -100,7 +100,7 @@ public class AddInsuranceWindow extends Window {
 		mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 9);
+		GridLayout gridLayout = new GridLayout(2, 10);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 
@@ -139,11 +139,8 @@ public class AddInsuranceWindow extends Window {
 		resourceCostValue.setItemCaptionPropertyId("desc");
 		resourceCostValue.setNullSelectionAllowed(false);
 
-		// Label insuranceCost = new Label("Insurance Cost");
-		// gridLayout.addComponent(insuranceCost, 0, 6);
-		// insuranceCostValue = new ComboBox();
-		// insuranceCostValue.setNullSelectionAllowed(false);
-		// gridLayout.addComponent(insuranceCostValue, 1, 6);
+		Label insuranceCost = new Label("Insurance Cost");
+		insuranceCostValue = new TextField();
 
 		Label ratio = new Label(StringConstants.Ratio);
 
@@ -190,12 +187,14 @@ public class AddInsuranceWindow extends Window {
 		gridLayout.addComponent(resourceCostValue, 1, 4);
 		gridLayout.addComponent(ratio, 0, 5);
 		gridLayout.addComponent(ratioLayout, 1, 5);
-		gridLayout.addComponent(fee, 0, 6);
-		gridLayout.addComponent(feeValue, 1, 6);
-		gridLayout.addComponent(paymentDate, 0, 7);
-		gridLayout.addComponent(paymentDateValue, 1, 7);
-		gridLayout.addComponent(status, 0, 8);
-		gridLayout.addComponent(statusValue, 1, 8);
+		gridLayout.addComponent(insuranceCost, 0, 6);
+		gridLayout.addComponent(insuranceCostValue, 1, 6);
+		gridLayout.addComponent(fee, 0, 7);
+		gridLayout.addComponent(feeValue, 1, 7);
+		gridLayout.addComponent(paymentDate, 0, 8);
+		gridLayout.addComponent(paymentDateValue, 1, 8);
+		gridLayout.addComponent(status, 0, 9);
+		gridLayout.addComponent(statusValue, 1, 9);
 
 		// 提交
 		submit = new Button(StringConstants.SUBMIT);
@@ -215,9 +214,13 @@ public class AddInsuranceWindow extends Window {
 
 	private void initEvent() {
 		resourceCostValue.addValueChangeListener(e -> {
-			feeValue.setValue(calculateFee());
+			insuranceCostValue.setValue(calculateFee());
 		});
 
+		insuranceCostValue.addValueChangeListener(e->{
+			feeValue.setValue(calculateFee());
+		});
+		
 		ratioValue.addValueChangeListener(e -> {
 			try {
 				String value = ratioValue.getValue();
@@ -310,8 +313,8 @@ public class AddInsuranceWindow extends Window {
 
 		return true;
 	}
-
-	private String calculateFee() {
+	
+	private String calculateCost() {
 		String fee_s = "0";
 
 		if (resourceCostValue.getValue() != null) {
@@ -322,6 +325,26 @@ public class AddInsuranceWindow extends Window {
 			} else {
 				return "0";
 			}
+
+			BigDecimal ratio_bd = new BigDecimal(0);
+			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {
+				ratio_bd = new BigDecimal(ratioValue.getValue());
+			} else {
+				return "0";
+			}
+
+			// Cost Amount * ratio% * 1.1
+			fee_s = amount_bd.toString();
+		}
+
+		return fee_s;
+	}
+
+	private String calculateFee() {
+		String fee_s = "0";
+
+		if (insuranceCostValue.getValue() != null) {
+			BigDecimal amount_bd = new BigDecimal(insuranceCostValue.getValue());
 
 			BigDecimal ratio_bd = new BigDecimal(0);
 			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {

@@ -191,13 +191,9 @@ public class AddBLTransferWindow extends Window {
 			// 如果合同paymnet term是tt保存后状态为pending approve
 			// 如果合同paymnet term是L/C保存后状态为approved
 			Item status = new Item();
-			if (bLTransfer.getContract().getPaymentTermId().getId() == ItemConstants.ITEM_PAYMENT_TT) {
-				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
-				bLTransfer.setStatus(status);
-			} else if (bLTransfer.getContract().getPaymentTermId().getId() == ItemConstants.ITEM_PAYMENT_LC) {
-				status.setId(ItemConstants.ITEM_LB_APPROVED);
-				bLTransfer.setStatus(status);
-			}
+			status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
+			bLTransfer.setStatus(status);
+
 
 			if (paymentStageValue.getValue() != null)
 				bLTransfer.setPaymentStage((Item) paymentStageValue.getValue());
@@ -240,8 +236,6 @@ public class AddBLTransferWindow extends Window {
 			// 这里需要再保存一次，以便触发状态更新事件
 			bLTransferService.save(bLTransfer);
 
-			if (bLTransfer.getContract().getPaymentTermId().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
-
 				status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
 				bLTransfer.setStatus(status);
 				
@@ -262,7 +256,7 @@ public class AddBLTransferWindow extends Window {
 					NotificationUtil.error("Cannot found approve loop!");
 					return;
 				}
-			}
+			
 
 			commitAfter();
 		});

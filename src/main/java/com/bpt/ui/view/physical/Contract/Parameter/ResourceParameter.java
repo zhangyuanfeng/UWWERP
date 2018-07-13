@@ -87,10 +87,10 @@ public class ResourceParameter extends CustomComponent {
 		}
 
 		//
-		GridLayout blLayout = new GridLayout(2, 1);
-		blLayout.setSpacing(true);
-		blLayout.setWidth("100%");
-		mainLayout.addComponent(blLayout);
+//		GridLayout blLayout = new GridLayout(2, 1);
+//		blLayout.setSpacing(true);
+//		blLayout.setWidth("100%");
+//		mainLayout.addComponent(blLayout);
 
 		// 找到资源的所有提单
 		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
@@ -100,7 +100,7 @@ public class ResourceParameter extends CustomComponent {
 			bLParameter.initData(mapping);
 			bLParameter.initResourceParameterData(this);
 			bLParameter.setContractParameter(contractParameter);
-			blLayout.addComponent(bLParameter);
+			mainLayout.addComponent(bLParameter);
 			blParameterList.add(bLParameter);
 			bLSummary.addBLParameter(bLParameter);
 			contractParameter.addBLParameter(bLParameter);

@@ -174,7 +174,7 @@ public class BLParameter extends CustomComponent {
 	private void initUI() {
 		// 自定义容器
 		panel = new ERPPanel();
-		// panel.setWidth("100%");
+		panel.setWidth("100%");
 		setCompositionRoot(panel);
 
 		// 表格
@@ -438,7 +438,7 @@ public class BLParameter extends CustomComponent {
 	// 创建装港列
 	private void createLoadColumn(Contractresource resource, Ladingbill ladingbill) {
 		String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
-		String displayName = propertyName.replace("|Load|", "|L|");
+		String displayName = "|L|"+ladingbill.getLoadingPort().getName();
 
 		displayName = displayName.replace(ladingbill.getLoadingPort().getName(),
 				ladingbill.getLoadingPort().getShortname());
@@ -707,7 +707,7 @@ public class BLParameter extends CustomComponent {
 		for (BLDDMapping bLDDMapping : bLDDMappings) {
 			propertyName = ladingbill.getBlRef() + "|Disport|"
 					+ bLDDMapping.getDisportDeclaration().getPort().getName();
-			String displayName = propertyName.replace("|Disport|", "|D|");
+			String displayName = "|D|"+bLDDMapping.getDisportDeclaration().getPort().getName();
 			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),
 					bLDDMapping.getDisportDeclaration().getPort().getShortname());
 			columnNames.add(displayName);
@@ -766,8 +766,8 @@ public class BLParameter extends CustomComponent {
 			for (ContractShipmentEvent actualEvent : actualEvents) {
 				propertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
 						+ bLDDMapping.getDisportDeclaration().getPort().getName();
-				String displayResultName = propertyName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),
-						bLDDMapping.getDisportDeclaration().getPort().getShortname());
+				String displayResultName = "|" + actualEvent.getEventName() + "|"+
+						bLDDMapping.getDisportDeclaration().getPort().getShortname();
 				columnNames.add(displayResultName);
 				String ppName = propertyName;
 				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
@@ -953,7 +953,7 @@ public class BLParameter extends CustomComponent {
 	private void createPriceIndex() {
 		String propertyName = "priceIndex";
 		columnNames.add(propertyName);
-		table.setColumnHeader(propertyName, "Parameter Name");
+		table.setColumnHeader(propertyName, "Parameter");
 		table.addGeneratedColumn(propertyName, new ColumnGenerator() {
 
 			@Override

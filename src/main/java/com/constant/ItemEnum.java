@@ -106,7 +106,7 @@ public class ItemEnum {
 
 	// INV TYPE
 	public Content INV_TYPE_ADVANCE = new Content("Advance Invoice", "Invoice Type");
-	public Content INV_TYPE_PROVISIONAL = new Content("Provision Invoice", "Invoice Type");
+	public Content INV_TYPE_PROVISIONAL = new Content("Provisional Invoice", "Invoice Type");
 	public Content INV_TYPE_ADJUSTMENT = new Content("Adjustment Invoice", "Invoice Type");
 	public Content INV_TYPE_FINAL = new Content("Final Invoice", "Invoice Type");
 	public Content INV_TYPE_DEBIT_NOTE = new Content("Debit Note", "Invoice Type");

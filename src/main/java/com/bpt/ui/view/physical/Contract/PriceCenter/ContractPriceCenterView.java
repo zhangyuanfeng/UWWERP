@@ -1599,6 +1599,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		Map<String, ResourceComponent> resourceComponents = new HashMap<>();
 
 		Map<String, ResourceComponent> resourceDMTComponents = new HashMap<>();
+		
+		System.out.println("componentName:"+componentName);
 
 		if (componentName.equals(StringConstants.ALL_LOAD) || componentName.equals(StringConstants.ALL_ACTUAL)
 				|| componentName.equals(StringConstants.ALL_DISPORT_CIQ)
@@ -1612,11 +1614,15 @@ public class ContractPriceCenterView extends CustomComponent {
 					ResourceComponent resourceComponent = resourceComponentService
 							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, quantityPeriod,
 									priceIndex);
-					resourceComponents.put(quantityPeriod, resourceComponent);
+					if(resourceComponent!=null){
+						resourceComponents.put(quantityPeriod, resourceComponent);
+					}
 					ResourceComponent resourceDMTComponent = resourceComponentService
 							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, quantityPeriod,
 									priceIndexDMT);
-					resourceDMTComponents.put(quantityPeriod, resourceDMTComponent);
+					if(resourceDMTComponent!=null){
+						resourceDMTComponents.put(quantityPeriod, resourceDMTComponent);
+					}
 				}
 			}
 		} else if (componentName.contains(StringConstants.ALL_DISPORT)) {
@@ -1653,6 +1659,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		} else {
 			ResourceComponent resourceComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName, priceIndex);
+			System.out.println("resourceComponent"+resourceComponent.getComponentValueStage()+"|"+resourceComponent.getPriceComponent().getComponentCode());
 			resourceComponents.put(componentName, resourceComponent);
 			ResourceComponent resourceDMTComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName,
@@ -1709,6 +1716,7 @@ public class ContractPriceCenterView extends CustomComponent {
 						}
 					} else if (contractResourcePrice.getUomType().getName().startsWith("BL")) {
 						for (Entry<String, ResourceComponent> entry : resourceComponents.entrySet()) {
+							System.out.println("entry"+entry);
 							ResourceComponent resourceComponentValue = entry.getValue();
 							if (resourceComponentValue.getDisportDeclaration() != null
 									&& resourceComponentValue.getBl() != null) {

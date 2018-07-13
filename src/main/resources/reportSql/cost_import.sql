@@ -48,9 +48,9 @@ END END AS 'Qty(DMT)',
  final.amount AS 'final_Inv',
  final.`status` AS 'final_Inv_Status',
  fd.amount AS 'fd_Inv',
- concat((case fd_AF.`invoice_count` when null then '' else '含 ' end),fd.`status`) AS 'fd_Inv_Status',
+ concat((case when fd_AF.`invoice_count` is null then '' else '含 ' end),fd.`status`) AS 'fd_Inv_Status',
  laytime.amount AS 'laytime_Inv',
- concat((case laytime_AF.`invoice_count` when null then '' else '含 ' end),laytime.`status`) AS 'laytime_Inv_Status',
+ concat((case when laytime_AF.`invoice_count` is null then '' else '含 ' end),laytime.`status`) AS 'laytime_Inv_Status',
  other.amount AS 'OTHERCOST',
  IFNULL(other.invoiceamount,0) - IFNULL(other.paymentamount,0) AS 'Unsettled_Cost', 
  IFNULL(
@@ -831,8 +831,6 @@ left join (
 		(
 			SELECT	contract_invoice.id,
 				contract_cost.contractresource_id,
-				
-				
 			contract_cost.contract_id
 			FROM contract_invoice
 			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
@@ -844,7 +842,6 @@ left join (
 				AND contract_cost.contractresource_id IS NOT NULL
 				AND contract_cost.cost_status IN (129,374) 
 				AND contract_cost.cost_type = 288
-				
 				AND contract_invoice.invoice_type_id IN (155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
 			GROUP BY contract_invoice.id
 		) AF

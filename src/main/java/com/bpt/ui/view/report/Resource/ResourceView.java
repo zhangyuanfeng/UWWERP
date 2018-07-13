@@ -279,6 +279,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("import_MTD", BigDecimal.class.getName());
 		tabsMap.put("export_MTD", BigDecimal.class.getName());
 		tabsMap.put("resouce_month", String.class.getName());
+		tabsMap.put("import_final_amount", BigDecimal.class.getName());
+		tabsMap.put("export_amount", BigDecimal.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -317,6 +319,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("import_MTD", "Import MTD Price");
 		headerEndatas.put("export_MTD", "Export MTD Price");
 		headerEndatas.put("resouce_month", "资源月份");
+		headerEndatas.put("import_final_amount", "Import Invoice Amount");
+		headerEndatas.put("export_amount", "Export Invoice Amount");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
@@ -370,13 +374,17 @@ public class ResourceView extends CustomComponent implements BaseView {
 			for (Map<String, Object> eMap : elementDatas) {
 				if (dMap.get("ID").equals(eMap.get("ID"))) {
 					if (dMap.get("ID").equals(eMap.get("ID"))) {
-						if (eMap.get("CODE") != null) {
+						if (eMap.get("CODE") != null && eMap.get("VALUE")!=null) {
 							dMap.put(eMap.get("CODE").toString(), new BigDecimal(eMap.get("VALUE").toString()));
 							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
 						}
 					}
 				}
 			}
+			
+			BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY").toString());
+			BigDecimal importAmount = new BigDecimal(dMap.get("import_amount").toString());
+			dMap.put("import_final_amount", importQtyOrg);
 			
 			if (dMap.get("SELLID") != null) {
 				// 遍历BUYTOSELL数据
@@ -394,6 +402,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 						if(balance.compareTo(sellQty.divide(new BigDecimal(10),2 ,BigDecimal.ROUND_HALF_UP))<0){
 							balance = new BigDecimal(0);
 						};
+						BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+						dMap.put("import_final_amount", importfinalAmount);		
 						importQtyMap.put(dMap.get("ID").toString(), balance);
 						dMap.putAll(eMap);
 						removeList(sellDatas, eMap);
@@ -432,6 +442,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 				newMap.put("ExpCrt_Status", null);
 				newMap.put("EXPORT_LC", null);
 				newMap.put("export_MTD", null);
+				BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY").toString());
+				BigDecimal importAmount = new BigDecimal(dMap.get("import_amount").toString());
+				BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+				newMap.put("import_final_amount", importfinalAmount);		
 				importQtyMap.remove(dMap.get("ID"));
 				newdatas.add(newMap);
 			}
