@@ -11,12 +11,13 @@ import org.tepi.filtertable.FilterGenerator;
 import org.tepi.filtertable.FilterTable;
 import org.tepi.filtertable.numberfilter.NumberFilterPopup;
 
+import com.bpt.ui.component.filter.ErpCompare;
+import com.bpt.ui.component.filter.ErpOr;
+import com.bpt.ui.component.filter.ErpSimpleStringFilter;
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.ui.view.report.SelectInterval;
 import com.vaadin.server.Sizeable.Unit;
 import com.vaadin.v7.data.Container.Filter;
-import com.vaadin.v7.data.util.filter.Compare;
-import com.vaadin.v7.data.util.filter.Or;
 import com.vaadin.v7.data.util.filter.SimpleStringFilter;
 import com.vaadin.v7.ui.AbstractField;
 import com.vaadin.v7.ui.Field;
@@ -71,31 +72,23 @@ public class ErpFilterGenerator implements FilterGenerator {
 				Set<String> items = ((SelectInterval) value).getItems();
 				if (searchItem != null) {
 					if (items != null && items.size() > 0) {
-						if(items.size() == 1) {
-							for (String item : items) {
-								if (StringUtils.isEmpty(item)) {
-									return new ErpSimpleStringFilter(propertyId, "", true, false);
-								}
-							}
-						}
-						
-						List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
+						List<ErpCompare.Equal> equals = new ArrayList<ErpCompare.Equal>();
 						for (String item : items) {
-							equals.add(new Compare.Equal(propertyId, (String) item));
+							equals.add(new ErpCompare.Equal(propertyId, (String) item));
 						}
 						
-						return new Or(equals.toArray(new Compare.Equal[equals.size()]));
+						return new ErpOr(equals.toArray(new ErpCompare.Equal[equals.size()]));
 					}
 					
-					return new SimpleStringFilter(propertyId, searchItem, true, false);
+					return new ErpSimpleStringFilter(propertyId, searchItem, true, false);
 				}
 				
-				List<Compare.Equal> equals = new ArrayList<Compare.Equal>();
+				List<ErpCompare.Equal> equals = new ArrayList<ErpCompare.Equal>();
 				for (String item : items) {
-					equals.add(new Compare.Equal(propertyId, (String) item));
+					equals.add(new ErpCompare.Equal(propertyId, (String) item));
 				}
 				
-				return new Or(equals.toArray(new Compare.Equal[equals.size()]));
+				return new ErpOr(equals.toArray(new ErpCompare.Equal[equals.size()]));
 			}
 		}
 		return null;
