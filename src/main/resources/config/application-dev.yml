@@ -2,7 +2,7 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://10.0.1.235:13308/psu_erp_20180702?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/psu_erp_20180713?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -11,7 +11,7 @@ spring:
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
     activity:
-      url: jdbc:mysql://10.0.1.235:13308/psu_activiti_20180525?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/psu_activiti_20180713?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -20,7 +20,7 @@ spring:
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
     second:
-      url: jdbc:mysql://10.0.1.235:13308/bpt_erp_20180702?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://10.0.1.235:13308/bpt_erp_20180711?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
       password: root
       driver-class-name: com.mysql.jdbc.Driver
@@ -29,6 +29,7 @@ spring:
       timeBetweenEvictionRunsMillis: 3600000
       validationQuery: SELECT 1
   jpa:
+    show-sql: false
     hibernate:
       ddl-auto: none
   cache:

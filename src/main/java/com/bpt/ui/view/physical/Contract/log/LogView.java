@@ -16,6 +16,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.LogService;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -43,9 +44,11 @@ public class LogView extends CustomComponent {
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private LogService logService;
 
 	private Contract contract;
-	private BeanItemContainer<HistoricProcessInstance> container;
+	private BeanItemContainer<HistoricProcessInstanceImpl> container;
 
 	@PostConstruct
 	private void init() {
@@ -85,7 +88,7 @@ public class LogView extends CustomComponent {
 		table.addGeneratedColumn("processInstanceId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;
 				return new Label(historicProcessInstance.getId());
 			}
 		});
@@ -93,22 +96,22 @@ public class LogView extends CustomComponent {
 		table.addGeneratedColumn("processKey", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;
 				return new Label(historicProcessInstance.getProcessDefinitionKey());
 			}
 		});
 		table.addGeneratedColumn("startTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;
 				return new Label(format.format(historicProcessInstance.getStartTime()));
 			}
 		});
 		table.addGeneratedColumn("endTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
-				if(historicProcessInstance.getEndTime()!=null)
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;
+				if (historicProcessInstance.getEndTime() != null)
 					return new Label(format.format(historicProcessInstance.getEndTime()));
 				return new Label();
 			}
@@ -116,21 +119,18 @@ public class LogView extends CustomComponent {
 		table.addGeneratedColumn("userName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
-				String userName = (String) historyService.createHistoricVariableInstanceQuery()
-						.processInstanceId(historicProcessInstance.getId()).variableName("eventUser").singleResult()
-						.getValue();
-				return new Label(userName);
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;				
+				return new Label(historicProcessInstance.getUserName());
 			}
 		});
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				HistoricProcessInstance historicProcessInstance = (HistoricProcessInstance) itemId;
+				HistoricProcessInstanceImpl historicProcessInstance = (HistoricProcessInstanceImpl) itemId;
 				Button browserBtn = new Button(StringConstants.Browse);
 				browserBtn.addStyleName("link erp-txt-blue");
 				browserBtn.addClickListener((e) -> {
-					Window window = context.getBean(LogWindow.class, historicProcessInstance);
+					Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 					UI.getCurrent().addWindow(window);
 
 				});
@@ -138,7 +138,7 @@ public class LogView extends CustomComponent {
 			}
 		});
 
-		container = new BeanItemContainer<>(HistoricProcessInstance.class);
+		container = new BeanItemContainer<>(HistoricProcessInstanceImpl.class);
 		table.setContainerDataSource(container);
 
 		table.setVisibleColumns("processInstanceId", "processKey", "userName", "startTime", "endTime", "action");
@@ -151,102 +151,50 @@ public class LogView extends CustomComponent {
 		serachProcessInstance();
 	}
 
+	@SuppressWarnings("deprecation")
 	private void serachProcessInstance() {
-		List<HistoricProcessInstance> historicProcessInstances = new ArrayList<>();
+		List<HistoricProcessInstanceImpl> historicProcessInstances = new ArrayList<>();
 
 		// 意向
-		List<HistoricProcessInstance> offerHistoricProcessInstances = historyService
-				.createHistoricProcessInstanceQuery()
-				// 流程定义名称
-				.processDefinitionKey("IntentionConfirm")
-				// 数据类型
-				.variableValueEquals("eventType", "Contract")
-				// 数据主键
-				.variableValueEquals("eventId", contract.getId().toString()).list();
-		historicProcessInstances.addAll(offerHistoricProcessInstances);
+		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("IntentionConfirm",
+				"Contract", contract.getId().toString()));
 
 		// 合同
-		List<HistoricProcessInstance> contractHistoricProcessInstances = historyService
-				.createHistoricProcessInstanceQuery()
-				// 流程定义名称
-				.processDefinitionKey("ContractConfirm")
-				// 数据类型
-				.variableValueEquals("eventType", "Contract")
-				// 数据主键
-				.variableValueEquals("eventId", contract.getId().toString()).list();
-		
-		List<HistoricProcessInstance> contractRGLHistoricProcessInstances = historyService
-				.createHistoricProcessInstanceQuery()
-				// 流程定义名称
-				.processDefinitionKey("RGLContractConfirm")
-				// 数据类型
-				.variableValueEquals("eventType", "Contract")
-				// 数据主键
-				.variableValueEquals("eventId", contract.getId().toString()).list();
-		
-		historicProcessInstances.addAll(contractHistoricProcessInstances);
-		historicProcessInstances.addAll(contractRGLHistoricProcessInstances);
-		// 信用证
+		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("ContractConfirm",
+				"Contract", contract.getId().toString()));
+		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+				"RGLContractConfirm", "Contract", contract.getId().toString()));
+
+		/*// 信用证
 		List<Letterofcredit> lcs = lCResourceService.findLCByContract(contract);
 		for (Letterofcredit lc : lcs) {
-			List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
-					.createHistoricProcessInstanceQuery()
-					// 流程定义名称
-					.processDefinitionKey("LCConfirm")
-					// 数据类型
-					.variableValueEquals("eventType", "LC")
-					// 数据主键
-					.variableValueEquals("eventId", lc.getId().toString()).list();
-			historicProcessInstances.addAll(lcHistoricProcessInstances);
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("LCConfirm",
+					"LC", lc.getId().toString()));
 		}
 
 		// 发票
 		List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
 		for (ContractInvoice invoice : contractInvoiceList) {
 			// 1.ExportInvoiceConfirm
-			List<HistoricProcessInstance> exportInvoiceHistoricProcessInstances = historyService
-					.createHistoricProcessInstanceQuery()
-					// 流程定义名称
-					.processDefinitionKey("ExportInvoiceConfirm")
-					// 数据类型
-					.variableValueEquals("eventType", "Invoice")
-					// 数据主键
-					.variableValueEquals("eventId", invoice.getId().toString()).list();
-			historicProcessInstances.addAll(exportInvoiceHistoricProcessInstances);
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+					"ExportInvoiceConfirm", "Invoice", invoice.getId().toString()));
+
 			// 2.FinalInvoiceConfirm
-			List<HistoricProcessInstance> finalInvoiceHistoricProcessInstances = historyService
-					.createHistoricProcessInstanceQuery()
-					// 流程定义名称
-					.processDefinitionKey("FinalInvoiceConfirm")
-					// 数据类型
-					.variableValueEquals("eventType", "Invoice")
-					// 数据主键
-					.variableValueEquals("eventId", invoice.getId().toString()).list();
-			historicProcessInstances.addAll(finalInvoiceHistoricProcessInstances);
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+					"FinalInvoiceConfirm", "Invoice", invoice.getId().toString()));
+
 			// 3.LCInvoiceConfirm
-			List<HistoricProcessInstance> LCInvoiceHistoricProcessInstances = historyService
-					.createHistoricProcessInstanceQuery()
-					// 流程定义名称
-					.processDefinitionKey("LCInvoiceConfirm")
-					// 数据类型
-					.variableValueEquals("eventType", "Invoice")
-					// 数据主键
-					.variableValueEquals("eventId", invoice.getId().toString()).list();
-			historicProcessInstances.addAll(LCInvoiceHistoricProcessInstances);
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+					"LCInvoiceConfirm", "Invoice", invoice.getId().toString()));
 		}
+
 		// 付款
 		List<ContractPayment> contractPaymentList = contractPaymentService.findByContract(contract);
 		for (ContractPayment payment : contractPaymentList) {
-			List<HistoricProcessInstance> paymnetHistoricProcessInstances = historyService
-					.createHistoricProcessInstanceQuery()
-					// 流程定义名称
-					.processDefinitionKey("PaymentConfirm")
-					// 数据类型
-					.variableValueEquals("eventType", "Payment")
-					// 数据主键
-					.variableValueEquals("eventId", payment.getId().toString()).list();
-			historicProcessInstances.addAll(paymnetHistoricProcessInstances);
-		}
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+					"PaymentConfirm", "Payment", payment.getId().toString()));
+		}*/
+	
 		container.removeAllItems();
 		container.addAll(historicProcessInstances);
 	}

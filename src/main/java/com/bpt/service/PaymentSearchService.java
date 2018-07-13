@@ -89,10 +89,9 @@ public class PaymentSearchService {
 				"	LEFT JOIN contractresource r ON r.id = cc.contractresource_id " +
 				"	LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
 				"	LEFT JOIN contract c ON c.id = CASE " +
-				"	WHEN r.contract_id IS NULL THEN " +
-				"		cp.contract_id " +
-				"	ELSE " +
-				"		r.contract_id " +
+				"	WHEN r.contract_id IS NOT NULL THEN r.contract_id " +
+				"	WHEN cp.contract_id IS NOT NULL THEN cp.contract_id " +
+				"	ELSE cc.contract_id " +
 				"	END " +
 				"	GROUP BY " +
 				"		cp.id " +
@@ -118,7 +117,7 @@ public class PaymentSearchService {
 
 		// 团队
 		if(request.getCompanyTeamId()!=null)
-			sql += " AND  (c.profit_center_id = " + request.getCompanyTeamId() + " or cc.contract_id is null) ";
+			sql += " AND c.profit_center_id = " + request.getCompanyTeamId() + " ";
 
 		// 添加条件
 		if (request.getResourceRef() != null && !request.getResourceRef().isEmpty())

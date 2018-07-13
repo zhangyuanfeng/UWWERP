@@ -770,6 +770,28 @@ public class AddContractEventWindow extends Window {
 							submit.setEnabled(true);
 							return;
 						}
+						
+						List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
+						BigDecimal loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+
+						if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null
+								|| loadTotalQty.compareTo(new BigDecimal("0")) == 0) {
+							NotificationUtil.error(contractresource.getResourceRef()
+									+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
+							submit.setEnabled(true);
+							return;
+						}
+					}
+					
+					if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
+							&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
+									|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT))) {
+						if (contractresource.getCounterpartyResource() == null) {
+							NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+									+ " has not the Counterparty Resouce!");
+							submit.setEnabled(true);
+							return;
+						}
 					}
 				}
 
@@ -805,14 +827,6 @@ public class AddContractEventWindow extends Window {
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER
 								&& (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)
 										|| eventType.getId().equals(ItemConstants.ITEM_VESSEL_MOVEMENT))) {
-
-							Contractresource buyRes = contractresource.getCounterpartyResource();
-							if (buyRes == null) {
-								NotificationUtil.error("Current Resource has not the Counterparty Resouce...!");
-								submit.setEnabled(true);
-								return;
-							}
-
 							// 使用 进口合同
 							contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
 							// 使用 进口资源
@@ -841,10 +855,6 @@ public class AddContractEventWindow extends Window {
 						if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
 
-						if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
-							submit.setEnabled(true);
-							return;
-						}
 
 						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,

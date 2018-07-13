@@ -8,7 +8,6 @@ import javax.annotation.PostConstruct;
 
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.ManagementService;
-import org.activiti.engine.history.HistoricProcessInstance;
 import org.activiti.engine.history.HistoricTaskInstance;
 import org.activiti.engine.history.HistoricVariableInstance;
 import org.activiti.engine.impl.interceptor.Command;
@@ -42,10 +41,10 @@ public class LogWindow extends Window {
 
 	private BeanItemContainer<LogTask> container;
 
-	private HistoricProcessInstance historicProcessInstance;
+	private String historicProcessInstanceId;
 
-	public LogWindow(HistoricProcessInstance historicProcessInstance) {
-		this.historicProcessInstance = historicProcessInstance;
+	public LogWindow(String historicProcessInstanceId) {
+		this.historicProcessInstanceId = historicProcessInstanceId;
 	}
 
 	@PostConstruct
@@ -67,7 +66,7 @@ public class LogWindow extends Window {
 		infoLayout.setWidth("100%");
 		panel.setContent(infoLayout);
 
-		Image image = buildProcessInstanceImage(historicProcessInstance.getId());
+		Image image = buildProcessInstanceImage(historicProcessInstanceId);
 		image.setWidth("100%");
 		infoLayout.addComponent(image);
 
@@ -98,7 +97,7 @@ public class LogWindow extends Window {
 		List<LogTask> logTasks = new ArrayList<>();
 
 		List<HistoricTaskInstance> historicTaskInstances = historyService.createHistoricTaskInstanceQuery()
-				.processInstanceId(historicProcessInstance.getId()).list();
+				.processInstanceId(historicProcessInstanceId).list();
 		for (HistoricTaskInstance historicTaskInstance : historicTaskInstances) {
 			LogTask logTask = new LogTask();
 			logTask.setProcessId(historicTaskInstance.getProcessInstanceId());

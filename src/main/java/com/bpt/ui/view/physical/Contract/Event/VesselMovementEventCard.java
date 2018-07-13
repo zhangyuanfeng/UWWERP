@@ -114,7 +114,8 @@ public class VesselMovementEventCard extends CustomComponent {
 		// Movement Time
 		Label movementTimeLabel = new Label(StringConstants.Movement_Time);
 		movementTimeValue = new DateField();
-		movementTimeValue.setDateFormat("yyyy-MM-dd");
+		movementTimeValue.setResolution(DateField.RESOLUTION_MIN);
+		movementTimeValue.setDateFormat("yyyy-MM-dd HH:mm");
 		movementTimeValue.setRequired(true);
 		movementTimeValue.setRequiredError(StringConstants.Movement_Time + " can not be null.");
 		
