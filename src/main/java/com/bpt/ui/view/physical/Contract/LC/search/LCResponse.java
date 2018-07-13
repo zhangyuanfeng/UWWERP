@@ -70,6 +70,8 @@ public class LCResponse {
 	// 部门
 	private String group;
 
+	private String creater;
+	
 	// 2017-08-30
 	// Latest LC issue date
 	private String latestLCIssueDate;
@@ -312,6 +314,14 @@ public class LCResponse {
 
 	public void setBl_weight(BigDecimal bl_weight) {
 		this.bl_weight = bl_weight;
+	}
+
+	public String getCreater() {
+		return creater;
+	}
+
+	public void setCreater(String creater) {
+		this.creater = creater;
 	}
 
 	

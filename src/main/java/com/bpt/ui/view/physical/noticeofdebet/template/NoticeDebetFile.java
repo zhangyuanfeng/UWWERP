@@ -53,8 +53,8 @@ public class NoticeDebetFile {
 
 		if (noticeDebet.getCounterParty() != null) {
 			Company counterparty = noticeDebet.getCounterParty();
-			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()));
-			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()));
+			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()).toUpperCase());
+			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()).toUpperCase());
 		}
 
 		main.put("${debetNoticeRef}", StringUtils.ObjectToString(noticeDebet.getDebetNoticeRef()));
@@ -116,7 +116,7 @@ public class NoticeDebetFile {
 				}
 
 				tmp.put("${resourceRef}", resourceRef);
-				tmp.put("${MVName}", vslName);
+				tmp.put("${MVName}", vslName.toUpperCase());
 
 				// Cost Type List
 				String costType = new String();

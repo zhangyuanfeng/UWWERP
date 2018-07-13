@@ -44,7 +44,7 @@ public class LCService {
 		StringBuffer sql = new StringBuffer();
 		sql.append(
 				" SELECT letterofcredit.id AS 'lcId', letterofcredit.lc_reference AS 'lcNo', letterofcredit.lc_date AS 'lcDate', "
-						+ "	letterofcredit.lc_amount AS 'amount', letterofcredit.actual_lc_expiry_date AS 'expiryDate', "
+						+ "	letterofcredit.lc_amount AS 'amount', letterofcredit.actual_lc_expiry_date AS 'expiryDate',ur.userid AS 'creater', "
 						+ "	letterofcredit.doc_recive_date AS 'documentsPresentationDate', 	letterofcredit.due_date AS 'dueDate', "
 						+ "	letterofcredit.create_time AS 'keyinDate', 	letterofcredit.update_time AS 'updateDate', 	"
 						+ " statusitem. NAME AS 'lxStatus', 	settlementitem. NAME AS 'settlementTimes', "
@@ -61,6 +61,7 @@ public class LCService {
 						+ " mvt.vessel_movement AS 'vesselMovement', lcquantity.quantity AS 'quantity', advBankcompany.company_name AS 'advisingBank' "
 						+ " FROM letterofcredit LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id "
 						+ " LEFT JOIN item settlementitem ON settlementitem.id = letterofcredit.settlement_times"
+						+ " LEFT JOIN `user` ur ON ur.id = letterofcredit.create_by "
 						+ " LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = letterofcredit.counterparty_id"
 						+ " LEFT JOIN company applicantcompany ON applicantcompany.id = letterofcredit.applicant"
 						+ " LEFT JOIN company counterCompanyCodecompany ON counterCompanyCodecompany.id = letterofcredit.counterparty_id"

@@ -54,8 +54,8 @@ public class InvoiceDNpprove {
 		
 		if (invoice.getCounterpartyId() != null) {
 			Company counterparty = invoice.getCounterpartyId();
-			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()));
-			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()));
+			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName().toUpperCase()));
+			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress().toUpperCase()));
 		}
 
 		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()));
@@ -119,7 +119,7 @@ public class InvoiceDNpprove {
 				
 				tmp.put("${resourceRef}", StringUtils.ObjectToString(resourceRef));
 				
-				tmp.put("${vesselName}", StringUtils.ObjectToString(ship.getName()));
+				tmp.put("${vesselName}", StringUtils.ObjectToString(ship.getName()).toUpperCase());
 				
 				if (bl != null && bl.getIssueDate() != null)
 					tmp.put("${issueDate}", sdf.format(bl.getIssueDate()));

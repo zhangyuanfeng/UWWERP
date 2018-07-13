@@ -402,7 +402,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 	private Table buildLaindTable() {
 		Table lbTable = new Table();
 		lbTable.setWidth("100%");
-		lbTable.setPageLength(3);
+		lbTable.setPageLength(5);
 		lbTable.addStyleName("erp-table erp-table-striped");
 
 		blTransferMappingContainer = new BeanItemContainer<>(BLTransferMapping.class);

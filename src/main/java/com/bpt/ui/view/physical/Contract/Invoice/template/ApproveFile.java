@@ -97,8 +97,8 @@ public class ApproveFile {
 
 		if (invoice.getCounterpartyId() != null) {
 			Company counterparty = invoice.getCounterpartyId();
-			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()));
-			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()));
+			main.put("${counterpartyName}", StringUtils.ObjectToString(counterparty.getCompanyName()).toUpperCase());
+			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()).toUpperCase());
 		}
 
 		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("F0", "F").replaceAll("PA0", "PA").replaceAll("P0","P").replaceAll("S/", ""));
@@ -271,7 +271,7 @@ public class ApproveFile {
 			}
 		}
 
-		main.put("${vesselName}", StringUtils.ObjectToString(ship.getName()));
+		main.put("${vesselName}", StringUtils.ObjectToString(ship.getName()).toUpperCase());
 
 		if (contractresource.getContract() != null
 				&& !contractresource.getContract().getCounterpartyId().getCompanyCode().equals("RGL")) {

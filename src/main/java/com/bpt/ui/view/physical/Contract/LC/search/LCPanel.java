@@ -343,18 +343,20 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("group", StringConstants.Group);
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
+		table.setColumnHeader("creater", StringConstants.Creat_By);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
 
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate", "contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
 					"price", "quantity", "amount", "bl_weight", "payment_amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
-					"finaceOperater", "group", "keyinDate", "updateDate", "action");
+					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
 		} else {
 			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
 					"price", "quantity", "amount", "advisingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
-					"finaceOperater", "group", "keyinDate", "updateDate", "action");
+					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
 		}
 
 		return table;
