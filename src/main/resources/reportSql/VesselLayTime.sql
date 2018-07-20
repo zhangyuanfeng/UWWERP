@@ -1,0 +1,109 @@
+SELECT DISTINCT
+	contractresource.id AS 'ID',
+	SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
+	contractall.cost_center_name AS 'COST_CONTER',
+	contractall.counterparty_name AS 'SELLER',
+	contractresource.resource_ref AS 'SCTRREF',
+	shipcse.ship_name AS 'VESSEL_NAME',
+	cpidTocsid.username AS 'BUYER',
+   buy_fd.count  'BUYERFD',
+   buy_lt.count  'BUYERLaytime',
+   sell_fd.count  'SELLERFD',
+   sell_lt.count  'SELLERLaytime'
+ FROM
+	contractresource
+INNER JOIN (
+	SELECT
+		contract.*, company.company_code AS 'counterparty_name',
+		company_team.team_name AS 'cost_center_name',
+		contract_status.status_name AS 'ImpCrt_Status'
+	FROM
+		contract
+	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
+	LEFT JOIN contract_status ON contract_status.id = contract.status_id
+	WHERE
+		contract.role_id = 1
+	AND contract_status.active_resource_flag > 0
+) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN (
+		SELECT DISTINCT
+			(
+				contract_shipment_event.contractresource_id
+			),
+			ship.`name` AS 'ship_name',
+			CASE WHEN sc.company_code = 'OLDENDORFF' THEN '1' ELSE '0' END AS 'IS_OLDENDORFF_SHIP', 
+			ship.parameters AS 'ship_parameters',
+			ship.dwt
+		FROM
+			contract_shipment_event
+		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
+		INNER JOIN company sc ON sc.id = ship.owner_id
+		WHERE
+			contract_shipment_event.event_id = 170
+		ORDER BY
+			contract_shipment_event.contract_id
+	) AS shipcse ON contractresource.id = shipcse.contractresource_id
+LEFT JOIN contract crt ON crt.id = contractresource.contract_id
+LEFT JOIN (
+	SELECT
+		*
+	FROM
+		(
+			SELECT
+				contract.id,
+				contract.contract_id,
+				contract.counterparty_id,
+				contract.operation_user_id,
+				contract.payment_term_id,
+				contract.profit_center_id,
+				contractresource.id AS ci,
+				contractresource.counterparty_resource,
+				contract.regard_counterparty_id,
+				company.company_name AS username,
+				contractresource.price_short_form AS buyPSF,
+				contract_status.status_name AS 'ExpCrt_Status'
+			FROM
+				contract
+			INNER JOIN contractresource ON contractresource.contract_id = contract.id
+			LEFT JOIN company ON company.id = contract.regard_counterparty_id
+			LEFT JOIN contract_status ON contract_status.id = contract.status_id
+			WHERE
+				contract.role_id = 2
+			AND contract_status.active_resource_flag > 0
+			AND contractresource.counterparty_resource IS NOT NULL
+		) t1
+	WHERE
+		NOT EXISTS (
+			SELECT
+				*
+			FROM
+				(
+					SELECT
+						contract.id,
+						contractresource.id AS ci,
+						contractresource.counterparty_resource,
+						contract.regard_counterparty_id,
+						company.company_name AS username,
+						contractresource.price_short_form AS buyPSF
+					FROM
+						contract
+					INNER JOIN contractresource ON contractresource.contract_id = contract.id
+					LEFT JOIN company ON company.id = contract.regard_counterparty_id
+					WHERE
+						contract.role_id = 2
+					AND contractresource.counterparty_resource IS NOT NULL
+				) t2
+			WHERE
+				t2.counterparty_resource = t1.ci
+		)
+) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
+AND cpidTocsid.counterparty_resource IS NOT NULL
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
+where cost_type in (288) AND cost_status != 131 group by contractresource_id) buy_fd ON buy_fd.contractresource_id = contractresource.id
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
+where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) buy_lt ON buy_lt.contractresource_id = contractresource.id
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
+where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.counterparty_resource
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
+where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.counterparty_resource
