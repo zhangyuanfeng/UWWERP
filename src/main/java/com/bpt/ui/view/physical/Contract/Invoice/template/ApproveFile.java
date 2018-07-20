@@ -724,6 +724,7 @@ public class ApproveFile {
 			}
 
 			String listName = superName + "_" + currentName + "_" + blRef;
+			System.out.println("listName:"+listName);
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 
@@ -960,7 +961,7 @@ public class ApproveFile {
 			blTmpList.add(tmp);
 
 			tmp.put("${blRef}", blRef.toString());
-			tmp.put("subiterator_name", blRef.toString().replaceAll(",", "_"));
+			tmp.put("subiterator_name", blRef.toString().replaceAll(",", "_").replaceAll("/", "_"));
 
 			putParameterList(map, "chemical", tmp.get("subiterator_name"), chemicalList);
 			putParameterList(map, "physical", tmp.get("subiterator_name"), physicalList);
@@ -975,7 +976,6 @@ public class ApproveFile {
 		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
 		if (map == null)
 			return list;
-
 		List<Map<String, String>> parameterList = (List<Map<String, String>>) map
 				.get("blList_" + componentName + "AnalysisList_" + blRef);
 		if (!ObjectUtils.isEmpty(parameterList)) {
@@ -989,7 +989,6 @@ public class ApproveFile {
 			List<Map<String, String>> list) {
 		if (map == null)
 			return;
-
 		map.put("blList_" + componentName + "AnalysisList_" + blRef, list);
 	}
 
@@ -1268,7 +1267,6 @@ public class ApproveFile {
 						} else {
 							quantityDry = quantity;
 						}
-						System.out.println(quantityDry);
 						break;
 					}
 				}

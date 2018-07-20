@@ -278,7 +278,7 @@ public class PaymentSearch extends CustomComponent {
 								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list());
 
 						for (HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances) {
-							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 							UI.getCurrent().addWindow(window);
 						}
 

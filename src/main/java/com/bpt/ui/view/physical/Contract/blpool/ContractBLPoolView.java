@@ -419,7 +419,9 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 	@Override
 	public void refresh() {
+		blList.clear();
 		refreshData();
 	}
 
+	
 }

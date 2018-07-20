@@ -99,6 +99,10 @@ public class ContractRespond {
 	private String vesselMovement;
 	private String dhl;
 
+	private String disport;
+	
+	private String agent;
+	
 	public Date getFromContractDate() {
 		return fromContractDate;
 	}
@@ -459,4 +463,21 @@ public class ContractRespond {
 		this.dhl = dhl;
 	}
 
+	public String getDisport() {
+		return disport;
+	}
+
+	public void setDisport(String disport) {
+		this.disport = disport;
+	}
+
+	public String getAgent() {
+		return agent;
+	}
+
+	public void setAgent(String agent) {
+		this.agent = agent;
+	}
+
+	
 }

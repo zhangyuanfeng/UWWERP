@@ -508,12 +508,12 @@ public class UnsignedContractView extends ExtendedBaseView {
 
 						if (contractHistoricProcessInstances.size() > 0) {
 							for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 								UI.getCurrent().addWindow(window);
 							}
 						} else {
 							for (HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 								UI.getCurrent().addWindow(window);
 							}
 

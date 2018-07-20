@@ -281,7 +281,7 @@ public class InvoiceSearch extends CustomComponent {
 								.variableValueEquals("eventId", invoiceResponse.getInvoiceId().toString()).list());
 						
 						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
-							Window window = context.getBean(LogWindow.class, historicProcessInstance);
+							Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 							UI.getCurrent().addWindow(window);
 						}
 

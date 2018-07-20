@@ -1865,7 +1865,7 @@ public class AddContractEventWindow extends Window {
 		case "LP VS CIQ":
 			// 这里需要针对FMG、BHP这两种做特殊处理。
 			if (commodity.getDescription().contains("FMG")) {
-				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT && sumLP.compareTo(new BigDecimal(0))>0) {
 					// 重量指标：|CIQ QUANTITY-BL QUANTITY|/BL QUANTITY
 					// >0.005时取平均，小于等于0.005时取CIQ值
 					if (sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP)
@@ -1893,7 +1893,7 @@ public class AddContractEventWindow extends Window {
 				}
 
 			} else if (commodity.getDescription().contains("BHP")) {
-				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT&& sumLP.compareTo(new BigDecimal(0))>0) {
 					// 重量指标：0.003<|bl quantity-ciq quantity|/bl
 					// quantity<0.008时取平均，小于等于0.003时取CIQ值，>0.8时协商决定
 					BigDecimal dv = sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP);
@@ -1924,7 +1924,7 @@ public class AddContractEventWindow extends Window {
 					}
 				}
 			} else {
-				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+				if (componentType == ItemConstants.ITEM_QUANTITY_COMPONENT && sumLP.compareTo(new BigDecimal(0))>0 ) {
 					// 重量指标：|CIQ QUANTITY-BL QUANTITY|/BL QUANTITY
 					// >0.005时取平均，小于等于0.005时取CIQ值
 					if (sumCIQ.subtract(sumLP).abs().divide(sumLP, 3, BigDecimal.ROUND_HALF_UP)

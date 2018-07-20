@@ -916,7 +916,8 @@ public class StringConstants {
 
 	public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
 	public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
-
+	public static final String RESOURCE_CIQ_Report_Query = "reportSql" + File.separator + "Resource_ciq.sql";
+	
 	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
 	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
 	public static final String PSU_Sales_BuyToSell_Query = "reportSql" + File.separator + "PSU_Sales_BuyToSell.sql";

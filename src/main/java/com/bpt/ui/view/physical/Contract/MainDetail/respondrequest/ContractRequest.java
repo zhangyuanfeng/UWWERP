@@ -23,7 +23,7 @@ public class ContractRequest {
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
 				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
-				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan"
+				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, disport.disport, disport.agent "
 				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
@@ -46,7 +46,11 @@ public class ContractRequest {
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
 				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id"
-				+ "	 left join item pt on pt.id=c.payment_term_id";
+				 + " left join item pt on pt.id=c.payment_term_id "
+		 + " left join (select contract.id,group_concat(disport.company_name_cn separator '/') agent,group_concat(disport.shortname separator '/') disport from "
+		 + " contract LEFT JOIN (select distinct ctrc.contract_id buy_contract, contractresource.contract_id sell_contract,`port`.shortname,company.company_name_cn from disport_declaration dd "
+		 + " LEFT JOIN port on `port`.id = dd.port_id LEFT JOIN company on company.id = dd.disport_agent LEFT JOIN contractresource on contractresource.id = dd.resource_id "
+		 + " LEFT JOIN contractresource ctrc on ctrc.id = contractresource.counterparty_resource) disport ON contract.id = disport.buy_contract or contract.id = disport.sell_contract GROUP BY contract.id) disport on disport.id = c.id";
 
 		sql += " WHERE (cs.status_name like 'Contract%') ";
 		

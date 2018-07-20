@@ -341,7 +341,7 @@ LEFT JOIN (
 ) ddinfo ON ddinfo.resource_id = cpidTocsid.ci
 LEFT JOIN (
 	SELECT
-		rc.contractresource_id,
+		counterparty_resource,
 		round(
 			AVG(
 				CASE
@@ -397,14 +397,17 @@ LEFT JOIN (
 			2
 		) AS 'ciq_si'
 	FROM
-		resource_component rc
+	(select component_id,`value`,case when contractresource.counterparty_resource is null then contractresource.id else contractresource.counterparty_resource end counterparty_resource,
+	`port`.shortname `name` from 
+	resource_component rc
+	LEFT JOIN contractresource on rc.contractresource_id = contractresource.id
 	WHERE
 		rc.component_value_stage LIKE '%|DISPORT|%'
-	AND rc.component_id IN (2, 3, 9, 10, 11, 12)
+	AND rc.component_id IN (2, 3, 9, 10, 11, 12)) rc
 	GROUP BY
-		rc.contractresource_id
-) ciq ON ciq.contractresource_id = contractresource.id
-LEFT JOIN (select contractresource_id, round(sum(amount * (case when payment_role = 192 then 1 else -1 end) ),2) AS amount from
+		counterparty_resource
+) ciq ON ciq.counterparty_resource = contractresource.id
+LEFT JOIN (select contractresource_id, round(sum(amount * (case when payment_role = 191 then 1 else -1 end) ),2) AS amount from
 (select DISTINCT contractresource_id,ci.id, ci.amount , ci.payment_role
  from contract_invoice ci
 LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id

@@ -220,6 +220,8 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("updateDate", StringConstants.update_time);
 		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
 		filterTable.setColumnHeader("rmbSales", StringConstants.RMB_SALES);
+		filterTable.setColumnHeader("disport", StringConstants.Dischange_Port);
+		filterTable.setColumnHeader("agent", StringConstants.Agent);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
@@ -511,12 +513,12 @@ public class ContractView extends ExtendedBaseView {
 
 						if (contractHistoricProcessInstances.size() > 0) {
 							for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 								UI.getCurrent().addWindow(window);
 							}
 						} else {
 							for (HistoricProcessInstance historicProcessInstance : contractRGLHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance);
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 								UI.getCurrent().addWindow(window);
 							}
 
@@ -537,7 +539,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs",
 				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
 				"quantity", "laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate",
-				"teamName", "rmbSales", "action");
+				"teamName", "rmbSales","disport","agent", "action");
 		return filterTable;
 	}
 

@@ -14,6 +14,7 @@ import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
 import com.bpt.ui.view.report.Position.PositionView;
+import com.bpt.ui.view.report.Resource.ResourceCIQView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
@@ -59,7 +60,8 @@ public enum ReportType {
 	FINAL_PAYMENT_SUMMARY_VIEW("CP Summary",FinalPaymentSummaryView.FinalPaymentSummary_VIEW,""),
 	LC_PRESENT_VIEW("LC Present Report",ExportLCPresentView.ExportLCPresentView_VIEW,""),
 	VESSELMOV_VIEW("Vessel Mov Report",VesselMovementReportView.VesselMovemen_VIEW,""),
-	VESSELAYTIME_VIEW("Vessel Laytime Report",VesselLaycanReportView.VesselLaytime_VIEW,"");
+	VESSELAYTIME_VIEW("Vessel Laytime Report",VesselLaycanReportView.VesselLaytime_VIEW,""),
+	RESOURCECIQ_VIEW("Resource CIQ Report",ResourceCIQView.RESOURCECIQ_VIEW,"");
 	/**
 	 * 模块
 	 */
