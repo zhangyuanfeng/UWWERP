@@ -128,7 +128,7 @@ public class AddNoticeDebetWindow extends Window {
 		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
 		infoTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
-		infoTable.setColumnHeader("currency", StringConstants.CURRENCY);
+		infoTable.setColumnHeader("currency", StringConstants.Currency);
 		infoTable.setColumnHeader("action", StringConstants.ACTION);
 
 		infoTable.addContainerProperty("invoiceRef", Label.class, null);
