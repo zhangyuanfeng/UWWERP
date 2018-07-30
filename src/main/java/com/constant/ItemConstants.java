@@ -45,6 +45,8 @@ public class ItemConstants {
 	public static final int GROUP_CONTRACT_TYPE = 19;
 	// 合同附件类型
 	public static final int GROUP_ATTACHMENT_TYPE = 66;
+	// 催款单类型
+	public static final int GROUP_DN_TYPE = 62;
 	// 附件草稿类型
 	public static final int ITWM_ATTACHMENT_Contract_Draft = 278;
 	// 附件签订类型

@@ -19,6 +19,7 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
 import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
@@ -52,6 +53,7 @@ public class NoticeDebetSearch extends CustomComponent {
 	@Autowired
 	private NoticeDebetService noticeDebetService;
 
+	private Button searchBtn;
 	private Button addDebitNotice;
 
 	private BeanItemContainer<NoticeDebetResponse> container;
@@ -77,6 +79,12 @@ public class NoticeDebetSearch extends CustomComponent {
 	private void initEvent() {
 		addDebitNotice.addClickListener(e -> {
 			AddNoticeDebetWindow window = context.getBean(AddNoticeDebetWindow.class);
+			UI.getCurrent().addWindow(window);
+		});
+		
+		searchBtn.addClickListener(e -> {
+			NoticeDebetSearchWindow window = context.getBean(NoticeDebetSearchWindow.class);
+			window.initData(noticeDebetRequest);
 			UI.getCurrent().addWindow(window);
 		});
 	}
@@ -118,6 +126,11 @@ public class NoticeDebetSearch extends CustomComponent {
 		addDebitNotice.setIcon(FontAwesome.PLUS);
 		addDebitNotice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addDebitNotice);
+		
+		searchBtn = new Button(StringConstants.Set_Condition);
+		searchBtn.setIcon(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(searchBtn);
 
 		return mainLayout;
 	}
