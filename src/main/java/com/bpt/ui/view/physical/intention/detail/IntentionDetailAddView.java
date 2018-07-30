@@ -85,6 +85,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox paymentTermBox = new ComboBox();
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
+	private TextField commissionRateValue = new TextField();
 	private Button submitBtn;
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ComboBox profitCenterBox = new ComboBox();
@@ -259,7 +260,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Broker
 		Label brokerLabel = new Label(StringConstants.Broker);
-		infoGrid.addComponent(brokerLabel, 0, 3);
+		infoGrid.addComponent(brokerLabel, 0, 2);
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ErpComboBox();
 		brokerBox.addStyleName("erp-form-control");
@@ -268,8 +269,26 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
-		infoGrid.addComponent(brokerBox, 1, 3);
-
+		infoGrid.addComponent(brokerBox, 1, 2);
+		
+		brokerBox.addValueChangeListener(e->{
+			Company broker = (Company) brokerBox.getValue();
+			if(broker.getCommissionRate()!= null){
+				commissionRateValue.setValue(broker.getCommissionRate());
+			}else{
+				commissionRateValue.setValue("");
+			}
+		});
+		
+		//commissionRate
+		Label commissionRateLabel = new Label(StringConstants.commission_rate);
+		commissionRateLabel.addStyleName("erp-form-label");
+		infoGrid.addComponent(commissionRateLabel, 0, 3);	
+		
+		commissionRateValue= new TextField();
+		commissionRateValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(commissionRateValue, 1, 3);	
+				
 		// Regard As ，Required
 		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
 		regardCounterparty.addStyleName("erp-form-label");
@@ -384,6 +403,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setCreateBy(getCurrentUser());
 			contract.setCreateTime(new Date());
 			contract.setOperationUserId(getCurrentUser());
+			contract.setCommissionRate(commissionRateValue.getValue());
 			contract = contractService.save(contract);
 			submitAfter();
 		});

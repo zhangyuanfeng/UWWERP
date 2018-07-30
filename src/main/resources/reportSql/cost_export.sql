@@ -841,7 +841,8 @@ left join (
 			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 
 			WHERE NOT EXISTS (SELECT 1 FROM contract_cost cost WHERE contract_cost.contractresource_id = cost.contractresource_id
-				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id) 
+				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) 
+				AND cost.cost_type = 288) 
 				AND contract_cost.contractresource_id IS NOT NULL
 				AND contract_cost.cost_status IN (129,374) 
 				AND contract_cost.cost_type = 288
@@ -873,7 +874,8 @@ left join (
 			LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 
 			WHERE NOT EXISTS (SELECT 1 FROM contract_cost cost WHERE contract_cost.contractresource_id = cost.contractresource_id
-				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id) 
+				AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) 
+				AND cost.cost_type IN (251, 290)) 
 				AND contract_cost.contractresource_id IS NOT NULL
 				AND contract_cost.cost_status IN (129,374) 
 				AND contract_cost.cost_type IN (251, 290)

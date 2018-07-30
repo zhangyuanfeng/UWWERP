@@ -146,7 +146,7 @@ public class FinIntegrationUtil {
 		case "Advance Invoice" :
 			appendix = "103";
 			break;
-		case "Provision Invoice" :
+		case "Provisional Invoice" :
 			appendix = "103";
 			break;
 		case "Commercial Invoice" :
@@ -215,7 +215,7 @@ public class FinIntegrationUtil {
 
 		String appendixB = "";
 		switch(invType){
-		case "Provision Invoice" :
+		case "Provisional Invoice" :
 			appendixB = "Prov Inv";
 			break;
 		case "Adjustment Invoice" :
@@ -365,7 +365,7 @@ public class FinIntegrationUtil {
 		case "Advance Invoice" :
 			ret = 0;
 			break;
-		case "Provision Invoice" :
+		case "Provisional Invoice" :
 			ret = 0;
 			break;
 		case "Commercial Invoice" :

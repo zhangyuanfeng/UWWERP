@@ -224,6 +224,7 @@ public class AddTradeRecordCNWindow extends Window {
 			tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem());
 			tradeRecord.setPort((Port) portBox.getValue());
 			tradeRecord.setFe(fe.getValue());
+			tradeRecord.setComment(comment.getValue());
 			tradeRecord.setCommodityName(((Commodity) commodityBox.getValue()).getCnName());
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
@@ -254,6 +255,8 @@ public class AddTradeRecordCNWindow extends Window {
 			qty.setValue(tradeRecord.getQty().toString());
 		if(tradeRecord.getFe()!=null)
 			fe.setValue(tradeRecord.getFe().toString());
+		if(tradeRecord.getComment()!=null)
+			comment.setValue(tradeRecord.getComment());
 	}
 
 }

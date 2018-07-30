@@ -108,6 +108,7 @@ public class IntentionApproveView extends CustomComponent {
 	private Label brokerLLabel;
 	private Label statusValueLabel;
 	private Label costCenterLabel;
+	private Label commissionRateValueLabel;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
@@ -417,6 +418,13 @@ public class IntentionApproveView extends CustomComponent {
 				operationUserBox.setValue((User) traderBox.getValue());
 			}
 		});
+		
+		Label commissionRateLabel = new Label(StringConstants.commission_rate);
+		commissionRateLabel.addStyleName("erp-control-label");
+		infoGrid.addComponent(commissionRateLabel, 4, 3);
+		commissionRateValueLabel = new Label();
+		commissionRateValueLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(commissionRateValueLabel, 5, 3);
 
 	}
 
@@ -599,7 +607,16 @@ public class IntentionApproveView extends CustomComponent {
 		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 1, 3, 5, 3);
+		infoGrid.addComponent(brokerLLabel, 1, 3);
+		
+		//commissionRate
+		Label commissionRateLabel = new Label(StringConstants.commission_rate);
+		commissionRateLabel.addStyleName("erp-control-label");
+		infoGrid.addComponent(commissionRateLabel, 2, 3);
+		
+		commissionRateValueLabel= new Label();
+		commissionRateValueLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(commissionRateValueLabel, 3, 3);	
 
 	}
 
@@ -660,6 +677,11 @@ public class IntentionApproveView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		else
 			brokerLLabel.setValue("");
+		
+		if(contract.getCommissionRate()!=null)
+			commissionRateValueLabel.setValue(contract.getCommissionRate());
+		else
+			commissionRateValueLabel.setValue("");
 
 	}
 
@@ -725,6 +747,11 @@ public class IntentionApproveView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		else
 			brokerLLabel.setValue("");
+		
+		if(contract.getCommissionRate()!=null)
+			commissionRateValueLabel.setValue(contract.getCommissionRate());
+		else
+			commissionRateValueLabel.setValue("");
 
 		CommodityInfo();
 

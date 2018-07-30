@@ -55,6 +55,9 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 
 	@Column(name = "supplier_code")
 	private String supplierCode;
+	
+	@Column(name = "commission_rate")
+	private String commissionRate;
 
 	public Company() {
 	}
@@ -153,6 +156,16 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 
 	public void setSupplierCode(String supplierCode) {
 		this.supplierCode = supplierCode;
+	}
+	
+	
+
+	public String getCommissionRate() {
+		return commissionRate;
+	}
+
+	public void setCommissionRate(String commissionRate) {
+		this.commissionRate = commissionRate;
 	}
 
 	@Override

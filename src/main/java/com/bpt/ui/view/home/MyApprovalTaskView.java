@@ -145,6 +145,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	private BLMappingService blMappingService;
 	private User user;
+	
+	private List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
 
 	public MyApprovalTaskView(@Autowired ApplicationContext context) {
 		setCaption(StringConstants.My_Approval_Task);
@@ -174,6 +176,8 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	public void init() {
 		setSizeFull();
 
+		taskRespondList = new Vector<TaskRespond>();
+		
 		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
 
 		user = getCurrentUser();
@@ -216,6 +220,19 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 	public void getTaskRespondList(List<HistoricTaskInstance> taskList) {
 		List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
 		for (HistoricTaskInstance task : taskList) {
+			
+			Boolean contain = false;
+			for(TaskRespond taskrespondItem:taskRespondList){
+				if(task.getId().equalsIgnoreCase(taskrespondItem.getTaskId())){
+					contain = true ;
+					break;
+				}
+			}
+			
+			if(contain){
+				continue;
+			}
+			
 			TaskRespond taskRespond = new TaskRespond();
 			taskRespond.setHistTask(task);
 			// taskId

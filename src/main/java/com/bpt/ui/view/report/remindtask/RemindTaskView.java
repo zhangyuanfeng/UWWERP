@@ -104,7 +104,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		filterTable.setFilterBarVisible(true);
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("contractRef","couterParty","finalInvWarning");
+		erpFilterGenerator.setSelectFilterColumns("contractRef","resourceRef","ciqStatus","finalInvoiceStatus","couterParty","operator","finalInvWarning");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		
 

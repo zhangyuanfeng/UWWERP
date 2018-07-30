@@ -144,6 +144,8 @@ public class IntentionDetailView extends CustomComponent {
 	private VerticalLayout mainLayout;
 	private Button editBtn;
 	private ComboBox profitCenterBox;
+	private TextField commissionRateValue;
+	private Label commissionRateValueLabel;
 	private Label intentionRefLabel;
 	private Label roleLLabel;
 	private Label counterpartyLLabel;
@@ -633,7 +635,15 @@ public class IntentionDetailView extends CustomComponent {
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		infoGrid.addComponent(brokerBox, 1, 3);
-
+		brokerBox.addValueChangeListener(e->{
+			Company broker = (Company) brokerBox.getValue();
+			if(broker.getCommissionRate()!= null){
+				commissionRateValue.setValue(broker.getCommissionRate());
+			}else{
+				commissionRateValue.setValue("");
+			}
+		});
+		
 		traderBox.addValueChangeListener(e -> {
 			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
 				operationUserBox.setValue((User) traderBox.getValue());
@@ -663,6 +673,15 @@ public class IntentionDetailView extends CustomComponent {
 					: company.getCompanyNameCn();
 			regardCounterpartyValue.setItemCaption(company, caption);
 		}
+		
+		//commissionRate
+		Label commissionRateLabel = new Label(StringConstants.commission_rate);
+		commissionRateLabel.addStyleName("erp-control-label");
+		infoGrid.addComponent(commissionRateLabel, 4, 3);
+		
+		commissionRateValue= new TextField();
+		commissionRateValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(commissionRateValue, 5, 3);	
 
 	}
 
@@ -783,8 +802,15 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(regardCounterparty, 0, 3);
 		regardCounterpartyLabel = new Label();
 		regardCounterpartyLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(regardCounterpartyLabel, 1, 3, 5, 3);
-
+		infoGrid.addComponent(regardCounterpartyLabel, 1, 3);
+		
+		// commission_rate
+		Label commissionRateValue = new Label(StringConstants.commission_rate);
+		commissionRateValue.addStyleName("erp-control-label");
+		infoGrid.addComponent(commissionRateValue, 2, 3);
+		commissionRateValueLabel = new Label();
+		commissionRateValueLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(commissionRateValueLabel, 3, 3);
 	}
 
 	public void refreshData() {
@@ -813,6 +839,8 @@ public class IntentionDetailView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		if (contract.getRegardCounterpartyId() != null)
 			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
+		if(contract.getCommissionRate() != null)
+			commissionRateValueLabel.setValue(contract.getCommissionRate());
 
 	}
 
@@ -852,6 +880,9 @@ public class IntentionDetailView extends CustomComponent {
 			brokerLLabel.setValue(contract.getBroker().getCompanyName());
 		if (contract.getRegardCounterpartyId() != null)
 			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
+		
+		if(contract.getCommissionRate() != null)
+			commissionRateValueLabel.setValue(contract.getCommissionRate());
 
 		CommodityInfo();
 
@@ -887,6 +918,9 @@ public class IntentionDetailView extends CustomComponent {
 		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
 
 		profitCenterBox.setValue(contract.getProfitCenter());
+		
+		if(contract.getCommissionRate() != null)
+			commissionRateValue.setValue(contract.getCommissionRate());
 	}
 
 	public Contract getContract() {
@@ -919,6 +953,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		contract.setCommissionRate(commissionRateValue.getValue());
 		contractService.save(contract);
 	}
 

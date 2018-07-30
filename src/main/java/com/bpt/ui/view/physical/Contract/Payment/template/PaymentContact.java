@@ -212,8 +212,8 @@ public class PaymentContact {
             	
             	contractSet.add(contract.getId());
             	
-            	if (contract.getCostCenter() != null) {
-                	departmentName.append(contract.getCostCenter().getName()).append("/");
+            	if (contract.getProfitCenter() != null) {
+                	departmentName.append(contract.getProfitCenter().getName()).append("/");
                 }
             }
         }
@@ -235,7 +235,11 @@ public class PaymentContact {
         	List<ContractShipmentEvent> events = 
                     contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
             List<Contractresource> cpresourceList = new ArrayList<Contractresource>();
-        	cpresourceList.addAll(contractresourceService.findByCounterpartyActiveResourceId(contractresource.getId(),activeStatusList));
+            if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+            	cpresourceList.addAll(contractresourceService.findByCounterpartyActiveResourceId(contractresource.getId(),activeStatusList));
+            }else{
+            	cpresourceList.add(contractresource);
+            }
         	
             if (!ObjectUtils.isEmpty(events)) {
                 for (ContractShipmentEvent event : events) {
@@ -366,15 +370,12 @@ public class PaymentContact {
             	}
             }
             
-            if(contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
 				if(cpresourceList.size()==0){
 					StringBuffer regardAs = new StringBuffer();
 					regardAs.append(contractresource.getResourceRef()).append(" 暂无销售");
 					regardAsList.add(regardAs.toString());
 				}
-            }else{
-            	regardAsList.add("销售合同");
-            }
+
         }
        
       

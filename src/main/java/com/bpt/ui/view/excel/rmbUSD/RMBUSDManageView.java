@@ -18,6 +18,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDRequest;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDResponse;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.addon.charts.Chart;
 import com.vaadin.addon.charts.model.AxisTitle;
@@ -34,9 +35,12 @@ import com.vaadin.addon.charts.model.PlotOptionsSpline;
 import com.vaadin.addon.charts.model.VerticalAlign;
 import com.vaadin.addon.charts.model.YAxis;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -80,6 +84,10 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 	
 	private VerticalLayout chartTableLayout;
 	
+	private TableExport tableExport;
+	
+	private ErpPagedFilterTable<IndexedContainer> filterTable ;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -108,6 +116,8 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		contentLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		contentLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 		
 		// 图
 		chartTableLayout = new VerticalLayout();
@@ -163,7 +173,7 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 	
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		ErpPagedFilterTable<IndexedContainer> filterTable = 
+		filterTable = 
 				context.getBean(ErpPagedFilterTable.class, "80cf7404-b55f-11e7-8868-005056be5fdf");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
@@ -262,6 +272,13 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 			}
 		});
 
+		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
+		filterTable.addColumnOperation("buyingRate", false, false, true, false);
+		filterTable.addColumnOperation("sellingRate", false, false, true, false);
+		filterTable.addColumnOperation("middleRate", false, false, true, false);
+		filterTable.addColumnOperation("safeMiddleRate", false, false, true, false);
+		
 		filterTable.setVisibleColumns("date", "buyingRate", "sellingRate", "middleRate", "variety", "safeMiddleRate", "safeVariety", "action");
 		
 		return filterTable;
@@ -391,6 +408,46 @@ public class RMBUSDManageView extends CustomComponent implements BaseView {
 		
 		Chart varietyChart = varietyChart();
 		chartTableLayout.addComponent(varietyChart);
+	}
+	
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("RMBUSD Report", filterTable);
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "RMBUSD_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		filterTable.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("RMBUSD Report", filterTable);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "RMBUSD_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+
+		return ActionLayout;
 	}
 
 	@Override

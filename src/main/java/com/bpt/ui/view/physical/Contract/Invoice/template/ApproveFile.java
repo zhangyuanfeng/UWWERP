@@ -28,8 +28,10 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
@@ -43,6 +45,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.EnglishNumberUtil;
@@ -67,6 +70,8 @@ public class ApproveFile {
 	private ContractCostDetailService contractCostDetailService;
 	@Autowired
 	private ContractCostService contractCostService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	@Autowired
@@ -123,7 +128,24 @@ public class ApproveFile {
 		List<ContractCost> contractCostList = new ArrayList<ContractCost>();
 		StringBuffer blRef = new StringBuffer();
 		Ladingbill BL = new Ladingbill();
+		List<Ladingbill> blList = new Vector();
+		Port port;
 
+		BigDecimal quantityDryLP = new BigDecimal("0");
+		BigDecimal quantityLP = new BigDecimal("0");
+		BigDecimal quantityDryCIQ = new BigDecimal("0");
+		BigDecimal quantityCIQ = new BigDecimal("0");
+		BigDecimal quantityDryStt = new BigDecimal("0");
+		
+		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+
+		PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
+		
+		PriceIndex priceDeclareMT = new PriceIndex();
+		priceDeclareMT.setId(16);
+
+		PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
+		
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 		if (ObjectUtils.isEmpty(detailList)) {
 			Map<String, String> tmp = new HashMap<String, String>();
@@ -133,7 +155,6 @@ public class ApproveFile {
 			tmp.put("subiterator_name", "contract");
 		} else {
 			Set<Integer> blSet = new HashSet<>();
-			List<Ladingbill> blList = new ArrayList<>();
 			
 			for (ContractInvoiceDetail detail : detailList) {
 				if (detail.getContractCost() == null)
@@ -143,9 +164,12 @@ public class ApproveFile {
 				contractCostList.add(contractCost);
 				contractCost.setPayedAmount(detail.getAmount());
 
-				if (contractresource.getId() == null && contractCost.getContractresource() != null)
+				if (contractresource.getId() == null && contractCost.getContractresource() != null){
 					contractresource = contractCost.getContractresource();
-
+				}else{
+					continue;
+				}
+				
 				// 重复数据
 				// if (!StringUtils.isTrimEmpty(contractCost.getQuantityPeriodName())) {
 				// componentNameList.add(contractCost.getQuantityPeriodName());
@@ -156,12 +180,32 @@ public class ApproveFile {
 					parameterName = contractCost.getParameterPeriodName();
 				}
 
-				//
-				if (contractCost.getQuantityPeriodName() != null) {
+				if(contractCost.getParameterPeriodName()==null || contractCost.getQuantityPeriodName()== null){
+					continue;
+				}
+				
+				//按照ParameterPeriodName取BL 指标
+					String parameterPeriodName = contractCost.getParameterPeriodName();
+					StringTokenizer st = new StringTokenizer(parameterPeriodName, "|");
+					Vector<String> elements = new Vector<>();
+					while (st.hasMoreElements()) {
+						elements.addElement(st.nextToken().trim());
+					}
 
+					if (elements.size() >= 2) {
+						String blRefNo = (String) elements.get(0);
+						List<Ladingbill> BLs = blResourceMappingService.findBLByContractResourceAndBLRef(contractresource, blRefNo);
+						if(BLs.size()>0){
+							BL = BLs.get(0);
+						}
+					}
+	
+				//按照QuantityPeriodName取BL重量数据
 					String quantityComponent = contractCost.getQuantityPeriodName();
-
+					
 					List<String> quantityPeriodList = new ArrayList<>();
+					List<String> quantityPeriods = new ArrayList<>();
+					List<String> quantitySttPeriods = new ArrayList<>();
 					quantityPeriodList.addAll(resourceComponentService.buildComponentList(contractresource));
 					quantityPeriodList.addAll(resourceComponentService.buildDeclearComponentList(contractresource));
 
@@ -169,79 +213,173 @@ public class ApproveFile {
 							|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
 							|| quantityComponent.equals(StringConstants.ALL_DISPORT_CIQ)
 							|| quantityComponent.equals(StringConstants.ALL_DISPORT_SGS)) {
-						String separator = resourceComponentService.getSeparatorByQuantityPeriod(quantityComponent);
-						for (String tempQuantityPeriod : quantityPeriodList) {
-							// 取所有提单
-							if (tempQuantityPeriod.contains(separator)) {
-								componentNameList.add(tempQuantityPeriod);
-								List<ResourceComponent> componentList = resourceComponentService.findByContractresourceAndComponentValueStage(contractresource, tempQuantityPeriod);
-								for(ResourceComponent component:componentList){
-									if(component.getBl()!=null){
-										if(!blList.contains(component.getBl())){
-											blList.add(component.getBl());
-											blRef.append(component.getBl().getBlRef());
-										}
-									}
+						blList.addAll(blResourceMappingService.findBLByResource(contractresource));
+						for(Ladingbill bl:blList){
+							blList.add(bl);
+							blRef.append(bl.getBlRef());
+							quantityLP = quantityLP.add(bl.getWeight());
+							ResourceComponent lpDry = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexDMT, null);
+							if(lpDry!=null&&lpDry.getValue()!=null){
+								quantityDryLP = quantityLP.add(lpDry.getValue());
+							}
+							String ciqseparator = StringConstants.ALL_DISPORT_CIQ_SEPARATOR;
+							String sttseparator = StringConstants.ALL_ACTUAL_SEPARATOR;
+							for (String quantityPeriodIndex : quantityPeriodList) {
+								if (quantityPeriodIndex.contains(ciqseparator)) {
+									quantityPeriods.add(quantityPeriodIndex);
+								}else if (quantityPeriodIndex.contains(sttseparator)) {
+									quantitySttPeriods.add(quantityPeriodIndex);
+								}
+							}
+							for(String quantityPeriodIndex:quantityPeriods){
+								ResourceComponent ciqDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityPeriodIndex, priceIndexDMT);
+								if(ciqDry!=null&&ciqDry.getValue()!=null){
+									quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
+								}
+								ResourceComponent ciqWMT = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityPeriodIndex, priceIndex);
+								if(ciqWMT!=null&&ciqWMT.getValue()!=null){
+									quantityCIQ = quantityCIQ.add(ciqWMT.getValue());
+								}
+							}
+							for(String quantityPeriodIndex:quantitySttPeriods){
+								ResourceComponent sttDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityPeriodIndex, priceIndexDMT);
+								if(sttDry!=null&&sttDry.getValue()!=null){
+									quantityDryStt = quantityDryStt.add(sttDry.getValue());
 								}
 							}
 						}
 					} else if (quantityComponent.contains(StringConstants.ALL_DISPORT)) {
 						String separator = "|Disport|" + quantityComponent.replace("All Disport ", "");
+						String sttseparator = "|Actual Results|" + quantityComponent.replace("All Disport ", "");
 						for (String tempQuantityPeriod : quantityPeriodList) {
 							// 取所有提单
 							if (tempQuantityPeriod.contains(separator)) {
 								componentNameList.add(tempQuantityPeriod);
-								List<ResourceComponent> componentList = resourceComponentService.findByContractresourceAndComponentValueStage(contractresource, tempQuantityPeriod);
-								for(ResourceComponent component:componentList){
-									if(component.getBl()!=null){
-										if(!blList.contains(component.getBl())){
-											blList.add(component.getBl());
-											blRef.append(component.getBl().getBlRef());
+								ResourceComponent ciqWMT  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod,priceIndex);
+								ResourceComponent ciqDry  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod,priceIndexDMT);
+								if(ciqWMT!=null){
+									Ladingbill bl;
+									if(ciqWMT.getBl()!=null){
+										if(!blList.contains(ciqWMT.getBl())){
+											bl = ciqWMT.getBl();
+											blList.add(bl);
+											DisportDeclaration dd = ciqWMT.getDisportDeclaration();
+											
+											blRef.append(bl.getBlRef());
+											//取得提单装港水分
+											ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexWater, null);
+											BigDecimal lpWater = new BigDecimal(0);
+											if(LPWater!=null&&LPWater.getValue()!=null){
+												lpWater = LPWater.getValue();
+											}
+											//根据宣港重量计算单港的装港重量
+											quantityLP = quantityLP.add(dd.getQuantity());
+											quantityDryLP = quantityDryLP.add(dd.getQuantity().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
 										}
 									}
+								}
+								if(ciqDry!=null&&ciqDry.getValue()!=null){
+									quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
+								}
+								if(ciqWMT!=null&&ciqWMT.getValue()!=null){
+									quantityCIQ = quantityCIQ.add(ciqWMT.getValue());
+								}
+							}else if(tempQuantityPeriod.contains(sttseparator)){
+								ResourceComponent sttDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod, priceIndexDMT);
+								if(sttDry!=null&&sttDry.getValue()!=null){
+									quantityDryStt = quantityDryStt.add(sttDry.getValue());
 								}
 							}
 						}
 
 					} else if (quantityComponent.contains(StringConstants.ALL_DECLARE)) {
-						String separator = "|Declare|" + quantityComponent.replace("All Declare ", "");
+						String separator = "|Disport|" + quantityComponent.replace("All Declare ", "");
+						String sttseparator = "|Actual Results|" + quantityComponent.replace("All Declare ", "");
 						for (String tempQuantityPeriod : quantityPeriodList) {
 							// 取所有提单
 							if (tempQuantityPeriod.contains(separator)) {
 								componentNameList.add(tempQuantityPeriod);
-								List<ResourceComponent> componentList = resourceComponentService.findByContractresourceAndComponentValueStage(contractresource, tempQuantityPeriod);
-								for(ResourceComponent component:componentList){
-									if(component.getBl()!=null){
-										if(!blList.contains(component.getBl())){
-											blList.add(component.getBl());
-											blRef.append(component.getBl().getBlRef());
+								ResourceComponent ciqWMT  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod,priceIndex);
+								ResourceComponent ciqDry  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod,priceIndexDMT);
+								if(ciqWMT!=null){
+									Ladingbill bl;
+									if(ciqWMT.getBl()!=null){
+										if(!blList.contains(ciqWMT.getBl())){
+											bl = ciqWMT.getBl();
+											blList.add(bl);
+											DisportDeclaration dd = ciqWMT.getDisportDeclaration();
+											blRef.append(bl.getBlRef());
+											BLDDMapping ddMap = blDDMappingService.findByBlAndDisportDeclaration(bl, dd);
+											if(ddMap!=null){
+												//取得提单装港水分
+												ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexWater, null);
+												BigDecimal lpWater = new BigDecimal(0);
+												if(LPWater!=null&&LPWater.getValue()!=null){
+													lpWater = LPWater.getValue();
+												}
+												//根据宣港重量计算单港的装港重量
+												quantityLP = quantityLP.add(ddMap.getAmount());
+												quantityDryLP = quantityDryLP.add(ddMap.getAmount().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
+											}
 										}
+									}
+								}
+								if(ciqDry!=null&&ciqDry.getValue()!=null){
+									quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
+								}
+								if(ciqWMT!=null&&ciqWMT.getValue()!=null){
+									quantityCIQ = quantityCIQ.add(ciqWMT.getValue());
+								}
+							}else if(tempQuantityPeriod.contains(sttseparator)){
+								ResourceComponent sttDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, tempQuantityPeriod, priceIndexDMT);
+								if(sttDry!=null&&sttDry.getValue()!=null){
+									quantityDryStt = quantityDryStt.add(sttDry.getValue());
+								}
+							}
+						}
+					} else {
+						componentNameList.add(quantityComponent);
+						String componentName = quantityComponent.replaceAll("Actual Results", "Disport").replaceAll("Load", "Disport").replaceAll("Declare", "Disport");
+						ResourceComponent ciqWMT  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName,priceIndex);
+						ResourceComponent ciqDry  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName,priceIndexDMT);
+						ResourceComponent delcareWMT  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityComponent,priceIndex);
+						if(delcareWMT!=null){
+							Ladingbill bl;
+							if(delcareWMT.getBl()!=null){
+								if(!blList.contains(delcareWMT.getBl())){
+									bl = delcareWMT.getBl();
+									blList.add(bl);
+									blRef.append(bl.getBlRef());
+									DisportDeclaration dd = ciqWMT.getDisportDeclaration();
+									BLDDMapping ddMap = blDDMappingService.findByBlAndDisportDeclaration(bl, dd);
+									if(ddMap!=null){
+										//取得提单装港水分
+										ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexWater, null);
+										BigDecimal lpWater = new BigDecimal(0);
+										if(LPWater!=null&&LPWater.getValue()!=null){
+											lpWater = LPWater.getValue();
+										}
+										//根据宣港重量计算单港的装港重量
+										quantityLP = quantityLP.add(ddMap.getAmount());
+										quantityDryLP = quantityDryLP.add(ddMap.getAmount().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
 									}
 								}
 							}
 						}
-
-					} else {
-						componentNameList.add(quantityComponent);
-						List<ResourceComponent> componentList = resourceComponentService.findByContractresourceAndComponentValueStage(contractresource, quantityComponent);
-						for(ResourceComponent component:componentList){
-							if(component.getBl()!=null){
-								if(!blList.contains(component.getBl())){
-									blList.add(component.getBl());
-									blRef.append(component.getBl().getBlRef());
-								}
-							}
+						if(ciqDry!=null&&ciqDry.getValue()!=null){
+							quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
 						}
-					}
-				}
-			}
-			
-			for(Ladingbill bl:blList){
-				BL = bl;
-				Map<String, String> tmp = new HashMap<String, String>();
-				blTmpList.add(tmp);
-				tmp.put("${blRef}", BL.getBlRef());
-				tmp.put("subiterator_name", BL.getBlRef());
+						if(ciqWMT!=null&&ciqWMT.getValue()!=null){
+							quantityCIQ = quantityCIQ.add(ciqWMT.getValue());
+						}
+						String sttComponent = quantityComponent.replaceAll("Disport", "Actual Results").replaceAll("Load", "Actual Results").replaceAll("Declare", "Actual Results");
+						ResourceComponent sttDry  = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, sttComponent,priceIndexDMT);
+						if(sttDry!=null&&sttDry.getValue()!=null){
+							quantityDryStt = quantityDryStt.add(sttDry.getValue());
+						}
+					}				
+				//只取第一个Cost
+				break;
 			}
 
 			if (BL.getId() == null) {
@@ -252,26 +390,16 @@ public class ApproveFile {
 
 				tmp.put("${blRef}", "This is the contract invoice.");
 				tmp.put("subiterator_name", "contract");
+			}else{
+				Map<String, String> tmp = new HashMap<String, String>();
+				blTmpList.add(tmp);
+				tmp.put("${blRef}", BL.getBlRef());
+				tmp.put("subiterator_name", BL.getBlRef());
 			}
 		}
 
 		// 设置船信息
-		Ship ship = new Ship();
-		if (contractresource.getId() != null) {
-			Item eventType = new Item();
-			eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-			List<ContractShipmentEvent> events = contractShipmentEventService
-					.findByContractresourceAndEventId(contractresource, eventType);
-
-			for (ContractShipmentEvent event : events) {
-				if (event.getVessel() != null) {
-					ship = event.getVessel();
-					break;
-				}
-			}
-		}
-
-		main.put("${vesselName}", StringUtils.ObjectToString(ship.getName()).toUpperCase());
+		main.put("${vesselName}", StringUtils.ObjectToString(contractresource.getShipName()).toUpperCase());
 
 		if (contractresource.getContract() != null
 				&& !contractresource.getContract().getCounterpartyId().getCompanyCode().equals("RGL")) {
@@ -307,6 +435,8 @@ public class ApproveFile {
 
 		if (commodity.getCountry() != null)
 			main.put("${origin}", StringUtils.ObjectToString(commodity.getCountry().getName()));
+		
+		System.out.println("BL:"+BL.getBlRef());
 
 		// Chemical Analysis
 		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList",BL,componentNameList);
@@ -315,10 +445,22 @@ public class ApproveFile {
 		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList",BL,componentNameList);
 
 		// Quantity Analysis
-		 setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList",BL,componentNameList);
+		//setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList",BL,componentNameList);
+		
+		System.out.println("quantityDryLP"+quantityDryLP);
+		System.out.println("quantityDryCIQ"+quantityDryCIQ);
+		System.out.println("quantityDryStt"+quantityDryStt);
+		System.out.println("quantityLP"+quantityLP);
+		System.out.println("quantityCIQ"+quantityCIQ);
+		
+		main.put("${quantityDryLP}", NumberUtils.numberToString(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+		main.put("${quantityDryCIQ}", NumberUtils.numberToString(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+		main.put("${quantityDryStt}", NumberUtils.numberToString(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+		main.put("${quantityLP}", NumberUtils.numberToString(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+		main.put("${quantityCIQ}", NumberUtils.numberToString(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
 
 		// 如果两个或者多个提单的数据完全一样，显示一套数据
-		distinctParameterList(map);
+		distinctParameterList(map,BL);
 
 		String incoterms = "";
 		if (contractresource.getContract() != null && contractresource.getContract().getIncorterms() != null) {
@@ -414,9 +556,9 @@ public class ApproveFile {
 					costAmount = costAmount.subtract(amountOdd);
 				}
 				if (contractCost.getCostType()!=null && contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost && contractCost.getUnit_price()!=null ){
-					String finalPriceDetail = "USD "+contractCost.getUnit_price()+" "+
+					String finalPriceDetail = "USD "+contractCost.getUnit_price()+"/"+contractresource.getPriceUint().getName()+" "+
 							contractresource.getIncoterms().getName()+" "+
-							StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();	
+							StringUtils.ObjectToString(BL.getDischargePort()!=null?"BL.getDischargePort().getName()":"").toUpperCase();	
 					main.put("${finalPriceDetail}", finalPriceDetail);
 				}
 				continue;
@@ -704,27 +846,11 @@ public class ApproveFile {
 			if (mark == 0)
 				continue;
 			
-			if(mark < 4 && !blRef.equalsIgnoreCase(bL.getBlRef()))
+			if(mark < 4 && !blRef.equalsIgnoreCase(bL.getBlRef()) && !currentName.equalsIgnoreCase("quantityAnalysisList")){
 				continue;
-			
-			if(mark < 4){
-				Boolean countData = false ;
-				for(String componentStageName:componentNameList){
-					if(mark > 1 && componentStageName.contains(port)&& componentStageName.contains(blRef)){
-						countData = true;
-						break;
-					}else if(mark == 1 && componentStageName.contains(blRef)){
-						countData = true;
-						break;
-					}
-				}
-				if(!countData){
-					continue;
-				}
 			}
-
+			
 			String listName = superName + "_" + currentName + "_" + blRef;
-			System.out.println("listName:"+listName);
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 
@@ -838,31 +964,6 @@ public class ApproveFile {
 				tmp.put("${physicalValueMin}", value[4].compareTo(new BigDecimal("0")) == 0 ? "" : value[4].toString());
 				tmp.put("${physicalValueMax}", value[5].compareTo(new BigDecimal("0")) == 0 ? "" : value[5].toString());
 				break;
-			case ItemConstants.ITEM_QUANTITY_COMPONENT:
-				tmp.put("${quantityParam}", componentCode);
-				if (componentCode.toLowerCase().equals("dmt")) {
-					tmp.put("${quantityDryLP}", NumberUtils.numberToString(value[0],true));
-					quantityDryLP = quantityDryLP.add(value[0]);
-					tmp.put("${quantityDryCIQ}", NumberUtils.numberToString(value[1],true));
-					quantityDryCIQ = quantityDryCIQ.add(value[1]);
-					tmp.put("${quantityDryStt}", NumberUtils.numberToString(value[2],true));
-					quantityDryStt = quantityDryStt.add(value[2]);
-					tmp.put("${quantityDry}", NumberUtils.numberToString(value[3],true));
-				} else {
-					// WMT MT
-					tmp.put("${quantityLP}", NumberUtils.numberToString(value[0],true));
-					quantityLP = quantityLP.add(value[0]);
-					tmp.put("${quantityCIQ}", NumberUtils.numberToString(value[1],true));
-					quantityCIQ = quantityCIQ.add(value[1]);
-					tmp.put("${quantityStt}", NumberUtils.numberToString(value[2],true));
-					tmp.put("${quantity}", NumberUtils.numberToString(value[3],true));
-				}
-				main.put("${quantityDryLP}", NumberUtils.numberToString(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-				main.put("${quantityDryCIQ}", NumberUtils.numberToString(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-				main.put("${quantityDryStt}", NumberUtils.numberToString(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-				main.put("${quantityLP}", NumberUtils.numberToString(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-				main.put("${quantityCIQ}", NumberUtils.numberToString(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-				break;
 			default:
 				break;
 			}
@@ -903,9 +1004,10 @@ public class ApproveFile {
 	 * 如果两个或者多个提单的数据完全一样，显示一套数据
 	 * 
 	 * @param map
+	 * @param bL 
 	 */
 	@SuppressWarnings("unchecked")
-	protected void distinctParameterList(Map<String, Object> map) {
+	protected void distinctParameterList(Map<String, Object> map, Ladingbill bL) {
 		if (ObjectUtils.isEmpty(map))
 			return;
 
@@ -913,10 +1015,11 @@ public class ApproveFile {
 		List<Map<String, String>> blTmpList = new ArrayList<>();
 
 		List<Map<String, String>> tmpList = (List<Map<String, String>>) map.get("blList");
+		
 		if (!ObjectUtils.isEmpty(tmpList)) {
 			for (Map<String, String> tmp : tmpList) {
 				if (tmp.get("subiterator_name") != null) {
-					if (!tmp.get("subiterator_name").equals("contract")) {
+					if (!tmp.get("subiterator_name").equals("contract")&&tmp.get("subiterator_name").equals(bL.getBlRef())) {
 						blRefList.add(tmp.get("${blRef}"));
 					} else {
 						blTmpList.add(tmp);
@@ -936,7 +1039,11 @@ public class ApproveFile {
 		for (int i = 0; i < blRefList.size(); i++) {
 			if (sameSet.contains(blRefList.get(i)))
 				continue;
-
+			
+			if(!blRefList.get(i).equalsIgnoreCase(bL.getBlRef())){
+				continue;
+			}
+			
 			referList.clear();
 			List<Map<String, String>> chemicalList = getParameterList(map, "chemical", blRefList.get(i));
 			referList.addAll(chemicalList);

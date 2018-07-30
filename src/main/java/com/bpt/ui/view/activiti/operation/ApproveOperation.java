@@ -45,14 +45,14 @@ public class ApproveOperation extends CustomComponent {
 			completeTask("Approve");
 			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
 			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
-			view.getPendingApproveSheet().refreshPendingList();
+			view.getPendingApproveSheet().refreshPendingList(task.getId());
 		});
 
 		rejectBtn.addClickListener(e -> {
 			completeTask("Reject");
 			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
 			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
-			view.getPendingApproveSheet().refreshPendingList();
+			view.getPendingApproveSheet().refreshPendingList(task.getId());
 		});
 	}
 

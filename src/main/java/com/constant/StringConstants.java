@@ -1423,6 +1423,7 @@ public class StringConstants {
 	public static final String position_type = "position type";
 	public static final String trade_type = "trade type";
 	public static final String commission = "commission";
+	public static final String commission_rate = "Commission Rate";
 	public static final String clearing_fee = "clearing fee";
 	public static final String Daily_futures_trading = "Daily futures trading";
 	public static final String Derivative = "Derivative";

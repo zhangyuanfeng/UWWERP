@@ -188,7 +188,7 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.setVisibleColumns("commodityName", "price", "qty", "tradeDate", "port","fe","action");
+		table.setVisibleColumns("commodityName", "price", "qty", "tradeDate", "port","fe","comment","action");
 
 		return table;
 	}

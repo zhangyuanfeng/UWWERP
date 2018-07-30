@@ -1023,7 +1023,7 @@ public class ContractApproveView extends CustomComponent {
 		arbitrationPlaceValue.setValue(this.getAmend(txt, amendTxt));
 		//
 		boolean isVisible = false;
-		if(amendContract!=null ) {
+		if(amendContract!=null && amendContract.getProfitCenter()!=null) {
 			isVisible = amendContract.getProfitCenter().getCostCenterCode().equals("1010406");
 		}else {
 			isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");

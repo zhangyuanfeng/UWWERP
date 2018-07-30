@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -108,6 +109,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private CommodityService commodityService;
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
+		
+		System.out.println("1"+new Date());
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
@@ -415,6 +418,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
+		
+		System.out.println("2"+new Date());
 
 		DecimalFormat df = new DecimalFormat("###,##0.000");
 
@@ -456,16 +461,23 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 					}
 					// 船名-LC
 					// 船名-LC
+					if(tmp.getShipName()!=null){
+						vessel.append(vesselSet.size() > 0 ? "/" : "")
+						.append(tmp.getShipName());
+						vesselSet.add(tmp.getShipName());
+					}else{
+						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+								.findByContractresourceAndEventId(tmp,
+										ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
 
-					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
-							.findByContractresourceAndEventId(tmp,
-									ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-
-					if (contractShipmentEvents.size() > 0) {
-						ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-						if (contractShipmentEvent.getVessel() != null) {
-							if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-								vesselSet.add(contractShipmentEvent.getVessel().getName());
+						if (contractShipmentEvents.size() > 0) {
+							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
+							if (contractShipmentEvent.getVessel() != null) {
+								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
+									vessel.append(vesselSet.size() > 0 ? "/" : "")
+											.append(contractShipmentEvent.getVessel().getName());
+									vesselSet.add(contractShipmentEvent.getVessel().getName());
+								}
 							}
 						}
 					}
@@ -473,6 +485,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			}
 		}
 
+		System.out.println("3"+new Date());
+		
 		StringJoiner resourceJoiner = new StringJoiner("/");
 		resourceNoSet.forEach(resourceJoiner::add);
 		resourceRefNo = resourceJoiner.toString();
@@ -552,16 +566,9 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			LCValue.setValue(contractPayment.getLc().getLcReference());
 		else
 			LCValue.setValue("");
-		// 合同的结算单位
-//		ContractInvoice myInvoice = PaymentDetailList.get(0).getContractInvoice();
-//		ContractInvoiceDetail myInvoiceDetail = contractInvoiceDetailService.findByContractInvoice(myInvoice).get(0);
-//		Contract myContract = myInvoiceDetail.getContractCost().getContract();
-//		if (myContract.getInvoiceCounterpartyId() == null) {
-//			settlementPartyValue.setValue("");
-//		} else {
-//			settlementPartyValue.setValue(myContract.getInvoiceCounterpartyId().getCompanyCode());
-//		}
 
+		System.out.println("4"+new Date());
+		
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 
@@ -613,6 +620,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		}
 		table.setPageLength(table.getItemIds().size());
 
+		System.out.println("5"+new Date());
+		
 		/*
 		 * // 初始化模版下载 ContractPaymentTemplate template =
 		 * (ContractPaymentTemplate)
@@ -624,28 +633,35 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		 * StreamResource(template, contractPayment.getPaymentRef() +
 		 * "付款联系单.docx")); fileDownloader.extend(downloadFile);
 		 */
-		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
-		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-
-		try {
-			// 根据合同数据以及模板文件，进行初始化
-			if(contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
-				wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
-			}else{
-				wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
+		
+		downloadFile.addClickListener(e->{
+			StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+			PaymentContact paymentContact = context.getBean(PaymentContact.class);
+	
+			try {
+				// 根据合同数据以及模板文件，进行初始化
+				if(contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
+					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+				}else{
+					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
+				}
+				DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+						contractPayment.getPaymentRef() + "付款联系单.docx");
+				confirmationReceiptDownloader.extend(downloadFile);
+			} catch (Exception e2) {
+				e2.printStackTrace();
 			}
-			DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
-					contractPayment.getPaymentRef() + "付款联系单.docx");
-			confirmationReceiptDownloader.extend(downloadFile);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		});
 		// // 查询该显示该payment的附件 可下载。
 		paymentEventFileContainer.removeAllItems();
 
+		System.out.println("6"+new Date());
+		
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",
 				contractPayment.getId());
 
+		System.out.println("7"+new Date());
+		
 		paymentEventFileContainer.addAll(list);
 
 	}

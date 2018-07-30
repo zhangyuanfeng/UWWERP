@@ -204,6 +204,10 @@ public class Contract implements Serializable, BaseEntity {
 
 	@Column(name = "arbitration_place")
 	private String arbitrationPlace;
+	
+	@Column(name = "commission_rate")
+	private String commissionRate;
+
 
 	public String getContractLanguage() {
 		return contractLanguage;
@@ -606,6 +610,15 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setSignedDate(Date signedDate) {
 		this.signedDate = signedDate;
+	}
+
+	
+	public String getCommissionRate() {
+		return commissionRate;
+	}
+
+	public void setCommissionRate(String commissionRate) {
+		this.commissionRate = commissionRate;
 	}
 
 	@Override

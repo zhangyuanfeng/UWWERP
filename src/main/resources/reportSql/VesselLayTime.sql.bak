@@ -6,10 +6,10 @@ SELECT DISTINCT
 	contractresource.resource_ref AS 'SCTRREF',
 	shipcse.ship_name AS 'VESSEL_NAME',
 	cpidTocsid.username AS 'BUYER',
-  CASE WHEN buy_fd.count > 0 THEN 'Y' ELSE 'N' END AS 'BUYERFD',
-  CASE WHEN buy_lt.count > 0 THEN 'Y' ELSE 'N' END AS 'BUYERLaytime',
-  CASE WHEN sell_fd.count > 0 THEN 'Y' ELSE 'N' END AS 'SELLERFD',
-  CASE WHEN sell_lt.count > 0 THEN 'Y' ELSE 'N' END AS 'SELLERLaytime'
+   CONCAT(ROUND(buy_fd.count,2))  'BUYERFD',
+   CONCAT(ROUND(buy_lt.count,2))  'BUYERLaytime',
+   CONCAT(ROUND(sell_fd.count,2))  'SELLERFD',
+   CONCAT(ROUND(sell_lt.count,2))  'SELLERLaytime'
  FROM
 	contractresource
 INNER JOIN (
@@ -99,11 +99,11 @@ LEFT JOIN (
 		)
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
 AND cpidTocsid.counterparty_resource IS NOT NULL
-LEFT JOIN (select contractresource_id, count(1) AS count from contract_cost
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) buy_fd ON buy_fd.contractresource_id = contractresource.id
-LEFT JOIN (select contractresource_id, count(1) AS count from contract_cost
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) buy_lt ON buy_lt.contractresource_id = contractresource.id
-LEFT JOIN (select contractresource_id, count(1) AS count from contract_cost
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.counterparty_resource
-LEFT JOIN (select contractresource_id, count(1) AS count from contract_cost
+LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.counterparty_resource

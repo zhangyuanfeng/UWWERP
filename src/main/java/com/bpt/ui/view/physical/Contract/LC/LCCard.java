@@ -879,24 +879,24 @@ public class LCCard extends CustomComponent {
 		if (before.getApplicant() == null) {
 			beforeValue = null;
 		} else {
-			beforeValue = before.getApplicant().getCompanyCode();
+			beforeValue = before.getApplicant().getCompanyName();
 		}
 		if (after.getApplicant() == null) {
 			afterValue = null;
 		} else {
-			afterValue = after.getApplicant().getCompanyCode();
+			afterValue = after.getApplicant().getCompanyName();
 		}
 		ApplicantLabel.setValue(getValue(beforeValue, afterValue));
 		//
 		if (before.getCounterparty() == null) {
 			beforeValue = null;
 		} else {
-			beforeValue = before.getCounterparty().getCompanyCode();
+			beforeValue = before.getCounterparty().getCompanyName();
 		}
 		if (after.getCounterparty() == null) {
 			afterValue = null;
 		} else {
-			afterValue = after.getCounterparty().getCompanyCode();
+			afterValue = after.getCounterparty().getCompanyName();
 		}
 		BeneficiaryLabel.setValue(getValue(beforeValue, afterValue));
 		//

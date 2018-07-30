@@ -139,6 +139,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	@Autowired
 	private LoiService loiService;
 	private BeanItemContainer<TaskRespond> container;
+	
+	private List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
 
 	// private Table table;
 	private ErpPagedFilterTable<IndexedContainer> table;
@@ -152,25 +154,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	public PendingApproveView(@Autowired ApplicationContext context) {
 		this.context = context;
 		setCaption("Pending Task");
-		//logger.debug("Start "+new Date());
-//		taskService = context.getBean(TaskService.class);
-//		identityService = context.getBean(IdentityService.class);
-//		formService = context.getBean(FormService.class);
-//		repositoryService = context.getBean(RepositoryService.class);
-//		contractService = context.getBean(ContractService.class);
-//		contractresourceService = context.getBean(ContractresourceService.class);
-//		contractCostService = context.getBean(ContractCostService.class);
-//		lcService = context.getBean(LCService.class);
-//		contractInvoiceService = context.getBean(ContractInvoiceService.class);
-//		contractPaymentService = context.getBean(ContractPaymentService.class);
-//		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-//		context.getBean(CompanyService.class);
-//		loiService = context.getBean(LoiService.class);
-//		bLTransferService = context.getBean(BLTransferService.class);
-//		blTransferMappingService = context.getBean(BLTransferMappingService.class);
-//		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
-//		loiDetailService = context.getBean(LoiDetailService.class);
-//		longTermContractService = context.getBean(LongTermContractService.class);
 		init();
 	}
 
@@ -188,12 +171,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		// mainLayout.addComponent(new Label("MainPage"));
-
-		// HorizontalLayout actionLayout = new HorizontalLayout();
-		// mainLayout.addComponent(actionLayout);
-		// mainLayout.addComponent(new
-		// Label(StringConstants.Pending_Action_List));
 		Button refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.setIcon(FontAwesome.REFRESH);
 		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -296,23 +273,45 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	}
 
 	public void refreshPendingList() {
-		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
-		List<Task> listApproveTask = new Vector<Task>();
-		for (Task task : usertask.list()) {
-			if (task.getTaskDefinitionKey().startsWith("Approve")) {
-				listApproveTask.add(task);
-			}
-		}
-		TaskQuery userAssiggntask = taskService.createTaskQuery().taskAssignee((String) user.getUserid());
-		for (Task task : userAssiggntask.list()) {
-			if (task.getTaskDefinitionKey().startsWith("Approve")) {
-				listApproveTask.add(task);
-			}
-		}
+		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid()).taskDefinitionKeyLike("Approve%");
+		List<Task> listApproveTask = usertask.list();
 		container.removeAllItems();
 		getTaskRespond(listApproveTask, true);
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
-				(String) user.getUserid());
+				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
+		List<Task> listSubmitApproveTask = new Vector<Task>();
+		for (Task task : userSubmittask.list()) {
+			if (task.getTaskDefinitionKey().startsWith("Approve")) {
+				boolean flag = true;
+				for (Task approvetask : listApproveTask) {
+					if (approvetask.getId().equals(task.getId())) {
+						flag = false;
+						break;
+					}
+				}
+				if (flag) {
+					listSubmitApproveTask.add(task);
+				}
+			}
+		}
+		getTaskRespond(listSubmitApproveTask, false);
+	}
+	
+	public void refreshPendingList(String taskId) {
+		for(TaskRespond taskrespondItem:taskRespondList){
+			if(taskId.equalsIgnoreCase(taskrespondItem.getTaskId())){
+				taskRespondList.remove(taskrespondItem);
+				break;
+			}
+		}
+		
+		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid()).taskDefinitionKeyLike("Approve%");
+		List<Task> listApproveTask = usertask.list();
+
+		container.removeAllItems();
+		getTaskRespond(listApproveTask, true);
+		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
+				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
 		List<Task> listSubmitApproveTask = new Vector<Task>();
 		for (Task task : userSubmittask.list()) {
 			if (task.getTaskDefinitionKey().startsWith("Approve")) {
@@ -336,8 +335,19 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	}
 
 	public void getTaskRespond(List<Task> taskList, boolean action) {
-		List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
 		for (Task task : taskList) {
+			Boolean contain = false;
+			for(TaskRespond taskrespondItem:taskRespondList){
+				if(task.getId().equalsIgnoreCase(taskrespondItem.getTaskId())){
+					contain = true ;
+					break;
+				}
+			}
+			
+			if(contain){
+				continue;
+			}
+			
 			// taskId
 			TaskRespond taskRespond = new TaskRespond();
 			taskRespond.setTask(task);
@@ -362,16 +372,14 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			String costType = (String) taskService.getVariable(task.getId(), "eventType");
 			StringBuffer resourceNo = new StringBuffer();
 			StringBuffer vessel = new StringBuffer();
-//			StringBuffer commidity = new StringBuffer();
 			if (costType.equals("Contract")) {
 				Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 				if (contract != null) {
 					refNo = contract.getContractId();
 					List<Contractresource> contractresources = contractresourceService.findByContract(contract);
 					Set<String> resourceNoSet = new HashSet<String>();
-					Set<String> resourceNameSet = new HashSet<String>();
 					Set<String> vesselSet = new HashSet<String>();
-
+					
 					for (Contractresource contractresource : contractresources) {
 						if (contractresource.getCounterpartyResource() != null) {
 							if (!resourceNoSet.contains(contractresource.getCounterpartyResource().getResourceRef())) {
@@ -387,13 +395,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 								resourceNoSet.add(contractresource.getResourceRef());
 							}
 						}
-						// 货种-LC
-//						Commodity commodity = commodityService.findById(contractresource.getCommodityId());
-//						if (!resourceNameSet.contains(commodity.getShortName())) {
-//							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-//									.append(commodity.getShortName());
-//							resourceNameSet.add(commodity.getShortName());
-//						}
 						// 船名-LC
 						if(contractresource.getShipName()!=null){
 							vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -420,8 +421,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						resourceRefNo = resourceNo.toString();
 					if (vessel.length() > 0)
 						vesselName = vessel.toString();
-//					if (commidity.length() > 0)
-//						commidityName = commidity.toString();
 				}
 			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
 				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
@@ -534,18 +533,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 							if (!resourceNoSet.contains(tmp.getResourceRef())) {
 								resourceNo.append(resourceNoSet.size() > 0 ? "/" : "").append(tmp.getResourceRef());
-
 								resourceNoSet.add(tmp.getResourceRef());
 							}
 
-//							// 货种-LC
-//							Commodity commodity = commodityService.findById(tmp.getCommodityId());
-//							if (!resourceNameSet.contains(commodity.getShortName())) {
-//								commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-//										.append(commodity.getShortName());
-//								resourceNameSet.add(commodity.getShortName());
-//							}
-							// 船名-LC
 							// 船名-LC
 							if(tmp.getShipName()!=null){
 								vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -665,9 +655,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 							resourceNoSet.add(tmp.getResourceRef());
 						}
 
-						// 货种-LC
-//						Commodity commodity = commodityService.findById(tmp.getCommodityId());
-//						commidityName = commodity.getShortName();
 						// 船名-LC
 						if(tmp.getShipName()!=null){
 							vessel.append(vesselSet.size() > 0 ? "/" : "")
@@ -734,15 +721,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 							resourceNoSet.add(tmp.getResourceRef());
 						}
 
-//						// 货种-LC
-//						Commodity commodity = commodityService.findById(tmp.getCommodityId());
-//						if (!resourceNameSet.contains(commodity.getShortName())) {
-//							commidity.append(resourceNameSet.size() > 0 ? "/" : "")
-//									.append(commodity.getShortName());
-//							resourceNameSet.add(commodity.getShortName());
-//						}
-						// 船名-LC
-						// 船名-LC
+						// 船名
 						if(tmp.getShipName()!=null){
 							vessel.append(vesselSet.size() > 0 ? "/" : "")
 							.append(tmp.getShipName());
@@ -789,12 +768,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			// taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
 			// submitBy
-			//logger.debug("Start L4 "+new Date());
 			String user = (String) taskService.getVariable(task.getId(), "eventUser");
 			taskRespond.setEventUser(user);
 			taskRespond.setAction(action);
-			//logger.debug("Start L5 "+new Date());
 			taskRespondList.add(taskRespond);
+
 		}
 		container.addAll(taskRespondList);
 	}
