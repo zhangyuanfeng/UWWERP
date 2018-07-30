@@ -112,6 +112,8 @@ public class BLParameter extends CustomComponent {
 	private Map<String, TextField> varianceMap = new HashMap<String, TextField>();
 	private String loadColumnId = "";
 	private List<String> disportColumnIds = new ArrayList<>();
+	private Map<String, String> disportGSGMap = new HashMap<>();
+	private List<String> disportGSGColumnIds = new ArrayList<>();
 	private Map<String, Label> varianceLabels = new HashMap<>();
 
 	private ResourceParameter resourceParameter;
@@ -196,7 +198,10 @@ public class BLParameter extends CustomComponent {
 	}
 
 	private void refreshData() {
-		updateVariance();
+		updateVarianceLoad();
+		if (disportGSGMap.size() > 0) {
+			updateVarianceCIQ();
+		}
 		bLSummary.refreshSummary();
 	}
 
@@ -334,7 +339,10 @@ public class BLParameter extends CustomComponent {
 			updateDmt(priceIndex, textField);
 
 			// 最后再计算差额
-			updateVariance();
+			updateVarianceLoad();
+			if (disportGSGMap.size() > 0) {
+				updateVarianceCIQ();
+			}
 			// 检查是否超出范围
 			checkRangeValue(textField, resourceComponent.getPriceComponent());
 		});
@@ -718,12 +726,11 @@ public class BLParameter extends CustomComponent {
 		}
 		String propertyName = "";
 		for (BLDDMapping bLDDMapping : bLDDMappings) {
-			propertyName = ladingbill.getBlRef() + "|Disport|"
-					+ bLDDMapping.getDisportDeclaration().getPort().getName();
-			String displayName = "|D|"+bLDDMapping.getDisportDeclaration().getPort().getName();
-			displayName = displayName.replace(bLDDMapping.getDisportDeclaration().getPort().getName(),
-					bLDDMapping.getDisportDeclaration().getPort().getShortname());
+			propertyName = ladingbill.getBlRef() + "|Disport|" + bLDDMapping.getDisportDeclaration().getPort().getName();
+			
+			String displayName = "|D|"+bLDDMapping.getDisportDeclaration().getPort().getShortname();
 			columnNames.add(displayName);
+			
 			String pName = propertyName;
 
 			disportColumnIds.add(displayName);
@@ -744,6 +751,7 @@ public class BLParameter extends CustomComponent {
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						TextField textField = buildTextField(bLDDMapping.getAmount());
 						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+						
 						return buildLabel(columnId.toString(), priceIndex, textField);
 					}
 					ResourceComponent resourceComponent = resourceComponentService
@@ -786,11 +794,11 @@ public class BLParameter extends CustomComponent {
 					}
 
 					TextField textField = buildTextField(resourceComponent, pName);
+					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+					
 					String name = resourceComponent.getComponentValueStage()
 							.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 					nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
-
-					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
 
 					return buildLabel(columnId.toString(), priceIndex, textField);
 				}
@@ -799,10 +807,18 @@ public class BLParameter extends CustomComponent {
 			for (ContractShipmentEvent actualEvent : actualEvents) {
 				propertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
 						+ bLDDMapping.getDisportDeclaration().getPort().getName();
+				
 				String displayResultName = "|" + actualEvent.getEventName() + "|"+
 						bLDDMapping.getDisportDeclaration().getPort().getShortname();
 				columnNames.add(displayResultName);
+				
 				String ppName = propertyName;
+				
+				if (actualEvent.getEventId().getId().intValue() == ItemConstants.ITEM_SGS_RESULTS) {
+					disportGSGMap.put(bLDDMapping.getDisportDeclaration().getPort().getName(), displayResultName);
+					disportGSGColumnIds.add(displayResultName);
+				}
+				
 				table.addGeneratedColumn(displayResultName, new ColumnGenerator() {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -815,8 +831,14 @@ public class BLParameter extends CustomComponent {
 						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 							TextField textField = buildTextField(null);
 							textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-							return textField;
+							
+							if (actualEvent.getEventId().getId().intValue() == ItemConstants.ITEM_SGS_RESULTS) {
+								return buildLabel(columnId.toString(), priceIndex, textField);
+							} else {
+								return textField;
+							}
 						}
+						
 						ResourceComponent resourceComponent = resourceComponentService
 								.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
 						if (resourceComponent == null) {
@@ -839,11 +861,18 @@ public class BLParameter extends CustomComponent {
 						}
 						
 						TextField textField = buildTextField(resourceComponent, ppName);
+						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
+						
 						String name = resourceComponent.getComponentValueStage()
 								.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
 						nameMap.put(name + "|" + resourceComponent.getPriceComponent().getId(), textField);
-						textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
-						return textField;
+						
+						
+						if (actualEvent.getEventId().getId().intValue() == ItemConstants.ITEM_SGS_RESULTS) {
+							return buildLabel(columnId.toString(), priceIndex, textField);
+						} else {
+							return textField;
+						}
 					}
 				});
 			}
@@ -1020,6 +1049,8 @@ public class BLParameter extends CustomComponent {
 		varianceMap.clear();
 		loadColumnId = "";
 		disportColumnIds.clear();
+		disportGSGMap.clear();
+		disportGSGColumnIds.clear();
 		varianceLabels.clear();
 
 		createPriceIndex();
@@ -1120,7 +1151,7 @@ public class BLParameter extends CustomComponent {
 	}
 
 	// 当数值发生变化后更新差额，注意该方法必须在界面被渲染后才可调用，因此重写了Component的attach()方法。
-	private void updateVariance() {
+	private void updateVarianceLoad() {
 
 		logger.debug("updateVariance...");
 
@@ -1147,13 +1178,54 @@ public class BLParameter extends CustomComponent {
 				if (priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT
 						|| priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT) {
 					if (!loadValue.equals(new BigDecimal("0")))
-						value = disportValue.subtract(loadValue).divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN)
-								.multiply(new BigDecimal("100"));
+						value = disportValue.subtract(loadValue).multiply(new BigDecimal("100"))
+								.divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN);
 				} else {
 					value = disportValue.subtract(loadValue);
 				}
 
 				Label varianceLabel = varianceLabels.get(disportColumnId + priceIndex.getComponentCode());
+				varianceLabel.setValue(FormatUtil.formatBigDecimal(value));
+			}
+
+		}
+	}
+	
+	// 当数值发生变化后更新差额，注意该方法必须在界面被渲染后才可调用，因此重写了Component的attach()方法。
+	private void updateVarianceCIQ() {
+
+		logger.debug("updateVariance...");
+
+		for (PriceIndex priceIndex : priceIndexs) {
+
+			for (String disportColumnId : disportColumnIds) {
+				// 对于某指标，获取CIQ值，并计算
+				TextField disportTextField = varianceMap.get(disportColumnId + priceIndex.getComponentCode());
+				BigDecimal disportValue = new BigDecimal("0");
+				if (disportTextField.getValue() != null && !disportTextField.getValue().isEmpty())
+					disportValue = new BigDecimal(disportTextField.getValue());
+				
+				String disport = disportColumnId.replace("|D|", "");
+				String disportGSGColumnId = disportGSGMap.get(disport);
+				
+				// 对于某指标，获取GSG值，并计算
+				TextField disportGSGTextField = varianceMap.get(disportGSGColumnId + priceIndex.getComponentCode());
+				BigDecimal disportGSGValue = new BigDecimal("0");
+				if (disportGSGTextField.getValue() != null && !disportGSGTextField.getValue().isEmpty())
+					disportGSGValue = new BigDecimal(disportGSGTextField.getValue());
+
+				// 计算：（卸港-装港）/装港，并转换称百分数
+				BigDecimal value = new BigDecimal("0");
+				if (priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT
+						|| priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT) {
+					if (!disportValue.equals(new BigDecimal("0")))
+						value = disportGSGValue.subtract(disportValue).multiply(new BigDecimal("100"))
+								.divide(disportValue, 2, BigDecimal.ROUND_HALF_EVEN);
+				} else {
+					value = disportGSGValue.subtract(disportValue);
+				}
+
+				Label varianceLabel = varianceLabels.get(disportGSGColumnId + priceIndex.getComponentCode());
 				varianceLabel.setValue(FormatUtil.formatBigDecimal(value));
 			}
 
