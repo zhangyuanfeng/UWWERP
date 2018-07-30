@@ -22,7 +22,6 @@ import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
@@ -31,6 +30,7 @@ import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
@@ -46,21 +46,19 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.CellStyleGenerator;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.TextField;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.Window;
-import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -89,6 +87,8 @@ public class BLParameter extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private CommodityTypicalValueService commodityTypicalValueService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private BeanItemContainer<PriceIndex> container;
 	// 价格指标组成
@@ -519,6 +519,19 @@ public class BLParameter extends CustomComponent {
 						}
 					}
 				}
+				
+				// ERP-545
+				if (resourceComponent.getValue() == null && !isSell) {
+					List<ResourceComponent> componentList = resourceComponentService
+							.findByContractresourceAndPriceIndex(resource.getCounterpartyResource(), priceIndex);
+					for(ResourceComponent component : componentList) {
+						if (component.getComponentValueStage().contains("|Load|")
+								&& component.getValue() != null) {
+							resourceComponent.setValue(component.getValue());
+							break;
+						}
+					}
+				}
 
 				TextField textField = buildTextField(resourceComponent, propertyName);
 				// 在水份不存在时使用默认值时，会动态更新
@@ -751,6 +764,26 @@ public class BLParameter extends CustomComponent {
 							resourceComponent.setValue(disportresourceComponent.getValue());
 						}
 					}
+					
+					// ERP-545
+					if (resourceComponent.getValue() == null && isSell) {
+						List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
+						for(Contractresource subResource : resourceList) {
+							List<ResourceComponent> componentList = 
+									resourceComponentService.findByContractresourceAndPriceIndex(subResource, priceIndex);
+							for(ResourceComponent component : componentList) {
+								if (component.getComponentValueStage().contains("|Disport|")
+										&& component.getValue() != null) {
+									resourceComponent.setValue(component.getValue());
+									break;
+								}
+							}
+							
+							if (resourceComponent.getValue() != null) {
+								break;
+							}
+						}
+					}
 
 					TextField textField = buildTextField(resourceComponent, pName);
 					String name = resourceComponent.getComponentValueStage()
@@ -804,6 +837,7 @@ public class BLParameter extends CustomComponent {
 								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
 							}
 						}
+						
 						TextField textField = buildTextField(resourceComponent, ppName);
 						String name = resourceComponent.getComponentValueStage()
 								.substring(resourceComponent.getComponentValueStage().indexOf("|") + 1);
