@@ -41,7 +41,7 @@ OR crf.pricecenter_final IS NULL THEN
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
- (
+ ROUND((
 	(
 		CASE
 		WHEN crf.pricecenter_final > 10 THEN
@@ -54,7 +54,7 @@ END AS 'MTD_Price',
 	) * (
 		bls.issue_weight * (1 - h2o.h2o / 100)
 	) - IFNULL(settled.amount, 0)
-) AS 'Est_Outstanding',
+),2) AS 'Est_Outstanding',
  crf.final_unit_price 'Est_Price',
  crf.out_lc_amount 'LC_OutSide_Amount',
  crf.qp_start_time,
@@ -285,7 +285,7 @@ LEFT JOIN (
 		contractresource_id,
 		sum(
 			CASE
-			WHEN contract_payment.payment_role_id = 191 THEN
+			WHEN invoiceResource.payment_role_id = 191 THEN
 				0 - IFNULL(
 					contract_payment_detail.amount,
 					0
@@ -300,10 +300,12 @@ LEFT JOIN (
 	LEFT JOIN (
 		SELECT DISTINCT
 			contract_cost.contractresource_id,
+			contract_invoice.payment_role,
 			contract_invoice_detail.invoice_id
 		FROM
 			contract_invoice_detail
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38

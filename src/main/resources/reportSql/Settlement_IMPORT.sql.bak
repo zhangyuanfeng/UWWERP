@@ -3,6 +3,7 @@ SELECT
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
+	contractall.Profit_Center AS 'Profit_Center',
 	lc_amount.lc_up_amount AS 'MAX_LC',
 	CASE
 WHEN pro.Invoice_Party IS NOT NULL THEN
@@ -67,12 +68,14 @@ LEFT JOIN (
 		contract.contract_id,
 		contract.role_id,
 		contract.status_id,
+		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
 		regardCompany.company_name AS 'regardAs',		
 		shipcse.ship_name AS 'ship_name'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
 	LEFT JOIN (
 		SELECT DISTINCT
@@ -282,7 +285,7 @@ LEFT JOIN (
 		contractresource_id,
 		sum(
 			CASE
-			WHEN contract_payment.payment_role_id = 192 THEN
+			WHEN invoiceResource.payment_role = 192 THEN
 				0 - IFNULL(
 					contract_payment_detail.amount,
 					0
@@ -297,10 +300,12 @@ LEFT JOIN (
 	LEFT JOIN (
 		SELECT DISTINCT
 			contract_cost.contractresource_id,
+			contract_invoice.payment_role,
 			contract_invoice_detail.invoice_id
 		FROM
 			contract_invoice_detail
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38

@@ -15,4 +15,4 @@ LEFT JOIN company scc on scc.id = c.regard_counterparty_id
 LEFT JOIN company bcc on bcc.id = blc.issue_bank_id
 WHERE 
 lc.imported = 'Export' and lc.status_id = 121
-and (lc.dhl_no is null OR lc.presentation_stage is null OR lc.presentation_stage != 'Courier Out' OR  DATEDIFF(CURDATE(),lc.update_time) < 1 )
+and (lc.dhl_no is null OR lc.dhl_no = '' OR lc.presentation_stage is null OR lc.presentation_stage != 'Courier Out' OR  DATEDIFF(CURDATE(),lc.update_time) < 1 )

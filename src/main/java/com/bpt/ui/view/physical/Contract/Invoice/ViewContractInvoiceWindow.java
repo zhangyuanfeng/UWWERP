@@ -841,99 +841,103 @@ public class ViewContractInvoiceWindow extends Window {
 					btLlayout.addComponent(invoiceDownload);
 			});
 
-			String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
-			Matcher matcher = Pattern.compile("[/\\:*?<>|]").matcher(invoiceRef);
-			invoiceRef = matcher.replaceAll("-");
-
-			if (!StringUtils.isTrimEmpty(invoiceRef)) {
-				invoiceRef += "_";
-			}
-
-			StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
-			StreamSourceAsExcelTemplate copyExcelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
-			int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
-			if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
-				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
-
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
-				DownloaderUtil ADpproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_AD_Approve.xlsx");
-				ADpproveDownloader.extend(invoiceDownload);
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
-				actionLayout.addComponent(waterRemark);
-
-				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", 
-						WaterRemarkContract.OrginalWaterRemark, 7, 2);
-				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_P_Approve.xlsx");
-				PApproveDownloader.extend(invoiceDownload);
-
-				// Copy
-				copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-				DownloaderUtil PApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-						invoiceRef + "Invoice_P_Approve.xlsx");
-				PApproveCopyDownloader.extend(invoiceCopyDownload);
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
-				actionLayout.addComponent(waterRemark);
-
-				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", 
-						WaterRemarkContract.OrginalWaterRemark, 7, 2);
-				DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_PA_Approve.xlsx");
-				PAApproveDownloader.extend(invoiceDownload);
-
-				// Copy
-				copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-				DownloaderUtil PAApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-						invoiceRef + "Invoice_PA_Approve.xlsx");
-				PAApproveCopyDownloader.extend(invoiceCopyDownload);
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
-				actionLayout.addComponent(waterRemark);
-
-				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				try{
-					excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", 
-							WaterRemarkContract.OrginalWaterRemark, 7, 2);
-					DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
-							invoiceRef + "Invoice_F_Approve.xlsx");
-					FApproveDownloader.extend(invoiceDownload);
-					// Copy
-					copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-					DownloaderUtil FApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-							invoiceRef + "Invoice_F_Approve.xlsx");
-					FApproveCopyDownloader.extend(invoiceCopyDownload);
-				}catch(Exception e){
-					e.printStackTrace();
+			invoiceCopyDownload.addClickListener(e->{
+					
+				String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
+				Matcher matcher = Pattern.compile("[/\\:*?<>|]").matcher(invoiceRef);
+				invoiceRef = matcher.replaceAll("-");
+	
+				if (!StringUtils.isTrimEmpty(invoiceRef)) {
+					invoiceRef += "_";
 				}
-
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
-				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
-				DownloaderUtil DNpproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_DN_Approve.xlsx");
-				DNpproveDownloader.extend(invoiceDownload);
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FREIGHT_ADJUSTMENT.getId()) {
-				InvoicePAApprove fAApprove = context.getBean(InvoicePAApprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
-				DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_PA_Approve.xlsx");
-				fAApproveDownloader.extend(invoiceDownload);
-			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
-				InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
-				// 根据合同数据以及模板文件，进行初始化
-				excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
-				DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate,
-						invoiceRef + "Invoice_CI_Approve.xlsx");
-				cIApproveDownloader.extend(invoiceDownload);
-			}
+				
+	
+				StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
+				StreamSourceAsExcelTemplate copyExcelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
+				int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
+				if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()) {
+					InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
+	
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
+					DownloaderUtil ADpproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_AD_Approve.xlsx");
+					ADpproveDownloader.extend(invoiceDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
+					actionLayout.addComponent(waterRemark);
+						
+					InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", 
+							WaterRemarkContract.OrginalWaterRemark, 7, 2);
+					DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_P_Approve.xlsx");
+					PApproveDownloader.extend(invoiceDownload);
+	
+					// Copy
+					copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+					DownloaderUtil PApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+							invoiceRef + "Invoice_P_Approve.xlsx");
+					PApproveCopyDownloader.extend(invoiceCopyDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
+					actionLayout.addComponent(waterRemark);
+	
+					InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", 
+							WaterRemarkContract.OrginalWaterRemark, 7, 2);
+					DownloaderUtil PAApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_PA_Approve.xlsx");
+					PAApproveDownloader.extend(invoiceDownload);
+	
+					// Copy
+					copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+					DownloaderUtil PAApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+							invoiceRef + "Invoice_PA_Approve.xlsx");
+					PAApproveCopyDownloader.extend(invoiceCopyDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
+					actionLayout.addComponent(waterRemark);
+	
+					InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					try{
+						excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", 
+								WaterRemarkContract.OrginalWaterRemark, 7, 2);
+						DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
+								invoiceRef + "Invoice_F_Approve.xlsx");
+						FApproveDownloader.extend(invoiceDownload);
+						// Copy
+						copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
+						DownloaderUtil FApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
+								invoiceRef + "Invoice_F_Approve.xlsx");
+						FApproveCopyDownloader.extend(invoiceCopyDownload);
+					}catch(Exception e2){
+						e2.printStackTrace();
+					}
+	
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
+					InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
+					DownloaderUtil DNpproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_DN_Approve.xlsx");
+					DNpproveDownloader.extend(invoiceDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FREIGHT_ADJUSTMENT.getId()) {
+					InvoicePAApprove fAApprove = context.getBean(InvoicePAApprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(fAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
+					DownloaderUtil fAApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_PA_Approve.xlsx");
+					fAApproveDownloader.extend(invoiceDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
+					InvoiceCIpprove cIApprove = context.getBean(InvoiceCIpprove.class);
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(cIApprove.getConfig(contractInvoice), "Invoice_CI_Approve.xlsx");
+					DownloaderUtil cIApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + "Invoice_CI_Approve.xlsx");
+					cIApproveDownloader.extend(invoiceDownload);
+				}
+			});
 		}
 
 		blEventFileContainer.removeAllItems();

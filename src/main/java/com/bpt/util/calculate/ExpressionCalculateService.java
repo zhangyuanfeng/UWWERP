@@ -568,7 +568,7 @@ public class ExpressionCalculateService {
 		ContractCostPriceDetail costPriceDetailValue = contractCostPriceDetailRepository
 				.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
 
-		if (costPriceDetailValue == null)
+		if (costPriceDetailValue == null || costPriceDetailValue.getPriceIndexValue().compareTo(new BigDecimal("0"))==0)
 			return null;
 		return costPriceDetailValue.getPriceIndexValue();
 	}

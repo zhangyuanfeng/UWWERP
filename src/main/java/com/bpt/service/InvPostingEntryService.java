@@ -102,7 +102,7 @@ public class InvPostingEntryService {
 		
 		return "SELECT "+
 			"'' as doc_type, "+
-			"ci.create_date as inv_date, "+
+			"ci.create_time as inv_date, "+
 			"ci.invoice_ref as inv_no, "+
 			"res_ref.resource_ref as resource_no, "+
 			"contractrole.role_id as role_id, "+
