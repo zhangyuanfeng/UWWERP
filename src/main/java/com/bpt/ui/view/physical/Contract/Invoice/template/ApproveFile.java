@@ -215,7 +215,6 @@ public class ApproveFile {
 							|| quantityComponent.equals(StringConstants.ALL_DISPORT_SGS)) {
 						blList.addAll(blResourceMappingService.findBLByResource(contractresource));
 						for(Ladingbill bl:blList){
-							blList.add(bl);
 							blRef.append(bl.getBlRef());
 							quantityLP = quantityLP.add(bl.getWeight());
 							ResourceComponent lpDry = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexDMT, null);

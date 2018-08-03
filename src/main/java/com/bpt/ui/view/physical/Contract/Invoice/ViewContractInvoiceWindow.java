@@ -808,18 +808,6 @@ public class ViewContractInvoiceWindow extends Window {
 
 		if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
 				&& contractInvoice.getInvoiceType() != null) {
-			OptionGroup waterRemark = new OptionGroup();
-			waterRemark.addStyleName("erp-radio horizontal erp-pull-right");
-
-			waterRemark.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-
-			waterRemark.addItem(WaterRemarkContract.OrginalWaterRemark);
-			waterRemark.setItemCaption(WaterRemarkContract.OrginalWaterRemark, WaterRemarkContract.OrginalWaterRemark);
-
-			waterRemark.addItem(WaterRemarkContract.CopyWaterRemark);
-			waterRemark.setItemCaption(WaterRemarkContract.CopyWaterRemark, WaterRemarkContract.CopyWaterRemark);
-
-			waterRemark.select(WaterRemarkContract.OrginalWaterRemark);
 
 			CssLayout btLlayout = new CssLayout();
 			actionLayout.addComponent(btLlayout);
@@ -828,20 +816,10 @@ public class ViewContractInvoiceWindow extends Window {
 			Button invoiceDownload = new Button("Download : Generate Invoice");
 			btLlayout.addComponent(invoiceDownload);
 			invoiceDownload.addStyleName("erp-btn erp-primary");
+			
+			btLlayout.addComponent(invoiceDownload);
 
-			Button invoiceCopyDownload = new Button("Download : Generate Invoice");
-			invoiceCopyDownload.addStyleName("erp-btn erp-primary");
-
-			waterRemark.addValueChangeListener(e -> {
-				btLlayout.removeAllComponents();
-
-				if (StringUtils.equals((String) waterRemark.getValue(), WaterRemarkContract.CopyWaterRemark))
-					btLlayout.addComponent(invoiceCopyDownload);
-				else
-					btLlayout.addComponent(invoiceDownload);
-			});
-
-			invoiceCopyDownload.addClickListener(e->{
+			invoiceDownload.addClickListener(e->{
 					
 				String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
 				Matcher matcher = Pattern.compile("[/\\:*?<>|]").matcher(invoiceRef);
@@ -851,7 +829,6 @@ public class ViewContractInvoiceWindow extends Window {
 					invoiceRef += "_";
 				}
 				
-	
 				StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
 				StreamSourceAsExcelTemplate copyExcelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
 				int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
@@ -864,8 +841,7 @@ public class ViewContractInvoiceWindow extends Window {
 							invoiceRef + "Invoice_AD_Approve.xlsx");
 					ADpproveDownloader.extend(invoiceDownload);
 				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {
-					actionLayout.addComponent(waterRemark);
-						
+					
 					InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
 					// 根据合同数据以及模板文件，进行初始化
 					excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", 
@@ -873,15 +849,7 @@ public class ViewContractInvoiceWindow extends Window {
 					DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 							invoiceRef + "Invoice_P_Approve.xlsx");
 					PApproveDownloader.extend(invoiceDownload);
-	
-					// Copy
-					copyExcelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-					DownloaderUtil PApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-							invoiceRef + "Invoice_P_Approve.xlsx");
-					PApproveCopyDownloader.extend(invoiceCopyDownload);
 				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
-					actionLayout.addComponent(waterRemark);
-	
 					InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
 					// 根据合同数据以及模板文件，进行初始化
 					excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", 
@@ -890,14 +858,7 @@ public class ViewContractInvoiceWindow extends Window {
 							invoiceRef + "Invoice_PA_Approve.xlsx");
 					PAApproveDownloader.extend(invoiceDownload);
 	
-					// Copy
-					copyExcelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-					DownloaderUtil PAApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-							invoiceRef + "Invoice_PA_Approve.xlsx");
-					PAApproveCopyDownloader.extend(invoiceCopyDownload);
 				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
-					actionLayout.addComponent(waterRemark);
-	
 					InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 					// 根据合同数据以及模板文件，进行初始化
 					try{
@@ -906,15 +867,9 @@ public class ViewContractInvoiceWindow extends Window {
 						DownloaderUtil FApproveDownloader = new DownloaderUtil(excelTemplate,
 								invoiceRef + "Invoice_F_Approve.xlsx");
 						FApproveDownloader.extend(invoiceDownload);
-						// Copy
-						copyExcelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx", WaterRemarkContract.CopyWaterRemark);
-						DownloaderUtil FApproveCopyDownloader = new DownloaderUtil(copyExcelTemplate,
-								invoiceRef + "Invoice_F_Approve.xlsx");
-						FApproveCopyDownloader.extend(invoiceCopyDownload);
 					}catch(Exception e2){
 						e2.printStackTrace();
 					}
-	
 				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()) {
 					InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
 					// 根据合同数据以及模板文件，进行初始化

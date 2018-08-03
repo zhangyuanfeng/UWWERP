@@ -1202,8 +1202,11 @@ public class BLParameter extends CustomComponent {
 				// 对于某指标，获取CIQ值，并计算
 				TextField disportTextField = varianceMap.get(disportColumnId + priceIndex.getComponentCode());
 				BigDecimal disportValue = new BigDecimal("0");
-				if (disportTextField.getValue() != null && !disportTextField.getValue().isEmpty())
+				if (disportTextField!=null && disportTextField.getValue() != null && !disportTextField.getValue().isEmpty()){
 					disportValue = new BigDecimal(disportTextField.getValue());
+				}else{
+					continue;
+				}
 				
 				String disport = disportColumnId.replace("|D|", "");
 				String disportGSGColumnId = disportGSGMap.get(disport);
@@ -1211,7 +1214,7 @@ public class BLParameter extends CustomComponent {
 				// 对于某指标，获取GSG值，并计算
 				TextField disportGSGTextField = varianceMap.get(disportGSGColumnId + priceIndex.getComponentCode());
 				BigDecimal disportGSGValue = new BigDecimal("0");
-				if (disportGSGTextField.getValue() != null && !disportGSGTextField.getValue().isEmpty())
+				if (disportGSGTextField!=null && disportGSGTextField.getValue() != null && !disportGSGTextField.getValue().isEmpty())
 					disportGSGValue = new BigDecimal(disportGSGTextField.getValue());
 
 				// 计算：（卸港-装港）/装港，并转换称百分数
@@ -1226,7 +1229,8 @@ public class BLParameter extends CustomComponent {
 				}
 
 				Label varianceLabel = varianceLabels.get(disportGSGColumnId + priceIndex.getComponentCode());
-				varianceLabel.setValue(FormatUtil.formatBigDecimal(value));
+				if(varianceLabel!=null)
+					varianceLabel.setValue(FormatUtil.formatBigDecimal(value));
 			}
 
 		}
