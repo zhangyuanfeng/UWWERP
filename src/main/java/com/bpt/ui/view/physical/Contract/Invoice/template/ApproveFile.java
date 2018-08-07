@@ -559,7 +559,7 @@ public class ApproveFile {
 				if (contractCost.getCostType()!=null && contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost && contractCost.getUnit_price()!=null ){
 					String finalPriceDetail = "USD "+contractCost.getUnit_price()+"/"+contractresource.getPriceUint().getName()+" "+
 							contractresource.getIncoterms().getName()+" "+
-							StringUtils.ObjectToString(BL.getDischargePort()!=null?"BL.getDischargePort().getName()":"").toUpperCase();	
+							StringUtils.ObjectToString(BL.getDischargePort()!=null?BL.getDischargePort().getName():"").toUpperCase();	
 					main.put("${finalPriceDetail}", finalPriceDetail);
 				}
 				continue;

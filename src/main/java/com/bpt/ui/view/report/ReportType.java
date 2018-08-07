@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report;
 
+import com.bpt.ui.view.report.BalancePayment.ResourcePaymentReportView;
 import com.bpt.ui.view.report.CombineCost.CombineCostView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
 import com.bpt.ui.view.report.CostImport.CostImportView;
@@ -61,7 +62,8 @@ public enum ReportType {
 	LC_PRESENT_VIEW("LC Present Report",ExportLCPresentView.ExportLCPresentView_VIEW,""),
 	VESSELMOV_VIEW("Vessel Mov Report",VesselMovementReportView.VesselMovemen_VIEW,""),
 	VESSELAYTIME_VIEW("Vessel Laytime Report",VesselLaycanReportView.VesselLaytime_VIEW,""),
-	RESOURCECIQ_VIEW("Resource CIQ Report",ResourceCIQView.RESOURCECIQ_VIEW,"");
+	RESOURCECIQ_VIEW("Resource CIQ Report",ResourceCIQView.RESOURCECIQ_VIEW,""),
+	RESOURCEPayment_VIEW("Resource Payment Report",ResourcePaymentReportView.ResourcePaymentReport_View,"");
 	/**
 	 * 模块
 	 */

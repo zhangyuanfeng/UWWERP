@@ -285,7 +285,7 @@ LEFT JOIN (
 		contractresource_id,
 		sum(
 			CASE
-			WHEN invoiceResource.payment_role_id = 191 THEN
+			WHEN invoiceResource.payment_role = 191 THEN
 				0 - IFNULL(
 					contract_payment_detail.amount,
 					0

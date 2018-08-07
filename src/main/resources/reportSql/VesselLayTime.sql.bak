@@ -24,7 +24,7 @@ INNER JOIN (
 	LEFT JOIN contract_status ON contract_status.id = contract.status_id
 	WHERE
 		contract.role_id = 1
-	AND contract_status.active_resource_flag > 0
+	AND contract_status.active_resource_flag > 1
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
 		SELECT DISTINCT
@@ -70,7 +70,7 @@ LEFT JOIN (
 			LEFT JOIN contract_status ON contract_status.id = contract.status_id
 			WHERE
 				contract.role_id = 2
-			AND contract_status.active_resource_flag > 0
+			AND £¨contract_status.active_resource_flag > 1 or contract_status.id = 7 )
 			AND contractresource.counterparty_resource IS NOT NULL
 		) t1
 	WHERE
@@ -99,11 +99,11 @@ LEFT JOIN (
 		)
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
 AND cpidTocsid.counterparty_resource IS NOT NULL
-LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
+LEFT JOIN (select contractresource_id, avg(unit_price) AS count from contract_cost
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) buy_fd ON buy_fd.contractresource_id = contractresource.id
 LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) buy_lt ON buy_lt.contractresource_id = contractresource.id
+LEFT JOIN (select contractresource_id, avg(unit_price) AS count from contract_cost
+where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.ci
 LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
-where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.counterparty_resource
-LEFT JOIN (select contractresource_id, sum(amount) AS count from contract_cost
-where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.counterparty_resource
+where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.ci

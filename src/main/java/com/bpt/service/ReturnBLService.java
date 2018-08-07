@@ -20,7 +20,7 @@ public class ReturnBLService {
 	public List<ReturnBLResponse> findReturnBLRequest(ReturnBLRequest request) {
 		String sql = "SELECT " +
 				"	d.id as disportDeclarationId, " +
-				"	cr.resource_ref, " +
+				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
 				"	CASE WHEN nor_now_days <= 28 THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Due Soon' ELSE 'Expired' END AS oblStatus, " +
 				"	cc.company_name AS counterparty, " +
 				"	icc.company_name AS import_counterparty, " +
@@ -50,9 +50,11 @@ public class ReturnBLService {
 				"LEFT JOIN ( " +
 				"	SELECT " +
 				"		m.dd_id, " +
+				"		min(bl.issue_date) as bl_date, "+		
 				"		count(m.id) AS bl_count, " +
 				"		sum(CASE WHEN e.id IS NULL THEN 0 ELSE 1 END) AS df_count " +
 				"	FROM bl_disport_mapping m " +
+				"	LEFT JOIN ladingbill bl on bl.id = m.bl_id "+
 				"	LEFT JOIN contract_shipment_event e ON e.bdm_id = m.id AND e.event_id = 184 " +
 				"	GROUP BY m.dd_id " +
 				")m ON m.dd_id = d.id " +

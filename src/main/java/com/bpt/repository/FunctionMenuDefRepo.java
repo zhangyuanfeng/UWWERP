@@ -12,4 +12,6 @@ public interface FunctionMenuDefRepo extends CrudRepository<FunctionMenuDef, Int
 	
 	@Query("select t from FunctionMenuDef t where t.basicFunction = ?1")
 	public List<FunctionMenuDef> findByBasic(Integer basic);
+	
+	public List<FunctionMenuDef> findByMenuViewName(String menuViewName);
 }

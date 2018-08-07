@@ -909,6 +909,7 @@ public class StringConstants {
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 	public static final String VESSELMOV_Report_Query = "reportSql" + File.separator + "VesselMov.sql";
 	public static final String VESSELLAYTIME_Report_Query = "reportSql" + File.separator + "VesselLayTime.sql";
+	public static final String ResourcePayment_Report_Query = "reportSql" + File.separator + "ResourcePayment.sql";
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator
 			+ "operation_buytosell.sql";
 	public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator

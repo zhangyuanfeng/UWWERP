@@ -34,6 +34,11 @@ public class UserMenuAccessService {
 	}
 
 	public boolean isAllowed(User user, String viewName, Integer level) {
+		List<FunctionMenuDef> menuList = fmRepo.findByMenuViewName(viewName);
+		if(menuList==null || menuList.size() == 0){
+			return true;
+		}
+		
 		List<UserMenuAccess> result = umaRepo.findByUserAndFunctionAndAccessFlag(user, viewName, level, 1);
 		if (result == null || result.size() == 0) {
 			return false;

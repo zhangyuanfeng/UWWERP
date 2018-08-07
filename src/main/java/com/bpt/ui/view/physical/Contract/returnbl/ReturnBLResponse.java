@@ -24,6 +24,10 @@ public class ReturnBLResponse {
 	private BigDecimal loadingQuantity;
 
 	private String disportDeclarationMemo;
+	
+	private String vesselName;
+	
+	private String blDate;
 
 	public Integer getDisportDeclarationId() {
 		return disportDeclarationId;
@@ -105,4 +109,20 @@ public class ReturnBLResponse {
 		this.disportDeclarationMemo = disportDeclarationMemo;
 	}
 
+	public String getVesselName() {
+		return vesselName;
+	}
+
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
+	}
+
+	public String getBlDate() {
+		return blDate;
+	}
+
+	public void setBlDate(String blDate) {
+		this.blDate = blDate;
+	}
+	
 }

@@ -9,6 +9,7 @@ import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.UserMemeberService;
+import com.bpt.service.UserMenuAccessService;
 import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -34,11 +35,15 @@ public class ExcelView extends CustomComponent implements BaseView {
 	private CompanyTeamService companyTeamService;
 	
 	@Autowired
+	private UserMenuAccessService umaSvc;
+	
+	@Autowired
 	private UserMemeberService  userMemberService;
 	
 	public ExcelView(@Autowired ApplicationContext context) {
 		companyTeamService = context.getBean(CompanyTeamService.class);
 		userMemberService = context.getBean(UserMemeberService.class);
+		umaSvc = context.getBean(UserMenuAccessService.class);
 		init();
 	}
 
@@ -77,6 +82,11 @@ public class ExcelView extends CustomComponent implements BaseView {
 					continue;
 				}
 			}
+			
+			if (!umaSvc.isAllowed(getCurrentUser(), manageType.getViewName(), 2)) {
+				continue;
+			}
+			
 			card = new ExcelCard(manageType);
 			selectLayout.addComponent(card);
 			//selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);

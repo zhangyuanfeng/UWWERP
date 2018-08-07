@@ -134,6 +134,8 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		filterTable.setColumnHeader("importCounterparty", StringConstants.IMPORT_COUNTERPARTY);
 		filterTable.setColumnHeader("norDate", StringConstants.NOR_DATE);
+		filterTable.setColumnHeader("blDate", StringConstants.BL_Date);
+		filterTable.setColumnHeader("vesselName", StringConstants.Vessel);
 		filterTable.setColumnHeader("disport", StringConstants.DISPORT);
 		filterTable.setColumnHeader("disportAgent", StringConstants.Disport_Agent);
 		filterTable.setColumnHeader("loadingQuantity", StringConstants.Loading_Quantity);
@@ -177,7 +179,7 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 		});
 
 		filterTable.setVisibleColumns("resourceRef", "oblStatus", "counterparty", "importCounterparty", "norDate",
-				"disport", "disportAgent", "loadingQuantity", "disportDeclarationMemo", "action");
+				"disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo", "action");
 		return filterTable;
 	}
 
