@@ -181,7 +181,8 @@ public class ItemEnum {
 	public Content PAYMENT_TERM_TT = new Content("TT", "Payment Term");
 	public Content PAYMENT_TERM_TR = new Content("TR", "Payment Term");
 	public Content PAYMENT_TERM_MIX = new Content("Mix", "Payment Term");
-
+	public Content PAYMENT_TERM_CHEQUE = new Content("Cheque", "Payment Term");
+	
 	// payment role
 	public Content PAYMENT_ROLE_AR = new Content("AR", "Payment Role");
 	public Content PAYMENT_ROLE_AP = new Content("AP", "Payment Role");

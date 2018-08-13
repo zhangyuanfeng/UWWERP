@@ -823,8 +823,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			supplierInvoiceNumber.setVisible(false);
 			supplierInvoiceNumberValue.setVisible(false);
 		}
+		
 		if (contractInvoice.getPaymentMode() != null) {
 			paymentModeValue.setValue(contractInvoice.getPaymentMode().getName());
+		}else{
+			paymentModeValue.setValue("");
 		}
 
 		if (InvoiceDetailList.get(0).getContractCost().getContract().getRoleId()

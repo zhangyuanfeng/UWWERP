@@ -23,6 +23,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
@@ -102,6 +103,7 @@ public class UpdatePayMentWindow extends Window {
 	private ContractPaymentService contractPaymentService;
 	private ContractEventFileService contractEventFileService;
 	private TrustReceiptService trustReceiptService;
+	private CompanyService companyService;
 	private BeanItemContainer<Item> PaymentTermsValueContainer;
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 
@@ -110,6 +112,7 @@ public class UpdatePayMentWindow extends Window {
 		center();
 		setCaption(StringConstants.Update_PayMent);
 		itemService = context.getBean(ItemService.class);
+		companyService = context.getBean(CompanyService.class);
 		bankAccountService = context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		trustReceiptService = context.getBean(TrustReceiptService.class);
@@ -435,25 +438,57 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox.addValueChangeListener(e -> {
 			if (e.getProperty().getValue() != null) {
 				Item item = (Item) e.getProperty().getValue();
-				if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
+				if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_CHEQUE)) {
+					daysBox.setVisible(false);
+					trExpriedDateLabel.setVisible(false);
+					trExpriedDate.setVisible(false);
+					trMixLabel.setVisible(false);
+					trMixValue.setVisible(false);
+					
+					Company UOB = companyService.findById(832);
+					Company BOC = companyService.findById(846);
+					bankValueContainer.removeAllItems();
+					bankValueContainer.addBean(UOB);
+					bankValueContainer.addBean(BOC);
+					BankBox.setContainerDataSource(bankValueContainer);	
+				}else if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 					daysBox.setVisible(true);
 					trExpriedDateLabel.setVisible(true);
 					trExpriedDate.setVisible(true);
 					trMixLabel.setVisible(false);
 					trMixValue.setVisible(false);
+					
+					Company intLE = appConfig.getDefaultIntLE();
+					List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
+					bankValueContainer.removeAllItems();
+					bankValueContainer.addAll(BankValueList);
+					BankBox.setContainerDataSource(bankValueContainer);	
 				} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
 					daysBox.setVisible(true);
 					trExpriedDateLabel.setVisible(true);
 					trExpriedDate.setVisible(true);
 					trMixLabel.setVisible(true);
 					trMixValue.setVisible(true);
+					
+					Company intLE = appConfig.getDefaultIntLE();
+					List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
+					bankValueContainer.removeAllItems();
+					bankValueContainer.addAll(BankValueList);
+					BankBox.setContainerDataSource(bankValueContainer);	
 				}else{
 					daysBox.setVisible(false);
 					trExpriedDateLabel.setVisible(false);
 					trExpriedDate.setVisible(false);
 					trMixLabel.setVisible(false);
 					trMixValue.setVisible(false);
+					
+					Company intLE = appConfig.getDefaultIntLE();
+					List<Company> BankValueList = bankAccountService.findCompanyBank(intLE);
+					bankValueContainer.removeAllItems();
+					bankValueContainer.addAll(BankValueList);
+					BankBox.setContainerDataSource(bankValueContainer);	
 				}
+				
 			}else{
 				daysBox.setVisible(false);
 				trExpriedDateLabel.setVisible(false);
@@ -586,6 +621,8 @@ public class UpdatePayMentWindow extends Window {
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
 			accountValueList = bankAccountService.findByCompanyAndBank(intLE,(Company) BankBox.getValue());
+		}else if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()){
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(intLE,(Company) BankBox.getValue(),ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem());
 		}else{
 			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(intLE,(Company) BankBox.getValue(),atItem);
 		}

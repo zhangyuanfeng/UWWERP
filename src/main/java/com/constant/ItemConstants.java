@@ -214,6 +214,9 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_TERM_TR = 169;
 	// payment term MIX
 	public static final int ITEM_PAYMENT_TERM_MIX = 276;
+	// payment term Cheque
+	public static final int ITEM_PAYMENT_TERM_CHEQUE = 525;
+	
 
 	public static final int ITEM_LB_PENDING_APPROVE = 266;
 	public static final int ITEM_LB_APPROVED = 267;
