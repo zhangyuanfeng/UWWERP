@@ -199,7 +199,8 @@ public class FinIntegrationUtil {
 		Item costType = cc.getCostType();
 		//first 2 components are fixed - Resource Ref + Vessel
 		if (vessel == null || vessel.isEmpty()){
-			throw new FinIntegrationVesselNotDefinedException();
+			vessel = " ";
+			//throw new FinIntegrationVesselNotDefinedException();
 		}
 		if(resourceRef == null || resourceRef.isEmpty()){
 			throw new FinIntegrationResourceRefNotDefinedException();
@@ -304,7 +305,8 @@ public class FinIntegrationUtil {
 		String docType = cp.getPayRole().getName();
 		
 		if (vessel == null || vessel.isEmpty()){
-			throw new FinIntegrationVesselNotDefinedException();
+			vessel = "";
+			//throw new FinIntegrationVesselNotDefinedException();
 		}
 		if(resourceRef == null || resourceRef.isEmpty()){
 			throw new FinIntegrationResourceRefNotDefinedException();
@@ -321,7 +323,8 @@ public class FinIntegrationUtil {
 			
 			// export
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()
-//					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
+					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DADP.getId()
+					|| cp.getPaymentTerm().getId() == 395
 					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
 					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
 					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()){

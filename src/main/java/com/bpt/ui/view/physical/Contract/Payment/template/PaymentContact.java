@@ -205,7 +205,7 @@ public class PaymentContact {
             paymentTermList.add(paymentTerm.toString());
             
             invoiceRef.append(invoiceRef.length() == 0 ? "" : "\r\n")
-            .append(contractInvoice.getCounterpartyRef()==null?contractInvoice.getInvoiceRef():contractInvoice.getCounterpartyRef());
+            .append(contractInvoice.getCounterpartyRef()==null||contractInvoice.getCounterpartyRef().length()==0?contractInvoice.getInvoiceRef():contractInvoice.getCounterpartyRef());
             
             if (contract != null && !contractSet.contains(contract.getId())) {
             	countractRef.append(contract.getContractId()).append("/");

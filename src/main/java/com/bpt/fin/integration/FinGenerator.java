@@ -103,8 +103,8 @@ public interface FinGenerator extends JavaDelegate {
 				//For Export AR "C" -> incoming cashflow "+" , Import AP "D" -> outgoing cashflow "-"
 				
 				
-				BigDecimal oAmt = d.getOriginalAMT();
-				BigDecimal lAmt = d.getLocalAMT();
+				BigDecimal oAmt = d.getOriginalAMT()== null?new BigDecimal("0"):d.getOriginalAMT();
+				BigDecimal lAmt = d.getLocalAMT()== null?new BigDecimal("0"):d.getLocalAMT();
 				if(d.getDc().equalsIgnoreCase("C")){
 					//do nothing
 				}else { // "D" sign oppostie

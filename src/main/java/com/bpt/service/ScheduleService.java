@@ -214,6 +214,7 @@ public class ScheduleService {
 
 	@Scheduled(cron = "0 00 08 * * ?")
 	public void resouceCheck() throws Exception {
+		contractresourceService.resourceBalance();
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			logger.info("ResourceBalance...start");
 			contractresourceService.resourceBalance();

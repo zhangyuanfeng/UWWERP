@@ -274,72 +274,70 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 	public void refreshPendingList() {
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid()).taskDefinitionKeyLike("Approve%");
-		List<Task> listApproveTask = usertask.list();
+		List<TaskPending> listApproveTask = new Vector();
+		for(Task task:usertask.list()){
+			listApproveTask.add(new TaskPending(task,true));
+		}
 		container.removeAllItems();
-		getTaskRespond(listApproveTask, true);
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
 				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
-		List<Task> listSubmitApproveTask = new Vector<Task>();
 		for (Task task : userSubmittask.list()) {
 			if (task.getTaskDefinitionKey().startsWith("Approve")) {
 				boolean flag = true;
-				for (Task approvetask : listApproveTask) {
+				for (Task approvetask : usertask.list()) {
 					if (approvetask.getId().equals(task.getId())) {
 						flag = false;
 						break;
 					}
 				}
 				if (flag) {
-					listSubmitApproveTask.add(task);
+					listApproveTask.add(new TaskPending(task,false));
 				}
 			}
 		}
-		getTaskRespond(listSubmitApproveTask, false);
+		getTaskRespond(listApproveTask);
 	}
 	
-	public void refreshPendingList(String taskId) {
-		for(TaskRespond taskrespondItem:taskRespondList){
-			if(taskId.equalsIgnoreCase(taskrespondItem.getTaskId())){
-				taskRespondList.remove(taskrespondItem);
-				break;
-			}
-		}
-		
+	public void refreshPendingList(String taskId) {		
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid()).taskDefinitionKeyLike("Approve%");
-		List<Task> listApproveTask = usertask.list();
-
+		List<TaskPending> listApproveTask = new Vector();
+		for(Task task:usertask.list()){
+			listApproveTask.add(new TaskPending(task,true));
+		}
 		container.removeAllItems();
-		getTaskRespond(listApproveTask, true);
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
 				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
-		List<Task> listSubmitApproveTask = new Vector<Task>();
 		for (Task task : userSubmittask.list()) {
 			if (task.getTaskDefinitionKey().startsWith("Approve")) {
 				boolean flag = true;
-				for (Task approvetask : listApproveTask) {
+				for (Task approvetask : usertask.list()) {
 					if (approvetask.getId().equals(task.getId())) {
 						flag = false;
 						break;
 					}
 				}
 				if (flag) {
-					listSubmitApproveTask.add(task);
+					listApproveTask.add(new TaskPending(task,false));
 				}
 			}
 		}
-		getTaskRespond(listSubmitApproveTask, false);
+		getTaskRespond(listApproveTask);
 	}
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	public void getTaskRespond(List<Task> taskList, boolean action) {
-		for (Task task : taskList) {
+	public void getTaskRespond(List<TaskPending> taskList) {
+		List<TaskRespond> newtaskList = new Vector<TaskRespond>();
+		for (TaskPending taskpending : taskList) {
+			Task task = taskpending.getTask();
+			Boolean action = taskpending.getAction();
 			Boolean contain = false;
 			for(TaskRespond taskrespondItem:taskRespondList){
 				if(task.getId().equalsIgnoreCase(taskrespondItem.getTaskId())){
 					contain = true ;
+					newtaskList.add(taskrespondItem);
 					break;
 				}
 			}
@@ -771,10 +769,12 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			String user = (String) taskService.getVariable(task.getId(), "eventUser");
 			taskRespond.setEventUser(user);
 			taskRespond.setAction(action);
-			taskRespondList.add(taskRespond);
+			newtaskList.add(taskRespond);
 
 		}
-		container.addAll(taskRespondList);
+		taskRespondList.clear();
+		taskRespondList.addAll(newtaskList);
+		container.addAll(newtaskList);
 	}
 
 	@Override

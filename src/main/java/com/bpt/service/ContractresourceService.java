@@ -424,7 +424,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		for (Contractresource resource : contractResourceList) {
-//			 if(resource.getId().intValue() != 3184){
+//			 if(resource.getId().intValue() != 3451){
 //			 continue;
 //			 }
 			try{
@@ -605,7 +605,7 @@ public class ContractresourceService {
 								ItemConstants.ITEM_PROVISIONAL_PRICE);
 					}
 
-					if(priceForcast.getQpStart().compareTo(new Date())<=0 || priceForcast.getHasQP() == 0){
+					if(priceForcast.getHasQP() == 0 || priceForcast.getQpStart().compareTo(new Date())<=0){
 						Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 	
 						List<ContractShipmentEvent> resulteventList = contractShipmentEventService

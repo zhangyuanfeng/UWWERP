@@ -13,6 +13,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.BLPoolRepository;
 import com.bpt.ui.view.finance.blpool.BLPoolRequest;
 import com.bpt.ui.view.finance.blpool.BLPoolResponse;
@@ -23,6 +24,10 @@ public class BLPoolService {
 
 	@Autowired
 	private BLPoolRepository bLPoolRepository;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private LCResourceService lcResourceService;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 	
@@ -85,7 +90,22 @@ public class BLPoolService {
 		
 		sql += " Order By bp.create_date desc ";
 		//System.out.println(sql);
-		return jdbcTemplate.query(sql, rowMappernew);
+		List<BLPoolResponse> result = jdbcTemplate.query(sql, rowMappernew);
+		for(BLPoolResponse pool:result){
+			Contractresource resource = contractresourceService.findByResourceRef(pool.getResourceRef());
+			if (resource != null) {
+				List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+				pool.setIssueBank("");
+				for (Letterofcredit lc : lcList) {
+					if (lc.getIssueBank() != null) {
+						pool.setIssueBank(lc.getIssueBank().getCompanyName());
+						break;
+					}
+				}
+			}
+		}
+		
+		return result;
 	}
 
 	public List<BLPoolResponse> findReadyForCollectionBL(BLPoolRequest bLPoolRequest) {

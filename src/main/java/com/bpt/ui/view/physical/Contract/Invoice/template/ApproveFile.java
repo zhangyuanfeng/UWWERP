@@ -147,7 +147,8 @@ public class ApproveFile {
 		PriceIndex priceIndexWater = priceComponentService.findByComponentCode("Moisture");
 		
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
-		if (ObjectUtils.isEmpty(detailList)) {
+		System.out.println("detailList.size:"+detailList.size());
+		if (detailList==null|| detailList.size() == 0) {
 			Map<String, String> tmp = new HashMap<String, String>();
 			blTmpList.add(tmp);
 
@@ -166,8 +167,6 @@ public class ApproveFile {
 
 				if (contractresource.getId() == null && contractCost.getContractresource() != null){
 					contractresource = contractCost.getContractresource();
-				}else{
-					continue;
 				}
 				
 				// 重复数据
@@ -191,10 +190,12 @@ public class ApproveFile {
 					while (st.hasMoreElements()) {
 						elements.addElement(st.nextToken().trim());
 					}
-
+					System.out.println("parameterPeriodName："+parameterPeriodName);
 					if (elements.size() >= 2) {
+						System.out.println("BLRef："+elements.get(0));
 						String blRefNo = (String) elements.get(0);
 						List<Ladingbill> BLs = blResourceMappingService.findBLByContractResourceAndBLRef(contractresource, blRefNo);
+						System.out.println("BLs.size："+BLs.size());
 						if(BLs.size()>0){
 							BL = BLs.get(0);
 						}
@@ -440,25 +441,21 @@ public class ApproveFile {
 		System.out.println("BL:"+BL.getBlRef());
 
 		// Chemical Analysis
-		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList",BL,componentNameList);
+		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList",BL,parameterName);
 
 		// Physical Analysis
-		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList",BL,componentNameList);
+		setParameterList(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main, "blList",BL,parameterName);
 
 		// Quantity Analysis
 		//setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList",BL,componentNameList);
+			
+		DecimalFormat decimalFormatQty =  new DecimalFormat("#,##0.###");
 		
-		System.out.println("quantityDryLP"+quantityDryLP);
-		System.out.println("quantityDryCIQ"+quantityDryCIQ);
-		System.out.println("quantityDryStt"+quantityDryStt);
-		System.out.println("quantityLP"+quantityLP);
-		System.out.println("quantityCIQ"+quantityCIQ);
-		
-		main.put("${quantityDryLP}", NumberUtils.numberToString(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityDryCIQ}", NumberUtils.numberToString(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityDryStt}", NumberUtils.numberToString(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityLP}", NumberUtils.numberToString(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP),true));
-		main.put("${quantityCIQ}", NumberUtils.numberToString(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP),true));
+		main.put("${quantityDryLP}", decimalFormatQty.format(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		main.put("${quantityDryCIQ}", decimalFormatQty.format(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		main.put("${quantityDryStt}", decimalFormatQty.format(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		main.put("${quantityLP}", decimalFormatQty.format(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		main.put("${quantityCIQ}", decimalFormatQty.format(quantityCIQ.setScale(3,BigDecimal.ROUND_HALF_UP)));
 
 		// 如果两个或者多个提单的数据完全一样，显示一套数据
 		distinctParameterList(map,BL);
@@ -766,10 +763,27 @@ public class ApproveFile {
 	}
 
 	protected void setParameterList(int componentType, Contractresource contractresource, Map<String, Object> map,
-			Map<String, Object> main, String superName, Ladingbill bL, List<String> componentNameList) {
+			Map<String, Object> main, String superName, Ladingbill bL, String componentNameList) {
 		if (map == null)
 			return;
+		
+		Boolean allPort = false;
+		String unloadPort = "";
 
+		if(componentNameList.contains("Contract")||componentNameList.contains("Load")){
+			allPort = true;
+		}else{
+			StringTokenizer st = new StringTokenizer(componentNameList, "|");
+			Vector<String> elements = new Vector<>();
+			while (st.hasMoreElements()) {
+				elements.addElement(st.nextToken().trim());
+			}
+			if (elements.size() > 2) {
+				unloadPort = (String) elements.get(2);
+			}
+		}
+			
+			
 		String currentName = "";
 
 		Map<String, List<Map<String, String>>> analysisList = new HashMap<>();
@@ -848,6 +862,10 @@ public class ApproveFile {
 				continue;
 			
 			if(mark < 4 && !blRef.equalsIgnoreCase(bL.getBlRef()) && !currentName.equalsIgnoreCase("quantityAnalysisList")){
+				continue;
+			}
+			
+			if(mark == 2 && !allPort && !componentName.contains(unloadPort)){
 				continue;
 			}
 			

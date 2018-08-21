@@ -653,7 +653,8 @@ public final class MainMenu extends CustomComponent {
 							isOpen = true;
 						}
 					}
-
+					commodityGroup = null;
+					companyTeam = null;
 					UI.getCurrent().getNavigator().navigateTo(view.getViewName());
 
 				}

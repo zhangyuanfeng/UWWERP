@@ -244,7 +244,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 	
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
-		tabsMap.put("RMBSELL", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("COMGROUP", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
@@ -285,7 +284,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
 		headerEndatas.put("SCTRREF", "资源号");
-		headerEndatas.put("RMBSELL", "人民币价格");
 		headerEndatas.put("GRADE", "品名");
 		headerEndatas.put("COMGROUP", "大类");
 		headerEndatas.put("IMPORT_QTY", "进口量");
@@ -324,6 +322,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
+		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
+				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
+			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","export_MTD","resouce_month","import_final_amount","export_amount");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
@@ -442,10 +443,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 				newMap.put("ExpCrt_Status", null);
 				newMap.put("EXPORT_LC", null);
 				newMap.put("export_MTD", null);
-				BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY").toString());
-				BigDecimal importAmount = new BigDecimal(dMap.get("import_amount").toString());
-				BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-				newMap.put("import_final_amount", importfinalAmount);		
+				if(dMap.get("IMPORT_QTY")==null||dMap.get("import_amount")==null){
+					newMap.put("import_final_amount", new BigDecimal("0"));	
+				}else{
+					BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY")==null?"0":dMap.get("IMPORT_QTY").toString());
+					BigDecimal importAmount = new BigDecimal(dMap.get("import_amount")==null?"0":dMap.get("import_amount").toString());
+					BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+					newMap.put("import_final_amount", importfinalAmount);	
+				}
 				importQtyMap.remove(dMap.get("ID"));
 				newdatas.add(newMap);
 			}

@@ -150,23 +150,6 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
-				if (resource != null) {
-					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
-					for (Letterofcredit lc : lcList) {
-						if (lc.getIssueBank() != null) {
-							return new Label(lc.getIssueBank().getCompanyName());
-						}
-					}
-				}
-				return new Label("");
-			}
-		});
-
 		table.addItemClickListener(new ItemClickListener() {
 
 			@Override

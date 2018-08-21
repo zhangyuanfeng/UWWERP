@@ -14,6 +14,7 @@ AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - dmt_contract.h2o / 100)
 ELSE	bls.issue_weight
 END AS 'BL_DMT',
+contractresource.price_short_form AS 'Buy_Price',
 crf.pricecenter_mtd AS 'BuyMTD',
 crf.final_unit_price AS 'BuyForcast',
 crf.qp_start_time AS 'BuyQPStart',

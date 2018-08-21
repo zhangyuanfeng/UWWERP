@@ -6,6 +6,7 @@ import com.bpt.entity.Item;
 import com.bpt.listener.AutowireHelper;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.constant.ItemEnum.Content;
 
 public class ItemEnum {
 
@@ -195,6 +196,7 @@ public class ItemEnum {
 			"Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT = new Content("L/C(180 days after sight)",
 			"Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_DADP = new Content("DP/DA","Export Payment Type");
 
 	// payment status
 	public Content PAYMENT_STATUS_DRAFT = new Content("Draft", "Payment Status");

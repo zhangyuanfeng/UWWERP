@@ -32,7 +32,7 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.Resource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 ";
+		sql = sql + " where 1=1 and contractresource.price_short_form is not null ";
 
 		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "

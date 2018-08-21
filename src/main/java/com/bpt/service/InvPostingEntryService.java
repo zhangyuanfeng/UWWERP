@@ -319,23 +319,19 @@ public class InvPostingEntryService {
 	}
 	
 	private BigDecimal getOffsetAmt(ContractInvoiceOffset cio){
-		BigDecimal amt = cio.getAmount();
-		
+		BigDecimal amt = new BigDecimal("0");
 		ContractInvoice ci = cio.getLinkContractInvoice();
 		
-		List<ContractInvoiceOffset> subOffset = cioSvc.findByContractInvoice(ci);
-		if(subOffset != null && subOffset.size()>0){
-			
-			for(ContractInvoiceOffset sub : subOffset){
-				amt = amt.add(sub.getAmount());
-			}
-			
-			
+		List<ContractInvoiceDetail> subOffset = cidSvc.findByContractInvoice(ci);
+		for(ContractInvoiceDetail sub : subOffset){
+			if(sub.getContractCost().getPaymentRole().getId().intValue() == ci.getPaymentRole().getId().intValue())
+				amt = amt.add(sub.getContractCost().getAmount());
+			else
+				amt = amt.subtract(sub.getContractCost().getAmount());
 		}
-		
+
 		return amt;
-		
-		
+	
 	}
 	
 	
