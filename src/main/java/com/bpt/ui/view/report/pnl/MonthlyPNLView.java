@@ -118,6 +118,7 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 			data.put("PNL", exportAmount.subtract(importAmount));
 		}
 
+		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
@@ -142,6 +143,7 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 		tabsMap.put("CommodityDescription", String.class.getName());
 		tabsMap.put("LoadMoisture", BigDecimal.class.getName());
 
+		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("resource_ref", "Ref");
 		headerEndatas.put("ship_name", "Ship Name");
 		headerEndatas.put("Regard_As", "Buy From");

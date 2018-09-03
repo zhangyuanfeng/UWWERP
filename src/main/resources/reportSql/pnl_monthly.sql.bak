@@ -296,6 +296,7 @@ LEFT JOIN (SELECT
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
 		bls.issue_weight AS 'Sell_Weight',
+		contractall.create_time AS 'Sell_Date',
 		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount',
 crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.has_qp
 	FROM
@@ -314,6 +315,7 @@ crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.h
 		SELECT
 			contract.id,
 			contract.role_id,
+			contract.create_time,
 			contract.status_id,
 			company.company_code
 		FROM
@@ -513,11 +515,19 @@ LEFT JOIN (SELECT
 WHERE
 contractall.role_id = 1 AND
 contractall.status_id not in (7,8,9,10,11,12,13,24,25)
-AND (((MONTH(crf.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
-AND (sell.has_qp = 0 is null or (MONTH(sell.qp_end_time) < MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
-OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) OR 
-((MONTH(sell.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
-AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) < MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
-OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) OR
-(sell.has_qp = 0 AND crf.has_qp = 0 AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
-) AND sell.Sell_Weight is not null
+AND 
+(
+	(
+		(MONTH(crf.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
+		AND 
+		( sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
+			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
+		OR 
+		((MONTH(sell.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) OR 
+		(sell.has_qp = 0 AND MONTH(sell.Sell_Date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.Sell_Date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
+		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
+		OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
+		OR
+	 (crf.has_qp = 0 AND sell.has_qp = 0 AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
+) 
+AND sell.Sell_Weight is not null

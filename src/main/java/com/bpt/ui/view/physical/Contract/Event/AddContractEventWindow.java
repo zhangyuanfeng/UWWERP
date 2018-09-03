@@ -617,11 +617,11 @@ public class AddContractEventWindow extends Window {
 					return;
 				}
 
-				if (contractEventFileList.size() == 0) {
-					NotificationUtil.error("The OBL Return Event need a attachment!");
-					submit.setEnabled(true);
-					return;
-				}
+//				if (contractEventFileList.size() == 0) {
+//					NotificationUtil.error("The OBL Return Event need a attachment!");
+//					submit.setEnabled(true);
+//					return;
+//				}
 			}
 
 			if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getId()) {

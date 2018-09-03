@@ -130,11 +130,13 @@ public interface FinGenerator extends JavaDelegate {
 			
 			Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
 			Text oldOANode = (Text)elOA.getFirstChild();
-			oldOANode.setNodeValue(totalOAmt.abs().toString());
+			if(oldOANode!=null)
+				oldOANode.setNodeValue(totalOAmt==null||totalOAmt.abs()==null?"":totalOAmt.abs().toString());
 			
 			Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
 			Text oldLANode = (Text)elLA.getFirstChild();
-			oldLANode.setNodeValue(totalLAmt.abs().toString());
+			if(oldLANode!=null)
+				oldLANode.setNodeValue(totalLAmt==null||totalLAmt.abs()==null?"":totalLAmt.abs().toString());
 			
 			parent.appendChild(baseElement2);
 		}

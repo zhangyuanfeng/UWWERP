@@ -37,12 +37,12 @@ public class PhysicalCard extends CustomComponent {
 		// panel.setContent(mainLayout);
 		mainLayout.addLayoutClickListener(e -> {
 			MainMenu mainMenu = (MainMenu) UI.getCurrent().getData();
-			try {
+//			try {
 				mainMenu.getCompanyTeamId();
 				UI.getCurrent().getNavigator().navigateTo(excelType.getViewName());
-			} catch (Exception e1) {
-				NotificationUtil.show("Please select a team first!");
-			}
+//			} catch (Exception e1) {
+//				NotificationUtil.show("Please select a team first!");
+//			}
 		});
 
 		// 模块

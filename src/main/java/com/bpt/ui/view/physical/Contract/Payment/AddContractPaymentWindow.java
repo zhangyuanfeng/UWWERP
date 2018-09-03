@@ -1691,6 +1691,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
 						submit.setEnabled(false);
+					} catch (NumberFormatException e3){
+						NotificationUtil.show(e3.getMessage());
+						payAmount.setValidationVisible(true);
+						save.setEnabled(false);
+						submit.setEnabled(false);
 					}
 				});
 				Label invoiceId = new Label(contractInvoice.getId().toString());

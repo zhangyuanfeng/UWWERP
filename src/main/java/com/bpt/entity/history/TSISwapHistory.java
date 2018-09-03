@@ -39,6 +39,9 @@ public class TSISwapHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	@Column(name = "data_date")
+	private Date datadate;
 
 	public Integer getId() {
 		return id;
@@ -104,11 +107,21 @@ public class TSISwapHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	
+	public Date getDatadate() {
+		return datadate;
+	}
+
+	public void setDatadate(Date datadate) {
+		this.datadate = datadate;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		TSISwap tsiSwap = (TSISwap) obj;
 		this.date = tsiSwap.getDate();
 		this.value = tsiSwap.getValue();
 		this.tSISwapId = tsiSwap.getId();
+		this.datadate = tsiSwap.getDatadate();
 	}
 }

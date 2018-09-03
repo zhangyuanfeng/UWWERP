@@ -31,6 +31,9 @@ public class TSISwap implements Serializable, BaseEntity {
 
 	@Column(name = "swap_date")
 	private Date date;
+	
+	@Column(name = "data_date")
+	private Date datadate;
 
 	@Column(name = "swap_value")
 	private BigDecimal value;
@@ -45,6 +48,13 @@ public class TSISwap implements Serializable, BaseEntity {
 		super();
 		this.value = value;
 		this.date = date;
+	}
+	
+	public TSISwap(BigDecimal value, Date date, Date datadate) {
+		super();
+		this.value = value;
+		this.date = date;
+		this.datadate = datadate;
 	}
 
 	public Integer getId() {
@@ -78,6 +88,8 @@ public class TSISwap implements Serializable, BaseEntity {
 	public void setResult(String result) {
 		this.result = result;
 	}
+	
+	
 
 //	@Override
 //	public int hashCode() {
@@ -86,6 +98,14 @@ public class TSISwap implements Serializable, BaseEntity {
 //		result = prime * result + ((id == null) ? 0 : id.hashCode());
 //		return result;
 //	}
+
+	public Date getDatadate() {
+		return datadate;
+	}
+
+	public void setDatadate(Date datadate) {
+		this.datadate = datadate;
+	}
 
 	@Override
 	public boolean equals(Object obj) {

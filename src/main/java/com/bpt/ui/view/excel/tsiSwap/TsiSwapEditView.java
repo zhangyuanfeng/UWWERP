@@ -1,6 +1,7 @@
 package com.bpt.ui.view.excel.tsiSwap;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -33,6 +34,7 @@ public class TsiSwapEditView extends Window {
 	private TsiSwapSearchService tsiSwapSearchService;
 	
 	private DateField dateValue;
+	private DateField datadateValue;
 	private BigDecimalField valueValue;
 	
 	private Button save;
@@ -53,9 +55,13 @@ public class TsiSwapEditView extends Window {
 		center();
 		setCaption("Edit TSI Swap Value");
 		
-		Label dateLabel = new Label("Date");
+		Label dateLabel = new Label("Swap Date");
 		dateValue = new DateField();
 		dateValue.setDateFormat("yyyy-MM-dd");
+		
+		Label datadateLabel = new Label("Record Date");
+		datadateValue = new DateField();
+		datadateValue.setDateFormat("yyyy-MM-dd");
 		
 		Label valueLabel = new Label("Value");
 		valueValue = new BigDecimalField();
@@ -76,8 +82,10 @@ public class TsiSwapEditView extends Window {
 		
 		gridLayout.addComponent(dateLabel, 0, 0);
 		gridLayout.addComponent(dateValue, 1, 0);
-		gridLayout.addComponent(valueLabel, 0, 1);
-		gridLayout.addComponent(valueValue, 1, 1);
+		gridLayout.addComponent(datadateLabel, 0, 1);
+		gridLayout.addComponent(datadateValue, 1, 1);
+		gridLayout.addComponent(valueLabel, 0, 2);
+		gridLayout.addComponent(valueValue, 1, 2);
 		
 		HorizontalLayout operationLayout = new HorizontalLayout();
 		mainLayout.addComponent(operationLayout);
@@ -123,6 +131,8 @@ public class TsiSwapEditView extends Window {
 			}
 			
 			tsiSwap.setDate(dateValue.getValue());
+			
+			tsiSwap.setDatadate(datadateValue.getValue());
 			
 			tsiSwap.setValue(valueValue.getBigDecimalValue());
 			
@@ -172,6 +182,11 @@ public class TsiSwapEditView extends Window {
 		
 		if (tsiSwap.getDate() != null)
 			dateValue.setValue(tsiSwap.getDate());
+		
+		if (tsiSwap.getDatadate() != null)
+			datadateValue.setValue(tsiSwap.getDatadate());
+		else
+			datadateValue.setValue(new Date());
 		
 		dateValue.setEnabled(tsiSwap.getId() == null);
 		

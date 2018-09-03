@@ -41,7 +41,7 @@ public class ContractDetail extends TabSheet implements BaseView, EntityInit {
 	@Autowired
 	private ApplicationContext context;
 
-	private Contract contractItem;
+	private Contract contractItem = new Contract();
 
 	private ContractDetailMainView mainSheet;
 

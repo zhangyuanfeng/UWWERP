@@ -18,7 +18,8 @@ SELECT
     ) AS 'S_Adjustment_Amount_Cost',
     adjustment_payment.payment_term AS 'S_Adjustment_Term',
     adjustment_payment.payment_description AS 'S_Adjustment_Status',
-		ROUND(contract_resource_forcast.pricecenter_mtd,2) AS export_MTD, IFNULL(invoice_amount.amount,0) AS export_amount
+		ROUND(contract_resource_forcast.pricecenter_mtd,2) AS export_MTD, IFNULL(invoice_amount.amount,0) AS export_amount,
+		ur.userid as 'export_ops'
 FROM
     contractresource
 LEFT JOIN contract_resource_forcast on contract_resource_forcast.contract_resource_id = contractresource.id
@@ -45,6 +46,7 @@ LEFT JOIN (
             contract_shipment_event.event_id = 170
     ) AS shipcse ON contract.id = shipcse.contract_id
 ) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN `user` ur ON ur.id = contractall.operation_user_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
     SELECT

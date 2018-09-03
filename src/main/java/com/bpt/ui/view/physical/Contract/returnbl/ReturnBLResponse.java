@@ -28,6 +28,8 @@ public class ReturnBLResponse {
 	private String vesselName;
 	
 	private String blDate;
+	
+	private Integer pendingDay;
 
 	public Integer getDisportDeclarationId() {
 		return disportDeclarationId;
@@ -124,5 +126,14 @@ public class ReturnBLResponse {
 	public void setBlDate(String blDate) {
 		this.blDate = blDate;
 	}
+
+	public Integer getPendingDay() {
+		return pendingDay;
+	}
+
+	public void setPendingDay(Integer pendingDay) {
+		this.pendingDay = pendingDay;
+	}
+	
 	
 }

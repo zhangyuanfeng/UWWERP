@@ -203,7 +203,8 @@ public class FinIntegrationUtil {
 			//throw new FinIntegrationVesselNotDefinedException();
 		}
 		if(resourceRef == null || resourceRef.isEmpty()){
-			throw new FinIntegrationResourceRefNotDefinedException();
+			resourceRef = " ";
+//			throw new FinIntegrationResourceRefNotDefinedException();
 		}
 		
 		//generate Appendix A or Appendix B
@@ -309,7 +310,8 @@ public class FinIntegrationUtil {
 			//throw new FinIntegrationVesselNotDefinedException();
 		}
 		if(resourceRef == null || resourceRef.isEmpty()){
-			throw new FinIntegrationResourceRefNotDefinedException();
+			resourceRef ="";
+			//throw new FinIntegrationResourceRefNotDefinedException();
 		}
 
 		//Receive
@@ -408,6 +410,9 @@ public class FinIntegrationUtil {
 	
 	public static String getInvOppositeAccount(CommodityService commodityService, InvPostingEntry d,ContractCost cc, CompanyService companySvc, FinIntegrationInvOppositeAccountCodeService fiioaSvc) throws NoSuchMethodException, SecurityException, FinIntegrationOppositeAccountCodeNotDefinedException{
 		String ret = null ;
+		if(cc.getContractresource()==null||cc.getContractresource().getIncoterms()==null){
+			return "";		
+		}
 		String incoterm = cc.getContractresource().getIncoterms().getName();
 		String type = null;
 		String buySell = d.getRoleId()==1?"Buy":"Sale";

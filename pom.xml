@@ -26,7 +26,7 @@
 		<java.version>1.8</java.version>
 
 		<!-- 使用第8版本的Vaadin -->
-		<vaadin.version>8.1.0</vaadin.version>
+		<vaadin.version>8.5.1</vaadin.version>
 
 		<!-- 对于Vaadin8仍然可以使用7版本的widgetset编译器 -->
 		<vaadin.plugin.version>7.7.3</vaadin.plugin.version>

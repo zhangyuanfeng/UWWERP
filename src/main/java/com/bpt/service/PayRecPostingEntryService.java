@@ -137,7 +137,7 @@ public class PayRecPostingEntryService {
 					continue;
 				}
 				
-				String resourceNo =cc.getContractresource().getResourceRef();
+				String resourceNo = cc.getContractresource()==null?"":cc.getContractresource().getResourceRef();
 				if(cc.getContract().getRoleId().getId().intValue() == (ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId())){
 					if(cc.getContractresource().getCounterpartyResource()!=null){
 						resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();

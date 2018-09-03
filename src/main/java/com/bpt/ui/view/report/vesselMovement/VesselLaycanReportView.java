@@ -214,6 +214,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		tabsMap.put("SCTRREF", String.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
+		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("SELLERLaytime", String.class.getName());
 		tabsMap.put("SELLERFD", String.class.getName());
 		tabsMap.put("BUYERLaytime", String.class.getName());
@@ -227,6 +228,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		headerEndatas.put("resouce_month", "资源月份");
 		headerEndatas.put("SCTRREF", "资源号");
 		headerEndatas.put("VESSEL_NAME", "船名");
+		headerEndatas.put("DISPORT", "实际卸港");
 		headerEndatas.put("SELLERLaytiem", "下家Laytime");
 		headerEndatas.put("SELLERFD", "下家运费差");
 		headerEndatas.put("BUYERLaytime", "上家Laytime");

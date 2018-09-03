@@ -280,6 +280,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("resouce_month", String.class.getName());
 		tabsMap.put("import_final_amount", BigDecimal.class.getName());
 		tabsMap.put("export_amount", BigDecimal.class.getName());
+		tabsMap.put("import_ops", String.class.getName());
+		tabsMap.put("export_ops", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -319,12 +321,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("resouce_month", "资源月份");
 		headerEndatas.put("import_final_amount", "Import Invoice Amount");
 		headerEndatas.put("export_amount", "Export Invoice Amount");
+		headerEndatas.put("import_ops", "进口操作员");
+		headerEndatas.put("export_ops", "出口操作员");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
-			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","export_MTD","resouce_month","import_final_amount","export_amount");
+			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {

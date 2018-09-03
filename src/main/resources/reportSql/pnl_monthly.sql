@@ -1,5 +1,6 @@
 SELECT distinct  contractresource.id,
 	contractall.role_id,
+	contractall.cost_center_name AS 'COST_CONTER',
 	contractresource.resource_ref,
 	shipcse.ship_name,
 	contractall.company_code AS 'Regard_As',
@@ -40,10 +41,12 @@ LEFT JOIN (
 		contract.id,
 		contract.role_id,
 		company.company_code,
+		company_team.team_name AS 'cost_center_name',
 		contract.status_id
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractall.id = contractresource.contract_id 
 LEFT JOIN (
 		SELECT DISTINCT
@@ -520,12 +523,12 @@ AND
 	(
 		(MONTH(crf.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
 		AND 
-		( sell.has_qp = 0 OR (MONTH(sell.qp_end_time) < MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
+		( sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
 			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
 		OR 
 		((MONTH(sell.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) OR 
 		(sell.has_qp = 0 AND MONTH(sell.Sell_Date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.Sell_Date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
-		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) < MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
+		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
 		OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
 		OR
 	 (crf.has_qp = 0 AND sell.has_qp = 0 AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))

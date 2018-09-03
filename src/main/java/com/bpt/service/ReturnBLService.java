@@ -22,7 +22,7 @@ public class ReturnBLService {
 				"	d.id as disportDeclarationId, " +
 				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
 				"	CASE WHEN nor_now_days <= 28 THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Due Soon' ELSE 'Expired' END AS oblStatus, " +
-				"	cc.company_name AS counterparty, " +
+				"	cc.company_name AS counterparty, ROUND(nor_now_days,0) as pendingDay, " +
 				"	icc.company_name AS import_counterparty, " +
 				"	ve.nor_date AS norDate, " +
 				"	p.`name` AS disport, " +

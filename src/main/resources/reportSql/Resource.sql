@@ -90,7 +90,8 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_al,
  ciq.ciq_si,
  ROUND(contract_resource_forcast.pricecenter_mtd,2) import_MTD,
- IFNULL(invoice_amount.amount,0) as import_amount
+ IFNULL(invoice_amount.amount,0) as import_amount,
+	ur.userid as 'import_ops'
 FROM
 	contractresource
 INNER JOIN (
@@ -126,6 +127,7 @@ LEFT JOIN (
 			contract_shipment_event.contract_id
 	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN contract crt ON crt.id = contractresource.contract_id
+LEFT JOIN `user` ur ON ur.id = crt.operation_user_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN contract_resource_forcast ON contract_resource_forcast.contract_resource_id = contractresource.id
 LEFT JOIN (

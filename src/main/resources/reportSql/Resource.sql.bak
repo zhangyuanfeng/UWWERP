@@ -6,7 +6,7 @@ SELECT DISTINCT
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractall.counterparty_name AS 'SELLER',
 	contractresource.resource_ref AS 'SCTRREF',
-  contractresource.rmb_sales AS 'RMBSELL',
+	contractresource.rmb_sales AS 'RMBSELL',
 	commodity.cn_name AS 'GRADE',
 	CONCAT(
 		shipevent.eventName,

@@ -151,6 +151,7 @@ public class ScheduleService {
 		//
 		// tsiSwapTmpService.save(list);
 		// }
+		//marketValueListinerInterface.savefutureValue();
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			marketValueListinerInterface.savefutureValue();
 		} else {
