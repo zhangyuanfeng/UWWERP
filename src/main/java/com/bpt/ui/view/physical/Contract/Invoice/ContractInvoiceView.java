@@ -290,6 +290,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 				// 汇总付款
 				BigDecimal allPaymentAmount = new BigDecimal("0");
 				Map<Integer, BigDecimal> paymentMap = new HashMap<>();
+				Boolean pendingPayment = true;
 				for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 					// 计算每个付款总额
 					Integer paymentId = contractPaymentDetail.getPaymentId();
@@ -300,12 +301,20 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 					} else {
 						paymentMap.put(paymentId, contractPaymentDetail.getAmount());
 					}
+					ContractPayment payment = contractPaymentService.findById(contractPaymentDetail.getPaymentId());
+					if(payment.getPaymentStatus().getId().intValue()!= ItemConstants.ITEM_PAYMENT_COMPLETED){
+						pendingPayment = false ;
+					}
 					// 计算所有付款总额
 					allPaymentAmount = allPaymentAmount.add(contractPaymentDetail.getAmount());
 				}
 
 				StringBuffer buffer = new StringBuffer();
-				buffer.append(allPaymentAmount.equals(contractInvoice.getAmount()) ? "AllSettled " : "PartialSettled ");
+				if(!pendingPayment){
+					buffer.append("PendingPayment ");
+				}else{
+					buffer.append(allPaymentAmount.equals(contractInvoice.getAmount()) ? "AllSettled " : "PartialSettled ");
+				}
 
 				for (Entry<Integer, BigDecimal> entry : paymentMap.entrySet()) {
 					BigDecimal paymentAmount = entry.getValue();
@@ -543,7 +552,11 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-		panel.setHeader("Contract Reference: " + contract.getContractId());
+		String statusinfo = "";
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_TERMINATE ){
+			statusinfo = " <font style=\"color:red;\">"+"this Contract has been terminated!"+"</font>";
+		}
+		panel.setHeader("Contract Reference: " + contract.getContractId()+ statusinfo);
 		container.removeAllItems();
 		container.addAll(sortInvoice(contractInvoiceService.findByContract(contract)));
 

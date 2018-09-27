@@ -48,6 +48,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 	private AddLCWindow addLCWindow;
 	private UpdateLCWindow updateLCWindow;
 
+	private Button newLC;
 	private ERPPanel panel;
 
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
@@ -69,7 +70,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		mainLayout.addComponent(panel);
 
 		// 鎸夐挳
-		Button newLC = new Button(StringConstants.New_LC);
+		newLC = new Button(StringConstants.New_LC);
 		newLC.addStyleName("erp-btn erp-primary");
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
@@ -256,6 +257,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(window);
 					});				
 				}
+				
 				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn=new Button(StringConstants.Request_Issue);
 					horLayout.addComponents(EditBtn);
@@ -269,7 +271,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				}
 				// 出口合同LC界面已经Issue的LC增加导出交单审核表的功能
 				if(contract.getRoleId() != null && contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()
-						&& elementData.getStatus().getId() == ItemEnum.getInstance().LC_BANK_ISSUED.getId()){
+						&& elementData.getStatus().getId() == ItemEnum.getInstance().LC_BANK_ISSUED.getId()
+						&& contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_TERMINATE ){
 					Button download=new Button(StringConstants.DOWNLOAD);
 					horLayout.addComponents(download);
 					
@@ -314,6 +317,11 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		container.removeAllItems();
 		// 鏈夎锛屾殏涓斿睆钄斤紝鍚庣画淇
 		container.addAll(lcResourceService.findLCByContract(contract));
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_TERMINATE ){
+			newLC.setVisible(false);
+		}else{
+			newLC.setVisible(true);
+		}
 	}
 
 	public Contract getContract() {

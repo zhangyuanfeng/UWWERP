@@ -10,7 +10,7 @@ SELECT DISTINCT
    CONCAT(ROUND(buy_lt.count,2))  'BUYERLaytime',
    CONCAT(ROUND(sell_fd.count,2))  'SELLERFD',
    CONCAT(ROUND(sell_lt.count,2))  'SELLERLaytime',
-	disport.portname 'DISPORT'
+	disport.portname 'DISPORT', report_comment.key_comment
  FROM
 	contractresource
 INNER JOIN (
@@ -110,3 +110,5 @@ LEFT JOIN (select contractresource_id, avg(unit_price) AS count from contract_co
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.ci
 LEFT JOIN (select contractresource_id, sum(case when cost_type = 251 then amount else amount*-1 end) AS count from contract_cost
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.ci
+LEFT JOIN report_comment ON report_name = 'Vessel Laycan' AND 
+key_name = concat(contractresource.resource_ref,case when cpidTocsid.username is null then 'NoSale' else cpidTocsid.username end)

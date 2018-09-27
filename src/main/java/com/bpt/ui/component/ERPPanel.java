@@ -2,6 +2,7 @@ package com.bpt.ui.component;
 
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -38,7 +39,7 @@ public class ERPPanel extends VerticalLayout {
 		panelHeader.addStyleName("erp-card-header");
 		panelHeader.setWidth("100%");
 		panelStyle.addComponent(panelHeader);
-		phlabel = new Label("");
+		phlabel = new Label("",ContentMode.HTML);
 		phlabel.addStyleName("erp-fs-14 erp-pull-left");
 		phlabel.setWidth("");
 		panelHeader.addComponents(phlabel);
@@ -109,7 +110,7 @@ public class ERPPanel extends VerticalLayout {
 			panelHeader.setHeight("0");
 			panelHeader.addStyleName("erp-hidden");
 		} else {
-			phlabel.setValue(headerTitel);
+			phlabel.setValue(headerTitel);;
 		}
 	}
 

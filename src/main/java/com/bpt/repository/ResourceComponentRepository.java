@@ -36,7 +36,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 			PriceIndex priceComponent) ;
 	
 	public List<ResourceComponent> findByContractresourceAndComponentValueStage(Contractresource contractresource,
-			String componentValueStage) ;
+            String componentValueStage) ;
 	
 	@Query("select r FROM ResourceComponent r where r.contractresource = ?1 AND r.event = ?2 AND r.value > 0 order by r.priceComponent.componentType,r.priceComponent.sort ")
 	public List<ResourceComponent> findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(Contractresource contractresource,
@@ -66,10 +66,10 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public void deleteByContractresource(Contractresource resource);
 	
 	@Transactional
-	public void deleteByContractresourceAndComponentValueStage(Contractresource contractresource, String componentValueStage);
+	public void deleteByDisportDeclaration(DisportDeclaration dd);
 	
 	@Transactional
-	public void deleteByDisportDeclaration(DisportDeclaration dd);
+	public void deleteByContractresourceAndComponentValueStage(Contractresource contractresource, String componentValueStage);
 	
 	@Transactional
 	public void deleteByBl(Ladingbill bl);
@@ -91,7 +91,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.componentValueStage = ?2 and r.priceComponent.componentType=?3  order by r.priceComponent.sort")
-	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,String stage, Item componentType);
+    public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,String stage, Item componentType);
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1")
 	public List<ResourceComponent> findByContractresource(Contractresource contractresourcee);

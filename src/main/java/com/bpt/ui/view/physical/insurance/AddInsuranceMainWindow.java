@@ -180,7 +180,6 @@ public class AddInsuranceMainWindow extends Window {
 
 		Label fee = new Label(StringConstants.Fee);
 		feeValue = new TextField();
-		feeValue.setEnabled(false);
 
 		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateValue = new DateField();

@@ -16,6 +16,7 @@ import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
 import com.bpt.ui.view.report.Position.PositionView;
+import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
@@ -32,6 +33,7 @@ public enum ReportType {
 
 	//INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
 	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report"),
+	All_RESOURCE_VIEW("All Resource", AllResourceView.AllRESOURCE_VIEW, "All Resource Report"),
 	//WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report"),
 	//BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
 	//BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),

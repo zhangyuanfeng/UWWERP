@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
+  <process id="BPAmendConfirm" name="Confirm LC Amendment" isExecutable="true">
+    <startEvent id="startevent1" name="Start">
+      <extensionElements>
+        <activiti:formProperty id="eventType" name="eventType" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="eventId" name="eventId" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="eventAction" name="eventAction" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
+      </extensionElements>
+    </startEvent>
+    <userTask id="Approve" name="Biz Mgr Approve">
+      <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Amend]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="department">
+            <activiti:string><![CDATA[Business Department]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+      </extensionElements>
+    </userTask>
+    <endEvent id="endevent1" name="End">
+      <extensionElements>
+        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Amend Submitted]]></activiti:string>
+          </activiti:field>
+        </activiti:executionListener>
+      </extensionElements>
+    </endEvent>
+    <userTask id="Rejected" name="Rejected LC">
+      <extensionElements>
+        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Rejected]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+      </extensionElements>
+    </userTask>
+    <endEvent id="endevent2" name="End">
+      <extensionElements>
+        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Cancel]]></activiti:string>
+          </activiti:field>
+        </activiti:executionListener>
+      </extensionElements>
+    </endEvent>
+    <userTask id="Approve3" name="Fin Dept Mgr Approve">
+      <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="department">
+            <activiti:string><![CDATA[Finance Department]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="flow21" name="Submit" sourceRef="startevent1" targetRef="Approve">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${eventAction == 'Submit'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow22" name="Delete" sourceRef="startevent1" targetRef="endevent2">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${eventAction != 'Submit'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow23" name="Reject" sourceRef="Approve" targetRef="Rejected">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow24" name="Resubmit" sourceRef="Rejected" targetRef="Approve">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction == 'ReSubmit'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow28" name="Delete" sourceRef="Rejected" targetRef="endevent2">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction != 'ReSubmit'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow36" name="Approve" sourceRef="Approve3" targetRef="endevent1">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow38" name="Approve" sourceRef="Approve" targetRef="Approve3">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow40" name="Reject" sourceRef="Approve3" targetRef="Rejected">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction!= 'Approve'}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_BPAmendConfirm">
+    <bpmndi:BPMNPlane bpmnElement="BPAmendConfirm" id="BPMNPlane_BPAmendConfirm">
+      <bpmndi:BPMNShape bpmnElement="startevent1" id="BPMNShape_startevent1">
+        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="0.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Approve" id="BPMNShape_Approve">
+        <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="62.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
+        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="320.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
+        <omgdc:Bounds height="55.0" width="105.0" x="271.0" y="73.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
+        <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="0.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
+        <omgdc:Bounds height="70.0" width="105.0" x="120.0" y="190.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="flow21" id="BPMNEdge_flow21">
+        <omgdi:waypoint x="172.0" y="35.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="62.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="32.0" x="128.0" y="39.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow22" id="BPMNEdge_flow22">
+        <omgdi:waypoint x="190.0" y="17.0"></omgdi:waypoint>
+        <omgdi:waypoint x="306.0" y="17.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="30.0" x="220.0" y="21.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow23" id="BPMNEdge_flow23">
+        <omgdi:waypoint x="172.0" y="132.0"></omgdi:waypoint>
+        <omgdi:waypoint x="247.0" y="145.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="30.0" x="187.0" y="151.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow24" id="BPMNEdge_flow24">
+        <omgdi:waypoint x="323.0" y="73.0"></omgdi:waypoint>
+        <omgdi:waypoint x="250.0" y="63.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="97.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="44.0" x="286.0" y="47.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow28" id="BPMNEdge_flow28">
+        <omgdi:waypoint x="323.0" y="73.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="35.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="30.0" x="330.0" y="48.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow36" id="BPMNEdge_flow36">
+        <omgdi:waypoint x="172.0" y="260.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="320.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="42.0" x="123.0" y="274.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow38" id="BPMNEdge_flow38">
+        <omgdi:waypoint x="172.0" y="132.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="190.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="42.0" x="180.0" y="162.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow40" id="BPMNEdge_flow40">
+        <omgdi:waypoint x="225.0" y="225.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="225.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="30.0" x="249.0" y="230.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

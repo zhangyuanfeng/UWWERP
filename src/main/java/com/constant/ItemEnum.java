@@ -177,6 +177,7 @@ public class ItemEnum {
 	public Content CONTRACT_PAYMENT_TERM_TT = new Content("TT", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_LC = new Content("L/C", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_LC_TT = new Content("LC+TT", "Contract Payment Term");
+	public Content CONTRACT_PAYMENT_TERM_BANKLOAN = new Content("Bank Loan", "Contract Payment Term");
 
 	// payment term
 	public Content PAYMENT_TERM_TT = new Content("TT", "Payment Term");
@@ -282,6 +283,9 @@ public class ItemEnum {
 	public Content PROVISIONAL_PRICE = new Content("Provisional Price", "Price Formula Type");
 	public Content FINAL_PRICE = new Content("Final Price", "Price Formula Type");
 	public Content FREIGHT_PRICE = new Content("Freight Price", "Price Formula Type");
+	
+	//Trade Menthod
+	public Content TRADEMETHOD_OPEN = new Content("Trade Method","公开招标");
 	
 	@Autowired
 	private ItemService itemSvc;

@@ -11,7 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 
 @Repository
-public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer> {
+public interface PriceIndexLocalRepository extends CrudRepository<PriceIndex, Integer> {
 
 	public PriceIndex findById(Integer id);
 

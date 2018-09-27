@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.bpt.entity.BankAccount;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -345,6 +346,7 @@ public class FinIntegrationUtil {
 			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 				return resourceRef+"-"+vessel+":"+"TR";
 			}
+			return resourceRef+"-"+vessel+":"+cp.getPaymentTerm().getName();
 		}
 
 		throw new FinIntegrationDescriptionNotDefinedException();
@@ -439,7 +441,11 @@ public class FinIntegrationUtil {
 			supplierCp = "CSN";
 		}
 		
-		String productOrigin = commodityService.findById(cc.getContractresource().getCommodityId()).getCountry().getName();
+		String productOrigin = "";
+		Commodity commodity = commodityService.findById(cc.getContractresource().getCommodityId());
+		if(commodity!=null && commodity.getCountry()!=null){
+			productOrigin = commodityService.findById(cc.getContractresource().getCommodityId()).getCountry().getName();
+		}
 		
 		if(incoterm.equalsIgnoreCase("FOB")){ // freight invoices may be come under CFR. But it will be considered as commodity cost
 			if(cc.getCostType().getItemGroup().getGroupName().equalsIgnoreCase("Commodity Cost Type")){

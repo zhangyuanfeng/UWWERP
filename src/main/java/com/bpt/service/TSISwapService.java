@@ -27,20 +27,20 @@ public class TSISwapService {
 			return null;
 		}
 		
-		TSISwap tmp = tsiSwapRepository.findByDate(tsiSwap.getDate());
-
-		if (tmp != null) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			
-			String tmpDate = sdf.format(tmp.getDate());
-			String date = sdf.format(tsiSwap.getDate());
-			if (date.compareTo(tmpDate) >= 0) {
-				tsiSwap.setId(tmp.getId());
-			} else {
-				return tmp;
-			}
-		}
-		
+//		TSISwap tmp = tsiSwapRepository.findByDate(tsiSwap.getDate());
+//
+//		if (tmp != null) {
+//			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+//			
+//			String tmpDate = sdf.format(tmp.getDate());
+//			String date = sdf.format(tsiSwap.getDate());
+//			if (date.compareTo(tmpDate) >= 0) {
+//				tsiSwap.setId(tmp.getId());
+//			} else {
+//				return tmp;
+//			}
+//		}
+//		
 		return tsiSwapRepository.save(tsiSwap);
 	}
 

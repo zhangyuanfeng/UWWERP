@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Commodity;
@@ -42,98 +41,105 @@ public class ResourceComponentService {
 	@Autowired
 	private BLMappingService blMappingService;
 	@Autowired
-	private CommodityTypicalValueService commodityTypicalValueService;
-	@Autowired
 	private PriceIndexService priceComponentService;
-
+	@Autowired
+	private CommodityTypicalValueService commodityTypicalValueService;
+	
 	// 更新资源的合同指标
-	// 不要@Transactional
-	public void updateContractValueResourceComponentByContractresource(Contractresource contractresource) {
-		// 合同指标阶段
-		String componentValueStage = "Contract Value";
-
-		// 先删除指定资源原有的合同指标值
-		resourceComponentRepository.deleteByContractresourceAndComponentValueStage(contractresource,
-				componentValueStage);
-
-		// 再为指定资源新增指定指标值
-		List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
-				.findByCommodityId(contractresource.getCommodityId());
-
-		// 合同创建事件
-		ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(
-				contractresource.getContract(), ItemEnum.getInstance().CONTRACT_CREATE.getItem());
-
-		BigDecimal waterValue = new BigDecimal("0");
-		// 设置一些基本资源指标
-		for (CommodityTypicalValue typicalValue : typicalValueList) {
-			ResourceComponent resourcecomponent = new ResourceComponent();
-			resourcecomponent.setContractresource(contractresource);
-			resourcecomponent.setEvent(contractShipEvent);
-			resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
-			if (typicalValue.getStandardValue() != null && NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
-				resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
-			if (typicalValue.getMaxValue() != null && NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
-				resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
-			if (typicalValue.getMinValue() != null && NumberUtils.isFloatNumber(typicalValue.getMinValue()))
-				resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
-			resourcecomponent.setComponentValueStage(componentValueStage);
-			save(resourcecomponent);
-			if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
-				waterValue = new BigDecimal(typicalValue.getStandardValue());
-			}
-		}
-
-		BigDecimal dmtValue = new BigDecimal("0");
-		BigDecimal wmtValue = new BigDecimal("0");
-		// 根据unit确定输入的量是干吨还是湿吨量
-		if (contractresource.getUint().getName().equals("DMT")) {
-			// 干吨
-			dmtValue = contractresource.getQuantity();
-			// 反算湿吨
-			wmtValue = dmtValue.multiply(new BigDecimal("100")).divide((new BigDecimal("100").subtract(waterValue)), 3,
-					RoundingMode.HALF_UP);
-		} else {
-			// 湿吨
-			wmtValue = contractresource.getQuantity();
-			// 干吨
-			dmtValue = wmtValue.multiply(new BigDecimal("100").subtract(waterValue)).divide(new BigDecimal("100"), 3,
-					RoundingMode.HALF_UP);
-		}
-
-		PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
-		PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
-
-		// 独立设置资源的干吨指标
-		ResourceComponent resourcecomponentDMT = new ResourceComponent();
-		resourcecomponentDMT.setContractresource(contractresource);
-		resourcecomponentDMT.setEvent(contractShipEvent);
-		resourcecomponentDMT.setPriceComponent(DMT);
-		resourcecomponentDMT.setValue(dmtValue);
-		resourcecomponentDMT
-				.setMaxValue(dmtValue.multiply(new BigDecimal("100").add(contractresource.getTolerancePlus()))
-						.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
-		resourcecomponentDMT
-				.setMinValue(dmtValue.multiply(new BigDecimal("100").subtract(contractresource.getToleranceMinus()))
-						.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
-		resourcecomponentDMT.setComponentValueStage(componentValueStage);
-		save(resourcecomponentDMT);
-
-		// 独立设置资源的湿吨指标
-		ResourceComponent resourcecomponentWMT = new ResourceComponent();
-		resourcecomponentWMT.setContractresource(contractresource);
-		resourcecomponentWMT.setEvent(contractShipEvent);
-		resourcecomponentWMT.setPriceComponent(WMT);
-		resourcecomponentWMT.setValue(wmtValue);
-		resourcecomponentWMT.setComponentValueStage(componentValueStage);
-		resourcecomponentWMT
-				.setMaxValue(wmtValue.multiply(new BigDecimal("100").add(contractresource.getTolerancePlus()))
-						.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
-		resourcecomponentWMT
-				.setMinValue(wmtValue.multiply(new BigDecimal("100").subtract(contractresource.getToleranceMinus()))
-						.divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
-		save(resourcecomponentWMT);
-	}
+    // 不要@Transactional
+    public void updateContractValueResourceComponentByContractresource(Contractresource contractresource) {
+        // 合同指标阶段
+        String componentValueStage = "Contract Value";
+ 
+        // 先删除指定资源原有的合同指标值
+        resourceComponentRepository.deleteByContractresourceAndComponentValueStage(contractresource,
+                componentValueStage);
+        
+        initContractParament(contractresource);
+    }
+    
+    public void initContractParament(Contractresource contractresource) {
+        // 合同指标阶段
+        String componentValueStage = "Contract Value";
+        
+        // 再为指定资源新增指定指标值
+        List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
+                .findByCommodityId(contractresource.getCommodityId());
+ 
+        // 合同创建事件
+        ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(
+                contractresource.getContract(), ItemEnum.getInstance().CONTRACT_CREATE.getItem());
+ 
+        BigDecimal waterValue = new BigDecimal("0");
+        // 设置一些基本资源指标
+        for (CommodityTypicalValue typicalValue : typicalValueList) {
+            ResourceComponent resourcecomponent = new ResourceComponent();
+            resourcecomponent.setContractresource(contractresource);
+            resourcecomponent.setEvent(contractShipEvent);
+            resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
+            if (typicalValue.getStandardValue() != null && NumberUtils.isFloatNumber(typicalValue.getStandardValue()))
+                resourcecomponent.setValue(new BigDecimal(typicalValue.getStandardValue()));
+            if (typicalValue.getMaxValue() != null && NumberUtils.isFloatNumber(typicalValue.getMaxValue()))
+                resourcecomponent.setMaxValue(new BigDecimal(typicalValue.getMaxValue()));
+            if (typicalValue.getMinValue() != null && NumberUtils.isFloatNumber(typicalValue.getMinValue()))
+                resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
+            resourcecomponent.setComponentValueStage(componentValueStage);
+            save(resourcecomponent);
+            if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
+                waterValue = new BigDecimal(typicalValue.getStandardValue());
+            }
+        }
+ 
+        BigDecimal dmtValue = new BigDecimal("0");
+        BigDecimal wmtValue = new BigDecimal("0");
+        // 根据unit确定输入的量是干吨还是湿吨量
+        if (contractresource.getUint().getName().equals("DMT")) {
+            // 干吨
+            dmtValue = contractresource.getQuantity();
+            // 反算湿吨
+            wmtValue = dmtValue.multiply(new BigDecimal("100")).divide((new BigDecimal("100").subtract(waterValue)), 3,
+                    RoundingMode.HALF_UP);
+        } else {
+            // 湿吨
+            wmtValue = contractresource.getQuantity();
+            // 干吨
+            dmtValue = wmtValue.multiply(new BigDecimal("100").subtract(waterValue)).divide(new BigDecimal("100"), 3,
+                    RoundingMode.HALF_UP);
+        }
+ 
+        PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+        PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+ 
+        // 独立设置资源的干吨指标
+        ResourceComponent resourcecomponentDMT = new ResourceComponent();
+        resourcecomponentDMT.setContractresource(contractresource);
+        resourcecomponentDMT.setEvent(contractShipEvent);
+        resourcecomponentDMT.setPriceComponent(DMT);
+        resourcecomponentDMT.setValue(dmtValue);
+        resourcecomponentDMT
+                .setMaxValue(dmtValue.multiply(new BigDecimal("100").add(contractresource.getTolerancePlus()))
+                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+        resourcecomponentDMT
+                .setMinValue(dmtValue.multiply(new BigDecimal("100").subtract(contractresource.getToleranceMinus()))
+                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+        resourcecomponentDMT.setComponentValueStage(componentValueStage);
+        save(resourcecomponentDMT);
+ 
+        // 独立设置资源的湿吨指标
+        ResourceComponent resourcecomponentWMT = new ResourceComponent();
+        resourcecomponentWMT.setContractresource(contractresource);
+        resourcecomponentWMT.setEvent(contractShipEvent);
+        resourcecomponentWMT.setPriceComponent(WMT);
+        resourcecomponentWMT.setValue(wmtValue);
+        resourcecomponentWMT.setComponentValueStage(componentValueStage);
+        resourcecomponentWMT
+                .setMaxValue(wmtValue.multiply(new BigDecimal("100").add(contractresource.getTolerancePlus()))
+                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+        resourcecomponentWMT
+                .setMinValue(wmtValue.multiply(new BigDecimal("100").subtract(contractresource.getToleranceMinus()))
+                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+        save(resourcecomponentWMT);
+    }
 
 	public ResourceComponent findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return resourceComponentRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
@@ -146,19 +152,22 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event) {
 		return resourceComponentRepository.findByContractresourceAndEvent(contractresource, event);
-//		return resourceComponentRepository
-//				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
-
+	
 	public List<ResourceComponent> findNonZeroByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event) {
 		return resourceComponentRepository
 				.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
-	
+
 	public List<ResourceComponent> findByContractresourceAndPriceIndex(Contractresource contractresource,
 			PriceIndex priceComponent) {
 		return resourceComponentRepository.findByContractresourceAndPriceComponent(contractresource, priceComponent);
+	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentValueStage(Contractresource contractresource,
+            String componentValueStage) {
+		return resourceComponentRepository.findByContractresourceAndComponentValueStage(contractresource,componentValueStage);
 	}
 
 	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(
@@ -167,21 +176,11 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclaration(contractresource,
 				event, bl, disportDeclaration);
 	}
-	
-	public List<ResourceComponent> findByContractresourceAndComponentValueStage(Contractresource contractresource,
-			String componentValueStage) {
-		return resourceComponentRepository.findByContractresourceAndComponentValueStage(contractresource, componentValueStage);
-	}
-	
-	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,
-			String componentValueStage,Item componentType) {
-		return resourceComponentRepository.findByContractresourceAndComponentValueStageAndComponentType(contractresource, componentValueStage,componentType);
-	}
 
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent) {
-		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource.getId(),
-				event.getId(), priceComponent.getId());
+		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource.getId(), event.getId(),
+				priceComponent.getId());
 	}
 
 	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,
@@ -227,9 +226,8 @@ public class ResourceComponentService {
 		return resourceComponentRepository.QueryDistinctComponetNameByContractresource(contractresource);
 	}
 
-	@Transactional
-	public ResourceComponent save(ResourceComponent resourceComponent) {
-		return resourceComponentRepository.save(resourceComponent);
+	public ResourceComponent save(ResourceComponent contract) {
+		return resourceComponentRepository.save(contract);
 	}
 
 	public void delete(ResourceComponent contract) {
@@ -239,7 +237,7 @@ public class ResourceComponentService {
 	public void deleteByContractresource(Contractresource contractresource) {
 		resourceComponentRepository.deleteByContractresource(contractresource);
 	}
-
+	
 	public void deleteByDisportDeclaration(DisportDeclaration dd) {
 		resourceComponentRepository.deleteByDisportDeclaration(dd);
 	}
@@ -318,6 +316,10 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
 
+	public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,String stage, Item componentType){
+		return resourceComponentRepository.findByContractresourceAndComponentValueStageAndComponentType(contractresource, stage, componentType);
+	}
+	
 	public List<ResourceComponent> findByDisportDeclaration(DisportDeclaration dd) {
 		return resourceComponentRepository.findByDisportDeclaration(dd);
 	}

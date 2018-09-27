@@ -1,9 +1,12 @@
 package com.bpt.ui.view.physical.Contract.Insurance;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -47,6 +50,7 @@ import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
@@ -61,8 +65,8 @@ public class AddInsuranceWindow extends Window {
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private DateField issueDateValue;
 	private ErpComboBox companyValue;
-	private ComboBox resourceCostValue;
-	private BeanItemContainer<ContractCostVo> resourceCostContainer;
+	private OptionGroup resourceInvoiceValue;
+	private BeanItemContainer<ContractInvoice> resourceInvoiceContainer;
 	private TextField insuranceCostValue;
 	// private BeanItemContainer<ContractCostVo> insuranceCostContainer;
 	private TextField ratioValue;
@@ -78,7 +82,6 @@ public class AddInsuranceWindow extends Window {
 	private ContractCostService contractCostService;
 	private ContractInvoiceService contractInvoiceService;
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-
 	private Contract contract;
 
 	private Insurance insurance;
@@ -131,13 +134,14 @@ public class AddInsuranceWindow extends Window {
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
 
-		Label resourceCost = new Label(StringConstants.Resource_Cost);
-		resourceCostValue = new ComboBox();
-		resourceCostContainer = new BeanItemContainer<ContractCostVo>(ContractCostVo.class);
-		resourceCostValue.setContainerDataSource(resourceCostContainer);
-		resourceCostValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		resourceCostValue.setItemCaptionPropertyId("desc");
-		resourceCostValue.setNullSelectionAllowed(false);
+		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
+		resourceInvoiceValue = new OptionGroup();
+		resourceInvoiceContainer = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
+		resourceInvoiceValue.setContainerDataSource(resourceInvoiceContainer);
+		resourceInvoiceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		resourceInvoiceValue.setItemCaptionPropertyId("invoiceRef");
+		resourceInvoiceValue.setNullSelectionAllowed(false);
+		resourceInvoiceValue.setMultiSelect(true);
 
 		Label insuranceCost = new Label("Insurance Cost");
 		insuranceCostValue = new TextField();
@@ -183,8 +187,8 @@ public class AddInsuranceWindow extends Window {
 		gridLayout.addComponent(issueDateValue, 1, 2);
 		gridLayout.addComponent(company, 0, 3);
 		gridLayout.addComponent(companyValue, 1, 3);
-		gridLayout.addComponent(resourceCost, 0, 4);
-		gridLayout.addComponent(resourceCostValue, 1, 4);
+		gridLayout.addComponent(resourceInvoice, 0, 4);
+		gridLayout.addComponent(resourceInvoiceValue, 1, 4);
 		gridLayout.addComponent(ratio, 0, 5);
 		gridLayout.addComponent(ratioLayout, 1, 5);
 		gridLayout.addComponent(insuranceCost, 0, 6);
@@ -213,12 +217,25 @@ public class AddInsuranceWindow extends Window {
 	}
 
 	private void initEvent() {
-		resourceCostValue.addValueChangeListener(e -> {
+		resourceInvoiceValue.addValueChangeListener(e -> {
 			insuranceCostValue.setValue(calculateFee());
 		});
 
 		insuranceCostValue.addValueChangeListener(e->{
 			feeValue.setValue(calculateFee());
+		});
+		
+		resourceValue.addValueChangeListener(e -> {
+			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
+
+			resourceInvoiceContainer.removeAllItems();
+			resourceInvoiceContainer.addAll(contractInvoiceList);
+
+			if (ObjectUtils.isEmpty(contractInvoiceList)) {
+				submit.setEnabled(false);
+			} else {
+				submit.setEnabled(true);
+			}
 		});
 		
 		ratioValue.addValueChangeListener(e -> {
@@ -271,12 +288,6 @@ public class AddInsuranceWindow extends Window {
 			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
 			insurance.setCompany((Company) companyValue.getValue());
-			if (resourceCostValue.getValue() != null) {
-				ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-				insurance.setInsuranceCost(cost.getEntity());
-			}
-			// insurance.setInsuranceCost((ContractCost)
-			// insuranceCostValue.getValue());
 			insurance.setRatio(
 					ratioValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(ratioValue.getValue()));
 			insurance.setFee(feeValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(feeValue.getValue()));
@@ -314,52 +325,40 @@ public class AddInsuranceWindow extends Window {
 		return true;
 	}
 	
-	private String calculateCost() {
-		String fee_s = "0";
-
-		if (resourceCostValue.getValue() != null) {
-			ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-			BigDecimal amount_bd = new BigDecimal(0);
-			if (cost.getEntity().getAmount().compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = cost.getEntity().getAmount();
-			} else {
-				return "0";
-			}
-
-			BigDecimal ratio_bd = new BigDecimal(0);
-			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {
-				ratio_bd = new BigDecimal(ratioValue.getValue());
-			} else {
-				return "0";
-			}
-
-			// Cost Amount * ratio% * 1.1
-			fee_s = amount_bd.toString();
-		}
-
-		return fee_s;
-	}
-
 	private String calculateFee() {
-		String fee_s = "0";
+		String fee_s = "0.0";
 
-		if (insuranceCostValue.getValue() != null) {
-			String insuranceCost = insuranceCostValue.getValue();
-			if(!NumberUtils.isFloatNumber(insuranceCost)){
-				return "0";
+		if (resourceInvoiceValue.getValue() != null) {
+			List<ContractInvoice> invoiceList = new Vector();
+			invoiceList.addAll((Collection) resourceInvoiceValue.getValue());
+			BigDecimal amount_bd = new BigDecimal(0);
+			for(ContractInvoice invoice:invoiceList){
+				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
+				for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
+					ContractCost cost = invoiceDetail.getContractCost();
+					if(cost.getCostType().getItemGroup().getId().intValue() == 44){
+						if(cost.getPaymentRole().getId().intValue() == ItemConstants.ITEM_COST_AR){
+							amount_bd = amount_bd.add(cost.getAmount());
+						}else{
+							amount_bd = amount_bd.subtract(cost.getAmount());
+						}
+					}
+				}
 			}
-			BigDecimal amount_bd = new BigDecimal(insuranceCost);
 
 			BigDecimal ratio_bd = new BigDecimal(0);
 			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {
 				ratio_bd = new BigDecimal(ratioValue.getValue());
 			} else {
-				return "0";
+				return "0.0";
 			}
 
-			// Cost Amount * ratio% * 1.1
-			fee_s = amount_bd.multiply(ratio_bd).multiply(new BigDecimal(1.1))
-					.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).toString();
+			// Invoice Amount * ratio% * 1.1
+			BigDecimal fee = amount_bd.multiply(ratio_bd).multiply(new BigDecimal(1.1))
+					.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			
+			DecimalFormat df = new DecimalFormat("###############0.0####");
+			fee_s = df.format(fee);
 		}
 
 		return fee_s;
@@ -369,9 +368,7 @@ public class AddInsuranceWindow extends Window {
 		this.contract = contract;
 
 		resourceContainer.removeAllItems();
-		resourceContainer.addAll(contractresourceService.findByContractWithoutInsurance(contract));
-
-		initCostCombox();
+		resourceContainer.addAll(contractresourceService.findByContract(contract));
 
 		Item item = itemService.findById(ItemConstants.ITEM_INSURANCE_DRAFT);// new
 																				// Item();
@@ -381,30 +378,6 @@ public class AddInsuranceWindow extends Window {
 		feeValue.setValue(calculateFee());
 	}
 
-	private void initCostCombox() {
-		List<ContractCostVo> contractCostVoList = new ArrayList<ContractCostVo>();
-
-		ItemGroup costTypeGroup = new ItemGroup();
-		costTypeGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
-
-		// 查询的是Comodity Cost
-		List<ContractCost> contractCostList = contractCostService.findByContractAndCostTypeItemGroup(contract,
-				costTypeGroup);
-		if (!ObjectUtils.isEmpty(contractCostList)) {
-			for (ContractCost tmp : contractCostList) {
-				
-				//如果为空不处理
-				if (tmp.getDetail() == null || tmp.getDetail().isEmpty()) {
-					continue;
-				}
-
-				contractCostVoList.add(new ContractCostVo(tmp));
-			}
-		}
-
-		resourceCostContainer.removeAllItems();
-		resourceCostContainer.addAll(contractCostVoList);
-	}
 
 	public void initEditData(Insurance insurance, Contract contract) {
 		this.insurance = insurance;
@@ -413,13 +386,10 @@ public class AddInsuranceWindow extends Window {
 		resourceContainer.removeAllItems();
 		resourceContainer.addAll(contractresourceService.findByContract(contract));
 
-		initCostCombox();
-
 		insuranceRefValue.setValue(insurance.getInsuranceRef());
 		resourceValue.setValue(insurance.getResource());
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
-		resourceCostValue.setValue(new ContractCostVo(insurance.getInsuranceCost()));
 		ratioValue.setValue(NumberUtils.bigDecimalToString(insurance.getRatio()));
 		feeValue.setValue(NumberUtils.bigDecimalToString(insurance.getFee()));
 		paymentDateValue.setValue(insurance.getPaymentDate());

@@ -61,7 +61,7 @@ public class InvPostingEntryService {
 	private final Logger logger = LoggerFactory.getLogger(InvPostingEntryService.class);
 	
 	private String getSql(Date startDate, Date endDate,List<InvPostingEntry> list, Integer ... statusIds) {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		String action = " ";
 		String statusCond = " ";
 		
@@ -147,8 +147,8 @@ public class InvPostingEntryService {
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+
 			"join contract_cost cc on cc.id = cid.cost_id "+
-			"join contractresource cr on cr.id = cc.contractresource_id "+
-			"join contract contract on contract.id = cr.contract_id "+
+			"left join contractresource cr on cr.id = cc.contractresource_id "+
+			"join contract contract on contract.id = cc.contract_id "+
 			"join item s on s.id = ci.invoice_status_id "+statusCond+
 			"join item_group ig on s.group_id = ig.id and ig.group_name = 'Invoice Status' "+
 			"left join resource_component rc on rc.contractresource_id = cr.id and rc.component_value_stage = cc.quantity_period_name and rc.component_id = "+PriceIndexEnum.getInstance().DMT.getId()+" "+
@@ -158,7 +158,7 @@ public class InvPostingEntryService {
 //			"left join ship on ship.id = cse.vessel_id "+
 			"left join ship on ship.id = vn.vessel_id "+
 
-			"group by ci.id,cr.resource_ref,contract.role_id,ship.name "+
+			"group by ci.id,contract.role_id,ship.name "+
 			") res_ref on res_ref.id = ci.id  "+
 			"join company c on c.id = ci.counterparty_id "+
 			"join item ccy on ccy.id = ci.currency "+

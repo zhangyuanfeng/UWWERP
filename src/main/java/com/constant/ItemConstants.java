@@ -286,6 +286,8 @@ public class ItemConstants {
 	public static final int PRICE_INDEX_Moisture = 9;
 
 	public static final int PRICE_INDEX_MT = 15;
+	
+	public static final int PRICE_INDEX_FE = 2;
 
 	// 贸易公司
 	public static final int ITEM_TRADER = 10;
@@ -398,6 +400,10 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_TT = 11;
 
 	public static final int ITEM_PAYMENT_LC = 12;
+	
+	public static final int ITEM_PAYMENTTERM_TT = 354;
+	
+	public static final int ITEM_PAYMENTTERM_BANKLOAN = 528;
 
 	public static final int COMPANY_PSU = 1;
 
@@ -490,4 +496,6 @@ public class ItemConstants {
 	public static final int FOREDER_MARKET_ELEMENT = 360;
 	
 	public static final int ITEM_GROUP_TRADEMETHOD = 83;
+	
+	public static final int ITEM_TRADEMETHOD_OPENBID =491 ;
 }

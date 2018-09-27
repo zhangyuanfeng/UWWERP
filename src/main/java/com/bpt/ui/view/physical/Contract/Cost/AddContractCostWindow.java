@@ -164,9 +164,9 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(CostCenter, 0, 0);
 
 		costCenterValue = new ComboBox();
-		costCenterValue.setRequired(true);
-		costCenterValue.setRequiredError("Cost Center can not be null.");
-		costCenterValue.setNullSelectionAllowed(false);
+//		costCenterValue.setRequired(true);
+//		costCenterValue.setRequiredError("Cost Center can not be null.");
+//		costCenterValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(costCenterValue, 1, 0);
 
 		costCenterValue.addValueChangeListener(e -> {

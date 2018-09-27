@@ -29,7 +29,7 @@
 		<vaadin.version>8.5.1</vaadin.version>
 
 		<!-- 对于Vaadin8仍然可以使用7版本的widgetset编译器 -->
-		<vaadin.plugin.version>7.7.3</vaadin.plugin.version>
+		<vaadin.plugin.version>8.5.1</vaadin.plugin.version>
 	</properties>
 
 	<repositories>
@@ -66,6 +66,12 @@
 					<artifactId>vaadin-client-compiled</artifactId>
 				</exclusion>
 			</exclusions>
+		</dependency>
+		
+		<dependency>
+   			 <groupId>com.vaadin</groupId>
+    		<artifactId>vaadin-client</artifactId>
+    		<scope>provided</scope>
 		</dependency>
 
 		<dependency>

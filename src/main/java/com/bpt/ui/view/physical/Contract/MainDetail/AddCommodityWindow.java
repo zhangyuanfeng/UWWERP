@@ -26,6 +26,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
@@ -2018,6 +2019,12 @@ public class AddCommodityWindow extends Window {
 					resourceItem.setDemurrageRate(contractShipmentEvent.getDemurrageRate().toString());
 				contractresourceService.save(resourceItem);
 			}
+		}
+		
+		List<ResourceComponent> componentlist = resourceComponentService.findByContractresourceAndComponentValueStage(resourceItem, "Contract Value");
+		
+		if(componentlist.size() < 1){
+			resourceComponentService.initContractParament(resourceItem);
 		}
 
 		commitAfter();

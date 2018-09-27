@@ -40,6 +40,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
@@ -116,6 +117,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private FtpService ftpService;
+	@Autowired
+	private BLDDMappingService bLDDMappingService;
 
 	// 上传
 	private Upload upload;
@@ -633,13 +636,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 
 	private boolean checkLadingbill(Ladingbill ladingbill) {
-		if (ladingbill.getStatus() != null) {
-			if (ladingbill.getStatus() == 277)
-				return false;
-			else
-				return true;
-		}
-		if (ladingbill.getId() == null || bLMappingService.findByParentBL(ladingbill).size() == 0)
+		if (ladingbill.getId() == null || (bLMappingService.findByParentBL(ladingbill).size() == 0&&bLDDMappingService.findByBl(ladingbill).size()==0))
 			return true;
 		return false;
 	}

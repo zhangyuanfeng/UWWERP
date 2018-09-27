@@ -2047,12 +2047,12 @@ public class ContractApproveView extends CustomComponent {
 		// Panel的标题
 		if (isSell) {
 			if (resource.getCounterpartyResource() != null) {
-				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
+				caption = "Ref:" + resource.getCounterpartyResource().getResourceRef()+" "+resource.getShipName();
 			}else {
-				caption = "Resource Id:" + resource.getResourceRef();
+				caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
 			}
 		} else {
-			caption = "Resource Id:" + resource.getResourceRef();
+			caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
 		}
 		return caption;
 	}

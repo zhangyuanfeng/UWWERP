@@ -276,12 +276,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("ciq_s", BigDecimal.class.getName());
 		tabsMap.put("ciq_h2o", BigDecimal.class.getName());
 		tabsMap.put("import_MTD", BigDecimal.class.getName());
+		tabsMap.put("import_MTD_RMB", BigDecimal.class.getName());
 		tabsMap.put("export_MTD", BigDecimal.class.getName());
 		tabsMap.put("resouce_month", String.class.getName());
 		tabsMap.put("import_final_amount", BigDecimal.class.getName());
 		tabsMap.put("export_amount", BigDecimal.class.getName());
 		tabsMap.put("import_ops", String.class.getName());
 		tabsMap.put("export_ops", String.class.getName());
+		tabsMap.put("trader", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -317,18 +319,20 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("ciq_s", "CIQ S");
 		headerEndatas.put("ciq_h2o", "CIQ H2O");
 		headerEndatas.put("import_MTD", "Import MTD Price");
+		headerEndatas.put("import_MTD_RMB", "进口人民币");
 		headerEndatas.put("export_MTD", "Export MTD Price");
 		headerEndatas.put("resouce_month", "资源月份");
 		headerEndatas.put("import_final_amount", "Import Invoice Amount");
 		headerEndatas.put("export_amount", "Export Invoice Amount");
 		headerEndatas.put("import_ops", "进口操作员");
 		headerEndatas.put("export_ops", "出口操作员");
+		headerEndatas.put("trader", "交易员");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
-			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount");
+			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
@@ -377,14 +381,20 @@ public class ResourceView extends CustomComponent implements BaseView {
 		for (Map<String, Object> dMap : datas) {		
 			// 遍历元素数据
 			for (Map<String, Object> eMap : elementDatas) {
-				if (dMap.get("ID").equals(eMap.get("ID"))) {
 					if (dMap.get("ID").equals(eMap.get("ID"))) {
 						if (eMap.get("CODE") != null && eMap.get("VALUE")!=null) {
 							dMap.put(eMap.get("CODE").toString(), new BigDecimal(eMap.get("VALUE").toString()));
 							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+							if(eMap.get("CODE").toString().equals("Moisture")){
+								BigDecimal water = new BigDecimal(eMap.get("VALUE").toString());
+								if(dMap.get("rmb_import")!=null){
+									BigDecimal rmb_import = new BigDecimal(dMap.get("rmb_import").toString());
+									BigDecimal import_MTD_RMB = rmb_import.multiply(new BigDecimal(100).subtract(water)).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).add(new BigDecimal(30));
+									dMap.put("import_MTD_RMB",import_MTD_RMB);
+								}
+							}
 						}
 					}
-				}
 			}
 			
 			BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY").toString());

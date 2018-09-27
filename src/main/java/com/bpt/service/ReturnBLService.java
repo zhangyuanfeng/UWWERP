@@ -21,7 +21,7 @@ public class ReturnBLService {
 		String sql = "SELECT " +
 				"	d.id as disportDeclarationId, " +
 				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
-				"	CASE WHEN nor_now_days <= 28 THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Due Soon' ELSE 'Expired' END AS oblStatus, " +
+				"	CASE WHEN nor_now_days <= 28 OR nor_now_days is null THEN 'Pending' WHEN nor_now_days <= 40 THEN 'Due Soon' ELSE 'Expired' END AS oblStatus, " +
 				"	cc.company_name AS counterparty, ROUND(nor_now_days,0) as pendingDay, " +
 				"	icc.company_name AS import_counterparty, " +
 				"	ve.nor_date AS norDate, " +
@@ -30,7 +30,7 @@ public class ReturnBLService {
 				"	d.quantity AS loadingQuantity, " +
 				"	d.memo AS disportDeclarationMemo " +
 				"FROM disport_declaration d " +
-				"LEFT JOIN contractresource r ON r.id = d.resource_id " +
+				"LEFT JOIN contractresource r ON r.id =  d.resource_id " +
 				"LEFT JOIN contract c ON c.id = r.contract_id " +
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +
 				"LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
@@ -46,7 +46,7 @@ public class ReturnBLService {
 				"	FROM contract_shipment_event " +
 				"	WHERE subevent_type = 211  " +
 				"	GROUP BY contractresource_id " +
-				")ve ON ve.contractresource_id = r.id " +
+				")ve ON ve.contractresource_id = cr.id " +
 				"LEFT JOIN ( " +
 				"	SELECT " +
 				"		m.dd_id, " +

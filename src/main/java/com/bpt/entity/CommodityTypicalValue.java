@@ -93,8 +93,6 @@ public class CommodityTypicalValue implements Serializable, BaseEntity {
 		this.minValue = minValue;
 	}
 	
-	
-
 	public Integer getSort() {
 		return sort;
 	}

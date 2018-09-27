@@ -41,6 +41,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.TradeRecord;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
 import com.bpt.service.CommodityService;
@@ -56,6 +57,7 @@ import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.service.TradeRecordService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
@@ -156,6 +158,7 @@ public class IntentionDetailView extends CustomComponent {
 	private Label profitCenterLabel;
 	private Button submitBtn;
 	private Button postBtn;
+	private ConfirmButton sendTradeBtn;
 	private ConfirmButton cancelBtn;
 	private ConfirmButton deleteBtn;
 	private ConfirmButton cancelPost;
@@ -173,6 +176,9 @@ public class IntentionDetailView extends CustomComponent {
 
 	private PriceIndexService priceComponentService;
 
+	@Autowired
+	private TradeRecordService tradeRecordService;
+	
 	private Button generateBtn;
 
 	private Button commAdd;
@@ -304,6 +310,70 @@ public class IntentionDetailView extends CustomComponent {
 			} else {
 				NotificationUtil.error("Team Leader has approval this offer. Can't cancel the approval loop.");
 			}
+		});
+		
+		sendTradeBtn.addClickListener(e->{
+			TradeRecord tradeRecord = new TradeRecord();
+			
+			List<Contractresource> commodityList = contractresourceService.findByContract(contract);
+			
+			// 先判断是否有资源
+			if (commodityList.size()== 0) {
+				// 提示当前意向下没有资源, 不可post
+				NotificationUtil.error("No resources under current intent, cannot send to USD Trade Info");
+				return;
+			}
+			
+			String priceShort = "";
+			String qty = "";
+			String fe = "";
+			String commodityName = "";
+			String comment = "";
+			
+			Contractresource resource = commodityList.get(0);
+			
+			priceShort = resource.getPriceDetail();
+			qty = resource.getQuantity().toString();
+			comment = resource.getResourceRef();
+			Commodity commodityOne = commodityService.findById(resource.getCommodityId());
+			tradeRecord.setCommodityId(commodityOne.getId());
+			PriceIndex priceIndex = new PriceIndex();
+			priceIndex.setId(ItemConstants.PRICE_INDEX_FE);
+			if(commodityOne!=null){
+				commodityName = commodityOne.getCnName();
+				CommodityTypicalValue typicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(commodityOne, priceIndex);
+				if(typicalValue!=null)
+					fe = typicalValue.getStandardValue();
+			}
+
+			if(commodityList.size()> 1){
+				Contractresource resourceTwo = commodityList.get(1);
+				priceShort = priceShort + "/" + resourceTwo.getPriceDetail();
+				qty = qty + "/" + resourceTwo.getQuantity().toString();		
+				comment = comment + "/" + resourceTwo.getResourceRef();
+				Commodity commodityTwo = commodityService.findById(resourceTwo.getCommodityId());
+				tradeRecord.setSecondCommodity(commodityTwo.getId());
+				commodityName = commodityName + "/" + commodityTwo.getCnName();
+				CommodityTypicalValue typicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(commodityTwo, priceIndex);
+				if(typicalValue!=null)
+					fe = fe + "/" + typicalValue.getStandardValue();
+			}
+
+			Item tradeMethod = new Item();
+			tradeMethod.setId(ItemConstants.ITEM_TRADEMETHOD_OPENBID);
+			tradeRecord.setTradeMethod(tradeMethod);
+			tradeRecord.setTradeDate(contract.getOfferDate());
+			tradeRecord.setPriceShort(priceShort);
+			tradeRecord.setQty(qty);
+			tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem());
+			tradeRecord.setFe(fe);
+			tradeRecord.setLaycanStart(resource.getLaycanStartDate());
+			tradeRecord.setLaycanEnd(resource.getLaycanEndDate());
+			tradeRecord.setCommodityName(commodityName);
+			tradeRecord.setComment(comment);
+			tradeRecordService.save(tradeRecord);
+			
+			buildBtn();
 		});
 
 		// 审批
@@ -463,6 +533,9 @@ public class IntentionDetailView extends CustomComponent {
 
 		deleteBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		deleteBtn.addStyleName("erp-btn erp-primary");
+		
+		sendTradeBtn = new ConfirmButton("Add TradeInfo","Do You Want to Add this Offer to USD Trade Info report？");
+		sendTradeBtn.addStyleName("erp-btn erp-primary");
 
 		cancelPost = new ConfirmButton(StringConstants.Cancel_Post, StringConstants.CONFIRM_CANCEL);
 		cancelPost.addStyleName("erp-btn erp-primary");
@@ -698,6 +771,26 @@ public class IntentionDetailView extends CustomComponent {
 		} else if (contract.getStatusId() != null
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
+			if(contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER){
+				List<Contractresource> commodityList = contractresourceService.findByContract(contract);
+				String comment = "";
+				if(commodityList.size()> 1){
+					Contractresource resource = commodityList.get(0);
+					comment = resource.getResourceRef();
+					if(commodityList.size()> 1){
+						Contractresource resourceTwo = commodityList.get(1);
+						comment = comment + "/" + resourceTwo.getResourceRef();
+					}
+					if(comment.equalsIgnoreCase("")){
+						infoPanel.addHeaderBtns(sendTradeBtn);
+					}else{
+						List<TradeRecord> recordlist = tradeRecordService.findByComment(comment);
+						if(recordlist.size()==0){
+							infoPanel.addHeaderBtns(sendTradeBtn);
+						}
+					}
+				}
+			}
 			infoPanel.addHeaderBtns(deleteBtn);
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
@@ -1016,6 +1109,77 @@ public class IntentionDetailView extends CustomComponent {
 
 			// boolean water = false;
 			BigDecimal waterValue = new BigDecimal("0");
+			
+			// 重量
+						if (resourceItem.getUint().getName().equals("DMT")) {
+							ResourceComponent resourcecomponentDMT = new ResourceComponent();
+							resourcecomponentDMT.setContractresource(resourceItem);
+							PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+							PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+							resourcecomponentDMT.setEvent(contractShipEvent);
+							resourcecomponentDMT.setPriceComponent(DMT);
+							BigDecimal DMTValue = resourceItem.getQuantity();
+							resourcecomponentDMT.setValue(DMTValue);
+							resourcecomponentDMT.setComponentValueStage("Contract Value");
+							resourcecomponentDMT
+									.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+											.divide(new BigDecimal("100")));
+							resourcecomponentDMT
+									.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+											.divide(new BigDecimal(" 100")));
+							resourceComponentService.save(resourcecomponentDMT);
+
+							BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
+									.divide(new BigDecimal("100").subtract(waterValue));
+							ResourceComponent resourcecomponentWMT = new ResourceComponent();
+							resourcecomponentWMT.setContractresource(resourceItem);
+							resourcecomponentWMT.setEvent(contractShipEvent);
+							resourcecomponentWMT.setPriceComponent(WMT);
+							resourcecomponentWMT.setValue(WMTValue);
+							resourcecomponentWMT.setComponentValueStage("Contract Value");
+							resourcecomponentWMT
+									.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+											.divide(new BigDecimal("100")));
+							resourcecomponentWMT
+									.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+											.divide(new BigDecimal("100")));
+							resourceComponentService.save(resourcecomponentWMT);
+
+						} else {
+							ResourceComponent resourcecomponentDMT = new ResourceComponent();
+							resourcecomponentDMT.setContractresource(resourceItem);
+							PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+							PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+							resourcecomponentDMT.setEvent(contractShipEvent);
+							resourcecomponentDMT.setPriceComponent(DMT);
+							BigDecimal WMTValue = resourceItem.getQuantity();
+							BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
+									.divide(new BigDecimal("100"));
+							resourcecomponentDMT.setValue(DMTValue);
+							resourcecomponentDMT.setComponentValueStage("Contract Value");
+							resourcecomponentDMT
+									.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+											.divide(new BigDecimal("100")));
+							resourcecomponentDMT
+									.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+											.divide(new BigDecimal("100")));
+							resourceComponentService.save(resourcecomponentDMT);
+
+							ResourceComponent resourcecomponentWMT = new ResourceComponent();
+							resourcecomponentWMT.setContractresource(resourceItem);
+							resourcecomponentWMT.setEvent(contractShipEvent);
+							resourcecomponentWMT.setPriceComponent(WMT);
+							resourcecomponentWMT.setComponentValueStage("Contract Value");
+							resourcecomponentWMT.setValue(WMTValue);
+							resourcecomponentWMT
+									.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+											.divide(new BigDecimal("100")));
+							resourcecomponentWMT
+									.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+											.divide(new BigDecimal("100")));
+							resourceComponentService.save(resourcecomponentWMT);
+						}
+						
 			// 典型值
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
@@ -1036,75 +1200,7 @@ public class IntentionDetailView extends CustomComponent {
 					waterValue = new BigDecimal(typicalValue.getStandardValue());
 				}
 			}
-			// 重量
-			if (resourceItem.getUint().getName().equals("DMT")) {
-				ResourceComponent resourcecomponentDMT = new ResourceComponent();
-				resourcecomponentDMT.setContractresource(resourceItem);
-				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
-				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
-				resourcecomponentDMT.setEvent(contractShipEvent);
-				resourcecomponentDMT.setPriceComponent(DMT);
-				BigDecimal DMTValue = resourceItem.getQuantity();
-				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setComponentValueStage("Contract Value");
-				resourcecomponentDMT
-						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100")));
-				resourcecomponentDMT
-						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal(" 100")));
-				resourceComponentService.save(resourcecomponentDMT);
-
-				BigDecimal WMTValue = DMTValue.multiply(new BigDecimal("100"))
-						.divide(new BigDecimal("100").subtract(waterValue));
-				ResourceComponent resourcecomponentWMT = new ResourceComponent();
-				resourcecomponentWMT.setContractresource(resourceItem);
-				resourcecomponentWMT.setEvent(contractShipEvent);
-				resourcecomponentWMT.setPriceComponent(WMT);
-				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setComponentValueStage("Contract Value");
-				resourcecomponentWMT
-						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100")));
-				resourcecomponentWMT
-						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100")));
-				resourceComponentService.save(resourcecomponentWMT);
-
-			} else {
-				ResourceComponent resourcecomponentDMT = new ResourceComponent();
-				resourcecomponentDMT.setContractresource(resourceItem);
-				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
-				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
-				resourcecomponentDMT.setEvent(contractShipEvent);
-				resourcecomponentDMT.setPriceComponent(DMT);
-				BigDecimal WMTValue = resourceItem.getQuantity();
-				BigDecimal DMTValue = WMTValue.multiply(new BigDecimal("100").subtract(waterValue))
-						.divide(new BigDecimal("100"));
-				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setComponentValueStage("Contract Value");
-				resourcecomponentDMT
-						.setMaxValue(DMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100")));
-				resourcecomponentDMT
-						.setMinValue(DMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100")));
-				resourceComponentService.save(resourcecomponentDMT);
-
-				ResourceComponent resourcecomponentWMT = new ResourceComponent();
-				resourcecomponentWMT.setContractresource(resourceItem);
-				resourcecomponentWMT.setEvent(contractShipEvent);
-				resourcecomponentWMT.setPriceComponent(WMT);
-				resourcecomponentWMT.setComponentValueStage("Contract Value");
-				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT
-						.setMaxValue(WMTValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
-								.divide(new BigDecimal("100")));
-				resourcecomponentWMT
-						.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
-								.divide(new BigDecimal("100")));
-				resourceComponentService.save(resourcecomponentWMT);
-			}
+			
 
 			if (resourceItem.getCounterpartyResource() != null) {
 				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);

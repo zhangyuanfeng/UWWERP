@@ -20,6 +20,8 @@ import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
 import com.bpt.entity.Notice;
 import com.bpt.entity.NoticeType;
+import com.bpt.fin.integration.InvPostingGenerator;
+import com.bpt.fin.integration.PayRecPostingGenerator;
 import com.bpt.interfaces.RMBHKDInterface;
 import com.bpt.interfaces.RMBUSDInterface;
 import com.bpt.interfaces.SinaInterface;
@@ -328,5 +330,33 @@ public class ScheduleService {
 	@Scheduled(cron = "0 0 6,12 * * ?")
 	public void closeContractSchedule() {
 		contractService.closeContract();
+	}
+	
+	@Autowired
+	private InvPostingGenerator arapGen;
+	@Autowired
+	private PayRecPostingGenerator payRecGen;
+	
+	@Scheduled(cron = "0 30 23 * * ?")
+	public void finGenerator() {
+		Date date = new Date(System.currentTimeMillis());
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+
+		Date endDate = cal.getTime();
+		
+		cal.add(Calendar.DATE, -1);
+		Date startDate = cal.getTime();
+		
+		try{
+			logger.info("------------------ Activit Timer Task Called ------------------------");
+			arapGen.process(startDate, endDate);
+			payRecGen.process(startDate, endDate);
+			
+			logger.info("------------------ Activit Timer Task Succeed ------------------------");
+		}catch(Exception e){
+			e.printStackTrace();
+			logger.info("------------------ Activit Timer Task Failed ------------------------");
+		}
 	}
 }

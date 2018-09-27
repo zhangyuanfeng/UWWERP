@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
+import com.bpt.repository.PriceIndexLocalRepository;
 import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -16,6 +17,9 @@ public class PriceIndexService {
 
 	@Autowired
 	private PriceIndexRepository priceIndexRepository;
+	
+	@Autowired
+	private PriceIndexLocalRepository priceIndexLoacalRepository;
 
 	public List<PriceIndex> findByComponentDesc(String componentDesc) {
 		return priceIndexRepository.findByComponentDesc(componentDesc);
@@ -30,10 +34,12 @@ public class PriceIndexService {
 	}
 
 	public PriceIndex save(PriceIndex contract) {
+		priceIndexLoacalRepository.save(contract);
 		return priceIndexRepository.save(contract);
 	}
 
 	public void delete(PriceIndex contract) {
+		priceIndexLoacalRepository.delete(contract);
 		priceIndexRepository.delete(contract);
 	}
 

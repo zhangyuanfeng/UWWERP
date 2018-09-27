@@ -70,7 +70,7 @@ LEFT JOIN (
 			LEFT JOIN contract_status ON contract_status.id = contract.status_id
 			WHERE
 				contract.role_id = 2
-			AND £¨contract_status.active_resource_flag > 1 or contract_status.id = 7 )
+			AND (contract_status.active_resource_flag > 1 or contract_status.id = 7 )
 			AND contractresource.counterparty_resource IS NOT NULL
 		) t1
 	WHERE

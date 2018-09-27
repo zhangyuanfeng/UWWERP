@@ -3455,6 +3455,21 @@ public class ContractDetailMainView extends CustomComponent {
 			reOpen.setVisible(false);
 		}else if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractClose) {
 			reOpen.setVisible(true);
+			cancelPost.setVisible(false);
+			Edit.setVisible(false);
+			amend.setVisible(false);
+			amendPost.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+			upload.setEnabled(false);
+			ConCancel.setVisible(false);
+			StatusSigned.setVisible(false);
+			amendCancel.setVisible(false);
+			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(false);
+			terminated.setVisible(false);
+			hedged.setVisible(false);
+			reOpen.setVisible(false);
 		}else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -5200,12 +5215,12 @@ public class ContractDetailMainView extends CustomComponent {
 		// Panel的标题
 		if (isSell) {
 			if (resource.getCounterpartyResource() != null) {
-				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
-			} else {
-				caption = "Resource Id:" + resource.getResourceRef();
+				caption = "Ref:" + resource.getCounterpartyResource().getResourceRef()+" "+resource.getShipName();
+			}else {
+				caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
 			}
 		} else {
-			caption = "Resource Id:" + resource.getResourceRef();
+			caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
 		}
 		return caption;
 	}

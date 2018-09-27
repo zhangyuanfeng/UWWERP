@@ -20,4 +20,6 @@ public interface TradeRecordRepository extends CrudRepository<TradeRecord, Integ
 	public List<TradeRecord> findByTradeDate(Date tradeDate);
 	
 	public List<TradeRecord> findByTradeType(Item tradeType);
+	
+	public List<TradeRecord> findByComment(String comment);
 }

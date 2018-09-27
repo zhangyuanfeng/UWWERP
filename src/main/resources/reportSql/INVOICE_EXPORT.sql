@@ -34,8 +34,8 @@ FROM
 	GROUP_CONCAT(
 		DISTINCT (ci.create_date) SEPARATOR '/'
 	) AS 'Settled_Date',
-	 CASE WHEN ci.payment_role = 192 THEN 0 - ci.Outstanding
-		ELSE ci.Outstanding 
+	 CASE WHEN ci.payment_role = 192 THEN ROUND(0 - ci.Outstanding,2)
+		ELSE ROUND(ci.Outstanding,2) 
 		END AS 'Outstanding' ,cid.fd_amount,cid.laytime_amount,
 	CASE cid.payment_due_date WHEN NULL THEN NULL 
 	ELSE DATEDIFF(IFNULL(cpy.payment_date, DATE_FORMAT(NOW(), '%Y-%m-%d')), cid.payment_due_date) 

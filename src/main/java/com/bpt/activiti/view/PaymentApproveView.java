@@ -298,6 +298,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("payRole", StringConstants.Payment_Role);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 
@@ -310,12 +311,13 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.addContainerProperty("invoiceDetail", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("payAmount", Label.class, null);
+		table.addContainerProperty("payRole", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.addContainerProperty("oblStatus", Label.class, null);
 		table.setWidth("100%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"payAmount", "currency", "oblStatus");
+				"payAmount","payRole", "currency", "oblStatus");
 		mainLayout.addComponent(table);
 
 		// Download File
@@ -596,6 +598,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(df.format(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+			Label payRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
 
 			// 发票-费用-资源，是否有OBL Return事件
 			Label oblStatus = new Label(StringConstants.OBL_PENDING);
@@ -605,7 +608,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 				oblStatus.setValue(StringConstants.OBL_RETURNED);
 			}
 
-			Object[] linesTypical = new Object[9];
+			Object[] linesTypical = new Object[10];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -613,14 +616,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			linesTypical[4] = invoiceDetail;
 			linesTypical[5] = amount;
 			linesTypical[6] = payAmount;
-			linesTypical[7] = currency;
-			linesTypical[8] = oblStatus;
+			linesTypical[7] = payRole;
+			linesTypical[8] = currency;
+			linesTypical[9] = oblStatus;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		System.out.println("5"+new Date());
 		
 		/*
 		 * // 初始化模版下载 ContractPaymentTemplate template =
@@ -654,13 +657,9 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		});
 		// // 查询该显示该payment的附件 可下载。
 		paymentEventFileContainer.removeAllItems();
-
-		System.out.println("6"+new Date());
 		
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",
 				contractPayment.getId());
-
-		System.out.println("7"+new Date());
 		
 		paymentEventFileContainer.addAll(list);
 

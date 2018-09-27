@@ -939,7 +939,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			String flowName = "";
 			if (contractPayment.getPaymentTerm() != null
-					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT 
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
@@ -1124,13 +1126,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Boolean resubmit = true;
 				if (contractPayment.getPaymentTerm() != null
 						&& contractPayment.getPaymentTerm().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
-					if (task.getProcessDefinitionId().equals("TTPaymentConfirm")) {
+					if (task.getProcessDefinitionId().startsWith("TTPaymentConfirm")) {
 						resubmit = true;
 					} else {
 						resubmit = false;
 					}
 				} else {
-					if (task.getProcessDefinitionId().equals("TTPaymentConfirm")) {
+					if (task.getProcessDefinitionId().startsWith("TTPaymentConfirm")) {
 						resubmit = false;
 					} else {
 						resubmit = true;
@@ -1176,7 +1178,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 					String flowName = "";
 					if (contractPayment.getPaymentTerm() != null
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
 						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 					} else {
 						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
@@ -1242,7 +1246,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			String flowName = "";
 			if (contractPayment.getPaymentTerm() != null
-					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT 
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");

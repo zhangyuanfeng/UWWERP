@@ -122,7 +122,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

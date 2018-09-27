@@ -10,6 +10,7 @@ import com.bpt.aop.history.BaseEntity;
  * 
  */
 @Entity
+@Cacheable(true)
 @Table(name = "price_index")
 @NamedQuery(name = "PriceIndex.findAll", query = "SELECT p FROM PriceIndex p")
 public class PriceIndex implements Serializable, BaseEntity {

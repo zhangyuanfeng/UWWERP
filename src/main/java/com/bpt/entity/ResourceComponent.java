@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -13,9 +14,11 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.PriceIndex;
+import com.bpt.listener.ResourceComponentListener;
 
 /**
  * The persistent class for the resource_component database table.
@@ -46,7 +49,7 @@ public class ResourceComponent implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "component_id")
 	private PriceIndex priceComponent;
-
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contractresource_id")
 	private Contractresource contractresource;
@@ -167,7 +170,8 @@ public class ResourceComponent implements Serializable, BaseEntity {
 	public void setComponentValueStage(String componentValueStage) {
 		this.componentValueStage = componentValueStage;
 	}
-
+	
+	
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)

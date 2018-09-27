@@ -44,12 +44,6 @@ public class TSISwap implements Serializable, BaseEntity {
 	public TSISwap() {
 	}
 
-	public TSISwap(BigDecimal value, Date date) {
-		super();
-		this.value = value;
-		this.date = date;
-	}
-	
 	public TSISwap(BigDecimal value, Date date, Date datadate) {
 		super();
 		this.value = value;
@@ -142,6 +136,11 @@ public class TSISwap implements Serializable, BaseEntity {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		if (datadate == null) {
+			if (other.datadate != null)
+				return false;
+		}else if (!datadate.equals(other.datadate))
 			return false;
 		if (value == null) {
 			if (other.value != null)

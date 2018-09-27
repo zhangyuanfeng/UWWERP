@@ -42,5 +42,9 @@ public class TradeRecordService {
 	public void delete(TradeRecord tradeRecord){
 		tradeRecordRepository.delete(tradeRecord);
 	}
+	
+	public List<TradeRecord> findByComment(String comment){
+		return tradeRecordRepository.findByComment(comment);
+	}
 
 }

@@ -2,8 +2,10 @@ package com.bpt.ui.view.physical.confirmPreInsurance;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -15,13 +17,16 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
@@ -48,6 +53,7 @@ import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
@@ -63,7 +69,7 @@ public class BuyInsuranceWindow extends Window {
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private DateField issueDateValue;
 	private ErpComboBox companyValue;
-	private ComboBox resourceInvoiceValue;
+	private OptionGroup resourceInvoiceValue;
 	private BeanItemContainer<ContractInvoice> resourceInvoiceContainer;
 	private TextField ratioValue;
 	private TextField feeValue;
@@ -82,7 +88,9 @@ public class BuyInsuranceWindow extends Window {
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
-	private ContractInvoiceService contractInvoiceService;
+	private ContractInvoiceService contractInvoiceService;	
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
 	private ApplicationContext context;
 
@@ -152,12 +160,13 @@ public class BuyInsuranceWindow extends Window {
 		companyValue.setNullSelectionAllowed(false);
 
 		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
-		resourceInvoiceValue = new ComboBox();
+		resourceInvoiceValue = new OptionGroup();
 		resourceInvoiceContainer = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		resourceInvoiceValue.setContainerDataSource(resourceInvoiceContainer);
 		resourceInvoiceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceInvoiceValue.setItemCaptionPropertyId("invoiceRef");
 		resourceInvoiceValue.setNullSelectionAllowed(false);
+		resourceInvoiceValue.setMultiSelect(true);
 
 		Label ratio = new Label(StringConstants.Ratio);
 
@@ -175,7 +184,6 @@ public class BuyInsuranceWindow extends Window {
 
 		Label fee = new Label(StringConstants.Fee);
 		feeValue = new TextField();
-		feeValue.setEnabled(false);
 
 		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateValue = new DateField();
@@ -295,9 +303,6 @@ public class BuyInsuranceWindow extends Window {
 			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
 			insurance.setCompany((Company) companyValue.getValue());
-			if (resourceInvoiceValue.getValue() != null) {
-				insurance.setInvoice((ContractInvoice) resourceInvoiceValue.getValue());
-			}
 			insurance.setRatio(new BigDecimal(ratioValue.getValue()));
 			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
@@ -313,12 +318,21 @@ public class BuyInsuranceWindow extends Window {
 		String fee_s = "0.0";
 
 		if (resourceInvoiceValue.getValue() != null) {
-			ContractInvoice  invoice = (ContractInvoice) resourceInvoiceValue.getValue();
+			List<ContractInvoice> invoiceList = new Vector();
+			invoiceList.addAll((Collection) resourceInvoiceValue.getValue());
 			BigDecimal amount_bd = new BigDecimal(0);
-			if (invoice.getAmount() != null && invoice.getAmount().compareTo(new BigDecimal(0)) > 0) {
-				amount_bd = invoice.getAmount();
-			} else {
-				return "0.0";
+			for(ContractInvoice invoice:invoiceList){
+				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
+				for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
+					ContractCost cost = invoiceDetail.getContractCost();
+					if(cost.getCostType().getItemGroup().getId().intValue() == 44){
+						if(cost.getPaymentRole().getId().intValue() == ItemConstants.ITEM_COST_AR){
+							amount_bd = amount_bd.add(cost.getAmount());
+						}else{
+							amount_bd = amount_bd.subtract(cost.getAmount());
+						}
+					}
+				}
 			}
 
 			BigDecimal ratio_bd = new BigDecimal(0);

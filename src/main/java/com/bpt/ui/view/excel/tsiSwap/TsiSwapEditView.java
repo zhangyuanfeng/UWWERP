@@ -162,6 +162,7 @@ public class TsiSwapEditView extends Window {
 				return;
 			}
 			
+			tsiSwap.setDatadate(datadateValue.getValue());
 			tsiSwap.setValue(valueValue.getBigDecimalValue());
 			
 			tsiSwapService.save(tsiSwap);

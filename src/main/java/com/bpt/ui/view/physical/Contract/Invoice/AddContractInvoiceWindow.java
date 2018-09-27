@@ -678,7 +678,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			//如果是预付款发票不需要Vessel Nomination事件
 			Boolean needVessel = true;
 			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
-			if(newInvoiceType!=null&&newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
+			if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()||
+					newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId())){
 				needVessel = false;
 			}
 			

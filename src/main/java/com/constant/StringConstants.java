@@ -892,6 +892,7 @@ public class StringConstants {
 	// report所用sql
 	public static final String Inventory_Report_Query = "reportSql" + File.separator + "Inventory.sql";
 	public static final String Resource_Report_Query = "reportSql" + File.separator + "Resource.sql";
+	public static final String AllResource_Report_Query = "reportSql" + File.separator + "AllResource.sql";
 	public static final String Operation_Report_Query = "reportSql" + File.separator + "Operation.sql";
 	public static final String Offer_Report_Query = "reportSql" + File.separator + "Offer.sql";
 	public static final String ISSUANCE_MANAGEMENT_Query = "reportSql" + File.separator + "issuance_management.sql";
@@ -1457,6 +1458,7 @@ public class StringConstants {
 	public static final String Update_User = "Update User";
 	public static final String Create_User = "Create User";
 	public static final String Expire_Date = "Expire Date";
+	public static final String Settle_Date = "Settle Date";
 	public static final String Usage_Date = "Usage Date";
 	public static final String Home_Page = "Home Page";
 	public static final String My_Reject_Task = "Rejected Task";

@@ -24,7 +24,7 @@ public class TrustReceiptSearchService {
 		String sql = " SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef, " +
 				"st.`name` AS statusName,ba.account_no AS account,cp.company_code AS bankName, "+
 				"tr.amount AS amount,cyit.`name` AS currency,tr.usage_date AS usageDate, "+
-				"tr.expire_date AS expireDate,tr.settled_amt AS settledAmt FROM trust_receipt tr "+
+				"tr.expire_date AS expireDate,tr.settled_amt AS settledAmt, tr.settle_date AS settleDate FROM trust_receipt tr "+
 				" LEFT JOIN letterofcredit lc ON tr.lc_id = lc.id "+
 				" LEFT JOIN (select cid.invoice_id,GROUP_CONCAT(cr.resource_ref SEPARATOR '/') AS resource_ref FROM "+
 				 "contract_invoice_detail cid "+

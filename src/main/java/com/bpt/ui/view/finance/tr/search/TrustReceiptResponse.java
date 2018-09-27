@@ -37,6 +37,9 @@ public class TrustReceiptResponse {
 
 	// 到期日
 	private Date expireDate;
+	
+	// 到期日
+	private Date settleDate;
 
 	//
 	private BigDecimal settledAmt;
@@ -157,4 +160,13 @@ public class TrustReceiptResponse {
 		this.invRef = invRef;
 	}
 
+	public Date getSettleDate() {
+		return settleDate;
+	}
+
+	public void setSettleDate(Date settleDate) {
+		this.settleDate = settleDate;
+	}
+
+	
 }

@@ -16,16 +16,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
-
+import com.bpt.entity.ReportComment;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.UpdateFinalInvoiceWindow;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
+import com.bpt.ui.view.report.UpdateReportCommentWindow;
 import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
@@ -54,6 +58,8 @@ import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @UIScope
@@ -110,7 +116,9 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
-
+	@Autowired
+	private ReportCommentService reportCommentService;
+	
 	@PostConstruct
 	public void OperationView() {
 		resourceReportRespond = new ResourceReportRespond();
@@ -156,6 +164,46 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "VesselLaycan_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
+		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Map<String, Object>  item = (Map<String, Object> ) datas.get(((Integer)itemId).intValue());
+				String key_comment = (String) item.get("key_comment");
+				if(key_comment == null){
+					key_comment = "Add Comment";
+				}
+				Button button = new Button(key_comment);
+				button.addStyleName("link erp-txt-blue");
+				button.addClickListener(e -> {
+					String SCTRREF = (String) item.get("SCTRREF");
+					String BUYER = (String) item.get("BUYER");
+					if(BUYER==null){
+						BUYER = "NoSale";
+					}
+					UpdateReportCommentWindow window = context.getBean(UpdateReportCommentWindow.class);
+					window.initDate("Vessel Laycan",SCTRREF+BUYER);
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							String SCTRREF = (String) item.get("SCTRREF");
+							String BUYER = (String) item.get("BUYER");
+							if(BUYER==null){
+								BUYER = "NoSale";
+							}
+							List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName("Vessel Laycan",SCTRREF+BUYER);
+							if(reportComments.size()>0){
+								ReportComment reportComment = reportComments.get(0);
+								button.setCaption(reportComment.getKeyComment());
+							}
+						}
+					});
+					UI.getCurrent().addWindow(window);
+
+				});
+				return button;
+			}
+		});
+		
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -221,6 +269,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		tabsMap.put("BUYERFD", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("resouce_month", String.class.getName());
+		tabsMap.put("action", Button.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("SELLER", "上家");
@@ -229,10 +278,11 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		headerEndatas.put("SCTRREF", "资源号");
 		headerEndatas.put("VESSEL_NAME", "船名");
 		headerEndatas.put("DISPORT", "实际卸港");
-		headerEndatas.put("SELLERLaytiem", "下家Laytime");
+		headerEndatas.put("SELLERLaytime", "下家Laytime");
 		headerEndatas.put("SELLERFD", "下家运费差");
 		headerEndatas.put("BUYERLaytime", "上家Laytime");
 		headerEndatas.put("BUYERFD", "上家运费差");
+		headerEndatas.put("action", "Comment");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

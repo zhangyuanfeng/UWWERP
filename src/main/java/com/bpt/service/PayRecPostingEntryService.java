@@ -117,7 +117,9 @@ public class PayRecPostingEntryService {
 				}
 				
 				
-				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+//				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+				
+				BigDecimal tranAmt = tr.getSettledAmt()==null?new BigDecimal(0):tr.getSettledAmt();
 				
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				
@@ -157,7 +159,8 @@ public class PayRecPostingEntryService {
 //					data.setAccount("120105");
 				}
 				
-				data.setAccount(tr.getBankAccount().getUfidaAccountCode());
+				if(tr.getBankAccount()!=null)
+					data.setAccount(tr.getBankAccount().getUfidaAccountCode());
 
 				String invType = ci.getInvoiceType().getName();
 				String vessel = null;

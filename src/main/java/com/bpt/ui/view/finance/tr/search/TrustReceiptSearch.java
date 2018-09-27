@@ -130,6 +130,7 @@ public class TrustReceiptSearch extends CustomComponent {
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("usageDate", StringConstants.Usage_Date);
 		table.setColumnHeader("expireDate", StringConstants.Expire_Date);
+		table.setColumnHeader("settleDate", StringConstants.Settle_Date);
 		table.setColumnHeader("activeAction", StringConstants.ACTION);
 
 		table.setColumnHeader("jobNo", StringConstants.Job_No);
@@ -323,7 +324,7 @@ public class TrustReceiptSearch extends CustomComponent {
 
 		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
 			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
-					"currency", "usageDate", "expireDate", "settledAction");
+					"currency", "usageDate", "settleDate", "settledAction");
 		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
 			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
 					"settledAmt", "remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt", "activeAction");
