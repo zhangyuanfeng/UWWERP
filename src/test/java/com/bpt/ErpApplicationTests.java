@@ -23,8 +23,8 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import com.bpt.service.ContractService;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
+//@RunWith(SpringRunner.class)
+//@SpringBootTest
 public class ErpApplicationTests {
 	
 	@Autowired
@@ -32,7 +32,7 @@ public class ErpApplicationTests {
 
 	@Test
 	public void contextLoads() {
-		contractService.closeContract();
+	//	contractService.closeContract();
 	}
 
 	/*public static void main(String[] args) throws Exception {
