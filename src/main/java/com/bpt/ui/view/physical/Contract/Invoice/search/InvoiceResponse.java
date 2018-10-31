@@ -46,6 +46,9 @@ public class InvoiceResponse {
 
 	// 发票日期
 	private Date createDate;
+	
+	//更新日期
+	private Date updateDate;
 
 	// 合同经办人
 	private String operationUserName;
@@ -201,4 +204,13 @@ public class InvoiceResponse {
 		this.settlementStatus = settlementStatus;
 	}
 
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	
 }

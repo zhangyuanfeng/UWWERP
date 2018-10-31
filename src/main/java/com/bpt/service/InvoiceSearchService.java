@@ -30,7 +30,7 @@ public class InvoiceSearchService {
 				+ " GROUP_CONCAT(CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END SEPARATOR ' / ') as resourceRef,"
 				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
 				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
-				+ " ci.amount, ci.create_date as createDate,"
+				+ " ci.amount, ci.create_date as createDate, ci.update_time as updateDate,"
 				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName,"
 				+ " CASE WHEN ps.settlementAmount IS NULL THEN 'Unsettle' "
 				+ " WHEN ci.amount = ps.settlementAmount THEN 'Settled'	ELSE 'PartialSettled' END settlementStatus"

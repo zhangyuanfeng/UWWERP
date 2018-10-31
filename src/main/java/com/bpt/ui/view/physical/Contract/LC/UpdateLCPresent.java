@@ -99,9 +99,9 @@ public class UpdateLCPresent extends Window{
 		gridLayout.addComponent(presentationStageValue,1,1);
 		
 		presentationStageValue.addValueChangeListener(e->{
-			if(presentationStageValue.getValue().equals("Est submit to bank at")
+			if(presentationStageValue.getValue()!=null&&(presentationStageValue.getValue().equals("Est submit to bank at")
 					||presentationStageValue.getValue().equals("Submitted at")||
-					presentationStageValue.getValue().equals("Clean at")){
+					presentationStageValue.getValue().equals("Clean at"))){
 				presentationDate.setVisible(true);
 			}else{
 				presentationDate.setVisible(false);

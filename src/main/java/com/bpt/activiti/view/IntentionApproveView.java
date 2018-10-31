@@ -873,8 +873,17 @@ public class IntentionApproveView extends CustomComponent {
 				Tolerance.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);
-				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
-
+				commodityInfo.addComponent(Tolerance, 2, 1);
+				
+				if(resourceItem.getContract().getRoleId().getId() == 1){
+					Label buyback = new Label(StringConstants.BuyBack);
+					buyback.addStyleName("erp-control-label");
+					commodityInfo.addComponent(buyback, 2, 4);
+					Label buybackValue = new Label(
+							resourceItem.getBuyback() == null ? "false" : resourceItem.getBuyback());
+					buybackValue.addStyleName("erp-form-control");
+					commodityInfo.addComponent(buybackValue,3,4);
+				}
 				// ************ Line 3 ******************
 				Label unitLabel = new Label(StringConstants.Unit);
 				unitLabel.addStyleName("erp-control-label");
@@ -906,7 +915,7 @@ public class IntentionApproveView extends CustomComponent {
 				priceformulaValue.addStyleName("erp-form-control");
 				priceformulaValue.setWidth("100%");
 				commodityInfo.addComponent(priceformula, 0, 4);
-				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
+				commodityInfo.addComponent(priceformulaValue, 1, 4);
 
 				// ************ Line 6 ******************
 				// Load Port

@@ -236,7 +236,10 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getPaymentTermId().getName());
+				if(elementData.getResource()!=null&&elementData.getResource().getContract()!=null&&elementData.getResource().getContract().getPaymentTermId()!=null)
+					return new Label(elementData.getResource().getContract().getPaymentTermId().getName());
+				else
+					return new Label("");
 			}
 		});
 

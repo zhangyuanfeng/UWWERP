@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.repository.LongTermContractCommodityRepository;
@@ -27,7 +29,13 @@ public class LongTermContractService {
 	private LongTermContractCommodityRepository longTermContractCommodityRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
-
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private BillLadingService billLadingService;
+	
 	public LongTermContract findById(Integer id) {
 		return longTermContractRepository.findById(id);
 	}
@@ -54,6 +62,36 @@ public class LongTermContractService {
 		longTermContractCommodityRepository.delete(longTermContractCommodityList);
 		
 		longTermContractRepository.delete(longTermContract);
+	}
+	
+	public BigDecimal findLongTermResourceBalance(LongTermContractCommodity commodity){
+		BigDecimal balance = new BigDecimal(0);
+		if(commodity.getQuantity() != null){
+			balance = commodity.getQuantity();
+			
+			List<Contract> contractList = contractService.findByLongTermContract(commodity.getLongTermContract());
+			for(Contract contract:contractList){
+				//取消，中止的合同不算
+				if(contract.getStatusId().getId().intValue()==ItemConstants.CONTRACT_STATUS_ContractCancel||
+						contract.getStatusId().getId().intValue()==ItemConstants.CONTRACT_STATUS_TERMINATE	){
+					continue;
+				}
+				BigDecimal usedQty = new BigDecimal(0);
+				List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
+				for(Contractresource resource:contractresourceList){
+					if(resource.getCommodityId().intValue()== commodity.getCommodityId().intValue()){
+						usedQty = billLadingService.getLoadTotalQty(resource);
+						if(usedQty.compareTo(new BigDecimal(0))<=0){
+							usedQty = resource.getQuantity();
+						}
+					}
+					balance = balance.subtract(usedQty);
+				}
+			}
+		}
+		
+		
+		return balance;
 	}
 	
 	public String findLongTermContractSequeue() {

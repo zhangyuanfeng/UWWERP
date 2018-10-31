@@ -227,6 +227,9 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			case "Date":
 				setConverter(propertyId, new StringDateConverter(pattern));
 				break;
+			case "Timestamp":
+				setConverter(propertyId, new StringDateConverter("yyyy-MM-dd HH:mm:ss"));
+				break;
 			}
 		}
 
@@ -281,6 +284,11 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 
 			PersonalizeConfigure personalizeConfigure = personalizeConfigureService
 					.findByPersonalizeColumnAndUser(personalizeColumn, user);
+			if(personalizeConfigure == null){
+				personalizeConfigure = new PersonalizeConfigure();
+				personalizeConfigure.setUser(user);
+				personalizeConfigure.setPersonalizeColumn(personalizeColumn);
+			}
 			personalizeConfigure.setIsCollapsed(isColumnCollapsed(obj.toString()));
 			personalizeConfigure.setWidth(getColumnWidth(obj));
 			personalizeConfigure.setOrderNo(i);

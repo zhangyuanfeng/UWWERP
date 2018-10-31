@@ -361,13 +361,18 @@ public class StockInterface {
 						msg.append("Row " + i + ":证券名称 is empty. ");
 						continue;
 					}
-					
-					Company exchange = companyService.findByNameCn(tmp.getExchangeName());
-					
-					if (exchange == null) {
-						msg.append("Row " + i + ":交易市场 [" + tmp.getExchangeName() + "] does not exist. ");
-						continue;
+					String exchangeName = tmp.getExchangeName();
+					if(StringUtils.isTrimEmpty(tmp.getExchangeName())){
+						if (tmp.getProductCode().length()<6){
+							exchangeName = "深港通";
+						}else if(tmp.getProductCode().startsWith("6")||tmp.getProductCode().startsWith("5")||tmp.getProductCode().startsWith("7")||tmp.getProductCode().startsWith("2")){
+							exchangeName = "上海A股";
+						}else{
+							exchangeName = "深圳A股";
+						}
 					}
+					
+					Company exchange = companyService.findByNameCn(exchangeName);
 					
 					DerivativeProduct product = new DerivativeProduct();
 					

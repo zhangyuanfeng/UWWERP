@@ -339,7 +339,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					MTDpriceValue.setValue(currency + " "+ decimalFormat.format(priceMTD) + priceUint);
 					BigDecimal priceFinal = priceForcast.getPricecenterFinal().setScale(2, BigDecimal.ROUND_HALF_UP);
 					finalpriceValue.setValue(currency + " "+ decimalFormat.format(priceFinal) + priceUint);
-					if(resourceItem.getPriceUint().getName().equals("DMT")&&componet!=null&&componet.getValue()!=null){
+					if(resourceItem.getPriceUint()!=null&&resourceItem.getPriceUint().getName().equals("DMT")&&componet!=null&&componet.getValue()!=null){
 						BigDecimal proTotal = pricepro.multiply(componet.getValue());
 						BigDecimal MTDTotal = priceMTD.multiply(componet.getValue());
 						BigDecimal FinalTotal = priceFinal.multiply(componet.getValue());

@@ -326,29 +326,6 @@ public class InvoiceSearch extends CustomComponent {
 					operationLayout.addComponents(cancelButton);
 					cancelButton.setVisible(isCanceled);
 					cancelButton.addClickListener(e -> {
-						// ProcessDefinition processDefintition =
-						// repositoryService.createProcessDefinitionQuery()
-						// .processDefinitionKey("CancelInvoiceConfirm").latestVersion().singleResult();
-						//
-						// List<ContractInvoiceDetail> contractInvoiceDetails =
-						// contractInvoiceDetailService
-						// .findByContractInvoice(contractInvoice);
-						//
-						// if(contractInvoiceDetails.size() > 0){
-						// ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-						// ContractCost contractCost = contractInvoiceDetail.getContractCost();
-						//
-						// Map<String, String> variables = new HashMap<String, String>();
-						// variables.put("costCenter",
-						// contractCost.getContract().getCostCenter().getCostCenterCode());
-						// variables.put("eventType", "Invoice");
-						// variables.put("eventAction", "Submit");
-						// variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-						//
-						// ProcessInstance processInstance =
-						// formService.submitStartFormData(processDefintition.getId(),
-						// variables);
-						// }
 						CancelOperation(invoiceResponse);
 					});
 					operationLayout.addComponents(cancelButton);
@@ -375,6 +352,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("settlementStatus", StringConstants.SETTLEMENT_STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
+		table.setColumnHeader("updateDate", StringConstants.update_time);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
@@ -506,7 +484,7 @@ public class InvoiceSearch extends CustomComponent {
 	public void pageSort() {
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
 				"paymentRole", "contractRef", "resourceRef", "commodityName", "vesselName", "amount",
-				"settlementStatus", "createDate", "operationUserName", "action");
+				"settlementStatus", "createDate", "operationUserName","updateDate", "action");
 	}
 
 	/**

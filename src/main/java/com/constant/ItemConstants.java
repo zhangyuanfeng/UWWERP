@@ -173,6 +173,8 @@ public class ItemConstants {
 	public static final int ITEM_PROVISIONAL_PRICE = 49;
 	// 尾款
 	public static final int ITEM_FINAL_PRICE = 50;
+	// 运费
+	public static final int ITEM_Freight_PRICE = 520;
 	// 装货
 	public static final int ITEM_LOAD = 20;
 	// 卸载

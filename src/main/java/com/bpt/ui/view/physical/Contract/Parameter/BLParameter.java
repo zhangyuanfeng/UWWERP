@@ -53,6 +53,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -308,6 +309,8 @@ public class BLParameter extends CustomComponent {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
 		textField.setWidth("100%");
+		textField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$",
+				"The Parameter is a BigDecimal and has 1-5 decimal places."));
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 			checkRangeValue(textField, resourceComponent.getPriceComponent());
@@ -1113,7 +1116,12 @@ public class BLParameter extends CustomComponent {
 			typicalValueMap.put(commodityTypicalValue.getPriceComponent(), commodityTypicalValue);
 		}
 
-		specialSort(this.priceIndexs);
+		try{
+			specialSort(this.priceIndexs);
+		}catch(Exception e){
+			logger.info(e.getMessage());
+		}
+		
 		container.addAll(this.priceIndexs);
 		table.setPageLength(container.size());
 	}

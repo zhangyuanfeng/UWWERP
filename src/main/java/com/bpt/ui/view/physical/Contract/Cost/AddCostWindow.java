@@ -904,11 +904,12 @@ public class AddCostWindow extends Window {
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
-		// if (contractCost.getContractresource() != null) {
-		costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
-		// } else {
-		// costCenterValue.setValue(contract.getContractId());
-		// }
+		
+		if (contractCost.getContractresource() != null) {
+			costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
+		} else {
+			costCenterValue.setValue(contract.getContractId());
+		}
 
 		costTypeValue.select(contractCost.getCostType());
 		costTypeValue.setReadOnly(true);

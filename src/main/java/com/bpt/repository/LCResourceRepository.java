@@ -62,8 +62,8 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is not null")
 	public List<LcResourceMapping> findByExportLc(String lcRef);
 
-	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is null")
-	public List<LcResourceMapping> findByImportLc(String lcRef);
+	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 and o.resource.counterpartyResourceId is null and o.letterofcredit.status not in ?2")
+	public List<LcResourceMapping> findByImportLc(String lcRef,List<Item> lcstatus);
 
 	@Query("select o from LcResourceMapping o where o.resource.counterpartyResourceId in (select id from Contractresource c where c.resourceRef like ?1) ")
 	public List<LcResourceMapping> findByResourceRef(String resourceRef);

@@ -58,10 +58,6 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private BeanItemContainer<Ladingbill> mappingContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
-	public BrowseLoadingQuantityWindow() {
-		initUI();
-	}
-
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -72,6 +68,19 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private BLMappingService bLMappingService;
 	@Autowired
 	private FtpService ftpService;
+	
+	public BrowseLoadingQuantityWindow() {
+		initUI();
+	}
+
+	public BrowseLoadingQuantityWindow(@Autowired ApplicationContext context){
+		this.context = context;
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+		bLMappingService = context.getBean(BLMappingService.class);
+		ftpService = context.getBean(FtpService.class);
+		initUI();
+	}
 
 	private void initUI() {
 		setModal(true);

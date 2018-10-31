@@ -323,7 +323,20 @@ public class ScheduleService {
 			notice.setStatus(1);
 			notices.add(notice);
 		}
+		List<Map<String, Object>> maps2 = contractInvoiceService.findCompletedInvoice();
+		for (Map<String, Object> map : maps2) {
+			Notice notice = new Notice();
+			notice.setCreateTime(date);
+			notice.setNoticeType(noticeType);
+			notice.setTargetUserId((Integer) map.get("create_by"));
+			notice.setNoticeDataId((Integer) map.get("id"));
+			notice.setNoticeDataRef((String) map.get("invoice_ref"));
+			notice.setStatus(0);
+			notices.add(notice);
+		}
 		noticeService.save(notices);
+		
+		
 	}
 
 	// 合同状态更新- 从Delivered 到 Close

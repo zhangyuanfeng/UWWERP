@@ -75,6 +75,9 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Column(name = "resource_ref")
 	private String resourceRef;
+	
+	@Column(name = "buyback")
+	private String buyback;
 
 	@Transient
 	private Contractresource counterpartyResource;
@@ -639,6 +642,16 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setDisportRate(BigDecimal disportRate) {
 		this.disportRate = disportRate;
+	}
+	
+	
+
+	public String getBuyback() {
+		return buyback;
+	}
+
+	public void setBuyback(String buyback) {
+		this.buyback = buyback;
 	}
 
 	@Override

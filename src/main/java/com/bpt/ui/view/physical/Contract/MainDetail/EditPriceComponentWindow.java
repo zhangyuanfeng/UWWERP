@@ -566,7 +566,14 @@ public class EditPriceComponentWindow extends Window {
 				daysAfter.setRequired(false);
 				
 				Item item = (Item) periodTypeValue.getValue();
-				if (item.getId() == ItemConstants.ITEM_QP_Continue_Period
+				if(item==null){
+					daysBefore.setEnabled(false);
+					daysAfter.setEnabled(false);
+					startDate.setEnabled(false);
+					EndDay.setEnabled(false);
+					startDate.setValue(null);
+					EndDay.setValue(null);
+				}else if (item.getId() == ItemConstants.ITEM_QP_Continue_Period
 						|| item.getId() == ItemConstants.ITEM_QP_UnContinue_Period
 						|| item.getId() == ItemConstants.ITEM_QP_Continue_Index
 						|| item.getId() == ItemConstants.ITEM_QP_UnContinue_Index) {

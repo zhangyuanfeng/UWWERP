@@ -355,7 +355,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			UI.getCurrent().addWindow(browseVesselNominationWindow);
 			break;
 		case ItemConstants.ITEM_LOADING_QUANTITY:
-			BrowseLoadingQuantityWindow window = context.getBean(BrowseLoadingQuantityWindow.class);
+			BrowseLoadingQuantityWindow window = new BrowseLoadingQuantityWindow(context);
 			window.init(elementData);
 			UI.getCurrent().addWindow(window);
 			break;

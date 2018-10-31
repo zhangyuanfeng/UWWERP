@@ -32,7 +32,7 @@ public class MarketElementPdfHandler {
 
 	// 文件中特定字符串，以此来区分不同日报文件
 	// Metal
-	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
+	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "FASTMARKETS MB IRON ORE INDICES  - DAILY MARKET REPORT";
 	// SBB
 	private static final String SBB_STEEL_MARKETS_DAILY = "SBB STEEL MARKETS DAILY";
 	// Fixture
@@ -61,11 +61,11 @@ public class MarketElementPdfHandler {
 		String text = getText(inputStream);
 		// 提取日期
 		Date date = null;
-
 		// 提取指数
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 		// 全部转化为大写再比较
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
+
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(
 					priceComponentService.findByPdfFileName(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT));

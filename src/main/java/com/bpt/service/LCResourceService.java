@@ -118,7 +118,11 @@ public class LCResourceService {
 	}
 	
 	public List<LcResourceMapping> findByImportLc(String lcRef) {
-		return lcResourceRepository.findByImportLc("%" + lcRef + "%");
+		List<Item> lcscancelstatus = new Vector();
+		Item cancelStatus = new Item();
+		cancelStatus.setId(ItemConstants.ITEM_LC_Cancel);
+		lcscancelstatus.add(cancelStatus);
+		return lcResourceRepository.findByImportLc("%" + lcRef + "%",lcscancelstatus);
 
 	}
 	

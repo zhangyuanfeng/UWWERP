@@ -295,7 +295,7 @@ public class LongTermContractView extends ExtendedBaseView {
 			item.setChecked(false);
 		}
 
-		if (contractStatus == null || contractStatus.getId().equals(longTermContractRequest.getStatus().getId())) {
+		if (contractStatus == null ||longTermContractRequest.getStatus()==null|| contractStatus.getId().equals(longTermContractRequest.getStatus().getId())) {
 			selectedItem.setChecked(false);
 			longTermContractRequest.setStatus(null);
 		} else {

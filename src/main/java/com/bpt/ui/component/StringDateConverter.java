@@ -45,4 +45,14 @@ public class StringDateConverter implements Converter<String, Date> {
 		return "yyyy-MM-dd";
 	}
 
+	public SimpleDateFormat getFormater() {
+		return formater;
+	}
+
+	public void setFormater(SimpleDateFormat formater) {
+		this.formater = formater;
+	}
+	
+	
+
 }

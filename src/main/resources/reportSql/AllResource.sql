@@ -89,13 +89,13 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_p,
  ciq.ciq_al,
  ciq.ciq_si,
- ROUND(contract_resource_forcast.pricecenter_mtd,2) import_MTD,
+ ROUND(contract_resource_forcast.pricecenter_mtd+IFNULL(contract_resource_forcast.freight_unit_price,0),2) import_MTD,
  IFNULL(invoice_amount.amount,0) as import_amount,
- ROUND(contract_resource_forcast.pricecenter_mtd,2)*usd.rate*1.16/100 as rmb_import,
-	ur.userid as 'import_ops',trader.userid as 'trader'
+ ROUND(contract_resource_forcast.pricecenter_mtd+IFNULL(contract_resource_forcast.freight_unit_price,0),2)*usd.rate*1.16/100 as rmb_import,
+	ur.userid as 'import_ops',trader.userid as 'trader',contractresource.buyback,usd.rate as changeRate
 FROM
 	contractresource
-LEFT JOIN (select max(safe_middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
+LEFT JOIN (select max(middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
 INNER JOIN (
 	SELECT
 		contract.*, company.company_code AS 'counterparty_name',

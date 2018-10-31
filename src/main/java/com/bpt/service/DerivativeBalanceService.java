@@ -221,6 +221,7 @@ public class DerivativeBalanceService {
 				BigDecimal totalPlus = new BigDecimal("0");
 				BigDecimal totalMins= new BigDecimal("0");
 				for(DerivativePosition position:positionList){
+					logger.info("Product:"+position.getProduct().getProductCode());
 					DerivativeProductPrice price = derivativeProductPriceService.findByProductAndTradeDate(position.getProduct(), position.getTradeDate());
 					if(position.getLot()>0){
 						totalPlus = totalPlus.add(price.getClosePrice().multiply(new BigDecimal(position.getProduct().getLotVolume())).multiply(new BigDecimal(position.getLot())));
@@ -236,7 +237,6 @@ public class DerivativeBalanceService {
 					total = total.add(totalPlus.multiply(new BigDecimal("-0.2")));
 					minus = minus.add(total);
 				}
-				logger.info("SubLeverageAmount:"+total);
 			}
 				
 			leverageAmount = plus.add(minus);

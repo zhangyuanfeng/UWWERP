@@ -895,6 +895,7 @@ public class ExpressionCalculateService {
 					value = marketElementSvc.findValueByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
 							eventDate, startDay2);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					eventDate = resourcePriceQp.getContractResourcePrice().getContractResource().getLaycanStartDate();
 					if (eventDate == null) {
 						MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 						return me;

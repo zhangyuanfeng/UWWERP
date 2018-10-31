@@ -244,8 +244,8 @@ LEFT JOIN (
 			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 			ELSE contract_cost.amount END END AS 'invoiceamount',
 			CASE WHEN fd1.invoice_type_id IN (140,141,155,156) THEN 0
-			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-fd1.paymentAmount
-			ELSE fd1.paymentAmount END END AS 'paymentamount',
+			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount)
+			ELSE contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount END END AS 'paymentamount',
 			CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(fd1.`status` is not null,fd1.`status`,'未出票'))
@@ -259,7 +259,7 @@ LEFT JOIN (
 			contract_cost.contract_id
 		FROM
 		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
-		AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id  ) AND contract_cost.contractresource_id IS NOT NULL
+		AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374)  ) AND contract_cost.contractresource_id IS NOT NULL
 		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type = 288)	contract_cost
 		LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
@@ -332,8 +332,8 @@ LEFT JOIN (
 				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END END AS 'invoiceamount',
 				CASE WHEN laytime1.invoice_type_id IN (140,141,155,156) THEN 0
-				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-laytime1.paymentAmount
-				ELSE laytime1.paymentAmount END END AS 'paymentamount',
+				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*laytime1.paymentAmount/laytime1.amount)
+				ELSE contract_invoice_detail.amount*laytime1.paymentAmount/laytime1.amount END END AS 'paymentamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(laytime1.`status` is not null,laytime1.`status`,'未出票'))

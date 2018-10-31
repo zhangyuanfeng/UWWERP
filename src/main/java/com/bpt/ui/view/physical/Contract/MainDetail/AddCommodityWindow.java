@@ -1519,6 +1519,7 @@ public class AddCommodityWindow extends Window {
 			submit.setEnabled(false);
 
 			String msg = checkDate();
+		
 			if (!StringUtils.isTrimEmpty(msg)) {
 				NotificationUtil.show(msg);
 				submit.setEnabled(true);
@@ -1758,6 +1759,14 @@ public class AddCommodityWindow extends Window {
 		if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
 			NotificationUtil.error("Brand cannot be null");
 			return;
+		}else{
+			Commodity commodity = (Commodity) BrandValue.getValue();
+			if(resourceItem!=null&&resourceId!=null){
+				if(!contractresourceService.verfiyDupResource(resourceItem.getContract(), resourceId, commodity)){
+					NotificationUtil.error("Same Brand Resource exsit in this Contract");
+					return;
+				}
+			}
 		}
 		if (QuantityValue.getValue() == null || QuantityValue.getValue().equals("")) {
 			NotificationUtil.error("Quantity cannot be null");

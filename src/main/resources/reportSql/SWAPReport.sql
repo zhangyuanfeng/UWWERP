@@ -1,0 +1,1 @@
+select  DATE_FORMAT(swap_date, '%y-%m') swap_date,swap_value,update_date,data_date from tsi_swap_history where data_date is not null order by data_date

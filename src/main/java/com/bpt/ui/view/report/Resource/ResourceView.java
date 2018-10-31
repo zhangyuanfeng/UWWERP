@@ -236,7 +236,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER", "SCTRREF", "GRADE");
+		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER", "SCTRREF", "GRADE","buyback");
 		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
@@ -284,6 +284,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("import_ops", String.class.getName());
 		tabsMap.put("export_ops", String.class.getName());
 		tabsMap.put("trader", String.class.getName());
+		tabsMap.put("buyback", String.class.getName());
+		tabsMap.put("changeRate", BigDecimal.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -327,12 +329,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("import_ops", "进口操作员");
 		headerEndatas.put("export_ops", "出口操作员");
 		headerEndatas.put("trader", "交易员");
+		headerEndatas.put("buyback", "回购");
+		headerEndatas.put("changeRate", "汇率");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
-			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","trader");
+			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {

@@ -428,6 +428,15 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 
 				return;
 			}
+			
+			try{
+				String paymentRefString = paymentRef.getValue();
+				contractPaymentService.findByPaymentRef(paymentRefString);
+			}catch(Exception e3){
+				NotificationUtil.show("Payment Ref has exsit, pls change to another!");
+				submitBtn.setEnabled(true);
+				return;
+			}
 
 			contractPayment.setPaymentRef(paymentRef.getValue());
 

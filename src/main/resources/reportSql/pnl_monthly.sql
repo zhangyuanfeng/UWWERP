@@ -531,6 +531,6 @@ AND
 		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
 		OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
 		OR
-	 (crf.has_qp = 0 AND sell.has_qp = 0 AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
+	 (crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
 ) 
-AND sell.Sell_Weight is not null
+-- AND sell.Sell_Weight is not null

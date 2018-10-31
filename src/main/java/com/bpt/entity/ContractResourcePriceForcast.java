@@ -43,6 +43,17 @@ public class ContractResourcePriceForcast {
 	@Column(name = "final_unit_price")
 	private BigDecimal finalUnitPrice;
 	
+	@Column(name = "freight_unit_price")
+	private BigDecimal freightUnitPrice;
+	
+	public BigDecimal getFreightUnitPrice() {
+		return freightUnitPrice;
+	}
+
+	public void setFreightUnitPrice(BigDecimal freightUnitPrice) {
+		this.freightUnitPrice = freightUnitPrice;
+	}
+
 	@Column(name = "final_price")
 	private BigDecimal finalPrice;
 	

@@ -450,8 +450,8 @@ LEFT JOIN (
 			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 			ELSE contract_cost.amount END END AS 'invoiceamount',
 			CASE WHEN fd1.invoice_type_id IN (140,141,155,156) THEN 0
-			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-fd1.paymentAmount
-			ELSE fd1.paymentAmount END END AS 'paymentamount',
+			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount)
+			ELSE contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount END END AS 'paymentamount',
 			CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(fd1.`status` is not null,fd1.`status`,'未出票'))
@@ -538,8 +538,8 @@ LEFT JOIN (
 				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END END AS 'invoiceamount',
 				CASE WHEN laytime1.invoice_type_id IN (140,141,155,156) THEN 0
-				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-laytime1.paymentAmount
-				ELSE laytime1.paymentAmount END END AS 'paymentamount',
+				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*laytime1.paymentAmount/laytime1.amount)
+				ELSE contract_invoice_detail.amount*laytime1.paymentAmount/laytime1.amount END END AS 'paymentamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT('已确认', IF(laytime1.`status` is not null,laytime1.`status`,'未出票'))
@@ -627,8 +627,8 @@ LEFT JOIN (
 				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END END AS 'invoiceamount',
 			CASE WHEN other1.invoice_type_id IN (140,141,155,156) THEN 0
-			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-other1.paymentAmount
-			ELSE other1.paymentAmount END END AS 'paymentamount',
+			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*other1.paymentAmount/other1.amount)
+			ELSE contract_invoice_detail.amount*other1.paymentAmount/other1.amount END END AS 'paymentamount',
 				CASE
 			WHEN contract_cost.cost_status = 129 THEN
 				CONCAT(

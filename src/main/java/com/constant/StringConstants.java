@@ -909,6 +909,7 @@ public class StringConstants {
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 	public static final String VESSELMOV_Report_Query = "reportSql" + File.separator + "VesselMov.sql";
+	public static final String SWAP_Report_Query = "reportSql" + File.separator + "SWAPReport.sql";
 	public static final String VESSELLAYTIME_Report_Query = "reportSql" + File.separator + "VesselLayTime.sql";
 	public static final String ResourcePayment_Report_Query = "reportSql" + File.separator + "ResourcePayment.sql";
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator
@@ -1079,6 +1080,8 @@ public class StringConstants {
 	public static final String CHINESE_RYL = "瑞冶联";
 	public static final String CHINESE_RGL = "瑞钢联";
 	public static final String CHINESE_SC = "Spring Cent";
+	public static final String CHINESE_BP = "BP (Regard)";
+	public static final String CHINESE_PSU = "PSU-Regard";
 	public static final String Select_Bill = "Select Bill";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
@@ -1272,6 +1275,7 @@ public class StringConstants {
 	public static final String PASTE = "Paste";
 	public static final String Unit = "Unit";
 	public static final String Commodity_CN = "Commodity(CN)";
+	public static final String BuyBack = "Non-Count Purchase";
 	public static final String Price_Short_Form = "Price Short Form";
 	public static final String Price_Details = "Price Details";
 	public static final String Incoterms = "Incoterms";

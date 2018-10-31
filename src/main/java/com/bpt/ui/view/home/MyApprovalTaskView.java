@@ -691,11 +691,15 @@ public class MyApprovalTaskView extends CustomComponent implements BaseView, LCF
 				+ "union  select * from act_hi_taskinst where #{userId3} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010202' or GROUP_ID_ = '1010201') AND "
 				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '1010201' or GROUP_ID_ = '1010202') "
 				+ "AND ID_ IN (" + "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
+				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) "
+				+ "union  select * from act_hi_taskinst where #{userId4} in (select USER_ID_ from act_id_membership where GROUP_ID_ = '101060202') AND "
+				+ " ASSIGNEE_ in (select USER_ID_ from act_id_membership where GROUP_ID_ = '101060202') "
+				+ "AND ID_ IN (" + "select TASK_ID_ from act_hi_varinst where NAME_ = 'result' AND TEXT_ = 'Approve' ) "
 				+ "AND END_TIME_ > date_sub(curdate(),interval 7 day) order by END_TIME_ desc";
 
 		List<HistoricTaskInstance> list = historyService.createNativeHistoricTaskInstanceQuery().sql(sql2)
 				.parameter("userId", (String) user.getUserid()).parameter("userId2", (String) user.getUserid())
-				.parameter("userId3", (String) user.getUserid()).list();
+				.parameter("userId3", (String) user.getUserid()).parameter("userId4", (String) user.getUserid()).list();
 
 		return list;
 	}

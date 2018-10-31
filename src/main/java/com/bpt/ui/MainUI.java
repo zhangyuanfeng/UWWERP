@@ -84,6 +84,9 @@ public class MainUI extends UI {
 	private LoginEvent readCookie(VaadinRequest request) {
 		event = new LoginEvent();
 		Cookie[] cookies = VaadinService.getCurrentRequest().getCookies();
+		if(cookies==null){
+			return event;
+		}
 		for (Cookie cookie : cookies) {
 			switch (cookie.getName()) {
 			case "erp_info_1":

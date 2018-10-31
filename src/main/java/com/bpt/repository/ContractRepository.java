@@ -10,6 +10,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
+import com.bpt.entity.LongTermContract;
 
 /**
  * @author 周昌旭
@@ -53,5 +54,7 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId, Item roleId);
 
 	public List<Contract> findByCounterpartyIdAndRoleId(String id, Item roleId);
+	
+	public List<Contract> findByLongTermContract(LongTermContract longTermContract);
 
 }

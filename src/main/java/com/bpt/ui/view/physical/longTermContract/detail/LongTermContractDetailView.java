@@ -1463,7 +1463,7 @@ public class LongTermContractDetailView extends CustomComponent {
 				commodityPanel.setWidth("");
 
 				// gridview
-				GridLayout commodityInfo = new GridLayout(2, 2);
+				GridLayout commodityInfo = new GridLayout(2, 3);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				commodityPanel.addBodyContent(commodityInfo);
@@ -1492,17 +1492,26 @@ public class LongTermContractDetailView extends CustomComponent {
 				quantityLabel.addStyleName("erp-control-label");
 				Label quantity = new Label();
 				quantity.addStyleName("erp-form-control");
+				
+				Label balanceLabel = new Label("Balance Qty:");
+				balanceLabel.addStyleName("erp-control-label");
+				Label balance = new Label();
+				balance.addStyleName("erp-form-control");
 
 				if (commodity.getName() != null)
 					name.setValue(commodity.getName());
 
-				if (longTermContractCommodity.getQuantity() != null)
+				if (longTermContractCommodity.getQuantity() != null){
 					quantity.setValue(NumberUtils.toString(longTermContractCommodity.getQuantity(), true));
-
+				
+					balance.setValue(NumberUtils.toString(longTermContractService.findLongTermResourceBalance(longTermContractCommodity), true));
+				}
 				commodityInfo.addComponent(nameLabel, 0, 0);
 				commodityInfo.addComponent(name, 1, 0);
 				commodityInfo.addComponent(quantityLabel, 0, 1);
 				commodityInfo.addComponent(quantity, 1, 1);
+				commodityInfo.addComponent(balanceLabel, 0, 2);
+				commodityInfo.addComponent(balance, 1, 2);
 
 				num++;
 			}

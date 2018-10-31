@@ -54,4 +54,9 @@ public class DownloaderUtil {
 	public void extend(AbstractComponent target) {
 		fileDownloader.extend(target);
 	}
+	
+	public void setResource(StreamResource streamResource){
+		fileDownloader.setFileDownloadResource(streamResource);
+	}
+	
 }

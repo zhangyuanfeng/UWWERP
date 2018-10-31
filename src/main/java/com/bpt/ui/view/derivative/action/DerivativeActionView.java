@@ -165,7 +165,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(resourceaction);
 		resourceaction.addClickListener(e->{
 			try {
-				ScheduleServoce.resouceCheck();
+				contractresourceService.resourceBalance();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

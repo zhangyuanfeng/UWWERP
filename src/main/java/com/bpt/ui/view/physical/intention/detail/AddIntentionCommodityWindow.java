@@ -36,6 +36,7 @@ import com.vaadin.v7.data.validator.StringLengthValidator;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.v7.ui.DateField;
@@ -84,6 +85,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private TextField CounterpartyResourceValue;
 	private ComboBox currencyValue;
 	private ComboBox incotermsValue;
+	private CheckBox buybackValue;
 	private Button EdidCounterparty;
 	private Button CloneCounterparty;
 	private Button cancelCounterparty;
@@ -100,7 +102,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
 	private TextArea memoValue;
-
+	private Label buyback;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -239,7 +242,15 @@ public class AddIntentionCommodityWindow extends Window {
 		commodityNameCnValue = new TextField();
 		commodityNameCnValue.addStyleName("erp-form-control");
 		commodityNameCnValue.setEnabled(false);
-		gridLayout.addComponent(commodityNameCnValue, 1, 2, 3, 2);
+		gridLayout.addComponent(commodityNameCnValue, 1, 2);
+		
+		buyback = new Label(StringConstants.BuyBack);
+		buyback.addStyleName("erp-control-label");
+		gridLayout.addComponent(buyback, 2, 2);
+		gridLayout.setComponentAlignment(buyback, Alignment.MIDDLE_CENTER);
+		buybackValue = new CheckBox("Non-Count Resource");
+		buybackValue.setValue(false);
+		gridLayout.addComponent(buybackValue, 3, 2);
 
 		// ******************** Line 3 ****************
 		// 数量
@@ -636,6 +647,8 @@ public class AddIntentionCommodityWindow extends Window {
 			CounterpartyResourceValue.setVisible(false);
 			// AllcateAmount.setVisible(false);
 			// AllcateAmountValue.setVisible(false);
+			buyback.setVisible(true);
+			buybackValue.setVisible(true);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 			EdidCounterparty.setEnabled(true);
@@ -644,6 +657,9 @@ public class AddIntentionCommodityWindow extends Window {
 			cancelCounterparty.setVisible(true);
 			CloneCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
+			buyback.setVisible(false);
+			buybackValue.setVisible(false);
+			
 			// AllcateAmount.setVisible(true);
 			// AllcateAmountValue.setVisible(true);
 		}
@@ -691,6 +707,10 @@ public class AddIntentionCommodityWindow extends Window {
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
 
+		if(resourceItem.getBuyback()!=null&&resourceItem.getBuyback().equalsIgnoreCase("true")){
+			buybackValue.setValue(true);
+		}
+		
 		if (resourceItem.getMemo() == null || resourceItem.getMemo().equals(""))
 			memoValue.clear();
 		else
@@ -891,7 +911,16 @@ public class AddIntentionCommodityWindow extends Window {
 		if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
 			NotificationUtil.error("Brand cannot be null");
 			return;
+		}else{
+			Commodity commodity = (Commodity) BrandValue.getValue();
+			if(resourceItem!=null&&resourceId!=null){
+				if(!contractresourceService.verfiyDupResource(resourceItem.getContract(), resourceId, commodity)){
+					NotificationUtil.error("Same Brand Resource exsit in this Contract");
+					return;
+				}
+			}
 		}
+		
 		if (QuantityValue.getValue() == null || QuantityValue.getValue().equals("")) {
 			NotificationUtil.error("Quantity cannot be null");
 			return;
@@ -930,6 +959,8 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
+		
+		resourceItem.setBuyback(buybackValue.getValue().toString());
 		
 		// 在设置新的对手资源时，因将之前的对手资源保存起来
 		counterpartyResource = resourceItem.getCounterpartyResource();		
@@ -1000,8 +1031,10 @@ public class AddIntentionCommodityWindow extends Window {
 
 	public void commitAfter() {
 		close();
-		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getMainSheet().refreshCommodity();
+		if( UI.getCurrent().getNavigator().getCurrentView().getClass()== IntentionDetail.class ){
+			IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getMainSheet().refreshCommodity();
+		}
 	}
 
 	public void initNewData(Contractresource resourceItem) {
@@ -1016,8 +1049,12 @@ public class AddIntentionCommodityWindow extends Window {
 			cancelCounterparty.setVisible(false);
 			// AllcateAmount.setVisible(false);
 			// AllcateAmountValue.setVisible(false);
+			buyback.setVisible(true);
+			buybackValue.setVisible(true);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
+			buyback.setVisible(false);
+			buybackValue.setVisible(false);
 		}
 		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());

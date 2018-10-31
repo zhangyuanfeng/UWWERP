@@ -1182,7 +1182,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		//如果状态为Confirm的合同的某个附件的类型为Singed Contract，并且状态为Valid和Action Date不为空，则将Contract的状态调整为Signed
 		if(contract.getStatusId().equals(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus())
-				&& contractEventFile.getAttachmentType().equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getItem())
+				&& contractEventFile.getAttachmentType()!=null&&contractEventFile.getAttachmentType().equals(ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getItem())
 				&& !ObjectUtils.isEmpty(contractEventFile.getActionDate()) 
 				&& contractEventFile.getStatus().equals(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem())){
 			
@@ -3469,7 +3469,6 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			terminated.setVisible(false);
 			hedged.setVisible(false);
-			reOpen.setVisible(false);
 		}else {
 			cancelPost.setVisible(false);
 			Edit.setVisible(false);
@@ -3490,7 +3489,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// 如果合同是面向psu的出口合同，才显示同步到psu的按钮
 		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())
-				&& contract.getCounterpartyId().getCompanyCode().equals("PSU")
+				&& contract.getCounterpartyId()!=null && contract.getCounterpartyId().getCompanyCode()!=null &&  contract.getCounterpartyId().getCompanyCode().equals("PSU")
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill)) {

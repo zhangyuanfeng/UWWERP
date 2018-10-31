@@ -6,29 +6,20 @@
         <timeCycle>0 15 23 ? * *</timeCycle>
       </timerEventDefinition>
     </startEvent>
-    <serviceTask id="payRecPostingGenerator" name="PayRecPostingGenerator" activiti:delegateExpression="${payRecPostingGenerator}"></serviceTask>
-    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="payRecPostingGenerator"></sequenceFlow>
+    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="endevent1"></sequenceFlow>
     <endEvent id="endevent1" name="End"></endEvent>
-    <sequenceFlow id="flow2" sourceRef="payRecPostingGenerator" targetRef="endevent1"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_payRecDailyGen">
     <bpmndi:BPMNPlane bpmnElement="payRecDailyGen" id="BPMNPlane_payRecDailyGen">
       <bpmndi:BPMNShape bpmnElement="timerstartevent1" id="BPMNShape_timerstartevent1">
         <omgdc:Bounds height="35.0" width="35.0" x="320.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="payRecPostingGenerator" id="BPMNShape_payRecPostingGenerator">
-        <omgdc:Bounds height="55.0" width="105.0" x="400.0" y="140.0"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="560.0" y="150.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="450.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow1" id="BPMNEdge_flow1">
         <omgdi:waypoint x="355.0" y="167.0"></omgdi:waypoint>
-        <omgdi:waypoint x="400.0" y="167.0"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
-        <omgdi:waypoint x="505.0" y="167.0"></omgdi:waypoint>
-        <omgdi:waypoint x="560.0" y="167.0"></omgdi:waypoint>
+        <omgdi:waypoint x="450.0" y="167.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -216,7 +216,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				CommodityTypicalValue typicalValue = (CommodityTypicalValue) itemId;
-				return new Label(typicalValue.getStandardValue().toString());
+				return new Label(typicalValue.getStandardValue());
 			}
 		});
 

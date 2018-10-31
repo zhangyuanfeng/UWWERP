@@ -31,6 +31,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.interfaces.api.BLResourceMappingController;
@@ -583,5 +584,10 @@ public class ContractService {
 				return false;
 		}
 		return true;
+	}
+	
+	//所有长协合同
+	public List<Contract> findByLongTermContract(LongTermContract longTermContract){
+		return contractRepository.findByLongTermContract(longTermContract);
 	}
 }

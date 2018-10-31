@@ -6,29 +6,20 @@
         <timeCycle>0 15 23 ? * *</timeCycle>
       </timerEventDefinition>
     </startEvent>
-    <serviceTask id="invPostingGenerator" name="InvPostingGenerator" activiti:delegateExpression="${invPostingGenerator}"></serviceTask>
-    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="invPostingGenerator"></sequenceFlow>
+    <sequenceFlow id="flow1" sourceRef="timerstartevent1" targetRef="endevent1"></sequenceFlow>
     <endEvent id="endevent1" name="End"></endEvent>
-    <sequenceFlow id="flow2" sourceRef="invPostingGenerator" targetRef="endevent1"></sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_arApDailyGen">
     <bpmndi:BPMNPlane bpmnElement="arApDailyGen" id="BPMNPlane_arApDailyGen">
       <bpmndi:BPMNShape bpmnElement="timerstartevent1" id="BPMNShape_timerstartevent1">
         <omgdc:Bounds height="35.0" width="35.0" x="320.0" y="150.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="invPostingGenerator" id="BPMNShape_invPostingGenerator">
-        <omgdc:Bounds height="55.0" width="105.0" x="400.0" y="140.0"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="560.0" y="150.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="450.0" y="151.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow1" id="BPMNEdge_flow1">
         <omgdi:waypoint x="355.0" y="167.0"></omgdi:waypoint>
-        <omgdi:waypoint x="400.0" y="167.0"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
-        <omgdi:waypoint x="505.0" y="167.0"></omgdi:waypoint>
-        <omgdi:waypoint x="560.0" y="167.0"></omgdi:waypoint>
+        <omgdi:waypoint x="450.0" y="168.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

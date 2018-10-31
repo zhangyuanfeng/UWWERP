@@ -375,6 +375,10 @@ public class ViewPriceComponentQPWindow extends Window {
 		
 		QPcontainer.addBean(resourcePriceQp);
 
+		if(resourcePriceQp.getPeriodTypeId()==null){
+			return;
+		}
+		
 		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -487,7 +491,7 @@ public class ViewPriceComponentQPWindow extends Window {
 			}
 			QPValuecontainer.addAll(elementLists);		
 		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
-			Date eventDate = getEventDate(resourcePriceQp);
+			Date eventDate = resourcePriceQp.getContractResourcePrice().getContractResource().getLaycanStartDate();
 			if(eventDate == null){
 				return;
 			}

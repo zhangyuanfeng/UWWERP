@@ -415,6 +415,14 @@ public class ContractInvoiceService {
 		return jdbcTemplate.queryForList(sql);		
 	}
 	
+	public List<Map<String, Object>> findCompletedInvoice(){
+		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 354 "
+				+" AND ( invoice_status_id = 64 OR invoice_status_id = 67 )"
+				+" AND id IN (	SELECT notice_data_id	FROM notice	WHERE	notice_type_id = 1 AND STATUS = 1)";
+		
+		return jdbcTemplate.queryForList(sql);		
+	}
+	
 	public Integer getContractIdByInvoiceId(Integer invoiceId) {
 		String sql = "SELECT c.contract_id FROM contract_invoice i " + 
 				"LEFT JOIN contract_invoice_detail d ON d.invoice_id = i.id " + 

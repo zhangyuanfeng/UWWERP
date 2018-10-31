@@ -1106,12 +1106,19 @@ public class IntentionDetailView extends CustomComponent {
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodityId(resourceItem.getCommodityId());
+			
+
 
 			// boolean water = false;
 			BigDecimal waterValue = new BigDecimal("0");
+			PriceIndex water = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
+			CommodityTypicalValue waterTypicalValue = commodityTypicalValueService.findByCommodityIdAndPriceComponent(resourceItem.getCommodityId(),water);
+			if (waterTypicalValue!=null && waterTypicalValue.getStandardValue()!=null) {
+				waterValue = new BigDecimal(waterTypicalValue.getStandardValue());
+			}
 			
 			// 重量
-						if (resourceItem.getUint().getName().equals("DMT")) {
+			if (resourceItem.getUint().getName().equals("DMT")) {
 							ResourceComponent resourcecomponentDMT = new ResourceComponent();
 							resourcecomponentDMT.setContractresource(resourceItem);
 							PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
@@ -1145,7 +1152,7 @@ public class IntentionDetailView extends CustomComponent {
 											.divide(new BigDecimal("100")));
 							resourceComponentService.save(resourcecomponentWMT);
 
-						} else {
+			} else {
 							ResourceComponent resourcecomponentDMT = new ResourceComponent();
 							resourcecomponentDMT.setContractresource(resourceItem);
 							PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
@@ -1178,7 +1185,7 @@ public class IntentionDetailView extends CustomComponent {
 									.setMinValue(WMTValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
 											.divide(new BigDecimal("100")));
 							resourceComponentService.save(resourcecomponentWMT);
-						}
+			}
 						
 			// 典型值
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
@@ -1195,10 +1202,6 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
 				resourcecomponent.setComponentValueStage("Contract Value");
 				resourceComponentService.save(resourcecomponent);
-				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
-					// water = true;
-					waterValue = new BigDecimal(typicalValue.getStandardValue());
-				}
 			}
 			
 
@@ -1316,8 +1319,19 @@ public class IntentionDetailView extends CustomComponent {
 						commodity == null ? "" : commodity.getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(commodityNameCn, 0, 1);
-				commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
-
+				commodityInfo.addComponent(commodityNameCnValue, 1, 1);
+				
+				if(resourceItem.getContract().getRoleId().getId() == 1){
+					Label buyback = new Label(StringConstants.BuyBack);
+					buyback.addStyleName("erp-control-label");
+					commodityInfo.addComponent(buyback, 2, 1);
+					Label buybackValue = new Label(
+							resourceItem.getBuyback() == null ? "false" : resourceItem.getBuyback());
+					buybackValue.addStyleName("erp-form-control");
+					commodityInfo.addComponent(buybackValue,3,1);
+				}
+				
+				// ************ Line 3 ******************
 				Label Quantity = new Label(StringConstants.QUANTITY);
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(FormatUtil.formatBigDecimal(resourceItem.getQuantity()));
