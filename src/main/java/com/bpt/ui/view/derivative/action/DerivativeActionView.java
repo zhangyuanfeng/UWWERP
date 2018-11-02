@@ -28,6 +28,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativeStockBalanceService;
+import com.bpt.service.FinAuditFileService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
@@ -91,7 +92,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private ContractPaymentService contractPaymentService;
 	@Autowired
 	private DerivativeMatrixVarService derivativeMatrixVarService;
-	
+	@Autowired
+	private FinAuditFileService finAuditFileService;
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
 	@PostConstruct
@@ -206,6 +208,17 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 				DerivativeAccount account = new DerivativeAccount();
 				account.setId(2);
 				derivativeMatrixVarService.caulateVar(account,pmonth);
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button auditaction = new Button("AuditFile");
+		contentLayout.addComponent(auditaction);
+		auditaction.addClickListener(e->{
+			try {
+				finAuditFileService.downLoadFile();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

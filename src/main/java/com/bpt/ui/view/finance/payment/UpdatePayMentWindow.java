@@ -85,6 +85,7 @@ public class UpdatePayMentWindow extends Window {
 	private Label detailValue;
 	private Table table;
 	private Button downloadFile;
+	private Button downloadButton;
 	private ComboBox paymentTermsBox;
 	private ComboBox daysBox;
 	private ErpComboBox BankBox;
@@ -150,7 +151,7 @@ public class UpdatePayMentWindow extends Window {
 		downloadFile = new Button(StringConstants.downloadFile);
 		downloadFile.addStyleName("erp-btn erp-primary");
 		infoLayout.addComponent(downloadFile);
-
+		
 
 		// 下方编辑信息布局
 		VerticalLayout editLayout = new VerticalLayout();
@@ -350,6 +351,7 @@ public class UpdatePayMentWindow extends Window {
 		daysBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 
 		List<Integer> days = new ArrayList<Integer>();
+		days.add(new Integer(7));
 		days.add(new Integer(30));
 		days.add(new Integer(45));
 		days.add(new Integer(60));

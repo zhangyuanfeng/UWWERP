@@ -93,6 +93,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Table attachmentTable;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private Button downloadFile;
+	private Button downloadButton;
 	
 	private ContractPayment contractPayment;
 	
@@ -281,24 +282,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 
 		// 下载审批表按钮
 		downloadFile = new Button("下载审批表");
-		downloadFile.addStyleName("erp-btn erp-primary");
-		downloadFile.addClickListener(e->{
-			StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
-			PaymentContact paymentContact = context.getBean(PaymentContact.class);
+		downloadFile.addStyleName("erp-btn erp-primary");	
 
-			// 根据合同数据以及模板文件，进行初始化
-			if(contractPayment.getPaymentTerm()!=null && (contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId() ||
-					contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	)
-					){
-				wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
-			}else{
-				wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
-			}
-			StreamResource streamResource = new StreamResource(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
-			confirmationReceiptDownloader.setResource(streamResource);
-
-		});
-		
 		mainLayout.addComponent(downloadFile);
 
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
@@ -394,7 +379,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private void download(ContractPayment contractPayment) {
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-
+		System.out.println("1"+new Date());
 		// 根据合同数据以及模板文件，进行初始化
 		if(contractPayment.getPaymentTerm()!=null && (contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId() ||
 				contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	)
@@ -403,6 +388,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		}else{
 			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
 		}
+		System.out.println("11"+new Date());
 		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 				contractPayment.getPaymentRef() + "付款联系单.docx");
 		confirmationReceiptDownloader.extend(downloadFile);
@@ -411,13 +397,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	public void initData(ContractPayment contractPayment) {
 		DecimalFormat decimalFormat = new DecimalFormat("######0.00");// 格式化设置
 		this.contractPayment = contractPayment;
-		
-		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
-		confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
-				contractPayment.getPaymentRef() + "付款联系单.docx");
-		confirmationReceiptDownloader.extend(downloadFile);
-		
-//		download(contractPayment);
+			
 		// 附件的初始化
 		// 显示该payment的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
@@ -429,6 +409,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		
 		if(contractPayment.getPayRole().getId().intValue()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT){
 			downloadFile.setVisible(true);
+			download(contractPayment);
 		}else{
 			downloadFile.setVisible(false);
 		}

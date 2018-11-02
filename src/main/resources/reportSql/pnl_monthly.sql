@@ -23,13 +23,13 @@ crf.qp_end_time AS 'BuyQPEnd',
 crf.final_unit_price AS 'Buy_Price_Final', 
 sell.Sell_To,
 sell.Sell_Price,
-sell.Sell_Weight,
+IFNULL(sell.Sell_Weight,0) Sell_Weight,
 CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd,0) 'SellMTD',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'

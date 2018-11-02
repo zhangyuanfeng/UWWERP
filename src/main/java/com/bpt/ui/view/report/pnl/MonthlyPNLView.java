@@ -108,7 +108,6 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 		for (Map<String, Object> data : datas) {
 			BigDecimal importPrice = new BigDecimal(data.get("BuyMTD").toString());
 			BigDecimal exportPrice = new BigDecimal(data.get("SellMTD").toString());
-			System.out.println("Sell_Weight:"+data.get("Sell_Weight").toString());
 			BigDecimal sellWeight = new BigDecimal(data.get("Sell_Weight").toString());
 			BigDecimal importAmount = importPrice.multiply(sellWeight);
 			BigDecimal exportAmount = exportPrice.multiply(sellWeight);

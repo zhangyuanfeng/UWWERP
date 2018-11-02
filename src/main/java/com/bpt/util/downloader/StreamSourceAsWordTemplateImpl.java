@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -52,8 +53,10 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 	private FtpService ftpService;
 
 	public void initData(Map<String, Object> map, String templateName) {
+		System.out.println("2"+new Date());
 		this.map = map;
 		this.templateName = templateName;
+		System.out.println("3"+new Date());
 	}
 
 	@Override
