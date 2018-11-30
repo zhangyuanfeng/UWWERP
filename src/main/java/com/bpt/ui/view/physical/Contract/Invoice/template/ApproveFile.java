@@ -190,18 +190,15 @@ public class ApproveFile {
 					while (st.hasMoreElements()) {
 						elements.addElement(st.nextToken().trim());
 					}
-					System.out.println("parameterPeriodName："+parameterPeriodName);
 					if (elements.size() >= 2) {
-						System.out.println("BLRef："+elements.get(0));
 						String blRefNo = (String) elements.get(0);
 						List<Ladingbill> BLs = blResourceMappingService.findBLByContractResourceAndBLRef(contractresource, blRefNo);
-						System.out.println("BLs.size："+BLs.size());
 						if(BLs.size()>0){
 							BL = BLs.get(0);
 						}
 					}
 	
-				//按照QuantityPeriodName取BL重量数据
+					//按照QuantityPeriodName取BL重量数据
 					String quantityComponent = contractCost.getQuantityPeriodName();
 					
 					List<String> quantityPeriodList = new ArrayList<>();
@@ -220,8 +217,9 @@ public class ApproveFile {
 							quantityLP = quantityLP.add(bl.getWeight());
 							ResourceComponent lpDry = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexDMT, null);
 							if(lpDry!=null&&lpDry.getValue()!=null){
-								quantityDryLP = quantityLP.add(lpDry.getValue());
+								quantityDryLP = quantityDryLP.add(lpDry.getValue());
 							}
+						}
 							String ciqseparator = StringConstants.ALL_DISPORT_CIQ_SEPARATOR;
 							String sttseparator = StringConstants.ALL_ACTUAL_SEPARATOR;
 							for (String quantityPeriodIndex : quantityPeriodList) {
@@ -231,7 +229,9 @@ public class ApproveFile {
 									quantitySttPeriods.add(quantityPeriodIndex);
 								}
 							}
+							
 							for(String quantityPeriodIndex:quantityPeriods){
+									
 								ResourceComponent ciqDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityPeriodIndex, priceIndexDMT);
 								if(ciqDry!=null&&ciqDry.getValue()!=null){
 									quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
@@ -241,13 +241,13 @@ public class ApproveFile {
 									quantityCIQ = quantityCIQ.add(ciqWMT.getValue());
 								}
 							}
+							
 							for(String quantityPeriodIndex:quantitySttPeriods){
 								ResourceComponent sttDry = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractresource, quantityPeriodIndex, priceIndexDMT);
 								if(sttDry!=null&&sttDry.getValue()!=null){
 									quantityDryStt = quantityDryStt.add(sttDry.getValue());
 								}
 							}
-						}
 					} else if (quantityComponent.contains(StringConstants.ALL_DISPORT)) {
 						String separator = "|Disport|" + quantityComponent.replace("All Disport ", "");
 						String sttseparator = "|Actual Results|" + quantityComponent.replace("All Disport ", "");
@@ -379,9 +379,7 @@ public class ApproveFile {
 						if(sttDry!=null&&sttDry.getValue()!=null){
 							quantityDryStt = quantityDryStt.add(sttDry.getValue());
 						}
-					}				
-				//只取第一个Cost
-				break;
+					}		
 			}
 
 			if (BL.getId() == null) {
@@ -518,7 +516,6 @@ public class ApproveFile {
 
 		// Cost
 		List<Map<String, Object>> costTmpList = new ArrayList<>();
-		map.put("costList", costTmpList);
 
 		// String iRole = "";
 		String cRole = "";
@@ -528,7 +525,7 @@ public class ApproveFile {
 
 		BigDecimal totalShipmentValue = new BigDecimal(0);
 		BigDecimal totalCargomentValue = new BigDecimal(0);
-		BigDecimal costAmount = new BigDecimal(0);
+		BigDecimal inoviceAmount = new BigDecimal(0);
 		for (ContractCost contractCost : contractCostList) {
 			if (contractCost.getCostType() != null && (contractCost.getCostType().getId()
 					.intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()
@@ -548,10 +545,10 @@ public class ApproveFile {
 						: contractCost.getAmount();
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
 					totalShipmentValue = totalShipmentValue.add(amountTmp);
-					costAmount = costAmount.add(amountOdd);
+					inoviceAmount = inoviceAmount.add(amountOdd);
 				} else {
 					totalShipmentValue = totalShipmentValue.subtract(amountTmp);
-					costAmount = costAmount.subtract(amountOdd);
+					inoviceAmount = inoviceAmount.subtract(amountOdd);
 				}
 				if (contractCost.getCostType()!=null && contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost && contractCost.getUnit_price()!=null ){
 					String finalPriceDetail = "USD "+contractCost.getUnit_price()+"/"+contractresource.getPriceUint().getName()+" "+
@@ -559,44 +556,45 @@ public class ApproveFile {
 							StringUtils.ObjectToString(BL.getDischargePort()!=null?BL.getDischargePort().getName():"").toUpperCase();	
 					main.put("${finalPriceDetail}", finalPriceDetail);
 				}
-				continue;
-			}
-			String type = "";
-			if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
-				type = StringUtils.ObjectToString(contractCost.getCostType().getName());
+			}else{
+				String type = "";
+				if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
+					type = StringUtils.ObjectToString(contractCost.getCostType().getName());
+	
+				if (type.equals("Others"))
+					type += " Cost";
+	
+				String costCenter = "";
+	
+				if (contractCost.getPaymentRole() != null)
+					cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
+	
+				BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0)
+						: contractCost.getPayedAmount();
+	
+				BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
+	
+				Map<String, Object> tmp = new HashMap<String, Object>();
 
-			if (type.equals("Others"))
-				type += " Cost";
-
-			String costCenter = "";
-
-			if (contractCost.getPaymentRole() != null)
-				cRole = StringUtils.ObjectToString(contractCost.getPaymentRole().getName());
-
-			BigDecimal amountOdd = contractCost.getPayedAmount() == null ? new BigDecimal(0)
-					: contractCost.getPayedAmount();
-
-			BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0) : contractCost.getAmount();
-
-			Map<String, Object> tmp = new HashMap<String, Object>();
-			costTmpList.add(tmp);
-
-			String symbol = "Plus:";
-			if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-				symbol = "Less:";
-			tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
-			tmp.put("${costCurrency}", currency);
-			if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-				tmp.put("${costAmount}", amountOdd.multiply(new BigDecimal(-1)));
-			else
-				tmp.put("${costAmount}", amountOdd);
-
-			if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
-				// totalShipmentValue = totalShipmentValue.add(amountTmp);
-				costAmount = costAmount.add(amountOdd);
-			} else {
-				// totalShipmentValue = totalShipmentValue.subtract(amountTmp);
-				costAmount = costAmount.subtract(amountOdd);
+				String symbol = "Plus:";
+				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
+					symbol = "Less:";
+				tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
+				tmp.put("${costCurrency}", currency);
+				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
+					tmp.put("${costAmount}", amountOdd.multiply(new BigDecimal(-1)));
+				else
+					tmp.put("${costAmount}", amountOdd);
+	
+				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
+					// totalShipmentValue = totalShipmentValue.add(amountTmp);
+					inoviceAmount = inoviceAmount.add(amountOdd);
+				} else {
+					// totalShipmentValue = totalShipmentValue.subtract(amountTmp);
+					inoviceAmount = inoviceAmount.subtract(amountOdd);
+				}
+				
+				costTmpList.add(tmp);
 			}
 		}
 	
@@ -606,14 +604,13 @@ public class ApproveFile {
 			incotermsName = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
 
 		BigDecimal partShipmentPCT = invoice.getPercentage() == null ? new BigDecimal(0) : invoice.getPercentage();
-		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0 && costAmount.compareTo(new BigDecimal(0)) != 0) {
-			costAmount = costAmount.multiply(partShipmentPCT).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		if (partShipmentPCT.compareTo(new BigDecimal(100)) != 0 && inoviceAmount.compareTo(new BigDecimal(0)) != 0) {
+			inoviceAmount = inoviceAmount.multiply(partShipmentPCT).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 		}
 
 		// **PCT OF SHIPMENT VALUE
-		if (costAmount.compareTo(new BigDecimal(0)) != 0) {
+		if (inoviceAmount.compareTo(new BigDecimal(0)) != 0) {
 			Map<String, Object> costTmp = new HashMap<String, Object>();
-			costTmpList.add(costTmp);
 
 			if (!incotermsName.equals(""))
 				costTmp.put("${costCenter}",
@@ -622,9 +619,11 @@ public class ApproveFile {
 				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
 
-			costTmp.put("${costAmount}", costAmount);
+			costTmp.put("${costAmount}", inoviceAmount);
+			costTmpList.add(costTmp);
 		}
-
+		
+		map.put("costList", costTmpList);
 		main.put("${totalShipmentValue}", totalShipmentValue);
 		main.put("${cargoValue}", totalCargomentValue);
 
@@ -682,7 +681,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceCurrency}", currency);
 		offsetTmp.put("${offsetInvoiceValue}", offsetAmount);
 
-		balanceAmount = costAmount.add(offsetAmount);
+		balanceAmount = inoviceAmount.add(offsetAmount);
 
 		main.put("${balanceAmount}", balanceAmount);
 		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));

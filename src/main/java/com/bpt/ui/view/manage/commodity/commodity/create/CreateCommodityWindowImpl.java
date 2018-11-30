@@ -237,6 +237,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		groupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		groupComboBox.setItemCaptionPropertyId("name");
 		groupComboBox.setNullSelectionItemId("");
+		groupComboBox.setRequired(true);
+		groupComboBox.setRequiredError("The Commodity Group cannot be null");
 
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
 		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
@@ -247,6 +249,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		countryComboBox.setItemCaptionPropertyId("name");
 		countryComboBox.setNullSelectionItemId("");
+		countryComboBox.setRequired(true);
+		countryComboBox.setRequiredError("The Commodity Country cannot be null");
 
 		manufactoryComboBox = new ComboBox(StringConstants.COMMODITY_MANUFACTORY);
 		manufactoryContainer = new BeanItemContainer<Company>(Company.class);

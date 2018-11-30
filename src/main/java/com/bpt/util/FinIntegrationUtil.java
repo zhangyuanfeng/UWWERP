@@ -76,27 +76,27 @@ public class FinIntegrationUtil {
 			throw new FinIntegrationExceptionNoPaymentTerm();
 		}
 		//opposite account is the bank account in ufida
-		if(cp.getBankAccount()==null){
+		if(cp.getBankAccount()==null||cp.getBankAccount().getUfidaAccountCode()==null){
 			throw new FinIntegrationBankAccountNotDefinedException();
 		}
 		//import
-		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
-				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
-	
-			//TODO : TR Bank acount is duplicated into Contract Payment Table. Should remove bank account related info in TR table
-			
-			
-			ret = cp.getBankAccount().getUfidaAccountCode();
-		}
-		//export
-		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
-				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
-				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
-				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
-				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
-			ret = cp.getBankAccount().getUfidaAccountCode();
-		}
-		
+//		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
+//	
+//			//TODO : TR Bank acount is duplicated into Contract Payment Table. Should remove bank account related info in TR table
+//			
+//			
+//			ret = cp.getBankAccount().getUfidaAccountCode();
+//		}
+//		//export
+//		if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()
+//				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
+//			ret = cp.getBankAccount().getUfidaAccountCode();
+//		}
+		ret = cp.getBankAccount().getUfidaAccountCode();
 		return ret;
 	}
 	

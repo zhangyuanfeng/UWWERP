@@ -59,9 +59,10 @@ public class TrustReceiptHistoryService {
 			BigDecimal endingRecord = sortedByVersion.get(sortedByVersion.size()-1).getSettledAmt();
 			
 			result.put(date, endingRecord.subtract(dailyStart));
-			
+			System.out.println("Date"+date+"Amout"+endingRecord.subtract(dailyStart));
 			//set dailystart for next day
 			dailyStart = endingRecord;
+
 		}
 		
 		return result;
@@ -69,6 +70,7 @@ public class TrustReceiptHistoryService {
 	
 	public BigDecimal findTranAmt(Integer trId,Date settleDate) {
 		HashMap<Date,BigDecimal> map = calTranAmtBySettledDate(trId);
-		return map.get(trId);
+		System.out.println("trId"+trId);
+		return map.get(settleDate);
 	}
 }

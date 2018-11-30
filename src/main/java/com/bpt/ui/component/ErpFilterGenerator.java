@@ -113,7 +113,7 @@ public class ErpFilterGenerator implements FilterGenerator {
 				return selectFilterPopup;
 
 			selectFilterPopup = new SelectFilterPopup(new FilterTable().getFilterDecorator());
-			selectFilterPopup.setWidth(200, Unit.PERCENTAGE);
+			//selectFilterPopup.setWidth(200, Unit.PERCENTAGE);
 			selectFilterPopup.setImmediate(true);
 			selectMap.put(propertyId.toString(), selectFilterPopup);
 			return selectFilterPopup;

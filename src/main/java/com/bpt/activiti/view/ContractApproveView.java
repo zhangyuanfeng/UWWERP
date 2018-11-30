@@ -749,7 +749,7 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getContractTypeId() != null) {
 
 			txt = contract.getContractTypeId().getName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getContractTypeId()!=null) {
 				amendTxt = amendContract.getContractTypeId().getName();
 				contractType.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -914,7 +914,7 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getPaymentTermId() != null) {
 
 			txt = contract.getPaymentTermId().getName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getPaymentTermId()!=null) {
 				amendTxt = amendContract.getPaymentTermId().getName();
 				paymentTerm.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -1196,7 +1196,7 @@ public class ContractApproveView extends CustomComponent {
 		txt = "+" + resourceItem.getTolerancePlus().toString() + "%/-" + resourceItem.getToleranceMinus().toString()
 				+ "%";
 		amendTxt = "";
-		if (amendResource != null) {
+		if (amendResource != null && amendResource.getTolerancePlus()!=null && amendResource.getToleranceMinus()!=null) {
 			amendTxt = "+" + amendResource.getTolerancePlus().toString() + "%/-"
 					+ amendResource.getToleranceMinus().toString() + "%";
 		}

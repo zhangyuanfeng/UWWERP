@@ -46,6 +46,9 @@ public class MakePaymentResponse {
 
 	//详情
 	private String detail;
+	
+	//ID
+	private Integer paymentId;
 
 	public String getPaymentRef() {
 		return paymentRef;
@@ -159,4 +162,13 @@ public class MakePaymentResponse {
 		MT = mT;
 	}
 
+	public Integer getPaymentId() {
+		return paymentId;
+	}
+
+	public void setPaymentId(Integer paymentId) {
+		this.paymentId = paymentId;
+	}
+
+	
 }

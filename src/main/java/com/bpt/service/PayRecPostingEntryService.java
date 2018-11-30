@@ -117,9 +117,12 @@ public class PayRecPostingEntryService {
 				}
 				
 				
-//				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+				BigDecimal tranAmt = trHSvc.findTranAmt(tr.getId(), tr.getSettleDate());
+				if(tranAmt==null){
+					tranAmt = tr.getSettledAmt();
+				}
 				
-				BigDecimal tranAmt = tr.getSettledAmt()==null?new BigDecimal(0):tr.getSettledAmt();
+//				BigDecimal tranAmt = tr.getSettledAmt()==null?new BigDecimal(0):tr.getSettledAmt();
 				
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				

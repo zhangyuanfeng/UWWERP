@@ -435,9 +435,9 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		for (Contractresource resource : contractResourceList) {
-//			 if(resource.getId().intValue() != 2498){
-//			 continue;
-//			 }
+//			if(resource.getId().intValue() != 3436){
+//				 continue;
+//			}
 			try{
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
 					.findByContractresource(resource);
@@ -583,17 +583,17 @@ public class ContractresourceService {
 
 				List<ContractShipmentEvent> loadevent = contractShipmentEventService.findByContractresourceAndEventId(
 						resource, ItemEnum.getInstance().CONTRACT_EVENT_LOAD_QUALITY.getItem());
-				if (loadevent.size() > 0) {
-					countMKTPrice(resource, "|Load|", 49);
-				}
-				if (priceValue.compareTo(new BigDecimal("10")) < 0) {
-					countMKTPrice(resource, "Contract Value", 49);
-				}
-				priceForcast.setProPrice(totalValue);
-				priceForcast.setProUnitPrice(priceValue);
+//				if (loadevent.size() > 0) {
+//					countMKTPrice(resource, "|Load|", 49);
+//				}
+//				if (priceValue.compareTo(new BigDecimal("10")) < 0) {
+//					countMKTPrice(resource, "Contract Value", 49);
+//				}
+//				priceForcast.setProPrice(totalValue);
+//				priceForcast.setProUnitPrice(priceValue);
+				
 				totalValue = new BigDecimal("0");
 				priceValue = new BigDecimal("0");
-
 				countMKTPrice(resource, "|Disport|", 50);
 
 				if (loadevent.size() > 0 && priceValue.compareTo(new BigDecimal("10")) < 0) {
@@ -723,6 +723,26 @@ public class ContractresourceService {
 				}
 
 				priceForcast.setPricecenterFinal(finalValue);
+				priceForcast.setProUnitPrice(proValue);
+				
+				BigDecimal DMTamount = new BigDecimal(0);
+				PriceIndex priceDMTIndex = priceIndexRepository.findByComponentCode("DMT");
+				List<ResourceComponent> componentDMTList = resourceComponentService
+						.findByContractresourceAndPriceIndex(resource, priceDMTIndex);
+				String parameterPeriod = "";
+				if (loadevent.size() > 0) {
+					parameterPeriod = "|Load|";
+				}else{
+					parameterPeriod = "Contract Value";
+				}
+				
+				for (ResourceComponent component : componentDMTList) {
+					if (component.getComponentValueStage() != null
+							&& component.getComponentValueStage().contains(parameterPeriod)) {
+						DMTamount = DMTamount.add(component.getValue());
+					}
+				}
+				priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, BigDecimal.ROUND_HALF_UP));
 				priceForcast.setPricecenterMTD(mtdValue);
 				priceForcast.setPricecenterPro(proValue);
 				priceForcast.setFreightUnitPrice(freightValue);

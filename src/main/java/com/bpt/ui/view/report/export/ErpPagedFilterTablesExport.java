@@ -140,6 +140,7 @@ public class ErpPagedFilterTablesExport implements StreamSource {
 					Cell cell = headRow.createCell(col);
 					cell.setCellValue(pagedFilterTable.getColumnHeader(property).toString());
 					cell.setCellStyle(cellStyle);
+					sheet.autoSizeColumn(col);
 					col++;
 				}
 
@@ -203,6 +204,8 @@ public class ErpPagedFilterTablesExport implements StreamSource {
 									cell.setCellValue(item.getItemProperty(property).getValue().toString());
 								}
 							}
+						}else{
+							cell.setCellStyle(cellColoumnStyle);
 						}
 						col++;
 					}

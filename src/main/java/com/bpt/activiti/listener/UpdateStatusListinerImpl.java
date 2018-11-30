@@ -315,6 +315,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 						statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					contractCost.setStatus(status);
+					contractCost.setUpdateTime(new Date());
+					contractCost.setUpdateBy(getCurrentUser());
 					contractCostService.save(contractCost);
 				}
 			}
@@ -375,6 +377,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 						statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					contractInvoice.setInvoiceStatusId(status);
+					contractInvoice.setUpdateTime(new Date());
+					contractInvoice.setUpdateBy(getCurrentUser());
 					contractInvoiceService.save(contractInvoice);
 				}
 			}
@@ -388,6 +392,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 				ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					contract.setStatusId(status);
+					contract.setUpdateTime(new Date());
+					contract.setUpdateBy(getCurrentUser());
 					contractService.save(contract);
 				}
 			}
@@ -418,6 +424,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 				if (status != null) {
 					LC.setStatus(status);
+					LC.setUpdateTime(new Date());
+					LC.setUpdateBy(getCurrentUser());
 					lcService.save(LC);
 				}
 			}
@@ -450,6 +458,8 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 						statusUpdate.getValue(execution).toString());
 				if (status != null) {
 					loi.setStatus(status);
+					loi.setUpdateDate(new Date());
+					loi.setUpdateUser(getCurrentUser());
 					loiService.save(loi);
 				}
 			}

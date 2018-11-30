@@ -76,7 +76,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 
 	private void initPopup() {
 		final GridLayout grid = new GridLayout(2, 5);
-		grid.setHeight("450");
+		grid.setHeight(80, Unit.PERCENTAGE);
 		grid.setWidth("100%");
 		grid.setSpacing(true);
 		grid.setMargin(true);
@@ -111,7 +111,7 @@ public class SelectFilterPopup extends CustomField<SelectInterval> {
 		select.addStyleName("erp-scrollable-y");
 		select.addItems(items);
 		select.setWidth("100%");
-		select.setHeight("350");
+		select.setHeight("250");
 		select.setMultiSelect(true);
 		grid.addComponent(select, 0, 3, 1, 3);
 

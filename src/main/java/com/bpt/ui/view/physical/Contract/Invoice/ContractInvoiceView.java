@@ -37,6 +37,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.FileTemplate;
+import com.bpt.entity.NoticeType;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
@@ -44,6 +45,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
+import com.bpt.service.NoticeService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Event.template.DownloadFile;
@@ -107,6 +109,9 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 	private FormService formService;
 	@Autowired
 	private TaskService taskService;
+	
+	@Autowired
+	private NoticeService noticeService;
 
 	private FileTemplateService fileTemplateService;
 	private ApplicationContext context;
@@ -541,6 +546,11 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		contractInvoiceService.save(elementData);
 		// 修改完成之后需刷新Table
 		updateData();
+		
+		//撤销通知
+		NoticeType noticeType = new NoticeType();
+		noticeType.setId(1);
+		noticeService.revokeByNoticeTypeAndNoticeDataId(noticeType, elementData.getId());
 
 	}
 

@@ -113,16 +113,15 @@ public class ReturnBLWindow extends Window {
 				BLDDMapping bLDDMapping = (BLDDMapping) itemId;
 				Button btn = new Button(StringConstants.ACTION);
 				btn.addStyleName("link erp-txt-blue");
+				ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
+						.findByContractresourceIdAndBdmId(bLDDMapping.getDisportDeclaration().getResource().getId(),
+								bLDDMapping.getId());
+				if (contractShipmentEvent != null) {
+					btn.setVisible(false);
+				}
 				btn.addClickListener((e) -> {
-					//
-					ContractShipmentEvent contractShipmentEvent = contractShipmentEventService
-							.findByContractresourceIdAndBdmId(bLDDMapping.getDisportDeclaration().getResource().getId(),
-									bLDDMapping.getId());
-
-					//
 					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 
-					//
 					if (contractShipmentEvent != null) {
 						addContractEventWindow.setCaption(StringConstants.Edit_Event);
 						addContractEventWindow.initEditData(contractShipmentEvent);

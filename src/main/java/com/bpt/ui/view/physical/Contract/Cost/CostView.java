@@ -5,16 +5,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
+import com.bpt.ui.component.CustFileDownloader;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostSearch;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -29,6 +37,10 @@ public class CostView extends ExtendedBaseView implements CostRefresh {
 
 	private CostSearch exportCostSearch;
 	private CostSearch importCostSearch;
+	
+	private Button export;
+	
+	private TableExport tableExport ;
 
 	@PostConstruct
 	private void init() {
@@ -63,11 +75,40 @@ public class CostView extends ExtendedBaseView implements CostRefresh {
 		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
+		
+//		HorizontalLayout ActionLayout = new HorizontalLayout();
+//		ActionLayout.addStyleName("erp-mb-15");
+//		ActionLayout.setWidth("100%");
+//
+//		Button export = new Button(StringConstants.Export);
+//		ActionLayout.addComponent(export);
+//		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+//		export.addStyleName("erp-btn erp-primary erp-mr-5");
+//		
+//		mainLayout.addComponent(ActionLayout);
+			
 	}
 
 	public void initDate() {
 		importCostSearch.updateData();
 		exportCostSearch.updateData();
+		
+//		ErpPagedFilterTable<IndexedContainer> table = importCostSearch.getTable();
+//
+//		tableExport = context.getBean(TableExport.class);
+//		tableExport.initData("Cost Report", table);
+//
+//		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Cost_Report.xlsx"));
+//		xlsxDownloader.extend(export);
+//
+//		table.addValueChangeListener(e -> {
+//			tableExport.clear();
+//			tableExport.initData("Cost Report", table);
+//
+//			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "Cost_Report.xlsx"));
+//			downloader.extend(export);
+//		});
+		
 	}
 
 	@Override

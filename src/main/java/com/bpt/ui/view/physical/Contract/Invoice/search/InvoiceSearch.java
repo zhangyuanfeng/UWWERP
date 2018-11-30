@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,6 +24,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
+import com.bpt.entity.NoticeType;
 import com.bpt.entity.User;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -31,6 +33,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.service.NoticeService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -99,6 +102,8 @@ public class InvoiceSearch extends CustomComponent {
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	@Autowired
+	private NoticeService noticeService;
 
 	private MenuBar statusMenuBar;
 	private Button setRequest;
@@ -283,8 +288,8 @@ public class InvoiceSearch extends CustomComponent {
 						for (HistoricProcessInstance historicProcessInstance : contractHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
 							UI.getCurrent().addWindow(window);
+							break;
 						}
-
 					});
 				}
 
@@ -402,6 +407,10 @@ public class InvoiceSearch extends CustomComponent {
 		// 修改完成之后需刷新Table
 		updateData();
 
+		//撤销通知
+		NoticeType noticeType = new NoticeType();
+		noticeType.setId(1);
+		noticeService.revokeByNoticeTypeAndNoticeDataId(noticeType, contractInvoice.getId());
 	}
 
 	private CssLayout buildMenuBar() {
@@ -478,7 +487,6 @@ public class InvoiceSearch extends CustomComponent {
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
-
 	}
 
 	public void pageSort() {

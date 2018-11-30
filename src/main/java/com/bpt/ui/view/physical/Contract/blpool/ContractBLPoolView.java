@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.blpool;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -120,6 +121,7 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
 		bLPoolRequest.setCurrentUserId(getCurrentUser().getId());
+//		bLPoolRequest.setStatus(ItemEnum.getInstance().BL_RECEIVED.getItem());
 		setSizeFull();
 
 		// 主布局
@@ -414,7 +416,10 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 
 	@Override
 	public String getParentViewName() {
-		return PhysicalView.PHYSICAL_VIEW;
+		if(mainMenu.getCompanyTeamId()!=null)
+			return PhysicalView.PHYSICAL_VIEW;
+		else
+			return null;
 	}
 
 	@Override

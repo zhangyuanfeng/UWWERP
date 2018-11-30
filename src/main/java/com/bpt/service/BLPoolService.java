@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,13 +60,17 @@ public class BLPoolService {
 		RowMapper<BLPoolResponse> rowMappernew = new BeanPropertyRowMapper<BLPoolResponse>(BLPoolResponse.class);
 		String sql = " SELECT distinct bp.id AS id, s. NAME AS status, cbl.bl_ref AS bLRef, cbl.issue_date AS issueDate,"
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
-				+ "	ccr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, "
+				+ "	ccr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, lcdata.company_name AS issueBank,"
 				+ " case when cc.role_id = 1 then scy.company_name else cy.company_name end counterparty,"
 				+ " bp.create_date AS createDate, bt.send_date AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
 				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"
 				+ " LEFT JOIN contractresource ccr ON ccr.id = cbrm.resource_id LEFT JOIN contract cc ON cc.id = ccr.contract_id"
+				+ " LEFT JOIN (select lc_resource_mapping.resource_id, company.company_name from letterofcredit "
+				+ " LEFT JOIN company on company.id = letterofcredit.issue_bank_id"
+				+ " LEFT JOIN lc_resource_mapping on letterofcredit.id = lc_resource_mapping.lc_id"
+				+ " WHERE letterofcredit.issue_bank_id is not null GROUP BY lc_resource_mapping.resource_id) lcdata ON lcdata.resource_id = ccr.id"
 				+ " LEFT JOIN company cy ON cy.id = cc.counterparty_id"
 				+ " LEFT JOIN bl_mapping bm ON (bm.c_bl_id = cbl.id OR bm.p_bl_id = cbl.id) LEFT JOIN ladingbill pbl ON pbl.id = bm.p_bl_id"
 				+ " LEFT JOIN bl_resource_mapping pbrm on pbrm.bl_id = pbl.id LEFT JOIN contractresource pcr ON pcr.id = pbrm.resource_id"
@@ -91,20 +96,6 @@ public class BLPoolService {
 		sql += " Order By bp.create_date desc ";
 		//System.out.println(sql);
 		List<BLPoolResponse> result = jdbcTemplate.query(sql, rowMappernew);
-		for(BLPoolResponse pool:result){
-			Contractresource resource = contractresourceService.findByResourceRef(pool.getResourceRef());
-			if (resource != null) {
-				List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
-				pool.setIssueBank("");
-				for (Letterofcredit lc : lcList) {
-					if (lc.getIssueBank() != null) {
-						pool.setIssueBank(lc.getIssueBank().getCompanyName());
-						break;
-					}
-				}
-			}
-		}
-		
 		return result;
 	}
 

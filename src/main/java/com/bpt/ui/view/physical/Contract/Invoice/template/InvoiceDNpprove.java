@@ -32,7 +32,7 @@ import com.constant.ItemConstants;
 
 @Component
 @Scope("prototype")
-public class InvoiceDNpprove {
+public class InvoiceDNpprove extends ApproveFile  {
 
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;

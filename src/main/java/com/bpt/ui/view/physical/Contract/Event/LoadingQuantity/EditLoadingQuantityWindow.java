@@ -989,11 +989,24 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 							resourceComponentService.save(component);
 						}
 					}
-
+				}
+				
+				Port prvPort = bill.getLoadingPort();
+				if(prvPort!=null&&prvPort.getId().intValue()!= ((Port) portOfLoadingValue.getValue()).getId().intValue()){
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(bill);
+					for (ResourceComponent component : componentList) {
+						String oldName = component.getComponentValueStage();
+						if (oldName.indexOf("|Load|"+prvPort.getName()) > 0) {
+							String newName = bill.getBlRef()+"|Load|"+((Port) portOfLoadingValue.getValue()).getName();
+							component.setComponentValueStage(newName);
+							resourceComponentService.save(component);
+						}
+					}
 				}
 			}
 
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
+
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
 				bill.setDischargePort(null);

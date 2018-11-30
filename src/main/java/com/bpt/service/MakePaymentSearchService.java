@@ -21,7 +21,7 @@ public class MakePaymentSearchService {
 	public List<MakePaymentResponse> findMakePaymentBySql(MakePaymentRequest makePaymentRequest) {
 		RowMapper<MakePaymentResponse> rowMappernew = new BeanPropertyRowMapper<MakePaymentResponse>(
 				MakePaymentResponse.class);
-		String sql = "SELECT cp.payment_ref AS paymentRef,cpi.invoiceRef AS invoiceRef,cm.company_name AS counterParty,"
+		String sql = "SELECT cp.id AS paymentId, cp.payment_ref AS paymentRef,cpi.invoiceRef AS invoiceRef,cm.company_name AS counterParty,"
 				+ "pt.`name` AS paymentTerm,cp.amount AS amount,cy.`name` AS currency,st.`name` AS paymentStatus,"
 				+ "pr.`name` AS paymentRole,cp.payment_due_date AS paymentDueDate,cp.payment_date AS paymentDate,"
 				+ "cp.create_time AS createDate,u.userid AS createBy,cp.detail AS detail FROM contract_payment cp "

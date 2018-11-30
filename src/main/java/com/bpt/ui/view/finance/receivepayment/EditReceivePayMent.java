@@ -179,10 +179,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ErpComboBox();
-		// bankValueContainer = new BeanItemContainer<Company>(Company.class);
-		// bankBox.setContainerDataSource(bankValueContainer);
-		// bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		// bankBox.setItemCaptionPropertyId("companyCode");
+		bankBox.setRequired(true);
+		bankBox.setRequiredError("Bank can not be null");
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
 
@@ -196,6 +194,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		accountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(accountLabel, 4, 1);
 		accountBox = new ComboBox();
+		accountBox.setRequired(true);
+		accountBox.setRequiredError("Account can not be null");
 		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 		accountBox.setContainerDataSource(accountValueContainer);
 		accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);

@@ -170,12 +170,12 @@ public class TrustDetailInterface {
 	protected String analyzeFile(String path, DerivativeAccount account, 
 			HashMap<String, String> title, HashMap<String, HashMap<String, String>> property) throws Exception {
 		File directory = new File(path);
-		SimpleDateFormat format = new SimpleDateFormat("yyMMdd");
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
 		// 获取路径下所有的Excel文件
 		File[] fileArr = directory.listFiles(new FileFilter() {
 			public boolean accept(File file) {
 				if ((file.getName().endsWith(".xls")
-						||file.getName().endsWith(".csv") )&& file.getName().indexOf("-"+format.format(new Date())) != -1
+						||file.getName().endsWith(".csv") )&& file.getName().indexOf("_"+format.format(new Date())) != -1
 						&& file.getName().indexOf(StringConstants.Transaction_File_Name) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future) == -1
 						&& file.getName().indexOf(StringConstants.Transaction_Future_Group) == -1

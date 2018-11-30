@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.LongTermContract;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractDetailView;
+import com.bpt.ui.view.physical.longTermContract.detail.LongTermContractResourceView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -20,16 +21,20 @@ public class LongTermContractDetail extends TabSheet implements BaseView {
 
 	public final static String LONGTERMCONTRACT_DETAIL = "longTermContractDetail";
 	private LongTermContractDetailView mainTab;
+	private LongTermContractResourceView resourceTab;
 
 	public LongTermContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		mainTab = context.getBean(LongTermContractDetailView.class);
+		resourceTab = context.getBean(LongTermContractResourceView.class);
 		addTab(mainTab);
+		addTab(resourceTab);
 		addStyleName("erp-tabs2");
 	}
 
 	public void initData(LongTermContract longTermContract) {
 		mainTab.initDate(longTermContract);
+		resourceTab.initData(longTermContract);
 		this.setSelectedTab(mainTab);
 	}
 

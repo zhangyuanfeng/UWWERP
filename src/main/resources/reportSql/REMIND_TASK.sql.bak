@@ -262,4 +262,4 @@ LEFT JOIN(
     GROUP BY
         contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
 WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
-AND (cq.final_inv_warning like '%未开票%' OR cq.final_inv_warning like '无需开票' )
+AND (cq.final_inv_warning like '%未开票%' )

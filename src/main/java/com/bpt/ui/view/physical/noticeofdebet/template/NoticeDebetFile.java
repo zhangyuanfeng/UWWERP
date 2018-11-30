@@ -128,8 +128,11 @@ public class NoticeDebetFile {
 					costType = costType.substring(0, costType.length() - 2);
 				tmp.put("${costType}", StringUtils.ObjectToString(costType));
 
-				//
+				//如果是DN,CN,CI发票显示Cost Type
 				String invoiceType = invoice.getInvoiceType() == null ? "" : invoice.getInvoiceType().getName();
+				if(invoiceType.equalsIgnoreCase("Debit Note")||invoiceType.equalsIgnoreCase("Credit Note")||invoiceType.equalsIgnoreCase("Commercial Invoice")){
+					invoiceType = costType;
+				}
 				tmp.put("${invoiceType}", StringUtils.ObjectToString(invoiceType));
 
 				BigDecimal amount = invoice.getAmount() == null ? new BigDecimal("0") : invoice.getAmount();

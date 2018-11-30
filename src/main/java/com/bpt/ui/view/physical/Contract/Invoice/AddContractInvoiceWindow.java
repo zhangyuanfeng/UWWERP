@@ -679,7 +679,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Boolean needVessel = true;
 			Item newInvoiceType = (Item) InvoiceTypeValue.getValue();
 			if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()||
-					newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId())){
+				newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()||
+				newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getId()||
+				newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getId())){
 				needVessel = false;
 			}
 			

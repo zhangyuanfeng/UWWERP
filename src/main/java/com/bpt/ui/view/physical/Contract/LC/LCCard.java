@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -47,10 +49,19 @@ import com.constant.CompanyEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.server.ConnectorResource;
+import com.vaadin.server.DownloadStream;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FileResource;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.Page;
+import com.vaadin.server.Resource;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinRequest;
+import com.vaadin.server.VaadinResponse;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.server.VaadinService;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -176,7 +187,7 @@ public class LCCard extends CustomComponent {
 		importApprovalDownload.setVisible(false);
 		actionLayout.addComponent(importApprovalDownload);
 		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
-
+			
 		return mainLayout;
 	}
 
@@ -1508,22 +1519,26 @@ public class LCCard extends CustomComponent {
 		//
 		LCApplication lcApplication = context.getBean(LCApplication.class);
 		LCExcelTemplate lcApplicationTemplate = context.getBean(LCExcelTemplate.class);
-		// 根据合同数据以及模板文件，进行初始化
-		lcApplicationTemplate.initData(lcApplication.getConfig(lc, lcResourceList), "LC_Application.xlsx");
 		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, lcRef + "LC_Application.xlsx");
 		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
 		lcApplicationDownloader.extend(lcApplicationDownload);
 		lcApplicationDownload.setVisible(true);
+		lcApplicationDownload.addClickListener(e->{
+			// 根据合同数据以及模板文件，进行初始化
+			lcApplicationTemplate.initData(lcApplication.getConfig(lc, lcResourceList), "LC_Application.xlsx");
+		});
 
 		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 		ImportApproval importApproval = context.getBean(ImportApproval.class);
 
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(importApproval.getConfig(lc), StringConstants.ImportApprovalWordTemplateName);
 
 		DownloaderUtil importApprovalDownloader = new DownloaderUtil(wordTemplate, lcRef + "Import_Approval.docx");
 		importApprovalDownloader.extend(importApprovalDownload);
 		importApprovalDownload.setVisible(true);
+		importApprovalDownload.addClickListener(e->{
+			wordTemplate.initData(importApproval.getConfig(lc), StringConstants.ImportApprovalWordTemplateName);
+		});
 
 		// ERP-407
 		if (before.getCounterparty() != null && StringUtils.equals(before.getCounterparty().getCompanyCode(),

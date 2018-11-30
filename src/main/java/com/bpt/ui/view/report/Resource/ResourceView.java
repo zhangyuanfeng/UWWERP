@@ -1,7 +1,9 @@
 package com.bpt.ui.view.report.Resource;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -29,6 +31,7 @@ import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
+import com.bpt.ui.view.report.export.ResourceTableExport;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
@@ -101,6 +104,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
+	
+	private ResourceTableExport tableBossExport; 
 	private Button setCondition;
 
 	private ResourceReportRespond resourceReportRespond;
@@ -109,6 +114,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
+	
+	private String group = "";
+	private String duration = "";
 
 	@PostConstruct
 	public void OperationView() {
@@ -182,11 +190,24 @@ public class ResourceView extends CustomComponent implements BaseView {
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
+		Button bossexport = new Button("Report Export");
+		ActionLayout.addComponent(bossexport);
+		ActionLayout.setComponentAlignment(bossexport, Alignment.MIDDLE_RIGHT);
+		bossexport.addStyleName("erp-btn erp-primary erp-mr-5");
+		
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Resource Report", pagedFilterTable);
+		
+
+		tableBossExport = context.getBean(ResourceTableExport.class);
+		
+		tableBossExport.initData("Resource Report", pagedFilterTable,resourceReportRespond);
 
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 		xlsxDownloader.extend(export);
+		
+		FileDownloader xlsxDownloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
+		xlsxDownloader2.extend(bossexport);
 
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
@@ -196,11 +217,23 @@ public class ResourceView extends CustomComponent implements BaseView {
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
+			Button bossexportBT = new Button("Report Export");
+			ActionLayout.addComponent(bossexportBT);
+			ActionLayout.setComponentAlignment(bossexportBT, Alignment.MIDDLE_RIGHT);
+			bossexportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			
 			tableExport.clear();
 			tableExport.initData("Resource Report", pagedFilterTable);
+		
+			tableBossExport.clear();
+			tableBossExport.initData("Resource Report", pagedFilterTable,resourceReportRespond);
 
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 			downloader.extend(exportBT);
+			
+			FileDownloader downloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
+			downloader2.extend(bossexportBT);
 		});
 
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
@@ -236,7 +269,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER", "SCTRREF", "GRADE","buyback");
+		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER","GRADE","buyback");
 		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
@@ -378,7 +411,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
 		portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);
-
+		
 		List<Object> tempMap = new ArrayList<Object>();
 		Map<String,BigDecimal> importQtyMap = new LinkedHashMap<String,BigDecimal>();
 		

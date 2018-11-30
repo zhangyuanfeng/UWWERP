@@ -167,8 +167,8 @@ public class ImportApproval {
 
 		lcMain.put("${contractNo}", StringUtils.ObjectToString(contract.getContractId()));
 
-		if (contract.getCounterpartyId() != null) {
-			lcMain.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
+		if (lc.getCounterparty() != null) {
+			lcMain.put("${counterparty}", lc.getCounterparty().getCompanyName());
 		} else {
 			lcMain.put("${counterparty}", "");
 		}

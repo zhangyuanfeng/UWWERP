@@ -1,0 +1,171 @@
+package com.bpt.ui.view.physical.longTermContract.detail;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.LongTermContract;
+import com.bpt.service.ContractService;
+import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
+import com.constant.StringConstants;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.UI;
+import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.label.ContentMode;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+
+@Component
+@UIScope
+@SuppressWarnings("serial")
+public class LongTermContractResourceView extends CustomComponent {
+
+	private LongTermContract contract;
+	
+	@Autowired
+	private ContractService contractService;
+	
+	private ERPPanel panel;
+	
+	private Table table;
+	
+	private BeanItemContainer<Contract> container;
+	
+	public LongTermContractResourceView (@Autowired ApplicationContext context) {
+		contractService = context.getBean(ContractService.class);
+		setCaption("SubContracts");
+	}
+	
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
+	
+	public void initData(LongTermContract contract) {
+		// TODO Auto-generated method stub
+		this.contract = contract;
+		
+		container.removeAllItems();
+		container.addAll(contractService.findByLongTermContract(contract));
+		
+	}
+
+	public void initUI() {
+		//
+		setSizeFull();
+		// 主布局
+		
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block erp-p-15");
+		setCompositionRoot(mainLayout);
+		
+		// 自定义容器
+		panel = new ERPPanel();
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
+		mainLayout.addComponent(panel);
+		
+		// 表格
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
+		
+		//
+		container = new BeanItemContainer<Contract>(Contract.class);
+		table.setContainerDataSource(container);
+		
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		table.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
+		table.setColumnHeader("statusName", StringConstants.Contract_Status);
+		table.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
+		table.setColumnHeader("contractResourceRef", StringConstants.COMMODITY);
+		
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button btn = new Button(contractRespond.getContractId());
+				btn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(btn);
+				btn.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractRespond);
+				});
+
+				return btnLayout;
+			}
+		});
+		
+		table.addGeneratedColumn("profitCenter", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				return contractRespond.getProfitCenter()!=null?contractRespond.getProfitCenter().getName():"";
+			}
+		});
+		
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				return contractRespond.getCounterpartyId()!=null?contractRespond.getCounterpartyId().getCompanyName():"";
+			}
+		});
+		
+		table.addGeneratedColumn("regardAs", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				return contractRespond.getRegardCounterpartyId()!=null?contractRespond.getRegardCounterpartyId().getCompanyName():"";
+			}
+		});
+		
+		table.addGeneratedColumn("statusName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				return contractRespond.getStatusId()!=null?contractRespond.getStatusId().getStatusName():"";
+			}
+		});
+		
+		table.addGeneratedColumn("shipName", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				String shipName = contractService.findShipNameByContract(contractRespond);
+				return shipName;
+			}
+		});
+		
+		table.addGeneratedColumn("contractResourceRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				String commodity = contractService.findReousrceNameByContract(contractRespond);
+				return commodity;
+			}
+		});
+		
+		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","shipName", "counterParty");
+	}
+	
+	
+}

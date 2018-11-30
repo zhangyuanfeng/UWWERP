@@ -17,6 +17,7 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.TabSheet.SelectedTabChangeEvent;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -34,7 +35,7 @@ public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 
 	private void initData() {
 		importInvoiceSearch.updateData();
-		exportInvoiceSearch.updateData();
+//		exportInvoiceSearch.updateData();
 	}
 
 	@Override
@@ -74,6 +75,19 @@ public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 		exportInvoiceSearch = context.getBean(InvoiceSearch.class, selleRole,InvoiceView.this);
 		tabSheet.addTab(exportInvoiceSearch, StringConstants.EXPORT_INVOICE_LIST);
 
+		
+		tabSheet.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
+			public void selectedTabChange(SelectedTabChangeEvent event) {
+				TabSheet tabsheet = event.getTabSheet();
+				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals(StringConstants.IMPORT_INVOICE_LIST)) {
+					importInvoiceSearch.updateData();
+				}
+				if (caption.equals(StringConstants.EXPORT_INVOICE_LIST)) {
+					exportInvoiceSearch.updateData();
+				}
+			}
+		});
 	}
 
 	@Override

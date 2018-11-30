@@ -232,7 +232,7 @@ LEFT JOIN (
 				WHERE t.name = 'Final Invoice'	AND s.name not in('Draft', 'Cancel')
 				GROUP BY c.contractresource_id
 			) ii ON ii.contractresource_id = r.id
-		) rd
+		) rd where rd.inv_due_date is not null
 	) iv
 	GROUP BY iv.contract_id
 ) cq ON cq.contract_id = c.id

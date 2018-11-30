@@ -17,6 +17,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -27,14 +29,19 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ConfirmButton;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
+import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -43,8 +50,18 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.server.ConnectorResource;
+import com.vaadin.server.DownloadStream;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.Resource;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinRequest;
+import com.vaadin.server.VaadinResponse;
+import com.vaadin.server.VaadinService;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -90,6 +107,10 @@ public class CostSearch extends CustomComponent {
 	private ErpPagedFilterTable<IndexedContainer> table;
 	private CostRequest costRequest = new CostRequest();
 	private MainMenu mainMenu;
+	
+	private Button export;
+	
+	private TableExport tableExport;
 	
 	
 	public CostSearch(Item costRole, CostView costView) {
@@ -147,13 +168,7 @@ public class CostSearch extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
-		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
-
-		// 选项
-		CssLayout menuBar = buildMenuBar();
-		mainLayout.addComponent(menuBar);
-
+		
 		// 表格
 		String tableCode = "";
 		if (costRequest.getCostRole().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER)
@@ -161,10 +176,28 @@ public class CostSearch extends CustomComponent {
 		else if (costRequest.getCostRole().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
 			tableCode = "498c80b4-896e-11e7-8868-005056be5fdf";
 		table = buildPagedFilterTable(tableCode);
+				
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Cost Report", table);
+		
+		table.addValueChangeListener(e -> {
+			tableExport.clear();
+			tableExport.initData("Cost Report", table);
+		});
+
+		
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-
+		mainLayout.addComponent(buildActionLayout());
+		
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+		
 	}
 
 	// 可过滤表格
@@ -363,6 +396,45 @@ public class CostSearch extends CustomComponent {
 	}
 
 	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Cost Report", table);
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Cost_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Cost Report", table);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Cost_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
+	
+	/**
 	 * 修改状态后
 	 * 
 	 * @param status
@@ -392,7 +464,7 @@ public class CostSearch extends CustomComponent {
 		for (Item item : costStatusList) {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
-
+		
 		addCost = new Button(StringConstants.New_Cost);
 		addCost.setIcon(FontAwesome.PLUS);
 		addCost.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -402,6 +474,7 @@ public class CostSearch extends CustomComponent {
 		setCostRequest.setIcon(FontAwesome.SEARCH);
 		setCostRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setCostRequest);
+		
 		return mainLayout;
 	}
 
@@ -428,5 +501,14 @@ public class CostSearch extends CustomComponent {
 			updateData();
 		}
 	}
+
+	public ErpPagedFilterTable<IndexedContainer> getTable() {
+		return table;
+	}
+
+	public void setTable(ErpPagedFilterTable<IndexedContainer> table) {
+		this.table = table;
+	}
+
 
 }

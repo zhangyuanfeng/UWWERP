@@ -93,7 +93,6 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Table attachmentTable;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	private Button downloadFile;
-	private Button downloadButton;
 	
 	private ContractPayment contractPayment;
 	
@@ -388,7 +387,6 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		}else{
 			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
 		}
-		System.out.println("11"+new Date());
 		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 				contractPayment.getPaymentRef() + "付款联系单.docx");
 		confirmationReceiptDownloader.extend(downloadFile);
@@ -409,7 +407,22 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		
 		if(contractPayment.getPayRole().getId().intValue()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT){
 			downloadFile.setVisible(true);
-			download(contractPayment);
+			StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+			PaymentContact paymentContact = context.getBean(PaymentContact.class);
+			DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+					contractPayment.getPaymentRef() + "付款联系单.docx");
+			confirmationReceiptDownloader.extend(downloadFile);
+			downloadFile.addClickListener(e->{
+				// 根据合同数据以及模板文件，进行初始化
+				if(contractPayment.getPaymentTerm()!=null && (contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId() ||
+						contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	)
+						){
+					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
+				}else{
+					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
+				}	
+			});
+			//download(contractPayment);
 		}else{
 			downloadFile.setVisible(false);
 		}

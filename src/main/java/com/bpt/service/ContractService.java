@@ -142,6 +142,40 @@ public class ContractService {
 	public Contract findByContractId(String contractid) {
 		return contractRepository.findByContractId(contractid);
 	}
+	
+	public String findShipNameByContract(Contract contract){
+		String shipName = "";
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		StringBuffer vessel = new StringBuffer();
+		Set<String> vesselSet = new HashSet<String>();
+		for (Contractresource contractresource : resourceList) {
+			// 船名
+			if(contractresource.getShipName()!=null&&!vesselSet.contains(contractresource.getShipName())){
+				vessel.append(vesselSet.size() > 0 ? "/" : "")
+				.append(contractresource.getShipName());
+				vesselSet.add(contractresource.getShipName());
+			}
+		}
+		shipName = vessel.toString();
+		return shipName;
+	}
+	
+	public String findReousrceNameByContract(Contract contract){
+		String resourceName = "";
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		StringBuffer resource = new StringBuffer();
+		Set<String> resourceSet = new HashSet<String>();
+		for (Contractresource contractresource : resourceList) {
+			// 资源名
+			if(contractresource.getShipName()!=null){
+				resource.append(resourceSet.size() > 0 ? "/" : "")
+				.append(contractresource.getResourceRef());
+				resourceSet.add(contractresource.getResourceRef());
+			}
+		}
+		resourceName = resource.toString();
+		return resourceName;
+	}
 
 	public List<Contract> findAll() {
 		return contractRepository.findAll();

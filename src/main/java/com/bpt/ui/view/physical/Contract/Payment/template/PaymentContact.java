@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -72,6 +73,7 @@ public class PaymentContact {
 	private CommodityService commodityService;
 	
 	public Map<String, Object> getConfig(ContractPayment contractPayment) {
+		
     	// 将信息转换称Map
         Map<String, Object> contractPaymentMap = new HashMap<>();
         
@@ -217,7 +219,7 @@ public class PaymentContact {
                 }
             }
         }
- 
+		
         deleteChar(countractRef);
         deleteChar(departmentName);
         
@@ -378,15 +380,12 @@ public class PaymentContact {
 
         }
        
-      
         deleteChar(shipName);
         deleteChar(resourceRef);
         deleteChar(commodityName);
         deleteChar(priceShortForm);
         deleteChar(lcNO);
         deleteChar(bankName);
-      
-
         
         // BE-349 公司名称统一为 PSU付款联系单
         contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());
@@ -449,7 +448,7 @@ public class PaymentContact {
         
         // 付款备注
         contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()));
-        
+               
         List<HistoricProcessInstance> historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
                 // 流程定义名称
@@ -608,7 +607,7 @@ public class PaymentContact {
             contractPaymentMap.put("${FinDeptMgrApproveResult}", "");
             contractPaymentMap.put("${FinDeptMgrApproveComment}", "");
         }
- 
+        
         return contractPaymentMap;
     }
 	

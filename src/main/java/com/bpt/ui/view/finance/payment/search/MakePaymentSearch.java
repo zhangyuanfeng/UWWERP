@@ -112,7 +112,7 @@ public class MakePaymentSearch extends CustomComponent {
 				HorizontalLayout horLayout = new HorizontalLayout();
 				Button editBtn = new Button("Update");
 				editBtn.addStyleName("link");
-				ContractPayment contractPayment = contractPaymentService.findByPaymentRef(elementData.getPaymentRef());
+				ContractPayment contractPayment = contractPaymentService.findById(elementData.getPaymentId());
 				editBtn.addClickListener(e -> {
 					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
 					window.initData(contractPayment);

@@ -35,11 +35,19 @@ public class CommodityMarketValueService {
 	}
 
 	public CommodityMarketValue findByCommodity(Commodity commodity) {
-		return commodityMarketValueRepository.findByCommodityId(commodity.getId());
+		List<CommodityMarketValue> list = commodityMarketValueRepository.findByCommodityId(commodity.getId());
+		if(list.size() > 0)
+			return list.get(0);
+		else
+			return null;
 	}
 	
 	public CommodityMarketValue findByCommodityId(Integer commodity) {
-		return commodityMarketValueRepository.findByCommodityId(commodity);
+		List<CommodityMarketValue> list = commodityMarketValueRepository.findByCommodityId(commodity);
+		if(list.size() > 0)
+			return list.get(0);
+		else
+			return null;
 	}
 
 	public List<CommodityMarketValue> findAll() {

@@ -56,7 +56,6 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 		System.out.println("2"+new Date());
 		this.map = map;
 		this.templateName = templateName;
-		System.out.println("3"+new Date());
 	}
 
 	@Override
