@@ -59,6 +59,8 @@ public class InvoiceResponse {
 	private String contractRef;
 
 	private String settlementStatus;
+	
+	private String creator;
 
 	public String getContractRef() {
 		return contractRef;
@@ -210,6 +212,14 @@ public class InvoiceResponse {
 
 	public void setUpdateDate(Date updateDate) {
 		this.updateDate = updateDate;
+	}
+
+	public String getCreator() {
+		return creator;
+	}
+
+	public void setCreator(String creator) {
+		this.creator = creator;
 	}
 
 	

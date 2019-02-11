@@ -133,6 +133,8 @@ public class AddInsuranceWindow extends Window {
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
+		Company swissRe = companyService.findByCode("SwissRe");
+		companyValue.setValue(swissRe);
 
 		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
 		resourceInvoiceValue = new OptionGroup();
@@ -154,8 +156,8 @@ public class AddInsuranceWindow extends Window {
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
-		ratioValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		ratioValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$",
+				"The Amount is a BigDecimal and has 1-5 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -226,7 +228,7 @@ public class AddInsuranceWindow extends Window {
 		});
 		
 		resourceValue.addValueChangeListener(e -> {
-			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
+			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findUnCancelByContract(contract);
 
 			resourceInvoiceContainer.removeAllItems();
 			resourceInvoiceContainer.addAll(contractInvoiceList);

@@ -74,7 +74,6 @@ public class CommodityTypicalValueService {
 
 	public List<CommodityTypicalValue> queryByCondition(List<Condition> conditionList) {
 		return commodityTypicalValueRepository.findAll(new Specification<CommodityTypicalValue>() {
-
 			@Override
 			public Predicate toPredicate(Root<CommodityTypicalValue> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
 
@@ -134,6 +133,7 @@ public class CommodityTypicalValueService {
 
 		return commodityTypicalValueRepository.findByCommodityIdAndPriceComponent(commodity.getId(), priceIndex);
 	}
+	
 	
 	public CommodityTypicalValue findByCommodityIdAndPriceComponent(Integer commodity, PriceIndex priceIndex) {
 

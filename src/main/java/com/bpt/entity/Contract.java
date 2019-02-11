@@ -209,6 +209,9 @@ public class Contract implements Serializable, BaseEntity {
 	private String commissionRate;
 
 
+	@Column(name = "contract_sign_deadline")
+	private Date contractSignDeadline;
+	
 	public String getContractLanguage() {
 		return contractLanguage;
 	}
@@ -619,6 +622,16 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setCommissionRate(String commissionRate) {
 		this.commissionRate = commissionRate;
+	}
+	
+	
+
+	public Date getContractSignDeadline() {
+		return contractSignDeadline;
+	}
+
+	public void setContractSignDeadline(Date contractSignDeadline) {
+		this.contractSignDeadline = contractSignDeadline;
 	}
 
 	@Override

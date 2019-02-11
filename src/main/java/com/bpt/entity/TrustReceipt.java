@@ -79,7 +79,17 @@ public class TrustReceipt implements Serializable, BaseEntity {
 
 	@Column(name = "settle_date")
 	private Date settleDate;
+	
+	@ManyToOne
+	@JoinColumn(name = "expire_date_type")
+	private Item expireDateType;
+	
+	@Column(name = "expirt_date_number")
+	private Integer expireDateNumber;
 
+	@Column(name = "expire_event_date")
+	private Date expireEventDate;
+	
 	@ManyToOne
 	@JoinColumn(name = "contract_invoice_id")
 	private ContractInvoice contractInvoice;
@@ -220,6 +230,34 @@ public class TrustReceipt implements Serializable, BaseEntity {
 
 	public void setSettleDate(Date settleDate) {
 		this.settleDate = settleDate;
+	}
+
+	
+	
+	public Item getExpireDateType() {
+		return expireDateType;
+	}
+
+	public void setExpireDateType(Item expireDateType) {
+		this.expireDateType = expireDateType;
+	}
+
+	public Integer getExpireDateNumber() {
+		return expireDateNumber;
+	}
+
+	public void setExpireDateNumber(Integer expireDateNumber) {
+		this.expireDateNumber = expireDateNumber;
+	}
+	
+	
+
+	public Date getExpireEventDate() {
+		return expireEventDate;
+	}
+
+	public void setExpireEventDate(Date expireEventDate) {
+		this.expireEventDate = expireEventDate;
 	}
 
 	@Override

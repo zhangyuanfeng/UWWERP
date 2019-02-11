@@ -94,28 +94,15 @@ public class SwapReportView extends CustomComponent implements BaseView {
 	 * 元素集合
 	 */
 	private List<Map<String, Object>> elementDatas = null;
-	/**
-	 * BUY对应SELL集合
-	 */
-	private List<Map<String, Object>> sellDatas = null;
-	/**
-	 * BUY对应PORT集合
-	 */
-	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
-	private Button setCondition;
 
-	private ResourceReportRespond resourceReportRespond;
 
 	private ErpIndexedContainer container;
 
-	@Autowired
-	private ResourceReportRequest resourceReportRequest;
 
 	@PostConstruct
 	public void OperationView() {
-		resourceReportRespond = new ResourceReportRespond();
 
 		// setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -218,7 +205,7 @@ public class SwapReportView extends CustomComponent implements BaseView {
 
 	public void updateData() {
 		// 获取所需数据
-		datas = reportService.findMapObj(StringConstants.SWAP_Report_Query);
+		datas = reportService.findMapObj(StringConstants.TRDUEDATE_Report_Query);
 
 		container.removeAllItems();
 		container.removeAllContainerFilters();
@@ -248,29 +235,6 @@ public class SwapReportView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return ExcelView.EXCEL_VIEW;
-	}
-
-	/**
-	 * remove List中的元素
-	 * 
-	 * @param list
-	 * @param target
-	 */
-	public static void removeList(List<Map<String, Object>> list, Map<String, Object> target) {
-		for (int i = list.size() - 1; i >= 0; i--) {
-			Map<String, Object> item = list.get(i);
-			if (target.equals(item)) {
-				list.remove(item);
-			}
-		}
-	}
-
-	public ResourceReportRespond getResourceReportRespond() {
-		return resourceReportRespond;
-	}
-
-	public void setResourceReportRespond(ResourceReportRespond resourceReportRespond) {
-		this.resourceReportRespond = resourceReportRespond;
 	}
 
 }

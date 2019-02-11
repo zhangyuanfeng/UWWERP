@@ -630,6 +630,12 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
 			return;
 		}
+		
+		for (DisportDeclarationCard card : cards) {
+			if(!card.validate()){
+				return;
+			}
+		}
 
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 

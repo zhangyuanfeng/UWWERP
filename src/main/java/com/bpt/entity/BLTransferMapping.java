@@ -34,7 +34,7 @@ public class BLTransferMapping {
 	private Commodity commodity;
 	
 	@Transient
-	private Ship vessel;
+	private String vessel;
 
 	public Integer getId() {
 		return id;
@@ -68,11 +68,11 @@ public class BLTransferMapping {
 		this.commodity = commodity;
 	}
 
-	public Ship getVessel() {
+	public String getVessel() {
 		return vessel;
 	}
 
-	public void setVessel(Ship vessel) {
+	public void setVessel(String vessel) {
 		this.vessel = vessel;
 	}
 }

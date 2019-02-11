@@ -1,9 +1,16 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
+import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 
 /**
  * 根据条件查询合同，返回的对象
@@ -62,7 +69,6 @@ public class ContractRespond {
 	// 部门
 	private String teamName;
 
-	private String lastLC;
 
 	// 查询意向时间时用到的一个时间段(from..to..)
 	private Date offerFromDate;
@@ -102,6 +108,10 @@ public class ContractRespond {
 	private String disport;
 	
 	private String agent;
+	
+	private String lastLC;
+	
+	private String paymentDueDate;
 	
 	public Date getFromContractDate() {
 		return fromContractDate;
@@ -407,14 +417,6 @@ public class ContractRespond {
 		this.laycanMonth = laycanMonth;
 	}
 
-	public String getLastLC() {
-		return lastLC;
-	}
-
-	public void setLastLC(String lastLC) {
-		this.lastLC = lastLC;
-	}
-
 	public String getPaymentTerm() {
 		return paymentTerm;
 	}
@@ -477,6 +479,22 @@ public class ContractRespond {
 
 	public void setAgent(String agent) {
 		this.agent = agent;
+	}
+
+	public String getLastLC() {
+		return lastLC;
+	}
+
+	public void setLastLC(String lastLC) {
+		this.lastLC = lastLC;
+	}
+
+	public String getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(String paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
 	}
 
 	

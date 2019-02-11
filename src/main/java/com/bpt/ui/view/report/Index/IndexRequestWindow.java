@@ -110,6 +110,7 @@ public class IndexRequestWindow extends Window {
 		indexDescValue = new ComboBox();
 		List<String> indexDescList=this.reportService.findIndexDesc();
 		indexDescContainer=new BeanItemContainer<String>(String.class);
+		indexDescList.add("All");
 		indexDescContainer.addAll(indexDescList);
 		indexDescValue.setContainerDataSource(indexDescContainer);
 		grid.addComponent(indexDescValue, 1, 0);

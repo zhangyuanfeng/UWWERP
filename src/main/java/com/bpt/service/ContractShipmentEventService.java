@@ -275,6 +275,11 @@ public class ContractShipmentEventService {
 	}
 	
 	public ContractShipmentEvent findByContractresourceIdAndBdmId(Integer contractresourceId, Integer bdmId) {
-		return contractShipmentEventRepository.findByContractresourceIdAndBdmId(contractresourceId, bdmId);
+		List<ContractShipmentEvent> list = contractShipmentEventRepository.findByContractresourceIdAndBdmId(contractresourceId, bdmId);
+		if(list.size()>0){
+			return list.get(0);
+		}else{
+			return null;
+		}
 	}
 }

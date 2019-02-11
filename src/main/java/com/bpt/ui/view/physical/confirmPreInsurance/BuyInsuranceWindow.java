@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.confirmPreInsurance;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -24,8 +25,11 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractService;
@@ -34,6 +38,7 @@ import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
+import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -92,7 +97,11 @@ public class BuyInsuranceWindow extends Window {
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
+	private BillLadingService blService;
+	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractCostService contractCostService;
 
 	private Contract contract;
 
@@ -158,6 +167,9 @@ public class BuyInsuranceWindow extends Window {
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
+		//Insurance Company Default AS SWISSRE
+		Company swissRe = companyService.findByCode("SwissRe");
+		companyValue.setValue(swissRe);
 
 		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
 		resourceInvoiceValue = new OptionGroup();
@@ -177,7 +189,7 @@ public class BuyInsuranceWindow extends Window {
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
 		ratioValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "The Amount is a BigDecimal and has 1-5 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -274,7 +286,7 @@ public class BuyInsuranceWindow extends Window {
 		});
 
 		resourceValue.addValueChangeListener(e -> {
-			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
+			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findUnCancelByContract(contract);
 
 			resourceInvoiceContainer.removeAllItems();
 			resourceInvoiceContainer.addAll(contractInvoiceList);
@@ -307,13 +319,112 @@ public class BuyInsuranceWindow extends Window {
 			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
+			
+			createCostAndInvoiceByInsurance(insurance);
 
-			insuranceService.save(insurance);
+			insurance = insuranceService.save(insurance);
 			
 			submitAfter();
 		});
 	}
 
+	// 在保存前一步调用
+		private void createCostAndInvoiceByInsurance(Insurance insurance) {
+			if (insurance.getId() != null) {
+				// 不等于空说明为编辑
+				return;
+			}
+			// 新增确认状态的Cost
+			ContractCost contractCost = new ContractCost();
+			contractCost.setContract(contract);
+			contractCost.setContractresource(insurance.getResource());
+
+			contractCost.setAmount(insurance.getFee());
+			contractCost.setPayedAmount(new BigDecimal("0"));
+			contractCost.setRequestedAmount(new BigDecimal("0"));
+			contractCost.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
+
+			contractCost.setCreateBy(getCurrentUser());
+			contractCost.setCreateTime(new Date());
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
+			contractCost.setDate(new Date());
+
+			// 确认状态
+			contractCost.setStatus(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem());
+			contractCost.setCostType(ItemEnum.getInstance().OTHER_COST_TYPE_INSURANCE.getItem());
+			contractCost.setCompany(insurance.getCompany());
+
+			contractCost.setDetail(StringConstants.SYSTEM_GENERATED);
+			contractCost.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getItem());
+			contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+			contractCost.setCostStage(ItemEnum.getInstance().CONTRACT_COST_STAGE_OTHER.getItem());
+
+			contractCost = contractCostService.save(contractCost);
+
+			// 新增草稿状态下的Invoice
+
+			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<>();
+			ContractInvoiceDetail contractInvoiceDetail = new ContractInvoiceDetail();
+			contractInvoiceDetail.setContractCost(contractCost);
+			contractInvoiceDetail.setAmount(insurance.getFee());
+			contractInvoiceDetail.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
+			contractInvoiceDetail.setPercentage(null);
+			contractInvoiceDetails.add(contractInvoiceDetail);
+
+			// 发票主项
+			ContractInvoice contractInvoice = new ContractInvoice();
+
+			contractInvoice.setCreateBy(getCurrentUser());
+			contractInvoice.setCreateTime(new Date());
+			contractInvoice.setUpdateBy(getCurrentUser());
+			contractInvoice.setUpdateTime(new Date());
+			contractInvoice.setCreateDate(new Date());
+
+			contractInvoice.setCounterpartyId(insurance.getCompany());
+			contractInvoice.setInvoiceType(ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getItem());
+
+			contractInvoice.setPercentage(new BigDecimal("100"));
+			contractInvoice.setAmount(insurance.getFee());
+			contractInvoice.setCurrency(ItemEnum.getInstance().CURRENCY_USD.getItem());
+
+			// 草稿状态
+			contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_DRAFT.getItem());
+			contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+			contractInvoice.setDetail(StringConstants.SYSTEM_GENERATED);
+			// 发票编号
+			contractInvoice.setInvoiceRef(getInvoiceRef(contractInvoice, contractInvoiceDetails));
+
+			contractInvoiceService.save(contractInvoice);
+
+			// 发票明细
+			contractInvoiceDetail.setContractInvoice(contractInvoice);
+			contractInvoiceDetailService.save(contractInvoiceDetails);
+		}
+		
+		private String getInvoiceRef(ContractInvoice contractInvoice, List<ContractInvoiceDetail> contractInvoiceDetails) {
+			String invoiceRef = "";
+			Contractresource resource = null;
+			Contract contractTmp = null;
+			if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
+				for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+					if (resource == null && ciDetail.getContractCost() != null) {
+						resource = ciDetail.getContractCost().getContractresource();
+					}
+
+					if (contractTmp == null && ciDetail.getContractCost() != null) {
+						contractTmp = ciDetail.getContractCost().getContract();
+					}
+				}
+			}
+
+			if (contractTmp == null)
+				contractTmp = contract;
+
+			invoiceRef = contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice);
+
+			return invoiceRef;
+		}
 	private String calculateFee() {
 		String fee_s = "0.0";
 
@@ -370,6 +481,16 @@ public class BuyInsuranceWindow extends Window {
 		statusValue.setValue(item);
 		statusValue.setEnabled(false);
 		
+		//issueDate default as BL issue Date
+		List<Ladingbill> blList = blService.findByContract(contract);
+		
+		for(Ladingbill bl:blList){		
+			if(bl.getIssueDate()!=null){
+				issueDateValue.setValue(bl.getIssueDate());
+				break;
+			}
+		}
+		
 		submit.setEnabled(false);
 	}
 
@@ -379,8 +500,6 @@ public class BuyInsuranceWindow extends Window {
 
 	public void submitAfter(){
 		close();
-		InsuranceSearch view = (InsuranceSearch) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh();
 	}
 	
 	public Boolean submitBefore(){
@@ -389,6 +508,12 @@ public class BuyInsuranceWindow extends Window {
 			return false;
 		}
 		
+		//check duplicate
+		if(insuranceService.findByResource((Contractresource) resourceValue.getValue()).size() > 0 ){
+			NotificationUtil.error("This Vessel has purchase insurance.");
+			return false;
+		}
+			
 		return true;
 	}
 

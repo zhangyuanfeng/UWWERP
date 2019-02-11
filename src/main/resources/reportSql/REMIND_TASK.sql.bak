@@ -1,8 +1,9 @@
 SELECT c.id,
 	c.contract_id as contractRef,
+	company_team.team_name as profitTeam,
 	cr.resourceRef,
 	cr.exportContractRef,
-	cr.blDate,
+	ciq.bl_date,
 	cr.vesselName,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
@@ -11,43 +12,31 @@ SELECT c.id,
 	i.status_name AS finalInvoiceStatus,
 	cq.final_inv_warning AS finalInvWarning,
 	cq.final_inv_due_date AS finalInvDueDate,
-	i.status_name AS finalInvoiceStatus,
-	company.company_code AS couterParty, IFNULL(port.DISPORT,sport.DISPORT) AS disport,
-	user.userid AS operator
+	company.company_code AS couterParty, 
+	port.DISPORT AS disport,
+	user.userid AS operator, report_comment.key_comment AS comment
 FROM
 	contract c
+LEFT JOIN company_team on company_team.id = c.profit_center_id
 LEFT JOIN company ON company.id = c.counterparty_id
 LEFT JOIN user on user.id = c.operation_user_id
 LEFT JOIN (	
-	-- ??????(??????????????)??????????????????????????
 	SELECT
 		c.id AS contractId,
-		GROUP_CONCAT(DISTINCT (CASE WHEN i.`name` = 'Buy' THEN r.resource_ref ELSE cr.resource_ref END) SEPARATOR ' / ') resourceRef,
-		GROUP_CONCAT(DISTINCT (CASE WHEN i.`name` = 'Buy' THEN cc.contract_id ELSE NULL END) SEPARATOR ' / ')  exportContractRef,
-		GROUP_CONCAT(DISTINCT l.issue_date SEPARATOR ' / ') blDate,
-		GROUP_CONCAT(DISTINCT s.vesselName SEPARATOR ' / ')  vesselName
+		GROUP_CONCAT(DISTINCT (CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END) SEPARATOR ' / ') resourceRef,
+		GROUP_CONCAT(DISTINCT (CASE WHEN c.role_id = 1 THEN cc.contract_id ELSE NULL END) SEPARATOR ' / ')  exportContractRef,
+		GROUP_CONCAT(DISTINCT r.ship SEPARATOR ' / ')  vesselName
 	FROM contract c
-	LEFT JOIN item i ON i.id = c.role_id
 	LEFT JOIN contractresource r on r.contract_id = c.id
-	LEFT JOIN contractresource cr on CASE WHEN i.`name` = 'Buy' THEN cr.counterparty_resource = r.id ELSE cr.id = r.counterparty_resource END
+	LEFT JOIN contractresource cr on CASE WHEN c.role_id = 1 THEN cr.counterparty_resource = r.id ELSE cr.id = r.counterparty_resource END
 	LEFT JOIN contract cc on cc.id = cr.contract_id	
 	LEFT JOIN bl_resource_mapping m on m.resource_id = r.id	
-	LEFT JOIN ladingbill l on l.id = m.bl_id
-	LEFT JOIN (
-		SELECT
-			s.`name` AS vesselName,
-			e.contractresource_id
-		FROM contract_shipment_event e
-		LEFT JOIN item t on t.id = e.event_id
-		LEFT JOIN ship s on s.id = e.vessel_id
-		WHERE t.`name` = 'Vessel Nomination'
-	) s on s.contractresource_id = CASE WHEN i.`name` = 'Buy' THEN r.id ELSE r.counterparty_resource END
+	WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
 	GROUP BY c.id
-
 ) cr ON cr.contractId = c.id
 LEFT JOIN (
 	SELECT
-		contract_id,
+		contract_id,bl_date,
 		GROUP_CONCAT(last_day SEPARATOR ' / ') last_day,
 		GROUP_CONCAT(norDate SEPARATOR ' / ') norDate,
 		GROUP_CONCAT(ciq_status SEPARATOR ' / ') ciq_status,
@@ -56,7 +45,7 @@ LEFT JOIN (
 		SELECT
 			contract_id,
 			resource_id,
-			last_day,
+			last_day,bl_date,
 			norDate,
 			disportDate,
 			CASE 
@@ -67,68 +56,52 @@ LEFT JOIN (
 					CASE WHEN disportDate IS NULL THEN 'Past Due' 
 					ELSE				 
 						CASE WHEN disportDate <= last_day THEN 'Normal'
-						ELSE 'Completed With Past Due'  
+						ELSE '逾期录入'  
 						END
 					END		
 			END ciq_status
-			
 		FROM (
 			SELECT
-				c.id AS contract_id,
-				r.id AS resource_id,
+				r.contract_id AS contract_id,
+				r.id AS resource_id,bl_date,
 				CURDATE() as today,
-				DATE_ADD(dpo.event_date,INTERVAL c.ciq_due_date DAY) AS last_day,
-				DATE_SUB(DATE_ADD(dpo.event_date,INTERVAL c.ciq_due_date DAY),INTERVAL 7 DAY)  AS	seven_day,
+				DATE_ADD(dpo.event_date,INTERVAL IFNULL(c.ciq_due_date,55) DAY) AS last_day,
+				DATE_SUB(DATE_ADD(dpo.event_date,INTERVAL IFNULL(c.ciq_due_date,55) DAY),INTERVAL 15 DAY)  AS	seven_day,
 				dpo.event_date AS norDate,
 				dr.event_date	AS disportDate		
-			FROM contract c
-			LEFT JOIN contractresource r on r.contract_id = c.id
+			FROM contractresource r 
+			LEFT JOIN contract c on r.contract_id = c.id
 			LEFT JOIN(	
 				SELECT
-					f.contract_id,
-					f.resource_id,
+					f.resource_id,f.bl_date,
 					CASE
 						WHEN event_date IS NOT NULL THEN event_date
-						WHEN other_date IS NOT NULL THEN 
-							CASE 
-								WHEN	commodity_country_name = 'BRAZIL' OR commodity_country_name = 'CHILE' OR
-										commodity_country_name = 'PERU'  THEN 								
-										DATE_ADD(other_date,INTERVAL 45 DAY)
-								ELSE
-									DATE_ADD(other_date,INTERVAL 15 DAY)
-							END
+						WHEN other_date IS NOT NULL THEN other_date
 						ELSE NULL
 					END AS event_date
 				FROM (
 					SELECT
-						contract_id, 
 						resource_id,
-						event_date,
+						event_date,bl_date,
 						CASE 
 							WHEN issue_date IS NOT NULL THEN issue_date
-							WHEN laycan_end_date IS NOT NULL THEN laycan_end_date
-							WHEN latest_shipment_date IS NOT NULL THEN latest_shipment_date
 							ELSE NULL
-						END other_date,
-						commodity_country_name
+						END other_date
 					FROM (
-						-- Nor??
 						SELECT
-							c.id AS contract_id,
 							r.id AS resource_id,
-							date(MIN(e.event_time)) AS event_date,
-							date(MIN(l.issue_date)) AS issue_date,
-							date(r.laycan_end_date) AS laycan_end_date,
-							date(r.latest_shipment_date) AS latest_shipment_date,
-							cn.name AS commodity_country_name
-						FROM contract c
-						LEFT JOIN contractresource r on r.contract_id = c.id
-						LEFT JOIN commodity cm on cm.id = r.commodity_id
-						LEFT JOIN country cn on cn.id = cm.country_id
-						LEFT JOIN contract_shipment_event e ON e.subevent_type = 211 
-							AND CASE WHEN c.role_id = 1 THEN  e.contractresource_id = r.id ELSE e.contractresource_id = r.counterparty_resource END
+							e.event_time AS event_date,
+							MIN(l.issue_date) AS bl_date,
+							date(MIN(DATE_ADD(l.issue_date,INTERVAL cn.shipday DAY))) AS issue_date
+						FROM contractresource r 
+						LEFT JOIN (select e.contractresource_id,date(MIN(e.event_time)) AS event_time 
+						FROM contract_shipment_event e 
+						WHERE  e.subevent_type = 211 GROUP BY e.contractresource_id ) e 
+						on e.contractresource_id = r.id or e.contractresource_id = r.counterparty_resource
 						LEFT JOIN bl_resource_mapping m on m.resource_id = r.id
 						LEFT JOIN ladingbill l on l.id = m.bl_id
+						LEFT JOIN `port`  on `port`.id = l.loading_port
+						LEFT JOIN country cn on cn.id = `port`.country_id
 						GROUP BY r.id
 					)e
 				)f
@@ -138,7 +111,8 @@ LEFT JOIN (
 					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%') and component_id =2
 					GROUP BY contractresource_id
 			) dr ON dr.contractresource_id = r.id
-		)c WHERE  last_day IS NOT NULL		
+		WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')		
+		)c WHERE  last_day IS NOT NULL 
 	)d
 	GROUP BY d.contract_id
 ) ciq ON ciq.contract_id= c.id
@@ -171,28 +145,22 @@ LEFT JOIN (
 			rd.resource_id,
 			rd.today,
 			rd.inv_due_date,	
-			CASE WHEN rd.final_invoice IS NOT NULL THEN '无需开票' ELSE
-			CASE WHEN rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date THEN
-				CASE WHEN rd.final_inv_date IS NULL THEN '未开票' ELSE '正常开票' END 
-			ELSE
-				CASE WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
-				ELSE
-					CASE WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' ELSE '正常开票' END
-				END END
-			END final_inv_status
+			CASE WHEN rd.final_invoice IS NOT NULL THEN '无需开票' 
+			 WHEN (rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date) AND rd.final_inv_date IS NULL THEN '未开票'
+			 WHEN (rd.inv_due_date IS NULL OR rd.today <= rd.inv_due_date) AND rd.final_inv_date IS NOT NULL THEN '正常开票' 
+			 WHEN rd.final_inv_date IS NULL THEN '逾期未开票' 
+			 WHEN rd.final_inv_date > rd.inv_due_date THEN '逾期开票' 
+			ELSE '正常开票' END final_inv_status
 		FROM(
 			SELECT
 				c.id AS contract_id,
 				r.id AS resource_id,
 				r.final_invoice AS final_invoice,
 				CASE 
-					WHEN ci.ciq_date IS NULL AND qi.qp_date IS NULL THEN NULL
-					WHEN ci.ciq_date IS NOT NULL AND qi.qp_date IS NULL THEN 
+					WHEN ci.ciq_date IS NULL THEN NULL
+					WHEN qi.qp_date IS NULL THEN 
 							CASE WHEN c.role_id = 1 THEN DATE_ADD(ci.ciq_date, INTERVAL 9 DAY) 
 							ELSE DATE_ADD(ci.ciq_date, INTERVAL 6 DAY) END
-					WHEN ci.ciq_date IS NULL AND qi.qp_date IS NOT NULL THEN 
-							CASE WHEN c.role_id = 1 THEN  DATE_ADD(qi.qp_date, INTERVAL 9 DAY) 
-							ELSE DATE_ADD(qi.qp_date, INTERVAL 6 DAY) END
 					WHEN ci.ciq_date > qi.qp_date THEN 
 							CASE WHEN c.role_id = 1 THEN DATE_ADD(ci.ciq_date,INTERVAL 9 DAY) 
 							ELSE DATE_ADD(ci.ciq_date, INTERVAL 6 DAY) END
@@ -205,7 +173,6 @@ LEFT JOIN (
 			FROM contractresource r
 			LEFT JOIN contract c ON c.id = r.contract_id
 			LEFT JOIN (
-				-- ???CIQ??
 				SELECT
 					contractresource_id,
 					DATE(MAX(update_date)) AS ciq_date
@@ -232,34 +199,23 @@ LEFT JOIN (
 				WHERE t.name = 'Final Invoice'	AND s.name not in('Draft', 'Cancel')
 				GROUP BY c.contractresource_id
 			) ii ON ii.contractresource_id = r.id
+		WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')		
 		) rd
 	) iv
 	GROUP BY iv.contract_id
 ) cq ON cq.contract_id = c.id
 LEFT JOIN(
     SELECT
-				ccr.contract_id as 'CPORT_ID',
+				ccr.contract_id as 'CPORT_ID',contractresource.contract_id as 'SPORT_ID',
         TRIM(
             GROUP_CONCAT(`port`.`name` SEPARATOR '/')
         ) AS 'DISPORT'
     FROM
         disport_declaration
     LEFT JOIN `port` ON `port`.id = disport_declaration.port_id
-    LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
-    LEFT JOIN contractresource ccr ON contractresource.counterparty_resource = ccr.id
-    GROUP BY
-        ccr.contract_id ) port ON port.CPORT_ID = c.id
-LEFT JOIN(
-    SELECT
-				contractresource.contract_id as 'CPORT_ID',
-        TRIM(
-            GROUP_CONCAT(`port`.`name` SEPARATOR '/')
-        ) AS 'DISPORT'
-    FROM
-        disport_declaration
-    LEFT JOIN `port` ON `port`.id = disport_declaration.port_id
-    LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id
-    GROUP BY
-        contractresource.contract_id ) sport ON sport.CPORT_ID = c.id
+    LEFT JOIN contractresource ON disport_declaration.resource_id = contractresource.id 
+    LEFT JOIN contractresource ccr ON contractresource.counterparty_resource = ccr.id 
+    GROUP BY contractresource.contract_id ) port ON port.CPORT_ID = c.id OR port.SPORT_ID = c.id
+LEFT JOIN report_comment ON report_name = 'Remind Task' AND key_name = concat(c.contract_id,cr.resourceRef)
 WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
-AND (cq.final_inv_warning like '%未开票%' )
+AND (cq.final_inv_warning like '%逾期未开票%' OR (cq.final_inv_warning like '%未开票%' AND ciq.ciq_status like '%Due%') ) 

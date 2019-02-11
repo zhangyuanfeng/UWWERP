@@ -547,7 +547,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
 		mainLayout.addComponent(status);
-		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
+		List<ContractStatus> contractStatusList = contractStatusService.findActiveByStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
 			String newName = contractStatus.getStatusName().substring(9);
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);

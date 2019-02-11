@@ -432,7 +432,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private Table buildLadingBillTable() {
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(3);
+		table.setPageLength(5);
 		table.setWidth("100%");
 		table.setColumnHeader("lotNo", StringConstants.Lot_No);
 		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);

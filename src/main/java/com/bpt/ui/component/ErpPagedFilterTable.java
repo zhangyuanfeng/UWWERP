@@ -403,9 +403,13 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			for (Object item : items) {
 				for (Entry<String, SelectFilterPopup> entry : selectMap.entrySet()) {
 					String key = entry.getKey();
-					SelectFilterPopup selectFilterPopup = entry.getValue();
-					Object value = container.getContainerProperty(item, key).getValue();
-					if (value != null && !value.equals("")) {
+						SelectFilterPopup selectFilterPopup = entry.getValue();
+					if(container.getContainerProperty(item, key)!=null){
+						Object value = container.getContainerProperty(item, key).getValue();
+						if (value != null && !value.equals("")) {
+						}else{
+							selectFilterPopup.addItem("");
+						}
 					}else{
 						selectFilterPopup.addItem("");
 					}

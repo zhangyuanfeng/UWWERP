@@ -1086,7 +1086,7 @@ public class AddLCWindow extends Window implements AddLC {
 					BeneficiaryValueContainer.addAll(companyList);
 
 					if (contract != null && contract.getId() != null) {
-						BeneficiaryValue.setValue(contract.getCounterpartyId());
+						BeneficiaryValue.setValue(contract.getShipCounterpartyId());
 					}
 
 					// 进口不填，出口默认为advising bank，允许修改

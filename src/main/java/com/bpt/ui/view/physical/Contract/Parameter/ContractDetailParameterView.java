@@ -70,6 +70,7 @@ public class ContractDetailParameterView extends CustomComponent {
 		}
 		
 		ResourceParameter resourceParameter = (ResourceParameter) tabSheet.getSelectedTab();
+		
 		if (resourceParameter != null) {
 			resourceParameter.refreshUI();
 		}

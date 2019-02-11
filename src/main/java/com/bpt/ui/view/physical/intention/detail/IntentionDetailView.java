@@ -63,6 +63,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.excel.tradeRecord.AddTradeRecordUSWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -165,6 +166,11 @@ public class IntentionDetailView extends CustomComponent {
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
+	
+	private Label contractDeadLineValueLabel;
+	private DateField contractDeadLineValue;
+	private Label contractDeadLineFiledLable;
+	private Label contractDeadLineLabel;
 
 	private AddIntentionCommodityWindow addIntentionCommodityWindow;
 
@@ -180,6 +186,8 @@ public class IntentionDetailView extends CustomComponent {
 	private TradeRecordService tradeRecordService;
 	
 	private Button generateBtn;
+	
+	private Button tradeRecordBtn;
 
 	private Button commAdd;
 
@@ -470,6 +478,12 @@ public class IntentionDetailView extends CustomComponent {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.initData(newContract);
 		});
+		
+		tradeRecordBtn.addClickListener(e->{
+			GenerateTradeRecordUSWindow window = context.getBean(GenerateTradeRecordUSWindow.class);
+			window.initData(contract);
+			UI.getCurrent().addWindow(window);
+		});
 
 		commAdd.addClickListener(e -> {
 			addIntentionCommodityWindow = context.getBean(AddIntentionCommodityWindow.class);
@@ -530,6 +544,9 @@ public class IntentionDetailView extends CustomComponent {
 
 		generateBtn = new Button(StringConstants.Generate_Contract);
 		generateBtn.addStyleName("erp-btn erp-dark");
+		
+		tradeRecordBtn = new Button("AddTradeRecord");
+		tradeRecordBtn.addStyleName("erp-btn erp-dark");
 
 		deleteBtn = new ConfirmButton(StringConstants.Cancel, StringConstants.CONFIRM_CANCEL);
 		deleteBtn.addStyleName("erp-btn erp-primary");
@@ -595,13 +612,14 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(roleValueBox, 3, 0);
 
 		// Status
-		Label status = new Label(StringConstants.STATUS);
-		status.addStyleName("erp-control-label");
-		infoGrid.addComponent(status, 4, 0);
-		statusValue = new TextField();
-		statusValue.addStyleName("erp-form-control");
-		statusValue.setEnabled(false);
-		infoGrid.addComponent(statusValueLabel, 5, 0);
+		contractDeadLineFiledLable = new Label(StringConstants.CONTRACT_DEADLINE);
+		contractDeadLineFiledLable.addStyleName("erp-control-label");
+		infoGrid.addComponent(contractDeadLineFiledLable, 4, 0);
+		contractDeadLineValue = new DateField();
+		contractDeadLineValue.addStyleName("erp-form-control");
+		contractDeadLineValue.setRequired(true);
+		contractDeadLineValue.setRequiredError("Contract DeadLine Value can not be null.");
+		infoGrid.addComponent(contractDeadLineValue, 5, 0);
 
 		// Counterparty
 		Label counterpartyLabel = new Label(StringConstants.OFFER_COUNTERY_PARTY);
@@ -768,6 +786,7 @@ public class IntentionDetailView extends CustomComponent {
 			infoPanel.addHeaderBtns(revokeBtn);
 			infoPanel.addHeaderBtns(generateBtn);
 			infoPanel.addHeaderBtns(deleteBtn);
+			infoPanel.addHeaderBtns(tradeRecordBtn);
 		} else if (contract.getStatusId() != null
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
@@ -792,12 +811,14 @@ public class IntentionDetailView extends CustomComponent {
 				}
 			}
 			infoPanel.addHeaderBtns(deleteBtn);
+			infoPanel.addHeaderBtns(tradeRecordBtn);
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
 			infoPanel.addFooterCompents(commAdd, "left");
 		} else if (contract.getStatusId() != null
 				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionPosted) {
 			infoPanel.addHeaderBtns(cancelPost);
+			infoPanel.addHeaderBtns(tradeRecordBtn);
 		} else {
 			// actionLayout.setVisible(false);
 		}
@@ -904,6 +925,14 @@ public class IntentionDetailView extends CustomComponent {
 		commissionRateValueLabel = new Label();
 		commissionRateValueLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(commissionRateValueLabel, 3, 3);
+		
+		//sign_deadline
+		contractDeadLineLabel = new Label(StringConstants.CONTRACT_DEADLINE);
+		contractDeadLineLabel.addStyleName("erp-control-label");
+		infoGrid.addComponent(contractDeadLineLabel, 4, 3);
+		contractDeadLineValueLabel = new Label();
+		contractDeadLineValueLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractDeadLineValueLabel, 5, 3);
 	}
 
 	public void refreshData() {
@@ -934,7 +963,17 @@ public class IntentionDetailView extends CustomComponent {
 			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
 		if(contract.getCommissionRate() != null)
 			commissionRateValueLabel.setValue(contract.getCommissionRate());
-
+		
+		if (contract.getRoleId().getName().equals("Buy")) {
+			contractDeadLineValueLabel.setVisible(false);
+			contractDeadLineLabel.setVisible(false);
+		}else{
+			contractDeadLineValueLabel.setVisible(true);
+			contractDeadLineLabel.setVisible(true);
+			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
+			if(contract.getContractSignDeadline()!=null)
+				contractDeadLineValueLabel.setValue(formate.format(contract.getContractSignDeadline()));
+		}
 	}
 
 	public void initDate(Contract contract) {
@@ -976,6 +1015,17 @@ public class IntentionDetailView extends CustomComponent {
 		
 		if(contract.getCommissionRate() != null)
 			commissionRateValueLabel.setValue(contract.getCommissionRate());
+		
+		if (contract.getRoleId().getName().equals("Buy")) {
+			contractDeadLineValueLabel.setVisible(false);
+			contractDeadLineLabel.setVisible(false);
+		}else{
+			contractDeadLineValueLabel.setVisible(true);
+			contractDeadLineLabel.setVisible(true);
+			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
+			if(contract.getContractSignDeadline()!=null)
+				contractDeadLineValueLabel.setValue(formate.format(contract.getContractSignDeadline()));
+		}
 
 		CommodityInfo();
 
@@ -995,7 +1045,7 @@ public class IntentionDetailView extends CustomComponent {
 	public void updateData() {
 		intentionRef.setValue(contract.getContractId());
 		roleValueBox.setValue(contract.getRoleId());
-		statusValue.setValue(contract.getStatusId().getStatusName());
+//		statusValue.setValue(contract.getStatusId().getStatusName());
 
 		counterpartyBox.setValue(contract.getOfferCounterparty());
 
@@ -1014,6 +1064,15 @@ public class IntentionDetailView extends CustomComponent {
 		
 		if(contract.getCommissionRate() != null)
 			commissionRateValue.setValue(contract.getCommissionRate());
+		
+		if (contract.getRoleId().getName().equals("Buy")) {
+			contractDeadLineValue.setVisible(false);
+			contractDeadLineFiledLable.setVisible(false);
+		}else{
+			contractDeadLineValue.setVisible(true);
+			contractDeadLineFiledLable.setVisible(true);
+			contractDeadLineValue.setValue(contract.getContractSignDeadline());
+		}
 	}
 
 	public Contract getContract() {
@@ -1046,6 +1105,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setOperationUserId(getCurrentUser());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		contract.setContractSignDeadline(contractDeadLineValue.getValue());
 		contract.setCommissionRate(commissionRateValue.getValue());
 		contractService.save(contract);
 	}
@@ -1107,8 +1167,6 @@ public class IntentionDetailView extends CustomComponent {
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodityId(resourceItem.getCommodityId());
 			
-
-
 			// boolean water = false;
 			BigDecimal waterValue = new BigDecimal("0");
 			PriceIndex water = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);

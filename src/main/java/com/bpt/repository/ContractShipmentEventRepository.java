@@ -79,6 +79,6 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 
 	public List<ContractShipmentEvent> findAll();
 
-	public ContractShipmentEvent findByContractresourceIdAndBdmId(Integer contractresourceId, Integer bdmId);
+	public List<ContractShipmentEvent> findByContractresourceIdAndBdmId(Integer contractresourceId, Integer bdmId);
 
 }

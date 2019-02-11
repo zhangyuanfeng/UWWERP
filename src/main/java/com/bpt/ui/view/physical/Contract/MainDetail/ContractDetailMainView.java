@@ -239,7 +239,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	private Button Edit;
-	private Label Scounterparty;
+	private Label Scounterparty;	
+	private Label contractSignDueDate;
 
 	private ConfirmButton amend;
 	private ConfirmButton amendCancel;
@@ -595,7 +596,7 @@ public class ContractDetailMainView extends CustomComponent {
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 
-				if (contractEventFile.getFileName().endsWith(".eml")) {
+				if (contractEventFile.getFileName().endsWith(".eml")||contractEventFile.getFileName().endsWith(".msg")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);
 					filePreviewBtn.addClickListener((e) -> {
@@ -1187,6 +1188,7 @@ public class ContractDetailMainView extends CustomComponent {
 				&& contractEventFile.getStatus().equals(ItemEnum.getInstance().ATTACHMENT_STATUS_VALID.getItem())){
 			
 			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
+			contract.setSignedDate(contractEventFile.getActionDate());
 			contractService.save(contract);
 			
 			//refresh ui			
@@ -1829,6 +1831,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
 			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
 		ciqDueDateValue.addStyleName("erp-form-control");
+		ciqDueDateValue.setRequired(true);
 		Label daysLabel = new Label("days");
 		daysLabel.addStyleName("erp-form-label");
 		ciqLayout.addComponents(ciqDueDateValue, daysLabel);
@@ -2400,6 +2403,11 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		}
 
+		if(ciqDueDateValue.getValue()==null){
+			NotificationUtil.error("CIQ Due Date can not be null");
+			return false;
+		}
+		
 		if (TraderValue.getValue() == null || TraderValue.getValue().equals("")) {
 			NotificationUtil.error("Trader can not be null");
 			return false;
@@ -2637,12 +2645,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// offerConfirmationDate.setVisible(false);
 		offerConfirmationDate.addStyleName("erp-form-control");
 
-		// 录入日期，BE-482
-		Label createDateLabel = new Label(StringConstants.CREATE_DATE + ":");
-		createDateLabel.addStyleName("erp-control-label");
-		createDateLabel.setSizeFull();
-		createDate = new Label();
-		createDate.addStyleName("erp-form-control");
+		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
+		contractSignDueDateLabel.addStyleName("erp-control-label");
+		contractSignDueDateLabel.setSizeFull();
+		contractSignDueDate = new Label();
+		contractSignDueDate.addStyleName("erp-form-control");
 
 		// *********************** Line 5 **************************************
 		// Contract Type
@@ -2682,6 +2689,12 @@ public class ContractDetailMainView extends CustomComponent {
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
+		
+		Label createDateLabel = new Label(StringConstants.Creat_Date + ":");
+		createDateLabel.addStyleName("erp-control-label");
+		createDateLabel.setSizeFull();
+		createDate = new Label();
+		createDate.addStyleName("erp-form-control");
 
 		// Operation User
 		Label OperationUser = new Label(StringConstants.OPERATION_USERR + ":");
@@ -2726,8 +2739,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(contractDate, 3, 1);
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		mainInfo.addComponent(offerConfirmationDate, 3, 3);
-		// mainInfo.addComponent(createDateLabel, 4, 3);
-		// mainInfo.addComponent(createDate, 5, 3);
+		mainInfo.addComponent(contractSignDueDateLabel, 4, 3);
+		mainInfo.addComponent(contractSignDueDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
 		mainInfo.addComponent(LongTermContract, 2, 4);
@@ -2760,16 +2773,6 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentTermsRemarksLabel = new Label();
 		paymentTermsRemarksLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 7, 5, 7);
-
-		// *********************** Line 10
-		// **************************************
-		// Strategy
-		// Label StrategyLabel = new Label(StringConstants.STRATEGYY + ":");
-		// StrategyLabel.addStyleName("erp-control-label");
-		// mainInfo.addComponent(StrategyLabel, 0, 8);
-		// strategyLabel = new Label();
-		// strategyLabel.addStyleName("erp-form-control");
-		// mainInfo.addComponent(strategyLabel, 1, 8, 5, 8);
 
 		// *********************** Line 10 ************************************
 		// Additional Remarks
@@ -3038,10 +3041,16 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		offerConfirmationDate.setValue(getAmend(txt, amendTxt));
 
-		createDate.setValue(null);
+		createDate.setValue("");
 		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
 		}
+		
+		contractSignDueDate.setValue("");
+		if(contract.getContractSignDeadline()!=null){
+			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
+		}
+		
 
 		contractType.setContentMode(ContentMode.HTML);
 		contractType.setValue(null);

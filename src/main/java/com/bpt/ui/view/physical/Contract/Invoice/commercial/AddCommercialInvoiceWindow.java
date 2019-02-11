@@ -358,6 +358,7 @@ public class AddCommercialInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		
 		contractNoValue.addBlurListener(e -> {
 			if (contractNoValue.isEnabled()) {
 				contract = null;
@@ -431,39 +432,7 @@ public class AddCommercialInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-/*
-		Label regardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
-		regardCounterparty.addStyleName("erp-form-label");
-		regardCounterpartyValue = new ComboBox();
-		regardCounterpartyValue.addStyleName("erp-form-control");
-		regardCounterpartyValue.setRequired(true);
-		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
-		List<Company> regardCounterpartyValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
-		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
-		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
-		// 设置标题
-		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
-		for (Company company : companys) {
-			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName()
-					: company.getCompanyNameCn();
-			regardCounterpartyValue.setItemCaption(company, caption);
-		}
-		regardCounterpartyValue.addValueChangeListener((e) -> {
-			try {
-				regardCounterpartyValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				regardCounterpartyValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-		});
-*/
+
 		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRef.addStyleName("erp-form-label");
 		invoiceRefValue = new TextField();
@@ -482,6 +451,7 @@ public class AddCommercialInvoiceWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		
 		invoiceRefValue.addBlurListener(e -> {
 			if (!StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				ContractInvoice request = new ContractInvoice();

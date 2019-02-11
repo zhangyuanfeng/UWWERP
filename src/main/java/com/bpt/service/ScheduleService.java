@@ -339,10 +339,19 @@ public class ScheduleService {
 		
 	}
 
+	//合同状态更新- 从Contract_Confirmed,Contract_Signed 到 Delivered
 	// 合同状态更新- 从Delivered 到 Close
 	@Scheduled(cron = "0 0 6,12 * * ?")
 	public void closeContractSchedule() {
+		contractService.deliverdContract();
+		
 		contractService.closeContract();
+	}
+	
+	//更新PRICE QP
+	@Scheduled(cron = "0 0 23 * * ?")
+	public void updateResourcePriceQP() {
+		contractresourceService.updatePriceQP();
 	}
 	
 	@Autowired

@@ -242,6 +242,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("invoiceStatus", StringConstants.INVOICE_STATUS);
 		infoTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
 		infoTable.setColumnHeader("balAmount", StringConstants.Bal_Amount);
@@ -255,6 +256,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
 		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("invoiceStatus", Label.class, null);
 		infoTable.addContainerProperty("paymentRole", Label.class, null);
 		infoTable.addContainerProperty("balAmount", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
@@ -264,7 +266,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 		infoTable.addContainerProperty("invoiceId", Label.class, null);
 		infoTable.addContainerProperty("action", Button.class, null);
 		infoTable.setWidth("90%");
-		infoTable.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail",
+		infoTable.setVisibleColumns("invoiceId","invoiceRef", "invoiceType", "counterParty", "invoiceDetail","invoiceStatus",
 				"paymentRole", "amount", "balAmount", "payAmount", "bankCharge", "currency", "action");
 
 		infoTable.setColumnHeader("payAmount", "Amt Total: " + NumberUtils.numberToString(this.payTotalAmt, true));
@@ -304,6 +306,12 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				return;
 			}
 			Item statusd = new Item();
+			for (ContractPaymentDetail tmp : contractPaymentDetails) {
+				if(tmp.getContractInvoice().getInvoiceStatusId().getId().intValue()!= ItemConstants.ITEM_INVOICE_COMPLETED){
+					NotificationUtil.error("All Inovice must completed before confirm payment");
+					return;
+				}
+			}
 			statusd.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 			contractPayment.setPaymentStatus(statusd);
 			contractPayment.setUpdateTime(new Date());
@@ -362,6 +370,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
+			Label invoiceStatus = new Label(paymentDetail.getContractInvoice().getInvoiceStatusId().getName());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
 			Label paymentRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
@@ -433,19 +442,20 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 
 			});
 
-			Object[] linesTypical = new Object[12];
+			Object[] linesTypical = new Object[13];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
 			linesTypical[3] = counterParty;
 			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = paymentRole;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = bc;
-			linesTypical[10] = currency;
-			linesTypical[11] = remove;
+			linesTypical[5] = invoiceStatus;
+			linesTypical[6] = paymentRole;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = bc;
+			linesTypical[11] = currency;
+			linesTypical[12] = remove;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -493,6 +503,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
+			Label invoiceStatus = new Label(paymentDetail.getContractInvoice().getInvoiceStatusId().getName());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(NumberUtils.bigDecimalToString(paymentDetail.getContractInvoice().getAmount()));
 			Label paymentRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
@@ -573,19 +584,20 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				}
 			});
 
-			Object[] linesTypical = new Object[12];
+			Object[] linesTypical = new Object[13];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
 			linesTypical[3] = counterParty;
 			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = paymentRole;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = bc;
-			linesTypical[10] = currency;
-			linesTypical[11] = remove;
+			linesTypical[5] =  invoiceStatus;
+			linesTypical[6] = paymentRole;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = bc;
+			linesTypical[11] = currency;
+			linesTypical[12] = remove;
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}

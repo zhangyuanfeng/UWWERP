@@ -62,6 +62,12 @@ public class ResourcePriceQp implements Serializable, BaseEntity {
 
 	@Column(name = "out_database_name")
 	private String databaseName;
+	
+	@Column(name = "qp_start_date")
+	private Date qpstartDay;
+
+	@Column(name = "qp_end_date")
+	private Date qpendDay;
 
 	public Integer getDatabaseId() {
 		return databaseId;
@@ -168,6 +174,23 @@ public class ResourcePriceQp implements Serializable, BaseEntity {
 
 	public void setPrecisionValue(Integer precisionValue) {
 		this.precisionValue = precisionValue;
+	}
+	
+	
+	public Date getQpstartDay() {
+		return qpstartDay;
+	}
+
+	public void setQpstartDay(Date qpstartDay) {
+		this.qpstartDay = qpstartDay;
+	}
+
+	public Date getQpendDay() {
+		return qpendDay;
+	}
+
+	public void setQpendDay(Date qpendDay) {
+		this.qpendDay = qpendDay;
 	}
 
 	@Override

@@ -187,6 +187,7 @@ public class StreamSourceAsWordTemplateImpl implements StreamSourceAsWordTemplat
 		Matcher matcher = Pattern.compile("\\$\\{" + variable + "\\}").matcher(key);
 		if (value != null) {
 			if (value instanceof String) {
+				System.out.println("Matcher"+matcher+"Value"+value);
 				key = matcher.replaceAll((String) value);
 			} else if (value instanceof List) {
 				if (!ObjectUtils.isEmpty(value)) {

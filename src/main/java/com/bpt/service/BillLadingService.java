@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
@@ -28,6 +29,10 @@ public class BillLadingService {
 
 	public List<Ladingbill> findByResource(Contractresource contractresource) {
 		return billLadingRepository.findByResource(contractresource);
+	}
+	
+	public List<Ladingbill> findByContract(Contract contract) {
+		return billLadingRepository.findByContract(contract);
 	}
 
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource, String blRef) {

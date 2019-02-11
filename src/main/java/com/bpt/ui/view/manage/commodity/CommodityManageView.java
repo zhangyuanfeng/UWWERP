@@ -35,9 +35,9 @@ public class CommodityManageView extends CustomComponent implements BaseView {
 		QueryCommodityViewImpl queryCommodityViewImpl = context.getBean(QueryCommodityViewImpl.class);
 		tabSheet.addComponent(queryCommodityViewImpl);
 
-		// 指标
-		QueryTypicalValueViewImpl queryTypicalValueViewImpl = context.getBean(QueryTypicalValueViewImpl.class);
-		tabSheet.addComponent(queryTypicalValueViewImpl);
+//		// 指标
+//		QueryTypicalValueViewImpl queryTypicalValueViewImpl = context.getBean(QueryTypicalValueViewImpl.class);
+//		tabSheet.addComponent(queryTypicalValueViewImpl);
 	}
 
 	@Override

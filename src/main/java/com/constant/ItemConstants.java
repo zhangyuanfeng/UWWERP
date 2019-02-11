@@ -112,6 +112,9 @@ public class ItemConstants {
 
 	// 费用阶段
 	public static final int Group_COST_STAGE = 70;
+	
+	// 费用阶段
+	public static final int Group_TRExpireType = 85;
 
 	/******************************************************************************/
 
@@ -492,6 +495,7 @@ public class ItemConstants {
 	public static final int MB_62 = 46;
 	public static final int MB_65 = 50;
 	public static final int MB_58 = 47;
+	public static final int MS_62 = 58;
 	public static final int FOB_NB_DMTU = 36;
 	public static final int NB_AU = 29;
 	

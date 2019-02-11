@@ -444,6 +444,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("invoiceStatus", StringConstants.INVOICE_STATUS);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
@@ -458,6 +459,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
+		table.addContainerProperty("invoiceStatus", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
@@ -466,7 +468,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.addContainerProperty("oblStatus", Label.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		table.setWidth("90%");
-		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+		table.setVisibleColumns("invoiceId","invoiceRef", "invoiceType", "counterParty", "invoiceDetail","invoiceStatus", "amount",
 				"balAmount", "payAmount", "currency", "oblStatus", "action");
 		mainLayout.addComponent(table);
 		/**
@@ -640,7 +642,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
+				if (contractPaymentDetail.getAmount().subtract(bal).compareTo(new BigDecimal("0.01")) > 0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -749,6 +751,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						NotificationUtil.error(e2.getMessage());
 					}
 
+				}else{
+					contractEventFileService.save(contractEventFile);
 				}
 			}
 			commitAfter();
@@ -796,9 +800,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					return;
 				}
 			}
+			
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
+					submit.setEnabled(true);
+					return;
+				}
+				
+				if(contractPaymentDetail.getContractInvoice().getInvoiceStatusId().getId().intValue()!= ItemConstants.ITEM_INVOICE_COMPLETED){
+					NotificationUtil.error("All Inovice must completed before payment");
 					submit.setEnabled(true);
 					return;
 				}
@@ -810,7 +821,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
+				if (contractPaymentDetail.getAmount().subtract(bal).compareTo(new BigDecimal("0.01"))>0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -910,7 +921,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					} catch (Exception e2) {
 						NotificationUtil.error(e2.getMessage());
 					}
-
+				}else{
+					contractEventFileService.save(contractEventFile);
 				}
 			}
 
@@ -1016,7 +1028,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					bal = bal.subtract(payment);
 				}
 
-				if (contractPaymentDetail.getAmount().compareTo(bal) > 0) {
+				if (contractPaymentDetail.getAmount().subtract(bal).compareTo(new BigDecimal("0.01")) > 0) {
 					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
@@ -1117,6 +1129,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						NotificationUtil.error(e2.getMessage());
 					}
 
+				}else{
+					contractEventFileService.save(contractEventFile);
 				}
 			}
 
@@ -1422,6 +1436,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 			}
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label invoiceStatus = new Label(contractInvoice.getInvoiceStatusId().getName());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
 			Label amount = new Label();
@@ -1476,8 +1491,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 						balAmountTmp = new BigDecimal(balAmount.getValue());
 					}
-
-					if (payAmountTmp.compareTo(balAmountTmp) > 0) {
+					
+					if (payAmountTmp.subtract(balAmountTmp).compareTo(new BigDecimal("0.01")) > 0) {
 						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						save.setEnabled(false);
 						submit.setEnabled(false);
@@ -1508,18 +1523,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			ConfirmButton remove = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[11];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
 			linesTypical[3] = counterParty;
 			linesTypical[4] = invoiceDetail;
-			linesTypical[5] = amount;
-			linesTypical[6] = balAmount;
-			linesTypical[7] = payAmount;
-			linesTypical[8] = currency;
-			linesTypical[9] = oblStatus;
-			linesTypical[10] = remove;
+			linesTypical[5] = invoiceStatus;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = payAmount;
+			linesTypical[9] = currency;
+			linesTypical[10] = oblStatus;
+			linesTypical[11] = remove;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -1628,6 +1644,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 				}
 				Label invoiceDetail = new Label(contractInvoice.getDetail());
+				Label invoiceStatus = new Label(paymentDetail.getContractInvoice().getInvoiceStatusId().getName());
 				Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
 				Label amount = new Label();
@@ -1674,7 +1691,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							balAmountTmp = new BigDecimal(balAmount.getValue());
 						}
 
-						if (payAmountTmp.compareTo(balAmountTmp) > 0) {
+						if (payAmountTmp.subtract(balAmountTmp).compareTo(new BigDecimal("0.01")) > 0) {
 							NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 							save.setEnabled(false);
 							submit.setEnabled(false);
@@ -1709,18 +1726,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				ConfirmButton remove = new ConfirmButton(StringConstants.Remove, StringConstants.CONFIRM_DELETE);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-				Object[] linesTypical = new Object[11];
+				Object[] linesTypical = new Object[12];
 				linesTypical[0] = invoiceId;
 				linesTypical[1] = invoiceRef;
 				linesTypical[2] = invoiceType;
 				linesTypical[3] = counterParty;
 				linesTypical[4] = invoiceDetail;
-				linesTypical[5] = amount;
-				linesTypical[6] = balAmount;
-				linesTypical[7] = payAmount;
-				linesTypical[8] = currency;
-				linesTypical[9] = oblStatus;
-				linesTypical[10] = remove;
+				linesTypical[5] = invoiceStatus;
+				linesTypical[6] = amount;
+				linesTypical[7] = balAmount;
+				linesTypical[8] = payAmount;
+				linesTypical[9] = currency;
+				linesTypical[10] = oblStatus;
+				linesTypical[11] = remove;
 				table.addItem(linesTypical, new Integer(j));
 				j++;
 			}
@@ -1751,20 +1769,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 将每个附件复制给付款
 			for (ContractEventFile contractEventFile : contractEventFiles) {
 				try {
-					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-					ftpService.retrieveFile("EventFile", contractEventFile.getFileLocation(), outputStream);
+//					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+//					ftpService.retrieveFile("EventFile", contractEventFile.getFileLocation(), outputStream);
 
 					ContractEventFile newFile = new ContractEventFile();
 					newFile.setFileName(contractEventFile.getFileName());
-					newFile.setFileLocation(UUID.randomUUID().toString() + "."
-							+ FileUtil.getExtensionName(contractEventFile.getFileName()));
+					newFile.setFileLocation(contractEventFile.getFileLocation());
 					newFile.setUploadTime(new Date());
 					newFile.setEventLinkType("Payment");
 					newFile.setUpLoadUser(getCurrentUser());
 					// 添加到set中
 					contractEventFileList.add(newFile);
 					// 添加到Map中
-					contractEventFileMap.put(newFile, outputStream.toByteArray());
+					//contractEventFileMap.put(newFile, outputStream.toByteArray());
 
 				} catch (Exception e) {
 					// e.printStackTrace();

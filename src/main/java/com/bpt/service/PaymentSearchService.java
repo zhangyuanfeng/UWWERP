@@ -61,11 +61,11 @@ public class PaymentSearchService {
 				"LEFT JOIN USER AS ru ON ru.id = p.request_user " +
 				"LEFT JOIN USER AS cu ON cu.id = p.create_by " +
 				"LEFT JOIN (	 " +
-				"	SELECT " +
-				"		payment_id, SUM(amount) as recorded " +
-				"	FROM " +
-				"		contract_payment_detail " +
-				"	GROUP BY payment_id " +
+				"SELECT  " +
+				"payment_id, ROUND(SUM(cpd.amount* CASE WHEN ci.payment_role = 191 THEN -1 ELSE 1 END ),2) as recorded  " +
+				"FROM contract_payment_detail cpd " +
+				"LEFT JOIN contract_invoice ci ON cpd.contract_invoice_id = ci.id " +
+				"GROUP BY payment_id  " +
 				")pd ON pd.payment_id = p.id " +
 				"LEFT JOIN ( " +
 				"	SELECT	 " +

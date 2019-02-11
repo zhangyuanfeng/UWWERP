@@ -262,15 +262,22 @@ public class MarketElementPdfHandler {
 		text = text.substring(0, index);
 		index = text.lastIndexOf("\n");
 		text = text.substring(index, text.length());
-		text = text.replace(" ", "");
+		text = text.trim();
+		text = text.replace(" ", "/");
 		text = text.trim();
 		System.out.println(text);
-		SimpleDateFormat formater = new SimpleDateFormat("EEEMMMdd,yyyy", Locale.US);
+		SimpleDateFormat formater = new SimpleDateFormat("EEE/MMM/dd/,/yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);
 		} catch (ParseException e) {
-			date = new Date();
+			SimpleDateFormat formater2 = new SimpleDateFormat("EEEEEEEE/MMMMMMMM/dd/yyyy", Locale.US);
+			try {
+				date = formater2.parse(text);
+			} catch (ParseException e1) {
+				System.out.println("Error");
+				date = new Date();
+			}
 		}
 		return date;
 

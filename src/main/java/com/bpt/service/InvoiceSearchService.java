@@ -31,7 +31,7 @@ public class InvoiceSearchService {
 				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
 				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
 				+ " ci.amount, ci.create_date as createDate, ci.update_time as updateDate,"
-				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName,"
+				+ " concat(cu.lastname,cu.firstname) as operationUserName,concat(icr.lastname,icr.firstname) as creator, s.`name` as vesselName,"
 				+ " CASE WHEN ps.settlementAmount IS NULL THEN 'Unsettle' "
 				+ " WHEN ci.amount = ps.settlementAmount THEN 'Settled'	ELSE 'PartialSettled' END settlementStatus"
 				+ " FROM contract_invoice as ci" + " LEFT JOIN item as si on si.id = ci.invoice_status_id"
@@ -45,6 +45,7 @@ public class InvoiceSearchService {
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
+				+ "	LEFT JOIN `user` icr on icr.id = ci.create_by "
 				+ " LEFT JOIN item as pi on pi.id = ci.payment_role"
 				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
 				+ "	LEFT JOIN ship s on s.id = e.vessel_id"
@@ -60,8 +61,11 @@ public class InvoiceSearchService {
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
 			sql += " and c.role_id = " + request.getRole().getId();
-		if (request.getStatus() != null)
+		if (request.getStatus() != null){
 			sql += " and ci.invoice_status_id = " + request.getStatus().getId();
+		}else{
+			sql += " and ci.invoice_status_id NOT IN (67) ";
+		}
 		if (request.getResourceRef() != null)
 			sql += " and r.resource_ref like '%" + request.getResourceRef() + "%'";
 		if (request.getContractRef() != null)

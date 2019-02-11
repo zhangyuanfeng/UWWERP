@@ -108,10 +108,6 @@ public class MarketElementTmpService {
 				}
 
 			}
-			
-			if (marketElementTmp.getElement().getComponentCode().equals("MO_CO") && c.get(Calendar.DAY_OF_WEEK) != 5) {
-				marketElementTmpList.remove(marketElementTmp);
-			}
 		}
 		
 		if(ship){
@@ -141,10 +137,20 @@ public class MarketElementTmpService {
 	public void saveMarketElementTmp(List<MarketElementTmp> marketElementList) {
 		PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
 		PriceIndex priceDMTAC = priceComponentService.findByCode("NB_AU_PMI");
-
+		Calendar c = Calendar.getInstance();
 		List<MarketElementTmp> marketElementTmps = new ArrayList<MarketElementTmp>();
 		for (MarketElementTmp marketElementTmp : marketElementList) {
 			if (marketElementTmp.getElement() == null || marketElementTmp.getValue() == null) {
+				continue;
+			}
+			
+			c.setTime(marketElementTmp.getDate());
+			
+			if (marketElementTmp.getElement().getComponentCode().equals("MO_CO") && c.get(Calendar.DAY_OF_WEEK) != 6) {
+				continue;
+			}
+			
+			if (marketElementTmp.getElement().getComponentCode().equals("MB_CO") && c.get(Calendar.DAY_OF_WEEK) != 6) {
 				continue;
 			}
 

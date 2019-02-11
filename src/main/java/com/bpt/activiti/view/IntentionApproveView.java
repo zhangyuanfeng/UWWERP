@@ -109,6 +109,7 @@ public class IntentionApproveView extends CustomComponent {
 	private Label statusValueLabel;
 	private Label costCenterLabel;
 	private Label commissionRateValueLabel;
+	private Label contractSignDueDate;
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
@@ -425,6 +426,12 @@ public class IntentionApproveView extends CustomComponent {
 		commissionRateValueLabel = new Label();
 		commissionRateValueLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(commissionRateValueLabel, 5, 3);
+		
+		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
+		contractSignDueDateLabel.addStyleName("erp-control-label");
+		contractSignDueDateLabel.setSizeFull();
+		contractSignDueDate = new Label();
+		contractSignDueDate.addStyleName("erp-form-control");
 
 	}
 
@@ -617,7 +624,14 @@ public class IntentionApproveView extends CustomComponent {
 		commissionRateValueLabel= new Label();
 		commissionRateValueLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(commissionRateValueLabel, 3, 3);	
-
+		
+		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
+		contractSignDueDateLabel.addStyleName("erp-control-label");
+		contractSignDueDateLabel.setSizeFull();
+		contractSignDueDate = new Label();
+		contractSignDueDate.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractSignDueDateLabel, 4, 3);	
+		infoGrid.addComponent(contractSignDueDate, 5, 3);	
 	}
 
 	public void refreshData() {
@@ -752,6 +766,15 @@ public class IntentionApproveView extends CustomComponent {
 			commissionRateValueLabel.setValue(contract.getCommissionRate());
 		else
 			commissionRateValueLabel.setValue("");
+		
+		// 初始化主项信息
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
+		contractSignDueDate.setValue("");
+		if(contract.getContractSignDeadline()!=null){
+			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
+		}
+		
 
 		CommodityInfo();
 

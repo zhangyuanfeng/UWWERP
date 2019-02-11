@@ -19,6 +19,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contractresource;
 
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -109,6 +110,9 @@ public class AllResourceView extends ResourceView implements BaseView {
 
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
+	
+	@Autowired
+	private ReportCommentService reportCommentService;
 
 	@PostConstruct
 	public void OperationView() {
@@ -285,7 +289,10 @@ public class AllResourceView extends ResourceView implements BaseView {
 		tabsMap.put("export_ops", String.class.getName());
 		tabsMap.put("trader", String.class.getName());
 		tabsMap.put("buyback", String.class.getName());
+		tabsMap.put("vessel_diff", BigDecimal.class.getName());
 		tabsMap.put("changeRate", BigDecimal.class.getName());
+		tabsMap.put("RMBSell", String.class.getName());
+		tabsMap.put("SELLID", Integer.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -303,8 +310,11 @@ public class AllResourceView extends ResourceView implements BaseView {
 		headerEndatas.put("EXPORT_LC", "出口信用证");
 		headerEndatas.put("BUY_PRICE_SHORT_FORM", "进口价格");
 		headerEndatas.put("SELLER", "上家");
+		headerEndatas.put("vessel_diff","运费差");
 		headerEndatas.put("EXPORT_QTY", "出口量");
+		headerEndatas.put("RMBSell", "RMB销售");
 		headerEndatas.put("SELL_Laycan_Date", "装期");
+		headerEndatas.put("SELLID", "SELLID");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "出口价格");
 
 		headerEndatas.put("FE", "FE");
@@ -334,8 +344,8 @@ public class AllResourceView extends ResourceView implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
-				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
+		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
@@ -361,6 +371,36 @@ public class AllResourceView extends ResourceView implements BaseView {
 				}
 
 				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		filterTable.addGeneratedColumn("RMBSell", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				String sellValue = (String) obj.getItemProperty("RMBSell").getValue();
+				
+				if(obj.getItemProperty("SELLID")==null || obj.getItemProperty("SELLID").getValue()==null){
+					return null;
+				}
+				
+				String keyName = obj.getItemProperty("SELLID").getValue().toString();
+
+				Button sellButton = new Button(sellValue);
+				sellButton.addStyleName("link erp-txt-blue");
+				
+				sellButton.addClickListener(e->{
+					ResouceRMBSellWindow window = context.getBean(ResouceRMBSellWindow.class);
+					UI.getCurrent().addWindow(window);
+					window.initData(keyName);
+					
+					window.addCloseListener(e2->{
+						sellButton.setCaption(reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString());
+					});
+				});
+							
+				return sellButton;
 			}
 		});
 

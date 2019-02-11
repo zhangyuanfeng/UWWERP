@@ -1,5 +1,6 @@
 package com.bpt.entity;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -11,12 +12,18 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+
+import com.bpt.aop.history.BaseEntity;
 
 @Entity
 @Table(name = "report_comment")
-public class ReportComment {
+@NamedQuery(name = "ReportComment.findAll", query = "SELECT c FROM ReportComment c")
+public class ReportComment implements Serializable{
 
+	private static final long serialVersionUID = 1L;
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
@@ -94,6 +101,5 @@ public class ReportComment {
 	public void setKeyAmount(BigDecimal keyAmount) {
 		this.keyAmount = keyAmount;
 	}
-
 
 }

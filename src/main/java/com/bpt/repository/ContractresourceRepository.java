@@ -31,6 +31,8 @@ public interface ContractresourceRepository
 	public Contractresource findByResourceRef(String resourceRef);
 
 	public List<Contractresource> findByContract(Contract contract);
+	
+	public List<Contractresource> findByContractId(Integer contractid);
 
 	@Query("select c from Contractresource c where  c.contract = ?1 AND c.id not in (select i.resource.id from Insurance i) ")
 	public List<Contractresource> findByContractWithoutInsurance(Contract contract);

@@ -68,6 +68,8 @@ public class ResourceTableExport implements StreamSource {
 				
 				String SCTRREF = "SCTRREF";
 				titles.add(SCTRREF);
+				String GRADE = "GRADE";
+				titles.add(GRADE);
 				String VESSEL_NAME = "VESSEL_NAME";
 				titles.add(VESSEL_NAME);
 				String SELL_Laycan_Date = "SELL_Laycan_Date";

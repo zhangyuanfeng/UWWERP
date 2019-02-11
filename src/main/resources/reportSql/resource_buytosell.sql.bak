@@ -18,8 +18,9 @@ SELECT
     ) AS 'S_Adjustment_Amount_Cost',
     adjustment_payment.payment_term AS 'S_Adjustment_Term',
     adjustment_payment.payment_description AS 'S_Adjustment_Status',
-		ROUND(contract_resource_forcast.pricecenter_mtd,2) AS export_MTD, IFNULL(invoice_amount.amount,0) AS export_amount£¬
-		ur.userid as 'export_ops'
+  CASE WHEN contract_resource_forcast.pricecenter_mtd > 0 THEN '1' ELSE '0' END sell_market_data,
+ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 0 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.market_price END,2) AS export_MTD, IFNULL(invoice_amount.amount,0) AS export_amount,
+ur.userid as 'export_ops'
 FROM
     contractresource
 LEFT JOIN contract_resource_forcast on contract_resource_forcast.contract_resource_id = contractresource.id

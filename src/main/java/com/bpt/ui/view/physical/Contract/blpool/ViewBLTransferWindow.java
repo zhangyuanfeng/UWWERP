@@ -125,15 +125,9 @@ public class ViewBLTransferWindow extends Window {
 			if (br != null && br.getContractResource() != null) {
 				map.setCommodity(commodityService.findById(br.getContractResource().getCommodityId()));
 				contractRefValue.setValue(br.getContractResource().getContract().getContractId());
-
+				map.setVessel(br.getContractResource().getShipName());
 				List<ContractShipmentEvent> mvList = contractShipmentEventService
 						.findByContractresourceAndEventId(br.getContractResource(), vnEvent);
-				if (!ObjectUtils.isEmpty(mvList))
-					for (ContractShipmentEvent event : mvList) {
-						if (map.getVessel() == null && event.getVessel() != null) {
-							map.setVessel(event.getVessel());
-						}
-					}
 			}
 
 			blTransferMappingContainer.addItem(map);
@@ -398,7 +392,7 @@ public class ViewBLTransferWindow extends Window {
 				if (blTransferMapping.getVessel() == null)
 					return null;
 				else
-					return new Label(blTransferMapping.getVessel().getName());
+					return new Label(blTransferMapping.getVessel());
 			}
 		});
 

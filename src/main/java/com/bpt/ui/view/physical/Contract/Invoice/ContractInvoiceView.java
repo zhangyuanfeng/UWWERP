@@ -318,7 +318,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 				if(!pendingPayment){
 					buffer.append("PendingPayment ");
 				}else{
-					buffer.append(allPaymentAmount.equals(contractInvoice.getAmount()) ? "AllSettled " : "PartialSettled ");
+					buffer.append(allPaymentAmount.subtract(contractInvoice.getAmount()).compareTo(new BigDecimal("-0.01")) > 0 ? "AllSettled " : "PartialSettled ");
 				}
 
 				for (Entry<Integer, BigDecimal> entry : paymentMap.entrySet()) {

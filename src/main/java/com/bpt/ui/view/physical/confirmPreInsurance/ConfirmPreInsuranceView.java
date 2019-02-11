@@ -108,6 +108,10 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 					BuyInsuranceWindow window = context.getBean(BuyInsuranceWindow.class);
 					window.initData(response);
 					
+					window.addCloseListener(e2->{
+						refresh();
+					});
+					
 					UI.getCurrent().addWindow(window);
 				});
 				

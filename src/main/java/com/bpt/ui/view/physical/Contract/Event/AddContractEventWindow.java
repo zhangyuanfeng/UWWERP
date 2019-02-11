@@ -140,6 +140,7 @@ public class AddContractEventWindow extends Window {
 	private Set<Integer> statusSet;
 	// ERP-229, ERP-236
 	private Set<Integer> movementSet;
+	private Set<Integer> singleSet;
 	private List<Item> eventTypeList;
 
 	private ApplicationContext context;
@@ -688,28 +689,24 @@ public class AddContractEventWindow extends Window {
 					contractresources.add((Contractresource) resourceValue.getValue());
 				}
 
-				// 特殊Event type同资源下允许存在一条
 				String eventName = eventNameValue.getValue();
 				for (Contractresource contractresource : contractresources) {
 					// Vessel Nomination, load quantity, load quality, Disport
 					// declaration
-					if (movementSet.contains(eventType.getId())) {
-						if (contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()
-								|| eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION
-										.getId()) {
-							List<ContractShipmentEvent> list = contractShipmentEventService
+					// 特殊Event type同资源下允许存在一条
+					if (singleSet.contains(eventType.getId())) {
+						List<ContractShipmentEvent> list = contractShipmentEventService
 									.findByContractresourceAndEventId(contractresource, eventType);
-							if (list.size() > 0) {
-								NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
-								submit.setEnabled(true);
-								return;
-							}
-							// ERP-229
-							if (vesselMovementCard != null && !vesselMovementCard.checkSubmit()) {
-								submit.setEnabled(true);
-								return;
-							}
+						if (list.size() > 0) {
+							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
+							submit.setEnabled(true);
+							return;
 						}
+//							// ERP-229
+//							if (vesselMovementCard != null && !vesselMovementCard.checkSubmit()) {
+//								submit.setEnabled(true);
+//								return;
+//							}
 					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS
 							.getId()) {
 						List<ContractShipmentEvent> actualList = contractShipmentEventService
@@ -1375,6 +1372,11 @@ public class AddContractEventWindow extends Window {
 		 */
 		movementSet = new HashSet<>();
 		movementSet.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
+		
+		singleSet = new HashSet<>();
+		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
+		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId());
+		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getId());
 
 		ItemGroup eventTypeGroup = itemGroupService.findByName(ItemGroupConst.Contract_Event);
 		eventTypeList = itemService.findByItemGroup(eventTypeGroup);

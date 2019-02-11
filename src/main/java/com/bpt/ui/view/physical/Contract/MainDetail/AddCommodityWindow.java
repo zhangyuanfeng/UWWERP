@@ -1918,7 +1918,12 @@ public class AddCommodityWindow extends Window {
 		if (!StringUtils.isTrimEmpty(disportRateValue.getValue()))
 			resourceItem.setDisportRate(disportRateValue.getBigDecimalValue());
 
+		if (resourceItem.getCounterpartyResource() != null) {
+			resourceItem.setShipName(resourceItem.getCounterpartyResource().getShipName());
+		}
+		
 		resourceItem = contractresourceService.save(resourceItem);
+		
 		clearBeforeUpdate(oldCounterpartyResource);
 
 		// 根据情况更新合同指标值(如果修改中发生品种变化)
@@ -1987,7 +1992,7 @@ public class AddCommodityWindow extends Window {
 		}
 
 		// 这一步可能没必要，暂且保留
-		refreshCounterPartyResourceBal(resourceItem);
+//		refreshCounterPartyResourceBal(resourceItem);
 
 		// 更新当前对手资源的可供量
 		if (resourceItem.getCounterpartyResource() != null) {
@@ -2044,37 +2049,7 @@ public class AddCommodityWindow extends Window {
 		if (resourceItem.getContract().getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())
 				&& oldCounterpartyResource != null && (resourceItem.getCounterpartyResource() == null
 						|| !resourceItem.getCounterpartyResource().equals(oldCounterpartyResource))) {
-
-			// 删除resource_component
-			resourceComponentService.deleteByContractresource(resourceItem);
-
-			// 删除bl_disport_mapping
-			bLDDMappingService.deleteByDisportDeclarationResource(resourceItem);
-
-			// 删除disport_declaration
-			disportDeclarationService.deleteByResource(resourceItem);
-
-			// 删除declaration event
-			contractShipmentEventService.deleteByContractresourceIdAndEventId(resourceItem.getId(),
-					ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getItem());
-
-			// 删除bl_mapping
-			List<Ladingbill> ladingbills = bLResourceMappingService.findBLByResource(resourceItem);
-			for (Ladingbill ladingbill : ladingbills) {
-				bLMappingService.deleteByChildBL(ladingbill);
-			}
-
-			// 删除bl_resource_mapping
-			bLResourceMappingService.deleteByContractResource(resourceItem);
-
-			// 删除ladingbill
-			for (Ladingbill ladingbill : ladingbills) {
-				billLadingService.delete(ladingbill);
-			}
-
-			// 删除loading event
-			contractShipmentEventService.deleteByContractresourceIdAndEventId(resourceItem.getId(),
-					ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getItem());
+			contractresourceService.changeCounterPartyResource(resourceItem);
 		}
 	}
 

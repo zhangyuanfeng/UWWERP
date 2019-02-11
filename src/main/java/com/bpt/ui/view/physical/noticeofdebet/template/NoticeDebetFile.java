@@ -125,7 +125,7 @@ public class NoticeDebetFile {
 					costType += "/";
 				}
 				if (costType.length() > 0)
-					costType = costType.substring(0, costType.length() - 2);
+					costType = costType.substring(0, costType.length() - 1);
 				tmp.put("${costType}", StringUtils.ObjectToString(costType));
 
 				//如果是DN,CN,CI发票显示Cost Type

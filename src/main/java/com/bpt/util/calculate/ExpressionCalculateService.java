@@ -262,6 +262,7 @@ public class ExpressionCalculateService {
 					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
 				} else {
 					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+					System.out.println("Element"+elements.get(i).toString()+"Value"+elementValue);
 				}
 				parameters.addParameter((String) elements.get(i).replace("<", "less"), elementValue);
 
@@ -1145,17 +1146,25 @@ public class ExpressionCalculateService {
 			Integer precisionValue = 0;
 			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository
 					.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, priceIndex.getComponentCode());
+			
 			if (resourcePriceQp == null) {
 				MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 				return me;
 			}
-			
-			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(contractResourcePrice.getContractResource());
-			if (resourcePriceQp != null && priceForcast !=null) {
-				startDay = priceForcast.getQpStart();
-				endDay = priceForcast.getQpEnd();
+
+			if(resourcePriceQp.getQpstartDay()!=null&&resourcePriceQp.getQpendDay()!=null){
+				startDay = resourcePriceQp.getQpstartDay();
+				endDay 	= resourcePriceQp.getQpendDay();
 				value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				precisionValue = resourcePriceQp.getPrecisionValue();
+			}else{
+				ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository.findByContractresource(contractResourcePrice.getContractResource());
+				if (resourcePriceQp != null && priceForcast !=null) {
+					startDay = priceForcast.getQpStart();
+					endDay = priceForcast.getQpEnd();
+					value = marketFutureElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					precisionValue = resourcePriceQp.getPrecisionValue();
+				}
 			}
 			
 			if (value == null) {

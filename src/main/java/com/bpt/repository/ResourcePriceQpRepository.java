@@ -29,6 +29,13 @@ public interface ResourcePriceQpRepository extends CrudRepository<ResourcePriceQ
 			String priceIndexName);
 
 	public List<ResourcePriceQp> findByContractResourcePrice(ContractResourcePrice contractid);
+	
+	@Query(value = "select qp from ResourcePriceQp qp where qp.contractResourcePrice.contractResource = ?1")
+	
+	public List<ResourcePriceQp> findListByContractResource(Contractresource resource);
+	
+	@Query(value = "select qp from ResourcePriceQp qp where qp.qpstartDay is null")
+	public List<ResourcePriceQp> findAllQPWithoutTime();
 
 	public List<ResourcePriceQp> findAll();
 

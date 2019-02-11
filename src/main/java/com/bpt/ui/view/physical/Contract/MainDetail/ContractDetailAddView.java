@@ -220,6 +220,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			}
 		}
 
+		if(ciqDueDateValue.getValue()==null){
+			NotificationUtil.error("CIQ Due Date can not be null");
+			return false;
+		}
+		
 		return true;
 	}
 
@@ -728,6 +733,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		HorizontalLayout ciqLayout = new HorizontalLayout();
 		ciqDueDateValue = new TextField();
 		ciqDueDateValue.addStyleName("erp-form-control");
+		ciqDueDateValue.setRequired(true);
 		Label daysLabel = new Label("days");
 		daysLabel.addStyleName("erp-form-label");
 		ciqLayout.addComponents(ciqDueDateValue, daysLabel);

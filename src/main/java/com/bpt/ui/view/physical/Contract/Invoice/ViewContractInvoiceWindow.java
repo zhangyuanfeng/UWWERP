@@ -167,7 +167,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		rightlayout.setVisible(false);
 
-		// 关联发票
+		// 发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(costGridLayout);
 		costGridLayout.setSpacing(true);

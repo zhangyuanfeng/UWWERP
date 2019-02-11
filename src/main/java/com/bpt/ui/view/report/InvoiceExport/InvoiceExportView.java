@@ -253,7 +253,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		InvoiceExportFilterGenerator invoiceExportFilterGenerator = new InvoiceExportFilterGenerator();
 		// 设置多选查询列
-		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Commodity_CN", "Commodity");
+		invoiceExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Regard_As", "Commodity_CN", "Commodity");
 		// 设置计算列
 		invoiceExportFilterGenerator.setCalFilterColumns("Inv_Value", "Outstanding");
 		filterTable.setFilterGenerator(invoiceExportFilterGenerator);

@@ -51,7 +51,7 @@ public class ReportRepository {
 	public List<Map<String, Object>> findIndexObj(String sql, IndexReportRespond indexReportRespond) {
 		jdbcSecondTemplate.setDataSource(globalDataConfiguration.secondDataSource());
 		if(indexReportRespond!=null){
-			if(indexReportRespond.getIndexDesc()!=null&&!"".equals(indexReportRespond.getIndexDesc())){
+			if(indexReportRespond.getIndexDesc()!=null&&!"".equals(indexReportRespond.getIndexDesc())&&!"All".equals(indexReportRespond.getIndexDesc())){
 				sql=sql+" AND price_index.index_desc='"+indexReportRespond.getIndexDesc()+"' ";
 			}
 		}

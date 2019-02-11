@@ -29,6 +29,9 @@ import org.springframework.stereotype.Component;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.ui.TextField;
+import com.vaadin.v7.data.Property;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.ui.Table;
 
 @SuppressWarnings("serial")
@@ -171,18 +174,19 @@ public class TablesExport implements StreamSource {
 									cell.setCellStyle(cellColoumnStyle);
 									cell.setCellValue(item.getItemProperty(property).getValue().toString());
 								}
-							} else if (item.getItemProperty(property).getValue().getClass() == BigDecimal.class
-									|| item.getItemProperty(property).getValue().getClass() == BigDecimal.class) {
+							} else if (item.getItemProperty(property).getValue().getClass() == BigDecimal.class) {
 								BigDecimal data = (BigDecimal) item.getItemProperty(property).getValue();
-
 								cell.setCellStyle(numberStyle);
 								cell.setCellValue(data.setScale(4, BigDecimal.ROUND_UP).doubleValue());
 							} else if (item.getItemProperty(property).getValue().getClass() == Date.class
 									|| item.getItemProperty(property).getValue().getClass() == Timestamp.class) {
 								cell.setCellStyle(cellColoumnStyle);
-
 								cell.setCellValue(sdf.format(item.getItemProperty(property).getValue()));
-							} else {
+							}else if(item.getItemProperty(property).getValue().getClass() == TextField.class){
+								TextField data = (TextField)item.getItemProperty(property).getValue();
+								cell.setCellStyle(cellColoumnStyle);
+								cell.setCellValue(data.getValue());
+							}else {
 								String value = item.getItemProperty(property).getValue().toString();
 								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");
 								if (pattern.matcher(value).matches()) {

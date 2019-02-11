@@ -308,7 +308,8 @@ public class EditVesselMoveMentCard extends CustomComponent implements ShipSubmi
 
 		// 设置资源信息
 		resource = contractShipmentEvent.getContractresource();
-		resoruceInfoCard.init(resource);
+		if(resource!=null)
+			resoruceInfoCard.init(resource);
 
 		// 设置船信息
 		Item vesselNomination = new Item();

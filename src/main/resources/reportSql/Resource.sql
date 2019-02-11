@@ -6,7 +6,6 @@ SELECT DISTINCT
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractall.counterparty_name AS 'SELLER',
 	contractresource.resource_ref AS 'SCTRREF',
-	contractresource.rmb_sales AS 'RMBSELL',
 	commodity.cn_name AS 'GRADE',
 	CONCAT(
 		shipevent.eventName,
@@ -89,12 +88,14 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_p,
  ciq.ciq_al,
  ciq.ciq_si,
- ROUND(contract_resource_forcast.pricecenter_mtd+IFNULL(contract_resource_forcast.freight_unit_price,0),2) import_MTD,
+ CASE WHEN contract_resource_forcast.pricecenter_mtd > 0 THEN '1' ELSE '0' END market_data,
+ ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 0 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2) import_MTD,
  IFNULL(invoice_amount.amount,0) as import_amount,
- ROUND(contract_resource_forcast.pricecenter_mtd+IFNULL(contract_resource_forcast.freight_unit_price,0),2)*usd.rate*1.16/100 as rmb_import,
-	ur.userid as 'import_ops',trader.userid as 'trader',contractresource.buyback,usd.rate as changeRate
+ ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 0 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2)*usd.rate*1.16/100 as rmb_import,
+	ur.userid as 'import_ops',trader.userid as 'trader',contractresource.buyback,usd.rate as changeRate, fd.fd as vessel_diff, case when rmbSell.avg is not null then rmbSell.avg else case when cpidTocsid.ci is not null then '0' end end  AS RMBSell
 FROM
 	contractresource
+LEFT JOIN (select contractresource_id,round(avg(unit_price),2) as fd from contract_cost where cost_type = 288 and cost_status != 131 and unit_price is not null GROUP BY contractresource_id) fd ON fd.contractresource_id = contractresource.id
 LEFT JOIN (select max(middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
 INNER JOIN (
 	SELECT
@@ -211,7 +212,7 @@ LEFT JOIN (
 			LEFT JOIN contract_status ON contract_status.id = contract.status_id
 			WHERE
 				contract.role_id = 2
-			AND contract_status.active_resource_flag > 0
+			AND contract.status_id not in (8,24,25)
 			AND contractresource.counterparty_resource IS NOT NULL
 		) t1
 	WHERE
@@ -416,3 +417,4 @@ LEFT JOIN (select contractresource_id, round(sum(amount * (case when payment_rol
 LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id
 LEFT JOIN contract_cost cc on  cc.id = cid.cost_id
 WHERE  ci.invoice_status_id not in (65,67)) invoice GROUP BY contractresource_id) invoice_amount ON invoice_amount.contractresource_id = contractresource.id
+LEFT JOIN (select key_name,round(sum(key_value*key_amount)/sum(key_amount),2) as avg from report_comment where report_name = 'Resource Report' and key_amount > 0 group by key_name) rmbSell on rmbSell.key_name = cpidTocsid.ci

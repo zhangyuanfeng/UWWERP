@@ -29,7 +29,7 @@ WHEN  t2.`value` is not NULL
 THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd,0) 'SellMTD',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'
@@ -523,7 +523,7 @@ AND
 	(
 		(MONTH(crf.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
 		AND 
-		( sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
+		( sell.Sell_To is null OR sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
 			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
 		OR 
 		((MONTH(sell.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) OR 
@@ -531,6 +531,6 @@ AND
 		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
 		OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
 		OR
-	 (crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
+		(crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
 ) 
--- AND sell.Sell_Weight is not null
+

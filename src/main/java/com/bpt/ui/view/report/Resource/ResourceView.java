@@ -21,6 +21,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contractresource;
 
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -114,6 +115,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
+	
+	@Autowired
+	private ReportCommentService reportCommentService;
 	
 	private String group = "";
 	private String duration = "";
@@ -309,6 +313,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("ciq_s", BigDecimal.class.getName());
 		tabsMap.put("ciq_h2o", BigDecimal.class.getName());
 		tabsMap.put("import_MTD", BigDecimal.class.getName());
+		tabsMap.put("market_data", String.class.getName());
+		tabsMap.put("sell_market_data", String.class.getName());
 		tabsMap.put("import_MTD_RMB", BigDecimal.class.getName());
 		tabsMap.put("export_MTD", BigDecimal.class.getName());
 		tabsMap.put("resouce_month", String.class.getName());
@@ -318,7 +324,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("export_ops", String.class.getName());
 		tabsMap.put("trader", String.class.getName());
 		tabsMap.put("buyback", String.class.getName());
+		tabsMap.put("vessel_diff", BigDecimal.class.getName());
 		tabsMap.put("changeRate", BigDecimal.class.getName());
+		tabsMap.put("RMBSell", String.class.getName());
+		tabsMap.put("SELLID", Integer.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
@@ -336,8 +345,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("EXPORT_LC", "出口信用证");
 		headerEndatas.put("BUY_PRICE_SHORT_FORM", "进口价格");
 		headerEndatas.put("SELLER", "上家");
+		headerEndatas.put("vessel_diff","运费差");
 		headerEndatas.put("EXPORT_QTY", "出口量");
+		headerEndatas.put("RMBSell", "RMB销售");
 		headerEndatas.put("SELL_Laycan_Date", "装期");
+		headerEndatas.put("SELLID", "SELLID");
 		headerEndatas.put("SELL_PRICE_SHORT_FORM", "出口价格");
 
 		headerEndatas.put("FE", "FE");
@@ -367,13 +379,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC",
-				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe",
+		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
-
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -397,6 +408,108 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 
+		filterTable.addGeneratedColumn("import_MTD_RMB", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				Object importMTDRMB = obj.getItemProperty("import_MTD_RMB").getValue();
+				Object marketData = obj.getItemProperty("market_data").getValue();
+				if (importMTDRMB == null) {
+					return null;
+				}
+
+				StringBuffer buffer = new StringBuffer();
+				if (marketData.equals("0")) {
+					buffer.append("<font style=\"color:blue;\">");
+					buffer.append(importMTDRMB);
+					buffer.append("</font>");
+				} else {
+					buffer.append(importMTDRMB);
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		filterTable.addGeneratedColumn("export_MTD", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				Object exportMTD = obj.getItemProperty("export_MTD").getValue();
+				Object marketData = obj.getItemProperty("sell_market_data").getValue();
+				if (exportMTD == null) {
+					return null;
+				}
+
+				StringBuffer buffer = new StringBuffer();
+				if (marketData.equals("0")) {
+					buffer.append("<font style=\"color:blue;\">");
+					buffer.append(exportMTD);
+					buffer.append("</font>");
+				} else {
+					buffer.append(exportMTD);
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		filterTable.addGeneratedColumn("import_MTD", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				Object importMTD = obj.getItemProperty("import_MTD").getValue();
+				Object marketData = obj.getItemProperty("market_data").getValue();
+				if (importMTD == null) {
+					return null;
+				}
+
+				StringBuffer buffer = new StringBuffer();
+				if (marketData.equals("0")) {
+					buffer.append("<font style=\"color:blue;\">");
+					buffer.append(importMTD);
+					buffer.append("</font>");
+				} else {
+					buffer.append(importMTD);
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		filterTable.addGeneratedColumn("RMBSell", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				String sellValue = (String) obj.getItemProperty("RMBSell").getValue();
+				
+				if(obj.getItemProperty("SELLID")==null || obj.getItemProperty("SELLID").getValue()==null){
+					return null;
+				}
+				
+				String keyName = obj.getItemProperty("SELLID").getValue().toString();
+
+				Button sellButton = new Button(sellValue);
+				sellButton.addStyleName("link erp-txt-blue");
+				
+				sellButton.addClickListener(e->{
+					ResouceRMBSellWindow window = context.getBean(ResouceRMBSellWindow.class);
+					UI.getCurrent().addWindow(window);
+					window.initData(keyName);
+					
+					window.addCloseListener(e2->{
+						sellButton.setCaption(reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString());
+					});
+				});
+							
+				return sellButton;
+			}
+		});
+		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
@@ -463,6 +576,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 						break;
 					}
 				}
+				
+//				dMap.put("RMBSell", reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", dMap.get("SELLID").toString()).toString());
 			}
 			// 遍历PORT数据
 			for (Map<String, Object> eMap : portDatas) {
@@ -472,6 +587,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 					break;
 				}
 			}
+			
+			
 		}
 		
 		//对于为销售完资源，增加一行空白销售的资源记录，记录剩余量

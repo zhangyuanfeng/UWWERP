@@ -89,7 +89,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private Button submitBtn;
 	private ConfirmButton cancelBtn = new ConfirmButton();
 	private ComboBox profitCenterBox = new ComboBox();
-
+	private Label contractDeadLineLabel;
+	private DateField contractDeadLine = new DateField();
+	
 	// 自定义容器
 	// private ERPPanel infoPanel;
 
@@ -162,12 +164,27 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		roleValue.addValueChangeListener((e) -> {
 			Item it = (Item) roleValue.getValue();
 			if (it.getName().equals("Buy")) {
+				infoGrid.removeComponent(4, 3);
+				infoGrid.removeComponent(5, 3);
+				contractDeadLineLabel.setVisible(false);
+				contractDeadLine.setVisible(false);
+				
 				resourceMonthLabel.setVisible(true);
 				resourceMonthDateField.setVisible(true);
+				infoGrid.addComponent(resourceMonthLabel, 4, 3);
+				infoGrid.addComponent(resourceMonthDateField, 5, 3);
+				
 			} else {
+				infoGrid.removeComponent(4, 3);
+				infoGrid.removeComponent(5, 3);
 				resourceMonthLabel.setVisible(false);
 				resourceMonthDateField.setVisible(false);
 				resourceMonthDateField.setValue(new Date());
+				
+				contractDeadLineLabel.setVisible(true);
+				contractDeadLine.setVisible(true);
+				infoGrid.addComponent(contractDeadLineLabel, 4, 3);
+				infoGrid.addComponent(contractDeadLine, 5, 3);
 			}
 
 		});
@@ -326,7 +343,16 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		resourceMonthDateField.setRequiredError("Resource Month can not be null.");
 		resourceMonthDateField.setValue(new Date());
 		infoGrid.addComponent(resourceMonthDateField, 5, 3);
-
+		
+		contractDeadLineLabel = new Label(StringConstants.CONTRACT_DEADLINE);
+		contractDeadLineLabel.addStyleName("erp-form-label");
+		contractDeadLineLabel.setVisible(false);
+		contractDeadLine = new DateField();
+		contractDeadLine.addStyleName("erp-form-control");
+		contractDeadLine.setVisible(false);
+		contractDeadLine.setRequired(true);
+		contractDeadLine.setRequiredError("Contract Sign Deadline can not be null.");
+		
 		return infoGrid;
 	}
 
@@ -354,6 +380,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("Role can not be null");
 				return;
 			}
+			
+			if (((Item)roleValue.getValue()).getName().equals("Buy")) {
+				resourceMonthDateField.validate();
+			}else{
+				contractDeadLine.validate();
+			}
+			
 			if (counterpartyBox.getValue() == null) {
 				NotificationUtil.show("Offer Counterparty can not be null");
 				return;
@@ -388,6 +421,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			}
 			Date rsMonth = resourceMonthDateField.getValue();
 			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
+			
+			contract.setContractSignDeadline(contractDeadLine.getValue());
 
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());

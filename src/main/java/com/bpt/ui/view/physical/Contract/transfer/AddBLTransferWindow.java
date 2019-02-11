@@ -627,7 +627,7 @@ public class AddBLTransferWindow extends Window {
 				if (blTransferMapping.getVessel() == null)
 					return null;
 				else
-					return new Label(blTransferMapping.getVessel().getName());
+					return new Label(blTransferMapping.getVessel());
 			}
 		});
 
@@ -702,10 +702,10 @@ public class AddBLTransferWindow extends Window {
 			blTransferMapping.setLadingBillId(ladingbill);
 			blTransferMapping.setBlTransferId(bLTransfer);
 
-			if (ladingbill.getResource() != null)
+			if (ladingbill.getResource() != null){
 				blTransferMapping.setCommodity(commodityService.findById(ladingbill.getResource().getCommodityId()));
-			blTransferMapping.setVessel(ladingbill.getVessel());
-
+				blTransferMapping.setVessel(ladingbill.getResource().getShipName());
+			}
 			blTransferMappingList.add(blTransferMapping);
 		}
 

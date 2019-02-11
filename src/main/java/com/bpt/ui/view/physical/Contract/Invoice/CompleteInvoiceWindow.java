@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.Vector;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -108,6 +110,9 @@ public class CompleteInvoiceWindow extends Window {
 	private InvoiceRefresh invoiceRefresh;
 	private FtpService ftpService;
 	private ContractCostService contractCostService;
+	
+	@Autowired
+	private ApplicationConfiguration appConfig ;
 
 	public CompleteInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
@@ -123,6 +128,8 @@ public class CompleteInvoiceWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
 		noticeService = context.getBean(NoticeService.class);
+		appConfig = context.getBean(ApplicationConfiguration.class);
+		
 		// 主布局panel
 		// Panel panel = new Panel();
 		// setContent(panel);
@@ -203,6 +210,8 @@ public class CompleteInvoiceWindow extends Window {
 		Label paymentDueDate = new Label(StringConstants.PAYMENT_DUE_DATE);
 		paymentDueDate.addStyleName("erp-control-label");
 		paymentDueDateValue = new DateField();
+		paymentDueDateValue.setRequired(true);
+		paymentDueDateValue.setRequiredError("Payment Due Date can not be null!");
 		paymentDueDateValue.setDateFormat("yyyy-MM-dd");
 
 		gridLayout.addComponent(InvoiceRef, 0, 0);
@@ -601,7 +610,14 @@ public class CompleteInvoiceWindow extends Window {
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		submit.addClickListener(e -> {
-
+			List<String> companyList = appConfig.getEquivalentIntLe();
+			Company counterparty = contractInvoice.getCounterpartyId();
+			
+			if(paymentDueDateValue.getValue()==null && !companyList.contains(counterparty.getCompanyCode())){
+				NotificationUtil.error("Payment Due Date can not be null");
+				return;
+			}
+			
 			List<Contract> contractList = new Vector<Contract>();
 
 			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {

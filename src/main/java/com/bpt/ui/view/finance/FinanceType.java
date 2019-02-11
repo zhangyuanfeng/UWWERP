@@ -8,6 +8,7 @@ import com.bpt.ui.view.finance.creditusage.CreditUsageView;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeLCArrivalView;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.ui.view.report.trReport.TRReportView;
 
 public enum FinanceType {
 	TRUST_RECEIPT("Trust Receipt", TrustReceiptView.TRUST_RECEIPT_VIEW, "Trust Receipt..."),
@@ -17,7 +18,8 @@ public enum FinanceType {
 	RECEIVE_PAYMENT("Receive PayMent",ReceivePayMent.RECEIVEPAYMENT_VIEW,"Create a payment"),
 	Credit_Usage("Credit Usage",CreditUsageView.CREDIT_USAGE_VIEW,"处理trust_receipt"),
 	NOTICE_OF_ARRIVAL("Notice of Arrival",NoticeLCArrivalView.NOTICEARRIVAL_VIEW,"Notice of Arrival"),
-	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool");
+	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool"),
+	TR_DUE("TR Due Date Report",TRReportView.TRReportView,"TR Due Date Report");
 	
 	/**
 	 * 模块

@@ -192,6 +192,7 @@ public class ItemEnum {
 	// Export Payment Role
 	public Content EXPORT_PAYMENT_TYPE_TT = new Content("TT", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_DISCOUNTED = new Content("Discounted", "Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_DADISCOUNTED = new Content("DA Discounting", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_AT_SIGHT = new Content("L/C(at sight)", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT = new Content("L/C(90 days after sight)",
 			"Export Payment Type");
@@ -285,7 +286,18 @@ public class ItemEnum {
 	public Content FREIGHT_PRICE = new Content("Freight Price", "Price Formula Type");
 	
 	//Trade Menthod
-	public Content TRADEMETHOD_OPEN = new Content("Trade Method","公开招标");
+	public Content TRADEMETHOD_OPEN = new Content("公开招标","Trade Method");
+	
+	
+	//Commodity Group
+	public Content COMMODITY_GROUP_CR = new Content("CHROME ORE","Commodity Type");
+	public Content COMMODITY_GROUP_N = new Content("Nickel","Commodity Type");
+	
+	public Content TR_EXPIRE_TYPE_NOR = new Content("NOR DATE","TRExpireType");
+	public Content TR_EXPIRE_TYPE_LC = new Content("LC ISSUE DATE","TRExpireType");
+	public Content TR_EXPIRE_TYPE_PAYMENT = new Content("PAYMENT DATE","TRExpireType");
+	public Content TR_EXPIRE_TYPE_DA = new Content("FIXED DA DATE","TRExpireType");
+	
 	
 	@Autowired
 	private ItemService itemSvc;

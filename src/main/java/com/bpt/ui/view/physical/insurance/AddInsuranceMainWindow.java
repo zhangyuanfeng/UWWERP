@@ -173,7 +173,7 @@ public class AddInsuranceMainWindow extends Window {
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
 		ratioValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "The Amount is a BigDecimal and has 1-5 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -336,6 +336,9 @@ public class AddInsuranceMainWindow extends Window {
 			insurance.setStatus((Item) statusValue.getValue());
 
 			insuranceService.save(insurance);
+			
+			
+			
 			submitAfter();
 		});
 	}

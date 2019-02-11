@@ -22,7 +22,7 @@ public class ContractRequest {
 		String sql = " select c.id as contractId,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
 				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
-				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
+				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, c.payment_due_date as paymentDueDate, "
 				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, disport.disport, disport.agent "
 				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
@@ -191,8 +191,7 @@ public class ContractRequest {
 				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
 				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, "
 				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType,"
-				+ "  c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, pt.name paymentTerm"
-				
+				+ "  c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, pt.name paymentTerm"				
 				+ "	 from contract c"
 				+ "  left join contract_status cs on cs.id=c.status_id"
 				+ "  left join item itm on itm.id = c.role_id" 
@@ -210,23 +209,20 @@ public class ContractRequest {
 				+ "	 where con.event_id=170 group by contract_id ) cse on cse.contract_id=c.id "
 				
 				+ "	 left join item ie on ie.id=c.contract_type_id"
-				
+			
 				+ "  LEFT JOIN  ("
 				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
 				+ "  from contractresource as r " 
 				+ "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
 				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
-				+ " )as rr on  rr.contract_id = c.id" 
-				
+				+ " )as rr on  rr.contract_id = c.id" 				
 				+ "  LEFT JOIN ("
 				+ " select r.contract_id, group_concat(r.rmb_sales separator '/') as rmbSales , group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
 				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan,r.laycan_start_date as laycanFromDate"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
-				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
-				
+				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "				
 				+ "	 left join item pt on pt.id=c.payment_term_id"
-				
 				+ "  LEFT JOIN ("
 				+ " SELECT ctr.`id` contract_id, COUNT(t.`resource_id`) LC_count"
 				+ " FROM contract ctr LEFT OUTER JOIN `contractresource` r ON r.`contract_id` = ctr.`id`"
@@ -234,7 +230,7 @@ public class ContractRequest {
 				+ " GROUP BY ctr.`id` )as cLC on cLC.contract_id = c.id ";
 
 		// 展示所有未签合同(Draft,post,approve)，以及所有未进行预保的合同
-		sql += " WHERE cs.status_name like 'Contract%' AND pt.name <> 'TT' AND cLC.LC_count = 0 ";
+		sql += " WHERE cs.status_name like 'Contract%' AND cs.active_resource_flag in ('1','2')  AND (pt.name like '%LC%'  OR pt.name like 'L/C') AND cLC.LC_count = 0 ";
 		
 		sql += getCondition(contractRespond);
 		

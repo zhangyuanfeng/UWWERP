@@ -225,6 +225,7 @@ public class PaymentContact {
         
 
 		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("0"));
 		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusService.findByActiveResourceFlag("2"));
 		
@@ -447,9 +448,15 @@ public class PaymentContact {
                 contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
         
         // 付款备注
-        contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()));
-               
-        List<HistoricProcessInstance> historicProcessInstances = historyService
+        if(contractPayment.getDetail()!=null){
+        	contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()).replaceAll("\\$", ""));
+        }else{
+        	contractPaymentMap.put("${detail}","");
+        }
+         
+        List<HistoricProcessInstance> historicProcessInstances;
+        if(contractPayment.getPaymentTerm().getId().intValue() == ItemConstants.ITEM_PAYMENT_LC ){
+        	historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
                 // 流程定义名称
                 .processDefinitionKey("PaymentConfirm")
@@ -457,8 +464,7 @@ public class PaymentContact {
                 .variableValueEquals("eventType", "Payment")
                 // 数据主键
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        
-        if (ObjectUtils.isEmpty(historicProcessInstances)) {
+        }else{
             historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()
                     // 流程定义名称
@@ -468,7 +474,6 @@ public class PaymentContact {
                     // 数据主键
                     .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         }
-        
         if (ObjectUtils.isEmpty(historicProcessInstances)) {
             historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()

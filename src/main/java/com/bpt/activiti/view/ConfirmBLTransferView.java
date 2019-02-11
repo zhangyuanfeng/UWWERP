@@ -150,18 +150,11 @@ public class ConfirmBLTransferView extends CustomComponent {
 				BLResourceMapping bl = blResourceMappingService.findByLadingbill(sellbl);
 				if (bl != null && bl.getContractResource() != null) {
 					map.setCommodity(commodityService.findById(bl.getContractResource().getCommodityId()));
-
-					List<ContractShipmentEvent> mvList = contractShipmentEventService
-							.findByContractresourceAndEventId(bl.getContractResource(), vnEvent);
-					if (!ObjectUtils.isEmpty(mvList))
-						for (ContractShipmentEvent event : mvList) {
-							if (map.getVessel() == null && event.getVessel() != null) {
-								map.setVessel(event.getVessel());
-							}
-						}
+					map.setVessel(bl.getContractResource().getShipName());
+					
 					resourceNoSet.add(bl.getContractResource().getContract().getContractId());
 					
-					if (bl.getContractResource().getContract().getCounterpartyId() != null) {
+					if (bl.getContractResource().getContract().getCounterpartyId() != null){
 						counterPartyValue.setValue(bl.getContractResource().getContract().getCounterpartyId().getCompanyCode());
 					} else {
 						counterPartyValue.setValue("");
@@ -437,7 +430,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 				if (blTransferMapping.getVessel() == null)
 					return null;
 				else
-					return new Label(blTransferMapping.getVessel().getName());
+					return new Label(blTransferMapping.getVessel());
 			}
 		});
 

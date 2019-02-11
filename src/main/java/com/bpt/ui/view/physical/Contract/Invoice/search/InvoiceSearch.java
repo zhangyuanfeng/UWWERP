@@ -120,6 +120,13 @@ public class InvoiceSearch extends CustomComponent {
 	
 	public InvoiceSearch(Item role, InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
+		
+		if(role.getId()==ItemConstants.ITEM_ROLE_BUYER){
+			setCaption(StringConstants.IMPORT_INVOICE_LIST);
+		}else{
+			setCaption(StringConstants.EXPORT_INVOICE_LIST);
+		}
+		
 		this.invoiceView = invoiceView;
 	}
 
@@ -359,6 +366,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("updateDate", StringConstants.update_time);
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
+		table.setColumnHeader("creator", StringConstants.Creat_By);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
@@ -492,7 +500,7 @@ public class InvoiceSearch extends CustomComponent {
 	public void pageSort() {
 		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
 				"paymentRole", "contractRef", "resourceRef", "commodityName", "vesselName", "amount",
-				"settlementStatus", "createDate", "operationUserName","updateDate", "action");
+				"settlementStatus", "createDate", "operationUserName","updateDate","creator", "action");
 	}
 
 	/**

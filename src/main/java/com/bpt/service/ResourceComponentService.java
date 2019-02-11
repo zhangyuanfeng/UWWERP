@@ -227,6 +227,9 @@ public class ResourceComponentService {
 	}
 
 	public ResourceComponent save(ResourceComponent contract) {
+		if(contract.getContractresource()==null){
+			return null;
+		}
 		return resourceComponentRepository.save(contract);
 	}
 

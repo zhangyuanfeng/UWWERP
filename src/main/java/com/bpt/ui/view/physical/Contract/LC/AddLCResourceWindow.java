@@ -104,11 +104,11 @@ public class AddLCResourceWindow extends Window {
 		contractComboBox.setItemCaptionPropertyId("contractId");
 		contractComboBox.setValue(contract);
 		
-		if (contract == null || contract.getId() == 0) {
-			contractComboBox.setReadOnly(false);
-		} else {
-			contractComboBox.setReadOnly(true);
-		}
+//		if (contract == null || contract.getId() == 0) {
+//			contractComboBox.setReadOnly(false);
+//		} else {
+//			contractComboBox.setReadOnly(true);
+//		}
 		
 		Label space1 = new Label("");
 		space1.setWidth("20px");

@@ -189,6 +189,10 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 					ReturnBLWindow window = context.getBean(ReturnBLWindow.class);
 					window.initData(response.getDisportDeclarationId());
 					UI.getCurrent().addWindow(window);
+					
+					window.addCloseListener(e2->{
+						refresh();
+					});
 				});
 				return btn;
 			}

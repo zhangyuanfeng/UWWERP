@@ -104,7 +104,7 @@ public class AddTradeRecordUSWindow extends Window {
 		setWidth("500px");
 		center();
 		setModal(true);
-		setCaption("Chinese Trade Record");
+		setCaption("USD Trade Record");
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);

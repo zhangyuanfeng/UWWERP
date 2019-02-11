@@ -67,4 +67,12 @@ public class ResourcePriceQPService {
 	public Date findByContractResource(Contractresource resource) {
 		return resourcePriceQPRepository.findByContractResource(resource);
 	}
+	
+	public List<ResourcePriceQp> findListByContractResource(Contractresource resource){
+		return resourcePriceQPRepository.findListByContractResource(resource);
+	}
+	
+	public List<ResourcePriceQp> findAllQPWithoutTime(){
+		return resourcePriceQPRepository.findAllQPWithoutTime();
+	}
 }

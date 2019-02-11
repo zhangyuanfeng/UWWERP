@@ -7,8 +7,10 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.bpt.entity.PriceIndex;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.FormatUtil;
+import com.constant.ItemConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -43,6 +45,8 @@ public class BLSummary extends CustomComponent {
 	private Label actualDmtValueLabel;
 
 	private static final Logger logger = LoggerFactory.getLogger(BLSummary.class);
+	
+	private ResourceComponentTemplete resourceComponentTemplete;
 
 	public BLSummary() {
 		ERPPanel panel = new ERPPanel();
@@ -143,14 +147,18 @@ public class BLSummary extends CustomComponent {
 		ciqDmtSum = new BigDecimal("0");
 		actualWmtSum = new BigDecimal("0");
 		actualDmtSum = new BigDecimal("0");
-
-		for (BLParameter bLParameter : bLParameters) {
-			wmtSum = wmtSum.add(bLParameter.getWmtValue());
-			dmtSum = dmtSum.add(bLParameter.getDmtValue());
-			ciqWmtSum = ciqWmtSum.add(bLParameter.getCiqWmtValue());
-			ciqDmtSum = ciqDmtSum.add(bLParameter.getCiqDmtValue());
-			actualWmtSum = actualWmtSum.add(bLParameter.getActualWmtValue());
-			actualDmtSum = actualDmtSum.add(bLParameter.getActualDmtValue());
+	
+		PriceIndex wmt = new PriceIndex();
+		wmt.setId(ItemConstants.PRICE_INDEX_WMT);
+		PriceIndex dmt = new PriceIndex();
+		dmt.setId(ItemConstants.PRICE_INDEX_DMT);
+		if(resourceComponentTemplete!=null){
+			wmtSum = resourceComponentTemplete.getTotalQuantity("|Load|", wmt);
+			dmtSum = resourceComponentTemplete.getTotalQuantity("|Load|", dmt);
+			ciqWmtSum = resourceComponentTemplete.getTotalQuantity("|Disport|", wmt);
+			ciqDmtSum = resourceComponentTemplete.getTotalQuantity("|Disport|", dmt);
+			actualWmtSum = resourceComponentTemplete.getTotalQuantity("|Actual Results|", wmt);
+			actualDmtSum = resourceComponentTemplete.getTotalQuantity("|Actual Results|", dmt);
 		}
 		
 		if(wmtSum.compareTo(new BigDecimal("0"))>0)
@@ -159,7 +167,7 @@ public class BLSummary extends CustomComponent {
 		if(dmtSum.compareTo(new BigDecimal("0"))>0)
 			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 4, BigDecimal.ROUND_HALF_UP)
 				.multiply(new BigDecimal("100"));
-
+		
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));
 		dmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(dmtSum));
 		ciqWmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(ciqWmtSum));
@@ -173,4 +181,14 @@ public class BLSummary extends CustomComponent {
 	public void addBLParameter(BLParameter bLParameter) {
 		bLParameters.add(bLParameter);
 	}
+
+	public ResourceComponentTemplete getResourceComponentTemplete() {
+		return resourceComponentTemplete;
+	}
+
+	public void setResourceComponentTemplete(ResourceComponentTemplete resourceComponentTemplete) {
+		this.resourceComponentTemplete = resourceComponentTemplete;
+	}
+	
+	
 }

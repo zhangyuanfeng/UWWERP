@@ -105,6 +105,23 @@ public class ContractInvoiceService {
 	public List<ContractInvoice> findByContract(Contract contract) {
 		return contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
 	}
+	
+	public List<ContractInvoice> findUnCancelByContract(Contract contract) {
+		List<ContractInvoice> uncancelinvoiceList = new Vector<>();
+		List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
+		for (ContractInvoice invoice : invoiceList) {
+			if (invoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL ) {
+					uncancelinvoiceList.add(invoice);
+			}
+		}
+		
+		return uncancelinvoiceList;
+	}
+	
+	public List<ContractInvoice> findByContractresouce(Contractresource contractresouce)  {
+		return contractInvoiceDetailRepository
+				.findContractInvoiceByContractresource(contractresouce);
+	}
 
 	public List<ContractInvoice> findUnPayInvoiceByContractresouce(Contractresource contractresouce) {
 		List<ContractInvoice> invoiceList = contractInvoiceDetailRepository
@@ -294,7 +311,7 @@ public class ContractInvoiceService {
 		invoiceRef = invoiceRef.trim().toLowerCase();
 
 		String sql = "select count(ci.id) " + "from contract_invoice ci " + " where lower(ci.invoice_ref) = '"
-				+ invoiceRef + "' ";
+				+ invoiceRef + "' AND ci.invoice_status_id NOT IN (67) ";
 
 		logger.debug("SQL:" + sql);
 		int count = jdbcTemplate.queryForObject(sql, Integer.class);
@@ -313,6 +330,16 @@ public class ContractInvoiceService {
 			}
 		}
 		return flag;
+	}
+	
+	public Contractresource findContractresourceByInvoice(ContractInvoice contractInvoice){
+		List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailRepository.findByContractInvoice(contractInvoice);
+		for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
+			if(invoiceDetail.getContractCost().getContractresource()!=null){
+				return invoiceDetail.getContractCost().getContractresource();
+			}
+		}
+		return null;
 	}
 
 	public BigDecimal findContractBLBalance(ContractInvoice contractInvoice) {

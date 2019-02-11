@@ -27,6 +27,7 @@ import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.UpdateFinalInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLResponse;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.UpdateReportCommentWindow;
@@ -35,8 +36,11 @@ import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
@@ -52,12 +56,16 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.TextField;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
@@ -77,57 +85,42 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 	private ApplicationContext context;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	
+	private MenuBar statusMenuBar;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
-	/**
-	 * 列名
-	 */
-	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-
-	/**
-	 * 英文标题集合
-	 */
-	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
-
-	/**
-	 * 数据集合
-	 */
-	private List<Map<String, Object>> datas = null;
-	/**
-	 * 元素集合
-	 */
-	private List<Map<String, Object>> elementDatas = null;
-	/**
-	 * BUY对应SELL集合
-	 */
-	private List<Map<String, Object>> sellDatas = null;
-	/**
-	 * BUY对应PORT集合
-	 */
-	private List<Map<String, Object>> portDatas = null;
+	
+	private String searchStatus;
 
 	private TableExport tableExport;
-	private Button setCondition;
 
-	private ResourceReportRespond resourceReportRespond;
+	private BeanItemContainer<VesselLaycanResponse> container;
 
-	private ErpIndexedContainer container;
-
-	@Autowired
-	private ResourceReportRequest resourceReportRequest;
 	@Autowired
 	private ReportCommentService reportCommentService;
 	
 	@PostConstruct
 	public void OperationView() {
-		resourceReportRespond = new ResourceReportRespond();
 
 		// setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
+		
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+		
+		searchStatus = "Pending";
 
+		for (MenuItem it : statusMenuBar.getItems()) {
+			if(it.getText().equalsIgnoreCase(searchStatus)){
+				it.setChecked(true);
+			}else{
+				it.setChecked(false);
+			}
+		}
+		
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
 		mainLayout.addComponent(pagedFilterTable);
@@ -163,50 +156,9 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "VesselLaycan_Report.xlsx"));
 		xlsxDownloader.extend(export);
-
-		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				Map<String, Object>  item = (Map<String, Object> ) datas.get(((Integer)itemId).intValue());
-				String key_comment = (String) item.get("key_comment");
-				if(key_comment == null){
-					key_comment = "Add Comment";
-				}
-				Button button = new Button(key_comment);
-				button.addStyleName("link erp-txt-blue");
-				button.addClickListener(e -> {
-					String SCTRREF = (String) item.get("SCTRREF");
-					String BUYER = (String) item.get("BUYER");
-					if(BUYER==null){
-						BUYER = "NoSale";
-					}
-					UpdateReportCommentWindow window = context.getBean(UpdateReportCommentWindow.class);
-					window.initDate("Vessel Laycan",SCTRREF+BUYER);
-					window.addCloseListener(new CloseListener() {
-						@Override
-						public void windowClose(CloseEvent e) {
-							String SCTRREF = (String) item.get("SCTRREF");
-							String BUYER = (String) item.get("BUYER");
-							if(BUYER==null){
-								BUYER = "NoSale";
-							}
-							List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName("Vessel Laycan",SCTRREF+BUYER);
-							if(reportComments.size()>0){
-								ReportComment reportComment = reportComments.get(0);
-								button.setCaption(reportComment.getKeyComment());
-							}
-						}
-					});
-					UI.getCurrent().addWindow(window);
-
-				});
-				return button;
-			}
-		});
 		
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
-
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
@@ -250,59 +202,153 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 				"ef55934d-4178-11e7-8868-115056be5fdf");
 
 		filterTable.setSizeFull();
-		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns( "SELLER", "BUYER");
-		// rfg.setFilterItems(filterItems);
+		rfg.setSelectFilterColumns( "seller", "buyer");
 		filterTable.setFilterGenerator(rfg);
-
 		filterTable.setFilterBarVisible(true);
-	
-		tabsMap.put("COST_CONTER", String.class.getName());
-		tabsMap.put("SCTRREF", String.class.getName());
-		tabsMap.put("BUYER", String.class.getName());
-		tabsMap.put("VESSEL_NAME", String.class.getName());
-		tabsMap.put("DISPORT", String.class.getName());
-		tabsMap.put("SELLERLaytime", String.class.getName());
-		tabsMap.put("SELLERFD", String.class.getName());
-		tabsMap.put("BUYERLaytime", String.class.getName());
-		tabsMap.put("BUYERFD", String.class.getName());
-		tabsMap.put("SELLER", String.class.getName());
-		tabsMap.put("resouce_month", String.class.getName());
-		tabsMap.put("action", Button.class.getName());
-
-		headerEndatas.put("COST_CONTER", "团队");
-		headerEndatas.put("SELLER", "上家");
-		headerEndatas.put("BUYER", "下家");
-		headerEndatas.put("resouce_month", "资源月份");
-		headerEndatas.put("SCTRREF", "资源号");
-		headerEndatas.put("VESSEL_NAME", "船名");
-		headerEndatas.put("DISPORT", "实际卸港");
-		headerEndatas.put("SELLERLaytime", "下家Laytime");
-		headerEndatas.put("SELLERFD", "下家运费差");
-		headerEndatas.put("BUYERLaytime", "上家Laytime");
-		headerEndatas.put("BUYERFD", "上家运费差");
-		headerEndatas.put("action", "Comment");
 		
-		container = new ErpIndexedContainer(tabsMap);
+		container = new BeanItemContainer<>(VesselLaycanResponse.class);;
 		filterTable.setContainerDataSource(container);
-
-
-		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
-		}
-
-	//	container.addAll(datas);
+		
+	
+		filterTable.setColumnHeader("costCenter", "团队");
+		filterTable.setColumnHeader("seller", "上家");
+		filterTable.setColumnHeader("buyer", "下家");
+		filterTable.setColumnHeader("resouceMonth", "资源月份");
+		filterTable.setColumnHeader("sctrref", "资源号");
+		filterTable.setColumnHeader("vesselName", "船名");
+		filterTable.setColumnHeader("disport", "实际卸港");
+		filterTable.setColumnHeader("nor", "NOR");
+		filterTable.setColumnHeader("sellerlaytime", "下家Laytime");
+		filterTable.setColumnHeader("sellerfd", "下家运费差");
+		filterTable.setColumnHeader("buyerlaytime", "上家Laytime");
+		filterTable.setColumnHeader("buyerfd", "上家运费差");
+		filterTable.setColumnHeader("keyComment", "Comment");
+		filterTable.setColumnHeader("action", "Action");
+		
+		filterTable.addGeneratedColumn("keyComment", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				VesselLaycanResponse  item = (VesselLaycanResponse) itemId;;
+				String key_comment = item.getKeyComment();
+				if(key_comment == null){
+					key_comment = "";
+				}
+				TextField button = new TextField();
+				button.setValue(key_comment);
+//				button.addStyleName("link erp-txt-blue");
+				button.addValueChangeListener(e -> {
+					String reportName = "Vessel Laycan";
+					String SCTRREF = item.getSctrref();
+					String BUYER = item.getBuyer();
+					String keyName = SCTRREF+BUYER;
+					ReportComment reportComment = new ReportComment();
+					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, keyName);
+					if(reportComments.size()>0){
+						reportComment = reportComments.get(0);
+					}
+					if(reportComment.getId() ==null){
+						reportComment = new ReportComment(); 
+						reportComment.setKeyName(keyName);
+						reportComment.setReportName(reportName);
+					}
+					reportComment.setKeyComment(button.getValue());
+					reportComment.setKeyDate(new Date());
+					reportCommentService.save(reportComment);
+					item.setKeyComment(button.getValue());
+					NotificationUtil.success("Report Comment Update Success.");
+				});
+				return button;
+			}
+		});
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				VesselLaycanResponse  item = (VesselLaycanResponse) itemId;;
+				String key_comment = item.getKeyCompleted();
+				if(key_comment == null){
+					Button button = new Button("Confirm");
+					button.addClickListener(e -> {
+						String reportName = "Vessel Laycan Completed";
+						String SCTRREF = item.getSctrref();
+						String BUYER = item.getBuyer();
+						String keyName = SCTRREF+BUYER;
+						ReportComment reportComment = new ReportComment();
+						List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, keyName);
+						if(reportComments.size()>0){
+							reportComment = reportComments.get(0);
+						}
+						if(reportComment.getId() ==null){
+							reportComment = new ReportComment(); 
+							reportComment.setKeyName(keyName);
+							reportComment.setReportName(reportName);
+						}
+						reportComment.setKeyComment("Completed");
+						reportComment.setKeyDate(new Date());
+						reportCommentService.save(reportComment);
+						updateData();
+						NotificationUtil.success("Laycan Confirmed Success.");
+					});
+					return button;
+				}else{
+					return null;
+				}
+			}
+		});
+		
+		filterTable.setVisibleColumns("costCenter", "seller", "buyer", "resouceMonth", "sctrref","vesselName", 
+				"disport", "nor","sellerlaytime","sellerfd", "buyerlaytime", "buyerfd", "keyComment","action");
+		
 		return filterTable;
 	}
+	
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
 
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		statusMenuBar.addItem("Pending", new SearchCommand("Pending")).setCheckable(true);
+		statusMenuBar.addItem("Confirmed", new SearchCommand("Confirmed")).setCheckable(true);
+		statusMenuBar.addItem("All", new SearchCommand("All")).setCheckable(true);
+
+		return mainLayout;
+	}
+
+	class SearchCommand implements Command {
+		private String status;
+
+		public SearchCommand(String status) {
+			this.status = status;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : statusMenuBar.getItems()) {
+				if(it.getText().equalsIgnoreCase(status)){
+					it.setChecked(true);
+				}else{
+					it.setChecked(false);
+				}
+			}
+			
+			searchStatus = status;
+
+			updateData();
+		}
+
+	}
+	
 	public void updateData() {
 		// 获取所需数据
-		datas = reportService.findMapObj(StringConstants.VESSELLAYTIME_Report_Query);
-
+		List<VesselLaycanResponse> vesselLaycanResponse = reportService.findLaycanMapObj(StringConstants.VESSELLAYTIME_Report_Query,searchStatus);
+		
 		container.removeAllItems();
 		container.removeAllContainerFilters();
-		container.addAll(datas);
+		container.addAll(vesselLaycanResponse);
 	}
 
 	@Override
@@ -312,7 +358,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 
 	@Override
 	public String getPathName() {
-		return "Resource Report";
+		return "Vessel Laycan Report";
 	}
 
 	@Override
@@ -328,29 +374,6 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 	@Override
 	public String getParentViewName() {
 		return ReportView.REPORT_VIEW;
-	}
-
-	/**
-	 * remove List中的元素
-	 * 
-	 * @param list
-	 * @param target
-	 */
-	public static void removeList(List<Map<String, Object>> list, Map<String, Object> target) {
-		for (int i = list.size() - 1; i >= 0; i--) {
-			Map<String, Object> item = list.get(i);
-			if (target.equals(item)) {
-				list.remove(item);
-			}
-		}
-	}
-
-	public ResourceReportRespond getResourceReportRespond() {
-		return resourceReportRespond;
-	}
-
-	public void setResourceReportRespond(ResourceReportRespond resourceReportRespond) {
-		this.resourceReportRespond = resourceReportRespond;
 	}
 
 }

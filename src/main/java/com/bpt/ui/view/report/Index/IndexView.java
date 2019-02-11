@@ -173,8 +173,12 @@ public class IndexView extends CustomComponent implements BaseView {
 		tabsMap = new LinkedHashMap<String, Object>();
 		tabsMap.put("element_date", Date.class.getName());
 		if (indexReportRespond.getIndexDesc() != null && !"".equals(indexReportRespond.getIndexDesc())) {
-			tabsList = priceIndexService.findByComponentTypeAndComponentDesc(gourpid,
-					indexReportRespond.getIndexDesc());
+			if(indexReportRespond.getIndexDesc().equalsIgnoreCase("All")){
+				tabsList = priceIndexService.findByComponentType(gourpid);
+			}else{
+				tabsList = priceIndexService.findByComponentTypeAndComponentDesc(gourpid,
+						indexReportRespond.getIndexDesc());
+			}
 		} else {
 			// 配置表
 			PersonalizeTable personalizeTable = personalizeTableService

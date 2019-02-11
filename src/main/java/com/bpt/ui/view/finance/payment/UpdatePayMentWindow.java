@@ -16,23 +16,30 @@ import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
@@ -87,7 +94,10 @@ public class UpdatePayMentWindow extends Window {
 	private Button downloadFile;
 	private Button downloadButton;
 	private ComboBox paymentTermsBox;
-	private ComboBox daysBox;
+	private Label ExpireType;
+	private ComboBox ExpireTypeBox;
+	private Label ExpireDays;
+	private TextField daysValue;
 	private ErpComboBox BankBox;
 	private ComboBox accountBox;
 	private DateField paymentDateField;
@@ -106,7 +116,11 @@ public class UpdatePayMentWindow extends Window {
 	private TrustReceiptService trustReceiptService;
 	private CompanyService companyService;
 	private BeanItemContainer<Item> PaymentTermsValueContainer;
+	private ContractInvoiceService contractInvoiceService;
+	private ContractShipmentEventService contractShipmentEventService;
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
+	
+	private Date expireEventDate;
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -116,8 +130,10 @@ public class UpdatePayMentWindow extends Window {
 		companyService = context.getBean(CompanyService.class);
 		bankAccountService = context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		trustReceiptService = context.getBean(TrustReceiptService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		appConfig = context.getBean(ApplicationConfiguration.class);
 		initUI();
 		initEvent();
@@ -319,7 +335,7 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	public GridLayout buildEdit() {
-		GridLayout grid = new GridLayout(6, 2);
+		GridLayout grid = new GridLayout(6, 3);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -344,24 +360,7 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermsBox.setItemCaptionPropertyId("name");
 
-		daysBox = new ComboBox();
-		paymentTermsLayout.addComponent(daysBox);
-		daysBox.setWidth("100px");
-		daysBox.setVisible(false);
-		daysBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-
-		List<Integer> days = new ArrayList<Integer>();
-		days.add(new Integer(7));
-		days.add(new Integer(30));
-		days.add(new Integer(45));
-		days.add(new Integer(60));
-		days.add(new Integer(90));
-
-		for (Integer day : days) {
-			daysBox.addItem(day);
-			daysBox.setItemCaption(day, day.toString() + "days");
-		}
-
+		
 		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		grid.addComponent(bankLabel, 2, 0);
@@ -389,24 +388,49 @@ public class UpdatePayMentWindow extends Window {
 		paymentDateField.setRequiredError("Please input the payment date.");
 		grid.addComponent(PaymentDate, 0, 1);
 		grid.addComponent(paymentDateField, 1, 1);
-
+		
+		ExpireType = new Label(StringConstants.Expiry_Date_Type);
+		ExpireType.addStyleName("erp-form-label");
+		ExpireType.setVisible(false);
+		ExpireTypeBox = new ComboBox();
+		ItemGroup ExpireTypeGroup = new ItemGroup();
+		ExpireTypeGroup.setId(ItemConstants.Group_TRExpireType);
+		List<Item> ExpireTypeGroupList = itemService.findByItemGroup(ExpireTypeGroup);
+		BeanItemContainer<Item> ExpireTypeGroupContainer = new BeanItemContainer<Item>(Item.class);
+		ExpireTypeGroupContainer.addAll(ExpireTypeGroupList);
+		ExpireTypeBox.setContainerDataSource(ExpireTypeGroupContainer);
+		ExpireTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ExpireTypeBox.setItemCaptionPropertyId("name");
+		ExpireTypeBox.setVisible(false);
+		grid.addComponent(ExpireType, 2, 1);
+		grid.addComponent(ExpireTypeBox, 3, 1);
+		
+		ExpireDays = new Label("Expire Days");
+		ExpireDays.addStyleName("erp-form-label");
+		ExpireDays.setVisible(false);
+		daysValue = new TextField();
+		daysValue.addStyleName("erp-form-control");
+		daysValue.setVisible(false);
+		grid.addComponent(ExpireDays, 4, 1);
+		grid.addComponent(daysValue, 5, 1);
+		
 		trExpriedDateLabel = new Label(StringConstants.TR_Expried_Date);
 		trExpriedDateLabel.addStyleName("erp-form-label");
 		trExpriedDateLabel.setVisible(false);
-		grid.addComponent(trExpriedDateLabel, 2, 1);
+		grid.addComponent(trExpriedDateLabel, 0, 2);
 		trExpriedDate = new DateField();
-		trExpriedDate.addStyleName("erp-form-control");
 		trExpriedDate.setVisible(false);
-		grid.addComponent(trExpriedDate, 3, 1);
+		trExpriedDate.addStyleName("erp-form-control");
+		grid.addComponent(trExpriedDate, 1, 2);
 
 		trMixLabel=new Label(StringConstants.TR_Mix);
 		trMixLabel.addStyleName("erp-form-label");
 		trMixLabel.setVisible(false);
-		grid.addComponent(trMixLabel, 4, 1);
+		grid.addComponent(trMixLabel, 2, 2);
 		trMixValue = new TextField();
 		trMixValue.addStyleName("erp-form-control");
 		trMixValue.setVisible(false);
-		grid.addComponent(trMixValue, 5, 1);
+		grid.addComponent(trMixValue, 3, 2);
 
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
@@ -441,7 +465,10 @@ public class UpdatePayMentWindow extends Window {
 			if (e.getProperty().getValue() != null) {
 				Item item = (Item) e.getProperty().getValue();
 				if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_CHEQUE)) {
-					daysBox.setVisible(false);
+					ExpireType.setVisible(false);
+					ExpireTypeBox.setVisible(false);
+					ExpireDays.setVisible(false);
+					daysValue.setVisible(false);
 					trExpriedDateLabel.setVisible(false);
 					trExpriedDate.setVisible(false);
 					trMixLabel.setVisible(false);
@@ -454,7 +481,10 @@ public class UpdatePayMentWindow extends Window {
 					bankValueContainer.addBean(BOC);
 					BankBox.setContainerDataSource(bankValueContainer);	
 				}else if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
-					daysBox.setVisible(true);
+					ExpireType.setVisible(true);
+					ExpireTypeBox.setVisible(true);
+					ExpireDays.setVisible(true);
+					daysValue.setVisible(true);
 					trExpriedDateLabel.setVisible(true);
 					trExpriedDate.setVisible(true);
 					trMixLabel.setVisible(false);
@@ -466,7 +496,10 @@ public class UpdatePayMentWindow extends Window {
 					bankValueContainer.addAll(BankValueList);
 					BankBox.setContainerDataSource(bankValueContainer);	
 				} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
-					daysBox.setVisible(true);
+					ExpireType.setVisible(true);
+					ExpireTypeBox.setVisible(true);
+					ExpireDays.setVisible(true);
+					daysValue.setVisible(true);
 					trExpriedDateLabel.setVisible(true);
 					trExpriedDate.setVisible(true);
 					trMixLabel.setVisible(true);
@@ -478,7 +511,10 @@ public class UpdatePayMentWindow extends Window {
 					bankValueContainer.addAll(BankValueList);
 					BankBox.setContainerDataSource(bankValueContainer);	
 				}else{
-					daysBox.setVisible(false);
+					ExpireType.setVisible(false);
+					ExpireTypeBox.setVisible(false);
+					ExpireDays.setVisible(false);
+					daysValue.setVisible(false);
 					trExpriedDateLabel.setVisible(false);
 					trExpriedDate.setVisible(false);
 					trMixLabel.setVisible(false);
@@ -492,7 +528,10 @@ public class UpdatePayMentWindow extends Window {
 				}
 				
 			}else{
-				daysBox.setVisible(false);
+				ExpireType.setVisible(false);
+				ExpireTypeBox.setVisible(false);
+				ExpireDays.setVisible(false);
+				daysValue.setVisible(false);
 				trExpriedDateLabel.setVisible(false);
 				trExpriedDate.setVisible(false);
 				trMixLabel.setVisible(false);
@@ -502,22 +541,95 @@ public class UpdatePayMentWindow extends Window {
 		});
 
 		paymentDateField.addValueChangeListener(e -> {
-			if (e.getProperty().getValue() != null && daysBox.getValue() != null) {
-				int day = (int) daysBox.getValue();
-				Calendar c = Calendar.getInstance();
-				c.setTime(paymentDateField.getValue());
-				c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + day);
-				trExpriedDate.setValue(c.getTime());
+			if (e.getProperty().getValue() != null && ExpireTypeBox.getValue() != null) {
+				Item expireType = (Item) ExpireTypeBox.getValue();
+				if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_PAYMENT.getId() && daysValue.getValue()!=null){
+					String days = daysValue.getValue();
+					if(NumberUtils.isIntegerNumber(days)){
+						setExpireDate(paymentDateField.getValue(),days);
+					}
+				}
 			}
 		});
-
-		daysBox.addValueChangeListener(e -> {
-			if (paymentDateField.getValue() != null && daysBox.getValue() != null) {
-				int day = (int) daysBox.getValue();
-				Calendar c = Calendar.getInstance();
-				c.setTime(paymentDateField.getValue());
-				c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + day);
-				trExpriedDate.setValue(c.getTime());
+		
+		ExpireTypeBox.addValueChangeListener(e->{
+			Item expireType = (Item) ExpireTypeBox.getValue();
+			String days = daysValue.getValue();
+			if(days!=null && expireType!=null && NumberUtils.isIntegerNumber(days)){
+				if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_PAYMENT.getId()){
+					//base on PaymentDate
+					setExpireDate(paymentDateField.getValue(),days);
+					expireEventDate = paymentDateField.getValue();
+				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()){
+					//base on Nor Date;
+					Date nor = null;
+					List<ContractPaymentDetail> paymentList = contractPaymentDetailService.findByPayment(contractPayment);
+					if(paymentList.size()>0){
+						ContractInvoice inovice =  paymentList.get(0).getContractInvoice();
+						Contractresource resource = contractInvoiceService.findContractresourceByInvoice(inovice);
+						if(resource!=null){
+							Item subeventType = ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem();
+							List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndSubeventTypeOrderByEventTime(resource, subeventType);
+							if(eventList.size()>0){
+								nor = eventList.get(0).getEventTime();
+							}
+						}
+					}
+					if(nor!=null){
+						setExpireDate(nor,days);
+						expireEventDate = nor;
+					}			
+				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_LC.getId()){
+					//base on LC Issue Date;
+					Letterofcredit lc = contractPayment.getLc();
+					if(lc!=null&&lc.getLcDate()!=null){
+						setExpireDate(lc.getLcDate(),days);
+						expireEventDate = lc.getLcDate();
+					}
+				}
+			}
+			
+			if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_DA.getId()){
+				daysValue.setValue(null);
+				trExpriedDate.setValue(null);
+			}
+		});
+		
+		daysValue.addValueChangeListener(e->{
+			Item expireType = (Item) ExpireTypeBox.getValue();
+			String days = daysValue.getValue();
+			if(days!=null && expireType!=null && NumberUtils.isIntegerNumber(days)){
+				if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_PAYMENT.getId()){
+					//base on PaymentDate
+					setExpireDate(paymentDateField.getValue(),days);
+					expireEventDate = paymentDateField.getValue();
+				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()){
+					//base on Nor Date;
+					Date nor = null;
+					List<ContractPaymentDetail> paymentList = contractPaymentDetailService.findByPayment(contractPayment);
+					if(paymentList.size()>0){
+						ContractInvoice inovice =  paymentList.get(0).getContractInvoice();
+						Contractresource resource = contractInvoiceService.findContractresourceByInvoice(inovice);
+						if(resource!=null){
+							Item subeventType = ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_NOR.getItem();
+							List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndSubeventTypeOrderByEventTime(resource, subeventType);
+							if(eventList.size()>0){
+								nor = eventList.get(0).getEventTime();
+							}
+						}
+					}
+					if(nor!=null){
+						setExpireDate(nor,days);
+						expireEventDate = nor;
+					}			
+				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_LC.getId()){
+					//base on LC Issue Date;
+					Letterofcredit lc = contractPayment.getLc();
+					if(lc!=null&&lc.getLcDate()!=null){
+						setExpireDate(lc.getLcDate(),days);
+						expireEventDate = lc.getLcDate();
+					}
+				}
 			}
 		});
 
@@ -565,6 +677,30 @@ public class UpdatePayMentWindow extends Window {
 					trustReceipt.setLetterOfCredit(contractPayment.getLc());
 					trustReceipt.setContractPayment(contractPayment);
 					trustReceipt.setContractInvoice(cpd.getContractInvoice());
+					Item expireType = (Item) ExpireTypeBox.getValue();
+					String days = daysValue.getValue();
+					if(expireType!=null){
+						trustReceipt.setExpireDateType(expireType);
+						if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_DA.getId()){
+							trustReceipt.setExpireEventDate(trExpriedDate.getValue());
+							trustReceipt.setExpireDateNumber(0);
+						}else{
+							if(expireEventDate!=null){
+								trustReceipt.setExpireEventDate(expireEventDate);
+							}else if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()){
+								if(days!=null && NumberUtils.isIntegerNumber(days)){
+									Calendar c = Calendar.getInstance();
+									c.setTime(trExpriedDate.getValue());
+									c.add(Calendar.DAY_OF_MONTH, 0- new Integer(days));
+									trustReceipt.setExpireEventDate(c.getTime());
+								}
+							}
+							
+							if(days!=null && NumberUtils.isIntegerNumber(days)){
+								trustReceipt.setExpireDateNumber(new Integer(days));
+							}
+						}
+					}
 					trustReceiptService.save(trustReceipt);
 				}
 			}
@@ -586,6 +722,31 @@ public class UpdatePayMentWindow extends Window {
 					trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 					trustReceipt.setContractPayment(contractPayment);
 					trustReceipt.setContractInvoice(cpd.getContractInvoice());
+					Item expireType = (Item) ExpireTypeBox.getValue();
+					String days = daysValue.getValue();
+					if(expireType!=null){
+						trustReceipt.setExpireDateType(expireType);
+						if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_DA.getId()){
+							trustReceipt.setExpireEventDate(trExpriedDate.getValue());
+							trustReceipt.setExpireDateNumber(0);
+						}else{
+							if(expireEventDate!=null){
+								trustReceipt.setExpireEventDate(expireEventDate);
+							}else if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()){
+								if(days!=null && NumberUtils.isIntegerNumber(days)){
+									Calendar c = Calendar.getInstance();
+									c.setTime(trExpriedDate.getValue());
+									c.add(Calendar.DAY_OF_MONTH, 0- new Integer(days));
+									trustReceipt.setExpireEventDate(c.getTime());
+								}
+							}
+							
+							if(days!=null && NumberUtils.isIntegerNumber(days)){
+								trustReceipt.setExpireDateNumber(new Integer(days));
+							}
+						}
+					}
+
 					trustReceiptService.save(trustReceipt);
 				}
 			}
@@ -596,6 +757,28 @@ public class UpdatePayMentWindow extends Window {
 		BankBox.addValueChangeListener(e -> {
 			updateAccountBox();
 		});
+	}
+	
+	private void setExpireDate(Date date,String days){
+		Integer day = new Integer(days);
+		Calendar c = Calendar.getInstance();
+		c.setTime(date);
+		c.add(Calendar.DAY_OF_MONTH, day);
+		int weekDay = c.get(Calendar.DAY_OF_WEEK);
+		boolean isFirstSunday = (c.getFirstDayOfWeek() == Calendar.SUNDAY);  
+		if(isFirstSunday){  
+		    weekDay = weekDay - 1;  
+		    if(weekDay == 0){  
+		        weekDay = 7;  
+		    }  
+		} 
+		if(weekDay==6){
+			c.add(Calendar.DAY_OF_MONTH, -1);
+		}
+		if(weekDay==7){
+			c.add(Calendar.DAY_OF_MONTH, -2);
+		}
+		trExpriedDate.setValue(c.getTime());
 	}
 
 	private void updateAccountBox(){

@@ -107,11 +107,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private ContractCostService contractCostService;
 	@Autowired
 	private CommodityService commodityService;
+	
+	private StreamSourceAsWordTemplate wordTemplate;
+	
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		
-		System.out.println("1"+new Date());
-
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
@@ -130,6 +131,9 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
+		
+		wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		
 		// 查看合同
 		btnChain.addClickListener(e -> {
 			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
@@ -271,13 +275,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
-//		Label settlementParty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
-//		settlementParty.addStyleName("erp-control-label");
-//		gridLayout.addComponent(settlementParty, 2, 4);
-//		settlementPartyValue = new Label();
-//		settlementPartyValue.addStyleName("erp-form-control");
-//		gridLayout.addComponent(settlementPartyValue, 3, 4, 5, 4);
-
 		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 0, 5);
@@ -325,6 +322,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
+		
 		// zcx 附件下载
 		/**
 		 * 文件表格展示下载
@@ -421,8 +419,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	public void initData(ContractPayment contractPayment) {
 		this.contractPayment = contractPayment;
 		
-		System.out.println("2"+new Date());
-
 		DecimalFormat df = new DecimalFormat("###,##0.000");
 
 		// 资源编号
@@ -461,12 +457,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 					if (!resourceNameSet.contains(commodity.getShortName())) {
 						resourceNameSet.add(commodity.getShortName());
 					}
-					// 船名-LC
+					
 					// 船名-LC
 					if(tmp.getShipName()!=null){
-						vessel.append(vesselSet.size() > 0 ? "/" : "")
-						.append(tmp.getShipName());
-						vesselSet.add(tmp.getShipName());
+						if (!vesselSet.contains(tmp.getShipName())){
+							vesselSet.add(tmp.getShipName());
+						}
 					}else{
 						List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
 								.findByContractresourceAndEventId(tmp,
@@ -476,8 +472,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 							ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
 							if (contractShipmentEvent.getVessel() != null) {
 								if (!vesselSet.contains(contractShipmentEvent.getVessel().getName())) {
-									vessel.append(vesselSet.size() > 0 ? "/" : "")
-											.append(contractShipmentEvent.getVessel().getName());
 									vesselSet.add(contractShipmentEvent.getVessel().getName());
 								}
 							}
@@ -487,8 +481,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			}
 		}
 
-		System.out.println("3"+new Date());
-		
 		StringJoiner resourceJoiner = new StringJoiner("/");
 		resourceNoSet.forEach(resourceJoiner::add);
 		resourceRefNo = resourceJoiner.toString();
@@ -568,8 +560,6 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			LCValue.setValue(contractPayment.getLc().getLcReference());
 		else
 			LCValue.setValue("");
-
-		System.out.println("4"+new Date());
 		
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -637,8 +627,11 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		 * "付款联系单.docx")); fileDownloader.extend(downloadFile);
 		 */
 		
+		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+				contractPayment.getPaymentRef() + "付款联系单.docx");
+		confirmationReceiptDownloader.extend(downloadFile);
+		
 		downloadFile.addClickListener(e->{
-			StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
 			PaymentContact paymentContact = context.getBean(PaymentContact.class);
 	
 			try {
@@ -648,9 +641,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 				}else{
 					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
 				}
-				DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
-						contractPayment.getPaymentRef() + "付款联系单.docx");
-				confirmationReceiptDownloader.extend(downloadFile);
+
 			} catch (Exception e2) {
 				e2.printStackTrace();
 			}

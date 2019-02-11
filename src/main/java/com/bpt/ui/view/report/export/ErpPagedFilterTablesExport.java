@@ -31,6 +31,7 @@ import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.ui.TextField;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.ui.Table;
 
@@ -185,6 +186,10 @@ public class ErpPagedFilterTablesExport implements StreamSource {
 								cell.setCellStyle(cellColoumnStyle);
 
 								cell.setCellValue(sdf.format(item.getItemProperty(property).getValue()));
+							}else if(item.getItemProperty(property).getValue().getClass() == TextField.class){
+								TextField data = (TextField)item.getItemProperty(property).getValue();
+								cell.setCellStyle(cellColoumnStyle);
+								cell.setCellValue(data.getValue());
 							} else {
 								String value = item.getItemProperty(property).getValue().toString();
 								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");

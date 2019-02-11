@@ -34,6 +34,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.User;
 import com.bpt.interfaces.api.BLResourceMappingController;
 import com.bpt.interfaces.api.ContractController;
 import com.bpt.interfaces.api.ContractCostController;
@@ -528,17 +529,46 @@ public class ContractService {
 			throw new RuntimeException("Send unsuccessfully");
 		}
 	}
-
+	
+	/**
+	 * 合同状态更新- 从Contract_Confirmed,Contract_Signed 到 Delivered
+	 */
+	public void deliverdContract() {
+		
+		Date currentDate = new Date();
+		User system = new User();
+		system.setId(6);
+		
+		List<Contract> contracts = contractRepository
+				.findByStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
+		contracts.addAll(contractRepository
+				.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus()));
+		for (Contract contract : contracts) {
+			// 处理资源尾款发票情况
+			if (resourceWithFinalInvoice(contract)){
+				contract.setStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
+				contract.setUpdateBy(system);
+				contract.setUpdateTime(currentDate);
+				contractRepository.save(contract);
+			}	
+		}
+		
+	}
 	/**
 	 * 合同状态更新- 从Delivered 到 Close
 	 */
 	public void closeContract() {
 		Date currentDate = new Date();
-		List<Contract> targetContracts = new ArrayList<>();
+		User system = new User();
+		system.setId(6);
 
 		// 获取所有Delivered状态的合同
 		List<Contract> contracts = contractRepository
 				.findByStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
+//		contracts.addAll(contractRepository
+//				.findByStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus()));
+//		contracts.addAll(contractRepository
+//				.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus()));
 		for (Contract contract : contracts) {
 			// 处理资源尾款发票情况
 			if (!resourceWithFinalInvoice(contract))
@@ -553,71 +583,62 @@ public class ContractService {
 				continue;
 
 			contract.setStatusId(ContractStatusEnum.getInstance().Contract_Closed.getStatus());
+			contract.setUpdateBy(system);
 			contract.setUpdateTime(currentDate);
-			targetContracts.add(contract);
+			contractRepository.save(contract);
 		}
-
-		contractRepository.save(targetContracts);
 	}
 
 	// 所有非Cancel 发票都已经结算完毕
 	private boolean invoiceWithSettle(Contract contract) {
-		Set<Integer> notStatusIds = new HashSet<>();
-		notStatusIds.add(ItemEnum.getInstance().INV_STATUS_Cancel.getId());
-		List<ContractInvoice> contractInvoices = contractInvoiceDetailService
-				.findByContractAndNotStatus(contract.getContractId(), notStatusIds);
-		if (contractInvoices.isEmpty())
+		BigDecimal paymentAmount = jdbcTemplate.queryForObject("SELECT	SUM(pd.amount) AS inv_amount_sum FROM contract_payment_detail pd "+
+				"LEFT JOIN contract_payment p ON p.id = pd.payment_id "+
+				"WHERE p.payment_status <> 68 AND pd.contract_invoice_id IN (select distinct contract_invoice_detail.invoice_id from contract_invoice_detail "+
+	"LEFT JOIN contract_cost on contract_cost.id = contract_invoice_detail.cost_id "+
+	"LEFT JOIN contract_invoice on contract_invoice.id = contract_invoice_detail.invoice_id "+
+	"WHERE contract_cost.contract_id = "+contract.getId()+" AND contract_invoice.invoice_status_id not in (67))",BigDecimal.class);
+		
+		BigDecimal invoiceAmount = jdbcTemplate.queryForObject("select SUM(contract_invoice.amount) from contract_invoice "+
+				"WHERE contract_invoice.id IN (select distinct contract_invoice_detail.invoice_id from contract_invoice_detail "+
+	"LEFT JOIN contract_cost on contract_cost.id = contract_invoice_detail.cost_id "+
+	"LEFT JOIN contract_invoice on contract_invoice.id = contract_invoice_detail.invoice_id "+
+	"WHERE contract_cost.contract_id = "+contract.getId()+" AND contract_invoice.invoice_status_id not in (67))",BigDecimal.class);
+		
+		if(paymentAmount!=null&&invoiceAmount!=null&&paymentAmount.subtract(invoiceAmount).compareTo(new BigDecimal("-0.01"))>0){
+			return true;
+		}else{
 			return false;
-
-		for (ContractInvoice contractInvoice : contractInvoices) {
-			BigDecimal amount = jdbcTemplate.queryForObject("SELECT	SUM(pd.amount) AS inv_amount_sum "
-					+ "FROM contract_payment_detail pd LEFT JOIN contract_payment p ON p.id = pd.payment_id "
-					+ "where pd.contract_invoice_id = " + contractInvoice.getId() + " AND p.payment_status <> 68",
-					BigDecimal.class);
-			if (amount == null || contractInvoice.getAmount().compareTo(amount) != 0) {
-				return false;
-			}
 		}
-
-		return true;
 	}
 
 	// 所有非Cancel Cost都已经关联发票
 	private boolean costWithInvoice(Contract contract) {
-		List<ContractCost> contractCosts = contractCostService.findByContractAndStatusNot(contract,
-				ItemEnum.getInstance().COST_STATUS_CANCEL.getItem());
-		if (contractCosts.isEmpty())
-			return false;
-
-		for (ContractCost contractCost : contractCosts) {
-			Integer count = jdbcTemplate.queryForObject("SELECT count(o.id) FROM contract_cost o "
-					+ "INNER JOIN contract_invoice_detail d ON d.cost_id = o.id "
-					+ "INNER JOIN contract_invoice i ON i.id = d.invoice_id WHERE o.id = " + contractCost.getId()
-					+ " AND i.invoice_status_id <> 67 ", Integer.class);
-			if (count == 0)
+			Integer count = jdbcTemplate.queryForObject("SELECT count(o.id) FROM contract_cost o "+
+					"LEFT JOIN (select i.id,cid.cost_id from contract_invoice_detail cid " +
+					"LEFT JOIN contract_invoice i ON i.id = cid.invoice_id where invoice_status_id <> 67 ) d ON d.cost_id = o.id " +
+					"WHERE o.cost_status <> 131 AND d.id is null and o.contract_id = "+contract.getId(), Integer.class);
+			if (count == 0){
+				return true;
+			}else{
 				return false;
-		}
-		return true;
+			}
 	}
 
 	// 所有资源都有尾款发票
 	private boolean resourceWithFinalInvoice(Contract contract) {
-		List<Contractresource> contractresources = contractresourceService.findByContract(contract);
-		if (contractresources.isEmpty())
-			return false;
-
-		for (Contractresource contractresource : contractresources) {
 			// 查询资源是否存在非Cancel状态的Final类型的发票
 			Integer count = jdbcTemplate.queryForObject("SELECT	count(r.id) FROM contractresource r "
 					+ "INNER JOIN contract_cost o ON o.contractresource_id = r.id  "
+					+ "INNER JOIN contract c ON c.id = r.contract_id  "
 					+ "INNER JOIN contract_invoice_detail d ON d.cost_id = o.id "
-					+ "INNER JOIN contract_invoice i ON i.id = d.invoice_id  WHERE r.id = " + contractresource.getId()
-					+ " AND o.cost_status != 131 AND i.invoice_status_id != 67 AND i.invoice_type_id=156 ",
+					+ "INNER JOIN contract_invoice i ON i.id = d.invoice_id  WHERE c.id = " + contract.getId()
+					+ " AND (( o.cost_status != 131 AND i.invoice_status_id != 67 AND i.invoice_type_id=156 ) OR r.final_invoice IS NOT NULL)",
 					Integer.class);
-			if (count == 0)
+			if (count == 0){
 				return false;
-		}
-		return true;
+			}else{
+				return true;
+			}
 	}
 	
 	//所有长协合同

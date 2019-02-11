@@ -356,7 +356,10 @@ public class EditPriceComponentWindow extends Window {
 
 				resourcePriceQp.setStartDay(startDate.getValue());
 				resourcePriceQp.setEndDay(endDate.getValue());
-
+				
+				resourcePriceQp.setQpendDay(endDate.getValue());
+				resourcePriceQp.setQpstartDay(startDate.getValue());
+				
 				// BE-252 数据不直接入库 存储在关联的price对象中
 				newQPList.add(resourcePriceQp);
 				// resourcePriceQPService.save(resourcePriceQp);

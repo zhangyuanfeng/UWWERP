@@ -455,6 +455,21 @@ public class DisportDeclarationCard extends CustomComponent {
 		return true;
 	}
 	
+	public boolean validate(){
+		boolean flag = true;
+		if(DisportDeclarationValue.getValue() == null){
+			NotificationUtil.error("Disport Declaration can not be null.");
+			return false;
+		}
+		
+		if (ObjectUtils.isEmpty(blDDMappingList)) {
+			NotificationUtil.error("The Disport Declaration select at least one Bill.");
+			return false;
+		}
+		
+		return flag;
+	}
+	
 	public void submit() {
 		if(DisportDeclarationValue.getValue() == null){
 			NotificationUtil.error("Disport Declaration can not be null.");

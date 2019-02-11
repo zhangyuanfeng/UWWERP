@@ -24,6 +24,7 @@ import com.bpt.interfaces.derivative.TransactionInterface;
 import com.bpt.interfaces.derivative.TrustDetailInterface;
 import com.bpt.interfaces.derivative.UpdateFutureGroupBalanceInterface;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeMatrixVarService;
@@ -91,6 +92,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	@Autowired
+	private ContractService contractService;
+	@Autowired
 	private DerivativeMatrixVarService derivativeMatrixVarService;
 	@Autowired
 	private FinAuditFileService finAuditFileService;
@@ -156,7 +159,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(mktdataaction);
 		mktdataaction.addClickListener(e->{
 			try {
-				ScheduleServoce.ReadSwapLocalData();
+				marketValueListinerInterface.savefutureValue();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
@@ -219,6 +222,42 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		auditaction.addClickListener(e->{
 			try {
 				finAuditFileService.downLoadFile();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button closeaction = new Button("CloseContract");
+		contentLayout.addComponent(closeaction);
+		closeaction.addClickListener(e->{
+			try {
+				contractService.closeContract();
+				//contractService.deliverdContract();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button testValue = new Button("TestValue");
+		contentLayout.addComponent(testValue);
+		testValue.addClickListener(e->{
+			try {
+				contractresourceService.testMktDate();
+				//contractService.deliverdContract();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button qpValue = new Button("Update QP");
+		contentLayout.addComponent(qpValue);
+		qpValue.addClickListener(e->{
+			try {
+				contractresourceService.updatePriceQP();
+				//contractService.deliverdContract();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();

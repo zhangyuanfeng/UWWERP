@@ -260,6 +260,15 @@ public class ContractCostService {
 	public List<ContractCost> findByBl(Ladingbill ladingBill) {
 		return contractCostRepository.findByBl(ladingBill);
 	}
+	
+	public void deleteByBl(Ladingbill ladingBill) {
+		List<ContractCost> costList = contractCostRepository.findByBl(ladingBill);
+		for(ContractCost cost:costList){
+			contractCostDetailService.deleteByCost(cost);
+			contractInvoiceDetailRepository.deleteByContractCost(cost);
+			delete(cost);
+		}
+	}
 
 	public List<ContractCost> findByContractresourceAndBl(Contractresource contractresource, Ladingbill ladingBill) {
 		return contractCostRepository.findByContractresourceAndBl(contractresource, ladingBill);

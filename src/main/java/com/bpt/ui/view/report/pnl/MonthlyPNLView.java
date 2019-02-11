@@ -3,7 +3,9 @@ package com.bpt.ui.view.report.pnl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,7 @@ import com.constant.StringConstants;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -39,8 +42,10 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.UI;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -61,6 +66,11 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 	private ContractresourceService contractresourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
+	private DateField monthField;
+	
+	private ErpIndexedContainer container;
+
 
 	/**
 	 * 列名
@@ -81,30 +91,72 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 
 	@PostConstruct
 	public void OperationView() {
-		// 查询处理数据
-		ProcessingData(StringConstants.MONTHLY_PNL_QUERY);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+		
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
+		
+		// 查询处理数据
+		ProcessingData(StringConstants.MONTHLY_PNL_QUERY);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		monthField = new DateField();
+		monthField.addStyleName("erp-form-control erp-pull-right");
+		monthField.setResolution(Resolution.MONTH);
+		
+		Date date = new Date();
+		GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+		gcLast.setTime(date);
+		gcLast.add(Calendar.MONTH, -1);
+		gcLast.set(Calendar.DAY_OF_MONTH, 1);
+		monthField.setValue(gcLast.getTime());
+		
+		mainLayout.addComponent(monthField);
+
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			ProcessingData(StringConstants.MONTHLY_PNL_QUERY);
+			pagedFilterTable.refreshRowCache();
+		});
+		mainLayout.addComponent(refreshBtn);
+
+		return mainLayout;
+	}
+	
 	/**
 	 * 查询和处理数据
 	 */
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
-		datas = reportService.findMapObj(fileName);
+		
+		Date monthDate = monthField.getValue();
+		
+		String month = new Integer(monthDate.getMonth()+1).toString();
+		
+		String year = new Integer(monthDate.getYear()+1900).toString();
+		
+		datas = reportService.findMonthlyPNL(fileName,month,year);
 		for (Map<String, Object> data : datas) {
 			BigDecimal importPrice = new BigDecimal(data.get("BuyMTD").toString());
 			BigDecimal exportPrice = new BigDecimal(data.get("SellMTD").toString());
@@ -116,56 +168,8 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 			data.put("ExportAmount", exportAmount);
 			data.put("PNL", exportAmount.subtract(importAmount));
 		}
-
-		tabsMap.put("COST_CONTER", String.class.getName());
-		tabsMap.put("resource_ref", String.class.getName());
-		tabsMap.put("ship_name", String.class.getName());
-		tabsMap.put("Regard_As", String.class.getName());
-		tabsMap.put("BL_Weight", BigDecimal.class.getName());
-		tabsMap.put("BL_DMT", BigDecimal.class.getName());
-		tabsMap.put("BL_DATE", Date.class.getName());
-		tabsMap.put("FE", BigDecimal.class.getName());
-		tabsMap.put("Buy_Price", String.class.getName());
-		tabsMap.put("Sell_To", String.class.getName());
-		tabsMap.put("Sell_Weight", BigDecimal.class.getName());
-		tabsMap.put("Sell_Price", String.class.getName());
-		tabsMap.put("BuyMTD", BigDecimal.class.getName());
-		tabsMap.put("SellMTD", BigDecimal.class.getName());
-		tabsMap.put("BuyQPStart", Date.class.getName());
-		tabsMap.put("BuyQPEnd", Date.class.getName());
-		tabsMap.put("SellQPStart", Date.class.getName());
-		tabsMap.put("SellQPEnd", Date.class.getName());
-		tabsMap.put("ImportAmount", BigDecimal.class.getName());
-		tabsMap.put("ExportAmount", BigDecimal.class.getName());
-		tabsMap.put("PNL", BigDecimal.class.getName());
-		tabsMap.put("CommodityName", String.class.getName());
-		tabsMap.put("CommodityDescription", String.class.getName());
-		tabsMap.put("LoadMoisture", BigDecimal.class.getName());
-
-		headerEndatas.put("COST_CONTER", "团队");
-		headerEndatas.put("resource_ref", "Ref");
-		headerEndatas.put("ship_name", "Ship Name");
-		headerEndatas.put("Regard_As", "Buy From");
-		headerEndatas.put("BL_Weight", "BL Weight");
-		headerEndatas.put("BL_DMT", "BL DMT");
-		headerEndatas.put("BL_Date", "BL Date");
-		headerEndatas.put("FE", "FE");
-		headerEndatas.put("Buy_Price", "Buy Price");
-		headerEndatas.put("Sell_To", "Sell To");
-		headerEndatas.put("Sell_Weight", "Sell Weight");
-		headerEndatas.put("Sell_Price", "Sell Price");
-		headerEndatas.put("BuyMTD", "Buy Price-MTD");
-		headerEndatas.put("SellMTD", "Sell Price-MTD");
-		headerEndatas.put("BuyQPStart", "QP Start-Buy");
-		headerEndatas.put("BuyQPEnd", "QP End-Buy");
-		headerEndatas.put("SellQPStart", "QP Start-Sell");
-		headerEndatas.put("SellQPEnd", "QP End-Sell");
-		headerEndatas.put("ImportAmount", "ImportAmount");
-		headerEndatas.put("ExportAmount", "ExportAmount");
-		headerEndatas.put("PNL", "PNL");
-		headerEndatas.put("CommodityName", "Resource Name");
-		headerEndatas.put("CommodityDescription", "Resource Group");
-		headerEndatas.put("LoadMoisture", "H2O");
+		container.removeAllItems();
+		container.addAll(datas);
 	}
 
 	/**
@@ -246,13 +250,62 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 		// Summary标志
 		filterTable.setColumnFooter("resource_ref", "Summary");
 
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		tabsMap.put("COST_CONTER", String.class.getName());
+		tabsMap.put("resource_ref", String.class.getName());
+		tabsMap.put("ship_name", String.class.getName());
+		tabsMap.put("Regard_As", String.class.getName());
+		tabsMap.put("BL_Weight", BigDecimal.class.getName());
+		tabsMap.put("BL_DMT", BigDecimal.class.getName());
+		tabsMap.put("BL_DATE", Date.class.getName());
+		tabsMap.put("FE", BigDecimal.class.getName());
+		tabsMap.put("Buy_Price", String.class.getName());
+		tabsMap.put("Sell_To", String.class.getName());
+		tabsMap.put("Sell_Weight", BigDecimal.class.getName());
+		tabsMap.put("Sell_Price", String.class.getName());
+		tabsMap.put("BuyMTD", BigDecimal.class.getName());
+		tabsMap.put("SellMTD", BigDecimal.class.getName());
+		tabsMap.put("BuyQPStart", Date.class.getName());
+		tabsMap.put("BuyQPEnd", Date.class.getName());
+		tabsMap.put("SellQPStart", Date.class.getName());
+		tabsMap.put("SellQPEnd", Date.class.getName());
+		tabsMap.put("ImportAmount", BigDecimal.class.getName());
+		tabsMap.put("ExportAmount", BigDecimal.class.getName());
+		tabsMap.put("PNL", BigDecimal.class.getName());
+		tabsMap.put("CommodityName", String.class.getName());
+		tabsMap.put("CommodityDescription", String.class.getName());
+		tabsMap.put("LoadMoisture", BigDecimal.class.getName());
+
+		headerEndatas.put("COST_CONTER", "团队");
+		headerEndatas.put("resource_ref", "Ref");
+		headerEndatas.put("ship_name", "Ship Name");
+		headerEndatas.put("Regard_As", "Buy From");
+		headerEndatas.put("BL_Weight", "BL Weight");
+		headerEndatas.put("BL_DMT", "BL DMT");
+		headerEndatas.put("BL_Date", "BL Date");
+		headerEndatas.put("FE", "FE");
+		headerEndatas.put("Buy_Price", "Buy Price");
+		headerEndatas.put("Sell_To", "Sell To");
+		headerEndatas.put("Sell_Weight", "Sell Weight");
+		headerEndatas.put("Sell_Price", "Sell Price");
+		headerEndatas.put("BuyMTD", "Buy Price-MTD");
+		headerEndatas.put("SellMTD", "Sell Price-MTD");
+		headerEndatas.put("BuyQPStart", "QP Start-Buy");
+		headerEndatas.put("BuyQPEnd", "QP End-Buy");
+		headerEndatas.put("SellQPStart", "QP Start-Sell");
+		headerEndatas.put("SellQPEnd", "QP End-Sell");
+		headerEndatas.put("ImportAmount", "ImportAmount");
+		headerEndatas.put("ExportAmount", "ExportAmount");
+		headerEndatas.put("PNL", "PNL");
+		headerEndatas.put("CommodityName", "Resource Name");
+		headerEndatas.put("CommodityDescription", "Resource Group");
+		headerEndatas.put("LoadMoisture", "H2O");
+		
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
-		}
-		container.addAll(datas);
+		}		
 		return filterTable;
 	}
 

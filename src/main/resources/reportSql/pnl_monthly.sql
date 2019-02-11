@@ -518,19 +518,5 @@ LEFT JOIN (SELECT
 WHERE
 contractall.role_id = 1 AND
 contractall.status_id not in (7,8,9,10,11,12,13,24,25)
-AND 
-(
-	(
-		(MONTH(crf.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH))
-		AND 
-		( sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
-			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
-		OR 
-		((MONTH(sell.qp_end_time) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) OR 
-		(sell.has_qp = 0 AND MONTH(sell.Sell_Date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(sell.Sell_Date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
-		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(crf.qp_end_time) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)
-		OR YEAR(crf.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))) 
-		OR
-	 (crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH) AND YEAR(bls.issue_date) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH)))
-) 
--- AND sell.Sell_Weight is not null
+
+

@@ -162,7 +162,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"b42904f3-8970-11e7-8868-005056be5fdf");
+				"b42904f3-8970-11e7-8878-005056be5fdf");
 		filterTable.setWidth("100%");
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);

@@ -55,7 +55,7 @@ public class MarketFutureElementService {
 			if(element.getId()==ItemConstants.TSI_62||element.getId()==ItemConstants.TSI_65||element.getId()==ItemConstants.TSI_58
 					||element.getId()==ItemConstants.Platts_58||element.getId()==ItemConstants.Platts_62||element.getId()==ItemConstants.Platts_65
 					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65
-					||element.getId()==ItemConstants.FOB_NB_DMTU){
+					||element.getId()==ItemConstants.FOB_NB_DMTU||element.getId()==ItemConstants.MS_62){
 				value = marketFutureElementRepository.findByElementAndPeriod(element, Start, End);
 			}else{
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  
@@ -103,7 +103,7 @@ public class MarketFutureElementService {
 			}else{
 				if(element_id==ItemConstants.TSI_62||element_id==ItemConstants.TSI_65||element_id==ItemConstants.TSI_58
 						||element_id==ItemConstants.Platts_58||element_id==ItemConstants.Platts_62||element_id==ItemConstants.Platts_65
-						||element_id==ItemConstants.MB_58||element_id==ItemConstants.MB_62||element_id==ItemConstants.MB_65){
+						||element_id==ItemConstants.MB_58||element_id==ItemConstants.MB_62||element_id==ItemConstants.MB_65||element_id==ItemConstants.MS_62){
 					list = marketFutureElementRepository.findByElementAndBeforeIndex(element_id, Day, number);
 				}else{
 					List<MarketElement> marketList =  marketElementRepository.findByElementAndBeforeIndex(element_id,Day,1);
@@ -148,7 +148,7 @@ public class MarketFutureElementService {
 			}else{
 				if(element_id==ItemConstants.TSI_62||element_id==ItemConstants.TSI_65||element_id==ItemConstants.TSI_58
 						||element_id==ItemConstants.Platts_58||element_id==ItemConstants.Platts_62||element_id==ItemConstants.Platts_65
-						||element_id==ItemConstants.MB_58||element_id==ItemConstants.MB_62||element_id==ItemConstants.MB_65){
+						||element_id==ItemConstants.MB_58||element_id==ItemConstants.MB_62||element_id==ItemConstants.MB_65||element_id==ItemConstants.MS_62){
 					list = marketFutureElementRepository.findByElementAndAfterIndex(element_id, Day, number);
 				}else{
 					List<MarketElement> marketList =  marketElementRepository.findByElementAndBeforeIndex(element_id,Day,1);
@@ -174,7 +174,7 @@ public class MarketFutureElementService {
 		}else{
 			if(element.getId()==ItemConstants.TSI_62||element.getId()==ItemConstants.TSI_65||element.getId()==ItemConstants.TSI_58
 					||element.getId()==ItemConstants.Platts_58||element.getId()==ItemConstants.Platts_62||element.getId()==ItemConstants.Platts_65
-					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65){
+					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65||element.getId()==ItemConstants.MS_62){
 				value = marketFutureElementRepository.findByElementAndLEPeriod(element, Start, End);
 			}else{
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  
@@ -193,7 +193,7 @@ public class MarketFutureElementService {
 		}else{
 			if(element.getId()==ItemConstants.TSI_62||element.getId()==ItemConstants.TSI_65||element.getId()==ItemConstants.TSI_58
 					||element.getId()==ItemConstants.Platts_58||element.getId()==ItemConstants.Platts_62||element.getId()==ItemConstants.Platts_65
-					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65){
+					||element.getId()==ItemConstants.MB_58||element.getId()==ItemConstants.MB_62||element.getId()==ItemConstants.MB_65||element.getId()==ItemConstants.MS_62){
 				value = marketFutureElementRepository.findByElementAndUnContinuePeriod(element, Start1, End1,eventDay,eventNextDay);
 			}else{
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");  

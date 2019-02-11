@@ -460,7 +460,7 @@ LEFT JOIN (
 				'已结算'
 			ELSE
 			CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
-        '部分结算'
+				'部分结算'
 			ELSE CASE
 			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
 				'已出票'

@@ -33,7 +33,6 @@ public class PreInsuranceSearchService {
 				+ "LEFT JOIN contract cc ON cc.id = cr.contract_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join item c on c.id = p.insurance_cover_id "
-//				+ "left outer join user uc on uc.id = p.create_by "
 				+ "where 1=1 and c.`name`!='No Insurance' ";
 		
 		//团队

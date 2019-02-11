@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +21,10 @@ import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
 import com.bpt.repository.ReportRepository;
 import com.bpt.ui.view.report.Position.PositionRequest;
+import com.bpt.ui.view.report.remindtask.RemindTaskResponse;
+import com.bpt.ui.view.report.vesselMovement.VesselLaycanResponse;
+import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLResponse;
+import com.bpt.ui.view.report.CompanyRisk.CompanyRiskResponse;
 import com.bpt.ui.view.report.Index.IndexReportRespond;
 import com.bpt.ui.view.report.MonthIndex.MonthIndexReportRespond;
 import com.bpt.util.StringUtils;
@@ -27,10 +34,10 @@ import com.bpt.util.StringUtils;
 public class ReportService {
 	@Autowired
 	private ReportRepository reportRepository;
-//	@Autowired
-//	private JdbcTemplate jdbcTemplate;	
 	
-	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;	
+		
 	/**
 	 * sql语句存放路径
 	 */
@@ -50,7 +57,51 @@ public class ReportService {
 		String path = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 		return reportRepository.findMapObj(path);
 	}
+	
+	public List<RemindTaskResponse> findRemindTaskMapObj(String fileName){
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		RowMapper<RemindTaskResponse> rowMapper = new BeanPropertyRowMapper<>(RemindTaskResponse.class);
+		return jdbcTemplate.query(sql,rowMapper);
+	}
+	
+	public List<CompanyRiskResponse> findCompanyRiskMapObj(String fileName){
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		RowMapper<CompanyRiskResponse> rowMapper = new BeanPropertyRowMapper<>(CompanyRiskResponse.class);
+		return jdbcTemplate.query(sql,rowMapper);
+	}
+	
+	public List<Map<String, Object>> findMonthlyPNL(String fileName,String Month,String Year){
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");	
+		sql = sql + "AND ( "+
+				"((MONTH(crf.qp_end_time) = "+Month+" AND YEAR(crf.qp_end_time) = "+Year+") "+
+				"		AND "+
+				"		( sell.Sell_To is null OR sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= "+Month+" AND YEAR(sell.qp_end_time) = "+Year+")"+
+				"			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH))) "+
+				"	OR "+
+				"	(((MONTH(sell.qp_end_time) = "+Month+" AND YEAR(sell.qp_end_time) = "+Year+") OR "+
+				"		(sell.has_qp = 0 AND MONTH(sell.Sell_Date) = "+Month+" AND YEAR(sell.Sell_Date) = "+Year+")) "+
+				"		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= "+Month+" AND YEAR(crf.qp_end_time) = "+Year+")"+
+				"		OR YEAR(crf.qp_end_time) < "+Year+")) "+
+				"	OR "+
+				"	(crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = "+Month+" AND YEAR(bls.issue_date) = "+Year+")) "+
+				")";
+		System.out.println("SQL:"+sql);
+		return reportRepository.findMapObj(sql);
+	}
 
+	public List<VesselLaycanResponse> findLaycanMapObj(String fileName,String status) {
+		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
+		StringBuffer whereSql = new StringBuffer("");
+		if(status!=null && status.equalsIgnoreCase("Pending")){
+			whereSql.append(" where report_completed.key_comment is null ");
+		}else if(status!=null && status.equalsIgnoreCase("Confirmed")){
+			whereSql.append(" where report_completed.key_comment = 'Completed' ");
+		}
+		RowMapper<VesselLaycanResponse> rowMapper = new BeanPropertyRowMapper<>(VesselLaycanResponse.class);
+		return jdbcTemplate.query(sql+whereSql.toString(),rowMapper);
+	}
+	
+	
 	public List<Map<String, Object>> findPositionMapObj(String fileName,PositionRequest positionRequest) {
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 		StringBuffer whereSql = new StringBuffer("");

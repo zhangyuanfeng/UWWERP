@@ -325,14 +325,14 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 			// name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 			name.addStyleName("crm-form-group error");
 			flag = false;
-		} else {
-			Commodity party = presenter.getCommodity();
-			Commodity tmp = presenter.findByCommodity(name.getValue());
-			if (tmp != null && !tmp.getId().equals(party.getId())) {
-				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-				// name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-				flag = false;
-			}
+//		} else {
+//			Commodity party = presenter.getCommodity();
+//			Commodity tmp = presenter.findByCommodity(name.getValue());
+//			if (tmp != null && !tmp.getId().equals(party.getId())) {
+//				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+//				// name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+//				flag = false;
+//			}
 		}
 
 		if (shortName.getValue().isEmpty()) {

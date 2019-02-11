@@ -11,7 +11,7 @@ FROM
 			ci.tid AS 'Inv_Type',
 			ci.create_date AS 'Inv_Date',
 			CASE
-		WHEN ci.Outstanding = 0 THEN
+		WHEN ABS(ci.Outstanding) < 0.01 THEN
 		'Settled'
 		ELSE
 			(

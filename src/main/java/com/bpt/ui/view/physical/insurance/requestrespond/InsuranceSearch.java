@@ -16,11 +16,20 @@ import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.insurance.EditInsuranceMainWindow;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
+import com.bpt.ui.view.report.export.ResourceTableExport;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -54,6 +63,10 @@ public class InsuranceSearch extends CustomComponent {
 	private ApplicationContext context;
 	
 	private MainMenu mainMenu;
+	
+	private TableExport tableExport;
+	
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
 	@PostConstruct
 	public void init() {
@@ -89,38 +102,60 @@ public class InsuranceSearch extends CustomComponent {
 		searchBtn = new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		cppLayout.addComponent(searchBtn);
-		// addBtn=new Button(StringConstants.ADD_INSURANCE);
-		// addBtn.addStyleName("erp-btn erp-primary");
-		// cppLayout.addComponent(addBtn);
-
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
-		VerticalLayout table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
+		pagedFilterTable = buildPagedFilterTable();
+		pagedFilterTable.setSizeFull();
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
-	private VerticalLayout buildTable() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
 
-		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
-		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
 
-		return mainLayout;
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Insurance Report", pagedFilterTable);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Insurance_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+
+		pagedFilterTable.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Insurance Report", pagedFilterTable);
+		
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Insurance_Report.xlsx"));
+			downloader.extend(exportBT);
+			
+		});
+
+		return ActionLayout;
 	}
-
+	
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
@@ -136,6 +171,7 @@ public class InsuranceSearch extends CustomComponent {
 
 		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("preInsurance", StringConstants.PreInsurance);
+		filterTable.setColumnHeader("status", StringConstants.STATUS);
 		filterTable.setColumnHeader("insuranceOver", StringConstants.Insurance_Coverage);
 		filterTable.setColumnHeader("userName", StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
@@ -170,7 +206,7 @@ public class InsuranceSearch extends CustomComponent {
 			}
 		});
 
-		filterTable.setVisibleColumns("resourceRef", "preInsurance", "insuranceOver", "userName", "shipName",
+		filterTable.setVisibleColumns("resourceRef", "preInsurance","status", "insuranceOver", "userName", "shipName",
 				"traderTerms", "counteryParty", "issueDate", "insuranceRef", "insuranceRatio", "insuranceFee", "amount",
 				"payDate", "compensateRecord", "action");
 

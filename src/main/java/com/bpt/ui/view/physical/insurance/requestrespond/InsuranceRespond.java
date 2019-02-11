@@ -42,6 +42,8 @@ public class InsuranceRespond {
 	//合同号
 	private String contractRef;
 	
+	private String status;
+	
 	//查询出保单日(from..to..)
 	private Date issueDateFrom;
 	private Date issueDateTo;
@@ -202,6 +204,14 @@ public class InsuranceRespond {
 	}
 	public void setContractRef(String contractRef) {
 		this.contractRef = contractRef;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 	

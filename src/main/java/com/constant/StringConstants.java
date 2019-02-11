@@ -910,7 +910,9 @@ public class StringConstants {
 	public static final String ELEMENT_Report_Query = "reportSql" + File.separator + "Element.sql";
 	public static final String VESSELMOV_Report_Query = "reportSql" + File.separator + "VesselMov.sql";
 	public static final String SWAP_Report_Query = "reportSql" + File.separator + "SWAPReport.sql";
+	public static final String TRDUEDATE_Report_Query = "reportSql" + File.separator + "TRDUEDATEReport.sql";
 	public static final String VESSELLAYTIME_Report_Query = "reportSql" + File.separator + "VesselLayTime.sql";
+	public static final String CompanyRisk_Report_Query = "reportSql" + File.separator + "CompanyRisk.sql";
 	public static final String ResourcePayment_Report_Query = "reportSql" + File.separator + "ResourcePayment.sql";
 	public static final String OPERATION_BUYTOSELL_Report_Query = "reportSql" + File.separator
 			+ "operation_buytosell.sql";
@@ -970,7 +972,7 @@ public class StringConstants {
 	public static final String Counterparty_Ref = "Counterparty Ref";
 	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
 	public static final String Trader = "Trader";
-	public static final String Int_BU = "Operation Team";
+	public static final String Int_BU = "Profit Team";
 	public static final String Payment_Due_Date = "Payment Due Date";
 	public static final String Payment_Terms = "Payment Terms";
 	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
@@ -1232,6 +1234,7 @@ public class StringConstants {
 	public static final String LC_Price = "L/C Price";
 	public static final String LC_Quantity = "L/C Quantity";
 	public static final String Expiry_Date = "Expiry Date";
+	public static final String Expiry_Date_Type = "Expiry Date Type";
 	public static final String Due_Date = "Due Date";
 	public static final String Documents_presentation_date = "Documents presentation date";
 	public static final String FinanceOperater = "FinanceOperater";
@@ -1791,5 +1794,7 @@ public class StringConstants {
 	public static final String CURRENT_PRICE = "Current Price";
 	public static final String MARKET_AMOUNT = "Market Amount";
 	public static final String PROFIT = "Profit";
+	
+	public static final String CONTRACT_DEADLINE = "最晚签合同日";
 
 }

@@ -506,7 +506,7 @@ public class ApprovePriceViewWindow extends Window {
 				contractCost.setCostType(costType);
 			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Other) {
 				Item costType = itemService.findByItemGroupAndName(
-						itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE), StringConstants.Others_Cost);
+				itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE), StringConstants.Others_Cost);
 				contractCost.setCostType(costType);
 			}
 
@@ -573,10 +573,9 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 
-			Item status = itemService.findById(ItemConstants.ITEM_COST_REQUEST);
+			Item status = itemService.findById(ItemConstants.ITEM_COST_CONFIRM);
 			contractCost.setStatus(status);
 
-			
 			contractCost = contractCostService.save(contractCost);
 
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();
@@ -596,18 +595,18 @@ public class ApprovePriceViewWindow extends Window {
 
 			contractCostDetailService.save(detailList);
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ComodityCostConfirm").latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contractResource.getContract().getCostCenter().getCostCenterCode());
-			variables.put("eventType", "ComodityCost");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(contractCost.getId()).toString());
-
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+//			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+//					.processDefinitionKey("ComodityCostConfirm").latestVersion().singleResult();
+//
+//			Map<String, String> variables = new HashMap<String, String>();
+//			variables.put("costCenter", contractResource.getContract().getCostCenter().getCostCenterCode());
+//			variables.put("eventType", "ComodityCost");
+//			variables.put("eventAction", "Submit");
+//			variables.put("eventUser", getCurrentUser().getUserid());
+//			variables.put("eventUser", getCurrentUser().getUserid());
+//			variables.put("eventId", new Integer(contractCost.getId()).toString());
+//
+//			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 
 			close();
 //			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

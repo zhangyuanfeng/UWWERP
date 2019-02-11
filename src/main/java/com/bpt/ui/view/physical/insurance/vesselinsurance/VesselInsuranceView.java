@@ -8,11 +8,16 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
@@ -23,6 +28,8 @@ import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.event.ItemClickEvent;
+import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.VerticalLayout;
 
@@ -35,6 +42,8 @@ public class VesselInsuranceView extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private InsuranceService insuranceService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	private VesselInsuranceRequest request = new VesselInsuranceRequest();
 	private BeanItemContainer<VesselInsuranceResponse> vesselInsuranceContainer;
@@ -120,6 +129,27 @@ public class VesselInsuranceView extends CustomComponent {
 		filterTable.setVisibleColumns("resourceRef", "vesselName", "vesselDate", "insuranceCover", "insuranceAmount",
 				"insuranceRef", "insuranceStatus", "insuranceIssueDate");
 
+		filterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if (event.isDoubleClick()) {
+					VesselInsuranceResponse insuranceResponse = (VesselInsuranceResponse) event.getItemId();
+					Contractresource contractresouce = contractresourceService.findByResourceRef(insuranceResponse.getResourceRef());
+					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					}
+				}
+
+			}
+		});
+		
 		return filterTable;
 	}
 

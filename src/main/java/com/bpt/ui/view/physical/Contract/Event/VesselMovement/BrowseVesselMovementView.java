@@ -220,7 +220,8 @@ public class BrowseVesselMovementView extends Window {
 		shipCard.init(shipp);
 
 		// 资源信息
-		resourceInfoCard.init(resource);
+		if(resource!=null)
+			resourceInfoCard.init(resource);
 
 		// 附件信息
 		if (contractShipmentEvent.getContractEventFileList() != null) {

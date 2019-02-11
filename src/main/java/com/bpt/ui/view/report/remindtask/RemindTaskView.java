@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report.remindtask;
 
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,8 +14,10 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.ReportComment;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpIndexedContainer;
@@ -26,8 +29,11 @@ import com.bpt.ui.view.physical.Contract.MainDetail.UpdateRmbSalesWindow;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.ui.view.report.vesselMovement.VesselLaycanResponse;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
@@ -41,6 +47,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TextField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.UI;
@@ -65,8 +72,10 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private ReportCommentService reportCommentService;
 
-	private ErpIndexedContainer container;
+	private BeanItemContainer<RemindTaskResponse> container;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	private TableExport tableExport;
@@ -74,13 +83,11 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 
-	private List<Map<String, Object>> datas = null;
+	private List<RemindTaskResponse> datas = null;
 
 	@PostConstruct
 	public void initView() {
 		// 查询处理数据
-		processingData();
-
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
@@ -104,16 +111,94 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		filterTable.setFilterBarVisible(true);
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("contractRef","resourceRef","ciqStatus","finalInvoiceStatus","couterParty","operator","finalInvWarning");
+		erpFilterGenerator.setSelectFilterColumns("contractRef","profitTeam", "resourceRef","ciqStatus","finalInvoiceStatus","couterParty","operator","finalInvWarning");
 		filterTable.setFilterGenerator(erpFilterGenerator);
+	
+		container = new BeanItemContainer<>(RemindTaskResponse.class);
 		
+		filterTable.setColumnHeader("contractRef", "Contract No");
+		filterTable.setColumnHeader("resourceRef", "Ref No");
+		filterTable.setColumnHeader("profitTeam", "Profit Team");
+		filterTable.setColumnHeader("exportContractRef", "Export Contract No");
+		filterTable.setColumnHeader("blDate", "BL Date");
+		filterTable.setColumnHeader("vesselName", "Vessel");
+		filterTable.setColumnHeader("norDate", "Nor Date");
+		filterTable.setColumnHeader("ciqDueDate", "CIQ Due Date");
+		filterTable.setColumnHeader("ciqStatus", "CIQ Status");
+		filterTable.setColumnHeader("ciqReceivedDate", "CIQ Received Date");
+		filterTable.setColumnHeader("finalInvoiceStatus", "Final Invoice Status");
+		filterTable.setColumnHeader("finalInvWarning", "Final Invoice Warning");
+		filterTable.setColumnHeader("finalInvDueDate", "Final Invoice Due Date");
+		filterTable.setColumnHeader("couterParty", "Couter Party");
+		filterTable.setColumnHeader("disport", "Disport");
+		filterTable.setColumnHeader("operator", "Operator");
+		filterTable.setColumnHeader("comment","Comment");
+		filterTable.setColumnHeader("action", "Action");
+		
+		filterTable.addGeneratedColumn("comment", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				RemindTaskResponse  item = (RemindTaskResponse) itemId;;
+				String key_comment = item.getComment();
+				if(key_comment == null){
+					key_comment = "";
+				}
+				TextField button = new TextField();
+				button.setValue(key_comment);
+				button.addValueChangeListener(e -> {
+					String reportName = "Remind Task";
+					String SCTRREF = item.getResourceRef();
+					String CONTRACTREF = item.getContractRef();
+					ReportComment reportComment = new ReportComment();
+					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, CONTRACTREF+SCTRREF);
+					if(reportComments.size()>0){
+						reportComment = reportComments.get(0);
+					}
+					if(reportComment.getId() ==null){
+						reportComment = new ReportComment(); 
+						reportComment.setKeyName(CONTRACTREF+SCTRREF);
+						reportComment.setReportName(reportName);
+					}
+					reportComment.setKeyComment(button.getValue());
+					reportComment.setKeyDate(new Date());
+					reportCommentService.save(reportComment);
+					item.setComment(button.getValue());
+					NotificationUtil.success("Report Comment Update Success.");
+				});
+				return button;
+			}
+		});
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Button button = new Button("No Final Invoice");
+				button.addStyleName("erp-btn erp-primary");
+				button.addClickListener(e -> {
+					RemindTaskResponse  item = (RemindTaskResponse) itemId;;
+					String contractId = item.getContractRef();
+					Contract contract = contractService.findByContractId(contractId);
+					List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+					Window window = context.getBean(UpdateFinalInvoiceWindow.class, resourceList);
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							container.removeAllItems();
+							datas = reportService.findRemindTaskMapObj(StringConstants.REMIND_TASK_QUERY);
+							container.addAll(datas);
+						}
+					});
+					UI.getCurrent().addWindow(window);
 
-		container = new ErpIndexedContainer(tabsMap);
+				});
+				return button;
+			}
+		});
+		
 		filterTable.setContainerDataSource(container);
 
-		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
-		}
+		filterTable.setVisibleColumns("contractRef","profitTeam",  "resourceRef", "exportContractRef", "blDate", "vesselName","norDate", 
+				"ciqDueDate", "ciqStatus","ciqReceivedDate","finalInvoiceStatus", "finalInvWarning", "finalInvDueDate", "couterParty","disport", "operator", "comment","action");
 
 		return filterTable;
 	}
@@ -134,32 +219,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Remind_Task_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				Button button = new Button("No Final Invoice");
-				button.addStyleName("erp-btn erp-primary");
-				button.addClickListener(e -> {
-					Map<String, Object>  item = (Map<String, Object> ) datas.get(((Integer)itemId).intValue());
-					String contractId = (String) item.get("contractRef");
-					Contract contract = contractService.findByContractId(contractId);
-					List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-					Window window = context.getBean(UpdateFinalInvoiceWindow.class, resourceList);
-					window.addCloseListener(new CloseListener() {
-						@Override
-						public void windowClose(CloseEvent e) {
-							container.removeAllItems();
-							datas = reportService.findMapObj(StringConstants.REMIND_TASK_QUERY);
-							container.addAll(datas);
-						}
-					});
-					UI.getCurrent().addWindow(window);
-
-				});
-				return button;
-			}
-		});
-		
+	
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -200,47 +260,10 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	private void processingData() {
-		// 获取所需数据
-		tabsMap.put("contractRef", String.class.getName());
-		tabsMap.put("resourceRef", String.class.getName());
-		tabsMap.put("exportContractRef", String.class.getName());
-		tabsMap.put("blDate", String.class.getName());
-		tabsMap.put("vesselName", String.class.getName());
-		tabsMap.put("norDate", String.class.getName());
-		tabsMap.put("ciqDueDate", String.class.getName());
-		tabsMap.put("ciqStatus", String.class.getName());
-		tabsMap.put("ciqReceivedDate", String.class.getName());
-		tabsMap.put("finalInvoiceStatus", String.class.getName());
-		tabsMap.put("finalInvWarning", String.class.getName());
-		tabsMap.put("finalInvDueDate", String.class.getName());
-		tabsMap.put("couterParty", String.class.getName());
-		tabsMap.put("disport", String.class.getName());
-		tabsMap.put("operator", String.class.getName());
-		tabsMap.put("action", Button.class.getName());
-		
-		headerEndatas.put("contractRef", "Contract No");
-		headerEndatas.put("resourceRef", "Ref No");
-		headerEndatas.put("exportContractRef", "Export Contract No");
-		headerEndatas.put("blDate", "BL Date");
-		headerEndatas.put("vesselName", "Vessel");
-		headerEndatas.put("norDate", "Nor Date");
-		headerEndatas.put("ciqDueDate", "CIQ Due Date");
-		headerEndatas.put("ciqStatus", "CIQ Status");
-		headerEndatas.put("ciqReceivedDate", "CIQ Received Date");
-		headerEndatas.put("finalInvoiceStatus", "Final Invoice Status");
-		headerEndatas.put("finalInvWarning", "Final Invoice Warning");
-		headerEndatas.put("finalInvDueDate", "Final Invoice Due Date");
-		headerEndatas.put("couterParty", "Couter Party");
-		headerEndatas.put("disport", "Disport");
-		headerEndatas.put("operator", "Operator");
-		headerEndatas.put("action", "Action");
-	}
-
 	@Override
 	public void enter(ViewChangeEvent event) {
 		container.removeAllItems();
-		datas = reportService.findMapObj(StringConstants.REMIND_TASK_QUERY);
+		datas = reportService.findRemindTaskMapObj(StringConstants.REMIND_TASK_QUERY);
 		container.addAll(datas);
 	}
 

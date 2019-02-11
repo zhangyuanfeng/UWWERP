@@ -287,6 +287,9 @@ public class LongTermContractDetailView extends CustomComponent {
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
+				
+				longTermContract.setStatus(ContractStatusEnum.getInstance().Long_Term_Posted.getStatus());
+				longTermContractService.save(longTermContract);
 			}
 
 			if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Draft.getId()) {

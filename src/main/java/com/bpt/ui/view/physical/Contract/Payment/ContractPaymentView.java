@@ -313,26 +313,22 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 					.format(contractPayment.getAmount() == null ? new BigDecimal("0") : contractPayment.getAmount());
 		}
 
-		// 如果当前Payment有发票明细，则使用当前合同的发票来计算金额。
-		List<ContractInvoice> currentInvoices = new ArrayList<>();
 
 		// 遍历当前Payment的Invoice，找出其中属于当前合同的发票。
+		// 根据发票的类型来计算金额
+		BigDecimal amount = new BigDecimal("0");
+		
 		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
 			if (contractInvoices.contains(contractInvoice)) {
-				currentInvoices.add(contractInvoice);
+				if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+					amount = amount.add(contractPaymentDetail.getAmount());
+				} else {
+					amount = amount.subtract(contractPaymentDetail.getAmount());
+				}
 			}
 		}
 
-		// 根据发票的类型来计算金额
-		BigDecimal amount = new BigDecimal("0");
-		for (ContractInvoice contractInvoice : currentInvoices) {
-			if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
-				amount = amount.add(contractInvoice.getAmount());
-			} else {
-				amount = amount.subtract(contractInvoice.getAmount());
-			}
-		}
 		// 取绝对值
 		amount = amount.abs();
 

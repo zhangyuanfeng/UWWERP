@@ -1,16 +1,17 @@
 SELECT DISTINCT
-	contractresource.id AS 'ID',
-	SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
-	contractall.cost_center_name AS 'COST_CONTER',
-	contractall.counterparty_name AS 'SELLER',
-	contractresource.resource_ref AS 'SCTRREF',
-	shipcse.ship_name AS 'VESSEL_NAME',
-	cpidTocsid.username AS 'BUYER',
-   CONCAT(ROUND(buy_fd.count,2))  'BUYERFD',
-   CONCAT(ROUND(buy_lt.count,2))  'BUYERLaytime',
-   CONCAT(ROUND(sell_fd.count,2))  'SELLERFD',
-   CONCAT(ROUND(sell_lt.count,2))  'SELLERLaytime',
-	disport.portname 'DISPORT', report_comment.key_comment
+	contractresource.id AS 'id',
+	SUBSTR(contractresource.resource_ref,2,4) AS 'resouceMonth',
+	contractall.cost_center_name AS 'costCenter',
+	contractall.counterparty_name AS 'seller',
+	contractresource.resource_ref AS 'sctrref',
+	shipcse.ship_name AS 'vesselName',
+	cpidTocsid.username AS 'buyer',
+   CONCAT(ROUND(buy_fd.count,2))  'buyerfd',
+   CONCAT(ROUND(buy_lt.count,2))  'buyerlaytime',
+   CONCAT(ROUND(sell_fd.count,2))  'sellerfd',
+   CONCAT(ROUND(sell_lt.count,2))  'sellerlaytime',
+	disport.portname 'disport', report_comment.key_comment 'keyComment', DATE_FORMAT(shipevent.eventTime,'%Y%m%d') AS 'nor',
+	report_completed.key_comment AS 'keyCompleted'
  FROM
 	contractresource
 INNER JOIN (
@@ -25,7 +26,7 @@ INNER JOIN (
 	LEFT JOIN contract_status ON contract_status.id = contract.status_id
 	WHERE
 		contract.role_id = 1
-	AND contract_status.active_resource_flag > 1
+	AND contract_status.active_resource_flag >= 0
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
 		SELECT DISTINCT
@@ -112,3 +113,30 @@ LEFT JOIN (select contractresource_id, sum(case when cost_type = 251 then amount
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) sell_lt ON sell_lt.contractresource_id = cpidTocsid.ci
 LEFT JOIN report_comment ON report_name = 'Vessel Laycan' AND 
 key_name = concat(contractresource.resource_ref,case when cpidTocsid.username is null then 'NoSale' else cpidTocsid.username end)
+LEFT JOIN report_comment AS report_completed ON report_completed.report_name = 'Vessel Laycan Completed' AND 
+report_completed.key_name = concat(contractresource.resource_ref,case when cpidTocsid.username is null then 'NoSale' else cpidTocsid.username end)
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		max(event_time) AS eventTime
+	FROM
+		contract_shipment_event
+	LEFT JOIN (
+		SELECT
+			contractresource_id,
+			max(event_time) AS eventTime
+		FROM
+			contract_shipment_event
+		WHERE
+			event_id = 224
+		GROUP BY
+			contractresource_id
+	) t ON t.contractresource_id = contract_shipment_event.contractresource_id
+	LEFT JOIN item ON item.id = contract_shipment_event.subevent_type
+	WHERE
+		contract_shipment_event.event_time = t.eventTime
+	AND contract_shipment_event.event_id = 224
+	AND contract_shipment_event.subevent_type = 211
+	GROUP BY
+		t.contractresource_id
+) shipevent ON contractresource.id = shipevent.contractresource_id

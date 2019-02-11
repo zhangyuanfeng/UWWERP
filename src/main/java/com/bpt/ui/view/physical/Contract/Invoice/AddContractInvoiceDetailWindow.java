@@ -295,7 +295,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 					select.setValue(true);
 					select.setEnabled(false);
 				}
-				if(selectinvoice.getContractCost().getContractresource().getId().compareTo(contractCost.getContractresource().getId())!=0){
+				if(selectinvoice.getContractCost().getContractresource()!=null&&selectinvoice.getContractCost().getContractresource().getId().compareTo(contractCost.getContractresource().getId())!=0){
 					select.setEnabled(false);
 					select.setVisible(false);
 				}

@@ -32,6 +32,10 @@ public class PriceIndexService {
 	public List<PriceIndex> findByComponentType(Item gourpid) {
 		return priceIndexRepository.findByComponentType(gourpid);
 	}
+	
+	public List<PriceIndex> findByComponentTypes(List<Item> gourpids) {
+		return priceIndexRepository.findByComponentTypes(gourpids);
+	}
 
 	public PriceIndex save(PriceIndex contract) {
 		priceIndexLoacalRepository.save(contract);

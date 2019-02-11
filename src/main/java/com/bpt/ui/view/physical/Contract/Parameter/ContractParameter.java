@@ -3,11 +3,13 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 import java.text.DecimalFormat;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.Vector;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.annotation.PostConstruct;
@@ -147,13 +149,18 @@ public class ContractParameter extends CustomComponent {
 	}
 
 	private void initData() {
-		Item componentGroup = new Item();
-		componentGroup.setId(ItemConstants.ITEM_QUANTITY_COMPONENT);
-		priceIndexList.addAll(priceIndexService.findByComponentType(componentGroup));
-		componentGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
-		priceIndexList.addAll(priceIndexService.findByComponentType(componentGroup));
-		componentGroup.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
-		priceIndexList.addAll(priceIndexService.findByComponentType(componentGroup));
+		List<Item> groups = new Vector();
+		Item componentQuantityGroup = new Item();
+		componentQuantityGroup.setId(ItemConstants.ITEM_QUANTITY_COMPONENT);
+		groups.add(componentQuantityGroup);
+		Item componentCommdityGroup = new Item();
+		componentCommdityGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
+		groups.add(componentCommdityGroup);
+		Item componentPhysicalGroup = new Item();
+		componentPhysicalGroup.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
+		groups.add(componentPhysicalGroup);
+		
+		priceIndexList.addAll(priceIndexService.findByComponentTypes(groups));
 		// 去掉提单指标
 		PriceIndex blPriceIndex = priceIndexService.findById(ItemConstants.PRICE_COMPONENT_BL);
 		priceIndexList.remove(blPriceIndex);

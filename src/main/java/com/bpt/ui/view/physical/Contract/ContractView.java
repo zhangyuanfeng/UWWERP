@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -43,6 +44,7 @@ import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -171,7 +173,6 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
@@ -180,17 +181,12 @@ public class ContractView extends ExtendedBaseView {
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-
 				}
-
 			}
 		});
 
-		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
-
 		contractFilterGenerator.setSelectFilterColumns("profitCenter", "commodity", "commodityNameCn");
-
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
@@ -212,7 +208,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("price", StringConstants.PRICE);
-		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
+		filterTable.setColumnHeader("paymentDueDate", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
 		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
 		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
@@ -231,9 +227,7 @@ public class ContractView extends ExtendedBaseView {
 				String shipName = contractRespond.getShipName();
 				if (shipName == null || shipName.isEmpty())
 					return null;
-
 				StringBuffer buffer = new StringBuffer();
-
 				String[] ships = shipName.split("/");
 				for (int i = 0; i < ships.length; i++) {
 					String ship = ships[i];
@@ -254,75 +248,36 @@ public class ContractView extends ExtendedBaseView {
 						buffer.append("/");
 					}
 				}
-
 				return new Label(buffer.toString(), ContentMode.HTML);
 			}
 		});
 
-		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ContractRespond contractRespond = (ContractRespond) itemId;
-				HorizontalLayout btnLayout = new HorizontalLayout();
-				Button btn = new Button(contractRespond.getContractRef());
-				btn.addStyleName("link erp-txt-blue");
-				btnLayout.addComponent(btn);
-				btn.addClickListener(e -> {
-					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-				});
 
-				return btnLayout;
-			}
-		});
-
-		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
-
+		filterTable.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 				Contract contract = contractService.findById(contractRespond.getContractId());
-				String paymentDueDatevalue = contract.getPaymentDueDate();
+				String paymentDueDatevalue = contractRespond.getPaymentDueDate();
 				if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
-					return new Label("Unfilled", ContentMode.HTML);
+					return "Not Fill";
 				else {
 					String preName = paymentDueDatevalue.substring(0, 2);
 					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
-					String txt = "";
-					/*
-					 * if (preName.equals("LD")) { txt = lastName + " days after B/L Issue Date"; }
-					 * else if (preName.equals("CD")) { txt = lastName +
-					 * " days after Contract Date"; } else if (preName.equals("DD")) { txt =
-					 * "Determine the date " + lastName; } else if (preName.equals("BD")) { txt =
-					 * lastName + " days before Laycan Start"; } else if (preName.equals("SD")) {
-					 * txt = lastName + " days after Vessel Pass SG"; } else if
-					 * (preName.equals("DC")) { txt = lastName + " days after Custom Declaration"; }
-					 */
-					if (preName.startsWith("LD")) {
+					String txt; 
+					if (preName.startsWith("DD")) {
+						// Determine the date，取准确日期
+						txt = lastName;
+						return txt;
+					}else if (lastName.equals("")||!NumberUtils.isIntegerNumber(lastName)) {
+						return "Not Fill";
+					}
+					else if (preName.startsWith("LD")) {
 						// after B/L Issue，取最早提单事件日期后几天
-
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndEventIdOrderByEventTime(contract, eventType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0) {
 							Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
 							List<ContractShipmentEvent> events = contractShipmentEventService
 									.findByContractAndEventIdOrderByEventTime(contract, eventType);
@@ -330,78 +285,38 @@ public class ContractView extends ExtendedBaseView {
 								ContractShipmentEvent event = events.get(0);
 								Calendar lastTime = Calendar.getInstance();
 								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
-								txt = format.format(lastTime.getTime());
-							}
-						}
-					} else if (preName.startsWith("CD")) {
-						// after Contract，取合同签订日期后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Calendar lastTime = Calendar.getInstance();
-								lastTime.setTime(contract.getContractDate());
 								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 								txt = format.format(lastTime.getTime());
+								return txt;
 							}
-						} else {
+						}
+					} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName)) {
+						// after Contract，取合同签订日期后几天
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0) {
 							Calendar lastTime = Calendar.getInstance();
 							lastTime.setTime(contract.getContractDate());
-							lastTime.add(Calendar.DAY_OF_YEAR, 0);
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 							txt = format.format(lastTime.getTime());
+							return txt;
 						}
-					} else if (preName.startsWith("DD")) {
-						// Determine the date，取准确日期
-						txt = lastName;
-
-					} else if (preName.startsWith("BD")) {
+					}else if (preName.startsWith("BD")&&NumberUtils.isIntegerNumber(lastName)) {
 						// days before Laycan Start
 						Integer lastDay = 0;
-						if (!lastName.equals("")) {
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0 && contractRespond.getLaycanFromDate()!=null) {
-								Calendar date = Calendar.getInstance();
-								date.setTime(contractRespond.getLaycanFromDate());
-								date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
-								txt = format.format(date.getTime());
-							}
-						} else  if(contractRespond.getLaycanFromDate()!=null){
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0 && contractRespond.getLaycanFromDate()!=null) {
 							Calendar date = Calendar.getInstance();
 							date.setTime(contractRespond.getLaycanFromDate());
-							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
+							date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
 							txt = format.format(date.getTime());
+							return txt;
 						}
-					} else if (preName.startsWith("SD")) {
+					} else if (preName.startsWith("SD")&&NumberUtils.isIntegerNumber(lastName)) {
 						// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0) {
 							Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
 							List<ContractShipmentEvent> events = contractShipmentEventService
 									.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
@@ -409,33 +324,16 @@ public class ContractView extends ExtendedBaseView {
 								ContractShipmentEvent event = events.get(0);
 								Calendar lastTime = Calendar.getInstance();
 								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 								txt = format.format(lastTime.getTime());
+								return txt;
 							}
 						}
-					} else if (preName.startsWith("DC")) {
+					} else if (preName.startsWith("DC")&&NumberUtils.isIntegerNumber(lastName)) {
 						// after Custom Declaration，取报关事件后几天
-						if (!lastName.equals("")) {
-							Integer lastDay = 0;
-							try {
-								lastDay = Integer.valueOf(lastName);
-							} catch (NumberFormatException e) {
-								e.printStackTrace();
-							}
-							if (lastDay >= 0) {
-								Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
-								List<ContractShipmentEvent> events = contractShipmentEventService
-										.findByContractAndEventIdOrderByEventTime(contract, eventType);
-								if (events.size() != 0) {
-									ContractShipmentEvent event = events.get(0);
-									Calendar lastTime = Calendar.getInstance();
-									lastTime.setTime(event.getEventTime());
-									lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-									txt = format.format(lastTime.getTime());
-								}
-							}
-						} else {
-
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0) {
 							Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
 							List<ContractShipmentEvent> events = contractShipmentEventService
 									.findByContractAndEventIdOrderByEventTime(contract, eventType);
@@ -443,13 +341,13 @@ public class ContractView extends ExtendedBaseView {
 								ContractShipmentEvent event = events.get(0);
 								Calendar lastTime = Calendar.getInstance();
 								lastTime.setTime(event.getEventTime());
-								lastTime.add(Calendar.DAY_OF_YEAR, 0);
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 								txt = format.format(lastTime.getTime());
+								return txt;
 							}
-
 						}
 					}
-					return new Label(txt, ContentMode.HTML);
+					return "Event Not Happen";
 				}
 			}
 		});
@@ -538,7 +436,7 @@ public class ContractView extends ExtendedBaseView {
 		
 		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs",
 				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
-				"quantity", "laycan", "price", "lastLC", "createDate", "contractDate", "operationUser", "updateDate",
+				"quantity", "laycan", "price", "paymentDueDate", "createDate", "contractDate", "operationUser", "updateDate",
 				"teamName", "rmbSales","disport","agent", "action");
 		return filterTable;
 	}

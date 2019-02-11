@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,19 @@ public class ContractStatusService {
 
 	public List<ContractStatus> findStatusName(String name) {
 		return contractStatusRepository.findByStatusName(name);
+
+	}
+	
+	public List<ContractStatus> findActiveByStatusName(String name) {
+		List<ContractStatus> list =  contractStatusRepository.findByStatusName(name);
+		List<ContractStatus> results = new Vector();
+		for(ContractStatus item:list){
+			if(item.getActiveResourceFlag()!=null&&(item.getActiveResourceFlag().equals("1")||item.getActiveResourceFlag().equals("2"))){
+				results.add(item);
+			}
+		}
+			
+		return results;
 
 	}
 

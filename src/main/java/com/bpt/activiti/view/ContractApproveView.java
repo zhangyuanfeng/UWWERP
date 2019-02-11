@@ -109,6 +109,7 @@ public class ContractApproveView extends CustomComponent {
 	private HorizontalLayout layoutConfirmationDate;
 	private Label createDate;
 	private Label profitCenterLabel;
+	private Label contractSignDueDate;
 	private Contract contract;
 	private Label updateBy;
 	// Amend的合同
@@ -293,6 +294,12 @@ public class ContractApproveView extends CustomComponent {
 
 		createDate = new Label();
 		createDate.addStyleName("erp-form-control");
+		
+		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
+		contractSignDueDateLabel.addStyleName("erp-control-label");
+		contractSignDueDateLabel.setSizeFull();
+		contractSignDueDate = new Label();
+		contractSignDueDate.addStyleName("erp-form-control");
 
 		// *********************** Line 5 **************************************
 		// Contract Type
@@ -379,8 +386,8 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(contractDate, 3, 1);
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		mainInfo.addComponent(layoutConfirmationDate, 3, 3);
-		mainInfo.addComponent(createDateLabel, 4, 3);
-		mainInfo.addComponent(createDate, 5, 3);
+		mainInfo.addComponent(contractSignDueDateLabel, 4, 3);
+		mainInfo.addComponent(contractSignDueDate, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractType, 5, 1);
 		mainInfo.addComponent(LongTermContract, 2, 4);
@@ -742,6 +749,11 @@ public class ContractApproveView extends CustomComponent {
 			createDate.setValue("");
 		}
 
+		contractSignDueDate.setValue("");
+		if(contract.getContractSignDeadline()!=null){
+			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
+		}
+		
 		txt = "";
 		amendTxt = "";
 		contractType.setValue(null);

@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.repository.InsuranceRepository;
 import com.bpt.ui.view.physical.insurance.vesselinsurance.VesselInsuranceRequest;
@@ -41,6 +42,10 @@ public class InsuranceService {
 	public Insurance save(Insurance insurance) {
 		return insuranceRepository.save(insurance);
 	}
+	
+	public List<Insurance> findByResource(Contractresource resource){
+		return insuranceRepository.findByResource(resource);
+	}
 
 	public void delete(Insurance insurance) {
 		insuranceRepository.delete(insurance);
@@ -57,7 +62,7 @@ public class InsuranceService {
 				+ " LEFT JOIN ship v ON v.id = ve.vessel_id LEFT JOIN item ic ON ic.id = ve.insurance_cover_id"
 				+ " LEFT JOIN insurance ins ON ins.resource_id = r.id LEFT JOIN item s ON s.id = ins.insurance_status"
 				+ " LEFT JOIN (SELECT e.link_id	FROM email_log e where e.link_type = 'Insurance' GROUP BY e.link_id) e ON e.link_id = r.id"
-				+ " WHERE c.role_id = 1";
+				+ " WHERE c.role_id = 1 AND ( r.resource_ref  like 'P18%' OR r.resource_ref like 'P19%' OR r.resource_ref like 'P2%') ";
 
 		//团队
 		sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
