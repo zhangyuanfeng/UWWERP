@@ -75,14 +75,11 @@ public class AddBLWindow extends Window {
 		
 		Button TTBLBtn = buildBtn();
 		Button DABLBtn = buildDABtn();
-		Button DPBLBtn = buildDPBtn();
 		mainLayout.addComponent(actionLayout);
 		actionLayout.addComponent(TTBLBtn);
 		actionLayout.addComponent(DABLBtn);
-		actionLayout.addComponent(DPBLBtn);
 		actionLayout.setComponentAlignment(TTBLBtn, Alignment.BOTTOM_CENTER);
 		actionLayout.setComponentAlignment(DABLBtn, Alignment.BOTTOM_CENTER);
-		actionLayout.setComponentAlignment(DPBLBtn, Alignment.BOTTOM_CENTER);
 		
 		updateData();
 	}
@@ -247,40 +244,6 @@ public class AddBLWindow extends Window {
 		return submitBtn;
 	}
 
-	private Button buildDPBtn() {
-		ConfirmButton submitBtn = new ConfirmButton(StringConstants.BLDP);
-		submitBtn.setInfo("Do you want to Insert these bls into the DP BL Pool?");
-		submitBtn.setWidth("300px");
-		submitBtn.addStyleName("erp-btn erp-primary");
-		submitBtn.addClickListener((e) -> {
-			
-			Item status = ItemEnum.getInstance().BL_DP.getItem();
-			
-			List<BLPool> bLPools = new ArrayList<>();			
-			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
-				if (bLPoolResponse.isSelected()) {
-					BLPool bLPool = new BLPool();
-					Ladingbill ladingbill = new Ladingbill();
-					ladingbill.setId(bLPoolResponse.getbLId());
-					bLPool.setLadingbill(ladingbill);
-
-					bLPool.setStatus(status);
-					bLPool.setCreateDate(new Date());
-					bLPool.setOperator(getCurrentUser());
-					bLPools.add(bLPool);
-				}
-			}
-			if (bLPools.size() == 0) {
-				NotificationUtil.error("Please select a bl.");
-				return;
-			}
-
-			bLPoolService.save(bLPools);
-			NotificationUtil.success("Insert success!");
-			close();
-		});
-		return submitBtn;
-	}
 	
 	// 获取当前用户
 	private User getCurrentUser() {

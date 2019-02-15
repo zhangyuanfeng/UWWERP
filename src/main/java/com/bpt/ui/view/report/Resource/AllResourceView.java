@@ -385,6 +385,8 @@ public class AllResourceView extends ResourceView implements BaseView {
 					return null;
 				}
 				
+				BigDecimal blQty = (BigDecimal) obj.getItemProperty("EXPORT_QTY");
+				
 				String keyName = obj.getItemProperty("SELLID").getValue().toString();
 
 				Button sellButton = new Button(sellValue);
@@ -393,7 +395,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 				sellButton.addClickListener(e->{
 					ResouceRMBSellWindow window = context.getBean(ResouceRMBSellWindow.class);
 					UI.getCurrent().addWindow(window);
-					window.initData(keyName);
+					window.initData(keyName,blQty);
 					
 					window.addCloseListener(e2->{
 						sellButton.setCaption(reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString());

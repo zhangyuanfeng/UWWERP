@@ -596,7 +596,7 @@ public class ContractDetailMainView extends CustomComponent {
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 
-				if (contractEventFile.getFileName().endsWith(".eml")||contractEventFile.getFileName().endsWith(".msg")) {
+				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);
 					filePreviewBtn.addClickListener((e) -> {

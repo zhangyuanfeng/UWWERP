@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
@@ -39,6 +40,10 @@ public class TrustReceiptService {
 	
 	public TrustReceipt findByContractPayment(ContractPayment contractPayment){
 		return trustReceiptRepository.findByContractPayment(contractPayment);
+	}
+	
+	public TrustReceipt findByContractPaymentAndContractInvoice(ContractPayment contractPayment, ContractInvoice contractInvoice){
+		return trustReceiptRepository.findByContractPaymentAndContractInvoice(contractPayment, contractInvoice);
 	}
 	
 	public List<TrustReceipt> findByTimeAndStatus(Date startDate, Date endDate, Item... status){

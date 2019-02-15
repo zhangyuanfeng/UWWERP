@@ -46,6 +46,9 @@ public class ContractResourcePriceForcast {
 	@Column(name = "freight_unit_price")
 	private BigDecimal freightUnitPrice;
 	
+	@Column(name = "lc_due_date")
+	private Date lcDueDate;
+	
 	public BigDecimal getFreightUnitPrice() {
 		return freightUnitPrice;
 	}
@@ -228,5 +231,14 @@ public class ContractResourcePriceForcast {
 		this.marketAmount = marketAmount;
 	}
 
+	public Date getLcDueDate() {
+		return lcDueDate;
+	}
+
+	public void setLcDueDate(Date lcDueDate) {
+		this.lcDueDate = lcDueDate;
+	}
+
+	
 	
 }

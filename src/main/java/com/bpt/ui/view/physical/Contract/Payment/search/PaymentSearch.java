@@ -23,6 +23,8 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
+import com.bpt.ui.view.finance.payment.search.MakePaymentResponse;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -362,6 +364,7 @@ public class PaymentSearch extends CustomComponent {
 						// 刷新数据
 						updateData();
 					});
+					
 				}
 				return operationLayout;
 			}

@@ -22,6 +22,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
@@ -197,7 +198,16 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 						view.initData(arrivalNotice.getContractId());
 						view.setSelectedTab(view.getContractPaymentView());
 					});
+					
+					ConfirmButton cancelBtn = new ConfirmButton("Cancel","Do you confirm to cancel this NoticeArrive?");
+					cancelBtn.addStyleName("link erp-txt-blue");
+					cancelBtn.addClickListener(e->{
+						arrivalNoticeService.delete(item.getId());
+						updateData();
+					});
+					
 					horLayout.addComponent(noticeBtn);
+					horLayout.addComponent(cancelBtn);
 				}
 				return horLayout;
 			}

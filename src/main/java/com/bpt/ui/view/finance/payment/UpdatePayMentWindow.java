@@ -654,13 +654,18 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment.setPaymentStatus(status);
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPaymentService.save(contractPayment);
+			
 
 			//payment term选择tr时
 			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 				
 				//create TR for each invoice 
 				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
-					TrustReceipt trustReceipt = new TrustReceipt();
+					
+					TrustReceipt trustReceipt = trustReceiptService.findByContractPaymentAndContractInvoice(contractPayment,cpd.getContractInvoice());
+					if(trustReceipt==null){
+						 trustReceipt = new TrustReceipt();
+					}
 					trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 					trustReceipt.setExpireDate(trExpriedDate.getValue());
 					trustReceipt.setCreateUser(getCurrentUser());
@@ -711,7 +716,11 @@ public class UpdatePayMentWindow extends Window {
 					return;
 				
 				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
-					TrustReceipt trustReceipt = new TrustReceipt();
+					
+					TrustReceipt trustReceipt = trustReceiptService.findByContractPaymentAndContractInvoice(contractPayment,cpd.getContractInvoice());
+					if(trustReceipt==null){
+						 trustReceipt = new TrustReceipt();
+					}
 					trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 					trustReceipt.setExpireDate(trExpriedDate.getValue());
 					trustReceipt.setCreateUser(getCurrentUser());
@@ -756,10 +765,73 @@ public class UpdatePayMentWindow extends Window {
 
 		BankBox.addValueChangeListener(e -> {
 			updateAccountBox();
+			
+			Item nor = ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getItem();
+			Item payment = ItemEnum.getInstance().TR_EXPIRE_TYPE_PAYMENT.getItem();
+			Item lc = ItemEnum.getInstance().TR_EXPIRE_TYPE_LC.getItem();
+			
+			Company bank = (Company) BankBox.getValue();
+			//根据银行确定TR Expire的类型
+			Item ptSel = (Item)paymentTermsBox.getValue();
+			if(ptSel!=null&&bank!=null){
+				if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()||ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
+					if(bank.getCompanyCode().contains("ABN")){
+						ExpireTypeBox.setValue(nor);
+						daysValue.setValue("45");
+					}else if(bank.getCompanyCode().contains("BOC")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("BNP")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("CITI")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("CS")){
+						ExpireTypeBox.setValue(lc);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("AGRICOLE")){
+						ExpireTypeBox.setValue(nor);
+						daysValue.setValue("30");
+					}else if(bank.getCompanyCode().contains("DBS")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("ICBC")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("ING")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("MAY")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("OCBC")){
+						ExpireTypeBox.setValue(nor);
+						daysValue.setValue("45");
+					}else if(bank.getCompanyCode().contains("RABO")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("30");
+					}else if(bank.getCompanyCode().contains("SMBC")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("45");
+					}else if(bank.getCompanyCode().contains("SPDB")){
+						ExpireTypeBox.setValue(lc);
+						daysValue.setValue("90");
+					}else if(bank.getCompanyCode().contains("UOB")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("60");
+					}else if(bank.getCompanyCode().contains("BTMU")){
+						ExpireTypeBox.setValue(payment);
+						daysValue.setValue("30");
+					}
+				}
+			}
 		});
 	}
 	
 	private void setExpireDate(Date date,String days){
+		if(date==null)
+			return;
 		Integer day = new Integer(days);
 		Calendar c = Calendar.getInstance();
 		c.setTime(date);
@@ -949,6 +1021,7 @@ public class UpdatePayMentWindow extends Window {
 		}
 		// account的下拉值由bank决定
 		accountBox.setValue(contractPayment.getBankAccount());
+		
 		paymentDateField.setValue(contractPayment.getPaymentDate());
 		if (contractPayment.getPaymentTerm() != null && contractPayment.getPaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
@@ -968,7 +1041,7 @@ public class UpdatePayMentWindow extends Window {
 
 	public void submitAfter() {
 		close();
-		PayMentView view = (PayMentView) UI.getCurrent().getNavigator().getCurrentView();
+		MakePaymentView view = (MakePaymentView) UI.getCurrent().getNavigator().getCurrentView();
 		view.refresh();
 	}
 

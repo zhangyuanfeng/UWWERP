@@ -38,7 +38,7 @@ public class FilePreviewWindow extends Window {
 
 		setCaption(contractEventFile.getFileName());
 
-		if (contractEventFile.getFileName().endsWith(".eml")||contractEventFile.getFileName().endsWith(".msg")) {
+		if (contractEventFile.getFileName().endsWith(".eml")) {
 			abstractFilePreview = new EmailFilePreview();
 		} else {
 			NotificationUtil.error("Not support this kind file!");

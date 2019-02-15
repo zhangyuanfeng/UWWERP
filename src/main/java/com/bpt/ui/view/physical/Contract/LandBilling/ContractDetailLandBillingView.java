@@ -18,6 +18,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLPoolService;
@@ -26,8 +27,10 @@ import com.bpt.service.BLTransferService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -236,6 +239,38 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 					UI.getCurrent().addWindow(browseWindow);
 				});
 
+				if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_SELLER){
+					Ladingbill importBL = blMappingService.findParentByChildBL(elementData);
+					if(importBL!=null){
+						BLPool blpool = blPoolService.findByLadingbill(importBL);
+						if(blpool==null){
+							Button DADPBtn = new Button("DADP");
+							operationLayout.addComponent(DADPBtn);
+							DADPBtn.setStyleName("link");
+							DADPBtn.addClickListener(e -> {
+								BLPool newblpool = new BLPool();
+								newblpool.setLadingbill(importBL);
+								newblpool.setOperator(getCurrentUser());
+								newblpool.setStatus(ItemEnum.getInstance().BL_DA.getItem());
+								blPoolService.save(newblpool);
+								refresh(contract);
+							});
+							
+							Button LCBtn = new Button("LC");
+							operationLayout.addComponent(LCBtn);
+							LCBtn.setStyleName("link");
+							LCBtn.addClickListener(e -> {
+								BLPool newblpool = new BLPool();
+								newblpool.setLadingbill(importBL);
+								newblpool.setOperator(getCurrentUser());
+								newblpool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
+								blPoolService.save(newblpool);
+								refresh(contract);
+							});
+						}
+					}
+				}
+				
 				return operationLayout;
 			}
 		});
@@ -243,6 +278,9 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setVisibleColumns("blRef", "weight","blStatus", "issueDate", "loadingPort", "dischargePort", "Action");
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 
 	public void initDate(Contract contract){
 		this.contract = contract;

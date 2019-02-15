@@ -487,9 +487,13 @@ public class ResourceView extends CustomComponent implements BaseView {
 				Item obj = (Item) source.getItem(itemId);
 				String sellValue = (String) obj.getItemProperty("RMBSell").getValue();
 				
+
+				
 				if(obj.getItemProperty("SELLID")==null || obj.getItemProperty("SELLID").getValue()==null){
 					return null;
 				}
+				
+				BigDecimal blQty = (BigDecimal) obj.getItemProperty("EXPORT_QTY").getValue();
 				
 				String keyName = obj.getItemProperty("SELLID").getValue().toString();
 
@@ -499,10 +503,12 @@ public class ResourceView extends CustomComponent implements BaseView {
 				sellButton.addClickListener(e->{
 					ResouceRMBSellWindow window = context.getBean(ResouceRMBSellWindow.class);
 					UI.getCurrent().addWindow(window);
-					window.initData(keyName);
+					window.initData(keyName,blQty);
 					
 					window.addCloseListener(e2->{
-						sellButton.setCaption(reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString());
+						String value = reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString();
+						sellButton.setCaption(value);
+						obj.getItemProperty("RMBSell").setValue(value);
 					});
 				});
 							

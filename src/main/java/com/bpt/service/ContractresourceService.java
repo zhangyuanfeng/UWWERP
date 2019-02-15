@@ -2,6 +2,7 @@ package com.bpt.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -512,6 +513,102 @@ public class ContractresourceService {
 			}
 		}
 	}
+	
+	public void setLCDueDate() {
+		List<Contractresource> contractResourceList = contractresourceRepository.findAll();
+		for (Contractresource resource : contractResourceList) {
+			try {
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
+					.findByContractresource(resource);	
+			String paymentDueDatevalue = resource.getContract().getPaymentDueDate();
+			if (priceForcast != null && priceForcast.getLcDueDate()== null &&paymentDueDatevalue!=null&& paymentDueDatevalue.length()>2) {
+				Contract contract = resource.getContract();
+				String preName = paymentDueDatevalue.substring(0, 2);
+				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
+				if (preName.startsWith("DD")) {
+					// Determine the date，取准确日期
+					SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+					priceForcast.setLcDueDate(format.parse(lastName));
+				}else if (lastName.equals("")||!NumberUtils.isIntegerNumber(lastName)) {
+					
+				} else if (preName.startsWith("LD")) {
+					// after B/L Issue，取最早提单事件日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Contract，取合同签订日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getContractDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						priceForcast.setLcDueDate(lastTime.getTime());
+					}
+				}else if (preName.startsWith("BD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// days before Laycan Start
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0 && resource.getLaycanStartDate()!=null) {
+						Calendar date = Calendar.getInstance();
+						date.setTime(resource.getLaycanStartDate());
+						date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
+						priceForcast.setLcDueDate(date.getTime());
+					}
+				} else if (preName.startsWith("SD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Vessel Pass SG，取经过新加坡的船移动事件后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				} else if (preName.startsWith("DC")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Custom Declaration，取报关事件后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				}
+				
+				contractResourcePriceForcastRepository.save(priceForcast);
+			}
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+	}
 
 	public void resourceBalance() {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
@@ -537,6 +634,89 @@ public class ContractresourceService {
 				priceForcast.setPricecenterFinal(new BigDecimal("0"));
 				priceForcast.setQuantity(resource.getQuantity());
 				priceForcast.setFreightUnitPrice(new BigDecimal("0"));
+			}
+			
+			Contract contract = resource.getContract();
+			String paymentDueDatevalue = resource.getContract().getPaymentDueDate();
+			
+			if(priceForcast.getLcDueDate()== null&&paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
+				String preName = paymentDueDatevalue.substring(0, 2);
+				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
+				if (preName.startsWith("DD")) {
+					// Determine the date，取准确日期
+					SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+					priceForcast.setLcDueDate(format.parse(lastName));
+				}else if (lastName.equals("")||!NumberUtils.isIntegerNumber(lastName)) {
+					
+				} else if (preName.startsWith("LD")) {
+					// after B/L Issue，取最早提单事件日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Contract，取合同签订日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getContractDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						priceForcast.setLcDueDate(lastTime.getTime());
+					}
+				}else if (preName.startsWith("BD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// days before Laycan Start
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0 && resource.getLaycanStartDate()!=null) {
+						Calendar date = Calendar.getInstance();
+						date.setTime(resource.getLaycanStartDate());
+						date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
+						priceForcast.setLcDueDate(date.getTime());
+					}
+				} else if (preName.startsWith("SD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Vessel Pass SG，取经过新加坡的船移动事件后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				} else if (preName.startsWith("DC")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Custom Declaration，取报关事件后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
+						List<ContractShipmentEvent> events = contractShipmentEventService
+								.findByContractAndEventIdOrderByEventTime(contract, eventType);
+						if (events.size() != 0) {
+							ContractShipmentEvent event = events.get(0);
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(event.getEventTime());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							priceForcast.setLcDueDate(lastTime.getTime());
+						}
+					}
+				}
 			}
 
 			List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);

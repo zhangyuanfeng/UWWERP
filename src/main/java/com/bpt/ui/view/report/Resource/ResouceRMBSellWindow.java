@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report.Resource;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -16,6 +17,7 @@ import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
@@ -33,6 +35,10 @@ public class ResouceRMBSellWindow extends Window{
 	private BeanItemContainer<ReportComment> saleRecordContainer;
 	
 	private String keyName;
+	
+	private BigDecimal blQty;
+	
+	private Label balanceQty;
 	
 	@Autowired
 	private ApplicationContext context;
@@ -128,6 +134,10 @@ public class ResouceRMBSellWindow extends Window{
 		table.setVisibleColumns("keyComment","keyDate","keyVaule","keyAmount","action");
 		
 		main.addComponent(table);
+		
+		balanceQty = new Label();
+		balanceQty.addStyleName("erp-control-label");
+		main.addComponent(balanceQty);
 				
 		VerticalLayout btnLayout = new VerticalLayout();
 		btnLayout.setWidth("100%");
@@ -143,13 +153,21 @@ public class ResouceRMBSellWindow extends Window{
 		main.addComponents(btnLayout);
 	}
 	
-	public void initData(String keyName){
+	public void initData(String keyName,BigDecimal blQty){
 		this.keyName = keyName;
+		this.blQty = blQty;
 		
 		saleRecordContainer.removeAllItems();
 		
 		List<ReportComment> reportList = reportCommentService.findByReportNameAndKeyName("Resource Report", keyName);
 		saleRecordContainer.addAll(reportList);
+		
+		BigDecimal sellQty = reportCommentService.findSumKeyAmountByReportNameAndKeyName("Resource Report", keyName);
+		if(sellQty==null){
+			sellQty = new BigDecimal("0");
+		}
+		balanceQty.setValue("Balance Qty:"+blQty.subtract(sellQty).setScale(0,BigDecimal.ROUND_HALF_UP));
+		
 	}
 	
 	public void refresh(){
@@ -157,5 +175,11 @@ public class ResouceRMBSellWindow extends Window{
 		
 		List<ReportComment> reportList = reportCommentService.findByReportNameAndKeyName("Resource Report", keyName);
 		saleRecordContainer.addAll(reportList);
+		
+		BigDecimal sellQty = reportCommentService.findSumKeyAmountByReportNameAndKeyName("Resource Report", keyName);
+		if(sellQty==null){
+			sellQty = new BigDecimal("0");
+		}
+		balanceQty.setValue("Balance Qty:"+blQty.subtract(sellQty).setScale(0,BigDecimal.ROUND_HALF_UP));
 	}
 }

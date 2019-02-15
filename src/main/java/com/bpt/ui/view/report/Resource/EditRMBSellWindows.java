@@ -2,6 +2,7 @@ package com.bpt.ui.view.report.Resource;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.List;
 
 import javax.annotation.PostConstruct;
 
@@ -9,9 +10,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ReportComment;
+import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.TradeRecord;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportCommentService;
+import com.bpt.service.ResourceComponentService;
+import com.bpt.service.TradeRecordService;
 import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -32,6 +43,15 @@ public class EditRMBSellWindows extends Window{
 	
 	@Autowired
 	private ReportCommentService reportCommentService;
+	
+	@Autowired
+	private TradeRecordService tradeRecordService;
+	
+	@Autowired
+	private ContractresourceService contractresourceService;
+	
+	@Autowired
+	private ResourceComponentService resourceCompentService;
 	
 	//Buyer Name
 	private TextField keyCommentValue;
@@ -79,7 +99,6 @@ public class EditRMBSellWindows extends Window{
 		gridLayout.addComponent(keyComment,0,0);
 		keyCommentValue = new TextField();
 		keyCommentValue.addStyleName("erp-form-control");
-		keyCommentValue.setRequired(true);
 		keyCommentValue.setRequiredError("Buyer Name can not be null.");
 		gridLayout.addComponent(keyCommentValue,1,0);
 		
@@ -88,7 +107,6 @@ public class EditRMBSellWindows extends Window{
 		gridLayout.addComponent(keyDate,0,1);
 		keyDateValue = new DateField();
 		keyDateValue.addStyleName("erp-form-control");
-		keyDateValue.setRequired(true);
 		keyDateValue.setRequiredError("Trade Date not be null.");
 		keyDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(keyDateValue,1,1);
@@ -116,6 +134,17 @@ public class EditRMBSellWindows extends Window{
 		gridLayout.addComponent(keyAmountValue,1,3);
 		
 		VerticalLayout btnLayout = new VerticalLayout();
+
+		Button btnAdd = new Button("Add TradeRecord");
+		btnAdd.setWidth("100px");
+		btnAdd.addStyleName("erp-btn erp-primary");
+		btnLayout.addComponent(btnAdd);
+		btnLayout.setComponentAlignment(btnAdd, Alignment.MIDDLE_CENTER);
+		btnAdd.addStyleName("crm-btn crm-dark");
+		btnAdd.addClickListener(e -> {
+			sendToTrade();
+		});
+		
 		btnLayout.setWidth("100%");
 		Button btnClose = new Button(StringConstants.SAVE);
 		btnClose.setWidth("100px");
@@ -153,10 +182,45 @@ public class EditRMBSellWindows extends Window{
 		}
 	}
 	
-	public void save(){
-		try{
-			keyCommentValue.validate();		
-			keyDateValue.validate();			
+	private void sendToTrade(){
+		if (reportComment.getKeyDate()==null) {
+			//提示交易日期必填
+			NotificationUtil.error("Trade Date cannot be null");
+			return;
+		}
+		
+		Contractresource cr = contractresourceService.findById(new Integer(reportComment.getKeyName()));
+		
+		if(cr == null){
+			//提示找不到资源
+			NotificationUtil.error("Resource cannot be null");
+			return;
+		}
+		
+		TradeRecord tradeRecord = new TradeRecord();
+		tradeRecord.setTradeType(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem());
+		tradeRecord.setCommodityId(cr.getCommodityId());
+		tradeRecord.setTradeDate(reportComment.getKeyDate());
+		tradeRecord.setPrice(new BigDecimal(keyValueValue.getValue()));
+		tradeRecord.setQty(keyAmountValue.getValue());
+		tradeRecord.setComment(keyCommentValue.getValue());
+		
+		PriceIndex priceIndex = new PriceIndex();
+		priceIndex.setId(ItemConstants.PRICE_INDEX_FE);
+		List<ResourceComponent> feComponets = resourceCompentService.findByContractresourceAndPriceIndex(cr, priceIndex);
+		for(ResourceComponent componet:feComponets){
+			if(componet.getComponentValueStage().contains("Load")){
+				tradeRecord.setFe(componet.getValue().toString());
+				break;
+			}
+		}
+		
+		tradeRecordService.save(tradeRecord);
+		
+	}
+	
+	private void save(){
+		try{		
 			keyValueValue.validate();			
 			keyAmountValue.validate();
 		} catch (InvalidValueException invalidValueException) {

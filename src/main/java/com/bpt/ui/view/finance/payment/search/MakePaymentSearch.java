@@ -13,7 +13,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.MakePaymentSearchService;
 import com.bpt.ui.component.ErpPagedFilterTable;
-import com.bpt.ui.view.finance.payment.PayMentView;
+import com.bpt.ui.view.finance.payment.MakePaymentView;
 import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.StringConstants;
@@ -51,7 +51,7 @@ public class MakePaymentSearch extends CustomComponent {
 	@Autowired
 	private ApplicationContext context;
 
-	public MakePaymentSearch(PayMentView paymentView) {
+	public MakePaymentSearch(MakePaymentView paymentView) {
 	}
 
 	public MakePaymentRequest getMakePaymentRequest() {

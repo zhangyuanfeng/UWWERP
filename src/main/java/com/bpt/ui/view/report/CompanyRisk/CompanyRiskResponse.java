@@ -223,11 +223,10 @@ public class CompanyRiskResponse {
 	}
 
 	public Integer getLcdiff() {
-		if(lcDueDate!=null && lcDueDate.startsWith("DD")&&lcIssueDate!=null){
-			String lcDue = lcDueDate.substring(2, lcDueDate.length()).trim();
+		if(lcDueDate!=null&&lcIssueDate!=null){
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 			try {
-				Date lcDueIssueDate = dateFormat.parse(lcDue);
+				Date lcDueIssueDate = dateFormat.parse(lcDueDate);
 				long diff = lcIssueDate.getTime() - lcDueIssueDate.getTime();
 				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
 			} catch (ParseException e) {
@@ -246,38 +245,7 @@ public class CompanyRiskResponse {
 
 	public String getLcDueDate() {
 		if(lcDueDate!=null){
-			String preName = lcDueDate.substring(0, 2);
-			String lastName = lcDueDate.substring(2, lcDueDate.length()).trim();
-			String txt = "";
-			if (preName.startsWith("LD")) {
-				// after B/L Issue，取最早提单事件日期后几天
-				if (!lastName.equals("")) {
-					txt = lastName+ " days after BL Date";
-				}
-			} else if (preName.startsWith("CD")) {
-				// after Contract，取合同签订日期后几天
-				if (!lastName.equals("")) {
-					txt = lastName+ " days after Contract Sign Date";
-				}
-			} else if (preName.startsWith("DD")) {
-				txt = lastName;
-			} else if (preName.startsWith("BD")) {
-				// days before Laycan Start
-				if (!lastName.equals("")) {
-					txt = lastName+ " days before Laycan Start";
-				}
-			} else if (preName.startsWith("SD")) {
-				// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-				if (!lastName.equals("")) {
-					txt = lastName+ " days after Vessel Pass SG";
-				}
-			} else if (preName.startsWith("DC")) {
-				// after Custom Declaration，取报关事件后几天
-				if (!lastName.equals("")) {
-					txt = lastName+ " days after Custom Declaration Date";
-				}
-			}
-			return txt;
+			return lcDueDate;
 		}else{
 			return "Unfilled";
 		}

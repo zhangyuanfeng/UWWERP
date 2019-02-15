@@ -19,8 +19,8 @@ import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = PayMentView.PAYMENT_VIEW)
-public class PayMentView extends CustomComponent implements BaseView {
+@SpringView(name = MakePaymentView.PAYMENT_VIEW)
+public class MakePaymentView extends CustomComponent implements BaseView {
 	public final static String PAYMENT_VIEW = "payMentView";
 
 	@Autowired
@@ -48,7 +48,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(tabSheet);
 
 
-		makePaymentSearch = context.getBean(MakePaymentSearch.class,PayMentView.this);
+		makePaymentSearch = context.getBean(MakePaymentSearch.class,MakePaymentView.this);
 		tabSheet.addTab(makePaymentSearch, StringConstants.Make_Payment);
 		
 

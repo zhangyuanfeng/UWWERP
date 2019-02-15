@@ -31,6 +31,10 @@ public class ReportCommentService {
 
 	}
 	
+	public BigDecimal findSumKeyAmountByReportNameAndKeyName(String reportName,String keyName){
+		return reportCommentRepository.findSumKeyAmountByReportNameAndKeyName(reportName, keyName);
+	}
+	
 	public BigDecimal findAvgValueByReportNameAndKeyName(String reportName,String keyName){
 		BigDecimal avg = new BigDecimal("0");
 		BigDecimal totalPrice = new BigDecimal("0");

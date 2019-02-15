@@ -4,8 +4,8 @@ regard_c.company_code regards, cr.ship ship,
 case when c.role_id = 1 then '进口' else '出口' end AS role,
 offer_c.company_code AS offerParty, c.offer_confirmation_date offerDate,
 contract_c.company_name company ,contract_c.company_address companyAddr, c.contract_sign_deadline signDueDate, c.signed_date signDate,
-lc_c.company_code lcParty, case when c.role_id = 2 then c.payment_due_date end lcDueDate, case when c.role_id = 2 then lc_issue.lc_issue_date end lcIssueDate, 0 lcdiff,
-payment_c.company_code paymentParty, invoice.remain, invoice.`STATUS` invoiceStatus, invoice.paydate,invoice.payment_due_date payDueDate,
+lc_c.company_code lcParty, case when c.role_id = 2 then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') end lcDueDate, case when c.role_id = 2 then lc_issue.lc_issue_date end lcIssueDate, 0 lcdiff,
+payment_c.company_code paymentParty, invoice.remain, invoice.`STATUS` invoiceStatus, invoice.paydate,invoice.payment_due_date paymentDueDate,
 case when obl.contractresource_id is null then '否' else '是' end obl
 FROM
 contract c
@@ -15,6 +15,7 @@ LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
 LEFT JOIN company offer_c on offer_c.id = c.offer_counterparty_id
 LEFT JOIN company contract_c on contract_c.id = c.counterparty_id
 LEFT JOIN company lc_c on lc_c.id = c.ship_counterparty_id
+LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
 LEFT JOIN (
 select cr.id, MAX(lc.lc_date) lc_issue_date from letterofcredit lc
 LEFT JOIN lc_resource_mapping lrm on lrm.lc_id = lc.id

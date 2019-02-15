@@ -138,6 +138,10 @@ public class ArrivalNoticeService {
 
 		return responseList;
 	}
+	
+	public void delete(Integer id){
+		arrivalNoticeRepository.delete(id);
+	}
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());

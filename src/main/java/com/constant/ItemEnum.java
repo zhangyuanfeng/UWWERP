@@ -42,8 +42,8 @@ public class ItemEnum {
 
 	// BL Status
 	public Content BL_READY_FOR_COLLECTION = new Content("Ready For Collection", "BL Status");
-	public Content BL_DA = new Content("DA", "BL Status");
-	public Content BL_DP = new Content("DP", "BL Status");
+	public Content BL_DA = new Content("DA/DP", "BL Status");
+	public Content BL_LC = new Content("LC", "BL Status");
 	public Content BL_RECEIVED = new Content("Received", "BL Status");
 	public Content BL_PENDING_APPROVAL = new Content("Pending Approval", "BL Status");
 	public Content BL_IN_TRANSIT = new Content("InTransit", "BL Status");

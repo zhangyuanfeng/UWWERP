@@ -244,7 +244,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(testValue);
 		testValue.addClickListener(e->{
 			try {
-				contractresourceService.testMktDate();
+				contractresourceService.setLCDueDate();
 				//contractService.deliverdContract();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block
