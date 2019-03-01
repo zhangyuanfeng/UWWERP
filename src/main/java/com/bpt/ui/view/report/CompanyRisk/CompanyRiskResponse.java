@@ -53,6 +53,10 @@ public class CompanyRiskResponse {
 	
 	private Integer lcdiff;
 	
+	private Integer signdiff;
+	
+	private String invoiceRef;
+	
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -255,6 +259,28 @@ public class CompanyRiskResponse {
 	public void setPaymentDueDate(String paymentDueDate) {
 		this.paymentDueDate = paymentDueDate;
 	}
+
+	public Integer getSigndiff() {
+		if(signDueDate!=null&&signDate!=null){
+			long diff = signDate.getTime() - signDueDate.getTime();
+			return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
+		}else{
+			return null;
+		}
+	}
+
+	public void setSigndiff(Integer signdiff) {
+		this.signdiff = signdiff;
+	}
+
+	public String getInvoiceRef() {
+		return invoiceRef;
+	}
+
+	public void setInvoiceRef(String invoiceRef) {
+		this.invoiceRef = invoiceRef;
+	}
+	
 	
 	
 	

@@ -9,6 +9,7 @@ import com.bpt.ui.view.derivative.derivativeTransaction.DerivativeTransactionMan
 import com.bpt.ui.view.derivative.teamPorfit.DerivativeTeamProfitView;
 import com.bpt.ui.view.derivative.trust.DerivativeTrustView;
 import com.bpt.ui.view.report.CompanyRisk.CompanyRiskReportView;
+import com.bpt.ui.view.report.CompanyRisk.CompanyTraderReportView;
 import com.bpt.ui.view.report.ContractExecute.ContractExecuteView;
 import com.bpt.ui.view.report.FinalCostImport.FianlCostExportView;
 import com.bpt.ui.view.report.FinalCostImport.FianlCostImportView;
@@ -33,7 +34,8 @@ public enum DerivativeType {
 	TeamProfit_View("TeamProfitReport", DerivativeTeamProfitView.DERIVATIVE_TRUST_VIEW, "团队损益表"),
 	FinalCost_View("FinalCostReport", FianlCostImportView.FianlCost_Import_VIEW , "进口尾款表"),
 	FinalCostExport_View("FinalCostExportReport", FianlCostExportView.FianlCost_Export_VIEW , "出口尾款表"),
-	CompanyRiskReport_View("Company Risk Report", CompanyRiskReportView.CompanyRiskReportView , "客户往来表");
+	CompanyRiskReport_View("Company Risk Report", CompanyRiskReportView.CompanyRiskReportView , "客户往来表"),
+	CompanyTraderReport_View("Company Trader Report", CompanyTraderReportView.CompanyTraderReportView , "客户信息表");
 	/**
 	 * 模块
 	 */

@@ -162,6 +162,7 @@ public class LogView extends CustomComponent {
 		// 合同
 		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("ContractConfirm",
 				"Contract", contract.getId().toString()));
+		
 		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
 				"RGLContractConfirm", "Contract", contract.getId().toString()));
 

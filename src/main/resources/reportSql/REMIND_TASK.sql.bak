@@ -1,4 +1,4 @@
-SELECT c.id,
+SELECT distinct c.id,
 	c.contract_id as contractRef,
 	company_team.team_name as profitTeam,
 	cr.resourceRef,

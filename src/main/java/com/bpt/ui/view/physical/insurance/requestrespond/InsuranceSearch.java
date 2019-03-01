@@ -107,7 +107,9 @@ public class InsuranceSearch extends CustomComponent {
 		pagedFilterTable = buildPagedFilterTable();
 		pagedFilterTable.setSizeFull();
 		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		
 		mainLayout.addComponent(buildActionLayout());
 
 		setSizeFull();
@@ -169,7 +171,8 @@ public class InsuranceSearch extends CustomComponent {
 		insuranceRespondContainer = new BeanItemContainer<InsuranceRespond>(InsuranceRespond.class);
 		filterTable.setContainerDataSource(insuranceRespondContainer);
 
-		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("resourceRef", StringConstants.Contract);
+		filterTable.setColumnHeader("resource", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("preInsurance", StringConstants.PreInsurance);
 		filterTable.setColumnHeader("status", StringConstants.STATUS);
 		filterTable.setColumnHeader("insuranceOver", StringConstants.Insurance_Coverage);
@@ -206,9 +209,9 @@ public class InsuranceSearch extends CustomComponent {
 			}
 		});
 
-		filterTable.setVisibleColumns("resourceRef", "preInsurance","status", "insuranceOver", "userName", "shipName",
+		filterTable.setVisibleColumns("resourceRef","resource",  "preInsurance","status", "insuranceOver", "userName", "shipName",
 				"traderTerms", "counteryParty", "issueDate", "insuranceRef", "insuranceRatio", "insuranceFee", "amount",
-				"payDate", "compensateRecord", "action");
+				"payDate", "compensateRecord","action");
 
 	
 		return filterTable;

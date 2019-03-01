@@ -1,9 +1,17 @@
 package com.bpt.ui.view.physical.insurance;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -16,20 +24,34 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FileTemplateService;
+import com.bpt.service.FtpService;
 import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
+import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -40,8 +62,15 @@ import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.Upload.SucceededEvent;
+import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.ComboBox;
@@ -49,8 +78,11 @@ import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.OptionGroup;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.TextField;
+import com.vaadin.v7.ui.Upload;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -59,20 +91,22 @@ import com.vaadin.ui.Window;
 @Component
 @Scope("prototype")
 public class EditInsuranceMainWindow extends Window {
-	private TextField insuranceRefValue;
-	private ComboBox resourceValue;
-	private BeanItemContainer<Contractresource> resourceContainer;
+	private Label insuranceRefValue;
+	private Label resourceValue;
 	private DateField issueDateValue;
 	private ErpComboBox companyValue;
-	private ComboBox resourceCostValue;
-	private BeanItemContainer<ContractCostVo> resourceCostContainer;
-	private TextField ratioValue;
+	private ErpComboBox counterpartyValue;
 	private TextField feeValue;
 	private DateField paymentDateValue;
 	private ComboBox statusValue;
 	private Button submit;
 
-	private ComboBox searchBOx;
+	// 上传
+	private Upload upload;
+	// 接收器
+	private FtpFileReceiver receiver;
+	
+	
 	@Autowired
 	private InsuranceService insuranceService;
 	@Autowired
@@ -80,19 +114,27 @@ public class EditInsuranceMainWindow extends Window {
 	@Autowired
 	private CompanyService companyService;
 	@Autowired
-	private ContractresourceService contractresourceService;
-	@Autowired
-	private ContractCostService contractCostService;
+	private FtpService ftpService;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
-	private ContractService contractService;
+	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;	
+	@Autowired
+	private ContractCostService contractCostService;
+	
 	private BeanItemContainer<Contract> contractContainer;
 
-	private Contract contract;
-	private Contract contractt;
-
 	private Insurance insurance;
+	
+	private ContractShipmentEvent shipmentEvent;
+	
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	@PostConstruct
 	public void init() {
@@ -101,25 +143,40 @@ public class EditInsuranceMainWindow extends Window {
 	}
 
 	public void initUI() {
-		setWidth("400px");
+		setWidth("850px");
 		setCaption(StringConstants.ADD_INSURANCE);
 		center();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// 查询合同布局
-		HorizontalLayout searchLayout = buildSearch();
-		mainLayout.addComponent(searchLayout);
+
+		// 水平布局
+		HorizontalLayout contentLayout = new HorizontalLayout();
+		mainLayout.addComponent(contentLayout);
+		
+		// 左边表单布局
+		VerticalLayout leftLayout = new VerticalLayout();
+		contentLayout.addComponent(leftLayout);
+
 
 		// 表单布局
 		GridLayout gridLayout = buildGrid();
 		gridLayout.setSpacing(true);
+		
+		leftLayout.addComponents(gridLayout);
+		
+		// 右边的上传文件文件布局
+		VerticalLayout rightlayout = buildRightLayout();
+		// 添加左、右布局
+
+		contentLayout.addComponent(rightlayout);
+		
 
 		// 提交
 		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 
-		mainLayout.addComponents(gridLayout, submit);
+		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
@@ -131,22 +188,13 @@ public class EditInsuranceMainWindow extends Window {
 
 	public GridLayout buildGrid() {
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 9);
+		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.setWidth("100%");
-		Label insuranceRef = new Label(StringConstants.INSURANCE_REF);
-		insuranceRefValue = new TextField();
-		insuranceRefValue.setRequired(true);
-		insuranceRefValue.setRequiredError("Insurance Ref. can not be null.");
-		insuranceRefValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 1-50 characters.", 0, 250, false));
+		Label insuranceRef = new Label(StringConstants.Insurance_Ref);
+		insuranceRefValue = new Label();
 
 		Label resource = new Label(StringConstants.RESOURCE_REF);
-		resourceValue = new ComboBox();
-		resourceContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
-		resourceValue.setContainerDataSource(resourceContainer);
-		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		resourceValue.setItemCaptionPropertyId("resourceRef");
-		resourceValue.setNullSelectionAllowed(false);
+		resourceValue = new Label();
 
 		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateValue = new DateField();
@@ -157,32 +205,19 @@ public class EditInsuranceMainWindow extends Window {
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
-
-		Label resourceCost = new Label(StringConstants.Resource_Cost);
-		resourceCostValue = new ComboBox();
-		resourceCostContainer = new BeanItemContainer<ContractCostVo>(ContractCostVo.class);
-		resourceCostValue.setContainerDataSource(resourceCostContainer);
-		resourceCostValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		resourceCostValue.setItemCaptionPropertyId("desc");
-		resourceCostValue.setNullSelectionAllowed(false);
-
-		Label ratio = new Label(StringConstants.Ratio);
-
-		HorizontalLayout ratioLayout = new HorizontalLayout();
-		ratioValue = new TextField();
-		ratioValue.setValue("0.019");
-		ratioLayout.addComponent(ratioValue);
-		ratioValue.setRequired(true);
-		ratioValue.setRequiredError("Ratio can not be null.");
-		ratioValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a BigDecimal and has 1-3 decimal places."));
-		Label symbol = new Label("%");
-		ratioLayout.addComponent(symbol);
-		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
-
+		//Insurance Company Default AS SWISSRE
+		Company swissRe = companyService.findByCode("SwissRe");
+		companyValue.setValue(swissRe);
+		
+		Label counterparty = new Label(StringConstants.COUNTER_PARTY);
+		counterpartyValue = new ErpComboBox();
+		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
+		counterpartyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
+		counterpartyValue.setContainerDataSource(counterpartyContainer);
+		counterpartyValue.setNullSelectionAllowed(false);
+		
 		Label fee = new Label(StringConstants.Fee);
 		feeValue = new TextField();
-		feeValue.setEnabled(false);
 
 		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateValue = new DateField();
@@ -207,133 +242,180 @@ public class EditInsuranceMainWindow extends Window {
 		gridLayout.addComponent(issueDateValue, 1, 2);
 		gridLayout.addComponent(company, 0, 3);
 		gridLayout.addComponent(companyValue, 1, 3);
-		gridLayout.addComponent(resourceCost, 0, 4);
-		gridLayout.addComponent(resourceCostValue, 1, 4);
-		gridLayout.addComponent(ratio, 0, 5);
-		gridLayout.addComponent(ratioLayout, 1, 5);
-		gridLayout.addComponent(fee, 0, 6);
-		gridLayout.addComponent(feeValue, 1, 6);
-		gridLayout.addComponent(paymentDate, 0, 7);
-		gridLayout.addComponent(paymentDateValue, 1, 7);
-		gridLayout.addComponent(status, 0, 8);
-		gridLayout.addComponent(statusValue, 1, 8);
+		gridLayout.addComponent(counterparty,0,4);
+		gridLayout.addComponent(counterpartyValue, 1, 4);
+		gridLayout.addComponent(fee, 0, 5);
+		gridLayout.addComponent(feeValue, 1, 5);
+		gridLayout.addComponent(paymentDate, 0, 6);
+		gridLayout.addComponent(paymentDateValue, 1, 6);
+		gridLayout.addComponent(status, 0, 7);
+		gridLayout.addComponent(statusValue, 1, 7);
+		
 		return gridLayout;
-
 	}
 
-	public HorizontalLayout buildSearch() {
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		Label contractLabel = new Label(StringConstants.CONTRACT_REFERENCE);
-		searchBOx = new ComboBox();
-		// 查询出口合同
-		Item roleId = new Item();
-		roleId.setId(2);
-		List<Contract> contractList = contractService.findByRoleId(roleId);
-		contractContainer = new BeanItemContainer<Contract>(Contract.class);
-		contractContainer.addAll(contractList);
-		searchBOx.setContainerDataSource(contractContainer);
-		searchBOx.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		searchBOx.setItemCaptionPropertyId("contractId");
-		Button searchBtn = new Button("Search");
-		searchBtn.setVisible(false);
-		searchBtn.addStyleName("erp-btn erp-primary");
-		btnLayout.addComponents(contractLabel, searchBOx, searchBtn);
-		return btnLayout;
+	private VerticalLayout buildRightLayout() {
+		VerticalLayout rightlayout = new VerticalLayout();
+		rightlayout.setSpacing(true);
 
+		Label name = new Label(StringConstants.Attachment_upload);
+
+		receiver = new FtpFileReceiver();
+
+		// 点击上传
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		/**
+		 * 文件表格展示
+		 */
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(7);
+		table.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.setWidth("100%");
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+
+				TextField descriptiontxt = new TextField();
+
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+
+				descriptiontxt.addValueChangeListener(e -> {
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+
+				});
+				return descriptiontxt;
+			}
+		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
+						}
+
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
+				deleteBtn.addClickListener(e -> {
+					deleteFile(contractEventFile);
+				});
+				
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				if (contractEventFile.getFileName().endsWith(".eml")) {
+					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
+					operationLayout.addComponent(filePreviewBtn);
+					filePreviewBtn.addClickListener((e) -> {
+						UI.getCurrent().addWindow(context.getBean(FilePreviewWindow.class, contractEventFile));
+					});
+				}
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		rightlayout.addComponents(name, upload, table);
+
+		return rightlayout;
 	}
 
 	public void initEvent() {
-		insuranceRefValue.addValueChangeListener(e -> {
-			try {
-				insuranceRefValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				insuranceRefValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
-		resourceCostValue.addValueChangeListener(e -> {
-			feeValue.setValue(calculateFee());
-		});
-
-		ratioValue.addValueChangeListener(e -> {
-			try {
-				String str = ratioValue.getValue();
-				String newStr = ratioValue.getValue().trim().replaceAll(",", "");
-				
-				if(!str.equals(newStr)){
-					ratioValue.setValue(newStr);
-					return;
-				}
-				ratioValue.validate();
-
-				if (new BigDecimal(ratioValue.getValue()).compareTo(new BigDecimal(0)) <= 0) {
-					submit.setEnabled(false);
-					return;
-				}
-
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				ratioValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-
-			feeValue.setValue(calculateFee());
-		});
-
-		// 当合同改变时，资源也改变
-		searchBOx.addValueChangeListener(e -> {
-			contractt = (Contract) searchBOx.getValue();
-			resourceContainer.removeAllItems();
-			resourceContainer.addAll(contractresourceService.findByContract(contract));
-		});
-
-		// 当资源改变时，cost改变
-		resourceValue.addValueChangeListener(e -> {
-			List<ContractCostVo> contractCostVoList = new ArrayList<ContractCostVo>();
-
-			ItemGroup costTypeGroup = new ItemGroup();
-			costTypeGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
-			List<ContractCost> contractCostList = contractCostService.findByContractAndCostTypeItemGroup(contractt,
-					costTypeGroup);
-			if (!ObjectUtils.isEmpty(contractCostList)) {
-				for (ContractCost tmp : contractCostList) {
-					contractCostVoList.add(new ContractCostVo(tmp));
-				}
-			}
-
-			resourceCostContainer.removeAllItems();
-			resourceCostContainer.addAll(contractCostVoList);
-
-		});
 
 		submit.addClickListener(e -> {
-
 			if (!submitBefore()) {
 				return;
 			}
-			// P1703152
+			
 			insurance.setUpdateBy(getCurrentUser());
 			insurance.setUpdateTime(new Date());
-
 			insurance.setInsuranceRef(insuranceRefValue.getValue());
-			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
 			insurance.setCompany((Company) companyValue.getValue());
-			if (resourceCostValue.getValue() != null) {
-				ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-				insurance.setInsuranceCost(cost.getEntity());
-			}
-			insurance.setRatio(ratioValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(ratioValue.getValue()));
-			insurance.setFee(feeValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(feeValue.getValue()));
+			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());
 			insurance.setStatus((Item) statusValue.getValue());
-
-			insuranceService.save(insurance);
+		
+			insurance = insuranceService.save(insurance);
+			
+			ContractInvoice invoice = insurance.getInvoice();
+			
+			if(invoice!=null){
+				invoice.setCounterpartyId((Company) counterpartyValue.getValue());
+				contractInvoiceService.save(invoice);
+			}
+			
+			ContractCost cost = insurance.getInsuranceCost();
+			if(cost!=null){
+				cost.setCompany((Company) counterpartyValue.getValue());
+				contractCostService.save(cost);
+			}
+			
 			submitAfter();
+		});
+		
+		upload.addSucceededListener(new SucceededListener() {
+
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Invoice");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setContractShipmentEvent(shipmentEvent);
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						contractEventFileList.add(contractEventFile);
+						contractEventFileContainer.removeAllItems();
+						contractEventFileContainer.addAll(contractEventFileList);
+						
+						contractEventFileService.save(contractEventFile);
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+						return;
+					}
+					
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+			}
 		});
 	}
 
@@ -341,63 +423,50 @@ public class EditInsuranceMainWindow extends Window {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	private String calculateFee() {
-		String fee_s = "0";
-
-		if (resourceCostValue.getValue() != null) {
-			ContractCostVo cost = (ContractCostVo) resourceCostValue.getValue();
-			BigDecimal amount_bd = new BigDecimal(0);
-			if (cost.getEntity().getAmount().compareTo(new BigDecimal(0)) > 0) {
-				amount_bd =cost.getEntity().getAmount();
-			} else {
-				return "0";
-			}
-
-			BigDecimal ratio_bd = new BigDecimal(0);
-			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {
-				ratio_bd = new BigDecimal(ratioValue.getValue());
-			} else {
-				return "0";
-			}
-
-			// Cost Amount * ratio% * 1.1
-			fee_s = amount_bd.multiply(ratio_bd).multiply(new BigDecimal(1.1))
-					.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).toString();
+	private void deleteFile(ContractEventFile contractEventFile) {
+		// 删除
+		try {
+			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
+			contractEventFileList.remove(contractEventFile);
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+			
+			contractEventFileService.delete(contractEventFile);
+			
+		} catch (Exception e) {
+			NotificationUtil.error(e.getMessage());
 		}
-
-		return fee_s;
 	}
 
 	public void initEditData(Insurance insurance, Contract contract) {
 		this.insurance = insurance;
-		this.contract = contract;
-
-		searchBOx.setValue(contract);
-
-		resourceContainer.removeAllItems();
-		resourceContainer.addAll(contractresourceService.findByContract(contract));
-
-		List<ContractCostVo> contractCostVoList = new ArrayList<ContractCostVo>();
-
-		ItemGroup costTypeGroup = new ItemGroup();
-		costTypeGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
-		List<ContractCost> contractCostList = contractCostService.findByContractAndCostTypeItemGroup(contract,
-				costTypeGroup);
-		if (!ObjectUtils.isEmpty(contractCostList)) {
-			for (ContractCost tmp : contractCostList) {
-				contractCostVoList.add(new ContractCostVo(tmp));
-			}
+		
+		String eventName = "Invoice " + insurance.getInvoice().getInvoiceRef() + " File Upload";
+		shipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(insurance.getResource(), eventName);
+		
+		if(shipmentEvent==null){
+			shipmentEvent = new ContractShipmentEvent();
+			shipmentEvent.setContract(contract);
+			Item docGenerate = new Item();
+			docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+			shipmentEvent.setEventId(docGenerate);
+			shipmentEvent.setEventName(eventName);
+			shipmentEvent.setEventTime(new Date());
 		}
-
-		resourceCostContainer.removeAllItems();
-		resourceCostContainer.addAll(contractCostVoList);
-
+		
+		contractEventFileList = contractEventFileService.findByContractShipmentEvent(shipmentEvent);
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		
 		insuranceRefValue.setValue(insurance.getInsuranceRef());
-		resourceValue.setValue(insurance.getResource());
+		
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
-		resourceCostValue.setValue(new ContractCostVo(insurance.getInsuranceCost()));
-		ratioValue.setValue(insurance.getRatio().toString());
+		if(insurance.getInvoice()!=null){
+			counterpartyValue.setValue(insurance.getInvoice().getCounterpartyId());
+		}
+		resourceValue.setValue(insurance.getResource().getResourceRef());
 		feeValue.setValue(insurance.getFee().toString());
 		paymentDateValue.setValue(insurance.getPaymentDate());
 		statusValue.setValue(insurance.getStatus());

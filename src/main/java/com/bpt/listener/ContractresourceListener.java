@@ -5,7 +5,6 @@ import javax.persistence.PostLoad;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.bpt.entity.Contractresource;
 import com.bpt.repository.ContractresourceRepository;
-import com.bpt.repositorySHARE.CommodityRepository;
 
 public class ContractresourceListener {
 

@@ -16,7 +16,7 @@ public interface CommodityMarketValueRepository extends CrudRepository<Commodity
 
 	public CommodityMarketValue findById(Integer id);
 	
-	public CommodityMarketValue findByCommodityId(Integer commodity);
+	public List<CommodityMarketValue> findByCommodityId(Integer commodity);
 
 	public List<CommodityMarketValue> findAll();
 	

@@ -1684,8 +1684,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						}
 						// 将值取出放入invoiceDetail对象中
 						paymentDetail.setAmount(payAmountTmp);
+						
 						// 调用计算方法
 						calculateAmount();
+						
 						BigDecimal balAmountTmp = new BigDecimal("0");
 						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 							balAmountTmp = new BigDecimal(balAmount.getValue());
@@ -1721,6 +1723,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						submit.setEnabled(false);
 					}
 				});
+				
+				//初始值为发票全额
+				payAmount.setValue(bal.toString());
+			
 				Label invoiceId = new Label(contractInvoice.getId().toString());
 
 				ConfirmButton remove = new ConfirmButton(StringConstants.Remove, StringConstants.CONFIRM_DELETE);
@@ -1743,7 +1749,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				j++;
 			}
 		}
-
+	
 		estimatePaymentDateValue.setValue(paymentDueDate);
 
 		// table.setPageLength(table.getItemIds().size());
@@ -1754,6 +1760,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		lcValueContainer.addAll(lcValueList);
 
 		copyFileFromInvoiceToPayment(dtailList);
+		
+		calculateAmount();
 	}
 
 	/**
@@ -1882,15 +1890,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		BigDecimal arAmount = new BigDecimal(0);
 		BigDecimal apAmount = new BigDecimal(0);
 
-		for (ContractPaymentDetail patmentDetail : PaymentDetailList) {
-			if (patmentDetail.getContractInvoice() == null)
+		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
+			if (paymentDetail.getContractInvoice() == null)
 				continue;
 
-			BigDecimal value = patmentDetail.getAmount() == null ? new BigDecimal("0") : patmentDetail.getAmount();
+			BigDecimal value = paymentDetail.getAmount() == null ? new BigDecimal("0") : paymentDetail.getAmount();
 
 			int paymentRoleId = 0;
-			if (patmentDetail.getContractInvoice().getPaymentRole() != null) {
-				paymentRoleId = patmentDetail.getContractInvoice().getPaymentRole().getId().intValue();
+			if (paymentDetail.getContractInvoice().getPaymentRole() != null) {
+				paymentRoleId = paymentDetail.getContractInvoice().getPaymentRole().getId().intValue();
 			}
 			// 付款
 			if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
@@ -1905,6 +1913,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		DecimalFormat df = new DecimalFormat("##############0.00");
 
 		amount = apAmount.subtract(arAmount).setScale(2, BigDecimal.ROUND_HALF_UP);
+		
 		if (amount.compareTo(new BigDecimal("0")) >= 0) {
 			Item paymentRole = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 			payRoleBox.setValue(paymentRole);

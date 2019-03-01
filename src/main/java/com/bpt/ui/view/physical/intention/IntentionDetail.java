@@ -5,6 +5,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.log.ContractLogView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -12,6 +13,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.TabSheet.SelectedTabChangeEvent;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -21,16 +23,31 @@ public class IntentionDetail extends TabSheet  implements BaseView{
 	public final static String INTENTION_DETAIL = "intentionDetail";
 	private IntentionDetailView mainTab;
 	
+	private ContractLogView logView;
+	
 	public IntentionDetail(@Autowired ApplicationContext context){
 		setSizeFull();
 		mainTab=context.getBean(IntentionDetailView.class);
 	    addTab(mainTab);
+		logView = context.getBean(ContractLogView.class);
+		addTab(logView);
+		
 		addStyleName("erp-tabs2");
 	}
 	
    public void initData(Contract contract){
 	   mainTab.initDate(contract);
 	   this.setSelectedTab(mainTab);
+	   
+		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
+			public void selectedTabChange(SelectedTabChangeEvent event) {
+				TabSheet tabsheet = event.getTabSheet();
+				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals("Log")) {
+					logView.initData(contract);
+				}
+			}
+		});
    }
 	
 	

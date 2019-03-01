@@ -1,4 +1,4 @@
-SELECT
+SELECT DISTINCT
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
@@ -19,7 +19,7 @@ END
 END AS 'Invoice_Party',
  commodity.cn_name AS 'Commodity_CN',
  commodity.short_name AS 'Commodity',
- contractall.ship_name AS 'Vesl',
+ contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  bls.issue_weight AS 'BL_Qty',
  CASE
@@ -71,25 +71,12 @@ LEFT JOIN (
 		contract.role_id,
 		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
-		regardCompany.company_name AS 'regardAs',
-		shipcse.ship_name AS 'ship_name'
+		regardCompany.company_name AS 'regardAs'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
-	LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contract_id
-			),
-			ship.`name` AS 'ship_name'
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		WHERE
-			contract_shipment_event.event_id = 170
-	) AS shipcse ON contract.id = shipcse.contract_id
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
@@ -322,4 +309,4 @@ LEFT JOIN (
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
 WHERE
-	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24
+	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 

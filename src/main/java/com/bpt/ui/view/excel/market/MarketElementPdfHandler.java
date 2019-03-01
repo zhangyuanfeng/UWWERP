@@ -265,7 +265,7 @@ public class MarketElementPdfHandler {
 		text = text.trim();
 		text = text.replace(" ", "/");
 		text = text.trim();
-		System.out.println(text);
+		
 		SimpleDateFormat formater = new SimpleDateFormat("EEE/MMM/dd/,/yyyy", Locale.US);
 		Date date = null;
 		try {

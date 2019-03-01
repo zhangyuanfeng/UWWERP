@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
-import com.bpt.repositorySHARE.CommodityRepository;
+import com.bpt.repository.CommodityRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 

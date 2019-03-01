@@ -1,4 +1,4 @@
-SELECT
+SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
@@ -41,7 +41,7 @@ OR crf.pricecenter_final IS NULL THEN
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
- (
+ ROUND((
 	(
 		CASE
 		WHEN crf.pricecenter_final > 10 THEN
@@ -54,7 +54,7 @@ END AS 'MTD_Price',
 	) * (
 		bls.issue_weight * (1 - h2o.h2o / 100)
 	) - (IFNULL(settled.amount, 0))
-) AS 'Est_Outstanding',
+),2) AS 'Est_Outstanding',
  crf.final_unit_price 'Est_Price',
  crf.out_lc_amount 'LC_OutSide_Amount',
  crf.qp_start_time,

@@ -19,6 +19,7 @@ import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.ui.view.manage.bankaccount.create.AddBankAccount;
 import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
+import com.bpt.util.DateUtil;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -34,9 +35,11 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
@@ -67,6 +70,16 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private Label customerCode;
 	private Label supplierCodeLabel;
 	private Label customerCodeLabel;
+	
+	private Label registeredPlaceLabel;
+	private Label registeredPlaceValue;
+	private Label registeredCapitalLabel;
+	private Label registeredCapitalValue;
+	
+	private Label startDateLabel;
+	private Label startDateValue;
+	private Label expiredDateLabel;
+	private Label expiredDateValue;
 
 	private Button editComapny;
 
@@ -182,7 +195,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoPanel.addHeaderBtns(editComapny);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 11);
+		parytInfo = new GridLayout(2, 15);
 		parytInfo.setSizeUndefined();
 		parytInfo.addStyleName("erp-form-view");
 		infoPanel.addBodyContent(parytInfo);
@@ -264,18 +277,58 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		parytInfo.addComponent(customerCodeLabel, 0, 10);
 		parytInfo.addComponent(customerCode, 1, 10);
 
+		registeredPlaceLabel = new Label(StringConstants.Registered_Place + ":");
+		registeredPlaceLabel.addStyleName("erp-control-label");
+		registeredPlaceValue = new Label();
+		registeredPlaceValue.addStyleName("erp-form-control");
+		parytInfo.addComponent(registeredPlaceLabel, 0, 11);
+		parytInfo.addComponent(registeredPlaceValue, 1, 11);
+		
+		registeredCapitalLabel = new Label(StringConstants.Registered_Capital + ":");
+		registeredCapitalLabel.addStyleName("erp-control-label");
+		registeredCapitalValue = new Label();
+		registeredCapitalValue.addStyleName("erp-form-control");
+		parytInfo.addComponent(registeredCapitalLabel, 0, 12);
+		parytInfo.addComponent(registeredCapitalValue, 1, 12);
+		
+		startDateLabel = new Label(StringConstants.DC_Start_Date + ":");
+		startDateLabel.addStyleName("erp-control-label");
+		startDateValue = new Label();
+		startDateValue.addStyleName("erp-form-control");
+		parytInfo.addComponent(startDateLabel, 0, 13);
+		parytInfo.addComponent(startDateValue, 1, 13);
+		
+		expiredDateLabel = new Label(StringConstants.DC_Expired_Date + ":");
+		expiredDateLabel.addStyleName("erp-control-label");
+		expiredDateValue = new Label();
+		expiredDateValue.addStyleName("erp-form-control");
+		parytInfo.addComponent(expiredDateLabel, 0, 14);
+		parytInfo.addComponent(expiredDateValue, 1, 14);
+		
 		return infoPanel;
 	}
 
 	// 用于显示客户基本信息
 	public void initCompanyInfo(Company company) {
-		//
+		//是否是贸易客户
 		boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
+		
+		//贸易客户时可见
 		supplierCode.setVisible(isShow);
 		customerCode.setVisible(isShow);
 		supplierCodeLabel.setVisible(isShow);
 		customerCodeLabel.setVisible(isShow);
 
+		registeredPlaceLabel.setVisible(isShow);
+		registeredPlaceValue.setVisible(isShow);
+		registeredCapitalLabel.setVisible(isShow);
+		registeredCapitalValue.setVisible(isShow);
+		
+		startDateLabel.setVisible(isShow);
+		startDateValue.setVisible(isShow);
+		expiredDateLabel.setVisible(isShow);
+		expiredDateValue.setVisible(isShow);
+		
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());
 
@@ -312,6 +365,18 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 
 		if (company.getCustomerCode() != null)
 			customerCode.setValue(company.getCustomerCode());
+		
+		if(company.getRegisteredPlace()!=null)
+			registeredPlaceValue.setValue(company.getRegisteredPlace());
+		
+		if(company.getRegisteredCapital()!=null)
+			registeredCapitalValue.setValue(company.getRegisteredCapital());
+		
+		if(company.getStartDate()!=null)
+			startDateValue.setValue(DateUtil.getDateString(company.getStartDate()));
+		
+		if(company.getExpiredDate()!=null)
+			expiredDateValue.setValue(DateUtil.getDateString(company.getExpiredDate()));
 
 		contractEventFileContainer.removeAllItems();
 		contractEventFileeList = presenter.findByTypeAndId(company, "Company");

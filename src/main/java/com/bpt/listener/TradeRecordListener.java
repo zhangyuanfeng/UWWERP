@@ -8,7 +8,7 @@ import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.LongTermContractCommodity;
 import com.bpt.entity.TradeRecord;
 import com.bpt.repository.ContractresourceRepository;
-import com.bpt.repositorySHARE.CommodityRepository;
+import com.bpt.repository.CommodityRepository;
 
 public class TradeRecordListener {
 

@@ -17,11 +17,8 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
 
 @Repository
-@CacheConfig(cacheNames = "local")
 public interface CommodityRepository extends JpaRepository<Commodity, Integer>, JpaSpecificationExecutor<Commodity> {
 	
-	@Cacheable
-	@QueryHints({ @QueryHint(name = "org.hibernate.cacheable", value ="true") })
 	public Commodity findById(Integer id);
 	
 	@Query("select t from Commodity t where lower(t.name)= lower(:name)")

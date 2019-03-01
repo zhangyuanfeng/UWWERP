@@ -666,7 +666,7 @@ public class ResourceCard extends CustomComponent {
 		BigDecimal noMoisture = new BigDecimal("100");
 		if (moisture.compareTo(new BigDecimal(0)) > 0)
 			noMoisture = new BigDecimal(100).subtract(moisture);
-
+		
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
 
@@ -676,17 +676,18 @@ public class ResourceCard extends CustomComponent {
 				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 						(String) provisionalQuantityPeriod.getValue(), priceIndex);
 
-		if (resourceComponent != null) {
-			WMTamount = resourceComponent.getValue();
-		}
-
-		if (uint.startsWith("WMT")) {
+//		if (resourceComponent != null) {
+//			WMTamount = resourceComponent.getValue();
+//		}
+//
+//		if (uint.startsWith("WMT")) {
 			if (!provisionalQuantityPeriod.getValue().equals("Contract Value")) {
 				BigDecimal totalBLQty = bLResourceMappingService.getLoadTotalQty(resourceItem);
-
 				WMTamount = (totalBLQty == null ? new BigDecimal("0") : totalBLQty);
+			}else{
+				WMTamount = resourceItem.getQuantity();
 			}
-		}
+//		}
 
 		//获取干吨
 		DMTamount = noMoisture.multiply(WMTamount).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
@@ -761,9 +762,9 @@ public class ResourceCard extends CustomComponent {
 		}
 		priceValue.setValue(FormatUtil.formatBigDecimalForNumber(unitPrice));
 
-		if (uint.startsWith("DMT"))
-			totalQtyValue.setValue(qtyFormat.format(DMTamount));
-		else
+//		if (uint.startsWith("DMT"))
+//			totalQtyValue.setValue(qtyFormat.format(DMTamount));
+//		else
 			totalQtyValue.setValue(qtyFormat.format(WMTamount));
 
 		if (new BigDecimal(totalQtyValue.getValue()).compareTo(new BigDecimal("0")) == 0) {
@@ -779,8 +780,8 @@ public class ResourceCard extends CustomComponent {
 		status.add(stausCancel);
 
 		BigDecimal bal = WMTamount;
-		if (uint.startsWith("DMT"))
-			bal = DMTamount;
+//		if (uint.startsWith("DMT"))
+//			bal = DMTamount;
 
 		if (bal.compareTo(new BigDecimal(0)) == 0) {
 			bal = new BigDecimal(totalQtyValue.getValue());

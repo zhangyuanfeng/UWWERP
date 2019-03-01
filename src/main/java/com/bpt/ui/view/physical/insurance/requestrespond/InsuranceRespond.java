@@ -10,6 +10,8 @@ public class InsuranceRespond {
 	//资源id
 	private Integer resourceId;
 	//资源号
+	private String resource;
+	//hetong号
 	private String resourceRef;
 	//预报状态
 	private String preInsurance;
@@ -212,6 +214,14 @@ public class InsuranceRespond {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getResource() {
+		return resource;
+	}
+
+	public void setResource(String resource) {
+		this.resource = resource;
 	}
 
 	

@@ -224,7 +224,11 @@ public class ContractShipmentEventService {
 	}
 
 	public ContractShipmentEvent findByContractAndEventName(Contract contract, String string) {
-		return contractShipmentEventRepository.findByContractAndEventName(contract, string);
+		List<ContractShipmentEvent> list =  contractShipmentEventRepository.findByContractAndEventName(contract, string);
+		if (list.size() > 0) {
+			return list.get(0);
+		} else
+			return null;
 	}
 
 	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {

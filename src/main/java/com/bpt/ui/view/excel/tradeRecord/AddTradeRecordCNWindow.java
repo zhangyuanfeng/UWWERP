@@ -82,7 +82,6 @@ public class AddTradeRecordCNWindow extends Window {
 	
 	private ComboBox portBox;
 	
-	private TradeRecordCNView tradeRecordCNView;
 	
 	@PostConstruct
 	private void initUI() {
@@ -118,6 +117,7 @@ public class AddTradeRecordCNWindow extends Window {
 		commodityLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(commodityLabel, 0, 0);
 		
+		System.out.println("Start1"+new Date());
 		commodityBox = new ComboBox();
 		commodityBox.setRequired(true);
 		commodityBox.setRequiredError("Comodity can not be null.");
@@ -133,6 +133,8 @@ public class AddTradeRecordCNWindow extends Window {
 		Label priceLabel = new Label(StringConstants.PRICE);
 		priceLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(priceLabel, 0, 1);
+		
+		System.out.println("Start2"+new Date());
 		
 		price = new TextField();
 		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
@@ -216,7 +218,6 @@ public class AddTradeRecordCNWindow extends Window {
 				return;
 			}
 			
-			
 			tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPrice(new BigDecimal(price.getValue()));
@@ -228,7 +229,6 @@ public class AddTradeRecordCNWindow extends Window {
 			tradeRecord.setCommodityName(((Commodity) commodityBox.getValue()).getCnName());
 			tradeRecordService.save(tradeRecord);
 			NotificationUtil.success("Insert success!");
-			tradeRecordCNView.refreshData();
 			close();
 		});
 		return submitBtn;
@@ -240,9 +240,8 @@ public class AddTradeRecordCNWindow extends Window {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	public void initData(TradeRecord tradeRecord,TradeRecordCNView tradeRecordCNView) {
+	public void initData(TradeRecord tradeRecord) {
 		this.tradeRecord = tradeRecord;
-		this.tradeRecordCNView = tradeRecordCNView;
 		if(tradeRecord.getCommodityId()!=null)
 			commodityBox.setValue(commodityService.findById(tradeRecord.getCommodityId()));
 		if(tradeRecord.getTradeDate()!=null)

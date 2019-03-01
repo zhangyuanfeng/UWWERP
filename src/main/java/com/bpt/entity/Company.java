@@ -1,6 +1,8 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.Date;
+
 import javax.persistence.*;
 
 import com.bpt.aop.history.BaseEntity;
@@ -58,6 +60,21 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 	
 	@Column(name = "commission_rate")
 	private String commissionRate;
+	
+	@Column(name = "registered_capital")
+	private String registeredCapital;
+	
+	@Column(name = "registered_place")
+	private String registeredPlace;
+	
+	@Column(name = "start_date")
+	private Date startDate;
+	
+	@Column(name = "expired_date")
+	private Date expiredDate;
+	
+	@Transient
+	private String expired;
 
 	public Company() {
 	}
@@ -167,10 +184,54 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 	public void setCommissionRate(String commissionRate) {
 		this.commissionRate = commissionRate;
 	}
+	
+	
+
+	public String getRegisteredCapital() {
+		return registeredCapital;
+	}
+
+	public void setRegisteredCapital(String registeredCapital) {
+		this.registeredCapital = registeredCapital;
+	}
+
+	public String getRegisteredPlace() {
+		return registeredPlace;
+	}
+
+	public void setRegisteredPlace(String registeredPlace) {
+		this.registeredPlace = registeredPlace;
+	}
+
+	public Date getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(Date startDate) {
+		this.startDate = startDate;
+	}
+
+	public Date getExpiredDate() {
+		return expiredDate;
+	}
+
+	public void setExpiredDate(Date expiredDate) {
+		this.expiredDate = expiredDate;
+	}
 
 	@Override
 	public String getCaption() {
 		return companyCode + " -- " + companyName;
+	}
+	
+	
+
+	public String getExpired() {
+		return expired;
+	}
+
+	public void setExpired(String expired) {
+		this.expired = expired;
 	}
 
 	@Override

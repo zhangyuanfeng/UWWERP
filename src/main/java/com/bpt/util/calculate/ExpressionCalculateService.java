@@ -29,7 +29,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.repository.BillLadingRepository;
-import com.bpt.repositorySHARE.CommodityTypicalValueRepository;
+import com.bpt.repository.CommodityTypicalValueRepository;
 import com.bpt.repository.ContractCostPriceDetailRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractShipmentEventRepository;

@@ -24,7 +24,7 @@ public class InsurqnceRequest {
 		
 	String sql= " SELECT "
 	             +" ir.id AS insuranceId,cr.id AS resourceId,"
-	             +" cr.resource_ref AS resourceRef,"
+	             +" cr.resource_ref AS resourceRef, IFNULL(ccr.resource_ref,cr.resource_ref) AS resource,"
 	             +" case isnull(cs.insurance_cover_id) when  1 then 'No'  else 'Yes' end as preInsurance,"
 	             +" itt.`name` as insuranceOver,"
 	             +" u.userid AS userName,"
@@ -44,6 +44,7 @@ public class InsurqnceRequest {
 	             +" co.contract_id as contractRef"
         +"	FROM  insurance  ir"
 	    +" LEFT JOIN contractresource cr ON cr.id=ir.resource_id"
+	    +" LEFT JOIN contractresource ccr ON ccr.id=cr.counterparty_resource"
 	    +" LEFT JOIN "
 	    +"    (SELECT c.id,c.operation_user_id,c.contract_id,c.counterparty_id,c.profit_center_id FROM contract c WHERE c.role_id=2) co "
 	    +"        ON co.id=cr.contract_id " 

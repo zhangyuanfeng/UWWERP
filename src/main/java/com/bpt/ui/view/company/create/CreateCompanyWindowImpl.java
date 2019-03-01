@@ -57,6 +57,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.Grid;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -89,6 +90,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private TextField companyEmail;
 	private TextField supplierCodeValue;
 	private TextField CustomerCodeValue;
+	
+	private TextField registeredPlaceValue;
+	private TextField registeredCapitalValue;
+	
+	private DateField startDateValue;
+	private DateField expiredDateValue;
 
 	private Label supplierCodeLabel;
 	private Label CustomerCodeLabel;
@@ -333,7 +340,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 	// 放置客户信息的GridLayout
 	public GridLayout buildCompanyGrid() {
-		grid = new GridLayout(4, 5);
+		grid = new GridLayout(4, 7);
 		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
 		grid.setSpacing(true);
@@ -415,6 +422,24 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		CustomerCodeValue.setWidth("250px");
 		CustomerCodeValue
 				.addValidator(new StringLengthValidator("The Customer Code must be 1-50 characters.", 0, 50, true));
+		
+		Label registeredPlaceLabel = new Label(StringConstants.Registered_Place);
+		registeredPlaceLabel.addStyleName("erp-form-label");
+		registeredPlaceValue = new TextField();
+		registeredPlaceValue.setWidth("250px");
+		
+		Label registeredCapitalLabel = new Label(StringConstants.Registered_Capital);
+		registeredCapitalLabel.addStyleName("erp-form-label");
+		registeredCapitalValue = new TextField();
+		registeredCapitalValue.setWidth("250px");
+
+		Label startDateLabel = new Label(StringConstants.DC_Start_Date);
+		startDateLabel.addStyleName("erp-form-label");
+		startDateValue = new DateField();
+		
+		Label expiredDateLabel = new Label(StringConstants.DC_Expired_Date);
+		expiredDateLabel.addStyleName("erp-form-label");
+		expiredDateValue = new DateField();
 
 		grid.addComponent(companyTypeLabel, 0, 0);
 		grid.addComponent(companyType, 1, 0);
@@ -444,7 +469,19 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 		grid.addComponent(CustomerCodeLabel, 2, 4);
 		grid.addComponent(CustomerCodeValue, 3, 4);
+		
+		grid.addComponent(registeredPlaceLabel,0,5);
+		grid.addComponent(registeredPlaceValue,1,5);
 
+		grid.addComponent(registeredCapitalLabel,2,5);
+		grid.addComponent(registeredCapitalValue,3,5);
+		
+		grid.addComponent(startDateLabel,0,6);
+		grid.addComponent(startDateValue,1,6);
+
+		grid.addComponent(expiredDateLabel,2,6);
+		grid.addComponent(expiredDateValue,3,6);
+		
 		return grid;
 	}
 
@@ -578,6 +615,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			company.setCompanyFax(companyFax.getValue());
 			company.setCompanyEmail(companyEmail.getValue());
 
+			company.setRegisteredCapital(registeredCapitalValue.getValue());
+			company.setRegisteredPlace(registeredPlaceValue.getValue());
+			
+			company.setStartDate(startDateValue.getValue());
+			company.setExpiredDate(expiredDateValue.getValue());
+			
 			if (supplierCodeValue.getValue() != null) {
 				company.setSupplierCode(supplierCodeValue.getValue());
 			} else {
@@ -746,6 +789,18 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 		if (company.getCustomerCode() != null)
 			CustomerCodeValue.setValue(company.getCustomerCode());
+		
+		if(company.getRegisteredPlace()!=null)
+			registeredPlaceValue.setValue(company.getRegisteredPlace());
+		
+		if(company.getRegisteredCapital()!=null)
+			registeredCapitalValue.setValue(company.getRegisteredCapital());
+		
+		if(company.getStartDate()!=null)
+			startDateValue.setValue(company.getStartDate());
+		
+		if(company.getExpiredDate()!=null)
+			expiredDateValue.setValue(company.getExpiredDate());
 	}
 
 	private VerticalLayout buildFileTable() {

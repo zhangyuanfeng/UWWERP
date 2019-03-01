@@ -16,13 +16,16 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.ReportComment;
+import com.bpt.entity.TrustReceipt;
 import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
+import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.ui.view.finance.payment.UpdatePayMentWindow;
 import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.export.TableExport;
@@ -40,6 +43,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
@@ -55,6 +59,8 @@ public class TRReportView extends CustomComponent implements BaseView{
 	
 	@Autowired
 	private ReportService reportService;
+	@Autowired
+	private TrustReceiptService trService;
 	@Autowired
 	private ApplicationContext context;
 	
@@ -161,10 +167,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		filterTable.setFilterGenerator(rfg);
 
 		filterTable.setFilterBarVisible(true);
-	
-		PersonalizeConfigure personalizeConfigure = new PersonalizeConfigure();
-		personalizeConfigure.setPattern("yyyy-MM-dd HH:mm:ss");
-		
+			
 		tabsMap.put("id", Integer.class.getName());
 		tabsMap.put("bank_name", String.class.getName());
 		tabsMap.put("vessl", String.class.getName());
@@ -174,6 +177,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		tabsMap.put("tr_date", Date.class.getName());
 		tabsMap.put("tr_expire_date", String.class.getName());
 		tabsMap.put("comment", String.class.getName());
+		tabsMap.put("action", String.class.getName());
 
 		headerEndatas.put("id", "id");
 		headerEndatas.put("bank_name", "银行");
@@ -184,6 +188,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		headerEndatas.put("tr_date", "TR Taken");
 		headerEndatas.put("tr_expire_date", "Max Tenor");
 		headerEndatas.put("comment", "Comment");
+		headerEndatas.put("action", "Action");
 		
 		filterTable.addGeneratedColumn("comment", new ColumnGenerator() {
 			@Override
@@ -195,6 +200,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 				if(key_comment == null){
 					key_comment = "";
 				}
+				
 				TextField button = new TextField();
 				button.setValue(key_comment);
 				button.addValueChangeListener(e -> {
@@ -219,13 +225,33 @@ public class TRReportView extends CustomComponent implements BaseView{
 			}
 		});
 		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Item obj = (Item) source.getItem(itemId);
+				Integer key_Name = (Integer) obj.getItemProperty("id").getValue();
+							
+				Button editBtn = new Button("Update");
+				editBtn.addStyleName("link");
+				editBtn.addClickListener(e -> {
+					TrustReceipt tr = trService.findById(key_Name);
+					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
+					window.initData(tr);
+					window.setWidth("1200px");
+					UI.getCurrent().addWindow(window);				
+					window.addCloseListener(e1->{
+						updateData();
+					});
+				});
+				
+				return editBtn;
+			}
+		});
+			
+		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("bank_name","vessl","tr_expire_type","event_date","tr_expire_days","tr_date","tr_expire_date","comment");
-
-		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
-		}
+		filterTable.setVisibleColumns("bank_name","vessl","tr_expire_type","event_date","tr_expire_days","tr_date","tr_expire_date","comment","action");
 
 		return filterTable;
 	}

@@ -38,7 +38,7 @@ LEFT JOIN (
 	SELECT
 		contract_id,bl_date,
 		GROUP_CONCAT(last_day SEPARATOR ' / ') last_day,
-		GROUP_CONCAT(norDate SEPARATOR ' / ') norDate,
+		norDate,
 		GROUP_CONCAT(ciq_status SEPARATOR ' / ') ciq_status,
 		GROUP_CONCAT(disportDate SEPARATOR ' / ') disportDate
 	FROM (
@@ -65,20 +65,15 @@ LEFT JOIN (
 				r.contract_id AS contract_id,
 				r.id AS resource_id,bl_date,
 				CURDATE() as today,
-				DATE_ADD(dpo.event_date,INTERVAL IFNULL(c.ciq_due_date,55) DAY) AS last_day,
-				DATE_SUB(DATE_ADD(dpo.event_date,INTERVAL IFNULL(c.ciq_due_date,55) DAY),INTERVAL 15 DAY)  AS	seven_day,
+				DATE_ADD(IFNULL(dpo.event_date,dpo.other_date),INTERVAL IFNULL(c.ciq_due_date,55) DAY) AS last_day,
+				DATE_SUB(DATE_ADD(IFNULL(dpo.event_date,dpo.other_date),INTERVAL IFNULL(c.ciq_due_date,55) DAY),INTERVAL 15 DAY)  AS	seven_day,
 				dpo.event_date AS norDate,
 				dr.event_date	AS disportDate		
 			FROM contractresource r 
 			LEFT JOIN contract c on r.contract_id = c.id
 			LEFT JOIN(	
 				SELECT
-					f.resource_id,f.bl_date,
-					CASE
-						WHEN event_date IS NOT NULL THEN event_date
-						WHEN other_date IS NOT NULL THEN other_date
-						ELSE NULL
-					END AS event_date
+					f.resource_id,f.bl_date,event_date,other_date
 				FROM (
 					SELECT
 						resource_id,

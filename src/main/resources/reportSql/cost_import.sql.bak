@@ -449,7 +449,7 @@ LEFT JOIN (
 			ELSE CASE WHEN contract_cost.payment_role=192 THEN 0-contract_cost.amount
 			ELSE contract_cost.amount END END AS 'invoiceamount',
 			CASE WHEN fd1.invoice_type_id IN (140,141,155,156) THEN 0
-			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount)
+			ELSE CASE WHEN contract_cost.payment_role=192 THEN 0-(contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount)
 			ELSE contract_invoice_detail.amount*fd1.paymentAmount/fd1.amount END END AS 'paymentamount',
 			CASE
 			WHEN contract_cost.cost_status = 129 THEN

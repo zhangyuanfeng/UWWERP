@@ -91,7 +91,6 @@ public class UpdatePayMentWindow extends Window {
 	private Label requestDateValue;
 	private Label detailValue;
 	private Table table;
-	private Button downloadFile;
 	private Button downloadButton;
 	private ComboBox paymentTermsBox;
 	private Label ExpireType;
@@ -121,6 +120,8 @@ public class UpdatePayMentWindow extends Window {
 	private DecimalFormat decimalFormat = new DecimalFormat("######0.00");//格式化设置  
 	
 	private Date expireEventDate;
+	
+	private TrustReceipt tr;
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -161,14 +162,10 @@ public class UpdatePayMentWindow extends Window {
 		GridLayout infoGrid = buildGrid();
 		infoLayout.addComponents(infoGrid);
 
-		//关联的发票信息table及下载按钮
+		//关联的发票信息table
 		table = buildTable();
 		infoLayout.addComponent(table);
-		downloadFile = new Button(StringConstants.downloadFile);
-		downloadFile.addStyleName("erp-btn erp-primary");
-		infoLayout.addComponent(downloadFile);
 		
-
 		// 下方编辑信息布局
 		VerticalLayout editLayout = new VerticalLayout();
 		GridLayout editGrid = buildEdit();
@@ -663,9 +660,11 @@ public class UpdatePayMentWindow extends Window {
 				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
 					
 					TrustReceipt trustReceipt = trustReceiptService.findByContractPaymentAndContractInvoice(contractPayment,cpd.getContractInvoice());
+					
 					if(trustReceipt==null){
 						 trustReceipt = new TrustReceipt();
 					}
+					
 					trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 					trustReceipt.setExpireDate(trExpriedDate.getValue());
 					trustReceipt.setCreateUser(getCurrentUser());
@@ -771,9 +770,10 @@ public class UpdatePayMentWindow extends Window {
 			Item lc = ItemEnum.getInstance().TR_EXPIRE_TYPE_LC.getItem();
 			
 			Company bank = (Company) BankBox.getValue();
+			
 			//根据银行确定TR Expire的类型
 			Item ptSel = (Item)paymentTermsBox.getValue();
-			if(ptSel!=null&&bank!=null){
+			if(ptSel!=null&&bank!=null&& tr == null){
 				if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()||ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
 					if(bank.getCompanyCode().contains("ABN")){
 						ExpireTypeBox.setValue(nor);
@@ -920,33 +920,9 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	
-	private void download(ContractPayment contractPayment) {
-		/*		// 模版
-		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
-		template.initData(contractPayment, StringConstants.ContractPaymentWordTemplateName);
-		// 下载源
-		StreamResource contractPaymentResource = new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx");
-		FileDownloader downloader = new FileDownloader(contractPaymentResource);
-		downloader.extend(downloadFile);
-		 */	
-		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
-		PaymentContact paymentContact = context.getBean(PaymentContact.class);
-
-		// 根据合同数据以及模板文件，进行初始化
-		if(contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()){
-			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
-		}else{
-			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractLCPaymentWordTemplateName);
-		}
-		DownloaderUtil confirmationReceiptDownloader = 
-				new DownloaderUtil(wordTemplate, contractPayment.getPaymentRef() + "付款联系单.docx");
-		confirmationReceiptDownloader.extend(downloadFile);
-	}
-
 	// 初始化信(上方显示基本信息，下面显示要修改的信息)
 	public void initData(ContractPayment contractPayment) {
-		this.contractPayment = contractPaymentService.findById(contractPayment.getId());
-		download(contractPayment);
+		this.contractPayment = contractPayment;
 
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
@@ -1023,10 +999,102 @@ public class UpdatePayMentWindow extends Window {
 		accountBox.setValue(contractPayment.getBankAccount());
 		
 		paymentDateField.setValue(contractPayment.getPaymentDate());
+		
 		if (contractPayment.getPaymentTerm() != null && contractPayment.getPaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 		}
+	}
+	
+	// TR Update
+	public void initData(TrustReceipt tr) {
+		
+		this.tr = tr;
+		this.contractPayment = tr.getContractPayment();
+
+		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
+		table.removeAllItems();
+
+		AmountValue.setValue(decimalFormat.format(contractPayment.getAmount()));
+
+		if (contractPayment.getCurrency() != null) {
+			CurrencyValue.setValue(contractPayment.getCurrency().getName());
+		}
+
+		PaymentRefValue.setValue(contractPayment.getPaymentRef());
+		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
+		if (contractPayment.getRequester() != null)
+			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
+		if (contractPayment.getPaymentTerm() != null)
+			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
+		if (contractPayment.getBankAccount() != null) {
+			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
+			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
+		}
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if (contractPayment.getPaymentDueDate() != null)
+			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
+		if (contractPayment.getPaymentDate() != null)
+			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
+		if (contractPayment.getRequestPaymentDate() != null)
+			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		else
+			requestDateValue.setValue("");
+		if (contractPayment.getDetail() != null) {
+			detailValue.setValue(contractPayment.getDetail());
+		}
+		if (contractPayment.getLc() != null)
+			LCValue.setValue(contractPayment.getLc().getLcReference());
+
+		int j = 1;
+		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
+			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			Label invoiceType = new Label();
+			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
+				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
+			}
+			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
+			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+			Label amount = new Label(decimalFormat.format(paymentDetail.getContractInvoice().getAmount()));
+
+			//			BigDecimal payment = contractPaymentDetailService
+			//					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
+			Label payAmount = new Label(decimalFormat.format(paymentDetail.getAmount()));
+			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+
+			Object[] linesTypical = new Object[8];
+			linesTypical[0] = invoiceId;
+			linesTypical[1] = invoiceRef;
+			linesTypical[2] = invoiceType;
+			linesTypical[3] = counterParty;
+			linesTypical[4] = invoiceDetail;
+			linesTypical[5] = amount;
+			linesTypical[6] = payAmount;
+			linesTypical[7] = currency;
+			table.addItem(linesTypical, new Integer(j));
+			j++;
+		}
+		table.setPageLength(table.getItemIds().size());
+
+		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
+		if (contractPayment.getBankAccount() != null) {
+			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
+			BankBox.setValue(contractPayment.getBankAccount().getBank());
+		}
+		// account的下拉值由bank决定
+		accountBox.setValue(contractPayment.getBankAccount());
+		
+		paymentDateField.setValue(contractPayment.getPaymentDate());
+		
+		ExpireTypeBox.setValue(tr.getExpireDateType());
+		if(tr.getExpireDateNumber()!=null)
+			daysValue.setValue(tr.getExpireDateNumber().toString());
+		trExpriedDate.setValue(tr.getExpireDate());
+		
+		trExpriedDateLabel.setVisible(true);
+		trExpriedDate.setVisible(true);
 	}
 
 	public ContractPayment getContractPayment() {

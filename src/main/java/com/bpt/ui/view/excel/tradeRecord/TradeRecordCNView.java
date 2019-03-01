@@ -110,9 +110,12 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 
 		addBtn.addClickListener(e -> {
 			AddTradeRecordCNWindow window = context.getBean(AddTradeRecordCNWindow.class);
-			window.initData(new TradeRecord(),this);
+			window.initData(new TradeRecord());
+			
+			window.addCloseListener(e1->{
+				refreshData();
+			});
 			UI.getCurrent().addWindow(window);
-
 		});
 		
 		// 表格
@@ -168,14 +171,21 @@ public class TradeRecordCNView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TradeRecord elementData = (TradeRecord) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
+				Integer id =  elementData.getId();
 				Button editBtn = new Button(StringConstants.EDIT);
 				editBtn.addStyleName("link");
 				horLayout.addComponent(editBtn);
+				
 				editBtn.addClickListener(e -> {
 					AddTradeRecordCNWindow window = context.getBean(AddTradeRecordCNWindow.class);
-					window.initData(elementData,TradeRecordCNView.this);
+					window.initData(elementData);
 					UI.getCurrent().addWindow(window);
+					
+					window.addCloseListener(e1->{
+						refreshData();
+					});
 				});
+				
 				ConfirmButton cancelBtn = new ConfirmButton(StringConstants.Cancel,
 						StringConstants.CONFIRM_CANCEL);
 				cancelBtn.addStyleName("link");

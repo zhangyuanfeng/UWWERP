@@ -17,6 +17,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.TabSheet.SelectedTabChangeEvent;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -79,6 +80,15 @@ public class InsuranceMainView extends ExtendedBaseView {
 
 		vesselInsuranceView = context.getBean(VesselInsuranceView.class);
 		tabSheet.addTab(vesselInsuranceView, StringConstants.VESSEL_INSURANCE_LIST);
+		
+		tabSheet.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
+			public void selectedTabChange(SelectedTabChangeEvent event) {
+				insuranceSearch.refresh();
+				confirmPreInsuranceView.refresh();
+				preInsuranceSearch.updateData();
+				vesselInsuranceView.refresh();
+			}
+		});
 
 	}
 

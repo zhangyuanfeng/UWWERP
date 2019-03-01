@@ -788,6 +788,10 @@ public class StringConstants {
 	public static final String ADD_COMPANY = "Add Company";
 	public static final String EDIT_COMPANY = "Edit Company Details";
 	public static final String Supplier_Code = "Supplier Code";
+	public static final String Registered_Place = "注册地";
+	public static final String Registered_Capital = "注册资本";
+	public static final String DC_Start_Date = "证书生效日";
+	public static final String DC_Expired_Date = "证书失效日";
 	public static final String Customer_Code = "Customer Code";
 
 	public static final String DEPARTMENT_COMPANY = "Company";

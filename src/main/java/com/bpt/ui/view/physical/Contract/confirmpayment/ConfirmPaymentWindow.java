@@ -317,6 +317,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			contractPayment.setUpdateTime(new Date());
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPaymentService.save(contractPayment);
+			
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
 				tmp.setPaymentId(contractPayment.getId());
 			}
@@ -819,7 +820,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			} else {
 				BigDecimal payLineAmt = new BigDecimal("0");
 				if (payAmountSelect.getValue() != null && !payAmountSelect.getValue().isEmpty()) {
-					payLineAmt = new BigDecimal(payAmountSelect.getValue());
+					payLineAmt = new BigDecimal(payAmountSelect.getValue().replace(",", ""));
 				}
 
 				paymentDetail = new ContractPaymentDetail();

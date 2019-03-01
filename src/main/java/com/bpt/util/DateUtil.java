@@ -40,4 +40,8 @@ public class DateUtil {
 		}
 		return null;
 	}
+	
+	public static String getDateString(Date date){
+		return DATE_FORMAT.format(date);
+	}
 }

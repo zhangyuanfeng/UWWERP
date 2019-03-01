@@ -346,27 +346,27 @@ public class FinancePaymentSearch extends CustomComponent {
 					operationLayout.addComponents(cancelButton);
 				}
 
-				// 目前只针对付款
-				if (contractPayment.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())
-						&& (contractPayment.getPaymentStatus()
-								.equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
-								|| contractPayment.getPaymentStatus()
-										.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
-					
-					PaymentResponse elementData = (PaymentResponse) itemId;
-					HorizontalLayout horLayout = new HorizontalLayout();
-					Button editBtn = new Button("Update");
-					editBtn.addStyleName("link");
-					editBtn.addClickListener(e -> {
-						UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
-						window.initData(contractPayment);
-						window.setWidth("1200px");
-						UI.getCurrent().addWindow(window);
-
-					});
-
-					operationLayout.addComponents(editBtn);
-				}
+//				// 目前只针对付款
+//				if (contractPayment.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())
+//						&& (contractPayment.getPaymentStatus()
+//								.equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
+//								|| contractPayment.getPaymentStatus()
+//										.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
+//					
+//					PaymentResponse elementData = (PaymentResponse) itemId;
+//					HorizontalLayout horLayout = new HorizontalLayout();
+//					Button editBtn = new Button("Update");
+//					editBtn.addStyleName("link");
+//					editBtn.addClickListener(e -> {
+//						UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
+//						window.initData(contractPayment);
+//						window.setWidth("1200px");
+//						UI.getCurrent().addWindow(window);
+//
+//					});
+//
+//					operationLayout.addComponents(editBtn);
+//				}
 				return operationLayout;
 			}
 		});

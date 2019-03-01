@@ -63,13 +63,14 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 
 	public void initUI() {
 		setSizeFull();
-
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
 		setCompositionRoot(mainLayout);
-
+		
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		mainLayout.addComponent(btnLayout);
 		btnLayout.setWidth("100%");

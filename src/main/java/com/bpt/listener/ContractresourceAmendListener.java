@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.repository.ContractresourceRepository;
-import com.bpt.repositorySHARE.CommodityRepository;
+import com.bpt.repository.CommodityRepository;
 
 public class ContractresourceAmendListener {
 
