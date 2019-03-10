@@ -157,11 +157,11 @@ public class CompanyTraderReportView extends CustomComponent implements BaseView
 		
 		filterTable.setColumnHeader("companyName", "公司英文名");
 		filterTable.setColumnHeader("companyNameCn", "公司中文名");
-		filterTable.setColumnHeader("registeredCapital", "注册资本");
-		filterTable.setColumnHeader("registeredPlace", "注册地点");
-		filterTable.setColumnHeader("startDate", "证书生效日");
-		filterTable.setColumnHeader("expiredDate", "证书失效日");
-		filterTable.setColumnHeader("expired", "Expired");
+		filterTable.setColumnHeader("registeredCapital", StringConstants.Registered_Capital);
+		filterTable.setColumnHeader("registeredPlace", StringConstants.Registered_Place);
+		filterTable.setColumnHeader("startDate", StringConstants.DC_Start_Date);
+		filterTable.setColumnHeader("expiredDate", StringConstants.DC_Expired_Date);
+		filterTable.setColumnHeader("expired", StringConstants.Expired);
 		
 		filterTable.addGeneratedColumn("expiredDate", new ColumnGenerator() {
 			@Override
@@ -194,12 +194,12 @@ public class CompanyTraderReportView extends CustomComponent implements BaseView
 				Company item = (Company) itemId;
 				Date date = item.getExpiredDate();
 				if (date == null) {
-					return "Expried";
+					return "";
 				}
 
 	
 				if (date.before(new Date())) {
-					return "Expried";
+					return StringConstants.Expired;
 				} else {
 					return "";
 				}

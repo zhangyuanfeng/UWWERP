@@ -41,6 +41,9 @@ public class AddPriceIndexWindow extends Window {
 	private TextField fullNameValue;
 	private TextField shipValue;
 	private TextField sortValue;
+	private TextField pdfFileNameValue;
+	private TextField pdfFilePathValue;
+	private TextField precisionValue;
 	private ComboBox conponentTypeValue;
 
 	private Button submit;
@@ -76,6 +79,7 @@ public class AddPriceIndexWindow extends Window {
 				NotificationUtil.error("Component Type Type can not be null.");
 				return;
 			}
+			
 			if(testTxt()==true){
 				if(nameValue.getValue() !=null)
 					priceIndex.setComponentName(nameValue.getValue());
@@ -96,6 +100,14 @@ public class AddPriceIndexWindow extends Window {
 
 				if (shipValue.getValue() !=null && !shipValue.getValue().equals(""))
 					priceIndex.setShip(Integer.valueOf(shipValue.getValue()));
+				
+				priceIndex.setPdfFileName(pdfFileNameValue.getValue());
+				
+				priceIndex.setPdfPathDescription(pdfFilePathValue.getValue());
+				
+				if(precisionValue.getValue()!=null && !precisionValue.getValue().equals("")) {
+					priceIndex.setPrecision(Integer.valueOf(precisionValue.getValue()));
+				}
 
 				priceIndexService.save(priceIndex);
 
@@ -120,6 +132,12 @@ public class AddPriceIndexWindow extends Window {
 				return false;
 			}	
 		}
+		if(precisionValue.getValue()!=null && !precisionValue.getValue().equals("")){				
+			if(!precisionValue.getValue().matches(txt)){
+				NotificationUtil.error("Please enter a positive integer in precision");
+				return false;
+			}	
+		}
 		return true;
 	}
 
@@ -134,7 +152,7 @@ public class AddPriceIndexWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 7);
+		GridLayout gridLayout = new GridLayout(2, 11);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -200,7 +218,28 @@ public class AddPriceIndexWindow extends Window {
 		sortValue = new TextField();
 		sortValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(sortValue, 1, 6);
-
+		
+		Label pdfFileName = new Label(StringConstants.pdfFileName);
+		pdfFileName.addStyleName("erp-form-label");
+		gridLayout.addComponent(pdfFileName, 0, 7);
+		pdfFileNameValue = new TextField();
+		pdfFileNameValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(pdfFileNameValue, 1, 7);
+		
+		Label pdfFilePath = new Label(StringConstants.pdfPathDesc);
+		pdfFilePath.addStyleName("erp-form-label");
+		gridLayout.addComponent(pdfFilePath, 0, 8);
+		pdfFilePathValue = new TextField();
+		pdfFilePathValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(pdfFilePathValue, 1, 8);
+		
+		Label precision = new Label(StringConstants.PRECISION);
+		precision.addStyleName("erp-form-label");
+		gridLayout.addComponent(precision, 0, 9);
+		precisionValue = new TextField();
+		precisionValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(precisionValue, 1, 9);
+		
 		// 提交
 		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
@@ -258,6 +297,19 @@ public class AddPriceIndexWindow extends Window {
 
 		if(priceIndex.getComponentType() !=null){
 			conponentTypeValue.setValue(priceIndex.getComponentType());		
+		}
+		
+		if(priceIndex.getPdfFileName()!=null) {
+			pdfFileNameValue.setValue(priceIndex.getPdfFileName());
+		}
+		
+		if(priceIndex.getPdfPathDescription()!=null) {
+			pdfFilePathValue.setValue(priceIndex.getPdfPathDescription());
+			
+		}
+		
+		if(priceIndex.getPrecision()!=null) {
+			precisionValue.setValue(priceIndex.getPrecision().toString());
 		}
 	}
 

@@ -1300,16 +1300,12 @@ public class IntentionDetailView extends CustomComponent {
 			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
 			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription());
-			String teamName = resource.getContract().getProfitCenter().getName();
-			if(teamName!=null && teamName.contains("WuAiping")){
-				window.setCCAddress("zuodan@bptrading.com.cn; goldenblack@vip.163.com; shicaifeng@bptrading.com.cn; heluming@bptrading.com.cn");
-			}else if(teamName!=null && teamName.contains("JiangJiang")){
-				window.setCCAddress("jiangjiang@brightpointtrd.com; richardcao@brightpointtrd.com");
-			}else if(teamName!=null && teamName.contains("PeiKai")){
-				window.setCCAddress("peikai@brightpointtrd.com");
-			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
-				window.setCCAddress("xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com");
+			if(resource.getContract().getProfitCenter()!=null) {
+				window.setCCAddress(resource.getContract().getProfitCenter().getTeamEmail());
+			}else {
+				window.setCCAddress("");
 			}
+			
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

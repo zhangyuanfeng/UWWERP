@@ -87,6 +87,9 @@ public class ContractResourcePriceForcast {
 	@Column(name = "market_amount")
 	private BigDecimal marketAmount;
 	
+	@Column(name = "current_mtd")
+	private BigDecimal currentMTD;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -237,6 +240,14 @@ public class ContractResourcePriceForcast {
 
 	public void setLcDueDate(Date lcDueDate) {
 		this.lcDueDate = lcDueDate;
+	}
+
+	public BigDecimal getCurrentMTD() {
+		return currentMTD;
+	}
+
+	public void setCurrentMTD(BigDecimal currentMTD) {
+		this.currentMTD = currentMTD;
 	}
 
 	

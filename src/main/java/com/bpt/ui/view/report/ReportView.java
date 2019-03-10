@@ -26,16 +26,6 @@ public class ReportView extends CustomComponent implements BaseView{
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		// 网格布局
-		/*
-		GridLayout selectLayout = new GridLayout(3, 1);
-		//gridlayout布局样式
-		selectLayout.addStyleName("erp-gridLayout");
-		selectLayout.setWidth("100%");
-		selectLayout.setSpacing(true);
-		selectLayout.setMargin(true);
-		mainLayout.addComponent(selectLayout);
-		 */
 		
 		//自定义布局
 		CssLayout selectLayout = new CssLayout();

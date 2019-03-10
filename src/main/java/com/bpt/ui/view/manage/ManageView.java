@@ -3,6 +3,7 @@ package com.bpt.ui.view.manage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.derivative.DerivativeType;
 import com.bpt.ui.view.user.UserMemberType;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -36,20 +37,21 @@ public class ManageView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
+		mainLayout.addStyleName("erp-box-block v-scrollable");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
+		
 		//自定义布局
 		CssLayout selectLayout = new CssLayout();
-				
 		selectLayout.addStyleName("erp-customCardView");
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
 
 		// 添加模块
 		ManageCard card = null;
-		if(UserMemberType.values().length > 6){
+
+		if(ManageType.values().length > 6){
 			selectLayout.setSizeFull();
 		}
 		

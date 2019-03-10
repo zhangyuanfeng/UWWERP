@@ -3,13 +3,18 @@ package com.bpt.ui.view.manage.priceindex;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceIndexService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.priceindex.create.AddPriceIndexWindow;
+import com.bpt.ui.view.report.Offer.OfferFilterGenerator;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -37,6 +42,8 @@ public class PriceIndexManageView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private PriceIndexService priceIndexService;
+	
+	private ErpPagedFilterTable<IndexedContainer> table;
 
 	@PostConstruct
 	private void init() {
@@ -69,29 +76,31 @@ public class PriceIndexManageView extends CustomComponent implements BaseView {
 		});
 		barlayout.addComponent(addBCL);
 
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
-
 		// 数据表
-		Table table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
+		table = buildTable();
+		mainLayout.addComponent(table);
+		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(table, 1f);
+		
+		container.addAll(priceIndexService.findAll());
 	}
 
-	private Table buildTable() {
-		Table table = new Table();
+	@SuppressWarnings({ "serial", "unchecked" })
+	private ErpPagedFilterTable<IndexedContainer> buildTable() {
+		
+		table = context.getBean(ErpPagedFilterTable.class,"0f2e4325-897a-11e7-8868-0l5056be5fdf");
+		
+		table.setSizeFull();
+		
 
-		container = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
+		offerFilterGenerator.setSelectFilterColumns( "componentType");
+		table.setFilterGenerator(offerFilterGenerator);
+		table.setFilterBarVisible(true);
+		
+		container = new BeanItemContainer<>(PriceIndex.class);
 		table.setContainerDataSource(container);
-		table.setStyleName("erp-table erp-table-striped");
-		table.setSelectable(true);
 
-		table.setColumnHeader("id", StringConstants.Id);
 		table.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
 		table.setColumnHeader("componentCode", StringConstants.COMPONENT_CODE);
 		table.setColumnHeader("componentDesc", StringConstants.COMPONENT_DESC);
@@ -171,7 +180,6 @@ public class PriceIndexManageView extends CustomComponent implements BaseView {
 			}
 		});
 		table.setVisibleColumns("componentName", "componentCode", "componentDesc", "componentType", "componentFullName","action");
-		container.addAll(priceIndexService.findAll());
 		return table;
 	}
 

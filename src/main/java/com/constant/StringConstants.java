@@ -793,6 +793,7 @@ public class StringConstants {
 	public static final String DC_Start_Date = "证书生效日";
 	public static final String DC_Expired_Date = "证书失效日";
 	public static final String Customer_Code = "Customer Code";
+	public static final String Expired = "Expired";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_CODE = "Department Code";
@@ -808,8 +809,10 @@ public class StringConstants {
 	public static final String COMPONENT_DESC = "Component Desc";
 	public static final String COMPONENT_CODE = "Component Code";
 	public static final String COMPONENT_TYPE = "Component Type";
-	public static final String COMPONENT_FULL_NAME = "Component Full Name";
+	public static final String COMPONENT_FULL_NAME = "Component FullName";
 	public static final String SORT = "Sort";
+	public static final String pdfFileName = "PDF File Name";
+	public static final String pdfPathDesc = "PDF Path Desc";
 
 	public static final String TEAM_COMPANY = "Select Company";
 	public static final String TEAM_DEPARTMENT = "Department";

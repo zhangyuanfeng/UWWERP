@@ -319,7 +319,7 @@ public class ViewPriceComponentQPWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-				if(elementData.getDayBefore()!=null){
+				if(elementData.getDayAfter()!=null){
 					return new Label(elementData.getDayAfter().toString());
 				}else{
 					return new Label();
@@ -515,42 +515,47 @@ public class ViewPriceComponentQPWindow extends Window {
 	private Date getEventDate(ResourcePriceQp elementData){
 		List<ContractShipmentEvent>  contractShipmentEvent = new Vector();
 		Date LabelValue = new Date();
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
-			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-						elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-			if(contractShipmentEvent.size()>0){
-				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			}else{
+		
+		if(elementData.getReferenceEventId()!=null) {
+			if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-				if(contractShipmentEvent.size()>0){	
+							elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+				if(contractShipmentEvent.size()>0){
 					LabelValue = contractShipmentEvent.get(0).getEventTime();
 				}else{
-					LabelValue = null;
+					contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+							elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+					if(contractShipmentEvent.size()>0){	
+						LabelValue = contractShipmentEvent.get(0).getEventTime();
+					}else{
+						LabelValue = null;
+					}
+				}
+			}
+			
+			if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+						elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+				if(contractShipmentEvent.size()>0){
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else{
+					contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+					if(contractShipmentEvent.size()>0){	
+						LabelValue = contractShipmentEvent.get(0).getEventTime();
+					}else{
+						LabelValue = null;
+					}
+				}
+			}
+			if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
+				List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
+				if(bl.size() > 0){
+					LabelValue = bl.get(0).getIssueDate();
 				}
 			}
 		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
-			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-			if(contractShipmentEvent.size()>0){
-				LabelValue = contractShipmentEvent.get(0).getEventTime();
-			}else{
-				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-				if(contractShipmentEvent.size()>0){	
-					LabelValue = contractShipmentEvent.get(0).getEventTime();
-				}else{
-					LabelValue = null;
-				}
-			}
-		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
-			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
-			if(bl.size() > 0){
-				LabelValue = bl.get(0).getIssueDate();
-			}
-		}
+		
 		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}

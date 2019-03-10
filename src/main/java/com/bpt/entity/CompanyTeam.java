@@ -28,6 +28,9 @@ public class CompanyTeam implements Serializable, BaseEntity {
 
 	@Column(name = "cost_center")
 	private String costCenterCode;
+	
+	@Column(name = "team_email")
+	private String teamEmail;
 
 	public CompanyTeam() {
 	}
@@ -62,6 +65,16 @@ public class CompanyTeam implements Serializable, BaseEntity {
 
 	public void setCostCenterCode(String costCenterCode) {
 		this.costCenterCode = costCenterCode;
+	}
+	
+	
+
+	public String getTeamEmail() {
+		return teamEmail;
+	}
+
+	public void setTeamEmail(String teamEmail) {
+		this.teamEmail = teamEmail;
 	}
 
 	@Override

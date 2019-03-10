@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.manage.ManageType;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -36,19 +37,24 @@ public class FinanceView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
+		mainLayout.addStyleName("erp-box-block v-scrollable");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		// 自定义布局
+		
+		//自定义布局
 		CssLayout selectLayout = new CssLayout();
-
 		selectLayout.addStyleName("erp-customCardView");
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
 
 		// 添加模块
 		FinanceCard card = null;
+		
+		if(FinanceType.values().length > 6){
+			selectLayout.setSizeFull();
+		}
+		
 		for (FinanceType manageType : FinanceType.values()) {
 			card = new FinanceCard(manageType);
 			selectLayout.addComponent(card);
