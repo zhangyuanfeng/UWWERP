@@ -159,50 +159,45 @@ public class BLParameter extends CustomComponent {
 	}
 
 	public void save() {
-		for (ResourceComponent resourceComponent : resourceComponents) {
-			if (resourceComponent.getValue() != null) {
-				if (resourceComponent.getId() == null) {
-					ResourceComponent resourceOldComponent = resourceComponentService
-							.findByContractresourceAndComponentNameAndPriceComponent(
-									resourceComponent.getContractresource(), resourceComponent.getComponentValueStage(),
-									resourceComponent.getPriceComponent());
-					if (resourceOldComponent == null) {
-						resourceComponentService.save(resourceComponent);
-						if(resourceComponent.getComponentValueStage().contains("Disport")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
-							ResourceComponent importCIQ = new ResourceComponent();
-							importCIQ.setBl(resourceComponent.getBl());
-							importCIQ.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
-							importCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
-							importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
-							importCIQ.setValue(resourceComponent.getValue());
-							importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
-							if(resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage())== null){
-								resourceComponentService.save(importCIQ);
-							}
-						}else if (resourceComponent.getComponentValueStage().contains("Load")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
-							List<Ladingbill> ladingbills = blMappingService.findByParentBL(resourceComponent.getBl());
-							for (Ladingbill templadingbill : ladingbills) {
-								BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(templadingbill);
-								if(resourceMapping!=null){
-									ResourceComponent exportLD = new ResourceComponent();
-									exportLD.setBl(templadingbill);
-									exportLD.setContractresource(resourceMapping.getContractResource());
-									exportLD.setPriceComponent(resourceComponent.getPriceComponent());
-									exportLD.setValue(resourceComponent.getValue());
-									String valueStage = resourceComponent.getComponentValueStage().replace(resourceComponent.getBl().getBlRef(), templadingbill.getBlRef());
-									exportLD.setComponentValueStage(valueStage);	
-									if(resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage())== null){
-										resourceComponentService.save(exportLD);
-									}
-								}
+		resourceComponentService.save(resourceComponents);
+		for (ResourceComponent resourceComponent : resourceComponents) {		
+			if(resourceComponent.getValue()!=null && resourceComponent.getComponentValueStage()!=null){
+				if(resourceComponent.getComponentValueStage().contains("Disport")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
+					ResourceComponent importCIQ = new ResourceComponent();
+					importCIQ.setBl(resourceComponent.getBl());
+					importCIQ.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
+					importCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
+					importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
+					importCIQ.setValue(resourceComponent.getValue());
+					importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+					ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
+					if(old== null){
+						resourceComponentService.save(importCIQ);
+					}else if(old.getValue()==null) {
+						old.setValue(resourceComponent.getValue());
+						resourceComponentService.save(old);
+					}
+				}else if (resourceComponent.getComponentValueStage().contains("Load")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
+					List<Ladingbill> ladingbills = blMappingService.findByParentBL(resourceComponent.getBl());
+					for (Ladingbill templadingbill : ladingbills) {
+						BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(templadingbill);
+						if(resourceMapping!=null){
+							ResourceComponent exportLD = new ResourceComponent();
+							exportLD.setBl(templadingbill);
+							exportLD.setContractresource(resourceMapping.getContractResource());
+							exportLD.setPriceComponent(resourceComponent.getPriceComponent());
+							exportLD.setValue(resourceComponent.getValue());
+							String valueStage = resourceComponent.getComponentValueStage().replace(resourceComponent.getBl().getBlRef(), templadingbill.getBlRef());
+							exportLD.setComponentValueStage(valueStage);	
+							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
+							if(old== null||old.getValue()==null){
+								resourceComponentService.save(exportLD);
+							}else if(old.getValue()==null) {
+								old.setValue(resourceComponent.getValue());
+								resourceComponentService.save(old);
 							}
 						}
-					} else {
-						resourceOldComponent.setValue(resourceComponent.getValue());
-						resourceComponentService.save(resourceOldComponent);
 					}
-				} else {
-					resourceComponentService.save(resourceComponent);
 				}
 			}
 		}
@@ -519,53 +514,9 @@ public class BLParameter extends CustomComponent {
 					// 根据PriceIndex是否是第一种做特殊处理
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						resourceComponent.setValue(ladingbill.getWeight());
-					} else {
-						// 如果没有湿吨、干吨，则均用提单量，如果存在水份，再根据水份计算
-						if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
-							resourceComponent.setValue(ladingbill.getWeight());
-						} else if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)) {
-							resourceComponent.setValue(ladingbill.getWeight());
-						} else if (isSell) {
-							//进口数据传到出口
-							Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
-							if (pBLlist != null) {
-								ResourceComponent resourcecomponentBuy = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-												resource.getCounterpartyResource(), pBLlist, null, priceIndex,
-												null);
-								if (resourcecomponentBuy != null
-										&& resourcecomponentBuy.getValue() != null){
-									resourceComponent.setValue(resourcecomponentBuy.getValue());
-									
-									// 水份
-									if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_Moisture)) {
-										isUpdateDwt = true;
-									}
-								}
-							}
-						}else{	
-							//出口数据传到进口
-							List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
-							for (Ladingbill templadingbill : ladingbills) {
-								BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(templadingbill);
-								if(resourceMapping!=null){
-									ResourceComponent resourcecomponentSell = resourceComponentService
-											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-													resourceMapping.getContractResource(), templadingbill, null, priceIndex,
-													null);
-									if(resourcecomponentSell!=null&&resourcecomponentSell.getValue()!=null){
-										resourceComponent.setValue(resourcecomponentSell.getValue());
-										
-										// 水份
-										if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_Moisture)) {
-											isUpdateDwt = true;
-										}
-										
-										break;
-									}
-								}
-							}
-						}
+					}
+					if(priceIndex.getId().equals(ItemConstants.PRICE_INDEX_DMT)){
+						isUpdateDwt = true;
 					}
 				}
 				

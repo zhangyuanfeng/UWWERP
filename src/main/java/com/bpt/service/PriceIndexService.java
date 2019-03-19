@@ -26,11 +26,16 @@ public class PriceIndexService {
 	}
 
 	public PriceIndex findById(int id) {
-		return priceIndexRepository.findById(id);
+		PriceIndex index = priceIndexLoacalRepository.findById(id);
+		if(index!=null) {
+			return index;
+		}else {
+			return priceIndexLoacalRepository.findById(id);
+		}
 	}
 
 	public List<PriceIndex> findByComponentType(Item gourpid) {
-		return priceIndexRepository.findByComponentType(gourpid);
+		return priceIndexLoacalRepository.findByComponentType(gourpid);
 	}
 	
 	public List<PriceIndex> findByComponentTypes(List<Item> gourpids) {
@@ -48,11 +53,11 @@ public class PriceIndexService {
 	}
 
 	public List<PriceIndex> findAll() {
-		return priceIndexRepository.findAllOrderByComponentCode();
+		return priceIndexLoacalRepository.findAllOrderByComponentCode();
 	}
 
 	public PriceIndex findByComponentCode(String componentCode) {
-		return priceIndexRepository.findByComponentCode(componentCode);
+		return priceIndexLoacalRepository.findByComponentCode(componentCode);
 	}
 
 	public PriceIndex findByCode(String code) {

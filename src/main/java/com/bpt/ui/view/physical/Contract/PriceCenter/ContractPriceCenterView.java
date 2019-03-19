@@ -1762,8 +1762,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			totalamount = unitvalue.multiply(quantity).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
 			contractResourcePrice.setTotalValue(totalamount);
 
-			contractResourcePrice.setCalculateExpress(expressionCalculateService
-					.getCalculateExpreession(contractResourcePrice, provisionalparameterPeriod.getValue().toString()));
+			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession());
 
 			totalValue = totalValue.add(totalamount);
 		}

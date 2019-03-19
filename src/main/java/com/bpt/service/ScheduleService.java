@@ -215,7 +215,7 @@ public class ScheduleService {
 		logger.info("DerivativeBalance...end");
 	}
 
-	@Scheduled(cron = "0 00 08 * * ?")
+	@Scheduled(cron = "0 00 05 * * ?")
 	public void resouceCheck() throws Exception {
 		contractresourceService.resourceBalance();
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {

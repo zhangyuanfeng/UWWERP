@@ -44,7 +44,7 @@ select cpd.contract_invoice_id, ROUND(SUM(cpd.amount),2) payamount,MAX(cp.paymen
 LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
 WHERE cp.payment_status = '38' GROUP BY cpd.contract_invoice_id
 ) payment on payment.contract_invoice_id = civ.id
-WHERE civ.invoice_status_id <> 67 and civ.invoice_type_id <> 141 AND !(civ.payment_mode_id = 340) ) invoice 
+WHERE civ.invoice_status_id <> 67 and civ.invoice_type_id <> 141 AND (civ.payment_mode_id is null OR civ.payment_mode_id <> 340) )  invoice 
 WHERE contractresource_id is not null) invoice ON invoice.contractresource_id = cr.id
 LEFT JOIN (select DISTINCT contractresource_id FROM
 contract_shipment_event where event_id = 184) obl ON obl.contractresource_id = cr.id

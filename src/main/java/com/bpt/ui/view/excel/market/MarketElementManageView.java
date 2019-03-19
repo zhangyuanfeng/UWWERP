@@ -8,6 +8,7 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
@@ -20,6 +21,7 @@ import com.bpt.repository.UserMemeberRepository;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.UserMemeberService;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapEditView;
@@ -30,6 +32,7 @@ import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -81,7 +84,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	@Autowired
 	private UserMemeberService userMemberService;
 
-	private Table table;
+	private ErpPagedFilterTable<IndexedContainer> table;
 	private Boolean isEdit = false;
 
 	@PostConstruct
@@ -111,9 +114,11 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 
 		// 数据表
 		table = buildTable();
-		table.setSizeFull();
+		table.setSizeFull();	
 		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1f);
+		contentLayout.setExpandRatio(table, 1.0f);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
+		contentLayout.setExpandRatio(table, 1.0f);
 
 		// 平均值
 		HorizontalLayout arevageValueLayout = buildArevageValue();
@@ -270,9 +275,10 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 				NumberUtils.numberToString(value, false, ((PriceIndex) priceIndexValue.getValue()).getPrecision()));
 	}
 
-	private Table buildTable() {
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildTable() {
 
-		Table table = new Table();
+		table = context.getBean(ErpPagedFilterTable.class, "61qr5404-b55f-11e7-8868-005056be5fdf");
 
 		container = new BeanItemContainer<>(MarketElementResponse.class);
 		table.setContainerDataSource(container);
@@ -369,7 +375,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 
 		table.setVisibleColumns("id", "date", "element", "value", "action");
 
-		container.addAll(buildData(marketElementService.findAll()));
+//		container.addAll(buildData(marketElementService.findAll()));
 
 		return table;
 	}

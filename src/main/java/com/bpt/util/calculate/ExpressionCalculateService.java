@@ -34,8 +34,8 @@ import com.bpt.repository.ContractCostPriceDetailRepository;
 import com.bpt.repository.ContractResourcePriceForcastRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.bpt.repository.ItemRepository;
+import com.bpt.repository.PriceIndexLocalRepository;
 import com.bpt.repositorySHARE.MarketElementRepository;
-import com.bpt.repositorySHARE.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.BLMappingService;
@@ -71,7 +71,7 @@ import fr.expression4j.factory.OperatorManagerFactory;
 public class ExpressionCalculateService {
 
 	@Autowired
-	private PriceIndexRepository priceComponentRepository;
+	private PriceIndexLocalRepository priceComponentRepository;
 	@Autowired
 	private CommodityService commodityService;
 	@Autowired
@@ -115,53 +115,8 @@ public class ExpressionCalculateService {
 	
 	@Autowired
 	private BLMappingService blMappingService;
-
-	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
-
-		String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
-
-		userexpression = userexpression.toUpperCase();
-
-		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
-
-		Vector elements = new Vector();
-		while (st.hasMoreElements()) {
-			String element = st.nextToken().trim();
-			if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
-				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
-				if (!pattern.matcher(element).matches()) {
-					elements.addElement(element);
-				}
-			}
-		}
-
-		// 按照字符串长度倒序排序
-		Collections.sort(elements, new Comparator<String>() {
-			public int compare(String a, String b) {
-				a.compareTo(b);
-				if (a.length() >= b.length()) {
-					return -1;
-				} else {
-					return 1;
-				}
-			}
-		});
-
-		String calculateExpreession = contractResourcePrice.getComponentDetail().replaceAll(" ", "").toUpperCase();
-		for (int i = 0; i < elements.size(); i++) {
-			BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice, elements.get(i).toString());
-			MathematicalElement elementValue;
-			if (elementCostValue != null) {
-				elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
-			} else {
-				elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
-			}
-			calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
-		}
-
-		return calculateExpreession;
-
-	}
+	
+	private String calculateExpreession;
 
 	public BigDecimal getMKTPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -520,6 +475,8 @@ public class ExpressionCalculateService {
 				}
 			});
 
+			calculateExpreession = contractResourcePrice.getComponentDetail().replaceAll(" ", "").toUpperCase();
+			
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
 					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
@@ -536,6 +493,7 @@ public class ExpressionCalculateService {
 					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
 				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
+				calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
 			}
 
 			userexpression = userexpression.replaceAll(",-", ",0-");
@@ -659,7 +617,7 @@ public class ExpressionCalculateService {
 					}
 				}
 			});
-
+			
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
 					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
@@ -1127,30 +1085,17 @@ public class ExpressionCalculateService {
 		} else if (priceIndex.getComponentType().getId() == 14) {
 			Date startDay = new Date();
 			Date endDay = new Date();
-			Integer precisionValue = 0;
-			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository
-					.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, priceIndex.getComponentCode());
-			if (resourcePriceQp == null) {
-				resourcePriceQp = getResourcePriceQp(contractResourcePrice, priceIndex.getComponentCode());
-				if (resourcePriceQp == null) {
-					MathematicalElement me = NumberFactory.createReal(value.doubleValue());
-					return me;
-				}
-			}
+			Integer precisionValue = 4;
+
 			Date eventDate = new Date();
 			
-			if (resourcePriceQp != null) {
-				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
-				gcLast.setTime(eventDate);
-				gcLast.add(Calendar.MONTH, 0);
-				gcLast.set(Calendar.DAY_OF_MONTH, 1);
-				startDay = gcLast.getTime();
-				gcLast.add(Calendar.MONTH, 1);
-				gcLast.add(Calendar.DATE, -1);
-				endDay = gcLast.getTime();
-				value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
-				precisionValue = resourcePriceQp.getPrecisionValue();
-			}
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(eventDate);
+			gcLast.set(Calendar.DAY_OF_MONTH, 1);
+			startDay = gcLast.getTime();
+			gcLast.add(Calendar.MONTH, 1);
+			endDay = gcLast.getTime();
+			value = marketElementSvc.findByElementAndPeriod(priceIndex, startDay, endDay);
 			
 			if (value == null) {
 				value = new BigDecimal(0);
@@ -1163,6 +1108,7 @@ public class ExpressionCalculateService {
 		if (value == null) {
 			value = new BigDecimal("0");
 		}
+		
 		MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 		return me;
 
@@ -1414,4 +1360,15 @@ public class ExpressionCalculateService {
 		return me;
 
 	}
+
+	public String getCalculateExpreession() {
+		return calculateExpreession;
+	}
+
+	public void setCalculateExpreession(String calculateExpreession) {
+		this.calculateExpreession = calculateExpreession;
+	}
+	
+	
 }
+

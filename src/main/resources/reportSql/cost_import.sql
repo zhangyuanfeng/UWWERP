@@ -45,8 +45,12 @@ END END AS 'Qty(DMT)',
  pro.`status` AS 'pro_Inv_Status',
  pa.amount AS 'pa_Inv',
  pa.`status` AS 'pa_Inv_Status',
+ pa.lccover AS 'pa_LC',
+ pa.realpayment AS 'pa_REAL',
  final.amount AS 'final_Inv',
  final.`status` AS 'final_Inv_Status',
+ final.lccover AS 'final_LC',
+ final.realpayment AS 'final_REAL',
  fd.amount AS 'fd_Inv',
  concat((case when fd_AF.`invoice_count` is null then '' else '含 ' end),fd.`status`) AS 'fd_Inv_Status',
  laytime.amount AS 'laytime_Inv',
@@ -264,7 +268,8 @@ LEFT JOIN (
 		GROUP_CONCAT(pa2.`status` SEPARATOR '\\') AS 'status',
 		pa2.update_time,
 		pa2.counterparty,
-		pa2.contract_id
+		pa2.contract_id,
+		CASE WHEN pa2.settlement_times IN (282,332) THEN 'LC' ELSE 'TT' END 'lccover',GROUP_CONCAT(pa2.payment_term SEPARATOR '\\') 'realpayment'
 	FROM
 		(
 			SELECT
@@ -283,7 +288,7 @@ LEFT JOIN (
 			END AS 'status',
 			pa1.update_time,
 			pa1.counterparty,
-			contract_cost.contract_id
+			contract_cost.contract_id,letterofcredit.settlement_times,pa1.payment_term
 		FROM
 					contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
@@ -308,17 +313,18 @@ LEFT JOIN (
 				'未出票'
 			END END 
 			END AS 'status',
-			company.company_name AS 'counterparty'
+			company.company_name AS 'counterparty',payment.payment_term
 		FROM
 			contract_invoice
 		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 		LEFT JOIN (
 			SELECT
-				contract_payment_detail.contract_invoice_id,
+				contract_payment_detail.contract_invoice_id,GROUP_CONCAT(item.`name` SEPARATOR '\\') payment_term,
 				SUM(contract_payment_detail.amount) paymentAmount
 			FROM
 				contract_payment_detail
 			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+			LEFT JOIN item ON item.id = contract_payment.payment_term
 			WHERE
 				contract_payment.payment_status IN (38, 246)
 			GROUP BY
@@ -328,6 +334,8 @@ LEFT JOIN (
 			invoice_type_id = 155 AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) pa1 ON pa1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		LEFT JOIN lc_resource_mapping ON lc_resource_mapping.resource_id = contract_cost.contractresource_id 
+		LEFT JOIN letterofcredit ON letterofcredit.id = lc_resource_mapping.lc_id 
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL
 			GROUP BY contract_invoice.id
@@ -347,7 +355,8 @@ LEFT JOIN (
 		) AS 'status',
 		final2.update_time,
 		final2.counterparty,
-		final2.contract_id
+		final2.contract_id,
+		CASE WHEN final2.settlement_times IN (283,332) THEN 'LC' ELSE 'TT' END AS 'lccover',GROUP_CONCAT(final2.payment_term SEPARATOR '\\') 'realpayment'
 	FROM
 		(
 			SELECT
@@ -372,7 +381,7 @@ LEFT JOIN (
 			END AS 'status',
 			final1.update_time,
 			final1.counterparty,
-			contract_cost.contract_id
+			contract_cost.contract_id,final1.payment_term,letterofcredit.settlement_times
 		FROM
 					contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
@@ -397,17 +406,18 @@ LEFT JOIN (
 				'未出票'
 			END END 
 			END AS 'status',
-			company.company_name AS 'counterparty'
+			company.company_name AS 'counterparty',payment.payment_term
 		FROM
 			contract_invoice
 		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 		LEFT JOIN (
 			SELECT
-				contract_payment_detail.contract_invoice_id,
+				contract_payment_detail.contract_invoice_id,GROUP_CONCAT(item.`name` SEPARATOR '\\') payment_term,
 				SUM(contract_payment_detail.amount) paymentAmount
 			FROM
 				contract_payment_detail
 			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+			LEFT JOIN item ON item.id = contract_payment.payment_term
 			WHERE
 				contract_payment.payment_status IN (38, 246)
 			GROUP BY
@@ -417,6 +427,8 @@ LEFT JOIN (
 			(invoice_type_id = 156 OR invoice_type_id = 373 ) AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) final1 ON final1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		LEFT JOIN lc_resource_mapping ON lc_resource_mapping.resource_id = contract_cost.contractresource_id
+		LEFT JOIN letterofcredit ON letterofcredit.id = lc_resource_mapping.lc_id
 		WHERE
 			contract_cost.contractresource_id IS NOT NULL 
 			GROUP BY contract_invoice.id

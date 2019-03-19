@@ -232,6 +232,10 @@ public class ResourceComponentService {
 		}
 		return resourceComponentRepository.save(contract);
 	}
+	
+	public void save(List<ResourceComponent> resourceComponents) {
+		resourceComponentRepository.save(resourceComponents);
+	}
 
 	public void delete(ResourceComponent contract) {
 		resourceComponentRepository.delete(contract);
@@ -454,5 +458,9 @@ public class ResourceComponentService {
 			return StringConstants.ALL_DISPORT_SGS_SEPARATOR;
 		}
 		return "";
+	}
+	
+	public List<ResourceComponent> findNonZeroByContractresourceAndStage(Contractresource contractresource, String stage){
+	    return resourceComponentRepository.findByContractresourceAndStageOrderByPriceComponent_ComponentType_Id(contractresource, '%' + stage + '%');
 	}
 }

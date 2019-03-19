@@ -41,7 +41,10 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	@Query("select r FROM ResourceComponent r where r.contractresource = ?1 AND r.event = ?2 AND r.value > 0 order by r.priceComponent.componentType,r.priceComponent.sort ")
 	public List<ResourceComponent> findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(Contractresource contractresource,
 			ContractShipmentEvent event);
-
+	
+	@Query("select r FROM ResourceComponent r where r.contractresource = ?1 AND r.componentValueStage like ?2 AND r.value > 0 order by r.priceComponent.componentType,r.priceComponent.sort ")
+	public abstract List<ResourceComponent> findByContractresourceAndStageOrderByPriceComponent_ComponentType_Id(Contractresource paramContractresource, String paramString);
+	  
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	

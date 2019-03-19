@@ -13,7 +13,7 @@ FROM
 	contract c
 LEFT JOIN company_team t ON t.id = c.cost_center
 LEFT JOIN (
-	-- ╤тхуфз╫Ьпп╠х╫оё╛╡╒ртlc_dateвВн╙йг╥Я╢Фтзlc╣дрю╬щ
+	-- О©╫О©╫О©╫О©╫О©╫з╫О©╫О©╫п╠х╫оёО©╫О©╫О©╫О©╫О©╫lc_dateО©╫О©╫н╙О©╫г╥О©╫О©╫О©╫О©╫lcО©╫О©╫О©╫О©╫О©╫О©╫
 	SELECT
 		id,
 		last_day,
@@ -42,7 +42,7 @@ LEFT JOIN (
 	END lc_status
 	FROM
 		(
-			-- ╤тхуфз╫Ьппт╓╢╕юМ
+			-- О©╫О©╫О©╫О©╫О©╫з╫О©╫О©╫О©╫т╓О©╫О©╫О©╫О©╫
 			SELECT
 				id,
 				CURDATE() AS today,
@@ -101,7 +101,7 @@ LEFT JOIN (
 		lc_date
 	 FROM
 		(
-			-- урЁЖ╨ом╛тз╡╩м╛нЁ╤хиооЮ╧ь╣дхуфз
+			-- О©╫рЁО©╫О©╫О©╫м╛О©╫з╡О©╫м╛нЁО©╫О©╫О©╫О©╫О©╫О©╫ь╣О©╫О©╫О©╫О©╫О©╫
 			SELECT
 				c.id,
 				SUBSTR(

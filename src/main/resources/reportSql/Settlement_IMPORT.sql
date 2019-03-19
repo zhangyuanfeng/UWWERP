@@ -34,10 +34,8 @@ ELSE
 END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
- CASE
-WHEN crf.pricecenter_final = 0
-OR crf.pricecenter_final IS NULL THEN
-	crf.pricecenter_mtd
+ CASE WHEN crf.pricecenter_mtd IS NOT NULL AND crf.pricecenter_mtd > 10 THEN
+	crf.pricecenter_mtd ELSE crf.current_mtd 
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  settled.amount AS 'Settled_Value',
@@ -49,14 +47,28 @@ END AS 'MTD_Price',
 		WHEN crf.pricecenter_mtd > 10 THEN
 			crf.pricecenter_mtd
 		ELSE
-			crf.pricecenter_pro
+			crf.final_unit_price
 		END
 	) * (
 		bls.issue_weight * (1 - h2o.h2o / 100)
 	) - (IFNULL(settled.amount, 0))
 ),2) AS 'Est_Outstanding',
  crf.final_unit_price 'Est_Price',
- crf.out_lc_amount 'LC_OutSide_Amount',
+CASE WHEN lc_amount.lc_up_amount is not null THEN
+ GREATEST(ROUND(
+	(
+		CASE
+		WHEN crf.pricecenter_final > 10 THEN
+			crf.pricecenter_final
+		WHEN crf.pricecenter_mtd > 10 THEN
+			crf.pricecenter_mtd
+		ELSE
+			crf.pricecenter_pro
+		END
+	) * (
+		bls.issue_weight * (1 - h2o.h2o / 100)
+	) - lc_amount.lc_up_amount,2),0)
+ELSE NULL END AS 'LC_OutSide_Amount',
  crf.qp_start_time,
  crf.qp_end_time
 FROM

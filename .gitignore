@@ -35,3 +35,4 @@ src/main/resources/application.*
 /log
 # Propertie Files
 *.properties
+/bin/

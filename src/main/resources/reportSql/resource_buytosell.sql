@@ -3,9 +3,9 @@ SELECT
     contractall.counterparty_name AS 'BUYER',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN
-		bls.issue_weight
+		ROUND(bls.issue_weight,3)
 	ELSE
-		contractresource.quantity
+		ROUND(contractresource.quantity,3)
 	END AS 'EXPORT_QTY',
     contractresource.price_short_form AS 'SELL_PRICE_SHORT_FORM',
     FORMAT(

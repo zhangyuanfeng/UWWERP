@@ -125,8 +125,12 @@ public class CostImportView extends CustomComponent implements BaseView {
 		tabsMap.put("pro_Inv_Status", String.class.getName());
 		tabsMap.put("pa_Inv", BigDecimal.class.getName());
 		tabsMap.put("pa_Inv_Status", String.class.getName());
+		tabsMap.put("pa_LC", String.class.getName());
+		tabsMap.put("pa_REAL", String.class.getName());
 		tabsMap.put("final_Inv", BigDecimal.class.getName());
 		tabsMap.put("final_Inv_Status", String.class.getName());
+		tabsMap.put("final_LC", String.class.getName());
+		tabsMap.put("final_REAL", String.class.getName());
 		tabsMap.put("fd_Inv", BigDecimal.class.getName());
 		tabsMap.put("fd_Inv_Status", String.class.getName());
 		tabsMap.put("laytime_Inv", BigDecimal.class.getName());
@@ -158,6 +162,10 @@ public class CostImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("pro_Inv_Status", "Pro Status");
 		headerEndatas.put("pa_Inv", "PA Inv");
 		headerEndatas.put("pa_Inv_Status", "PA Status");
+		headerEndatas.put("pa_LC", "PA信用证");
+		headerEndatas.put("pa_REAL", "PA付款");
+		headerEndatas.put("final_LC", "尾款信用证");
+		headerEndatas.put("final_REAL", "尾款付款");
 		headerEndatas.put("final_Inv", "Final Inv");
 		headerEndatas.put("final_Inv_Status", "Final Status");
 		headerEndatas.put("fd_Inv", "FD");
