@@ -136,7 +136,7 @@ public class FinalPaymentSummaryView extends CustomComponent implements BaseView
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "FinalPaymentSummary.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

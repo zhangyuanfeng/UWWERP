@@ -576,7 +576,7 @@ public class ContractView extends ExtendedBaseView {
 				new StreamResource(tableExport, "Contract_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

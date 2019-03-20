@@ -150,7 +150,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 				new StreamResource(tableExport, "ExportLCPresent_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

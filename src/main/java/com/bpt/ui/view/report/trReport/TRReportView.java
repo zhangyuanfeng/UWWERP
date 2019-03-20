@@ -136,7 +136,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "TRReportView.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

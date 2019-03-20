@@ -213,33 +213,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
 		xlsxDownloader2.extend(bossexport);
 
-		pagedFilterTable.addValueChangeListener(e -> {
-			ActionLayout.removeAllComponents();
-
-			Button exportBT = new Button(StringConstants.Export);
-			ActionLayout.addComponent(exportBT);
-			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
-			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-
-			Button bossexportBT = new Button("Report Export");
-			ActionLayout.addComponent(bossexportBT);
-			ActionLayout.setComponentAlignment(bossexportBT, Alignment.MIDDLE_RIGHT);
-			bossexportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-			
-			
-			tableExport.clear();
-			tableExport.initData("Resource Report", pagedFilterTable);
-		
-			tableBossExport.clear();
-			tableBossExport.initData("Resource Report", pagedFilterTable, resourceReportRespond);
-
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
-			downloader.extend(exportBT);
-			
-			FileDownloader downloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
-			downloader2.extend(bossexportBT);
-		});
-
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override

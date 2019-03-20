@@ -52,7 +52,7 @@ public class ImportLCForecastView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractService contractService;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -140,7 +140,7 @@ public class ImportLCForecastView extends CustomComponent implements BaseView {
 				new StreamResource(tableImport, "ImportLCForecast_Report.xlsx"));
 		xlsxDownloader.extend(Import);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button ImportBT = new Button(StringConstants.Export);
@@ -184,7 +184,7 @@ public class ImportLCForecastView extends CustomComponent implements BaseView {
 		filterTable.setFilterBarVisible(true);
 		filterTable.setSizeFull();
 
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		container.addAll(datas);

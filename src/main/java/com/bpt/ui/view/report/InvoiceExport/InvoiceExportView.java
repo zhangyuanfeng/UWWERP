@@ -203,7 +203,7 @@ public class InvoiceExportView extends CustomComponent implements BaseView {
 				new StreamResource(tableExport, "Invoice Report-Export.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

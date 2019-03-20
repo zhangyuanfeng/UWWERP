@@ -207,7 +207,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 				new StreamResource(tableExport, "Settlement Report-Import.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

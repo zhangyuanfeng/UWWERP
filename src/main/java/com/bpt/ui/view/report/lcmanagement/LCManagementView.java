@@ -190,7 +190,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 		
 		
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

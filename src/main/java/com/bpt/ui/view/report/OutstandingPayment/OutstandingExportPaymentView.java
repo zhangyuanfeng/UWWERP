@@ -52,7 +52,8 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 	@Autowired
 	private ContractService contractService;
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -137,7 +138,7 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 				new StreamResource(tableExport, "OutStandingExportPayment_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -184,7 +185,7 @@ public class OutstandingExportPaymentView extends CustomComponent implements Bas
 		erpFilterGenerator.setSelectFilterColumns("CONTRACTREF", "RESOURCEREF","COMMODITYNAME");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
 		return filterTable;

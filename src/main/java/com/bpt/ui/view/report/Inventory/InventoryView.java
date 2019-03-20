@@ -46,6 +46,8 @@ public class InventoryView extends CustomComponent implements BaseView {
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
+	private ErpIndexedContainer container;
+	
 	/**
 	 * 列名
 	 */
@@ -130,7 +132,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Inventory_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -162,7 +164,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
 

@@ -43,7 +43,8 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	private ApplicationContext context;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -112,7 +113,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				new StreamResource(tableExport, "BalancePaymentSummary_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -143,7 +144,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		erpFilterGenerator.setSelectFilterColumns("RESOURCE_REFS");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
 		return filterTable;

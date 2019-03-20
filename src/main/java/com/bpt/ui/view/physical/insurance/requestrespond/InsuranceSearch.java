@@ -14,6 +14,7 @@ import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.component.ErpFilterGenerator;
+import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -67,7 +68,7 @@ public class InsuranceSearch extends CustomComponent {
 	private TableExport tableExport;
 	
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
 	@PostConstruct
 	public void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
@@ -139,7 +140,7 @@ public class InsuranceSearch extends CustomComponent {
 		xlsxDownloader.extend(export);
 		
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		insuranceRespondContainer.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

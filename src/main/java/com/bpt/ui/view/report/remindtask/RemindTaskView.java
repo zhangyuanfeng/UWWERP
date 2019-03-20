@@ -220,7 +220,7 @@ public class RemindTaskView extends CustomComponent implements BaseView {
 		xlsxDownloader.extend(export);
 
 	
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

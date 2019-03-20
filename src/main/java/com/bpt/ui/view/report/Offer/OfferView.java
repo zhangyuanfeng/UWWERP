@@ -56,7 +56,8 @@ public class OfferView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -137,7 +138,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "Offer_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -187,7 +188,7 @@ public class OfferView extends CustomComponent implements BaseView {
 		OfferFilterGenerator offerFilterGenerator = new OfferFilterGenerator();
 		offerFilterGenerator.setSelectFilterColumns("Ref","Counterparty", "ContractResourceRef","Commodity");
 		filterTable.setFilterGenerator(offerFilterGenerator);
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
 		return filterTable;

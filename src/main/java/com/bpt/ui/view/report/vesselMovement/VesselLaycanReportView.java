@@ -157,7 +157,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "VesselLaycan_Report.xlsx"));
 		xlsxDownloader.extend(export);
 		
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);

@@ -44,7 +44,8 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -127,7 +128,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 				new StreamResource(tableExport, "BalancePayment_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -158,7 +159,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		erpFilterGenerator.setSelectFilterColumns("RESOURCE_REF");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		container.addAll(datas);

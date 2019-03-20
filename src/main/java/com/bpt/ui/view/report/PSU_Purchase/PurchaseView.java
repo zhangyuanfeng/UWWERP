@@ -60,7 +60,8 @@ public class PurchaseView extends CustomComponent implements BaseView {
 	private List<Map<String, Object>> elementDatas = null;
 
 	private TableExport tableExport;
-
+	
+	private ErpIndexedContainer container;
 
 	@PostConstruct
 	public void OperationView() {
@@ -168,7 +169,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "PSU_Purchse_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -198,7 +199,7 @@ public class PurchaseView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		container.addAll(datas);
 		

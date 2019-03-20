@@ -72,7 +72,8 @@ public class PNLView extends CustomComponent implements BaseView {
 	private ContractresourceService contractresourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
-
+	
+	private ErpIndexedContainer container;
 	/**
 	 * 列名
 	 */
@@ -266,7 +267,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "PNL Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -323,7 +324,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		// Summary标志
 		filterTable.setColumnFooter("resource_ref", "Summary");
 
-		ErpIndexedContainer container = new ErpIndexedContainer(tabsMap);
+		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
