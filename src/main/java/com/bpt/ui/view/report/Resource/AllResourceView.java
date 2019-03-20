@@ -192,7 +192,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "All_Resource_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
-		pagedFilterTable.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -385,7 +385,11 @@ public class AllResourceView extends ResourceView implements BaseView {
 					return null;
 				}
 				
-				BigDecimal blQty = (BigDecimal) obj.getItemProperty("EXPORT_QTY");
+				if( obj.getItemProperty("EXPORT_QTY")==null ||  obj.getItemProperty("EXPORT_QTY").getValue()==null) {
+					
+				}
+				
+				BigDecimal blQty = (BigDecimal) obj.getItemProperty("EXPORT_QTY").getValue();
 				
 				String keyName = obj.getItemProperty("SELLID").getValue().toString();
 

@@ -1,0 +1,36 @@
+select cr.resource_ref,loadwmt.Fe,loadfe.Fe,loadwater.Fe,dloadwmt.Fe,dloadfe.Fe,dloadwater.Fe
+FROM contractresource cr
+LEFT JOIN (select cr.id , ROUND(AVG(rc.`value`),2) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 2 AND rc.component_value_stage like '%Load%'
+GROUP BY cr.id ) loadfe on loadfe.id = cr.id
+LEFT JOIN (select cr.id , ROUND(AVG(rc.`value`),2) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 9 AND rc.component_value_stage like '%Load%'
+GROUP BY cr.id ) loadwater on loadwater.id = cr.id
+LEFT JOIN (select cr.id , SUM(rc.`value`) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 4 AND rc.component_value_stage like '%Load%'
+GROUP BY cr.id ) loadwmt on loadwmt.id = cr.id
+LEFT JOIN (select cr.id , ROUND(AVG(rc.`value`),2) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 2 AND rc.component_value_stage like '%|Disport%'
+GROUP BY cr.id ) dloadfe on dloadfe.id = cr.id
+LEFT JOIN (select cr.id , ROUND(AVG(rc.`value`),2) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 9 AND rc.component_value_stage like '%|Disport%'
+GROUP BY cr.id ) dloadwater on dloadwater.id = cr.id
+LEFT JOIN (select cr.id , SUM(rc.`value`) AS Fe from contractresource cr
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN resource_component rc on rc.contractresource_id = cr.id 
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND rc.component_id = 4 AND rc.component_value_stage like '%|Disport%'
+GROUP BY cr.id ) dloadwmt on dloadwmt.id = cr.id
+LEFT JOIN commodity cm on cr.commodity_id = cm.id
+LEFT JOIN contract c on cr.contract_id = c.id
+LEFT JOIN contract_status cs on cs.id = c.status_id
+WHERE cm.description = 'BHP°ÄÖÞ' AND cr.counterparty_resource is null AND cs.active_resource_flag > -1

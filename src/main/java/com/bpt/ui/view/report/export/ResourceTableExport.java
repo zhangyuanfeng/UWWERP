@@ -16,10 +16,13 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFDataFormat;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -112,6 +115,7 @@ public class ResourceTableExport implements StreamSource {
 				titlefont.setFontHeightInPoints((short) 16);
 				CellStyle cellTitleStyle = workbook.createCellStyle();
 				cellTitleStyle.setFont(titlefont);
+
 				
 				Font font = workbook.createFont();
 				font.setBoldweight(Font.BOLDWEIGHT_BOLD);
@@ -121,6 +125,8 @@ public class ResourceTableExport implements StreamSource {
 				cellStyle.setBorderLeft(CellStyle.BORDER_THIN);// 左边框
 				cellStyle.setBorderTop(CellStyle.BORDER_THIN);// 上边框
 				cellStyle.setBorderRight(CellStyle.BORDER_THIN);// 右边框
+				cellStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
+				cellStyle.setFillForegroundColor(IndexedColors.ORANGE.getIndex());
 
 				CellStyle cellColoumnStyle = workbook.createCellStyle();
 				cellColoumnStyle.setBorderBottom(CellStyle.BORDER_THIN); // 下边框

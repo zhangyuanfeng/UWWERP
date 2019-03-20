@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
-  <message id="cancelMessage" name="cancelMessage"></message>
   <process id="PaymentConfirm" name="Confirm LC Payment" isExecutable="true">
     <startEvent id="startevent1" name="Start">
       <extensionElements>
@@ -96,17 +95,6 @@
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="team">
-            <activiti:string><![CDATA[MO Bill Team]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
-        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="department">
-            <activiti:string><![CDATA[Middle Office]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="role">
-            <activiti:string><![CDATA[03]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
             <activiti:string><![CDATA[MO Bill Team]]></activiti:string>

@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.util.Date;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,12 +71,11 @@ public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 		buyRole.setId(ItemConstants.ITEM_ROLE_BUYER);
 		importInvoiceSearch = context.getBean(InvoiceSearch.class, buyRole,InvoiceView.this);
 		tabSheet.addTab(importInvoiceSearch, StringConstants.IMPORT_INVOICE_LIST);
-
+		
 		Item selleRole = new Item();
 		selleRole.setId(ItemConstants.ITEM_ROLE_SELLER);
 		exportInvoiceSearch = context.getBean(InvoiceSearch.class, selleRole,InvoiceView.this);
 		tabSheet.addTab(exportInvoiceSearch, StringConstants.EXPORT_INVOICE_LIST);
-
 		
 		tabSheet.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
@@ -92,7 +93,9 @@ public class InvoiceView extends ExtendedBaseView implements InvoiceRefresh {
 
 	@Override
 	public void refresh() {
+		System.out.println("Start Import Invoice Date"+new Date());
 		initData();
+		System.out.println("Completed Import Invoice Date"+new Date());
 	}
 
 	@Override

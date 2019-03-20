@@ -31,7 +31,7 @@ public class InvoiceSearchService {
 				+ " GROUP_CONCAT(cm.`name` SEPARATOR ' / ') as commodityName,"
 				+ " GROUP_CONCAT(cc.quantity SEPARATOR ' / ') AS quantity, GROUP_CONCAT(cc.unit_price SEPARATOR ' / ') as price,"
 				+ " ci.amount, ci.create_date as createDate, ci.update_time as updateDate,"
-				+ " concat(cu.lastname,cu.firstname) as operationUserName,concat(icr.lastname,icr.firstname) as creator, s.`name` as vesselName,"
+				+ " concat(cu.lastname,cu.firstname) as operationUserName,concat(icr.lastname,icr.firstname) as creator, r.ship as vesselName,"
 				+ " CASE WHEN ps.settlementAmount IS NULL THEN 'Unsettle' "
 				+ " WHEN ci.amount = ps.settlementAmount THEN 'Settled'	ELSE 'PartialSettled' END settlementStatus"
 				+ " FROM contract_invoice as ci" + " LEFT JOIN item as si on si.id = ci.invoice_status_id"
@@ -41,14 +41,12 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN contract_cost cc on cc.id =cid.cost_id"
 				+ " LEFT JOIN contractresource as r on r.id = cc.contractresource_id"
 				+ " LEFT JOIN contractresource as cr on cr.id = r.counterparty_resource"
-				+ " LEFT JOIN contract as c on (c.id = r.contract_id or c.id = cc.contract_id)"
+				+ " LEFT JOIN contract as c on c.id = cc.contract_id"
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
 				+ "	LEFT JOIN `user` icr on icr.id = ci.create_by "
 				+ " LEFT JOIN item as pi on pi.id = ci.payment_role"
-				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
-				+ "	LEFT JOIN ship s on s.id = e.vessel_id"
 				+ " LEFT JOIN (SELECT pd.contract_invoice_id, SUM(pd.amount) as settlementAmount "
 				+ " FROM contract_payment p	LEFT JOIN contract_payment_detail pd ON pd.payment_id = p.id"
 				+ " LEFT JOIN item s ON s.id = p.payment_status	WHERE s.`name` = 'Completed'"
@@ -86,7 +84,7 @@ public class InvoiceSearchService {
 		if (request.getCounterParty() != null)
 			sql += " and ic.id = " + request.getCounterParty().getId();
 		sql += "  GROUP BY ci.id  order by ci.create_time desc";
-		//System.out.println(sql);
+		System.out.println(sql);
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 	

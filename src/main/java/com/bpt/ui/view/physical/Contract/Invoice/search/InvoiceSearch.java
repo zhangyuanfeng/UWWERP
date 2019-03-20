@@ -198,7 +198,6 @@ public class InvoiceSearch extends CustomComponent {
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
-
 		mainLayout.addComponent(buildActionLayout());
 	}
 
@@ -492,9 +491,12 @@ public class InvoiceSearch extends CustomComponent {
 
 	public void updateData() {
 		invoiceRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
+		System.out.println("Start SQL"+new Date());
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
+		System.out.println("End SQL"+new Date());
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
+		System.out.println("End UI"+new Date());
 	}
 
 	public void pageSort() {

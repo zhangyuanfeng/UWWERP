@@ -231,7 +231,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			tableExport.initData("Resource Report", pagedFilterTable);
 		
 			tableBossExport.clear();
-			tableBossExport.initData("Resource Report", pagedFilterTable,resourceReportRespond);
+			tableBossExport.initData("Resource Report", pagedFilterTable, resourceReportRespond);
 
 			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 			downloader.extend(exportBT);
@@ -262,22 +262,50 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 
+		
+		container.addItemSetChangeListener(e->{
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			Button bossexportBT = new Button("Report Export");
+			ActionLayout.addComponent(bossexportBT);
+			ActionLayout.setComponentAlignment(bossexportBT, Alignment.MIDDLE_RIGHT);
+			bossexportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			
+			tableExport.clear();
+			tableExport.initData("Resource Report", pagedFilterTable);
+		
+			tableBossExport.clear();
+			tableBossExport.initData("Resource Report", pagedFilterTable, resourceReportRespond);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
+			downloader.extend(exportBT);
+			
+			FileDownloader downloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
+			downloader2.extend(bossexportBT);
+		});
+		
 		return ActionLayout;
 	}
 
 	@SuppressWarnings({ "serial", "unchecked" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
+		pagedFilterTable = context.getBean(ErpPagedFilterTable.class,
 				"ef55934d-8978-11e7-8868-005056be5fdf");
 
-		filterTable.setSizeFull();
+		pagedFilterTable.setSizeFull();
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
 		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER","GRADE","buyback");
 		// rfg.setFilterItems(filterItems);
-		filterTable.setFilterGenerator(rfg);
+		pagedFilterTable.setFilterGenerator(rfg);
 
-		filterTable.setFilterBarVisible(true);
+		pagedFilterTable.setFilterBarVisible(true);
 	
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
@@ -378,13 +406,13 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("changeRate", "汇率");
 		
 		container = new ErpIndexedContainer(tabsMap);
-		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+		pagedFilterTable.setContainerDataSource(container);
+		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
-		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -408,7 +436,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("import_MTD_RMB", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("import_MTD_RMB", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -432,7 +460,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.addGeneratedColumn("export_MTD", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("export_MTD", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -456,7 +484,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.addGeneratedColumn("import_MTD", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("import_MTD", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -480,7 +508,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.addGeneratedColumn("RMBSell", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("RMBSell", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
@@ -517,11 +545,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		});
 		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
+			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 
 	//	container.addAll(datas);
-		return filterTable;
+		return pagedFilterTable;
 	}
 
 	public void updateData() {

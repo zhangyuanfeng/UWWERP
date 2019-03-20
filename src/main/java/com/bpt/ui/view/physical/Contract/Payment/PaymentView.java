@@ -17,6 +17,7 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.TabSheet.SelectedTabChangeEvent;
 import com.vaadin.v7.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -44,7 +45,7 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 	}
 
 	public void initData() {
-		creditPaymentPanel.updateData();
+//		creditPaymentPanel.updateData();
 		debetPaymentPanel.updateData();
 	}
 	public void updateReceived() {
@@ -78,6 +79,19 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 		creditRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 		creditPaymentPanel = context.getBean(PaymentSearch.class, creditRole, PaymentView.this);
 		tabSheet.addTab(creditPaymentPanel, StringConstants.PAYMENT_LIST);
+		
+		tabSheet.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
+			public void selectedTabChange(SelectedTabChangeEvent event) {
+				TabSheet tabsheet = event.getTabSheet();
+				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals(StringConstants.RECEIVING_LIST)) {
+					debetPaymentPanel.updateData();
+				}
+				if (caption.equals(StringConstants.PAYMENT_LIST)) {
+					creditPaymentPanel.updateData();
+				}
+			}
+		});
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
