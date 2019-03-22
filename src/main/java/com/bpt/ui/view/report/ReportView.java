@@ -1,9 +1,11 @@
 package com.bpt.ui.view.report;
 
+import com.bpt.entity.User;
 import com.bpt.ui.view.BaseView;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -33,13 +35,23 @@ public class ReportView extends CustomComponent implements BaseView{
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
 		
+		User user = getCurrentUser();
 		// 添加模块
 		ReportCard card = null;
 		for (ReportType manageType : ReportType.values()) {
+			if(manageType.getModule().equalsIgnoreCase("Resource")||
+				manageType.getModule().equalsIgnoreCase("All Resource")||	
+				manageType.getModule().equalsIgnoreCase("Index")||
+				manageType.getModule().equalsIgnoreCase("Month Index")||		
+				(user.getRoleId()==null || user.getRoleId().intValue() > 0 ))
 			card = new ReportCard(manageType);
 			selectLayout.addComponent(card);
 			//selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
 		}
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	@Override

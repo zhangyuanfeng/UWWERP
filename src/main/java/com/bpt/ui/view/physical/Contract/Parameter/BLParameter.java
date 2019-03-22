@@ -191,7 +191,7 @@ public class BLParameter extends CustomComponent {
 							valueStage = valueStage.replace(resourceComponent.getBl().getLoadingPort().getName(), templadingbill.getLoadingPort().getName());
 							exportLD.setComponentValueStage(valueStage);	
 							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
-							if(old== null||old.getValue()==null){
+							if(old== null){
 								resourceComponentService.save(exportLD);
 							}else if(old.getValue()==null) {
 								old.setValue(resourceComponent.getValue());

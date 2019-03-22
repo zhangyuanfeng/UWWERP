@@ -557,6 +557,16 @@ public class ContractresourceService {
 						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 						priceForcast.setLcDueDate(lastTime.getTime());
 					}
+				} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName)) {
+					// after Contract，取合同签订日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getSignedDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						priceForcast.setLcDueDate(lastTime.getTime());
+					}
 				}else if (preName.startsWith("BD")&&NumberUtils.isIntegerNumber(lastName)) {
 					// days before Laycan Start
 					Integer lastDay = 0;

@@ -241,6 +241,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Edit;
 	private Label Scounterparty;	
 	private Label contractSignDueDate;
+	private Label commissionRateLabel;
 
 	private ConfirmButton amend;
 	private ConfirmButton amendCancel;
@@ -292,6 +293,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private DateField signedDateValue;
+	private DateField contractSignDueDateValue;
 	// private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
 	private Label PaymentDueDate;
@@ -1728,6 +1730,13 @@ public class ContractDetailMainView extends CustomComponent {
 		createDateValue.addStyleName("erp-form-control");
 		createDateValue.setDateFormat("yyyy-MM-dd");
 		createDateValue.setValue(contract.getCreateTime());
+		
+		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
+		contractSignDueDateLabel.addStyleName("erp-form-label");
+		contractSignDueDateValue = new DateField();
+		contractSignDueDateValue.setStyleName("erp-form-control");
+		contractSignDueDateValue.setDateFormat("yyyy-MM-dd");
+		contractSignDueDateValue.setValue(contract.getContractSignDeadline());
 
 		// ****************************** Line 5 *****************************
 		// Contract Type
@@ -1908,7 +1917,9 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.addItem("LD");
 		paymentDueDatePre.setItemCaption("LD", "after B/L Issue");
 		paymentDueDatePre.addItem("CD");
-		paymentDueDatePre.setItemCaption("CD", "after Contract");
+		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.addItem("CS");
+		paymentDueDatePre.setItemCaption("CS", "after Contract Sign Date");
 		paymentDueDatePre.addItem("LA");
 		paymentDueDatePre.setItemCaption("LA", "after receiving written notice about actual laycan");
 		paymentDueDatePre.addItem("LP");
@@ -1969,12 +1980,16 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("LA");
 			}else if (preName.equals("LP")) {
 				paymentDueDatePre.select("LP");
+			}else if (preName.equals("CS")) {
+				paymentDueDatePre.select("CS");
 			}
 			
 			lastName = name.substring(2, name.length());
 		}
+		
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
+		
 		if (paymentDueDatePre.getValue().equals("DD")) {
 			dayLabel.setVisible(false);
 		}
@@ -2042,6 +2057,8 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("DC");
 					}else if (paymentDueDatevalue.startsWith("LP")) {
 						paymentDueDatePre.select("LP");
+					}else if (paymentDueDatevalue.startsWith("CS")) {
+						paymentDueDatePre.select("CS");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -2068,7 +2085,7 @@ public class ContractDetailMainView extends CustomComponent {
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
 						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
 						|| paymentDueDatePre.getValue().equals("DC")|| paymentDueDatePre.getValue().equals("LA")
-						|| paymentDueDatePre.getValue().equals("LP")) {
+						|| paymentDueDatePre.getValue().equals("LP")|| paymentDueDatePre.getValue().equals("CS")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 
@@ -2093,6 +2110,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyValue, 1, 3);
 		mainInfo.addComponent(Scounterparty, 0, 5);
 		mainInfo.addComponent(SCounterpartyValue, 1, 5);
+		mainInfo.addComponent(contractSignDueDateLabel,2, 5);
+		mainInfo.addComponent(contractSignDueDateValue,3, 5);
 		mainInfo.addComponent(Icounterparty, 0, 2);
 		mainInfo.addComponent(ICounterpartyValue, 1, 2);
 		mainInfo.addComponent(regardCounterparty, 0, 4);
@@ -2129,8 +2148,9 @@ public class ContractDetailMainView extends CustomComponent {
 		signedDateValue = new DateField();
 		signedDateValue.addStyleName("erp-form-control");
 		signedDateValue.setValue(contract.getSignedDate());
-		mainInfo.addComponent(signedDateValue, 1, 7, 5, 7);
+		mainInfo.addComponent(signedDateValue, 1, 7);
 
+		
 		// ****************************** Line 9 *****************************
 		// Payment Terms Remarks
 		Label paymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS + ":");
@@ -2461,6 +2481,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setShipCounterpartyId(null);
 		else
 			contract.setShipCounterpartyId((Company) SCounterpartyValue.getValue());
+		
+		contract.setContractSignDeadline(contractSignDueDateValue.getValue());
 
 		if (ICounterpartyValue.getValue() == null)
 			contract.setInvoiceCounterpartyId(null);
@@ -2763,7 +2785,14 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(signedDate, 0, 6);
 		signedDateLabel = new Label();
 		signedDateLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(signedDateLabel, 1, 6, 5, 6);
+		mainInfo.addComponent(signedDateLabel, 1, 6);
+		
+		Label commissionRate = new Label(StringConstants.commission_rate + ":");
+		commissionRate.addStyleName("erp-control-label");
+		mainInfo.addComponent(commissionRate, 2, 6);
+		commissionRateLabel = new Label();
+		commissionRateLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(commissionRateLabel, 3, 6);
 
 		// *********************** Line 9 **************************************
 		// Payment Terms Remarks
@@ -3051,6 +3080,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
 		}
 		
+		commissionRateLabel.setValue(contract.getCommissionRate());
 
 		contractType.setContentMode(ContentMode.HTML);
 		contractType.setValue(null);
@@ -3160,7 +3190,9 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
 				txt = lastName + " days after Contract Date";
-			} else if (preName.equals("DD")) {
+			} else if (preName.equals("CS")) {
+				txt = lastName + " days after Contract Sign Date";
+			}else if (preName.equals("DD")) {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
@@ -3184,6 +3216,8 @@ public class ContractDetailMainView extends CustomComponent {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
 					amendTxt = lastName + " days after Contract Date";
+				} else if (preName.equals("CS")) {
+					amendTxt = lastName + " days after Contract Sign Date";
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {

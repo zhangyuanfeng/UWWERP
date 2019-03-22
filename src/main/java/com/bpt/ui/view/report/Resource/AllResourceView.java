@@ -17,7 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
-
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
@@ -30,6 +30,7 @@ import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
+import com.bpt.ui.view.report.export.ResourceTableExport;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
@@ -41,6 +42,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -102,6 +104,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 	private List<Map<String, Object>> portDatas = null;
 
 	private TableExport tableExport;
+	private ResourceTableExport tableBossExport; 
 	private Button setCondition;
 
 	private ResourceReportRespond resourceReportRespond;
@@ -170,6 +173,11 @@ public class AllResourceView extends ResourceView implements BaseView {
 			UI.getCurrent().addWindow(window);
 		});
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 
 	/**
 	 * 导出按钮
@@ -186,11 +194,24 @@ public class AllResourceView extends ResourceView implements BaseView {
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
+		Button bossexport = new Button("Report Export");
+		ActionLayout.addComponent(bossexport);
+		ActionLayout.setComponentAlignment(bossexport, Alignment.MIDDLE_RIGHT);
+		bossexport.addStyleName("erp-btn erp-primary erp-mr-5");
+		
 		tableExport = context.getBean(TableExport.class);
-		tableExport.initData("All Resource Report", pagedFilterTable);
+		tableExport.initData("Resource Report", pagedFilterTable);
+		
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "All_Resource_Report.xlsx"));
+		tableBossExport = context.getBean(ResourceTableExport.class);
+		
+		tableBossExport.initData("Resource Report", pagedFilterTable,resourceReportRespond);
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 		xlsxDownloader.extend(export);
+		
+		FileDownloader xlsxDownloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
+		xlsxDownloader2.extend(bossexport);
 
 		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
@@ -200,18 +221,31 @@ public class AllResourceView extends ResourceView implements BaseView {
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
+			Button bossexportBT = new Button("Report Export");
+			ActionLayout.addComponent(bossexportBT);
+			ActionLayout.setComponentAlignment(bossexportBT, Alignment.MIDDLE_RIGHT);
+			bossexportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			
 			tableExport.clear();
-			tableExport.initData("All Resource Report", pagedFilterTable);
+			tableExport.initData("Resource Report", pagedFilterTable);
+		
+			tableBossExport.clear();
+			tableBossExport.initData("Resource Report", pagedFilterTable, resourceReportRespond);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "All_Resource_Report.xlsx"));
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Resource_Report.xlsx"));
 			downloader.extend(exportBT);
+			
+			FileDownloader downloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
+			downloader2.extend(bossexportBT);
 		});
 
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if (event.isDoubleClick()) {
+				User user = getCurrentUser();
+				if (event.isDoubleClick() && (user.getRoleId()==null || user.getRoleId().intValue() > 0 )) {
 					com.vaadin.v7.data.Item item = event.getItem();
 					String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
 					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);

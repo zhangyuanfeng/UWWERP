@@ -39,7 +39,12 @@ public class TrustReceiptService {
 	}
 	
 	public TrustReceipt findByContractPayment(ContractPayment contractPayment){
-		return trustReceiptRepository.findByContractPayment(contractPayment);
+		List<TrustReceipt> trList = trustReceiptRepository.findByContractPayment(contractPayment);
+		if(trList.size() > 0) {
+			return trList.get(0);
+		}else {
+			return null;
+		}
 	}
 	
 	public TrustReceipt findByContractPaymentAndContractInvoice(ContractPayment contractPayment, ContractInvoice contractInvoice){

@@ -873,6 +873,8 @@ public class ContractApproveView extends CustomComponent {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
 				txt = lastName + " days after Contract Date";
+			} else if (preName.equals("CS")) {
+				txt = lastName + " days after Contract Sign Date";
 			} else if (preName.equals("DD")) {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
@@ -898,7 +900,9 @@ public class ContractApproveView extends CustomComponent {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
 					amendTxt = lastName + " days after Contract Date";
-				} else if (preName.equals("DD")) {
+				} else if (preName.equals("CS")) {
+					amendTxt = lastName + " days after Contract Sign Date";
+				}else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
 				} else if (preName.equals("BD")) {
 					amendTxt = lastName + " days before Laycan Start";

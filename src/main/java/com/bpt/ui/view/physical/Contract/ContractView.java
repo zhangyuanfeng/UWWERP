@@ -301,6 +301,17 @@ public class ContractView extends ExtendedBaseView {
 							txt = format.format(lastTime.getTime());
 							return txt;
 						}
+					}else if (preName.startsWith("CS")&&NumberUtils.isIntegerNumber(lastName)) {
+						// after Contract，取合同签订日期后几天
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0 && contract.getSignedDate()!=null) {
+							Calendar lastTime = Calendar.getInstance();
+							lastTime.setTime(contract.getSignedDate());
+							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+							txt = format.format(lastTime.getTime());
+							return txt;
+						}
 					}else if (preName.startsWith("BD")&&NumberUtils.isIntegerNumber(lastName)) {
 						// days before Laycan Start
 						Integer lastDay = 0;

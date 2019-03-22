@@ -14,9 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.ReportComment;
 import com.bpt.entity.TrustReceipt;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.service.TrustReceiptService;
@@ -234,7 +236,9 @@ public class TRReportView extends CustomComponent implements BaseView{
 				Button editBtn = new Button("Update");
 				editBtn.addStyleName("link");
 				editBtn.addClickListener(e -> {
-					TrustReceipt tr = trService.findById(key_Name);
+					ContractPayment payment = new ContractPayment();
+					payment.setId(key_Name);
+					TrustReceipt tr = trService.findByContractPayment(payment);
 					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
 					window.initData(tr);
 					window.setWidth("1200px");

@@ -30,9 +30,8 @@ public class User implements Serializable, BaseEntity {
 
 	private String password;
 
-	// @ManyToOne(fetch = FetchType.EAGER)
-	// @JoinColumn(name = "role_id")
-	// private Item role;
+	@Column(name = "role_id")
+	private Integer roleId;
 
 	@Column(name = "userid")
 	private String userid;
@@ -115,6 +114,15 @@ public class User implements Serializable, BaseEntity {
 
 	public void setUserMemebers(List<UserMemeber> userMemebers) {
 		UserMemebers = userMemebers;
+	}
+
+
+	public Integer getRoleId() {
+		return roleId;
+	}
+
+	public void setRoleId(Integer roleId) {
+		this.roleId = roleId;
 	}
 
 	public UserMemeber addUserMemeber(UserMemeber userMemeber) {

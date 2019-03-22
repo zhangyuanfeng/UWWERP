@@ -19,7 +19,7 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
-
+import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
@@ -44,6 +44,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -179,6 +180,10 @@ public class ResourceView extends CustomComponent implements BaseView {
 		});
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	/**
 	 * 导出按钮
 	 * 
@@ -217,7 +222,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if (event.isDoubleClick()) {
+				User user = getCurrentUser();
+				if (event.isDoubleClick() && (user.getRoleId()==null || user.getRoleId().intValue() > 0 )) {
 					com.vaadin.v7.data.Item item = event.getItem();
 					String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
 					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);

@@ -22,7 +22,7 @@ public interface TrustReceiptRepository extends CrudRepository<TrustReceipt, Int
 	
 	public List<TrustReceipt> findByLetterOfCredit(Letterofcredit lc);
 	
-	public TrustReceipt findByContractPayment(ContractPayment contractPayment);
+	public List<TrustReceipt> findByContractPayment(ContractPayment contractPayment);
 	
 	public TrustReceipt findByContractPaymentAndContractInvoice(ContractPayment contractPayment, ContractInvoice contractInvoice);
 	
