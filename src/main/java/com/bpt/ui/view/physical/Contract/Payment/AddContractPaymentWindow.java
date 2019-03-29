@@ -953,7 +953,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment.getPaymentTerm() != null
 					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT 
 					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
-					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_CHEQUE) {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
@@ -1194,7 +1195,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					if (contractPayment.getPaymentTerm() != null
 							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT
 							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN
+							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_CHEQUE) {
 						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 					} else {
 						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
@@ -1262,7 +1264,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment.getPaymentTerm() != null
 					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT 
 					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
-					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN) {
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN
+					&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_CHEQUE) {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
 			} else {
 				flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");

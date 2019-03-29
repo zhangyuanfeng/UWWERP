@@ -1701,6 +1701,7 @@ public class StringConstants {
 	public static final String CONFIRM_CLONE = "Do You Want to clone this？";
 	public static final String CONFIRM_SIGNED = "Do You Want to signed this？";
 	public static final String CONFIRM_CONFIRM = "Do You Want to confirm this？";
+	public static final String CONFIRM_COPYCOST_EXPORT = "Do You Want to Copy this cost to export？";
 	public static final String CONFIRM_COMPLETE = "Do You Want to complete this？";
 	public static final String CONFIRM_COPY = "Do You Want to copy this？";
 	public static final String CONFIRM_AMEND = "Do You Want to amend this？";

@@ -209,6 +209,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECTED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECT.getId());
+				set.add(ItemEnum.getInstance().LC_BANK_AmendRejected.getId());
 				
 				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
 					Button EditBtn = new Button(StringConstants.EDIT);

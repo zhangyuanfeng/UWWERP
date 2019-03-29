@@ -178,6 +178,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		tabsMap.put("tr_expire_days", Integer.class.getName());
 		tabsMap.put("tr_date", Date.class.getName());
 		tabsMap.put("tr_expire_date", String.class.getName());
+		tabsMap.put("expire_date", Date.class.getName());
 		tabsMap.put("comment", String.class.getName());
 		tabsMap.put("action", String.class.getName());
 
@@ -189,6 +190,7 @@ public class TRReportView extends CustomComponent implements BaseView{
 		headerEndatas.put("tr_expire_days", "DueDate天数");
 		headerEndatas.put("tr_date", "TR Taken");
 		headerEndatas.put("tr_expire_date", "Max Tenor");
+		headerEndatas.put("expire_date", "Max Tenor Date");
 		headerEndatas.put("comment", "Comment");
 		headerEndatas.put("action", "Action");
 		
@@ -252,10 +254,13 @@ public class TRReportView extends CustomComponent implements BaseView{
 			}
 		});
 			
+		for (Entry<String, String> entry : headerEndatas.entrySet()) {
+			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
+		}
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("bank_name","vessl","tr_expire_type","event_date","tr_expire_days","tr_date","tr_expire_date","comment","action");
+		filterTable.setVisibleColumns("bank_name","vessl","tr_expire_type","event_date","tr_expire_days","tr_date","tr_expire_date","expire_date","comment","action");
 
 		return filterTable;
 	}
@@ -271,7 +276,8 @@ public class TRReportView extends CustomComponent implements BaseView{
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		//每次进入的时候刷新数据
+		updateData();
 	}
 
 	@Override

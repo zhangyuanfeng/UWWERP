@@ -178,6 +178,7 @@ public class ScheduleService {
 		// }
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			marketValueListinerInterface.savefutureValue();
+			logger.info("Future End");
 		} else {
 			logger.info("cronJob turnoff");
 		}

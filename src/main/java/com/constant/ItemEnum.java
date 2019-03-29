@@ -163,6 +163,8 @@ public class ItemEnum {
 	public Content LC_BANK_REJECTED = new Content("Rejected", "L/C Status");
 	public Content LC_BANK_ISSUED = new Content("Issued", "L/C Status");
 	public Content LC_BANK_SUBMITTED = new Content("Application Submitted", "L/C Status");
+	public Content LC_BANK_Amend = new Content("Amend", "L/C Status");
+	public Content LC_BANK_AmendRejected = new Content("AmendRejected", "L/C Status");
 
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");
@@ -178,6 +180,7 @@ public class ItemEnum {
 	public Content CONTRACT_PAYMENT_TERM_LC = new Content("L/C", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_LC_TT = new Content("LC+TT", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_BANKLOAN = new Content("Bank Loan", "Contract Payment Term");
+	public Content CONTRACT_PAYMENT_TERM_CHEQUE = new Content("Cheque", "Contract Payment Term");
 
 	// payment term
 	public Content PAYMENT_TERM_TT = new Content("TT", "Payment Term");

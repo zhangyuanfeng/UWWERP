@@ -381,7 +381,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		System.out.println("1"+new Date());
 		// 根据合同数据以及模板文件，进行初始化
 		if(contractPayment.getPaymentTerm()!=null && (contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId() ||
-				contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	)
+				contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	
+				|| contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId())
 				){
 			wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
 		}else{
@@ -415,7 +416,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			downloadFile.addClickListener(e->{
 				// 根据合同数据以及模板文件，进行初始化
 				if(contractPayment.getPaymentTerm()!=null && (contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId() ||
-						contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	)
+						contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_BANKLOAN.getId()	
+						|| contractPayment.getPaymentTerm().getId() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId())
 						){
 					wordTemplate.initData(paymentContact.getConfig(contractPayment), StringConstants.ContractPaymentWordTemplateName);
 				}else{

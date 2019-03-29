@@ -409,6 +409,8 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENTTERM_TT = 354;
 	
 	public static final int ITEM_PAYMENTTERM_BANKLOAN = 528;
+	
+	public static final int ITEM_PAYMENTTERM_CHEQUE = 538;
 
 	public static final int COMPANY_PSU = 1;
 

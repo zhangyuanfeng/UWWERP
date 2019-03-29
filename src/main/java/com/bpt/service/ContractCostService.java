@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -129,6 +130,11 @@ public class ContractCostService {
 	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType,
 			Item status) {
 		return contractCostRepository.findByContractresourceAndCostTypeAndStatus(contractresource, costType, status);
+	}
+	
+	public List<ContractCost> findByContractresourceAndCostTypeAndStatusAndCostStage(Contractresource contractresource, Item costType,
+			Item status, Item costStage) {
+		return contractCostRepository.findByContractresourceAndCostTypeAndStatusAndCostStage(contractresource, costType, status, costStage);
 	}
 
 	public List<ContractCost> findByContractContractId(String contractId) {
@@ -280,6 +286,23 @@ public class ContractCostService {
 
 	public List<ContractCost> findByPayment(Integer paymentId) {
 		return contractCostRepository.findByPayment(paymentId);
+	}
+	
+	public boolean checkCostDuplicate(Contractresource contractresource, Item costType, BigDecimal costAmount) {
+		boolean flag = false;
+		
+		List<ContractCost> costList = contractCostRepository.findByContractresourceAndCostType(contractresource, costType);
+		
+		for(ContractCost cost:costList) {
+			if(cost.getStatus().getId().intValue()!=ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
+				if(cost.getAmount().equals(costAmount)) {
+					flag = true;
+					break;
+				}
+			}
+		}
+		
+		return flag;
 	}
 
 	/**

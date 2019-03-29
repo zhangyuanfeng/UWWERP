@@ -203,7 +203,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("commodityNameCn", StringConstants.Commodity_CN);
 		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("updateDate", StringConstants.UPDATE_TIME);
-//		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("shipName", new ColumnGenerator() {
 			@Override
@@ -259,7 +258,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		});
 
 		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
-
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractRespond contractRespond = (ContractRespond) itemId;
@@ -272,15 +270,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 					String preName = paymentDueDatevalue.substring(0, 2);
 					String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
 					String txt = "";
-					/*
-					 * if (preName.equals("LD")) { txt = lastName + " days after B/L Issue Date"; }
-					 * else if (preName.equals("CD")) { txt = lastName +
-					 * " days after Contract Date"; } else if (preName.equals("DD")) { txt =
-					 * "Determine the date " + lastName; } else if (preName.equals("BD")) { txt =
-					 * lastName + " days before Laycan Start"; } else if (preName.equals("SD")) {
-					 * txt = lastName + " days after Vessel Pass SG"; } else if
-					 * (preName.equals("DC")) { txt = lastName + " days after Custom Declaration"; }
-					 */
 					if (preName.startsWith("LD")) {
 						// after B/L Issue，取最早提单事件日期后几天
 

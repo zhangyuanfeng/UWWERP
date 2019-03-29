@@ -2,7 +2,7 @@
 				 item.`name` tr_expire_type, tr.expire_event_date AS event_date,
 				 tr.expirt_date_number AS tr_expire_days,
 				 tr.usage_date AS tr_date, 
-				 DATE_FORMAT(tr.expire_date, '%W,%d %M, %Y') AS tr_expire_date, report_comment.key_comment comment
+				 DATE_FORMAT(tr.expire_date, '%W,%d %M, %Y') AS tr_expire_date, tr.expire_date AS expire_date, report_comment.key_comment comment
 				 FROM trust_receipt tr 
 				 LEFT JOIN (select cid.invoice_id,cr.ship AS vessl FROM 
 				 contract_invoice_detail cid 

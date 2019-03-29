@@ -734,8 +734,14 @@ public class ContractresourceService {
 
 			List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);
 
-			//计算价格公式的QP
-			if(priceForcast.getHasQP() == null || (priceForcast.getHasQP()==1 && priceForcast.getQpStart() ==null)) {
+			
+			//计算NOR时间
+			if(priceForcast.getNorDate()==null) {
+				priceForcast.setNorDate(getNorDate(resource));
+			}
+
+			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("10")) < 0) {			
+				//计算价格公式的QP
 				ResourcePriceQp mainQP = null;
 				for (ContractResourcePrice price : priceList) {
 					//根据尾款公式计算
@@ -840,15 +846,7 @@ public class ContractresourceService {
 					priceForcast.setHasQP(1);
 				} else {
 					priceForcast.setHasQP(0);
-				}				
-			}
-
-			//计算NOR时间
-			if(priceForcast.getNorDate()==null) {
-				priceForcast.setNorDate(getNorDate(resource));
-			}
-
-			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("10")) < 0) {
+				}	
 
 				totalValue = new BigDecimal("0");
 				priceValue = new BigDecimal("0");
@@ -872,27 +870,44 @@ public class ContractresourceService {
 		            period = "Contract Value";
 		            parameterPeriod = "Contract Value";
 		        }else{
-		        	
-		            List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, "|Actual Results|");
+		        	boolean flag = true;
+		        	for(Ladingbill bl:blList) {
+		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Actual Results|");
+		        		 if (resultlist.size() >= 3){
+				              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+				              parameterPeriod = "|Actual Results|";
+				              flag = false;
+				              break;
+				         }
+		        	}
 		            
-		            if (resultlist.size() >= 3 * blList.size()){
-		              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
-		              parameterPeriod = "|Load|";
-		            }else{
-		              List<ResourceComponent> ciqlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, "|Disport|");
-		              if (ciqlist.size() >= 3 * blList.size()){
-		                period = ((ResourceComponent)ciqlist.get(0)).getComponentValueStage();
-		                parameterPeriod = "|Load|";
-		              }else{
-		                List<ResourceComponent> loadlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, "|Load|");
-		                if (loadlist.size() >= 3) {
-		                  period = ((ResourceComponent)loadlist.get(0)).getComponentValueStage();
-		                  parameterPeriod = "|Load|";
-		                }else{
-		                  period = "Contract Value";
-		                  parameterPeriod = "Contract Value";
-		                }
-		              }
+		        	if(flag) {
+			        	for(Ladingbill bl:blList) {
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
+			        		 if (resultlist.size() >= 3){
+					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+					              parameterPeriod = "|Disport|";
+					              flag = false;
+					              break;
+					         }
+			        	}
+		        	}
+		        	
+		        	if(flag) {
+			        	for(Ladingbill bl:blList) {
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
+			        		 if (resultlist.size() >= 3){
+					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+					              parameterPeriod = "|Load|";
+					              flag = false;
+					              break;
+					         }
+			        	}
+		        	}
+
+		        	if(flag) {
+		                 period = "Contract Value";
+		                 parameterPeriod = "Contract Value";
 		            }
 		        }
 		        

@@ -26,7 +26,6 @@ public class ComodityCostWindows extends Window {
 	private CostConfirmComponent costConfirmComponent;
 
 	private ContractParameterView parameterSheet;
-	private TabSheet tabSheet;
 	private Panel panel = new Panel();
 	
 	@Autowired
@@ -38,7 +37,6 @@ public class ComodityCostWindows extends Window {
 	}
 	public void initData(ContractCost contractCost) {
 		costConfirmComponent.initData(contractCost);
-		parameterSheet.initDate(contractCost.getContract());
 	}
 	
 	
@@ -50,15 +48,6 @@ public class ComodityCostWindows extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		tabSheet = new TabSheet();
-		tabSheet.setSizeFull();
-		addStyleName("erp-tabs2");
-		tabSheet.addTab(panel, "Main Detail");
-		//panel.setContent(mainLayout);
-
-		parameterSheet = context.getBean(ContractParameterView.class);
-		tabSheet.addTab(parameterSheet, "Parameter");
-
 		Label PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);

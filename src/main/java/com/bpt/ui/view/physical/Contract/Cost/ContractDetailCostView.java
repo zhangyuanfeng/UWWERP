@@ -1,7 +1,9 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,17 +15,23 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.BillLadingService;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
@@ -75,12 +83,23 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private TabSheet tabSheet;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private BillLadingService billLadingService;
+	
 	private TaskService taskService;
 	private RuntimeService runtimeService;
 
 	private List<ContractCost> commodityCostList = new ArrayList<>();
 	private List<ContractCost> otherCostList = new ArrayList<>();
 	private ApplicationContext context;
+	
+	private Contractresource exportCR;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		// this.context = context;
@@ -451,7 +470,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						}
 
 					});
-				}
+				}		
 				
 				//copy
 				ConfirmButton copyButton = new ConfirmButton(StringConstants.COPY,StringConstants.CONFIRM_COPY);
@@ -797,6 +816,71 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						initDate(contract, true);
 
 					});
+				}
+				
+				if(elementData.getCostType().getId().intValue() == ItemEnum.getInstance().OTHER_COST_TYPE_DEMURRAGE.getId()
+						|| elementData.getCostType().getId().intValue() == ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getId()
+						|| elementData.getCostType().getId().intValue() == ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL.getId()) {
+					if(elementData.getContract().getRoleId().getId().intValue()==ItemConstants.ITEM_ROLE_BUYER) {
+						Contractresource cr = elementData.getContractresource();
+						if(cr!=null) {
+							List<Contractresource> sellResouceList = contractresourceService.findByCounterpartyResource(cr);
+							List<Company> companyList = new ArrayList<>();
+							for (String c : applicationConfiguration.getEquivalentIntLe()) {
+								companyList.add(companyService.findByCode(c));
+							}
+							
+							boolean costPsu = false;
+							exportCR = null;
+							for(Contractresource sellcr:sellResouceList) {
+								if(companyList.contains(sellcr.getContract().getCounterpartyId())) {
+									List<ContractCost> costList = contractCostService.findByContractresourceAndCostTypeAndStatusAndCostStage(sellcr, elementData.getCostType(), ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem(),
+											elementData.getCostStage());
+									if(costList.size()==0) {
+										costPsu = true;
+										exportCR = sellcr;
+										break;
+									}
+								}
+							}
+							
+							if(costPsu && exportCR!=null) {
+								ConfirmButton exportButton = new ConfirmButton(StringConstants.Export,
+										StringConstants.CONFIRM_COPYCOST_EXPORT);
+								operationLayout.addComponent(exportButton);
+								exportButton.addStyleName("link erp-txt-blue");
+								exportButton.addClickListener(e -> {
+									ContractCost exportCost = new ContractCost();
+									exportCost.setContract(exportCR.getContract());
+									exportCost.setContractresource(exportCR);
+									exportCost.setCompany(exportCR.getContract().getCounterpartyId());
+									exportCost.setCostStage(elementData.getCostStage());
+									exportCost.setCostType(elementData.getCostType());
+									exportCost.setCreateBy(getCurrentUser());
+									exportCost.setCreateTime(new Date());
+									exportCost.setCurrency(elementData.getCurrency());
+									exportCost.setDate(elementData.getDate());
+									exportCost.setDetail(elementData.getDetail());
+									if(elementData.getPaymentRole().getId().intValue()==ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
+										exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
+									}else {
+										exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+									}
+									exportCost.setPaymentTerm(elementData.getPaymentTerm());
+									exportCost.setUnit_price(elementData.getUnit_price());
+									exportCost.setStatus(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem());
+									BigDecimal buyQty = billLadingService.getLoadTotalQty(elementData.getContractresource());
+									BigDecimal sellQty = billLadingService.getLoadTotalQty(exportCR);
+									if(buyQty!=null&&sellQty!=null&&buyQty.compareTo(new BigDecimal(0))>0) {
+										exportCost.setQuantity(sellQty);
+										exportCost.setAmount(elementData.getAmount().multiply(sellQty).divide(buyQty, 2, BigDecimal.ROUND_HALF_UP));
+									}
+									contractCostService.save(exportCost);
+									exportButton.setVisible(false);
+								});
+							}
+						}
+					}
 				}
 				
 				//copy

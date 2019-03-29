@@ -32,9 +32,9 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.Resource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 and contractresource.price_short_form is not null ";
+		sql = sql + " where 1=1 AND contractresource.resource_ref NOT LIKE 'PSU%'  ";
 
-		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR " + getCurrentUser().getId()
+		sql += " and ( " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 
@@ -139,9 +139,9 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.AllResource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 and contractresource.price_short_form is not null ";
+		sql = sql + " where 1=1 AND contractresource.resource_ref NOT LIKE 'PSU%' ";
 
-		sql += " and ( contractall.trader_id = '" + getCurrentUser().getId() + "' OR " + getCurrentUser().getId()
+		sql += " and ( " + getCurrentUser().getId() 
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 

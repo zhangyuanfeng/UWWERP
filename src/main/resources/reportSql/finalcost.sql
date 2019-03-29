@@ -11,6 +11,8 @@ ELSE
 	CASE
 WHEN pa.counterparty IS NOT NULL THEN
 	pa.counterparty
+WHEN pro.counterparty IS NOT NULL THEN
+	pro.counterparty
 WHEN fd.counterparty IS NOT NULL THEN
 	fd.counterparty
 WHEN laytime.counterparty IS NOT NULL THEN
@@ -43,6 +45,38 @@ FROM
 	contractresource
 LEFT JOIN  contractresource cr ON contractresource.counterparty_resource = cr.id
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		pro2.contractresource_id,
+		pro2.counterparty
+	FROM
+		(
+			SELECT
+			contract_cost.contractresource_id,
+			pro1.counterparty
+		FROM
+			contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+		RIGHT JOIN (
+			SELECT
+			contract_invoice.id,
+			company.company_name AS 'counterparty'
+		FROM
+			contract_invoice
+		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+		WHERE
+			invoice_type_id = 141 AND invoice_status_id IN (62, 63, 64, 152, 153)
+		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		WHERE
+			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
+			GROUP BY contract_invoice.id
+		) pro2
+	GROUP BY
+		pro2.contractresource_id
+	ORDER BY
+		pro2.contractresource_id
+) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pa2.contractresource_id,

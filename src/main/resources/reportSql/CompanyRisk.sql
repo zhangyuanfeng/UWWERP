@@ -33,8 +33,7 @@ CASE WHEN invoice_type_id = 155 THEN '二次' ELSE CASE WHEN invoice_type_id = 1
 CASE WHEN ABS(amount - payamount) < 0.01 THEN '已结' ELSE CASE WHEN invoice_status_id = 64 THEN '确认' ELSE '未确认' END END ) STATUS
 FROM 
 (select distinct civ.invoice_ref,civ.id,civ.invoice_type_id,civ.invoice_status_id,cc.contractresource_id, civ.amount, civ.payment_role, 
-payment.payamount,payment.paydate,civ.payment_due_date,
-CASE WHEN cc.cost_type IN (30,31,92,251,288,290,291,299,302,303,305) THEN item.description ELSE '其他' END type FROM
+payment.payamount,payment.paydate,civ.payment_due_date, item.description type FROM
 contract_invoice civ
 INNER JOIN contract_invoice_detail cid ON civ.id = cid.invoice_id
 INNER JOIN contract_cost cc ON cc.id = cid.cost_id 

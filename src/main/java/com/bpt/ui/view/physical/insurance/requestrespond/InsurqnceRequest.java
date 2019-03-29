@@ -39,7 +39,6 @@ public class InsurqnceRequest {
 	             +" ir.payment_date AS payDate,"
 	             +" ir.compensate_record AS compensateRecord,"
 	             +" icc.invoiceRef,"
-//	             +" ir.insurance_cost_id,"
 	             +" icc.amount, irs.name AS status,"
 	             +" co.contract_id as contractRef"
         +"	FROM  insurance  ir"
