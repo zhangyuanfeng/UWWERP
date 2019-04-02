@@ -416,7 +416,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		List<Company> companys = new ArrayList<>();
 		for (String code : applicationConfiguration.getEquivalentIntLe()) {
-			companys.add(companyService.findByCode(code));
+			companys.add(companyService.findByCodeAndCompanyType(code,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 		}
 
 		if (companys.contains(counterparty))

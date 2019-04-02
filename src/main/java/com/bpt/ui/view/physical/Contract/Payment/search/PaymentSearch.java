@@ -87,6 +87,13 @@ public class PaymentSearch extends CustomComponent {
 	private MainMenu mainMenu;
 	public PaymentSearch(Item paymentRole, PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
+		
+		if(paymentRole.getId().intValue() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+			setCaption(StringConstants.RECEIVING_LIST);
+		}else {
+			setCaption(StringConstants.PAYMENT_LIST);
+		}
+		
 		this.paymentView = paymentView;
 	}
 	

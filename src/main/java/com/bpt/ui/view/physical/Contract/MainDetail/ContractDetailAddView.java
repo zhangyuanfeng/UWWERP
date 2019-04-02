@@ -406,7 +406,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		List<Company> companyList = new ArrayList<>();
 		for(String c:appConfig.getEquivalentIntLe()){
-			companyList.add(companyService.findByCode(c));
+			companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 
 		}
 		// 自定义面板
@@ -559,11 +559,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCounterpartyValue.setRequired(true);
 		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
 		List<Company> regardCompanys = new ArrayList<>();
-		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RYL));
-		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RGL));
-		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_SC));
-		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_BP));
-		regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_PSU));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_RYL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_RGL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_SC,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_BP,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_PSU,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);

@@ -58,6 +58,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.downloader.WaterRemarkContract;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -467,7 +468,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		
 		shipValue.addValueChangeListener(e->{
 			Ship ship = (Ship) shipValue.getValue();
-			Company oldendorff = companyService.findByCode("OLDENDORFF");
+			Company oldendorff = companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
 			if(ship!=null&&oldendorff!=null&&ship.getOwnerId().intValue()==oldendorff.getId().intValue()){
 				needLOA.setValue("Need LOA");
 			}else{

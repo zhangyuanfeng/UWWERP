@@ -395,7 +395,7 @@ public class ContractService {
 			// 注意下面的顺序，数据之间有依赖
 			// 1.合同
 			Contract contract = contractService.findById(currentContract.getId());
-			Company currentCompany = companyService.findByCode(apiConfiguration.getCurrentDatabaseName());
+			Company currentCompany = companyService.findByCodeAndCompanyType(apiConfiguration.getCurrentDatabaseName(),ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 			contract.setCounterpartyId(currentCompany);
 			contract.setOfferCounterparty(currentCompany);
 			contract.setShipCounterpartyId(currentCompany);

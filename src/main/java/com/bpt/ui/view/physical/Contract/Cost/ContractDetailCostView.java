@@ -827,7 +827,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							List<Contractresource> sellResouceList = contractresourceService.findByCounterpartyResource(cr);
 							List<Company> companyList = new ArrayList<>();
 							for (String c : applicationConfiguration.getEquivalentIntLe()) {
-								companyList.add(companyService.findByCode(c));
+								companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 							}
 							
 							boolean costPsu = false;

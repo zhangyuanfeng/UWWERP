@@ -69,7 +69,7 @@ public class AmendApproveListener implements ExecutionListener {
 			if(contract.getCounterpartyId().getId().intValue() != contractAmend.getCounterpartyId().getId().intValue()){
 				List<Company> companyList = new ArrayList<>();
 				for(String c:appConfig.getEquivalentIntLe()){
-					if(contract.getCounterpartyId().getId().intValue() == companyService.findByCode(c).getId().intValue()){
+					if(contract.getCounterpartyId().getId().intValue() == companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()).getId().intValue()){
 						List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
 						for(ContractInvoice invoice:invoiceList){
 							if(invoice.getInvoiceStatusId().getId().intValue()==ItemEnum.getInstance().INV_STATUS_Cancel.getId()){

@@ -22,6 +22,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -215,7 +216,7 @@ public class ParameterSearchWindow extends Window {
 		}
 		// 合同方
 		if (parameterRequest.getCounterParty() != null) {
-			Company company = companyService.findByCode(parameterRequest.getCounterParty());
+			Company company = companyService.findByCodeAndCompanyType(parameterRequest.getCounterParty(),ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 			counterPartyValue.setValue(company);
 		}
 

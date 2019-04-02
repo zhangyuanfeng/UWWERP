@@ -108,7 +108,7 @@ public class SearchInsuranceWindow extends Window{
 		}
 		//客户
 		if(insuranceRespond.getCounteryParty()!=null){
-			Company company = companyService.findByCode(insuranceRespond.getCounteryParty());
+			Company company = companyService.findByCodeAndCompanyType(insuranceRespond.getCounteryParty(),ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 			counterPartyValue.setValue(company);			
 		}
 		//业务经办人

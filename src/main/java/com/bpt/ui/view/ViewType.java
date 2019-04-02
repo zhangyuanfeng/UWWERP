@@ -1,6 +1,7 @@
 package com.bpt.ui.view;
 
 
+import com.bpt.ui.view.billland.BLView;
 import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.ui.view.excel.ExcelView;
@@ -37,7 +38,7 @@ public enum ViewType {
 	PARAMETER(ParameterView.PARAMETER_VIEW, "Parameter Book", ParameterView.class, FontAwesome.DATABASE, true),
 	CONFIRMPAYMENT(ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Fund Received", ConfirmPaymentView.class, FontAwesome.PAYPAL, true),
 	NOTICEOFARRIVAL_VIEW(NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival",NoticePaymentArrivalView.class,FontAwesome.FILE, true),
-	BLPOOL_VIEW(ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "BL Pool",ContractBLPoolView.class,FontAwesome.FILE_POWERPOINT_O, true),
+	BLPOOL_VIEW(BLView.BL_VIEW, "BL Pool",BLView.class,FontAwesome.FILE_POWERPOINT_O, true),
 	DERIVATIVE(DerivativeView.DERIVATIVE_VIEW, DisplayConstants.DERIVATIVE, DerivativeView.class, FontAwesome.LAPTOP, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, ExcelView.class, FontAwesome.DATABASE, true),
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),

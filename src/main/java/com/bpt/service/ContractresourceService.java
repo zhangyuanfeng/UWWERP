@@ -626,7 +626,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(contractid);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4593);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -740,7 +740,7 @@ public class ContractresourceService {
 				priceForcast.setNorDate(getNorDate(resource));
 			}
 
-			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("10")) < 0) {			
+			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("30")) < 0) {			
 				//计算价格公式的QP
 				ResourcePriceQp mainQP = null;
 				for (ContractResourcePrice price : priceList) {
@@ -872,7 +872,7 @@ public class ContractresourceService {
 		        }else{
 		        	boolean flag = true;
 		        	for(Ladingbill bl:blList) {
-		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Actual Results|");
+		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Actual Results|");
 		        		 if (resultlist.size() >= 3){
 				              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
 				              parameterPeriod = "|Actual Results|";
@@ -883,7 +883,7 @@ public class ContractresourceService {
 		            
 		        	if(flag) {
 			        	for(Ladingbill bl:blList) {
-			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
 			        		 if (resultlist.size() >= 3){
 					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
 					              parameterPeriod = "|Disport|";
@@ -895,7 +895,7 @@ public class ContractresourceService {
 		        	
 		        	if(flag) {
 			        	for(Ladingbill bl:blList) {
-			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findNonZeroByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
 			        		 if (resultlist.size() >= 3){
 					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
 					              parameterPeriod = "|Load|";
@@ -918,7 +918,9 @@ public class ContractresourceService {
 		       PriceIndex priceDMTIndex;
 		       List<ResourceComponent> componentDMTList;
 		       
-		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("10")) < 0)){
+//		       System.out.println("period"+period);
+		       
+		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("30")) < 0)){
 		    	   BigDecimal DMTamount = new BigDecimal(0);
 		           priceDMTIndex = this.priceIndexRepository.findByComponentCode("DMT");
 		           componentDMTList = this.resourceComponentService
@@ -948,6 +950,7 @@ public class ContractresourceService {
 		      if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && (priceForcast.getQpStart().before(new Date())))){
 		    	 //进入QP
 	            mtdValue = countPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
+	            System.out.println("mtdValue"+mtdValue);
 				priceForcast.setPricecenterMTD(mtdValue);
 		      } else {
 		    	//未进入QP
@@ -955,7 +958,8 @@ public class ContractresourceService {
 				priceForcast.setCurrentMTD(currentMTD);
 		      }	
 		      
-		      if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpEnd() != null) && (priceForcast.getQpEnd().before(new Date())))){       
+		      if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpEnd() != null) && (priceForcast.getQpEnd().before(new Date())))){   
+		    	//QP已结束
 	            List<ContractCost> costList = this.contractcostRepository.findByContractresourceAndCostType(
 	              resource, ItemEnum.getInstance().COST_TYPE_FINAL.getItem());
 	            if (costList.size() > 0){
@@ -996,6 +1000,7 @@ public class ContractresourceService {
 	                  .divide(new BigDecimal("100")));
 	              }
 	            }
+	            
 	            if (otherAmount != null){
 	              if (LCMaxAmount.compareTo(finalAmount.add(otherAmount)) < 0) {
 	                outLCAmount = finalAmount.add(otherAmount).subtract(LCMaxAmount);

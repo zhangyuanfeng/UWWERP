@@ -1,0 +1,43 @@
+package com.bpt.ui.view.billland;
+
+import com.bpt.ui.view.finance.blpool.BLPoolView;
+import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLView;
+
+public enum BLType {
+	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool"),
+	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book");
+	
+	/**
+	 * 模块
+	 */
+	private final String module;
+
+	/**
+	 * 视图名称
+	 */
+	private final String viewName;
+
+	/**
+	 * 描述
+	 */
+	private final String description;
+
+	private BLType(final String module, final String viewName, final String description) {
+		this.module = module;
+		this.viewName = viewName;
+		this.description = description;
+	}
+
+	public String getModule() {
+		return module;
+	}
+
+	public String getViewName() {
+		return viewName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+}

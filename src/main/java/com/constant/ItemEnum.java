@@ -39,6 +39,7 @@ public class ItemEnum {
 	public Content COMPANY_TYPE_INSURANCE = new Content("Insurance", "Company Type");
 	public Content COMPANY_TYPE_PORT_AGENCY = new Content("Port Agency", "Company Type");
 	public Content COMPANY_TYPE_SHIPMENT_OWNER = new Content("Shipment Owner", "Company Type");
+	public Content COMPANY_TYPE_EXCHANGE = new Content("Exchange", "Company Type");
 
 	// BL Status
 	public Content BL_READY_FOR_COLLECTION = new Content("Ready For Collection", "BL Status");

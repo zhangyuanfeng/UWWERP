@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -462,5 +463,17 @@ public class ResourceComponentService {
 	
 	public List<ResourceComponent> findNonZeroByContractresourceAndStage(Contractresource contractresource, String stage){
 	    return resourceComponentRepository.findByContractresourceAndStageOrderByPriceComponent_ComponentType_Id(contractresource, '%' + stage + '%');
+	}
+	
+	
+	public List<ResourceComponent> findPriceCountByContractresourceAndStage(Contractresource contractresource, String stage){
+		List<PriceIndex> indexs = new Vector();
+		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+		PriceIndex priceDMTIndex = priceComponentService.findByComponentCode("DMT");
+		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+		indexs.add(priceIndex);
+		indexs.add(priceDMTIndex);
+		indexs.add(unitIndex);
+	    return resourceComponentRepository.findPriceCountByContractresourceAndStage(contractresource, '%' + stage + '%',indexs);
 	}
 }

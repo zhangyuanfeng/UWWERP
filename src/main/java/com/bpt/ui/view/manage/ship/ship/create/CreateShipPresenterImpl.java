@@ -15,6 +15,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 @Component
@@ -42,8 +43,8 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
 		List<Item> shipTypeList = itemService.findByItemGroup(itemGroup);
 		
-		Company unknownCompany = companyService.findByCode("Unknown");
-		List<Company> companys = companyService.findByCompanyTypeId(47);
+		Company unknownCompany = companyService.findByCodeAndCompanyType("Unknown",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
+		List<Company> companys = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getId());
 		companys.remove(unknownCompany);		
 		List<Company> shipOwnerList = new ArrayList<>();		
 		shipOwnerList.add(unknownCompany);

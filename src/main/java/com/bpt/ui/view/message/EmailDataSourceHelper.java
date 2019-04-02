@@ -344,10 +344,10 @@ public class EmailDataSourceHelper {
 				// 是否Oldendorff船
 				String isOldendorff = "未知";
 				// OLDENDORFF
-				Company oldendorffCompany = companyService.findByCode("OLDENDORFF");
+				Company oldendorffCompany = companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
 				if (event.getVessel() != null && event.getVessel().getOwnerId() != null && oldendorffCompany != null) {
 					isOldendorff = event.getVessel().getOwnerId()
-							.equals(companyService.findByCode("OLDENDORFF").getId()) ? "是" : "否";
+							.equals(companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem()).getId()) ? "是" : "否";
 				}
 				content.add("13.是否Oldendorff船：" + isOldendorff);
 				return content;

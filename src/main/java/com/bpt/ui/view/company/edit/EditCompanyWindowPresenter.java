@@ -21,8 +21,6 @@ public interface EditCompanyWindowPresenter {
 
 	public Company findByCompanyTypeAndCompanyName(Item companyType, String companyName);
 
-	public Company findByCompanyCode(String companyCode);
-
 	public Company findByCompanyTypeAndCode(Item companyType, String code);
 
 	public List<ContractEventFile> findByTypeAndId(Company company, String type);

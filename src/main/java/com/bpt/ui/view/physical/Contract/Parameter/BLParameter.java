@@ -738,8 +738,6 @@ public class BLParameter extends CustomComponent {
 						
 						return buildLabel(columnId.toString(), priceIndex, textField);
 					}
-//					ResourceComponent resourceComponent = resourceComponentService
-//							.findByContractresourceAndComponentNameAndPriceComponent(resource, pName, priceIndex);
 					
 					ResourceComponent resourceComponent = resourceComponentTemplete.getByComponentNameAndPriceComponent(pName, priceIndex);
 					
@@ -825,9 +823,7 @@ public class BLParameter extends CustomComponent {
 							}
 						}
 						
-//						ResourceComponent resourceComponent = resourceComponentService
-//								.findByContractresourceAndComponentNameAndPriceComponent(resource, ppName, priceIndex);
-						
+
 						ResourceComponent resourceComponent = resourceComponentTemplete.getByComponentNameAndPriceComponent(ppName, priceIndex);
 						
 						if (resourceComponent == null) {

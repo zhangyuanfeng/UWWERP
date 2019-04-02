@@ -1077,7 +1077,7 @@ public class AddLCWindow extends Window implements AddLC {
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addItem(intLe);
 					for (String x : appConfig.getEquivalentIntLe()) {
-						ApplicantValueContainer.addItem(companyService.findByCode(x));
+						ApplicantValueContainer.addItem(companyService.findByCodeAndCompanyType(x,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 					}
 
 					ApplicantValue.setValue(intLe);

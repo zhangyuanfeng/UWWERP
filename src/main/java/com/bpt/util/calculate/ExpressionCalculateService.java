@@ -496,6 +496,7 @@ public class ExpressionCalculateService {
 				calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
 			}
 
+//			System.out.println("calculateExpreession"+calculateExpreession);
 			userexpression = userexpression.replaceAll(",-", ",0-");
 			
 			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");

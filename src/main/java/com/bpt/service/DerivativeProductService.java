@@ -160,7 +160,7 @@ public class DerivativeProductService {
 			}
 
 			//
-			Company company = companyService.findByCode(derivativeProductModel.getCompany());
+			Company company = companyService.findByCodeAndCompanyType(derivativeProductModel.getCompany(),ItemEnum.getInstance().COMPANY_TYPE_EXCHANGE.getItem());
 
 			// 拼接code
 			String productCode = derivativeProductModel.getProductCode();

@@ -24,6 +24,7 @@ import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
 import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -217,7 +218,7 @@ public class SearchContractWindow extends Window {
 		}
 		// 合同方
 		if (contractRespond.getCounterParty() != null) {
-			Company company = companyService.findByCode(contractRespond.getCounterParty());
+			Company company = companyService.findByCodeAndCompanyType(contractRespond.getCounterParty(),ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 			counterPartyValue.setValue(company);
 		}
 

@@ -226,7 +226,7 @@ public class BuyInsuranceWindow extends Window {
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
 		//Insurance Company Default AS SWISSRE
-		Company swissRe = companyService.findByCode("SwissRe");
+		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
 		companyValue.setValue(swissRe);
 		
 		Label counterparty = new Label(StringConstants.COUNTER_PARTY);

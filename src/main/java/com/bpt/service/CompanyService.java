@@ -230,12 +230,12 @@ public class CompanyService {
 		return companyRepository.countByCompanyCodeAndCompanyType(companyCode, type);
 	}
 
-	public Company findByCode(String companyCode) {
+	public Company findByCodeAndCompanyType(String companyCode, Item type) {
 		if (StringUtils.isEmpty(companyCode)) {
 			return null;
 		}
 
-		return companyRepository.findByCode(StringUtils.formatSpaces(companyCode));
+		return companyRepository.findByCompanyTypeAndCompanyCode(type, StringUtils.formatSpaces(companyCode));
 	}
 
 	public Company findByCompanyTypeAndCode(Item companyType, String companyCode) {

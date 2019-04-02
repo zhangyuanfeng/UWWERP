@@ -24,28 +24,16 @@ ur.userid as 'export_ops'
 FROM
     contractresource
 LEFT JOIN contract_resource_forcast on contract_resource_forcast.contract_resource_id = contractresource.id
-LEFT JOIN (
+INNER JOIN (
     SELECT
-        contract.*, company.company_code AS 'counterparty_name',
-        shipcse.ship_name AS 'ship_name',
-        shipcse.dwt
+        contract.*, company.company_code AS 'counterparty_name'
     FROM
         contract
     LEFT JOIN company ON company.id = contract.regard_counterparty_id
-    LEFT JOIN (
-        SELECT DISTINCT
-            (
-                contract_shipment_event.contract_id
-            ),
-            ship.`name` AS 'ship_name',
-            ship.parameters AS 'ship_parameters',
-            ship.dwt
-        FROM
-            contract_shipment_event
-        INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-        WHERE
-            contract_shipment_event.event_id = 170
-    ) AS shipcse ON contract.id = shipcse.contract_id
+	LEFT JOIN contract_status ON contract_status.id = contract.status_id
+	WHERE
+		contract.role_id = 2
+	AND contract_status.active_resource_flag >= 0
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN `user` ur ON ur.id = contractall.operation_user_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id

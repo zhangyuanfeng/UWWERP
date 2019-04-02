@@ -260,7 +260,7 @@ public class SearchOfferWindow extends Window {
 		}
 
 		if (offerRequest.getOfferCounterparty() != null) {
-			Company company = companyService.findByCode(offerRequest.getOfferCounterparty());
+			Company company = companyService.findByCodeAndCompanyType(offerRequest.getOfferCounterparty(),ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
 			offerCounteryPartyValue.setValue(company);
 		}
 

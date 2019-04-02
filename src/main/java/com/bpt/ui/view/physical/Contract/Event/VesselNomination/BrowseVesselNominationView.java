@@ -19,6 +19,7 @@ import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.util.NotificationUtil;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -234,7 +235,7 @@ public class BrowseVesselNominationView extends Window {
 			uponOBLLabel.setValue(contractShipmentEvent.getUponObl());
 		
 		Ship ship = contractShipmentEvent.getVessel();
-		Company oldendorff = companyService.findByCode("OLDENDORFF");
+		Company oldendorff = companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
 		if(ship!=null&&oldendorff!=null&&ship.getOwnerId().intValue()==oldendorff.getId().intValue()){
 			needLOA.setValue("Need LOA");
 		}else{

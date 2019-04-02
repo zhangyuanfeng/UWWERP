@@ -1089,8 +1089,8 @@ public class StringConstants {
 	public static final String CHINESE_RYL = "瑞冶联";
 	public static final String CHINESE_RGL = "瑞钢联";
 	public static final String CHINESE_SC = "Spring Cent";
-	public static final String CHINESE_BP = "BP (Regard)";
-	public static final String CHINESE_PSU = "PSU-Regard";
+	public static final String CHINESE_BP = "BP";
+	public static final String CHINESE_PSU = "PSU";
 	public static final String Select_Bill = "Select Bill";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";

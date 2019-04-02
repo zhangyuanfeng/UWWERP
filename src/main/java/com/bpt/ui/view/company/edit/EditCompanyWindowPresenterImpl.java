@@ -121,10 +121,6 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		return companyService.findByCompanyTypeAndCompanyName(companyType, companyName);
 	}
 
-	@Override
-	public Company findByCompanyCode(String companyCode) {
-		return companyService.findByCode(companyCode);
-	}
 
 	@Override
 	public Company findByCompanyTypeAndCode(Item companyType, String code) {

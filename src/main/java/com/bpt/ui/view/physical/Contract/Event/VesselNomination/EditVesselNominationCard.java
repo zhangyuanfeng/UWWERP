@@ -437,7 +437,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		
 		shipValue.addValueChangeListener(e->{
 			Ship ship = (Ship) shipValue.getValue();
-			Company oldendorff = companyService.findByCode("OLDENDORFF");
+			Company oldendorff = companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
 			if(ship!=null&&oldendorff!=null&&ship.getOwnerId().intValue()==oldendorff.getId().intValue()){
 				needLOA.setValue("Need LOA");
 			}else{

@@ -1076,7 +1076,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			List<Company> companyList = new ArrayList<>();
 			for (String c : applicationConfiguration.getEquivalentIntLe()) {
-				companyList.add(companyService.findByCode(c));
+				companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 			}
 
 			String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
@@ -1324,7 +1324,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		List<Company> companyList = new ArrayList<>();
 		for (String c : applicationConfiguration.getEquivalentIntLe()) {
-			companyList.add(companyService.findByCode(c));
+			companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 		}
 
 		if (companyList.contains(contract.getCounterpartyId())) {

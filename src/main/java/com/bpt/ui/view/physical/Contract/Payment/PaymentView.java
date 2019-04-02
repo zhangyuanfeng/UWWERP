@@ -85,10 +85,12 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
 				if(caption==null) {
-					debetPaymentPanel.updateData();
+					creditPaymentPanel.updateData();
 				}if (caption.equals(StringConstants.RECEIVING_LIST)) {
+					System.out.println("Caption:"+caption);
 					debetPaymentPanel.updateData();
 				}else if (caption.equals(StringConstants.PAYMENT_LIST)) {
+					System.out.println("Caption:"+caption);
 					creditPaymentPanel.updateData();
 				}
 			}

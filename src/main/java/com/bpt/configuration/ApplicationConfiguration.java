@@ -7,8 +7,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 import com.bpt.listener.AutowireHelper;
 import com.bpt.service.CompanyService;
+import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @ConfigurationProperties(prefix = "application")
 public class ApplicationConfiguration {
@@ -27,7 +30,9 @@ public class ApplicationConfiguration {
 			AutowireHelper.autowire(this, this.companySvc);
 		}
 		
-		return companySvc.findByCode(defaultIntLE);
+		Item companyType = new Item();
+		companyType.setId(ItemConstants.ITEM_COMMERCIAL_TRADER);
+		return companySvc.findByCodeAndCompanyType(defaultIntLE,companyType);
 	}
 
 	public void setDefaultIntLE(String defaultIntLE) {
