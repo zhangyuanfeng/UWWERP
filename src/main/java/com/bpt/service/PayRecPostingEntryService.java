@@ -219,7 +219,9 @@ public class PayRecPostingEntryService {
 			if(cpdSvc.findByPayment(cp).size()==0){
 				continue; //payment not linked with any invoice
 			}
-						
+			if(payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1).size()>0){
+				continue; //payment Record has been generated
+			}
 			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
 			
 				ContractInvoice ci = cpd.getContractInvoice();

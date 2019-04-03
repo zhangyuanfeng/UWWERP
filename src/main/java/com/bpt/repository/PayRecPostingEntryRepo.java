@@ -14,4 +14,6 @@ public interface PayRecPostingEntryRepo extends CrudRepository<PayRecPostingEntr
 	public List<PayRecPostingEntry> findByPostFlag(Integer x);
 	
 	public PayRecPostingEntry findByPayRecNo(String payRecNo);
+	
+	public List<PayRecPostingEntry> findByPayRecNoAndPostFlag(String payRecNo,Integer postFlag);
 }

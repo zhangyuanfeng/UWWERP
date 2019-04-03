@@ -90,6 +90,7 @@ public class UpdatePayMentWindow extends Window {
 	private Label PaymentDateValue;
 	private Label requestDateValue;
 	private Label detailValue;
+	private Label norDateLabel;
 	private Table table;
 	private Button downloadButton;
 	private ComboBox paymentTermsBox;
@@ -102,6 +103,7 @@ public class UpdatePayMentWindow extends Window {
 	private DateField paymentDateField;
 	private Label trExpriedDateLabel;
 	private DateField trExpriedDate;
+	private DateField norDateValue;
 	private Label trMixLabel;
 	private TextField trMixValue;
 	private Button submitBtn;
@@ -428,6 +430,15 @@ public class UpdatePayMentWindow extends Window {
 		trMixValue.addStyleName("erp-form-control");
 		trMixValue.setVisible(false);
 		grid.addComponent(trMixValue, 3, 2);
+		
+		norDateLabel = new Label(StringConstants.NOR_DATE);
+		norDateLabel.addStyleName("erp-form-label");
+		norDateLabel.setVisible(false);
+		grid.addComponent(norDateLabel, 4, 2);
+		norDateValue = new DateField();
+		norDateValue.addStyleName("erp-form-control");
+		norDateValue.setVisible(false);
+		grid.addComponent(norDateValue, 5, 2);
 
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
@@ -552,11 +563,15 @@ public class UpdatePayMentWindow extends Window {
 		ExpireTypeBox.addValueChangeListener(e->{
 			Item expireType = (Item) ExpireTypeBox.getValue();
 			String days = daysValue.getValue();
-			if(days!=null && expireType!=null && NumberUtils.isIntegerNumber(days)){
+			if(expireType!=null){
 				if(expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_PAYMENT.getId()){
 					//base on PaymentDate
-					setExpireDate(paymentDateField.getValue(),days);
+					if(days!=null && NumberUtils.isIntegerNumber(days)) {
+						setExpireDate(paymentDateField.getValue(),days);
+					}
 					expireEventDate = paymentDateField.getValue();
+					norDateValue.setVisible(false);
+					norDateLabel.setVisible(false);
 				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()){
 					//base on Nor Date;
 					Date nor = null;
@@ -573,24 +588,44 @@ public class UpdatePayMentWindow extends Window {
 						}
 					}
 					if(nor!=null){
-						setExpireDate(nor,days);
+						if(days!=null && NumberUtils.isIntegerNumber(days)) {
+							setExpireDate(nor,days);
+						}
+						norDateValue.setValue(nor);
 						expireEventDate = nor;
 					}			
+					norDateValue.setVisible(true);
+					norDateLabel.setVisible(true);
 				}else if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_LC.getId()){
 					//base on LC Issue Date;
 					Letterofcredit lc = contractPayment.getLc();
 					if(lc!=null&&lc.getLcDate()!=null){
-						setExpireDate(lc.getLcDate(),days);
+						if(days!=null && NumberUtils.isIntegerNumber(days)) {
+							setExpireDate(lc.getLcDate(),days);
+						}
 						expireEventDate = lc.getLcDate();
 					}
+					norDateValue.setVisible(false);
+					norDateLabel.setVisible(false);
 				}
 			}
 			
 			if (expireType.getId().intValue()== ItemEnum.getInstance().TR_EXPIRE_TYPE_DA.getId()){
-				daysValue.setValue(null);
+				daysValue.setValue("");
 				trExpriedDate.setValue(null);
+				norDateValue.setVisible(false);
+				norDateLabel.setVisible(false);
 			}
 		});
+		
+		norDateValue.addValueChangeListener(e->{
+			expireEventDate = norDateValue.getValue();
+			String days = daysValue.getValue();
+			if(days!=null && NumberUtils.isIntegerNumber(days)){
+				setExpireDate(norDateValue.getValue(),days);
+			}
+		});
+		
 		
 		daysValue.addValueChangeListener(e->{
 			Item expireType = (Item) ExpireTypeBox.getValue();
@@ -1003,7 +1038,10 @@ public class UpdatePayMentWindow extends Window {
 		if (contractPayment.getPaymentTerm() != null && contractPayment.getPaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
+			norDateValue.setVisible(true);
+			norDateLabel.setVisible(true);
 		}
+
 	}
 	
 	// TR Update
@@ -1089,6 +1127,11 @@ public class UpdatePayMentWindow extends Window {
 		paymentDateField.setValue(contractPayment.getPaymentDate());
 		
 		ExpireTypeBox.setValue(tr.getExpireDateType());
+		if(tr.getExpireDateType()!=null && tr.getExpireDateType().getId().intValue()==ItemEnum.getInstance().TR_EXPIRE_TYPE_NOR.getId()) {
+			norDateValue.setVisible(true);
+			norDateLabel.setVisible(true);
+			norDateValue.setValue(tr.getExpireEventDate());
+		}
 		if(tr.getExpireDateNumber()!=null)
 			daysValue.setValue(tr.getExpireDateNumber().toString());
 		trExpriedDate.setValue(tr.getExpireDate());
