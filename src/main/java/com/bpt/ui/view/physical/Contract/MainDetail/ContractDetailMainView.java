@@ -4892,20 +4892,23 @@ public class ContractDetailMainView extends CustomComponent {
 					emailDataSourceHelper.buildEmailDataSource(resource));
 			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription());
 			String teamName = resource.getContract().getProfitCenter().getName();
-			if(teamName!=null && teamName.contains("WuAiping")){
-				window.setCCAddress("zuodan@bptrading.com.cn; goldenblack@vip.163.com; shicaifeng@bptrading.com.cn; heluming@bptrading.com.cn");
-			}else if(teamName!=null && teamName.contains("JiangJiang")){
-				window.setCCAddress("jiangjiang@brightpointtrd.com; richardcao@brightpointtrd.com");
-			}else if(teamName!=null && teamName.contains("PeiKai")){
-				window.setCCAddress("peikai@brightpointtrd.com");
-			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
-				window.setCCAddress("xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com");
-			}else if(teamName!=null && teamName.contains("Chen Yubo")){
-				window.setCCAddress("chenyubo@psu.com.sg");
-			}else if(teamName!=null && teamName.contains("YueLei")){
-				window.setCCAddress("yuelei@psu.com.sg; zhangcheng@psu.com.sg");
-			}
+//			if(teamName!=null && teamName.contains("WuAiping")){
+//				window.setCCAddress("zuodan@bptrading.com.cn; goldenblack@vip.163.com; shicaifeng@bptrading.com.cn; heluming@bptrading.com.cn");
+//			}else if(teamName!=null && teamName.contains("JiangJiang")){
+//				window.setCCAddress("jiangjiang@brightpointtrd.com; richardcao@brightpointtrd.com");
+//			}else if(teamName!=null && teamName.contains("PeiKai")){
+//				window.setCCAddress("peikai@brightpointtrd.com");
+//			}else if(teamName!=null && teamName.contains("XiaoJingLun")){
+//				window.setCCAddress("xiaojl@bptrading.com.cn; xieminling@brightpointtrd.com");
+//			}else if(teamName!=null && teamName.contains("Chen Yubo")){
+//				window.setCCAddress("chenyubo@psu.com.sg");
+//			}else if(teamName!=null && teamName.contains("YueLei")){
+//				window.setCCAddress("yuelei@psu.com.sg; zhangcheng@psu.com.sg");
+//			}
 
+			if(resource.getContract().getProfitCenter()!=null&&resource.getContract().getProfitCenter().getTeamEmail()!=null) {
+				window.setCCAddress(resource.getContract().getProfitCenter().getTeamEmail());
+			}
 			UI.getCurrent().addWindow(window);
 		});
 		return btn;

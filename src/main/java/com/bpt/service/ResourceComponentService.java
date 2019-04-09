@@ -86,7 +86,7 @@ public class ResourceComponentService {
                 resourcecomponent.setMinValue(new BigDecimal(typicalValue.getMinValue()));
             resourcecomponent.setComponentValueStage(componentValueStage);
             save(resourcecomponent);
-            if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
+            if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture && typicalValue.getStandardValue()!=null) {
                 waterValue = new BigDecimal(typicalValue.getStandardValue());
             }
         }

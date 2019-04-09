@@ -919,9 +919,9 @@ public class ContractresourceService {
 		       List<ResourceComponent> componentDMTList;
 		       
 //		       System.out.println("period"+period);
+		       BigDecimal DMTamount = new BigDecimal(0);
 		       
 		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("30")) < 0)){
-		    	   BigDecimal DMTamount = new BigDecimal(0);
 		           priceDMTIndex = this.priceIndexRepository.findByComponentCode("DMT");
 		           componentDMTList = this.resourceComponentService
 		              .findByContractresourceAndPriceIndex(resource, priceDMTIndex);
@@ -938,19 +938,30 @@ public class ContractresourceService {
 		           priceForcast.setPricecenterPro(proValue);
 		      }
 		       
-		      if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpEnd() != null) && (priceForcast.getQpEnd().after(new Date())))){
+		      if (priceForcast.getHasQP().intValue() == 0||priceForcast.getQpStart() != null){
 		    	   //掉期预估价格
 		           this.totalValue = new BigDecimal("0");
 		           this.priceValue = new BigDecimal("0");
 		           countMKTPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
-		           priceForcast.setFinalPrice(this.totalValue);
+		           if(DMTamount.compareTo(new BigDecimal(0))==0) {
+			           priceDMTIndex = this.priceIndexRepository.findByComponentCode("DMT");
+			           componentDMTList = this.resourceComponentService
+			              .findByContractresourceAndPriceIndex(resource, priceDMTIndex);
+			           
+			           for (ResourceComponent component : componentDMTList) {
+				             if ((component.getComponentValueStage() != null) && 
+				                (component.getComponentValueStage().contains(parameterPeriod))) {
+				                DMTamount = DMTamount.add(component.getValue());
+				              }
+				           }
+		           }
+		           priceForcast.setFinalPrice(this.priceValue.multiply(DMTamount).setScale(2, 4));
 		           priceForcast.setFinalUnitPrice(this.priceValue);
 		      }
 		       
 		      if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && (priceForcast.getQpStart().before(new Date())))){
 		    	 //进入QP
 	            mtdValue = countPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
-	            System.out.println("mtdValue"+mtdValue);
 				priceForcast.setPricecenterMTD(mtdValue);
 		      } else {
 		    	//未进入QP
@@ -970,7 +981,8 @@ public class ContractresourceService {
 	                  finalAmount = finalAmount.add(finalcost.getAmount());
 	                }
 	              }
-	            }else{
+	            }
+	            else{
 	              costList = this.contractcostRepository.findByContractresourceAndCostType(resource, 
 	                ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getItem());
 	              if (costList.size() > 0) {
@@ -985,34 +997,34 @@ public class ContractresourceService {
 	              }
 	            }
 	            
-	            otherAmount = this.contractcostRepository.findTotalOtherCostByResource(resource.getId());
-	            
-	            List<LcResourceMapping> lclist = this.lcResourceService.findByResource(resource);
-	            for (LcResourceMapping lcmap : lclist) {
-	              if ((lcmap.getLetterofcredit() != null) && (
-	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 121) || 
-	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 254) || 
-	                (lcmap.getLetterofcredit().getStatus()
-	                .getId().intValue() == 378))) {
-	                LCMaxAmount = LCMaxAmount.add(lcmap.getAmount()
-	                  .multiply(
-	                  new BigDecimal("100").add(lcmap.getLetterofcredit().getPositiveTolerance()))
-	                  .divide(new BigDecimal("100")));
-	              }
-	            }
-	            
-	            if (otherAmount != null){
-	              if (LCMaxAmount.compareTo(finalAmount.add(otherAmount)) < 0) {
-	                outLCAmount = finalAmount.add(otherAmount).subtract(LCMaxAmount);
-	              }
-	            } else if (LCMaxAmount.compareTo(finalAmount) < 0) {
-	              outLCAmount = finalAmount.subtract(LCMaxAmount);
-	            }
+//	            otherAmount = this.contractcostRepository.findTotalOtherCostByResource(resource.getId());
+//	            
+//	            List<LcResourceMapping> lclist = this.lcResourceService.findByResource(resource);
+//	            for (LcResourceMapping lcmap : lclist) {
+//	              if ((lcmap.getLetterofcredit() != null) && (
+//	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 121) || 
+//	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 254) || 
+//	                (lcmap.getLetterofcredit().getStatus()
+//	                .getId().intValue() == 378))) {
+//	                LCMaxAmount = LCMaxAmount.add(lcmap.getAmount()
+//	                  .multiply(
+//	                  new BigDecimal("100").add(lcmap.getLetterofcredit().getPositiveTolerance()))
+//	                  .divide(new BigDecimal("100")));
+//	              }
+//	            }
+//	            
+//	            if (otherAmount != null){
+//	              if (LCMaxAmount.compareTo(finalAmount.add(otherAmount)) < 0) {
+//	                outLCAmount = finalAmount.add(otherAmount).subtract(LCMaxAmount);
+//	              }
+//	            } else if (LCMaxAmount.compareTo(finalAmount) < 0) {
+//	              outLCAmount = finalAmount.subtract(LCMaxAmount);
+//	            }
 	          }			
 
 				priceForcast.setPricecenterFinal(finalValue);			
 				priceForcast.setFreightUnitPrice(freightValue);
-				priceForcast.setOutLCAmount(outLCAmount);
+//				priceForcast.setOutLCAmount(outLCAmount);
 			}
 
 			if (resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {

@@ -128,7 +128,7 @@ LEFT JOIN (
 		FROM
 			contract_shipment_event
 		WHERE
-			event_id = 224
+			event_id = 224 AND subevent_type = 211
 		GROUP BY
 			contractresource_id
 	) t ON t.contractresource_id = contract_shipment_event.contractresource_id

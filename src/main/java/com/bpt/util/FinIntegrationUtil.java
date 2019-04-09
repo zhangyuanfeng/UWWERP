@@ -422,7 +422,12 @@ public class FinIntegrationUtil {
 		String type = null;
 		String buySell = d.getRoleId()==1?"Buy":"Sale";
 		
-		String brand = commodityService.findById(cc.getContractresource().getCommodityId()).getGroup().getName();
+		
+		Commodity commodity = commodityService.findById(cc.getContractresource().getCommodityId());
+		
+		String brand = commodity.getGroup().getName();
+		String comodityName = commodity.getName();
+		
 		if(brand.toUpperCase().startsWith("IRON ORE")){
 			brand = "Iron Ore";
 		}
@@ -445,7 +450,7 @@ public class FinIntegrationUtil {
 		}
 		
 		String productOrigin = "";
-		Commodity commodity = commodityService.findById(cc.getContractresource().getCommodityId());
+		
 		if(commodity!=null && commodity.getCountry()!=null){
 			productOrigin = commodityService.findById(cc.getContractresource().getCommodityId()).getCountry().getName();
 		}
@@ -458,6 +463,19 @@ public class FinIntegrationUtil {
 			}
 		}else{
 			type = "Commodity";
+		}
+		
+		if(brand.toUpperCase().startsWith("IRON ORE")){
+			brand = "Iron Ore";
+		}else if(brand.contains("Coal")&&type == "Commodity"){
+			//煤炭的商品费用单独分类
+			if(comodityName.toUpperCase().contains("STEAM")) {
+				brand = "Steaming Coal";
+			}else if(comodityName.toUpperCase().contains("PCI")) {
+				brand = "PCI Coal";
+			}else {
+				brand = "Coking Coal";
+			}
 		}
 		
 		List<FinIntegrationInvOppositeAccountCode> list = fiioaSvc.findAll();

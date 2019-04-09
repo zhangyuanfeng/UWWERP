@@ -166,7 +166,8 @@ public class ItemEnum {
 	public Content LC_BANK_SUBMITTED = new Content("Application Submitted", "L/C Status");
 	public Content LC_BANK_Amend = new Content("Amend", "L/C Status");
 	public Content LC_BANK_AmendRejected = new Content("AmendRejected", "L/C Status");
-
+	public Content LC_BANK_EXPIRED = new Content("Expired", "L/C Status");
+	
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content("Draft", "LOI Status");

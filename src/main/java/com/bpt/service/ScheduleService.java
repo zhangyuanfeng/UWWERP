@@ -18,6 +18,7 @@ import com.bpt.BPTSettings;
 import com.bpt.activiti.delegate.ContractRemindServiceDelegate;
 import com.bpt.activiti.listener.MarketValueListinerInterface;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Notice;
 import com.bpt.entity.NoticeType;
 import com.bpt.fin.integration.InvPostingGenerator;
@@ -80,6 +81,8 @@ public class ScheduleService {
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private LCService lcService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
@@ -223,6 +226,16 @@ public class ScheduleService {
 			logger.info("ResourceBalance...start");
 			contractresourceService.resourceBalance();
 			logger.info("ResourceBalance...end");
+			
+			//check LC Expird
+			List<Letterofcredit> lcList = lcService.findByStatus(ItemEnum.getInstance().LC_BANK_ISSUED.getItem());
+			for(Letterofcredit lc:lcList) {
+				if(lc.getActualLCExpiryDate()!=null && lc.getActualLCExpiryDate().before(new Date())) {
+					lc.setStatus(ItemEnum.getInstance().LC_BANK_EXPIRED.getItem());
+					lc.setUpdateTime(new Date());
+					lcService.save(lc);
+				}
+			}
 		} else {
 			logger.info("cronJob turnoff");
 		}

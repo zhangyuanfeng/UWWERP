@@ -63,6 +63,9 @@ public class ReturnBLService {
 		if(request.getCompanyTeamId()!=null) {
 			//团队
 			sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
+		}else {
+			//除镍矿所有团队
+			sql += " AND  c.profit_center_id NOT IN (27,34) ";
 		}
 								
 		RowMapper<ReturnBLResponse> rowMapper = new BeanPropertyRowMapper<>(ReturnBLResponse.class);

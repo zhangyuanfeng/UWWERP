@@ -14,5 +14,5 @@ LEFT JOIN contract bc on bc.id = bcr.contract_id
 LEFT JOIN company scc on scc.id = c.regard_counterparty_id
 LEFT JOIN company bcc on bcc.id = blc.issue_bank_id
 WHERE 
-lc.imported = 'Export' and lc.status_id = 121
+lc.imported = 'Export' and lc.status_id = 121 AND c.profit_center_id  NOT IN (27,34) 
 and (lc.dhl_no is null OR lc.dhl_no = '' OR lc.presentation_stage is null OR lc.presentation_stage != 'Courier Out' OR  DATEDIFF(CURDATE(),lc.update_time) < 1 )

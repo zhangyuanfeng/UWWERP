@@ -892,6 +892,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// Detail集赋予contractPayment
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
 				tmp.setPaymentId(contractPayment.getId());
+				
+				//对于LC Payment,如果paymentDueDate与发票的不一致，用paymentDueDate更换发票的日期
+				if(contractPayment.getPaymentTerm().getId().intValue() == ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId() && contractPayment.getPaymentDueDate()!=null) {
+					if(tmp.getContractInvoice().getPaymentDueDate()==null || contractPayment.getPaymentDueDate().compareTo(tmp.getContractInvoice().getPaymentDueDate())!= 0) {
+						ContractInvoice invoice = tmp.getContractInvoice();
+						invoice.setPaymentDueDate(contractPayment.getPaymentDueDate());
+						contractInvoiceService.save(invoice);
+					}
+				}
 			}
 
 			// 批量新增Details

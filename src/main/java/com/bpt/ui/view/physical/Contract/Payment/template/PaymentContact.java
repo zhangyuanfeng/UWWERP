@@ -449,7 +449,7 @@ public class PaymentContact {
         
         // 付款备注
         if(contractPayment.getDetail()!=null){
-        	contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()).replaceAll("\\$", ""));
+        	contractPaymentMap.put("${detail}", StringUtils.ObjectToString(contractPayment.getDetail()).replaceAll("\\$", "D"));
         }else{
         	contractPaymentMap.put("${detail}","");
         }

@@ -141,12 +141,12 @@ public class ExpressionCalculateService {
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
-				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
-				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 6);
 				
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -263,15 +263,16 @@ public class ExpressionCalculateService {
 				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
 				Operator greaterOperator = OperatorFactory.createOperator("greater", ">", false);
 				Operator ifOperator = OperatorFactory.createOperator("if", "^", false);
+				
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
-				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
-				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 6);
 	
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -400,12 +401,12 @@ public class ExpressionCalculateService {
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
-				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
-				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 6);
 	
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -544,12 +545,12 @@ public class ExpressionCalculateService {
 				// add binary operator supported by the specific expression model
 				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
 				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
-				customOperatorExpressionModel.addBinaryOperator(minusOperator, 3);
-				customOperatorExpressionModel.addBinaryOperator(divOperator, 4);
-				customOperatorExpressionModel.addBinaryOperator(timeOperator, 5);
-				customOperatorExpressionModel.addBinaryOperator(maxOperator, 6);
-				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 7);
-				customOperatorExpressionModel.addBinaryOperator(ifOperator, 8);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 6);
 	
 				// add standardexpression element
 				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
@@ -1251,8 +1252,6 @@ public class ExpressionCalculateService {
 		return LabelValue;
 	}
 	
-	
-
 	private ResourcePriceQp getResourcePriceQp(ContractResourcePrice contractResourcePrice, String indexName) {
 
 		List<ResourcePriceQp> resourcePriceQps = contractResourcePrice.getResourcePriceQps();

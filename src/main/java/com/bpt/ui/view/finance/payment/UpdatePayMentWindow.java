@@ -681,9 +681,11 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
 			contractPayment.setPaymentDate(paymentDateField.getValue());
 			contractPayment.setUpdateBy(getCurrentUser());
-			contractPayment.setUpdateTime(new Date());
-			Item status = itemService.findById(ItemConstants.ITEM_PAYMENT_COMPLETED);
-			contractPayment.setPaymentStatus(status);
+			if(contractPayment.getPaymentStatus().getId().intValue()!=ItemConstants.ITEM_PAYMENT_COMPLETED) {
+				contractPayment.setUpdateTime(new Date());
+				Item status = itemService.findById(ItemConstants.ITEM_PAYMENT_COMPLETED);
+				contractPayment.setPaymentStatus(status);
+			}
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPaymentService.save(contractPayment);
 			

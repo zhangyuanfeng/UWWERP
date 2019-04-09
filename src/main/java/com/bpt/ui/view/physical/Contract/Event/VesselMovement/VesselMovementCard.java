@@ -703,7 +703,7 @@ public class VesselMovementCard extends CustomComponent {
 	}
 
 	private void setCardByShip() {
-		if (ship == null || resource == null) {
+		if (resource == null) {
 			return;
 		}
 		
@@ -715,10 +715,9 @@ public class VesselMovementCard extends CustomComponent {
 		}
 		
 		for (VesselMovementCard card : cards) {
-			if (card.getShip() != null 
-					&& card.getShip().getId().intValue() == ship.getId().intValue()
-					&& card.getResource() != null 
-					&& card.getResource().getId().intValue() != resource.getId().intValue()) {
+			if (((card.getShip() != null && card.getShip().getId().intValue() == ship.getId().intValue())
+					||(card.getShip()==null && ship == null))
+					&& card.getResource() != null && card.getResource().getId().intValue() != resource.getId().intValue()) {
 				card.getMovementTypeValue().select(movementTypeValue.getValue());
 				card.getPortValue().select(portValue.getValue());
 				card.getMovementTimeValue().setValue(movementTimeValue.getValue());

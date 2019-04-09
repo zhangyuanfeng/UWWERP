@@ -1177,7 +1177,28 @@ public class LCCard extends CustomComponent {
 					lastTime.add(Calendar.DAY_OF_YEAR, 0);
 					txt = sdf.format(lastTime.getTime());
 				}
-			} else if (preName.startsWith("DD")) {
+			}  else if (preName.startsWith("CS")) {
+				// after Contract，取合同签订日期后几天
+				if (!lastName.equals("")) {
+					Integer lastDay = 0;
+					try {
+						lastDay = Integer.valueOf(lastName);
+					} catch (NumberFormatException e) {
+						e.printStackTrace();
+					}
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getSignedDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						txt = sdf.format(lastTime.getTime());
+					}
+				} else {
+					Calendar lastTime = Calendar.getInstance();
+					lastTime.setTime(contract.getSignedDate());
+					lastTime.add(Calendar.DAY_OF_YEAR, 0);
+					txt = sdf.format(lastTime.getTime());
+				}
+			}else if (preName.startsWith("DD")) {
 				// Determine the date，取准确日期
 				txt = lastName;
 
