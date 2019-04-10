@@ -31,6 +31,8 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 	public String findInvoiceRefById(Integer id);
 
 	public List<ContractInvoice> findByInvoiceStatusId(Item status);
+	
+	public List<ContractInvoice> findByContract(Contract contract);
 
 	@Query(value = "select i.* from contract_invoice i left join company co on co.id = i.counterparty_id "
 			+ "left join contract_invoice_detail d on i.id = d.invoice_id "

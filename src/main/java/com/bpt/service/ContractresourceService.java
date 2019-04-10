@@ -677,13 +677,23 @@ public class ContractresourceService {
 							priceForcast.setLcDueDate(lastTime.getTime());
 						}
 					}
-				} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName)) {
+				} else if (preName.startsWith("CD")&&NumberUtils.isIntegerNumber(lastName) && contract.getContractDate()!=null) {
 					// after Contract，取合同签订日期后几天
 					Integer lastDay = 0;
 					lastDay = Integer.valueOf(lastName);
 					if (lastDay >= 0) {
 						Calendar lastTime = Calendar.getInstance();
 						lastTime.setTime(contract.getContractDate());
+						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+						priceForcast.setLcDueDate(lastTime.getTime());
+					}
+				}else if (preName.startsWith("CS")&&NumberUtils.isIntegerNumber(lastName) && contract.getSignedDate()!=null) {
+					// after Contract，取合同签订日期后几天
+					Integer lastDay = 0;
+					lastDay = Integer.valueOf(lastName);
+					if (lastDay >= 0) {
+						Calendar lastTime = Calendar.getInstance();
+						lastTime.setTime(contract.getSignedDate());
 						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
 						priceForcast.setLcDueDate(lastTime.getTime());
 					}
@@ -1864,5 +1874,13 @@ public class ContractresourceService {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
 		return LabelValue;
+	}
+
+	public List<Contractresource> findActiveResource() {
+		List<ContractStatus> activeStatusList = new ArrayList<>();
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+		return contractResourceList;
 	}
 }

@@ -24,6 +24,9 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	@Query("select c.contractId from Contract c where c.id = ?1 ")
 	public String findContractIdById(Integer id);
+	
+	@Query("select c from Contract c where c.statusId.activeResourceFlag in ('1','2') ")
+	public List<Contract> findAllActiveContract();
 
 	public Contract findByContractId(String contractid);
 

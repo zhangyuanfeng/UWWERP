@@ -103,12 +103,12 @@ public class ContractInvoiceService {
 	}
 
 	public List<ContractInvoice> findByContract(Contract contract) {
-		return contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
+		return contractInvoiceRepository.findByContract(contract);
 	}
 	
 	public List<ContractInvoice> findUnCancelByContract(Contract contract) {
 		List<ContractInvoice> uncancelinvoiceList = new Vector<>();
-		List<ContractInvoice> invoiceList = contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
+		List<ContractInvoice> invoiceList = contractInvoiceRepository.findByContract(contract);
 		for (ContractInvoice invoice : invoiceList) {
 			if (invoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL ) {
 					uncancelinvoiceList.add(invoice);

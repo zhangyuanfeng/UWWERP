@@ -112,6 +112,10 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@Temporal(TemporalType.DATE)
 	@Column(name = "payment_due_date")
 	private Date paymentDueDate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "contract_id")
+	private Contract contract;
 
 	public Integer getDatabaseId() {
 		return databaseId;
@@ -306,6 +310,15 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	public void setPaymentDueDate(Date paymentDueDate) {
 		this.paymentDueDate = paymentDueDate;
+	}
+	
+	
+	public Contract getContract() {
+		return contract;
+	}
+
+	public void setContract(Contract contract) {
+		this.contract = contract;
 	}
 
 	@Override

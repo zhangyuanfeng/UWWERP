@@ -713,8 +713,7 @@ public class AddCommercialInvoiceWindow extends Window {
 
 		contractInvoice.setDetail(detailValue.getValue());
 
-		contractInvoice = contractInvoiceService.save(contractInvoice);
-		
+
 		if (contract == null) {
 			contract = new Contract();
 
@@ -755,6 +754,9 @@ public class AddCommercialInvoiceWindow extends Window {
 			contractShipmentEventService.save(createEvent);
 		}
 
+		contractInvoice.setContract(contract);
+		contractInvoice = contractInvoiceService.save(contractInvoice);
+		
 		contractCost = new ContractCost();
 		
 		contractCost.setContract(contract);

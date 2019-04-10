@@ -150,6 +150,7 @@ public class ContractInvoiceController {
 			Contract contract = contractService.findById(contractInvoiceModel.getContractId());
 			Contractresource resource = contractresourceService.findById(contractInvoiceModel.getResourceId());
 			contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contract, contractInvoice));
+			contractInvoice.setContract(contract);
 		}
 
 		if (contractInvoiceModel.getCounterpartyId() != null)

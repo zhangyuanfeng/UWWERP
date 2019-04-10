@@ -3,10 +3,12 @@ package com.bpt.service;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import javax.transaction.Transactional;
 
@@ -27,10 +29,13 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.LCRequest;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -50,6 +55,8 @@ import com.bpt.interfaces.api.LadingbillController;
 import com.bpt.interfaces.api.ResourceComponentController;
 import com.bpt.interfaces.api.ResourcePriceQpController;
 import com.bpt.repository.ContractRepository;
+import com.bpt.ui.view.physical.Contract.needingLC.NeedLCRespond;
+import com.bpt.util.NumberUtils;
 import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -125,6 +132,12 @@ public class ContractService {
 	BPTSettings bptSettings;
 	@Autowired
 	private GlobalDataConfiguration globalDataConfiguration;
+	@Autowired
+	private LCResourceService lcResourceService;
+	@Autowired
+	private ContractresourcePriceForecastService contractResourcePriceForcastService;
+	@Autowired
+	private LCRequestService lcRequestService;
 
 	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
@@ -644,5 +657,91 @@ public class ContractService {
 	//所有长协合同
 	public List<Contract> findByLongTermContract(LongTermContract longTermContract){
 		return contractRepository.findByLongTermContract(longTermContract);
+	}
+
+	public List<NeedLCRespond> queryNeedingLCContract(Integer companyTeamId) {
+		
+		List<Contractresource> contractResourceList = contractresourceService.findActiveResource();
+		
+		List<NeedLCRespond> needLCList = new Vector();
+		
+		for(Contractresource contractResource:contractResourceList) {
+			Contract contract = contractResource.getContract();
+			if(companyTeamId==null) {
+				//不显示张辉团队的
+				if(contract.getProfitCenter().getId().intValue() == 27 || contract.getProfitCenter().getId().intValue() == 34 ) {
+					continue;
+				}
+			}else {
+				if(contract.getProfitCenter().getId().intValue()!= companyTeamId.intValue() ) {
+					continue;
+				}
+			}
+			
+			if(contract.getRoleId().getId().intValue()==ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+				//不显示销售
+				continue;
+			}
+			
+			if(contract.getPaymentTermId().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()) {
+				//不显示TT付款
+				continue;
+			}
+			
+			List<Letterofcredit> lcList = lcResourceService.findLCByResource(contractResource);
+			Boolean issueLC = false;
+			for(Letterofcredit lc:lcList) {
+				if(lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_ISSUED.getId() || 
+				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_EXPIRED.getId() || 
+				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_Amend.getId() ||
+				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_AmendRejected.getId()) {
+					//不显示LC已Issue
+					issueLC = true;
+					continue;
+				}
+			}
+			
+			if(issueLC) {
+				continue;
+			}
+			
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+			
+			NeedLCRespond needLC = new NeedLCRespond();
+			needLC.setContractRef(contract.getContractId());
+			needLC.setContractResourceRef(contractResource.getResourceRef());
+			needLC.setContractStatus(contract.getStatusId().getStatusName());
+			needLC.setVessel(contractResource.getShipName());
+			needLC.setBeneficiary(contract.getShipCounterpartyId().getCompanyName());
+			
+			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastService.findByContractresource(contractResource);
+			if(priceForcast!=null&&priceForcast.getLcDueDate()!=null) {
+				needLC.setLatestDate(format.format(priceForcast.getLcDueDate()));
+			}else if(contract.getPaymentDueDate()!=null && contract.getPaymentDueDate().length()>2) {
+				needLC.setLatestDate("Event Not Happen");
+			}
+			
+			LCRequest lcRequest = lcRequestService.findByResource(contractResource);
+			if(lcRequest!=null) {
+				needLC.setRequestDate(lcRequest.getRequestDate());
+				needLC.setLatestDate(format.format(lcRequest.getLatestIssueDate()));
+			}
+			
+			for(Letterofcredit lc:lcList) {
+				if(lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_DRAFT.getId() || 
+						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_APPROVED.getId() || 
+						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_REJECT.getId() || 
+						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_REJECTED.getId() || 
+						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_SUBMITTED.getId()) {
+					needLC.setBeneficiary(lc.getCounterparty().getCompanyName());
+					needLC.setLcStatus(lc.getStatus().getName());
+					needLC.setPicName(lc.getCreateBy().getUserid());
+				}
+			}
+			
+			needLCList.add(needLC);
+		}
+		
+		return needLCList;
 	}
 }

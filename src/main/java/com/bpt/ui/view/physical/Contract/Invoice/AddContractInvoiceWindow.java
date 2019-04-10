@@ -459,26 +459,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 			}
 
-			/*
-			 * if (!checkCostByType()) { save.setEnabled(true); return; }
-			 */
-
-//			for (ContractInvoiceDetail contractInvoiceDetail : InvoiceDetailList) {
-//				// 判断是否有Vessel Nomination事件，没有的话不允许保存草稿箱
-//				int cseNum = 0;
-//				List<ContractShipmentEvent> contractshipmentevents = contractShipmentEventService
-//						.findByContract(contractInvoiceDetail.getContractCost().getContract());
-//				for (ContractShipmentEvent contractShipmentEvent : contractshipmentevents) {
-//					if (contractShipmentEvent.getEventId().getId() == ItemConstants.ITEM_VESSEL_NOMINATION) {
-//						cseNum += 1;
-//					}
-//				}
-//				if (cseNum < 1 && contractInvoiceDetail.getContractCost().getContract().getRoleId()
-//						.getId() == ItemConstants.ITEM_ROLE_BUYER) {
-//					NotificationUtil.error("please submit vessel nomination event first.");
-//					return;
-//				}
-//			}
 
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
@@ -534,6 +514,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				// if (contractInvoice.getInvoiceRef() == null)
 				contractInvoice
 						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				contractInvoice.setContract(contractTmp);
 			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
@@ -752,6 +733,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				// if (contractInvoice.getInvoiceRef() == null)
 				contractInvoice
 						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				contractInvoice.setContract(contractTmp);
 			}
 
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
