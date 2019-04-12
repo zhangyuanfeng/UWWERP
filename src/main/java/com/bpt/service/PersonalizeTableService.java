@@ -61,7 +61,8 @@ public class PersonalizeTableService {
 				"18adb6c0-57ff-11e8-aa2c-005056be5fdf", "69cbe96b-276d-41bd-a0a5-12cb3c41295c",
 				"c4070686-5e4a-11e8-aa2c-005056be5fdf", "8f828b16-7e8c-40f9-a827-96f4ed074d11",
 				"92622997-46e5-4d92-89ce-f4ffd450b2df", "d6f59299-c669-4440-9bb9-2e85d95b744f",
-				"b42904f3-8970-11e7-8878-005056be5fdf", "b42904f3-8970-11e7-8888-005056be5fdf"};
+				"b42904f3-8970-11e7-8878-005056be5fdf", "b42904f3-8970-11e7-8888-005056be5fdf",
+				"b42904f3-8415-11e7-8868-005056be5fdf"};
 
 
 		List<String> tables = Arrays.asList(tablesArray);

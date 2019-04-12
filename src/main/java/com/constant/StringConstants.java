@@ -925,7 +925,9 @@ public class StringConstants {
 			+ "operation_buytosell.sql";
 	public static final String RESOURCE_BUYTOSELL_Report_Query = "reportSql" + File.separator
 			+ "resource_buytosell.sql";
-
+	public static final String LCNeedL_Report_Query = "reportSql" + File.separator
+			+ "LCNeedReport.sql";
+	
 	public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
 	public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
 	public static final String RESOURCE_CIQ_Report_Query = "reportSql" + File.separator + "Resource_ciq.sql";

@@ -56,6 +56,9 @@ public interface ContractresourceRepository
 
 	@Query("select c from Contractresource c where  c.contract.statusId in ?1 ")
 	public List<Contractresource> findActiveResource(List<ContractStatus> statusList);
+	
+	@Query("select c from Contractresource c where  c.contract.statusId in ?1 AND c.contract.roleId = ?2")
+	public List<Contractresource> findByContractStatusAndRole(List<ContractStatus> statusList, Item role);
 
 	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResourceId = ?1")
 	public BigDecimal findCounterPartyAmnout(Integer contractresourceId);

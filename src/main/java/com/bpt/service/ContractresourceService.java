@@ -931,22 +931,37 @@ public class ContractresourceService {
 //		       System.out.println("period"+period);
 		       BigDecimal DMTamount = new BigDecimal(0);
 		       
-		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("30")) < 0)){
+//		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("30")) < 0)){
+		    	   
 		           priceDMTIndex = this.priceIndexRepository.findByComponentCode("DMT");
 		           componentDMTList = this.resourceComponentService
 		              .findByContractresourceAndPriceIndex(resource, priceDMTIndex);
 		            
-		           proValue = countPrice(resource, period, ItemConstants.ITEM_PROVISIONAL_PRICE);
 		           for (ResourceComponent component : componentDMTList) {
 		             if ((component.getComponentValueStage() != null) && 
 		                (component.getComponentValueStage().contains(parameterPeriod))) {
 		                DMTamount = DMTamount.add(component.getValue());
 		              }
 		           }
-		           priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));
-		           priceForcast.setProUnitPrice(proValue);
-		           priceForcast.setPricecenterPro(proValue);
-		      }
+		           
+		           List<ContractCost> costProList = this.contractcostRepository.findByContractresourceAndCostType(
+		  	              resource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem());
+		  	        if (costProList.size() > 0){
+		  	            for (ContractCost procost : costProList) {
+		  	            	if (procost.getStatus().getId().intValue() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
+			  	               proValue = procost.getUnit_price();
+					           priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));
+					           priceForcast.setProUnitPrice(proValue);
+					           priceForcast.setPricecenterPro(proValue);
+		  	            	}
+		  	            }
+		  	        }else {
+		  	        	proValue = countPrice(resource, period, ItemConstants.ITEM_PROVISIONAL_PRICE);
+				        priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));
+				        priceForcast.setPricecenterPro(proValue);
+				        priceForcast.setProUnitPrice(new BigDecimal("0"));
+		  	        }
+//		      }
 		       
 		      if (priceForcast.getHasQP().intValue() == 0||priceForcast.getQpStart() != null){
 		    	   //掉期预估价格
@@ -1882,5 +1897,9 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		return contractResourceList;
+	}
+	
+	public List<Contractresource> findByContractStatusAndRole(List<ContractStatus> statusList, Item role){
+		return contractresourceRepository.findByContractStatusAndRole(statusList, role);
 	}
 }

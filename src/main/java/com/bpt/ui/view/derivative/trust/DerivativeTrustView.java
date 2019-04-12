@@ -555,9 +555,9 @@ public class DerivativeTrustView extends CustomComponent implements BaseView {
 		netProfitValue.addStyleName("erp-form-control");
 		BigDecimal netValue = new BigDecimal("0");
 		if (futureBalance != null && trust != null && stockBalance != null) {
-			netValue = futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).add(stockBalance.getRealProfitAmount()
-					.add(stockBalance.getUnrealProfitAmount())).add(gc).subtract(totalMagFee).subtract(totalTrustFee).subtract(totalOSFee);
-			
+//			netValue = futureBalance.getBalanceAmount().subtract(trust.getInitialFutureAmount()).add(stockBalance.getRealProfitAmount()
+//					.add(stockBalance.getUnrealProfitAmount())).add(gc).subtract(totalMagFee).subtract(totalTrustFee).subtract(totalOSFee);
+			netValue = trustDetail.getTrustTotalAmount().subtract(trust.getIntitalQuantity());
 			netProfitValue.setValue(NumberUtils.numberToMoneryString(netValue.setScale(2,BigDecimal.ROUND_HALF_UP),true));
 		}
 		

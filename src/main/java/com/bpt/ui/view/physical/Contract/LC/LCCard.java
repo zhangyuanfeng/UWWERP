@@ -1177,7 +1177,7 @@ public class LCCard extends CustomComponent {
 					lastTime.add(Calendar.DAY_OF_YEAR, 0);
 					txt = sdf.format(lastTime.getTime());
 				}
-			}  else if (preName.startsWith("CS")) {
+			}  else if (preName.startsWith("CS")&&contract.getSignedDate()!=null) {
 				// after Contract，取合同签订日期后几天
 				if (!lastName.equals("")) {
 					Integer lastDay = 0;

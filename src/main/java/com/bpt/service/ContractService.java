@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -13,7 +14,9 @@ import java.util.Vector;
 import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.BPTSettings;
@@ -56,10 +59,13 @@ import com.bpt.interfaces.api.ResourceComponentController;
 import com.bpt.interfaces.api.ResourcePriceQpController;
 import com.bpt.repository.ContractRepository;
 import com.bpt.ui.view.physical.Contract.needingLC.NeedLCRespond;
+import com.bpt.ui.view.report.vesselMovement.VesselLaycanResponse;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ContractStatusEnum;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.constant.StringConstants;
 
 @Service
 public class ContractService {
@@ -138,6 +144,12 @@ public class ContractService {
 	private ContractresourcePriceForecastService contractResourcePriceForcastService;
 	@Autowired
 	private LCRequestService lcRequestService;
+	
+	/**
+	 * sql语句存放路径
+	 */
+	private static final String PATH = Thread.currentThread().getContextClassLoader().getResource("").toString()
+			.replace("file:", "") + File.separator;
 
 	public Contract findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId) {
 		return contractRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
@@ -661,87 +673,16 @@ public class ContractService {
 
 	public List<NeedLCRespond> queryNeedingLCContract(Integer companyTeamId) {
 		
-		List<Contractresource> contractResourceList = contractresourceService.findActiveResource();
+		String sql = StringUtils.file2String(new File(PATH + StringConstants.LCNeedL_Report_Query), "UTF-8");
 		
-		List<NeedLCRespond> needLCList = new Vector();
-		
-		for(Contractresource contractResource:contractResourceList) {
-			Contract contract = contractResource.getContract();
-			if(companyTeamId==null) {
-				//不显示张辉团队的
-				if(contract.getProfitCenter().getId().intValue() == 27 || contract.getProfitCenter().getId().intValue() == 34 ) {
-					continue;
-				}
-			}else {
-				if(contract.getProfitCenter().getId().intValue()!= companyTeamId.intValue() ) {
-					continue;
-				}
-			}
-			
-			if(contract.getRoleId().getId().intValue()==ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
-				//不显示销售
-				continue;
-			}
-			
-			if(contract.getPaymentTermId().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()) {
-				//不显示TT付款
-				continue;
-			}
-			
-			List<Letterofcredit> lcList = lcResourceService.findLCByResource(contractResource);
-			Boolean issueLC = false;
-			for(Letterofcredit lc:lcList) {
-				if(lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_ISSUED.getId() || 
-				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_EXPIRED.getId() || 
-				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_Amend.getId() ||
-				   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_AmendRejected.getId()) {
-					//不显示LC已Issue
-					issueLC = true;
-					continue;
-				}
-			}
-			
-			if(issueLC) {
-				continue;
-			}
-			
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-			
-			NeedLCRespond needLC = new NeedLCRespond();
-			needLC.setContractRef(contract.getContractId());
-			needLC.setContractResourceRef(contractResource.getResourceRef());
-			needLC.setContractStatus(contract.getStatusId().getStatusName());
-			needLC.setVessel(contractResource.getShipName());
-			needLC.setBeneficiary(contract.getShipCounterpartyId().getCompanyName());
-			
-			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastService.findByContractresource(contractResource);
-			if(priceForcast!=null&&priceForcast.getLcDueDate()!=null) {
-				needLC.setLatestDate(format.format(priceForcast.getLcDueDate()));
-			}else if(contract.getPaymentDueDate()!=null && contract.getPaymentDueDate().length()>2) {
-				needLC.setLatestDate("Event Not Happen");
-			}
-			
-			LCRequest lcRequest = lcRequestService.findByResource(contractResource);
-			if(lcRequest!=null) {
-				needLC.setRequestDate(lcRequest.getRequestDate());
-				needLC.setLatestDate(format.format(lcRequest.getLatestIssueDate()));
-			}
-			
-			for(Letterofcredit lc:lcList) {
-				if(lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_DRAFT.getId() || 
-						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_APPROVED.getId() || 
-						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_REJECT.getId() || 
-						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_REJECTED.getId() || 
-						   lc.getStatus().getId().intValue() == ItemEnum.getInstance().LC_BANK_SUBMITTED.getId()) {
-					needLC.setBeneficiary(lc.getCounterparty().getCompanyName());
-					needLC.setLcStatus(lc.getStatus().getName());
-					needLC.setPicName(lc.getCreateBy().getUserid());
-				}
-			}
-			
-			needLCList.add(needLC);
+		if(companyTeamId==null) {
+			sql = sql + " AND c.profit_center_id not in (27,34) ";
+		}else {
+			sql = sql + " AND c.profit_center_id = "+companyTeamId;
 		}
 		
-		return needLCList;
+		RowMapper<NeedLCRespond> rowMapper = new BeanPropertyRowMapper<>(NeedLCRespond.class);
+
+		return jdbcTemplate.query(sql,rowMapper);
 	}
 }

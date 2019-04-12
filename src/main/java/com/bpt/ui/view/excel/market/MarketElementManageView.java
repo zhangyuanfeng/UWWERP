@@ -430,7 +430,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Market_Element.xlsx"));
 		xlsxDownloader.extend(export);
 
-		table.addValueChangeListener(e -> {
+		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

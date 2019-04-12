@@ -7,22 +7,34 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
+import com.bpt.service.CompanyTeamService;
+import com.bpt.service.UserMemeberService;
+import com.bpt.ui.component.CustFileDownloader;
+import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.company.create.AfterInsertCompany;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.google.gwt.event.dom.client.LoadHandler;
 import com.vaadin.navigator.Navigator;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -31,6 +43,7 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.FieldEvents.TextChangeEvent;
 import com.vaadin.v7.event.FieldEvents.TextChangeListener;
 import com.vaadin.v7.ui.HorizontalLayout;
@@ -61,8 +74,17 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 	private Panel panel;
 	
 	// 2017-02-20 BE-46
-	private Table table;
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
 	private BeanItemContainer<Company> container;
+	
+	private TableExport tableExport;
+	
+	@Autowired
+	private CompanyTeamService companyTeamService;
+	
+	@Autowired
+	private UserMemeberService  userMemberService;
 
 	public QueryCompanyViewImpl(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -81,21 +103,6 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		setSizeFull();
 		setCompositionRoot(bodyLayout);
 		
-		/*
-		 // 导航
-		HorizontalLayout navigationLayout = new HorizontalLayout();
-		navigationLayout.setWidth("400px");
-		mainLayout.addComponent(navigationLayout);
-		
-		currentPage = new Button(DisplayConstants.company);
-		navigationLayout.addComponent(currentPage);
-
-		VerticalLayout bodyLayout = buildInfo();
-		bodyLayout.addStyleName("erp-box-block");
-		mainLayout.addComponent(bodyLayout);
-		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
-		
-		*/
 		setSizeFull();
 		setCompositionRoot(bodyLayout);
 	}
@@ -108,16 +115,10 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		CssLayout headerLayout = buildOptionLayout();
 		bodyLayout.addComponent(headerLayout);
 
-/*		2017-02-20 BE-46
- *		//内容布局
-		panel = buildLoadPanel();			
-		bodyLayout.addComponent(panel);
-		bodyLayout.setExpandRatio(panel, 1.0f);
-*/
-		Table table = buildTable();
-		table.setSizeFull();
-		bodyLayout.addComponent(table);
-		bodyLayout.setExpandRatio(table, 1.0f);
+		bodyLayout.addComponent(buildTable());
+		bodyLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		bodyLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		bodyLayout.addComponent(buildActionLayout());
 		
 		return bodyLayout;		
 	}
@@ -173,31 +174,33 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		return panel;		
 	}
 
-	private Table buildTable() {
+	@SuppressWarnings("unchecked")
+	private ErpPagedFilterTable<IndexedContainer> buildTable() {
 
-		table = new Table();
-		table.setSizeFull();
-		table.addStyleName("erp-table erp-table-striped erp-table-hover");
-		table.setPageLength(10);
+		pagedFilterTable = context.getBean(ErpPagedFilterTable.class,"b42904f3-8415-11e7-8868-005056be5fdf");
+		pagedFilterTable.setSizeFull();
+		pagedFilterTable.addStyleName("erp-table erp-table-striped erp-table-hover");
+		pagedFilterTable.setFilterBarVisible(true);
+
 		
 		container = new BeanItemContainer<Company>(Company.class);
-		table.setContainerDataSource(container);
+		pagedFilterTable.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("companyName", "Name");
-		table.setColumnHeader("companyCode", "Code");
-		table.setColumnHeader("companyType", "Type");
-		table.setColumnHeader("companyStatus", "Status");
-		table.setColumnHeader("companyNameCn", "Name Cn");
-		table.setColumnHeader("companyAddress", "Address");
-		table.setColumnHeader("companyPhone", "Phone");
-		table.setColumnHeader("companyFax", "Fax");
-		table.setColumnHeader("companyEmail", "Email");
-		table.setColumnHeader("supplierCode", StringConstants.Supplier_Code);
-		table.setColumnHeader("customerCode", StringConstants.Customer_Code);
-		table.setColumnHeader("Action", "Action");
+		pagedFilterTable.setColumnHeader("companyName", "Name");
+		pagedFilterTable.setColumnHeader("companyCode", "Code");
+		pagedFilterTable.setColumnHeader("companyType", "Type");
+		pagedFilterTable.setColumnHeader("companyStatus", "Status");
+		pagedFilterTable.setColumnHeader("companyNameCn", "Name Cn");
+		pagedFilterTable.setColumnHeader("companyAddress", "Address");
+		pagedFilterTable.setColumnHeader("companyPhone", "Phone");
+		pagedFilterTable.setColumnHeader("companyFax", "Fax");
+		pagedFilterTable.setColumnHeader("companyEmail", "Email");
+		pagedFilterTable.setColumnHeader("supplierCode", StringConstants.Supplier_Code);
+		pagedFilterTable.setColumnHeader("customerCode", StringConstants.Customer_Code);
+		pagedFilterTable.setColumnHeader("Action", "Action");
 		
-		table.addGeneratedColumn("companyType", new ColumnGenerator()
+		pagedFilterTable.addGeneratedColumn("companyType", new ColumnGenerator()
 		{
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -207,7 +210,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		});
 
 		
-		table.addGeneratedColumn("companyStatus", new ColumnGenerator()
+		pagedFilterTable.addGeneratedColumn("companyStatus", new ColumnGenerator()
 		{
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -219,7 +222,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    }
 		});
 
-		table.addGeneratedColumn("supplierCode", new ColumnGenerator() {
+		pagedFilterTable.addGeneratedColumn("supplierCode", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Company elementData = (Company) itemId;
@@ -231,7 +234,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		});
 
 		
-		table.addGeneratedColumn("customerCode", new ColumnGenerator()
+		pagedFilterTable.addGeneratedColumn("customerCode", new ColumnGenerator()
 		{
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -243,7 +246,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    }
 		});
 		
-		table.addGeneratedColumn("Action", new ColumnGenerator()
+		pagedFilterTable.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -253,14 +256,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    	
 				Button editButton = new Button("Edit");
 				editButton.setStyleName("link");
-				editButton.addClickListener(e -> {
-/*
- * 					 2017-02-20 BE-46	
- * 					UI.getCurrent().getNavigator().navigateTo(EditItemByGroupViewImpl.EDITITEMBYGROUP_VIEW);
-					EditItemByGroupView editView = (EditItemByGroupView) UI.getCurrent().getNavigator()
-							.getCurrentView();
-					editView.init(elementData.getId());	
-*/				
+				editButton.addClickListener(e -> {	
 					Navigator navigator = UI.getCurrent().getNavigator();
 					navigator.navigateTo(CompanyInfoView.COMPANY_INFO_VIEW);
 					CompanyInfoView companyInfoView = (CompanyInfoView) navigator.getCurrentView();
@@ -274,13 +270,11 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		});
 
 
-		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+		pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
 				"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "customerCode",
 				"Action");
 
-
-
-		return table;
+		return pagedFilterTable;
 	}
 	
 	public void showCompanyList(List<Company> list) {
@@ -313,40 +307,6 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		});
 
 		searchtext.addTextChangeListener(new TextChangeListener() {
-
-/*
- * 			2017-02-20 BE-46
- * 			@Override
-			public void textChange(TextChangeEvent event) {
-
-				partyListLayout.removeAllComponents();	
-				panel.init();
-
-				pageable = new PageRequest(0, 12);
-				String str = event.getText();
-				presenter.search(str);
-
-				panel.setLoadHandler(new LoadHandler() {
-
-					@Override
-					public void load() {
-						String str = event.getText();
-						presenter.search(str);
-					}
-
-					@Override
-					public boolean hasMore() {
-						if (page.hasNext()) {
-							pageable = page.nextPageable();
-							return true;
-						}
-						return false;
-					}
-
-				});
-
-			}
-*/	
 			@Override
 			public void textChange(TextChangeEvent event) {
 				String str = event.getText();
@@ -369,6 +329,21 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 			});
 			UI.getCurrent().addWindow(window);
 		});
+
+	}
+	
+	private boolean dataAudit(){
+		User user = getCurrentUser() ;
+		CompanyTeam shipteam = companyTeamService.findByTeamName("PSU风控部");
+		UserMemeber editMember = userMemberService.findByUserAndTeam(user, shipteam);
+		if(editMember!=null){
+			return true;
+		}
+		return false;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void search() {
@@ -398,29 +373,11 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 
 	public void buttonSearch(){
 		partyListLayout.removeAllComponents();	
-//		panel.init();
 
 		pageable = new PageRequest(0, 12);
 
 		presenter.search(searchtext.getValue());
 		search();
-//		panel.setLoadHandler(new LoadHandler() {
-//
-//			@Override
-//			public void load() {
-//				search();
-//			}
-//
-//			@Override
-//			public boolean hasMore() {
-//				if (page.hasNext()) {
-//					pageable = page.nextPageable();
-//					return true;
-//				}
-//				return false;
-//			}
-//
-//		});
 	}
 
 	@Override
@@ -433,17 +390,66 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 	
 		plus.setCaption("Add " + companyType.getName() + " Company");
 		
+		
+		if(companyType.getName().equalsIgnoreCase("Commercial Trader")&&!dataAudit()) {
+			plus.setVisible(false);
+		}else {
+			plus.setVisible(true);
+		}
+		
 //		partyListLayout.removeAllComponents();
 		
 		container.removeAllItems();
+		
 		if (companyTypeId == ItemConstants.ITEM_TRADER) {
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+			pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
 					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "customerCode",
 					"Action");
 		} else {
-			table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+			pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
 					"companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
 		}
+	}
+	
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Company Report", pagedFilterTable);
+
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Company_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		container.addItemSetChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Company Report", pagedFilterTable);
+
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Company_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
 	}
 
 	@Override
