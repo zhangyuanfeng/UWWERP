@@ -6,6 +6,8 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +24,8 @@ import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -37,6 +41,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.EmailLog;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceIndex;
@@ -53,6 +58,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.EmailLogService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
@@ -60,12 +66,15 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.TradeRecordService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.service.email.Email;
+import com.bpt.service.email.EmailService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.excel.tradeRecord.AddTradeRecordUSWindow;
 import com.bpt.ui.view.message.EmailDataSourceHelper;
 import com.bpt.ui.view.message.SendEmailWindow;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
@@ -133,7 +142,12 @@ public class IntentionDetailView extends CustomComponent {
 	@Autowired
 	private ActivityControlService activityControlService;
 	private EmailDataSourceHelper emailDataSourceHelper;
-
+	@Autowired
+	private EmailService emailService;
+	@Autowired
+	private EmailLogService emailLogService;
+	private final Logger logger = LoggerFactory.getLogger(SendEmailWindow.class);
+	
 	@Autowired
 	private CommodityService commodityService;
 	private Contract contract;
@@ -427,7 +441,76 @@ public class IntentionDetailView extends CustomComponent {
 				variables.put("eventId", new Integer(contract.getId()).toString());
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
-
+			
+			//Send Email
+			if(contract.getProfitCenter().getId().intValue() == 14) {
+				List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+				for(Contractresource resource:resourceList) {
+					EmailDataSource emailContent = emailDataSourceHelper.buildEmailDataSource(resource);
+					try {
+						// 发送附件
+						Email email = new Email();
+						email.setSubject(emailContent.getSubjetct());
+						
+						StringBuffer contentBuffer = new StringBuffer();
+	
+						List<String> content = emailContent.getContent();
+						for (String line : content) {
+							contentBuffer.append(line);
+							contentBuffer.append("<br>");
+						}
+	
+						contentBuffer.append("------------------").append("<br>");
+						contentBuffer.append(getCurrentUser().getUserid()).append("<br>").append("<br>");
+	
+						if (emailContent.getLinkId() != null) {
+							List<EmailLog> emailLogs = emailLogService.findByLinkId(emailContent.getLinkId());
+							for (EmailLog emailLog : emailLogs) {
+								contentBuffer.append(emailLog.getContent());
+							}
+						}
+						
+						String[] addressesArray = ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription().split(";");
+						List<String> addressesList = Arrays.asList(addressesArray);
+						
+						String[] addressesCCArray = contract.getProfitCenter().getTeamEmail().split(";");
+						List<String> addressesCCList = Arrays.asList(addressesCCArray);
+						
+						email.setContent(contentBuffer.toString());
+						emailService.sendEmail(email, addressesList,addressesCCList);
+	
+						// 生成日志
+						Date sendDate = new Date();
+						User sendUser = getCurrentUser();
+						String linkType = emailContent.getLinkType();
+	
+						List<Integer> linkIds = new ArrayList<>();
+						if (linkType.equals("Resource")) {
+							// 对于Resource，将该邮件存储到关联的每一个资源上
+							List<Contractresource> contractresources = contractresourceService
+									.findSameVesselResourceByResource(resource);
+							for (Contractresource contractresource : contractresources)
+								linkIds.add(contractresource.getId());
+						} else {
+							linkIds.add(emailContent.getLinkId());
+						}
+	
+						for (Integer linkId : linkIds) {
+							EmailLog emailLog = new EmailLog();
+							emailLog.setContent(contentBuffer.toString());
+							emailLog.setSubject(emailContent.getSubjetct());
+							emailLog.setSendTime(sendDate);
+							emailLog.setSendUser(sendUser);
+							emailLog.setLinkType(linkType);
+							emailLog.setLinkId(linkId);
+							emailLogService.save(emailLog);
+						}
+					} catch (Exception e2) {
+						e2.printStackTrace();
+						logger.error(e2.getMessage());
+					}
+				}
+			}
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
 			view.refresh();

@@ -38,7 +38,7 @@
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Contract Confirmed]]></activiti:string>
+            <activiti:string><![CDATA[Contract Signed]]></activiti:string>
           </activiti:field>
         </activiti:executionListener>
       </extensionElements>

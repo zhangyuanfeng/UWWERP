@@ -39,6 +39,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContrac
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -91,15 +92,11 @@ public class UnsignedContractView extends ExtendedBaseView {
 	@Autowired
 	private HistoryService historyService;
 
-	private MenuBar status;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
 	private ContractRequest contractRequest;
 	private ContractRespond contractRespond = new ContractRespond();
-
-	private Button searchBtn;
-	private Button addContractBtn;
 
 	private TableExport tableExport;
 
@@ -123,15 +120,6 @@ public class UnsignedContractView extends ExtendedBaseView {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		// 工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
-
-		// 选项
-		CssLayout menuBar = buildMenuBar();
-		barlayout.addComponent(menuBar);
-
 		// 表格数据布局
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -147,17 +135,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 	}
 
 	public void initEvent() {
-		// 搜索按钮点击事件
-		searchBtn.addClickListener(e -> {
-			SearchContractWindow window = context.getBean(SearchContractWindow.class);
-			window.initData(contractRespond);
-			UI.getCurrent().addWindow(window);
-		});
-/*		// 新增合同按妞点击事件
-		addContractBtn.addClickListener((e) -> {
-			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
-		});
-*/	}
+	}
 
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
@@ -173,11 +151,16 @@ public class UnsignedContractView extends ExtendedBaseView {
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					ContractRespond contractRespond = (ContractRespond) event.getItemId();
-
-					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-
+					Contract contract = contractService.findByContractId(contractRespond.getContractRef());
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
 				}
 
 			}
@@ -186,7 +169,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
 
-		contractFilterGenerator.setSelectFilterColumns("profitCenter", "commodity", "commodityNameCn");
+		contractFilterGenerator.setSelectFilterColumns("profitCenter","statusName","regardAs", "commodity", "commodityNameCn");
 
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
@@ -263,9 +246,16 @@ public class UnsignedContractView extends ExtendedBaseView {
 				btn.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(btn);
 				btn.addClickListener(e -> {
-					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+					Contract contract = contractService.findByContractId(contractRespond.getContractRef());
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
 				});
 
 				return btnLayout;
@@ -555,56 +545,6 @@ public class UnsignedContractView extends ExtendedBaseView {
 	}
 		
 
-	private CssLayout buildMenuBar() {
-		// 工具条布局
-		CssLayout mainLayout = new CssLayout();
-		mainLayout.setWidth("100%");
-		
-		Set<String> set = new HashSet<>();
-		set.add("Draft");
-		set.add("Posted");
-		set.add("Confirmed");
-
-		status = new MenuBar();
-		status.addStyleName("erp-menubar");
-		mainLayout.addComponent(status);
-		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
-		for (ContractStatus contractStatus : contractStatusList) {
-			String newName = contractStatus.getStatusName().substring(9);
-			if (set.contains(newName)) {
-				status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
-			}
-		}
-/*		
-		ContractStatus contractStatus = new ContractStatus();
-		
-		contractStatus.setId(9999);
-		contractStatus.setStatusName("Not pre-insured");
-		
-		status.addItem("Not pre-insured", new SearchCommand(contractStatus)).setCheckable(true);
-*/
-/*
-		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
-		addContractBtn.setIcon(FontAwesome.PLUS);
-		addContractBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(addContractBtn);
-*/
-		searchBtn = new Button("Set Condition");
-		searchBtn.setIcon(FontAwesome.SEARCH);
-		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		mainLayout.addComponent(searchBtn);
-
-		Button refreshBtn = new Button(StringConstants.Refresh);
-		refreshBtn.setIcon(FontAwesome.REFRESH);
-		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		refreshBtn.addClickListener(e -> {
-			refresh();
-		});
-		mainLayout.addComponent(refreshBtn);
-
-		return mainLayout;
-	}
-
 	class SearchCommand implements Command {
 
 		private ContractStatus contractStatus;
@@ -645,26 +585,7 @@ public class UnsignedContractView extends ExtendedBaseView {
 	}
 
 	public void updateData(ContractStatus contractStatus) {
-		// 将被选中的菜单
-		MenuItem selectedItem = null;
-		List<MenuItem> items = status.getItems();
-		// 遍历菜单，设置默认状态，找出要被选择的菜单
-		for (MenuItem item : items) {
-			if (item.getText()!=null && contractStatus.getStatusName()!=null 
-					&& (item.getText().equals(contractStatus.getStatusName().substring(9)) || StringUtils.equals(contractStatus.getStatusName(), "Not pre-insured"))) {
-				selectedItem = item;
-			}
-			item.setChecked(false);
-		}
-		if (contractStatus == null || contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
-			selectedItem.setChecked(false);
-			contractRespond.setStatusName(null);
-		} else {
-			selectedItem.setChecked(true);
-			contractRespond.setStatusName(contractStatus.getStatusName());
-		}
 		refresh();
-
 	}
 
 	/**

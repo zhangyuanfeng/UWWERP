@@ -114,7 +114,7 @@ public class ContractRequest {
 		// 展示所有未签合同(Draft,post,approve)，以及所有未进行预保的合同
 //		sql += " WHERE (cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') OR (csr.insurance_count < csr.resource_count OR csr.resource_count = 0)) ";
 		
-		sql += " WHERE cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed') ";
+		sql += " WHERE cs.status_name in ('Contract Draft', 'Contract Posted', 'Contract Confirmed','Offer Posted', 'Offer Confirm','Offer Rejected') ";
 		
 		sql += getCondition(contractRespond);
 		

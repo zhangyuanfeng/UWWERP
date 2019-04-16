@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.needingLC;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class NeedLCRespond {
@@ -28,6 +29,8 @@ public class NeedLCRespond {
 	private String picCmmt;
 	
 	private String checkerCmmt;
+	
+	private BigDecimal requestPrice;
 
 	public String getContractRef() {
 		return contractRef;
@@ -123,6 +126,14 @@ public class NeedLCRespond {
 
 	public void setCheckerCmmt(String checkerCmmt) {
 		this.checkerCmmt = checkerCmmt;
+	}
+
+	public BigDecimal getRequestPrice() {
+		return requestPrice;
+	}
+
+	public void setRequestPrice(BigDecimal requestPrice) {
+		this.requestPrice = requestPrice;
 	}
 	
 	

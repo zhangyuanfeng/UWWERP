@@ -24,6 +24,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.physical.intention.IntentionView.SearchCommand;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
@@ -142,16 +143,22 @@ public class OfferSummaryItemView extends CustomComponent {
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					OfferResponse contractRespond = (OfferResponse) event.getItemId();
-					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-
+					Contract contract = contractService.findByContractId(contractRespond.getContractRef());
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
 				}
 			}
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("contractRef", "contractResourceRef", "commodityNameCn",
+		intentionFilterGenerator.setSelectFilterColumns("contractRef","statusName", "contractResourceRef", "commodityNameCn",
 				"commodity");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 
@@ -186,9 +193,16 @@ public class OfferSummaryItemView extends CustomComponent {
 				editButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(editButton);
 				editButton.addClickListener(e -> {
-					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractService.findByContractId(respondOffer.getContractRef()));
+					Contract contract = contractService.findByContractId(respondOffer.getContractRef());
+					if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contract);
+					}
 				});
 				return operationLayout;
 			}
@@ -217,7 +231,9 @@ public class OfferSummaryItemView extends CustomComponent {
 		status.addStyleName("erp-menubar");
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = new ArrayList<>();
+		contractStatusList.add(ContractStatusEnum.getInstance().Offer_Posted.getStatus());
 		contractStatusList.add(ContractStatusEnum.getInstance().Offer_Confirmed.getStatus());
+		contractStatusList.add(ContractStatusEnum.getInstance().Offer_Rejected.getStatus());
 		contractStatusList.add(ContractStatusEnum.getInstance().Contract_Draft.getStatus());
 		contractStatusList.add(ContractStatusEnum.getInstance().Contract_Posted.getStatus());
 		contractStatusList.add(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus());

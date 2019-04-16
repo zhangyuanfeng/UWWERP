@@ -1,11 +1,13 @@
 select cr.resource_ref contractResourceRef, c.contract_id contractRef, cs.status_name contractStatus,
 cr.ship vessel, case when lcs.company_name is not null then lcs.company_name else cm.company_name end beneficiary,
-lcr.request_date requestDate, lcs.`name` lcStatus,
+lcr.request_date requestDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
 case when lcr.latest_issue_date is not null then DATE_FORMAT(lcr.latest_issue_date,'%Y-%m-%d') else
 case when crf.lc_due_date is not null then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') else 
 case when c.payment_due_date is not null then 'Event Not Happen' else '' end end end latestDate,
-u.userid picName, rc_pic.key_comment picCmmt, rc_ctr.key_comment contractCmmt , rc_check.key_comment checkerCmmt
+case when u.userid is not null then u.userid ELSE
+case when com.description in ('力拓澳洲','FMG澳洲','BHP澳洲','锰矿') then 'huyong' else 'claudettechong' end end picName, rc_pic.key_comment picCmmt, rc_ctr.key_comment contractCmmt , rc_check.key_comment checkerCmmt
 from contractresource cr
+LEFT JOIN commodity com on cr.commodity_id = com.id
 LEFT JOIN contract c on cr.contract_id = c.id
 LEFT JOIN contract_status cs on cs.id = c.status_id
 LEFT JOIN 
@@ -34,6 +36,6 @@ LEFT JOIN
 (select key_value,key_name,key_comment from report_comment 
 where report_name = 'LC Need' ) rc_check  on rc_check.key_name = CONCAT("check",cr.resource_ref)
 where  c.role_id = 1
-AND cs.id in (4,5,6,14,15,17,18)
+AND ( cs.id in (3,4,5,6,14,15,17,18) OR (cs.id = 1 AND c.counterparty_id = 153))
 AND c.payment_term_id in (12,277)
 AND lci.status_id is null 

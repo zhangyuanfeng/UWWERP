@@ -18,6 +18,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LCRequest;
+import com.bpt.entity.ReportComment;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractService;
@@ -25,6 +26,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceForecastService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCRequestService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferResponse;
@@ -68,6 +70,7 @@ public class RequestLCView extends Window {
 	private Label qtyField;
 	private TextField commentField;
 	
+	private ReportCommentService reportCommentService;
 	
 	private Button submit;
 	private Button cancel;
@@ -80,6 +83,7 @@ public class RequestLCView extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 		contractresourcePriceForecastService = context.getBean(ContractresourcePriceForecastService.class);
+		reportCommentService = context.getBean(ReportCommentService.class);
 		
 		initUI();
 		initEvent();
@@ -203,6 +207,24 @@ public class RequestLCView extends Window {
 			lcRequest.setComment(commentField.getValue());
 			
 			lcRequestService.save(lcRequest);
+			
+			String reportName = "LC Need";
+			String key_Name = "ctr"+resourceItem.getResourceRef();
+			ReportComment reportComment = new ReportComment();
+			List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, key_Name);
+			if(reportComments.size()>0){
+				reportComment = reportComments.get(0);
+			}
+			if(reportComment.getId() ==null){
+				reportComment = new ReportComment(); 
+				reportComment.setKeyName(key_Name);
+				reportComment.setReportName(reportName);
+			}
+			
+			reportComment.setKeyComment(commentField.getValue());
+			reportComment.setKeyDate(new Date());
+			reportCommentService.save(reportComment);
+			
 			commitAfter();
 		});
 		

@@ -92,6 +92,7 @@ import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Cost.AddOtherCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
+import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -231,7 +232,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label scounterparty;
 	private Label trader;
 	private Label costCenter;
-	private Label operationUser;
+	private Button operationUser;
 	private Label icounterparty;
 	private Label broker;
 	private Label counterpartyRef;
@@ -2721,8 +2722,8 @@ public class ContractDetailMainView extends CustomComponent {
 		// Operation User
 		Label OperationUser = new Label(StringConstants.OPERATION_USERR + ":");
 		OperationUser.addStyleName("erp-control-label");
-		operationUser = new Label();
-		operationUser.addStyleName("erp-form-control");
+		operationUser = new Button();
+		operationUser.addStyleName("link erp-txt-blue");
 
 		// *********************** Line 7 **************************************
 		// Payment Terms
@@ -3163,18 +3164,22 @@ public class ContractDetailMainView extends CustomComponent {
 
 		txt = "";
 		amendTxt = "";
-		operationUser.setValue(null);
-		operationUser.setContentMode(ContentMode.HTML);
+		operationUser.setCaption(null);
 		if (contract.getOperationUserId() != null) {
 			txt = contract.getOperationUserId().getUserid();
-			if (amendContract != null) {
-				amendTxt = amendContract.getOperationUserId().getUserid();
-				operationUser.setValue(this.getAmend(txt, amendTxt));
-			} else {
-				operationUser.setValue(txt);
-			}
-			// operationUser.setValue(contract.getOperationUserId().getUserid());
+			operationUser.setCaption(txt);
 		}
+		
+		operationUser.addClickListener(e->{
+			ChangeOperationUser window = context.getBean(ChangeOperationUser.class);
+			window.initData(contract);
+			window.setWidth("800px");
+			UI.getCurrent().addWindow(window);
+			
+			window.addCloseListener(e2->{
+				operationUser.setCaption(contract.getOperationUserId().getUserid());
+			});
+		});
 
 		// 初始化显示
 		paymentDueDate.setValue(null);

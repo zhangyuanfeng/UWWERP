@@ -13,6 +13,7 @@ import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLMapping;
 import com.bpt.entity.BLPool;
 import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.Contractresource;
@@ -24,6 +25,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferService;
+import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
@@ -59,6 +61,8 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 	private BLDDMappingService blDDMappingService;
 	
 	private ContractInvoiceService contracctInvoiceService;
+	
+	private CommodityService commodityService;
 		
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
@@ -76,6 +80,8 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		blMappingService = context.getBean(BLMappingService.class); 
 		
 		blDDMappingService = context.getBean(BLDDMappingService.class); 
+		
+		commodityService =  context.getBean(CommodityService.class); 
 
 		setCaption(StringConstants.BL);
 		setSizeFull();
@@ -102,6 +108,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("blRef", StringConstants.BL_Ref);
+		table.setColumnHeader("commodiy", StringConstants.COMMODITY);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
 		table.setColumnHeader("blStatus", StringConstants.BL_STATUS);
 		table.setColumnHeader("paymentMode", StringConstants.PAYMENT_MODE);
@@ -123,6 +130,25 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 					return new Label();
 				}
 
+			}
+		});
+		
+		table.addGeneratedColumn("commodiy", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Ladingbill elementData = (Ladingbill) itemId;
+				BLResourceMapping blmaping = blResourceMappingService.findByLadingbill(elementData);
+				if(blmaping!=null){
+					Contractresource resource = blmaping.getContractResource();
+					Commodity commodity =  commodityService.findById(resource.getCommodityId());
+					if(commodity!=null) {
+						return new Label(commodity.getName());
+					}else {
+						return new Label();
+					}
+				}else {
+					return new Label();
+				}
 			}
 		});
 		
@@ -275,7 +301,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 			}
 		});
 
-		table.setVisibleColumns("blRef", "weight","blStatus", "issueDate", "loadingPort", "dischargePort", "Action");
+		table.setVisibleColumns("blRef","commodiy", "weight","blStatus", "issueDate", "loadingPort", "dischargePort", "Action");
 	}
 
 	private User getCurrentUser() {

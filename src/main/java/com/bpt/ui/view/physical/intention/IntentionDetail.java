@@ -23,13 +23,13 @@ public class IntentionDetail extends TabSheet  implements BaseView{
 	public final static String INTENTION_DETAIL = "intentionDetail";
 	private IntentionDetailView mainTab;
 	
-	private ContractLogView logView;
+	private IntentionLogView logView;
 	
 	public IntentionDetail(@Autowired ApplicationContext context){
 		setSizeFull();
 		mainTab=context.getBean(IntentionDetailView.class);
 	    addTab(mainTab);
-		logView = context.getBean(ContractLogView.class);
+		logView = context.getBean(IntentionLogView.class);
 		addTab(logView);
 		
 		addStyleName("erp-tabs2");

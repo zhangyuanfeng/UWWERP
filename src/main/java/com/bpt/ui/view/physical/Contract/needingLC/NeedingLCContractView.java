@@ -46,6 +46,7 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 //import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -108,11 +109,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		// 工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
-
 		// 表格数据布局
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -136,7 +132,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.addItemClickListener(new ItemClickListener() {
-
 			@Override
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
@@ -151,6 +146,9 @@ public class NeedingLCContractView extends ExtendedBaseView {
 
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
+		
+		contractFilterGenerator.setSelectFilterColumns("contractRef", "contractStatus", "lcStatus", "beneficiary", "picName");
+		
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<NeedLCRespond>(NeedLCRespond.class);
@@ -161,9 +159,10 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("vessel", StringConstants.NAMEA_OF_VESSEL);
 		filterTable.setColumnHeader("beneficiary", StringConstants.LC_BENEFICIARY);
-		filterTable.setColumnHeader("lastLC", StringConstants.LATEST_LC_DATE);
+		filterTable.setColumnHeader("latestDate", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
 		filterTable.setColumnHeader("requestDate", StringConstants.Request_Date);
+		filterTable.setColumnHeader("requestPrice", "Request Price");
 		filterTable.setColumnHeader("picName", "PIC Name");
 		filterTable.setColumnHeader("contractCmmt", "Contract Team Cmmt");
 		filterTable.setColumnHeader("picCmmt", "PIC Cmmt");
@@ -187,7 +186,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("lastLC", new ColumnGenerator() {
+		filterTable.addGeneratedColumn("latestDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 					StringBuffer buffer = new StringBuffer();
@@ -201,12 +200,14 @@ public class NeedingLCContractView extends ExtendedBaseView {
 							Date dt = new Date();
 							Calendar c = Calendar.getInstance(); 
 							c.setTime(dt); 
-							c.add(Calendar.DATE, 3);
+							c.add(Calendar.DATE, 2);
 							dt = c.getTime();
 							if(lastDate.before(dt)) {
 									buffer.append("<font style=\"color:red;\">");
 									buffer.append(lastLC);
 									buffer.append("</font>");
+							}else {
+								buffer.append(lastLC);
 							}
 						} catch (ParseException e) {
 							// TODO Auto-generated catch block
@@ -313,7 +314,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 		filterTable.setVisibleColumns("contractRef", "contractStatus", "contractResourceRef", 
-				"vessel", "beneficiary", "lastLC", "lcStatus", "requestDate", "picName", "contractCmmt", "picCmmt", "checkerCmmt");
+				"vessel", "beneficiary", "latestDate", "lcStatus", "requestDate", "requestPrice", "picName", "contractCmmt", "picCmmt", "checkerCmmt");
 		return filterTable;
 	}
 
@@ -372,7 +373,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("Contract Report", pagedFilterTable);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+		FileDownloader xlsxDownloader = new FileDownloader(
 				new StreamResource(tableExport, "Contract_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
@@ -387,7 +388,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			tableExport.clear();
 			tableExport.initData("Contract Report", pagedFilterTable);
 
-			CustFileDownloader downloader = new CustFileDownloader(
+			FileDownloader downloader = new FileDownloader(
 					new StreamResource(tableExport, "Contract_Report.xlsx"));
 			downloader.extend(exportBT);
 		});

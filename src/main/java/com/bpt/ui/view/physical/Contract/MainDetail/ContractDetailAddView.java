@@ -1056,7 +1056,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		
 		contract.setOfferCounterparty((Company) CounterpartyValue.getValue());
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
-
+		contract.setSignedDate(offerConfirmationDateValue.getValue());
 		//
 		if (SCounterpartyValue.getValue() != null)
 			contract.setShipCounterpartyId((Company) SCounterpartyValue.getValue());
