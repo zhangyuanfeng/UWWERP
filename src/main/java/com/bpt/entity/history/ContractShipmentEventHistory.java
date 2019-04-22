@@ -44,7 +44,7 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 	private Integer updatedBy;
 
 	@Column(name = "updated_time")
-	private Timestamp updatedTime;
+	private Date updatedTime;
 
 	@Column(name = "contract_id")
 	private Integer contractId;
@@ -189,11 +189,11 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		this.updatedBy = updatedBy;
 	}
 
-	public Timestamp getUpdatedTime() {
+	public Date getUpdatedTime() {
 		return updatedTime;
 	}
 
-	public void setUpdatedTime(Timestamp updatedTime) {
+	public void setUpdatedTime(Date updatedTime) {
 		this.updatedTime = updatedTime;
 	}
 
@@ -417,7 +417,9 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		} else {
 			this.updatedBy = null;
 		}
+		
 		this.updatedTime = contractShipmentEvent.getUpdatedTime();
+		
 		if (contractShipmentEvent.getUnloadingPort() != null) {
 			this.unloadingPortId = contractShipmentEvent.getUnloadingPort().getId();
 		} else {

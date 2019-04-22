@@ -442,8 +442,8 @@ public class IntentionDetailView extends CustomComponent {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			
-			//Send Email
-			if(contract.getProfitCenter().getId().intValue() == 14) {
+			//Send Email 进口PSU资源
+			if(contract.getProfitCenter().getId().intValue() == 14 && contract.getRoleId().getId() == 1) {
 				List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 				for(Contractresource resource:resourceList) {
 					EmailDataSource emailContent = emailDataSourceHelper.buildEmailDataSource(resource);

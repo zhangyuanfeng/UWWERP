@@ -1,6 +1,8 @@
 package com.bpt.ui.view.report.vesselMovement;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Vector;
+import java.util.logging.SimpleFormatter;
 
 import javax.annotation.PostConstruct;
 
@@ -16,9 +19,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.ReportComment;
+import com.bpt.entity.User;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -31,9 +40,14 @@ import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
-import com.vaadin.v7.data.Item;
+import com.vaadin.v7.data.Property.ReadOnlyException;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.data.util.converter.Converter.ConversionException;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.v7.shared.ui.label.ContentMode;
@@ -41,6 +55,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -48,11 +63,16 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TextField;
 import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.CheckBox;
+import com.vaadin.v7.ui.ComboBox;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
@@ -73,7 +93,10 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 	private ContractresourceService contractresourceService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
+	private List<Item> movementTypeList;
 
+	private ItemGroup movementTypeGroup;
 	/**
 	 * 列名
 	 */
@@ -111,6 +134,12 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
 
+	@Autowired
+	private ItemService itemService;
+	
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	
 	@PostConstruct
 	public void OperationView() {
 		resourceReportRespond = new ResourceReportRespond();
@@ -156,6 +185,11 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "VesselMov_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
+		// 初始化Movement Type
+		movementTypeGroup = new ItemGroup();
+		movementTypeGroup.setId(ItemConstants.Movement_Type);
+		movementTypeList = itemService.findByItemGroup(movementTypeGroup);
+		
 		container.addItemSetChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 
@@ -192,9 +226,137 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 
 			}
 		});
+		
+		pagedFilterTable.addGeneratedColumn("ACTION", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				String vesselMov = (String) item.getItemProperty("VESSELMOV").getValue();
+				String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
+				String vesselDate = (String) item.getItemProperty("VESSELMOVDATE").getValue();
 
+				HorizontalLayout actionLayout = new HorizontalLayout();
+				ComboBox movementTypeValue = new ComboBox();
+				BeanItemContainer movementTypeContainer = new BeanItemContainer<Item>(Item.class);
+				movementTypeValue.addStyleName("erp-form-control");
+				movementTypeContainer.addAll(movementTypeList);
+				movementTypeValue.setContainerDataSource(movementTypeContainer);
+				movementTypeValue.setImmediate(true);
+				movementTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				movementTypeValue.setNullSelectionAllowed(true);
+				movementTypeValue.setItemCaptionPropertyId("name");
+				movementTypeValue.addStyleName("erp-form-control");
+				
+				if(vesselMov!=null) {
+					Item mov = itemService.findByItemGroupAndDescription(movementTypeGroup, vesselMov);
+					if(mov!=null) {
+						movementTypeValue.setValue(mov);
+					}else {
+						movementTypeValue.setValue(null);
+					}
+				}else {				
+					movementTypeValue.setValue(null);
+				}
+				
+				actionLayout.addComponent(movementTypeValue);
+				
+				DateField dateValue = new DateField();
+				dateValue.addStyleName("erp-form-control");
+				actionLayout.addComponent(dateValue);
+				
+				SimpleDateFormat formate = new SimpleDateFormat("yyyyMMdd");
+				
+				if(vesselDate!=null&&vesselDate.length()==8) {
+					try {
+						dateValue.setValue(formate.parse(vesselDate));
+					} catch (ReadOnlyException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					} catch (ConversionException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					} catch (ParseException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
+				}
+				
+				movementTypeValue.addValueChangeListener(e -> {
+					if(movementTypeValue.getValue()!=null&&dateValue.getValue()!=null){
+						Item movementType = (Item) movementTypeValue.getValue();
+						Contractresource resource = contractresourceService.findByResourceRef(resourceId);
+						 List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndSubeventType(resource, movementType);
+						 if(eventList.size() > 0) {
+							 ContractShipmentEvent event = eventList.get(0);
+							 event.setSubeventType((Item) movementTypeValue.getValue());
+							 event.setEventTime(dateValue.getValue());
+							 event.setUpdatedBy(getCurrentUser());
+							 event.setUpdatedTime(new Date());
+							 contractShipmentEventService.save(event);
+						 }else {
+							 ContractShipmentEvent event = new ContractShipmentEvent();
+							 event.setContract(resource.getContract());
+							 event.setContractresource(resource);
+							 event.setContractresourceId(resource.getId());
+							 event.setCreateBy(getCurrentUser());
+							 
+							 event.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
+							 event.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getName());
+							 event.setSubeventType((Item) movementTypeValue.getValue());
+							 event.setEventTime(dateValue.getValue());
+							 event.setUpdatedBy(getCurrentUser());
+							 event.setUpdatedTime(new Date());
+							 contractShipmentEventService.save(event);
+						 }
+						 
+						 item.getItemProperty("VESSELMOV").setValue(movementType.getDescription());
+						 item.getItemProperty("VESSELMOVDATE").setValue(formate.format(dateValue.getValue()));
+					}
+				});
+				
+				dateValue.addValueChangeListener(e->{
+					if(movementTypeValue.getValue()!=null&&dateValue.getValue()!=null){
+						Item movementType = (Item) movementTypeValue.getValue();
+						Contractresource resource = contractresourceService.findByResourceRef(resourceId);
+						 List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndSubeventType(resource, movementType);
+						 if(eventList.size() > 0) {
+							 ContractShipmentEvent event = eventList.get(0);
+							 event.setSubeventType((Item) movementTypeValue.getValue());
+							 event.setEventTime(dateValue.getValue());
+							 event.setUpdatedBy(getCurrentUser());
+							 event.setUpdatedTime(new Date());
+							 contractShipmentEventService.save(event);
+						 }else {
+							 ContractShipmentEvent event = new ContractShipmentEvent();
+							 event.setContract(resource.getContract());
+							 event.setContractresource(resource);
+							 event.setContractresourceId(resource.getId());
+							 event.setCreateBy(getCurrentUser());
+							 
+							 event.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getItem());
+							 event.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_MOVEMENT.getName());
+							 event.setSubeventType((Item) movementTypeValue.getValue());
+							 event.setEventTime(dateValue.getValue());
+							 event.setUpdatedBy(getCurrentUser());
+							 event.setUpdatedTime(new Date());
+							 contractShipmentEventService.save(event);
+						 }
+						 item.getItemProperty("VESSELMOV").setValue(movementType.getDescription());
+						 item.getItemProperty("VESSELMOVDATE").setValue(formate.format(dateValue.getValue()));
+					}
+				});
+				
+				return actionLayout;
+			}
+		});
+		
 		return ActionLayout;
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 
 	@SuppressWarnings({ "serial", "unchecked" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
@@ -229,6 +391,7 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 		headerEndatas.put("VESSEL_NAME", "船名");
 		headerEndatas.put("VESSELMOV", "船动态");
 		headerEndatas.put("VESSELMOVDATE", "船动态时间");
+		headerEndatas.put("ACTION", "ACTION");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

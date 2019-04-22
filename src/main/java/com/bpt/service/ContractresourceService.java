@@ -218,6 +218,10 @@ public class ContractresourceService {
 		if(commodity.getGroup().getId().intValue() == ItemEnum.getInstance().COMMODITY_GROUP_CR.getId()){
 			return flag;
 		}
+		//锰矿不需要check
+		if(commodity.getGroup().getId().intValue() == ItemEnum.getInstance().COMMODITY_GROUP_MN.getId()){
+			return flag;
+		}
 		List<Contractresource> resourceList = contractresourceRepository.findByContract(contractid);
 		for(Contractresource resource:resourceList){
 			if(resource.getCommodityId().intValue()==commodity.getId().intValue()&&!resourceRef.equalsIgnoreCase(resource.getResourceRef())){

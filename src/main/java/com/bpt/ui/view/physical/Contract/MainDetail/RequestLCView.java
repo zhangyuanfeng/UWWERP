@@ -4,7 +4,12 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +43,7 @@ import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBoxGroup;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
@@ -60,17 +66,20 @@ public class RequestLCView extends Window {
 	private BLResourceMappingService blResourceMappingService;
 	private ContractresourcePriceForecastService contractresourcePriceForecastService;
 	
-	private Label intentionRefField;
-	private DateField resourceMonthDateField;
+	private CheckBoxGroup<String> intentionRefField;
+	private DateField lcRequestDueDateField;
 	private Label lcDueDateField;
 	private Label beneficiaryField;
-	private TextField priceField;
+	private VerticalLayout priceLayoutField;
+	private Map<String,TextField> priceSet;
 	private Label vesselMovField;
 	private Label vesselNameField;
 	private Label qtyField;
 	private TextField commentField;
 	
 	private ReportCommentService reportCommentService;
+	
+	private List<Contractresource> resourceList;
 	
 	private Button submit;
 	private Button cancel;
@@ -93,15 +102,17 @@ public class RequestLCView extends Window {
 		center();
 		setCaption("Confirm Request LC Information");
 		
-		Label intentionRefLabel = new Label(StringConstants.CONTRACT_RESOURCE_REF);
-		intentionRefField = new Label();
+		priceSet = new HashMap<String,TextField>();
 		
-		Label resourceMonthDateLabel = new Label(StringConstants.Request_LC_ISSUE_Date);
-		resourceMonthDateField = new DateField();
-		resourceMonthDateField.setResolution(Resolution.DAY);
-		resourceMonthDateField.setRequired(true);
-		resourceMonthDateField.setRequiredError(StringConstants.Request_Date + " can not be null.");
-		resourceMonthDateField.setValue(new Date());
+		Label intentionRefLabel = new Label(StringConstants.CONTRACT_RESOURCE_REF);
+		intentionRefField =  new CheckBoxGroup<>("");
+		
+		Label lcRequestDueDateLabel = new Label(StringConstants.Request_LC_ISSUE_Date);
+		lcRequestDueDateField = new DateField();
+		lcRequestDueDateField.setResolution(Resolution.DAY);
+		lcRequestDueDateField.setRequired(true);
+		lcRequestDueDateField.setRequiredError(StringConstants.Request_Date + " can not be null.");
+		lcRequestDueDateField.setValue(new Date());
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -123,8 +134,8 @@ public class RequestLCView extends Window {
 		gridLayout.addComponent(lcDueDateLabel, 0, 1);
 		gridLayout.addComponent(lcDueDateField, 1, 1);
 		
-		gridLayout.addComponent(resourceMonthDateLabel, 0, 2);
-		gridLayout.addComponent(resourceMonthDateField, 1, 2);
+		gridLayout.addComponent(lcRequestDueDateLabel, 0, 2);
+		gridLayout.addComponent(lcRequestDueDateField, 1, 2);
 		
 		Label beneficiaryLabel = new Label(StringConstants.LC_BENEFICIARY);
 		beneficiaryField = new Label();
@@ -152,12 +163,10 @@ public class RequestLCView extends Window {
 		gridLayout.addComponent(qtyField, 1, 6);
 		
 		Label priceLabel = new Label(StringConstants.PRICE);
-		priceField = new TextField();
-		priceField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
-				"The Quantity is a BigDecimal and has 1-8 decimal places."));
+		priceLayoutField = new VerticalLayout();
 		
 		gridLayout.addComponent(priceLabel, 0, 7);
-		gridLayout.addComponent(priceField, 1, 7);
+		gridLayout.addComponent(priceLayoutField, 1, 7);
 		
 		Label commentLabel = new Label(StringConstants.Comment);
 		commentField = new TextField();
@@ -189,42 +198,51 @@ public class RequestLCView extends Window {
 	private void initEvent() {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			resourceItem.setIsRequestLc(true);
-			resourceItem.setRequestLCIssueDate(resourceMonthDateField.getValue());		
-			contractresourceService.save(resourceItem);
 			
-			LCRequest lcRequest = new LCRequest();
-			lcRequest.setResource(resourceItem);
-			lcRequest.setLatestIssueDate(resourceMonthDateField.getValue());
-			lcRequest.setEditStatus(0);
-			lcRequest.setRequestDate(new Date());
-			lcRequest.setRequestUser(getCurrentUser());
-			lcRequest.setUpdateDate(new Date());
-			lcRequest.setVersion(0);
-			lcRequest.setUpdateUser(getCurrentUser());
-			if(priceField.getValue()!=null)
-				lcRequest.setLcPrice(new BigDecimal(priceField.getValue()));
-			lcRequest.setComment(commentField.getValue());
 			
-			lcRequestService.save(lcRequest);
 			
-			String reportName = "LC Need";
-			String key_Name = "ctr"+resourceItem.getResourceRef();
-			ReportComment reportComment = new ReportComment();
-			List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, key_Name);
-			if(reportComments.size()>0){
-				reportComment = reportComments.get(0);
+			Set<String> selectedRefList =  intentionRefField.getSelectedItems();
+			
+			for(Contractresource resource:resourceList) {
+				if(selectedRefList.contains(resource.getResourceRef())) {
+					resource.setIsRequestLc(true);
+					resource.setRequestLCIssueDate(lcRequestDueDateField.getValue());		
+					contractresourceService.save(resource);
+		
+					
+					LCRequest lcRequest = new LCRequest();
+					lcRequest.setResource(resource);
+					lcRequest.setLatestIssueDate(lcRequestDueDateField.getValue());
+					lcRequest.setEditStatus(0);
+					lcRequest.setRequestDate(new Date());
+					lcRequest.setRequestUser(getCurrentUser());
+					lcRequest.setUpdateDate(new Date());
+					lcRequest.setVersion(0);
+					lcRequest.setUpdateUser(getCurrentUser());
+					if(priceSet.get(resource.getResourceRef()).getValue()!=null)
+						lcRequest.setLcPrice(new BigDecimal(priceSet.get(resource.getResourceRef()).getValue()));
+					lcRequest.setComment(commentField.getValue());
+					
+					lcRequestService.save(lcRequest);
+					
+					String reportName = "LC Need";
+					String key_Name = "ctr"+resource.getResourceRef();
+					ReportComment reportComment = new ReportComment();
+					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, key_Name);
+					if(reportComments.size()>0){
+						reportComment = reportComments.get(0);
+					}
+					if(reportComment.getId() ==null){
+						reportComment = new ReportComment(); 
+						reportComment.setKeyName(key_Name);
+						reportComment.setReportName(reportName);
+					}
+					
+					reportComment.setKeyComment(commentField.getValue());
+					reportComment.setKeyDate(new Date());
+					reportCommentService.save(reportComment);
+				}
 			}
-			if(reportComment.getId() ==null){
-				reportComment = new ReportComment(); 
-				reportComment.setKeyName(key_Name);
-				reportComment.setReportName(reportName);
-			}
-			
-			reportComment.setKeyComment(commentField.getValue());
-			reportComment.setKeyDate(new Date());
-			reportCommentService.save(reportComment);
-			
 			commitAfter();
 		});
 		
@@ -236,7 +254,47 @@ public class RequestLCView extends Window {
 	public void initData(Contractresource resourceItem) {
 		this.resourceItem = resourceItem;
 		
-		intentionRefField.setValue(resourceItem.getResourceRef());
+		resourceList = contractresourceService.findByContract(resourceItem.getContract());
+		Set<String> resourceRefList = new HashSet<String>();
+		String qtyValue = "";
+		for(Contractresource resource:resourceList) {
+			resourceRefList.add(resource.getResourceRef());
+			
+			TextField priceField = new TextField(resource.getResourceRef());
+			
+			ContractResourcePriceForcast priceForcast = contractresourcePriceForecastService.findByContractresource(resource);
+			if(priceForcast!=null&&priceForcast.getPricecenterPro()!=null){
+				priceField.setValue(priceForcast.getPricecenterPro().toString());
+			}
+			priceField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
+					"The Quantity is a BigDecimal and has 1-8 decimal places."));
+			priceSet.put(resource.getResourceRef(), priceField);
+			priceLayoutField.addComponent(priceField);
+			
+			BigDecimal blAmount = blResourceMappingService.getLoadTotalQty(resourceItem);
+			if(blAmount!=null&&blAmount.compareTo(new BigDecimal(0))>0){
+				qtyValue = qtyValue + blAmount.toString()+ " ";
+			}else{
+				qtyValue = qtyValue + resourceItem.getQuantity().toString()+ " ";
+			}
+		}
+		
+		qtyField.setValue(qtyValue);
+		
+		intentionRefField.setItems(resourceRefList);
+		intentionRefField.setValue(resourceRefList);
+		
+		intentionRefField.addSelectionListener(e->{
+			Set<String> selectedRefList = e.getAllSelectedItems();
+			for(Contractresource resource:resourceList) {
+				if(selectedRefList.contains(resource.getResourceRef())) {
+					priceSet.get(resource.getResourceRef()).setVisible(true);
+				}else {
+					priceSet.get(resource.getResourceRef()).setVisible(false);
+				}
+			}
+		});
+		
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 			Contract contract = resourceItem.getContract();
 			String paymentDueDatevalue = contract.getPaymentDueDate();
@@ -394,9 +452,11 @@ public class RequestLCView extends Window {
 				}
 				lcDueDateField.setValue(txt);
 		}
+			
 		if(resourceItem.getContract().getShipCounterpartyId()!=null){
 			beneficiaryField.setValue(resourceItem.getContract().getShipCounterpartyId().getCompanyName());
 		}
+		
 		List<ContractShipmentEvent> vesselNom = contractShipmentEventService
 				.findByContractresourceAndEventId(resourceItem,
 						ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
@@ -415,17 +475,6 @@ public class RequestLCView extends Window {
 			vesselMovField.setValue("Latest ShipmentDate "+dateFormat.format(resourceItem.getLatestShipmentDate()));
 		}
 		
-		BigDecimal blAmount = blResourceMappingService.getLoadTotalQty(resourceItem);
-		if(blAmount!=null&&blAmount.compareTo(new BigDecimal(0))>0){
-			qtyField.setValue(blAmount.toString());
-		}else{
-			qtyField.setValue(resourceItem.getQuantity().toString());
-		}
-		
-		ContractResourcePriceForcast priceForcast = contractresourcePriceForecastService.findByContractresource(resourceItem);
-		if(priceForcast!=null&&priceForcast.getPricecenterPro()!=null){
-			priceField.setValue(priceForcast.getPricecenterPro().toString());
-		}
 	}
 	
 	private void commitAfter() {

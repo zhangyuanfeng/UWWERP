@@ -16,7 +16,7 @@ public class ContractShipmentEventModel {
 
 	private Integer updatedById;
 
-	private Timestamp updatedTime;
+	private Date updatedTime;
 
 	private Integer contractId;
 
@@ -102,11 +102,11 @@ public class ContractShipmentEventModel {
 		this.updatedById = updatedById;
 	}
 
-	public Timestamp getUpdatedTime() {
+	public Date getUpdatedTime() {
 		return updatedTime;
 	}
 
-	public void setUpdatedTime(Timestamp updatedTime) {
+	public void setUpdatedTime(Date updatedTime) {
 		this.updatedTime = updatedTime;
 	}
 

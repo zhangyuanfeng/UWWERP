@@ -109,6 +109,10 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+		
 		// 表格数据布局
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
@@ -334,6 +338,23 @@ public class NeedingLCContractView extends ExtendedBaseView {
 	}
 		
 
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		Button refresh = new Button("Refresh");
+		refresh.setIcon(FontAwesome.REFRESH);
+		refresh.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(refresh);
+		
+		refresh.addClickListener(e->{
+			refresh();
+		});
+
+		return mainLayout;
+	}
+	
 	@Override
 	public String getPathName() {
 		return "Contract Needing the LC";

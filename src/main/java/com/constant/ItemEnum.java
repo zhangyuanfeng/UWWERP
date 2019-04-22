@@ -297,6 +297,7 @@ public class ItemEnum {
 	//Commodity Group
 	public Content COMMODITY_GROUP_CR = new Content("CHROME ORE","Commodity Type");
 	public Content COMMODITY_GROUP_N = new Content("Nickel","Commodity Type");
+	public Content COMMODITY_GROUP_MN = new Content("Manganese Ore","Commodity Type");
 	
 	public Content TR_EXPIRE_TYPE_NOR = new Content("NOR DATE","TRExpireType");
 	public Content TR_EXPIRE_TYPE_LC = new Content("LC ISSUE DATE","TRExpireType");

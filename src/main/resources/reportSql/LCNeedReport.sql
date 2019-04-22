@@ -36,6 +36,6 @@ LEFT JOIN
 (select key_value,key_name,key_comment from report_comment 
 where report_name = 'LC Need' ) rc_check  on rc_check.key_name = CONCAT("check",cr.resource_ref)
 where  c.role_id = 1
-AND ( cs.id in (3,4,5,6,14,15,17,18) OR (cs.id = 1 AND c.counterparty_id = 153))
+AND ( cs.id in (1,3,4,5,6,14,15,17,18))
 AND c.payment_term_id in (12,277)
 AND lci.status_id is null 

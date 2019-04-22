@@ -309,7 +309,9 @@ public class PaymentContact {
         				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
         				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
         				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
-        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT
+        				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_EXPRIED)
         	) {
             		if (!StringUtils.isTrimEmpty(letterofcredit.getLcReference())) {
             			lcNO.append(letterofcredit.getLcReference()).append("/");
@@ -360,7 +362,9 @@ public class PaymentContact {
                     				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
                     				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
                     				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited)) {
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT
+                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_EXPRIED)) {
                     			issuing = true;
                     			break;
                     		}
@@ -455,8 +459,7 @@ public class PaymentContact {
         }
          
         List<HistoricProcessInstance> historicProcessInstances;
-        if(contractPayment.getPaymentTerm().getId().intValue() == ItemConstants.ITEM_PAYMENT_LC ){
-        	historicProcessInstances = historyService
+        historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
                 // 流程定义名称
                 .processDefinitionKey("PaymentConfirm")
@@ -464,7 +467,7 @@ public class PaymentContact {
                 .variableValueEquals("eventType", "Payment")
                 // 数据主键
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        }else{
+        if (ObjectUtils.isEmpty(historicProcessInstances)) {
             historicProcessInstances = historyService
                     .createHistoricProcessInstanceQuery()
                     // 流程定义名称

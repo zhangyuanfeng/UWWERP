@@ -58,7 +58,7 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	private User updatedBy;
 
 	@Column(name = "updated_time")
-	private Timestamp updatedTime;
+	private Date updatedTime;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
@@ -219,11 +219,11 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 		this.updatedBy = updatedBy;
 	}
 
-	public Timestamp getUpdatedTime() {
+	public Date getUpdatedTime() {
 		return this.updatedTime;
 	}
 
-	public void setUpdatedTime(Timestamp updatedTime) {
+	public void setUpdatedTime(Date updatedTime) {
 		this.updatedTime = updatedTime;
 	}
 

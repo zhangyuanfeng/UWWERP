@@ -45,6 +45,8 @@ public interface ItemRepository extends JpaRepository<Item, Integer> , JpaSpecif
 	 public List<Item> findByGroup(@Param("itemGroupId")  Integer itemGroupId); 
 	 
 	 public Item findByItemGroupAndName(ItemGroup gourpid, String name) ;
+	 
+	 public Item findByItemGroupAndDescription(ItemGroup gourpid, String name) ;
 	
 	 @Query("select t from Item t where t.itemGroup = ?1 and t.name in ?2")
 	 public List<Item> findByItemGroupAndNames(ItemGroup gourpid, String ... name) ;
