@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +11,10 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.LongTermContract;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -38,6 +43,10 @@ public class LongTermContractResourceView extends CustomComponent {
 	
 	@Autowired
 	private ContractService contractService;
+	
+	
+	@Autowired
+	private ContractresourceService contractresourceService;
 	
 	private ERPPanel panel;
 	
@@ -94,6 +103,7 @@ public class LongTermContractResourceView extends CustomComponent {
 		table.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
+		table.setColumnHeader("qty", StringConstants.Qty);
 		table.setColumnHeader("contractResourceRef", StringConstants.COMMODITY);
 		
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
@@ -138,6 +148,19 @@ public class LongTermContractResourceView extends CustomComponent {
 			}
 		});
 		
+		table.addGeneratedColumn("qty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				List<Contractresource> resourceList = contractresourceService.findByContract(contractRespond);
+				BigDecimal totalQty = new BigDecimal("0");
+				for(Contractresource resource:resourceList) {
+					totalQty = totalQty.add(resource.getQuantity());
+				}
+				return totalQty;
+			}
+		});
+		
 		table.addGeneratedColumn("statusName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -164,7 +187,7 @@ public class LongTermContractResourceView extends CustomComponent {
 			}
 		});
 		
-		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","shipName", "counterParty");
+		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","qty","shipName", "counterParty");
 	}
 	
 	

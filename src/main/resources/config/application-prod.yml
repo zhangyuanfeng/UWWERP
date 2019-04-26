@@ -42,10 +42,10 @@ spring:
       config: classpath:ehcache.xml
 ftp:
   root: ERP
-  address: 172.16.144.64
+  address: 172.16.128.26
   port: 21
-  username: psuadmin
-  password: psuadmin
+  username: ftp
+  password: 12345!@#$%
   maxConnections: 5
   timeout: 2000
   stage: develop

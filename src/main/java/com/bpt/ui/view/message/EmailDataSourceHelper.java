@@ -79,7 +79,7 @@ public class EmailDataSourceHelper {
 			public String getSubjetct() {
 				StringBuffer buffer = new StringBuffer();
 				// 标题
-				buffer.append("新增资源：");
+				buffer.append("【资源邮件】 新增资源：");
 				// 船名，如果有
 				if (!vessel.equals("")) {
 					buffer.append(vessel);
@@ -228,14 +228,14 @@ public class EmailDataSourceHelper {
 				}
 
 				if (isChangeVessel) {
-					buffer.append("换船：");
+					buffer.append("【资源邮件】 换船：");
 				} else {
 					// 贸易条款属于为CIR无需预保，无法发送保险公司
 					Item incorterms = event.getContractresource().getContract().getIncorterms();
 					if (incorterms != null && incorterms.equals(ItemEnum.getInstance().INCORTERM_TYPE_CIF.getItem()))
-						buffer.append("船资料：");
+						buffer.append("【资源邮件】 船资料：");
 					else
-						buffer.append("船资料+预保：");
+						buffer.append("【资源邮件】 船资料+预保：");
 				}
 				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 船名
@@ -402,7 +402,7 @@ public class EmailDataSourceHelper {
 				// 贸易条款属于为CIR无需预保，无法发送保险公司
 
 				StringBuffer buffer = new StringBuffer();
-				buffer.append("船只动态更新：");
+				buffer.append("【资源邮件】 船只动态更新：");
 
 				// 船名
 				List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(
@@ -466,7 +466,7 @@ public class EmailDataSourceHelper {
 
 				StringBuffer buffer = new StringBuffer();
 
-				buffer.append("装港指标：");
+				buffer.append("【资源邮件】 装港指标：");
 
 				// 船名
 				buffer.append(vessel);
@@ -580,7 +580,7 @@ public class EmailDataSourceHelper {
 
 				StringBuffer buffer = new StringBuffer();
 
-				buffer.append("CIQ更新：");
+				buffer.append("【资源邮件】 CIQ更新：");
 				Commodity commodity = commodityService.findById(resource.getCommodityId());
 				// 船名
 				buffer.append(vessel);
@@ -686,7 +686,7 @@ public class EmailDataSourceHelper {
 			@Override
 			public String getSubjetct() {
 				StringBuffer buffer = new StringBuffer();
-				buffer.append("卸港+船代：");
+				buffer.append("【资源邮件】 卸港+船代：");
 				// 船名
 				buffer.append(vessel);
 				// 商品

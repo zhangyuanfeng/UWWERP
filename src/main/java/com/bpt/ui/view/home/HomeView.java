@@ -51,8 +51,8 @@ public class HomeView extends TabSheet implements BaseView {
 		myRejectTaskView = context.getBean(MyRejectTaskView.class);
 		addTab(myRejectTaskView);
 		
-		myRemindTaskView = context.getBean(MyRemindTaskView.class);
-		addTab(myRemindTaskView);
+//		myRemindTaskView = context.getBean(MyRemindTaskView.class);
+//		addTab(myRemindTaskView);
 		
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
@@ -68,9 +68,10 @@ public class HomeView extends TabSheet implements BaseView {
 					myApproveTaskView.refresh();
 				}else if(caption.equalsIgnoreCase(StringConstants.My_Notice_Task)){
 					myNoticeView.refresh();
-				}else if(caption.equalsIgnoreCase(StringConstants.My_REMIND_Task)){
-					myRemindTaskView.refresh();
 				}
+//				else if(caption.equalsIgnoreCase(StringConstants.My_REMIND_Task)){
+//					myRemindTaskView.refresh();
+//				}
 			}
 		});		
 	}

@@ -527,10 +527,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setPaymentDueDate(paymentDueDateValue.getValue());
 			
-			if (paymentModeValue.getValue() == null)
-				contractInvoice.setPaymentMode(null);
-			else
-				contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
+			contractInvoice.setPaymentMode((Item) paymentModeValue.getValue());
 
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
@@ -612,6 +609,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			try {
 				percentageValue.validate();
 				InvoiceTypeValue.validate();
+				paymentModeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
@@ -632,6 +630,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			if (contractInvoiceDetails.size() == 0) {
 				NotificationUtil.error("Cost Detail can not be null.");
+				return;
+			}
+			
+			if(paymentModeValue.getValue() == null) {
+				NotificationUtil.error("Payment Mode can not be null.");
 				return;
 			}
 
@@ -1447,7 +1450,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDateValue = new DateField();
 		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
-//		InvoiceDateValue.setValue(new Date());
+		InvoiceDateValue.setValue(new Date());
 
 		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();

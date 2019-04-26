@@ -108,8 +108,8 @@ public class ApproveFile {
 
 		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("F0", "F").replaceAll("PA0", "PA").replaceAll("P0","P").replaceAll("S/", ""));
 
-		if (invoice.getCreateDate() != null)
-			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
+		if (invoice.getCreateTime() != null)
+			main.put("${invoiceDate}", sdf.format(invoice.getCreateTime()));
 
 		Set<String> quantityPeriod = new HashSet<String>();
 		quantityPeriod.add(StringConstants.Contract_Value);
@@ -401,12 +401,11 @@ public class ApproveFile {
 		// 设置船信息
 		main.put("${vesselName}", StringUtils.ObjectToString(contractresource.getShipName()).toUpperCase());
 
-		if (contractresource.getContract() != null
-				&& !contractresource.getContract().getCounterpartyId().getCompanyCode().equals("RGL")) {
-			main.put("${contractRef}", StringUtils.ObjectToString(contractresource.getContract().getContractId()));
-		} else if (contractresource.getCounterpartyResource() != null) {
+		if (contractresource.getCounterpartyResource() != null) {
 			main.put("${contractRef}",
 					StringUtils.ObjectToString(contractresource.getCounterpartyResource().getResourceRef()));
+		}else {
+			main.put("${contractRef}", StringUtils.ObjectToString(contractresource.getContract().getContractId()));
 		}
 
 		if (invoice.getLc() != null){
@@ -470,11 +469,14 @@ public class ApproveFile {
 			case "FOB":
 				break;
 			case "CIF":
+				incoterms += " " + StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();
+				break;
+			case "CFR":
+				incoterms += " " + (contractresource.getBasisPort() != null
+				? StringUtils.ObjectToString(contractresource.getBasisPort().getName()): "");
 				break;
 			default:
-				incoterms += " " + (contractresource.getBasisPort() != null
-						? StringUtils.ObjectToString(contractresource.getBasisPort().getName())
-						: "");
+				incoterms += " " + StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();
 			}
 		}
 
@@ -491,22 +493,22 @@ public class ApproveFile {
 		// Price List
 		setPriceList(currency, contractCostList, map);
 
-		if (invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_ADJUSTMENT
-				|| invoice.getInvoiceType().getId() == ItemConstants.ITEM_INVOICE_FINAL) {
-			List<ContractCost> proCostList = contractCostService.findByContractresourceAndCostType(contractresource,
+
+		List<ContractCost> proCostList = contractCostService.findByContractresourceAndCostType(contractresource,
 					ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem(),
 					ItemEnum.getInstance().COST_STATUS_UNCONFIRM.getItem());
-			proCostList.addAll(contractCostService.findByContractresourceAndCostType(contractresource,
+		proCostList.addAll(contractCostService.findByContractresourceAndCostType(contractresource,
 					ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem(),
 					ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem()));
-			if (proCostList.size() > 0) {
-				List<ContractCost> proCostAddList = new Vector();
-				proCostAddList.add(proCostList.get(0));
-				setPriceList(currency, proCostAddList, map);
-			}
+		if (proCostList.size() > 0) {
+			List<ContractCost> proCostAddList = new Vector();
+			proCostAddList.add(proCostList.get(0));
+			setPriceList(currency, proCostAddList, map);
+			main.put("${proUnitPrice}", proCostList.get(0).getUnit_price());
+		}else {
+			main.put("${unitPrice}", "");
 		}
-
-		main.put("${unitPrice}", "");
+		
 
 		if (contractresource.getPriceUint() != null)
 			main.put("${priceUint}", StringUtils.ObjectToString(contractresource.getPriceUint().getName()));

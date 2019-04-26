@@ -20,8 +20,11 @@ import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.LCCardWraper;
+import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.util.DownloaderUtil;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -55,6 +58,7 @@ public class LCApproveView extends CustomComponent {
 	private Label vesselVal;
 	private Label commidityVal;
 	private Button btnChain;
+	private Button importApprovalDownload;
 
 	@PostConstruct
 	private void initUI() {
@@ -91,6 +95,12 @@ public class LCApproveView extends CustomComponent {
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 
+		importApprovalDownload = new Button("Download : Import Approval");
+		headerLayout.addComponent(importApprovalDownload);
+		headerLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_RIGHT);
+		importApprovalDownload.addStyleName("erp-btn erp-primary");
+		importApprovalDownload.setIcon(FontAwesome.DOWNLOAD);
+		
 		return headerLayout;
 	}
 
@@ -144,6 +154,15 @@ public class LCApproveView extends CustomComponent {
 		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx");
 		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource);
 		lcApplicationDownloader.extend(btnChain);
+		
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		ImportApproval importApproval = context.getBean(ImportApproval.class);
+
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(importApproval.getConfig(letterofcredit), StringConstants.ImportApprovalWordTemplateName);
+
+		DownloaderUtil importApprovalDownloader2 = new DownloaderUtil(wordTemplate, "Import_Approval.docx");
+		importApprovalDownloader2.extend(importApprovalDownload);
 	}
 
 	private void initMainInfo(Letterofcredit letterofcredit) {

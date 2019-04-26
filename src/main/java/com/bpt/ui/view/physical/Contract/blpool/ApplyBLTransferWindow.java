@@ -32,6 +32,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
@@ -105,6 +106,9 @@ public class ApplyBLTransferWindow extends Window {
 	private CommodityService commodityService;
 	@Autowired
 	private ApplicationContext context;
+	
+	@Autowired
+	private BLMappingService blMappingService;
 
 	private TextField transferRefValue;
 	private Label counterpartyValue;
@@ -488,12 +492,18 @@ public class ApplyBLTransferWindow extends Window {
 	public void initData(Ladingbill ladingBillId) {
 		this.bLTransfer = new BLTransfer();
 		
-		BLResourceMapping mapping = bLResourceMappingService.findByLadingbill(ladingBillId);
-		if (mapping.getContractResource() != null 
-				&& mapping.getContractResource().getContract() != null
-				&& mapping.getContractResource().getContract().getCounterpartyId() != null) {
-			counterparty = mapping.getContractResource().getContract().getCounterpartyId();
-			counterpartyValue.setValue(counterparty.getCompanyCode());
+		List<Ladingbill> blList = blMappingService.findByParentBL(ladingBillId);
+		if(blList.size()>0){
+			Ladingbill sellbl = blList.get(0);
+			BLResourceMapping bl = bLResourceMappingService.findByLadingbill(sellbl);
+			if (bl != null && bl.getContractResource() != null) {
+				if (bl.getContractResource().getContract().getCounterpartyId() != null){
+					counterparty = bl.getContractResource().getContract().getCounterpartyId();
+					counterpartyValue.setValue(bl.getContractResource().getContract().getCounterpartyId().getCompanyCode());
+				} else {
+					counterpartyValue.setValue("");
+				}
+			}
 		}
 		
 		List<Ladingbill> ladingBillList = new ArrayList<>();
@@ -508,12 +518,18 @@ public class ApplyBLTransferWindow extends Window {
 		if (ObjectUtils.isEmpty(ladingBillList))
 			return;
 		
-		BLResourceMapping mapping = bLResourceMappingService.findByLadingbill(ladingBillList.get(0));
-		if (mapping.getContractResource() != null 
-				&& mapping.getContractResource().getContract() != null
-				&& mapping.getContractResource().getContract().getCounterpartyId() != null) {
-			counterparty = mapping.getContractResource().getContract().getCounterpartyId();
-			counterpartyValue.setValue(counterparty.getCompanyCode());
+		List<Ladingbill> blList = blMappingService.findByParentBL(ladingBillList.get(0));
+		if(blList.size()>0){
+			Ladingbill sellbl = blList.get(0);
+			BLResourceMapping bl = bLResourceMappingService.findByLadingbill(sellbl);
+			if (bl != null && bl.getContractResource() != null) {
+				if (bl.getContractResource().getContract().getCounterpartyId() != null){
+					counterparty = bl.getContractResource().getContract().getCounterpartyId();
+					counterpartyValue.setValue(bl.getContractResource().getContract().getCounterpartyId().getCompanyCode());
+				} else {
+					counterpartyValue.setValue("");
+				}
+			}
 		}
 		
 		addLading(ladingBillList);

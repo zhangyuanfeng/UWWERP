@@ -109,6 +109,7 @@ public class CombineCostView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
+		tabsMap.put("ProfitCenter.", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
@@ -137,6 +138,7 @@ public class CombineCostView extends CustomComponent implements BaseView {
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Res_No.", "Res No.");
+		headerEndatas.put("ProfitCenter", "Profit Center");
 		headerEndatas.put("Crt_Party", "Crt Party");
 		headerEndatas.put("Regard_As", "Regard As");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
@@ -233,7 +235,7 @@ public class CombineCostView extends CustomComponent implements BaseView {
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
 		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Crt_Party", "Regard_As",
-				"Invoice_Party", "Commodity_CN", "Commodity","pa_Inv_Status","fd_Inv_Status",
+				"Invoice_Party", "Commodity_CN", "ProfitCenter", "Commodity","pa_Inv_Status","fd_Inv_Status",
 				"fd_Inv_Status","laytime_Inv_Status");
 		settlementImportFilterGenerator.setCalFilterColumns("pa_Inv", "final_Inv", "fd_Inv",
 				"laytime_Inv", "OTHERCOST", "Unsettled_Cost", "TotalSettled_Value", "Outstanding");

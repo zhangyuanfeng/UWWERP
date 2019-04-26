@@ -64,31 +64,31 @@ public class ContractRemindServiceDelegate implements JavaDelegate, Serializable
 			}
 			logger.info("清空任务：" + tasks.size());
 
-			// 封装需要生成的任务的基础信息
-			String sql = StringUtils
-					.file2String(new File(PATH + "reportSql" + File.separator + "REMIND_TASK_ACTIVITI.sql"), "UTF-8");
-			RowMapper<ContractInfo> rowMapper = new BeanPropertyRowMapper<>(ContractInfo.class);
-			List<ContractInfo> contractInfos = jdbcTemplate.query(sql, rowMapper);
-
-			// 开启新的任务
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("RemindTask").latestVersion().singleResult();
-			for (ContractInfo contractInfo : contractInfos) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("eventId", contractInfo.getContractId());
-				variables.put("costCenter", contractInfo.getCostCenterCode());
-				variables.put("contractRef", contractInfo.getContractRef());
-				variables.put("lcStatus", contractInfo.getLcStatus());
-				variables.put("lcDueDate", contractInfo.getLcDueDate());
-				variables.put("ciqStatus", contractInfo.getCiqStatus());
-				variables.put("ciqDueDate", contractInfo.getCiqDueDate());
-				variables.put("ivStatus", contractInfo.getIvStatus());
-				variables.put("ivDueDate", contractInfo.getIvDueDate());
-				variables.put("vessel", contractInfo.getVessel());
-				formService.submitStartFormData(processDefintition.getId(), variables);
-			}
-
-			logger.info("新增任务：" + contractInfos.size());
+//			// 封装需要生成的任务的基础信息
+//			String sql = StringUtils
+//					.file2String(new File(PATH + "reportSql" + File.separator + "REMIND_TASK_ACTIVITI.sql"), "UTF-8");
+//			RowMapper<ContractInfo> rowMapper = new BeanPropertyRowMapper<>(ContractInfo.class);
+//			List<ContractInfo> contractInfos = jdbcTemplate.query(sql, rowMapper);
+//
+//			// 开启新的任务
+//			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+//					.processDefinitionKey("RemindTask").latestVersion().singleResult();
+//			for (ContractInfo contractInfo : contractInfos) {
+//				Map<String, String> variables = new HashMap<String, String>();
+//				variables.put("eventId", contractInfo.getContractId());
+//				variables.put("costCenter", contractInfo.getCostCenterCode());
+//				variables.put("contractRef", contractInfo.getContractRef());
+//				variables.put("lcStatus", contractInfo.getLcStatus());
+//				variables.put("lcDueDate", contractInfo.getLcDueDate());
+//				variables.put("ciqStatus", contractInfo.getCiqStatus());
+//				variables.put("ciqDueDate", contractInfo.getCiqDueDate());
+//				variables.put("ivStatus", contractInfo.getIvStatus());
+//				variables.put("ivDueDate", contractInfo.getIvDueDate());
+//				variables.put("vessel", contractInfo.getVessel());
+//				formService.submitStartFormData(processDefintition.getId(), variables);
+//			}
+//
+//			logger.info("新增任务：" + contractInfos.size());
 
 		} catch (Exception e) {
 			e.printStackTrace();

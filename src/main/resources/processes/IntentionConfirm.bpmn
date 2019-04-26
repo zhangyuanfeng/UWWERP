@@ -101,6 +101,9 @@
       </extensionElements>
     </endEvent>
     <sequenceFlow id="flow13" sourceRef="boundarymessage1" targetRef="endevent3"></sequenceFlow>
+    <sequenceFlow id="flow14" name="Cancel" sourceRef="startevent1" targetRef="endevent2">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${eventAction == 'Cancel'}]]></conditionExpression>
+    </sequenceFlow>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_IntentionConfirm">
     <bpmndi:BPMNPlane bpmnElement="IntentionConfirm" id="BPMNPlane_IntentionConfirm">
@@ -177,6 +180,13 @@
       <bpmndi:BPMNEdge bpmnElement="flow13" id="BPMNEdge_flow13">
         <omgdi:waypoint x="120.0" y="205.0"></omgdi:waypoint>
         <omgdi:waypoint x="55.0" y="204.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="flow14" id="BPMNEdge_flow14">
+        <omgdi:waypoint x="197.0" y="104.0"></omgdi:waypoint>
+        <omgdi:waypoint x="365.0" y="104.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="100.0" x="257.0" y="87.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -19,16 +19,19 @@ import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractresourceService;
@@ -91,6 +94,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private CompanyService companyService;
 	@Autowired
 	private BillLadingService billLadingService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	
 	private TaskService taskService;
 	private RuntimeService runtimeService;
@@ -109,7 +114,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		taskService = context.getBean(TaskService.class);
 		runtimeService = context.getBean(RuntimeService.class);
-
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+		billLadingService = context.getBean(BillLadingService.class);
+		
 		setCaption(StringConstants.Contract_Cost);
 		setSizeFull();
 
@@ -850,32 +857,54 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								operationLayout.addComponent(exportButton);
 								exportButton.addStyleName("link erp-txt-blue");
 								exportButton.addClickListener(e -> {
-									ContractCost exportCost = new ContractCost();
-									exportCost.setContract(exportCR.getContract());
-									exportCost.setContractresource(exportCR);
-									exportCost.setCompany(exportCR.getContract().getCounterpartyId());
-									exportCost.setCostStage(elementData.getCostStage());
-									exportCost.setCostType(elementData.getCostType());
-									exportCost.setCreateBy(getCurrentUser());
-									exportCost.setCreateTime(new Date());
-									exportCost.setCurrency(elementData.getCurrency());
-									exportCost.setDate(elementData.getDate());
-									exportCost.setDetail(elementData.getDetail());
-									if(elementData.getPaymentRole().getId().intValue()==ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
-										exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
-									}else {
-										exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
-									}
-									exportCost.setPaymentTerm(elementData.getPaymentTerm());
-									exportCost.setUnit_price(elementData.getUnit_price());
-									exportCost.setStatus(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem());
+									List<Ladingbill> blList = billLadingService.findByResource(exportCR);
 									BigDecimal buyQty = billLadingService.getLoadTotalQty(elementData.getContractresource());
-									BigDecimal sellQty = billLadingService.getLoadTotalQty(exportCR);
-									if(buyQty!=null&&sellQty!=null&&buyQty.compareTo(new BigDecimal(0))>0) {
-										exportCost.setQuantity(sellQty);
-										exportCost.setAmount(elementData.getAmount().multiply(sellQty).divide(buyQty, 2, BigDecimal.ROUND_HALF_UP));
+									
+									List<ContractEventFile> eventFileList = 
+											contractEventFileService.findByEventLinkTypeAndEventLinkId("cost", elementData.getId());
+									
+									for(Ladingbill bl:blList){
+										ContractCost exportCost = new ContractCost();
+										exportCost.setContract(exportCR.getContract());
+										exportCost.setContractresource(exportCR);
+										exportCost.setCompany(exportCR.getContract().getCounterpartyId());
+										exportCost.setCostStage(elementData.getCostStage());
+										exportCost.setCostType(elementData.getCostType());
+										exportCost.setCreateBy(getCurrentUser());
+										exportCost.setCreateTime(new Date());
+										exportCost.setCurrency(elementData.getCurrency());
+										exportCost.setDate(elementData.getDate());
+										exportCost.setBl(bl);
+										exportCost.setDetail(bl.getBlRef()+":"+elementData.getDetail());
+										if(elementData.getPaymentRole().getId().intValue()==ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
+											exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AR.getItem());
+										}else {
+											exportCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
+										}
+										exportCost.setPaymentTerm(elementData.getPaymentTerm());
+										exportCost.setUnit_price(elementData.getUnit_price());
+										exportCost.setStatus(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem());
+										if(buyQty!=null&&buyQty.compareTo(new BigDecimal(0))>0) {
+											exportCost.setQuantity(bl.getWeight());
+											exportCost.setAmount(elementData.getAmount().multiply(bl.getWeight()).divide(buyQty, 2, BigDecimal.ROUND_HALF_UP));
+										}
+										exportCost = contractCostService.save(exportCost);
+										
+										for(ContractEventFile eventFile:eventFileList){
+											ContractEventFile neweventFile = new ContractEventFile();
+											neweventFile.setFileName(eventFile.getFileName());
+											neweventFile.setFileLocation(eventFile.getFileLocation());
+											neweventFile.setFileDescription(eventFile.getFileDescription());
+											neweventFile.setEventLinkId(exportCost.getId());
+											neweventFile.setEventLinkType("cost");
+											neweventFile.setUploadTime(new Date());
+											neweventFile.setUpLoadUser(eventFile.getUpLoadUser());
+											neweventFile.setStatus(eventFile.getStatus());
+											
+											contractEventFileService.save(neweventFile);
+										}
+										
 									}
-									contractCostService.save(exportCost);
 									exportButton.setVisible(false);
 								});
 							}

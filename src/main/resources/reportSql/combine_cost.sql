@@ -1,7 +1,7 @@
 SELECT distinct 
 	contractall.contract_id AS 'Crt_No.',
 	case when cr.resource_ref is not null then cr.resource_ref else contractresource.resource_ref end AS 'Res_No.',
-	contractall.counterparty_name AS 'Crt_Party',
+	contractall.counterparty_name AS 'Crt_Party', contractall.team_name AS 'ProfitCenter', 
 	contractall.Regard_As,
 	CASE
 WHEN final.counterparty IS NOT NULL THEN
@@ -704,11 +704,13 @@ LEFT JOIN (
 		contract.role_id,
 		contract.status_id,
 		cc.company_name AS 'counterparty_name',
-		rc.company_name AS 'Regard_As'
+		rc.company_name AS 'Regard_As', ct.team_name
+
 	FROM
 		contract
 	LEFT JOIN company cc ON cc.id = contract.counterparty_id
 	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
+	LEFT JOIN company_team ct ON contract.profit_center_id = ct.id
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
 		SELECT DISTINCT
