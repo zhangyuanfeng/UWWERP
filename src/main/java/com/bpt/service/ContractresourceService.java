@@ -630,7 +630,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4593);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4286);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -870,9 +870,6 @@ public class ContractresourceService {
 				BigDecimal mtdValue = new BigDecimal("0");
 				BigDecimal finalValue = new BigDecimal("0");
 				BigDecimal finalAmount = new BigDecimal("0");
-				BigDecimal otherAmount = new BigDecimal("0");
-				BigDecimal LCMaxAmount = new BigDecimal("0");
-				BigDecimal outLCAmount = new BigDecimal("0");
 
 				BigDecimal freightValue = new BigDecimal("0");
 
@@ -994,6 +991,7 @@ public class ContractresourceService {
 				priceForcast.setPricecenterMTD(mtdValue);
 		      } else {
 		    	//未进入QP
+		    	priceForcast.setPricecenterMTD(mtdValue);
 		        currentMTD = countCurrentPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
 				priceForcast.setCurrentMTD(currentMTD);
 		      }	
@@ -1025,35 +1023,10 @@ public class ContractresourceService {
 	                finalAmount = priceForcast.getFinalPrice();
 	              }
 	            }
-	            
-//	            otherAmount = this.contractcostRepository.findTotalOtherCostByResource(resource.getId());
-//	            
-//	            List<LcResourceMapping> lclist = this.lcResourceService.findByResource(resource);
-//	            for (LcResourceMapping lcmap : lclist) {
-//	              if ((lcmap.getLetterofcredit() != null) && (
-//	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 121) || 
-//	                (lcmap.getLetterofcredit().getStatus().getId().intValue() == 254) || 
-//	                (lcmap.getLetterofcredit().getStatus()
-//	                .getId().intValue() == 378))) {
-//	                LCMaxAmount = LCMaxAmount.add(lcmap.getAmount()
-//	                  .multiply(
-//	                  new BigDecimal("100").add(lcmap.getLetterofcredit().getPositiveTolerance()))
-//	                  .divide(new BigDecimal("100")));
-//	              }
-//	            }
-//	            
-//	            if (otherAmount != null){
-//	              if (LCMaxAmount.compareTo(finalAmount.add(otherAmount)) < 0) {
-//	                outLCAmount = finalAmount.add(otherAmount).subtract(LCMaxAmount);
-//	              }
-//	            } else if (LCMaxAmount.compareTo(finalAmount) < 0) {
-//	              outLCAmount = finalAmount.subtract(LCMaxAmount);
-//	            }
 	          }			
 
 				priceForcast.setPricecenterFinal(finalValue);			
 				priceForcast.setFreightUnitPrice(freightValue);
-//				priceForcast.setOutLCAmount(outLCAmount);
 			}
 
 			if (resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
@@ -1747,9 +1720,7 @@ public class ContractresourceService {
 	public void updatePriceQP(){
 			List<ResourcePriceQp> qpList = resourcePriceQPService.findAllQPWithoutTime();
 			for(ResourcePriceQp resourcePriceQp:qpList){
-				if(resourcePriceQp.getQpstartDay()!=null){
-					continue;
-				}if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+				if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
 					resourcePriceQp.setQpstartDay(resourcePriceQp.getStartDay());
 					resourcePriceQp.setQpendDay(resourcePriceQp.getEndDay());
 					resourcePriceQPService.save(resourcePriceQp);

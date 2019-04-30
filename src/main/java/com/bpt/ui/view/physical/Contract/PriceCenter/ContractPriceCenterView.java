@@ -452,7 +452,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					linesTypical[0] = new Label(bl.getBlRef());
 					linesTypical[1] = new Label(resourceItem.getResourceRef());
 					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
-					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
+					linesTypical[3] = new Label(bl.getIssueDate()!=null?sdf.format(bl.getIssueDate()):null);
 					linesTypical[4] = new Label(resourceItem.getShipName());
 					linesTypical[5] = new Label(regards.toString());
 					linesTypical[6] = priceValue;
@@ -467,7 +467,7 @@ public class ContractPriceCenterView extends CustomComponent {
 					linesTypical[0] = new Label(bl.getBlRef());
 					linesTypical[1] = new Label(resourceItem.getResourceRef());
 					linesTypical[2] = new Label(NumberUtils.numberToString(bl.getWeight().setScale(3, BigDecimal.ROUND_HALF_UP),true));
-					linesTypical[3] = new Label(sdf.format(bl.getIssueDate()));
+					linesTypical[3] = new Label(bl.getIssueDate()!=null?sdf.format(bl.getIssueDate()):null);
 					linesTypical[4] = new Label(resourceItem.getShipName());
 					linesTypical[5] = priceValue;
 					linesTypical[6] = totalValue;

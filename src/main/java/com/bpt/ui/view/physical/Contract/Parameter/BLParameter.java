@@ -193,7 +193,7 @@ public class BLParameter extends CustomComponent {
 							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
 							if(old== null){
 								resourceComponentService.save(exportLD);
-							}else if(old.getValue()==null) {
+							}else{
 								old.setValue(resourceComponent.getValue());
 								resourceComponentService.save(old);
 							}

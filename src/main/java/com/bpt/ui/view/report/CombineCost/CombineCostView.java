@@ -109,7 +109,7 @@ public class CombineCostView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("Crt_No.", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
-		tabsMap.put("ProfitCenter.", String.class.getName());
+		tabsMap.put("ProfitCenter", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());

@@ -46,6 +46,7 @@ import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketFutureElementService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 
 import fr.expression4j.basic.MathematicalElement;
@@ -217,7 +218,7 @@ public class ExpressionCalculateService {
 					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
 				} else {
 					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
-					System.out.println("Element"+elements.get(i).toString()+"Value"+elementValue);
+					System.out.println("MktElement"+elements.get(i).toString()+"Value"+elementValue);
 				}
 				parameters.addParameter((String) elements.get(i).replace("<", "less"), elementValue);
 

@@ -34,7 +34,7 @@ public interface ResourcePriceQpRepository extends CrudRepository<ResourcePriceQ
 	
 	public List<ResourcePriceQp> findListByContractResource(Contractresource resource);
 	
-	@Query(value = "select qp from ResourcePriceQp qp where qp.qpstartDay is null")
+	@Query(value = "select qp from ResourcePriceQp qp where qp.qpstartDay is null OR qp.qpendDay > CURRENT_DATE")
 	public List<ResourcePriceQp> findAllQPWithoutTime();
 
 	public List<ResourcePriceQp> findAll();

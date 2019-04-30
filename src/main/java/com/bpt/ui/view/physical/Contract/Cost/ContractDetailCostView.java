@@ -104,7 +104,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private List<ContractCost> otherCostList = new ArrayList<>();
 	private ApplicationContext context;
 	
-	private Contractresource exportCR;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		// this.context = context;
@@ -838,7 +837,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							}
 							
 							boolean costPsu = false;
-							exportCR = null;
+							Contractresource exportCR = null;
 							for(Contractresource sellcr:sellResouceList) {
 								if(companyList.contains(sellcr.getContract().getCounterpartyId())) {
 									List<ContractCost> costList = contractCostService.findByContractresourceAndCostTypeAndStatusAndCostStage(sellcr, elementData.getCostType(), ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem(),
@@ -857,7 +856,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								operationLayout.addComponent(exportButton);
 								exportButton.addStyleName("link erp-txt-blue");
 								exportButton.addClickListener(e -> {
-									List<Ladingbill> blList = billLadingService.findByResource(exportCR);
+
+									Contractresource exportCr = null;
+									for(Contractresource sellcr:sellResouceList) {
+										if(companyList.contains(sellcr.getContract().getCounterpartyId())) {
+											List<ContractCost> costList = contractCostService.findByContractresourceAndCostTypeAndStatusAndCostStage(sellcr, elementData.getCostType(), ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem(),
+													elementData.getCostStage());
+											if(costList.size()==0) {
+												exportCr = sellcr;
+												break;
+											}
+										}
+									}
+									
+									List<Ladingbill> blList = billLadingService.findByResource(exportCr);
 									BigDecimal buyQty = billLadingService.getLoadTotalQty(elementData.getContractresource());
 									
 									List<ContractEventFile> eventFileList = 
@@ -865,9 +877,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									
 									for(Ladingbill bl:blList){
 										ContractCost exportCost = new ContractCost();
-										exportCost.setContract(exportCR.getContract());
-										exportCost.setContractresource(exportCR);
-										exportCost.setCompany(exportCR.getContract().getCounterpartyId());
+										exportCost.setContract(exportCr.getContract());
+										exportCost.setContractresource(exportCr);
+										exportCost.setCompany(exportCr.getContract().getCounterpartyId());
 										exportCost.setCostStage(elementData.getCostStage());
 										exportCost.setCostType(elementData.getCostType());
 										exportCost.setCreateBy(getCurrentUser());
