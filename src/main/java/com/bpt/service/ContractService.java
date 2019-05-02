@@ -615,7 +615,7 @@ public class ContractService {
 	}
 
 	// 所有非Cancel 发票都已经结算完毕
-	private boolean invoiceWithSettle(Contract contract) {
+	public boolean invoiceWithSettle(Contract contract) {
 //		BigDecimal paymentAmount = jdbcTemplate.queryForObject("SELECT	SUM(pd.amount) AS inv_amount_sum FROM contract_payment_detail pd "+
 //				"LEFT JOIN contract_payment p ON p.id = pd.payment_id "+
 //				"WHERE p.payment_status <> 68 AND pd.contract_invoice_id IN (select distinct contract_invoice_detail.invoice_id from contract_invoice_detail "+

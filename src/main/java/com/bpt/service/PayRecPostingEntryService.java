@@ -220,8 +220,13 @@ public class PayRecPostingEntryService {
 				continue; //payment not linked with any invoice
 			}
 			
-			if(payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1).size()>0){
-				continue; //payment Record has been generated
+			List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1);
+			
+			if(postList.size()>0){
+				PayRecPostingEntry post = postList.get(0);
+				if(cp.getAmount().compareTo(new BigDecimal(post.getAccount()))==0 && cp.getPaymentDate().compareTo(post.getPayRecDate())==0) {
+					continue; //payment Record has been generated
+				}
 			}
 			
 			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){

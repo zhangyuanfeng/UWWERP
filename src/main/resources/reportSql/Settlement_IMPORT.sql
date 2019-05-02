@@ -24,13 +24,13 @@ END AS 'Invoice_Party',
  CASE
 WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
-	bls.issue_weight * (1 - h2o.h2o / 100)
+	ROUND(bls.issue_weight * (1 - h2o.h2o / 100),3)
 ELSE  CASE
-WHEN h2oL.h2o IS NOT NULL
+WHEN h2oc.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
-	bls.issue_weight * (1 - h2oL.h2o / 100)
+	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oc.h2o / 100),3)
 ELSE
-	bls.issue_weight
+	ROUND(bls.issue_weight,3)
 END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
@@ -38,7 +38,7 @@ END END AS 'Qty(DMT)',
 	crf.pricecenter_mtd ELSE crf.current_mtd 
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
- settled.amount AS 'Settled_Value',
+ ROUND(settled.amount,2) AS 'Settled_Value',
  ROUND((
 	(
 		CASE
@@ -50,9 +50,21 @@ END AS 'MTD_Price',
 			crf.final_unit_price
 		END
 	) * (
-		bls.issue_weight * (1 - h2o.h2o / 100)
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)
 	) - (IFNULL(settled.amount, 0))
 ),2) AS 'Est_Outstanding',
+	CASE WHEN crf.pricecenter_pro > 10 THEN
+  ROUND((
+	(
+		CASE WHEN crf.pricecenter_mtd > 10 THEN
+			crf.pricecenter_mtd
+		ELSE
+			crf.final_unit_price
+		END
+	) * (
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o)/ 100)
+	) - (IFNULL(pro.amount,crf.pricecenter_pro*IFNULL(bls.issue_weight,contractresource.quantity)*(1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)))
+),2) ELSE null end AS 'Est_PA',pro.amount 'PA_IV',
  crf.final_unit_price 'Est_Price',
 CASE WHEN lc_amount.lc_up_amount is not null THEN
  GREATEST(ROUND(
@@ -66,7 +78,7 @@ CASE WHEN lc_amount.lc_up_amount is not null THEN
 			crf.pricecenter_pro
 		END
 	) * (
-		bls.issue_weight * (1 - h2o.h2o / 100)
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)
 	) - lc_amount.lc_up_amount,2),0)
 ELSE NULL END AS 'LC_OutSide_Amount',
  crf.qp_start_time,
@@ -106,7 +118,7 @@ LEFT JOIN (
 LEFT JOIN (SELECT resource_id, SUM(lc_up) AS lc_up_amount from
 (select ROUND(lc_amount*(100+positive_tolerance)/100,2) AS lc_up,lc_resource_mapping.resource_id from letterofcredit
 LEFT JOIN lc_resource_mapping on lc_resource_mapping.lc_id = letterofcredit.id
-WHERE letterofcredit.status_id IN (121,150,254,378)) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
+WHERE letterofcredit.status_id IN (121,122,150,254,378) and letterofcredit.settlement_times != 281) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
@@ -140,27 +152,25 @@ LEFT JOIN (
 		) t
 	GROUP BY
 		t.contractresource_id
-) h2oL ON h2oL.contractresource_id = contractresource.id
+) h2oc ON h2oc.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*棣栨鍙戠エ*/
 	SELECT
 		pro.contractresource_id,
-		pro.Invoice_Party
+		pro.Invoice_Party, pro.amount
 	FROM
 		(
 			SELECT
-				cid.cost_id,
-				cc.contractresource_id,
-				ci.Invoice_Party
+				cid.contractresource_id,
+				ci.Invoice_Party,
+				SUM(ci.amount) AS amount
 			FROM
 				(
 					SELECT
-						contract_invoice_detail.*, contract_invoice.update_time
+						DISTINCT ci.id,cc.contractresource_id
 					FROM
 						contract_invoice_detail
-					LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
-					ORDER BY
-						contract_invoice.update_time DESC
+					LEFT JOIN contract_invoice ci ON ci.id = contract_invoice_detail.invoice_id
+					LEFT JOIN contract_cost cc ON cc.id = contract_invoice_detail.cost_id
 				) cid
 			LEFT JOIN (
 				SELECT
@@ -168,21 +178,19 @@ LEFT JOIN (
 					contract_invoice.id,
 					contract_invoice.update_time,
 					contract_invoice.invoice_type_id,
+					contract_invoice.amount,
 					ti.description AS 'tid',
 					company.company_code AS 'Invoice_Party'
 				FROM
 					contract_invoice
 				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-			) ci ON ci.id = cid.invoice_id
-			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
+			) ci ON ci.id = cid.id
 			WHERE
 				ci.invoice_type_id = 141
 			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
-				cid.cost_id
-			ORDER BY
-				cid.update_time DESC
+				cid.contractresource_id
 		) pro
 	GROUP BY
 		pro.contractresource_id

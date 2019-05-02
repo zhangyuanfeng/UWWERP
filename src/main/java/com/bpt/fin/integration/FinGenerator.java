@@ -38,6 +38,7 @@ public interface FinGenerator extends JavaDelegate {
 																	TransformerException,
 																	NullPointerException{
 		boolean isGenPayRec = false;
+		
 		if(constClass.getClass().getName().equals(FinIntegrationPayRecConst.class.getName())){
 			isGenPayRec = true;
 		}

@@ -155,6 +155,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Final_Price", BigDecimal.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Est_Outstanding", BigDecimal.class.getName());
+		tabsMap.put("Est_PA", BigDecimal.class.getName());
 		tabsMap.put("LC_OutSide_Amount", BigDecimal.class.getName());
 		tabsMap.put("Est_Price", BigDecimal.class.getName());
 		tabsMap.put("qp_start_time", Date.class.getName());
@@ -179,6 +180,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Final_Price", "Final Price");
 		headerEndatas.put("Settled_Value", "Settled Value");
 		headerEndatas.put("Est_Outstanding", "Est Outstanding");
+		headerEndatas.put("Est_PA", "Est PA Value");
 		headerEndatas.put("LC_OutSide_Amount", "LC OutSide Amount");
 		headerEndatas.put("Est_Price", "Est Price");
 		headerEndatas.put("qp_start_time", "QP Start Date");
@@ -255,7 +257,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementImportFilterGenerator settlementImportFilterGenerator = new SettlementImportFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.", "Commodity_CN", "Commodity");
+		settlementImportFilterGenerator.setSelectFilterColumns("Crt_No.","Commodity_CN", "Commodity","Profit_Center");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);

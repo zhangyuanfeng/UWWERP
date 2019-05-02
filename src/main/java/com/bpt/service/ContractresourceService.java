@@ -159,6 +159,7 @@ public class ContractresourceService {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+	
 	private static final Logger logger = LoggerFactory.getLogger(ContractresourceService.class);
 
 	@Autowired
@@ -622,6 +623,65 @@ public class ContractresourceService {
 				e.printStackTrace();
 			}
 		}
+	}
+	
+	
+	public void resourceMTDUpdate() {
+		logger.info("UpdateMTD..init..Start");
+		List<ContractResourcePriceForcast> priceForcastList = contractResourcePriceForcastRepository.findByQPTime();
+		for(ContractResourcePriceForcast cpf:priceForcastList) {
+		try {
+			Contractresource resource = cpf.getContractresource();
+			 String period = "";
+		     List<Ladingbill> blList = this.blResourceMappingService.findBLByResource(resource);
+		     if (blList.size() == 0){
+		           period = "Contract Value";
+		     }else{
+		        boolean flag = true;
+		        	for(Ladingbill bl:blList) {
+		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Actual Results|");
+		        		 if (resultlist.size() >= 3){
+				              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+				              flag = false;
+				              break;
+				         }
+		        	}
+		            
+		        	if(flag) {
+			        	for(Ladingbill bl:blList) {
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
+			        		 if (resultlist.size() >= 3){
+					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+					              flag = false;
+					              break;
+					         }
+			        	}
+		        	}
+		        	
+		        	if(flag) {
+			        	for(Ladingbill bl:blList) {
+			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
+			        		 if (resultlist.size() >= 3){
+					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+					              flag = false;
+					              break;
+					         }
+			        	}
+		        	}
+
+		        	if(flag) {
+		                 period = "Contract Value";
+		            }
+		        }
+		        
+            BigDecimal mtdValue = countPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
+            cpf.setPricecenterMTD(mtdValue);
+            contractResourcePriceForcastRepository.save(cpf);
+            }catch(Exception e) {
+            	e.printStackTrace();
+            }
+		}
+		logger.info("UpdateMTD..init..End");
 	}
 
 	public void resourceBalance() {

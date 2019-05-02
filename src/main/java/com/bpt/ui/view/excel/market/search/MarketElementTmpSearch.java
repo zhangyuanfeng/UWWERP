@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.User;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.ui.component.ConfirmButton;
@@ -39,7 +40,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private MarketElementTmpSearchService marketElementTmpSearchService;
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
-
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private ApplicationContext context;
 
@@ -150,6 +152,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 		}
 		for (MarketElementTmpResponse marketElementTmpResponse : results) {
 			container.removeItem(marketElementTmpResponse);
+		}
+		
+		if(isApproved) {
+			contractresourceService.resourceMTDUpdate();
 		}
 	}
 

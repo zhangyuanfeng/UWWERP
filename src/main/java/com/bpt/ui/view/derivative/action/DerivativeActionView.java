@@ -97,6 +97,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private DerivativeMatrixVarService derivativeMatrixVarService;
 	@Autowired
 	private FinAuditFileService finAuditFileService;
+
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
 	@PostConstruct
@@ -257,6 +258,18 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		qpValue.addClickListener(e->{
 			try {
 				contractresourceService.updatePriceQP();
+				//contractService.deliverdContract();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button mtdValue = new Button("Update MTD");
+		contentLayout.addComponent(mtdValue);
+		mtdValue.addClickListener(e->{
+			try {
+				contractresourceService.resourceMTDUpdate();
 				//contractService.deliverdContract();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block

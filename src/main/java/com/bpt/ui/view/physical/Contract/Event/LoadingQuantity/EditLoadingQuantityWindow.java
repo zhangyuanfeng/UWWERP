@@ -45,6 +45,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.FtpService;
@@ -101,6 +102,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private FileTemplateService fileTemplateService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private ContractService contractService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
 	@Autowired
@@ -1217,6 +1220,19 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the "
 					+ resource.getResourceRef() + "'s Qty.");
 			return false;
+		}
+		
+		if(resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+			//销售合同
+			BigDecimal oldAmount = billLadingService.getLoadTotalQty(resource);
+			
+			if(oldAmount.compareTo(new BigDecimal("0"))>0 && oldAmount.compareTo(quantityTotal)!=0){
+				//Total BL Qty Change,check all invoice have payment
+				if(!contractService.invoiceWithSettle(resource.getContract())) {
+					NotificationUtil.error("The total Qty cannot be changed until all unpayment invoice be canceled!");
+					return false;
+				}
+			}
 		}
 
 		return true;

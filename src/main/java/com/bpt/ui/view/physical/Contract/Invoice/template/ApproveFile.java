@@ -472,8 +472,7 @@ public class ApproveFile {
 				incoterms += " " + StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();
 				break;
 			case "CFR":
-				incoterms += " " + (contractresource.getBasisPort() != null
-				? StringUtils.ObjectToString(contractresource.getBasisPort().getName()): "");
+				incoterms += " " + StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();
 				break;
 			default:
 				incoterms += " " + StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase();
