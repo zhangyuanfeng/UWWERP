@@ -28,7 +28,7 @@ AND bls.issue_weight IS NOT NULL THEN
 ELSE  CASE
 WHEN h2oc.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
-	ROUND(bls.issue_weight * (1 - h2oc.h2o / 100),3)
+	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oc.h2o / 100),3)
 ELSE
 	ROUND(bls.issue_weight,3)
 END END AS 'Qty(DMT)',

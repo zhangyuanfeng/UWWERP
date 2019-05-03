@@ -272,7 +272,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 						.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 								quantityPeriod, priceIndexWMT);
 				BigDecimal wmtTemp =  new BigDecimal("0");
-				if (resourceComponent != null) {
+				if (resourceComponent != null && resourceComponent.getValue()!=null) {
 					wmtTemp = resourceComponent.getValue();
 				}
 				wmt = wmt.add(wmtTemp);

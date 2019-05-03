@@ -224,7 +224,7 @@ public class PayRecPostingEntryService {
 			
 			if(postList.size()>0){
 				PayRecPostingEntry post = postList.get(0);
-				if(cp.getAmount().compareTo(new BigDecimal(post.getAccount()))==0 && cp.getPaymentDate().compareTo(post.getPayRecDate())==0) {
+				if(cp.getAmount().compareTo(post.getOriginalAMT())==0) {
 					continue; //payment Record has been generated
 				}
 			}

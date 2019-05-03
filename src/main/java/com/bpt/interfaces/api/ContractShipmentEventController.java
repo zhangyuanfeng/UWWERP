@@ -166,21 +166,26 @@ public class ContractShipmentEventController {
 					contractShipmentEventModel.getDatabaseName(), contractShipmentEventModel.getContractresourceId());
 			if (resource != null)
 				contractShipmentEvent.setContractresourceId(resource.getId());
-		}
-		if (contractShipmentEventModel.getVesselName() != null){
 			
-			Ship vessel = shipService.findByName(contractShipmentEventModel.getVesselName());
-			if(vessel!=null){
-				contractShipmentEvent.setVessel(vessel);
-			}else{
-				Ship newvessel = new Ship();
-				newvessel.setOwnerId(1398);
-				newvessel.setShipTypeId(41);
-				newvessel.setName(contractShipmentEventModel.getVesselName());
-				newvessel = shipService.save(newvessel);
-				contractShipmentEvent.setVessel(newvessel);
+			if (contractShipmentEventModel.getVesselName() != null){
+				
+				Ship vessel = shipService.findByName(contractShipmentEventModel.getVesselName());
+				if(vessel!=null){
+					contractShipmentEvent.setVessel(vessel);
+				}else{
+					Ship newvessel = new Ship();
+					newvessel.setOwnerId(1398);
+					newvessel.setShipTypeId(41);
+					newvessel.setName(contractShipmentEventModel.getVesselName());
+					newvessel = shipService.save(newvessel);
+					contractShipmentEvent.setVessel(newvessel);
+				}
+				
+				resource.setShipName(contractShipmentEventModel.getVesselName());
+				contractresourceService.save(resource);
 			}
 		}
+
 		if (contractShipmentEventModel.getLocationId() != null)
 			contractShipmentEvent.setLocation(placeService.findById(contractShipmentEventModel.getLocationId()));
 		contractShipmentEvent.setParamenterUpdateNeed(contractShipmentEventModel.getParamenterUpdateNeed());
