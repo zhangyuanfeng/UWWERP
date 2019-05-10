@@ -1525,6 +1525,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		paymentModeValue.setItemCaptionPropertyId("name");
 		paymentModeValue.setNullSelectionItemId("");
 		paymentModeValue.setRequired(true);
+		paymentModeValue.setRequiredError("The Payment Mode can be null");
 
 		mainInfo.addComponent(InvoiceRef, 0, 0);
 		mainInfo.addComponent(InvoiceRefValue, 1, 0);

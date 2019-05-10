@@ -363,7 +363,25 @@ public class ApproveFile {
 											//根据宣港重量计算单港的装港重量
 											quantityLP = quantityLP.add(ddMap.getAmount());
 											quantityDryLP = quantityDryLP.add(ddMap.getAmount().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
+										}else {
+											//取得提单装港水分
+											ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexWater, null);
+											BigDecimal lpWater = new BigDecimal(0);
+											if(LPWater!=null&&LPWater.getValue()!=null){
+												lpWater = LPWater.getValue();
+											}
+											quantityLP = quantityLP.add(delcareWMT.getValue());
+											quantityDryLP = quantityDryLP.add(delcareWMT.getValue().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
 										}
+									}else {
+										//取得提单装港水分
+										ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexWater, null);
+										BigDecimal lpWater = new BigDecimal(0);
+										if(LPWater!=null&&LPWater.getValue()!=null){
+											lpWater = LPWater.getValue();
+										}
+										quantityLP = quantityLP.add(delcareWMT.getValue());
+										quantityDryLP = quantityDryLP.add(delcareWMT.getValue().multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
 									}
 								}
 							}

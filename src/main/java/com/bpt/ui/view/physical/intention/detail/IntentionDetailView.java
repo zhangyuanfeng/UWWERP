@@ -446,68 +446,71 @@ public class IntentionDetailView extends CustomComponent {
 					List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 					if(resourceList.size()>0) {
 						Contractresource resource = resourceList.get(0);
-						EmailDataSource emailContent = emailDataSourceHelper.buildEmailDataSource(resource);
-						try {
-							// 发送附件
-							Email email = new Email();
-							email.setSubject(emailContent.getSubjetct());
-							
-							StringBuffer contentBuffer = new StringBuffer();
-		
-							List<String> content = emailContent.getContent();
-							for (String line : content) {
-								contentBuffer.append(line);
-								contentBuffer.append("<br>");
-							}
-		
-							contentBuffer.append("------------------").append("<br>");
-							contentBuffer.append(getCurrentUser().getUserid()).append("<br>").append("<br>");
-		
-							if (emailContent.getLinkId() != null) {
-								List<EmailLog> emailLogs = emailLogService.findByLinkId(emailContent.getLinkId());
-								for (EmailLog emailLog : emailLogs) {
-									contentBuffer.append(emailLog.getContent());
+						List<EmailLog> emailList = emailLogService.findByLinkIdAndLinkType(resource.getId(), "Resource");
+						if(emailList.size()==0) {
+							EmailDataSource emailContent = emailDataSourceHelper.buildEmailDataSource(resource);
+							try {
+								// 发送附件
+								Email email = new Email();
+								email.setSubject(emailContent.getSubjetct());
+								
+								StringBuffer contentBuffer = new StringBuffer();
+			
+								List<String> content = emailContent.getContent();
+								for (String line : content) {
+									contentBuffer.append(line);
+									contentBuffer.append("<br>");
 								}
+			
+								contentBuffer.append("------------------").append("<br>");
+								contentBuffer.append(getCurrentUser().getUserid()).append("<br>").append("<br>");
+			
+								if (emailContent.getLinkId() != null) {
+									List<EmailLog> emailLogs = emailLogService.findByLinkId(emailContent.getLinkId());
+									for (EmailLog emailLog : emailLogs) {
+										contentBuffer.append(emailLog.getContent());
+									}
+								}
+								
+								String[] addressesArray = ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription().split(";");
+								List<String> addressesList = Arrays.asList(addressesArray);
+								
+								String[] addressesCCArray = contract.getProfitCenter().getTeamEmail().split(";");
+								List<String> addressesCCList = Arrays.asList(addressesCCArray);
+								
+								email.setContent(contentBuffer.toString());
+								emailService.sendEmail(email, addressesList,addressesCCList);
+			
+								// 生成日志
+								Date sendDate = new Date();
+								User sendUser = getCurrentUser();
+								String linkType = emailContent.getLinkType();
+			
+								List<Integer> linkIds = new ArrayList<>();
+								if (linkType.equals("Resource")) {
+									// 对于Resource，将该邮件存储到关联的每一个资源上
+									List<Contractresource> contractresources = contractresourceService
+											.findSameVesselResourceByResource(resource);
+									for (Contractresource contractresource : contractresources)
+										linkIds.add(contractresource.getId());
+								} else {
+									linkIds.add(emailContent.getLinkId());
+								}
+			
+								for (Integer linkId : linkIds) {
+									EmailLog emailLog = new EmailLog();
+									emailLog.setContent(contentBuffer.toString());
+									emailLog.setSubject(emailContent.getSubjetct());
+									emailLog.setSendTime(sendDate);
+									emailLog.setSendUser(sendUser);
+									emailLog.setLinkType(linkType);
+									emailLog.setLinkId(linkId);
+									emailLogService.save(emailLog);
+								}
+							} catch (Exception e2) {
+								e2.printStackTrace();
+								logger.error(e2.getMessage());
 							}
-							
-							String[] addressesArray = ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription().split(";");
-							List<String> addressesList = Arrays.asList(addressesArray);
-							
-							String[] addressesCCArray = contract.getProfitCenter().getTeamEmail().split(";");
-							List<String> addressesCCList = Arrays.asList(addressesCCArray);
-							
-							email.setContent(contentBuffer.toString());
-							emailService.sendEmail(email, addressesList,addressesCCList);
-		
-							// 生成日志
-							Date sendDate = new Date();
-							User sendUser = getCurrentUser();
-							String linkType = emailContent.getLinkType();
-		
-							List<Integer> linkIds = new ArrayList<>();
-							if (linkType.equals("Resource")) {
-								// 对于Resource，将该邮件存储到关联的每一个资源上
-								List<Contractresource> contractresources = contractresourceService
-										.findSameVesselResourceByResource(resource);
-								for (Contractresource contractresource : contractresources)
-									linkIds.add(contractresource.getId());
-							} else {
-								linkIds.add(emailContent.getLinkId());
-							}
-		
-							for (Integer linkId : linkIds) {
-								EmailLog emailLog = new EmailLog();
-								emailLog.setContent(contentBuffer.toString());
-								emailLog.setSubject(emailContent.getSubjetct());
-								emailLog.setSendTime(sendDate);
-								emailLog.setSendUser(sendUser);
-								emailLog.setLinkType(linkType);
-								emailLog.setLinkId(linkId);
-								emailLogService.save(emailLog);
-							}
-						} catch (Exception e2) {
-							e2.printStackTrace();
-							logger.error(e2.getMessage());
 						}
 					}
 				}

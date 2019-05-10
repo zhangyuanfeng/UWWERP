@@ -34,7 +34,7 @@ public enum DerivativeType {
 	TeamProfit_View("TeamProfitReport", DerivativeTeamProfitView.DERIVATIVE_TRUST_VIEW, "团队损益表"),
 	FinalCost_View("FinalCostReport", FianlCostImportView.FianlCost_Import_VIEW , "进口尾款表"),
 	FinalCostExport_View("FinalCostExportReport", FianlCostExportView.FianlCost_Export_VIEW , "出口尾款表"),
-	CompanyRiskReport_View("Company Risk Report", CompanyRiskReportView.CompanyRiskReportView , "客户往来表"),
+	CompanyRiskReport_View("Company Risk Report", CompanyRiskReportView.CompanyRiskReportView , "客户履约情况表"),
 	CompanyTraderReport_View("Company Trader Report", CompanyTraderReportView.CompanyTraderReportView , "客户信息表");
 	/**
 	 * 模块

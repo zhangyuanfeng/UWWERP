@@ -91,7 +91,7 @@ END AS 'SELL_Laycan_Date',
  CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN '1' ELSE '0' END market_data,
  ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2) import_MTD,
  IFNULL(invoice_amount.amount,0) as import_amount,
- ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2)*usd.rate*1.16/100 as rmb_import,
+ ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2)*usd.rate*1.13/100 as rmb_import,
 	ur.userid as 'import_ops',trader.userid as 'trader',contractresource.buyback,usd.rate as changeRate, fd.fd as vessel_diff, case when rmbSell.avg is not null then rmbSell.avg else case when cpidTocsid.ci is not null then '0' end end  AS RMBSell
 FROM
 	contractresource

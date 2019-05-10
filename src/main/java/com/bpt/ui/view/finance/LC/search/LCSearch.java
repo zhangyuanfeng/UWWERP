@@ -216,7 +216,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
-
+		statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+		
 		for (Item lcStatus : statusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}

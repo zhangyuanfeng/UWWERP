@@ -252,7 +252,7 @@ public final class MainMenu extends CustomComponent {
 				return;
 
 			// 它会把输入的字符串传递过来
-			container.addAll(contractresourceService.queryByResourceRef(resourceRef));
+			container.addAll(contractresourceService.queryByResourceRefAndCounterPartyRef(resourceRef));
 
 		});
 

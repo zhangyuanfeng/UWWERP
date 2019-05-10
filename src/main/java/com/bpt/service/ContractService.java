@@ -566,8 +566,7 @@ public class ContractService {
 		
 		List<Contract> contracts = contractRepository
 				.findByStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
-		contracts.addAll(contractRepository
-				.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus()));
+//		contracts.addAll(contractRepository.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus()));
 		for (Contract contract : contracts) {
 			// 处理资源尾款发票情况
 			if (resourceWithFinalInvoice(contract)){

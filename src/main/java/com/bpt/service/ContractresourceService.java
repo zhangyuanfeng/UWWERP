@@ -189,6 +189,18 @@ public class ContractresourceService {
 		logger.debug(buffer.toString());
 		return jdbcTemplate.query(buffer.toString(), resourceMapper);
 	}
+	
+	public List<ResourceMapper> queryByResourceRefAndCounterPartyRef(String resourceRef) {
+		RowMapper<ResourceMapper> resourceMapper = new BeanPropertyRowMapper<ResourceMapper>(ResourceMapper.class);
+
+		StringBuffer buffer = new StringBuffer(
+				"SELECT r.id AS resourceId, r.contract_id AS contractId, r.resource_ref AS resourceRef FROM contractresource r LEFT JOIN contractresource cr on cr.id = r.counterparty_resource");
+		buffer.append(" WHERE r.resource_ref LIKE '%").append(resourceRef).append("%' OR  cr.resource_ref LIKE '%").append(resourceRef).append("%'");
+
+		logger.debug(buffer.toString());
+		return jdbcTemplate.query(buffer.toString(), resourceMapper);
+	}
+
 
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);

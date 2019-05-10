@@ -146,7 +146,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("BL_Date", Date.class.getName());
 		tabsMap.put("BL_Qty", BigDecimal.class.getName());
 		tabsMap.put("Qty(DMT)", BigDecimal.class.getName());
-		tabsMap.put("LCExpiry", Date.class.getName());
+		tabsMap.put("LC_Expired", Date.class.getName());
 		tabsMap.put("Price", String.class.getName());
 		tabsMap.put("MAX_LC", BigDecimal.class.getName());
 		tabsMap.put("Pro_Price", BigDecimal.class.getName());
@@ -154,6 +154,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("Final_Price", BigDecimal.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Est_Outstanding", BigDecimal.class.getName());
+		tabsMap.put("Est_PA", BigDecimal.class.getName());
 		tabsMap.put("LC_OutSide_Amount", BigDecimal.class.getName());
 		tabsMap.put("Est_Price", BigDecimal.class.getName());
 		tabsMap.put("qp_start_time", Date.class.getName());
@@ -171,7 +172,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("BL_Date", "BL Date");
 		headerEndatas.put("BL_Qty", "BL Qty");
 		headerEndatas.put("Qty(DMT)","Qty(DMT)");
-		headerEndatas.put("LCExpiry", "LC Expiry Date");
+		headerEndatas.put("LC_Expired", "LC Expiry Date");
 		headerEndatas.put("Price", "Price");
 		headerEndatas.put("MAX_LC", "MAX LC Value");
 		headerEndatas.put("Pro_Price", "Pro Price");
@@ -179,6 +180,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Final_Price", "Final Price");
 		headerEndatas.put("Settled_Value", "Settled Value");
 		headerEndatas.put("Est_Outstanding", "Est Outstanding");
+		headerEndatas.put("Est_PA", "Est PA Value");
 		headerEndatas.put("LC_OutSide_Amount", "LC OutSide Amount");
 		headerEndatas.put("Est_Price", "Est Price");
 		headerEndatas.put("qp_start_time", "QP Start Date");
@@ -255,7 +257,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementExportFilterGenerator settlementExportFilterGenerator = new SettlementExportFilterGenerator();
-		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.", "Res_No.","Commodity_CN","Commodity");
+		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.","Commodity_CN", "Commodity","Profit_Center");
 		filterTable.setFilterGenerator(settlementExportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 
