@@ -20,7 +20,9 @@ import javax.annotation.PostConstruct;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -181,7 +183,8 @@ public class LCAmendWindow extends Window implements AddLC {
 
 	@Autowired
 	private RepositoryService repositoryService;
-
+	@Autowired
+	private TaskService taskService;
 	@Autowired
 	private FormService formService;
 	@Autowired
@@ -853,7 +856,7 @@ public class LCAmendWindow extends Window implements AddLC {
 				contractEventFile.setEventLinkId(lc.getId());
 				contractEventFileService.save(contractEventFile);
 			}
-
+			
 			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
 					"LCAmendConfirm");
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()

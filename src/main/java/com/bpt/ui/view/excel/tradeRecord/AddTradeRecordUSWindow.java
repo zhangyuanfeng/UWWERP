@@ -142,7 +142,7 @@ public class AddTradeRecordUSWindow extends Window {
 		commodityContainer.addAll(commodityList);
 		commodityBox.setContainerDataSource(commodityContainer);
 		commodityBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		commodityBox.setItemCaptionPropertyId("cnName");
+		commodityBox.setItemCaptionPropertyId("name");
 				
 		Label commodity2Label = new Label(StringConstants.SecondCOMMODITY);
 		commodity2Label.addStyleName("erp-form-label");
@@ -155,7 +155,7 @@ public class AddTradeRecordUSWindow extends Window {
 		commodity2Container.addAll(commodityList);
 		commodity2Box.setContainerDataSource(commodity2Container);
 		commodity2Box.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		commodity2Box.setItemCaptionPropertyId("cnName");
+		commodity2Box.setItemCaptionPropertyId("name");
 
 		Label tradeMethodLabel = new Label(StringConstants.trade_type);
 		tradeMethodLabel.addStyleName("erp-form-label");
@@ -286,12 +286,12 @@ public class AddTradeRecordUSWindow extends Window {
 			
 			if(commodity!=null){
 				tradeRecord.setCommodityId(((Commodity) commodityBox.getValue()).getId());
-				commodityName = commodity.getCnName();
+				commodityName = commodity.getName();
 			}
 			
 			if(commodity2!=null){
 				tradeRecord.setSecondCommodity(((Commodity) commodity2Box.getValue()).getId());
-				commodityName = commodityName + "/" +commodity2.getCnName();
+				commodityName = commodityName + "/" +commodity2.getName();
 			}
 			tradeRecord.setTradeDate(tradeDate.getValue());
 			tradeRecord.setPriceShort(price.getValue());

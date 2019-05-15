@@ -1018,6 +1018,15 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
+			
+			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
+			
+			for(Ladingbill childBL:childBLList) {
+				//同步进口提单装卸港到出口
+				childBL.setLoadingPort(bill.getLoadingPort());
+				childBL.setDischargePort(bill.getDischargePort());
+				billLadingService.save(childBL);
+			}
 
 			// 去修改相应提单中的湿吨重量指标数值
 			PriceIndex priceComponent = new PriceIndex();

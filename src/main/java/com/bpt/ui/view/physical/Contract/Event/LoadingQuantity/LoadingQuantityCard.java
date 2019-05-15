@@ -963,6 +963,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			else
 				bill.setDischargePort((Port) portOfDischargeValue.getValue());
 			
+			bLResourceMappingService.save(mapping);
+				
+			billLadingService.save(bill);
+			
 			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
 			
 			for(Ladingbill childBL:childBLList) {
@@ -971,10 +975,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				childBL.setDischargePort(bill.getDischargePort());
 				billLadingService.save(childBL);
 			}
-
-			billLadingService.save(bill);
-			bLResourceMappingService.save(mapping);
-
+			
 			PriceIndex priceComponent = new PriceIndex();
 			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
 

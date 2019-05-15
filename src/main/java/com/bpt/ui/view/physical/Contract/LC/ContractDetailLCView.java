@@ -13,6 +13,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.NumberLabel;
+import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendResubmitWindow;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ExportApproval;
 import com.bpt.util.DownloaderUtil;
@@ -209,7 +210,6 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECTED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECT.getId());
-				set.add(ItemEnum.getInstance().LC_BANK_AmendRejected.getId());
 				
 				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
 					Button EditBtn = new Button(StringConstants.EDIT);
@@ -237,6 +237,20 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						updateLCWindow.initUpdateLCData(elementData, contract);
 						updateLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(updateLCWindow);
+					});
+				}
+				
+				set = new HashSet<>();
+				set.add(ItemEnum.getInstance().LC_BANK_AmendRejected.getId());
+				
+				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
+					Button amendResubmitBtn = new Button(StringConstants.Amend);
+					horLayout.addComponents(amendResubmitBtn);
+					amendResubmitBtn.addStyleName("link erp-txt-blue");
+					amendResubmitBtn.addClickListener(e -> {
+						LCAmendResubmitWindow window = 	context.getBean(LCAmendResubmitWindow.class, ContractDetailLCView.this);
+						window.initEditLCData(elementData, contract);
+						UI.getCurrent().addWindow(window);
 					});
 				}
 				

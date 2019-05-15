@@ -84,11 +84,11 @@ public class MarketElementService {
 		} else {
 			// sum.setScale(9, RoundingMode.HALF_EVEN);
 			// sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
-			if(element.getPrecision()==null) {
+//			if(element.getPrecision()==null) {
 				return sum.divide(new BigDecimal(ret.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_UP);
-			}else {
-				return sum.divide(new BigDecimal(ret.size()), element.getPrecision(), RoundingMode.HALF_UP);
-			}
+//			}else {
+//				return sum.divide(new BigDecimal(ret.size()), element.getPrecision(), RoundingMode.HALF_UP);
+//			}
 		}
 	}
 
