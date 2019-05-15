@@ -445,7 +445,7 @@ public class ViewContractInvoiceWindow extends Window {
 		fileTable = new Table();
 		// fileTable.setVisible(false);
 		fileTable.addStyleName("erp-table erp-table-striped");
-		fileTable.setPageLength(5);
+		fileTable.setPageLength(8);
 		fileTable.setWidth("100%");
 		// Right
 
@@ -455,8 +455,8 @@ public class ViewContractInvoiceWindow extends Window {
 		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
-		fileTable.setColumnHeader("eventName", StringConstants.Contract_Event);
 		fileTable.setColumnHeader("eventLinkType", StringConstants.Event_Type);
+		fileTable.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		fileTable.setColumnHeader("action", StringConstants.ACTION);
 
 		fileTable.setWidth("100%");
@@ -471,19 +471,18 @@ public class ViewContractInvoiceWindow extends Window {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-
-		fileTable.addGeneratedColumn("eventName", new ColumnGenerator() {
+		
+		fileTable.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-
-				if (contractEventFile.getContractShipmentEvent() == null
-						|| contractEventFile.getContractShipmentEvent().getEventId() == null)
-					return "";
+				if (contractEventFile.getAttachmentType() == null)
+					return null;
 				else
-					return new Label(contractEventFile.getContractShipmentEvent().getEventId().getName());
+					return new Label(contractEventFile.getAttachmentType().getName());
 			}
 		});
+
 		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -524,7 +523,7 @@ public class ViewContractInvoiceWindow extends Window {
 				return operationLayout;
 			}
 		});
-		fileTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "eventName", "eventLinkType", "action");
+		fileTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "eventLinkType", "attachmentType", "action");
 		return fileTable;
 	}
 

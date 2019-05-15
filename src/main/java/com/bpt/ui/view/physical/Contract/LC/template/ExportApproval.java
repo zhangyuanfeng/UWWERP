@@ -24,6 +24,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
@@ -39,6 +40,8 @@ public class ExportApproval {
 	private LCResourceService lcResourceService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BillLadingService blService;
 	@Autowired
 	private HistoryService historyService;
 	@Autowired
@@ -124,8 +127,13 @@ public class ExportApproval {
 				sb_qty.append((char) 10);
 
 			sb_qty.append(commodityName).append(":");
+			
+			BigDecimal blQty = blService.getLoadTotalQty(resource);
 
-			if (lcResource.getQunatity() != null) {
+			if(blQty !=null) {
+				sb_qty.append(df.format(blQty));
+				sb_qty.append(uint);	
+			}else if (lcResource.getQunatity() != null) {
 				sb_qty.append(df.format(lcResource.getQunatity()));
 				sb_qty.append(uint);
 			} else {

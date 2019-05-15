@@ -222,8 +222,7 @@ public class PayRecPostingEntryService {
 			
 			List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1);
 			
-			if(postList.size()>0){
-				PayRecPostingEntry post = postList.get(0);
+			for(PayRecPostingEntry post:postList) {
 				if(cp.getAmount().compareTo(post.getOriginalAMT())==0) {
 					continue; //payment Record has been generated
 				}

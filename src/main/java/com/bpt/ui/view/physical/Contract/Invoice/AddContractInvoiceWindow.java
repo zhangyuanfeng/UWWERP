@@ -1620,7 +1620,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		 */
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(3);
+		table.setPageLength(5);
 		table.setWidth("100%");
 
 		blEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
@@ -1649,6 +1649,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return descriptiontxt;
 			}
 		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {

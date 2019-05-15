@@ -385,7 +385,35 @@ public class ApproveFile {
 									}
 								}
 							}
+						}else {
+							if(quantityComponent.contains("Declare")) {
+								blList.add(BL);
+								blRef.append(BL.getBlRef());
+								
+								List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(BL);
+								
+								BigDecimal wmt = new BigDecimal("0");
+								
+								for (BLDDMapping bLDDMapping : bLDDMappings) {
+									if (quantityComponent.contains(BL.getBlRef())
+											&& quantityComponent.contains(bLDDMapping.getDisportDeclaration().getPort().getName())) {
+										wmt = bLDDMapping.getAmount();
+										break;
+									}
+								}
+								
+								//取得提单装港水分
+								ResourceComponent LPWater = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, BL, null, priceIndexWater, null);
+								BigDecimal lpWater = new BigDecimal(0);
+								if(LPWater!=null&&LPWater.getValue()!=null){
+									lpWater = LPWater.getValue();
+								}
+								
+								quantityLP = quantityLP.add(wmt);
+								quantityDryLP = quantityDryLP.add(wmt.multiply(new BigDecimal(100).subtract(lpWater)).divide(new BigDecimal(100),3,BigDecimal.ROUND_HALF_UP));
+							}
 						}
+						
 						if(ciqDry!=null&&ciqDry.getValue()!=null){
 							quantityDryCIQ = quantityDryCIQ.add(ciqDry.getValue());
 						}
@@ -466,7 +494,20 @@ public class ApproveFile {
 			
 		DecimalFormat decimalFormatQty =  new DecimalFormat("#,##0.###");
 		
-		main.put("${quantityDryLP}", decimalFormatQty.format(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		if (contractresource.getPriceUint() != null)
+			main.put("${RUOM}", "Per " + StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
+		else
+			main.put("${RUOM}", "");
+		
+		if(contractresource.getPriceUint() != null&&contractresource.getPriceUint().getId().intValue()==ItemEnum.getInstance().QUANTITY_TYPE_DMT.getId()) {
+			main.put("${dryMetricTon}","Dry Metric Ton");
+			main.put("${DMT}","DMT");
+			main.put("${quantityDryLP}", decimalFormatQty.format(quantityDryLP.setScale(3,BigDecimal.ROUND_HALF_UP)));
+		}else {
+			main.put("${dryMetricTon}","");
+			main.put("${DMT}","");
+			main.put("${quantityDryLP}", "");
+		}
 		main.put("${quantityDryCIQ}", decimalFormatQty.format(quantityDryCIQ.setScale(3,BigDecimal.ROUND_HALF_UP)));
 		main.put("${quantityDryStt}", decimalFormatQty.format(quantityDryStt.setScale(3,BigDecimal.ROUND_HALF_UP)));
 		main.put("${quantityLP}", decimalFormatQty.format(quantityLP.setScale(3,BigDecimal.ROUND_HALF_UP)));
@@ -768,7 +809,7 @@ public class ApproveFile {
 					tmp.put("${priceCal}", StringUtils.ObjectToString(detail.getCalculateFormula()));
 
 					if (detail != null && detail.getUomType() != null)
-						tmp.put("${UOM}", "per " + StringUtils.ObjectToString(detail.getUomType().getName()));
+						tmp.put("${UOM}", "Per " + StringUtils.ObjectToString(detail.getUomType().getName()));
 					else
 						tmp.put("${UOM}", "");
 				}

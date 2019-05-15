@@ -77,6 +77,8 @@ public class BrowseCenterView extends CustomComponent {
 		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
 		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		table.setColumnHeader("fileDescription", StringConstants.DESCRIPTION);
+		table.setColumnHeader("eventLinkType", StringConstants.Event_Type);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
 		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setWidth("100%");
 
@@ -88,6 +90,18 @@ public class BrowseCenterView extends CustomComponent {
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
+		
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if (contractEventFile.getAttachmentType() == null)
+					return null;
+				else
+					return new Label(contractEventFile.getAttachmentType().getName());
 			}
 		});
 
@@ -135,7 +149,7 @@ public class BrowseCenterView extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "fileDescription", "action");
+		table.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "fileDescription","eventLinkType","attachmentType", "action");
 		setCompositionRoot(main);
 
 	}

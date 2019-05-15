@@ -38,11 +38,13 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.physical.Contract.MainDetail.AmendPriceComponentWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -1096,6 +1098,7 @@ public class ContractApproveView extends CustomComponent {
 		resourceLayout.setSpacing(true);
 		List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 		List<ContractResourcePriceAmend> amendFinalPriceList = null;
+		List<ContractResourcePriceAmend> amendFreightPriceList = null;
 
 		ContractresourceAmend amendResource = null;
 
@@ -1112,6 +1115,8 @@ public class ContractApproveView extends CustomComponent {
 					ItemConstants.ITEM_PROVISIONAL_PRICE);
 			amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
 					ItemConstants.ITEM_FINAL_PRICE);
+			amendFreightPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
+					ItemEnum.getInstance().FREIGHT_PRICE.getId());
 		}
 
 		SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
@@ -1953,7 +1958,7 @@ public class ContractApproveView extends CustomComponent {
 		finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 		resourceLayout.addComponents(finalPriceTable);
-
+		
 		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
@@ -2035,6 +2040,187 @@ public class ContractApproveView extends CustomComponent {
 			amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 			resourceLayout.addComponents(amendFinalPriceTable);
+			
+			Table freightPriceTable = new Table();
+			
+			boolean freightIsVisible = false;
+			if (resourceItem.getIncoterms() != null 
+					&& resourceItem.getIncoterms().getId() == ItemEnum.getInstance().INCORTERM_TYPE_FOB.getId()) {
+				freightIsVisible = true;
+			}
+			freightPriceTable.setVisible(freightIsVisible);
+
+			BeanItemContainer freightPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+					ContractResourcePrice.class);
+			
+			Item freightPriceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+			freightPriceContainer.addAll(
+					contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, freightPriceType));
+			
+			freightPriceTable.addStyleName("erp-table erp-table-striped");
+			freightPriceTable.setCaption("Freight Price");
+			freightPriceTable.setWidth("90%");
+			
+			freightPriceTable.setContainerDataSource(freightPriceContainer);
+
+			freightPriceTable.setPageLength(freightPriceTable.getItemIds().size());
+
+			freightPriceTable.setColumnHeader("componentName", "Component Name");
+			freightPriceTable.setColumnHeader("componentDetail", "Detail");
+			freightPriceTable.setColumnHeader("uom", "UOM");
+			freightPriceTable.setColumnHeader("precision", "Precision");
+			freightPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+			freightPriceTable.setColumnHeader("action", "Action");
+
+			freightPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					if (elementData.getUomType() == null)
+						return new Label();
+					else
+						return new Label(elementData.getUomType().getName());
+				}
+			});
+			freightPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
+
+			freightPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+					ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+					HorizontalLayout operationLayout = new HorizontalLayout();
+					Button editBtn = new Button("Edit");
+					editBtn.setStyleName("link");
+					operationLayout.addComponents(editBtn);
+					editBtn.addClickListener(e -> {
+						// confirm状态求privisional price可以修改 BE-493
+						AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+						elementData.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(elementData));
+						editPriceComponentWindow.initValue(elementData, resourceItem);
+						editPriceComponentWindow.setWidth("1500px");
+						UI.getCurrent().addWindow(editPriceComponentWindow);
+					});
+
+					Button viewButton = new Button("View");
+					viewButton.addClickListener(e -> {
+						ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+						List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+						elementData.setResourcePriceQps(qps);
+						editPriceComponentWindow.initValue(elementData);
+						editPriceComponentWindow.setWidth("800px");
+						UI.getCurrent().addWindow(editPriceComponentWindow);
+					});
+
+					viewButton.setStyleName("link");
+					operationLayout.addComponents(viewButton);
+
+					return operationLayout;
+				}
+			});
+			freightPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+					"floorPriceApplicable", "action");
+
+			resourceLayout.addComponents(freightPriceTable);
+			
+			// 增加amend以后的数据
+			if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+					|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+					|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+					&& amendResource != null && amendProvisionalPriceList != null && amendProvisionalPriceList.size() > 0) {
+				Table amendFreightPriceTable = new Table();
+				
+				amendFreightPriceTable.setVisible(freightIsVisible);
+				
+				BeanItemContainer<ContractResourcePriceAmend> amendFreightPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
+						ContractResourcePriceAmend.class);
+				
+				// 在amend状态下 增加显示新的价格信息
+				amendFreightPriceContainer.addAll(amendFreightPriceList);
+							
+				amendFreightPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+				amendFreightPriceTable.setCaption("Old Freight Price");
+				amendFreightPriceTable.setWidth("90%");
+				
+				amendFreightPriceTable.setContainerDataSource(amendFreightPriceContainer);
+
+				amendFreightPriceTable.setPageLength(amendFreightPriceTable.getItemIds().size());
+
+				amendFreightPriceTable.setColumnHeader("componentName", "Component Name");
+				amendFreightPriceTable.setColumnHeader("componentDetail", "Detail");
+				amendFreightPriceTable.setColumnHeader("uom", "UOM");
+				amendFreightPriceTable.setColumnHeader("precision", "Precision");
+				amendFreightPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+				amendFreightPriceTable.setColumnHeader("action", "Action");
+
+				amendFreightPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+						if (elementData.getUomType() == null)
+							return new Label();
+						else
+							return new Label(elementData.getUomType().getName());
+					}
+				});
+				amendFreightPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+						CheckBox IsFloorPrice = new CheckBox();
+						IsFloorPrice.setEnabled(false);
+						IsFloorPrice.setValue(elementData.getIsFloorPrice());
+						return IsFloorPrice;
+					}
+				});
+
+				amendFreightPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+						ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+						ContractResourcePrice element = new ContractResourcePrice();
+						BeanUtils.copyProperties(elementData, element);
+						HorizontalLayout operationLayout = new HorizontalLayout();
+						Button editButton = new Button("View");
+						editButton.addClickListener(e -> {
+							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService
+									.findByPriceId(elementData.getId());
+							List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
+							for (ResourcePriceQpAmend amendQp : amendQps) {
+								ResourcePriceQp qp = new ResourcePriceQp();
+								BeanUtils.copyProperties(amendQp, qp);
+								qps.add(qp);
+							}
+							element.setResourcePriceQps(qps);
+							editPriceComponentWindow.initValue(element);
+							editPriceComponentWindow.setWidth("800px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);
+						});
+
+						editButton.setStyleName("link");
+						operationLayout.addComponents(editButton);
+
+						return operationLayout;
+					}
+				});
+				amendFreightPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+						"floorPriceApplicable", "action");
+
+				resourceLayout.addComponents(amendFreightPriceTable);
+
+			}
 		}
 
 		return resourceLayout;

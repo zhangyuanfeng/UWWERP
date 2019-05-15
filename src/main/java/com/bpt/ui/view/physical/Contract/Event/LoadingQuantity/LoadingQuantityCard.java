@@ -956,11 +956,21 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			}
 
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
+			
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
 				bill.setDischargePort(null);
 			else
 				bill.setDischargePort((Port) portOfDischargeValue.getValue());
+			
+			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
+			
+			for(Ladingbill childBL:childBLList) {
+				//同步进口提单装卸港到出口
+				childBL.setLoadingPort(bill.getLoadingPort());
+				childBL.setDischargePort(bill.getDischargePort());
+				billLadingService.save(childBL);
+			}
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
