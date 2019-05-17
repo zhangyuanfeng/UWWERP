@@ -106,6 +106,11 @@ public class ContractPayment implements Serializable, BaseEntity {
 
 	@Column(name = "payment_party")
 	private String paymentParty;
+	
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "finace_payment_term")
+	private Item finacePaymentTerm;
 
 	public ContractPayment() {
 	}
@@ -276,6 +281,14 @@ public class ContractPayment implements Serializable, BaseEntity {
 
 	public void setPaymentParty(String paymentParty) {
 		this.paymentParty = paymentParty;
+	}
+
+	public Item getFinacePaymentTerm() {
+		return finacePaymentTerm;
+	}
+
+	public void setFinacePaymentTerm(Item finacePaymentTerm) {
+		this.finacePaymentTerm = finacePaymentTerm;
 	}
 
 	@Override

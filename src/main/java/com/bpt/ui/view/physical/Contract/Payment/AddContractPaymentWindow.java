@@ -801,6 +801,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 			
+			if(((Item)PaymentTermsValue.getValue()).getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()) {
+				if(estimatePaymentDateValue.getValue()==null) {
+					NotificationUtil.error("Payment Due Date cannot be null during TT payment.");
+					return;
+				}
+			}
+			
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount().compareTo(new BigDecimal("0")) == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
@@ -1797,7 +1804,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					newFile.setFileLocation(contractEventFile.getFileLocation());
 					newFile.setUploadTime(new Date());
 					newFile.setEventLinkType("Payment");
-					newFile.setUpLoadUser(getCurrentUser());
+					newFile.setUpLoadUser(contractEventFile.getUpLoadUser());
 					// 添加到set中
 					contractEventFileList.add(newFile);
 					// 添加到Map中

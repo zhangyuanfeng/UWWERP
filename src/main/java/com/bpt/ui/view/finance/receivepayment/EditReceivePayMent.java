@@ -452,6 +452,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			if (contractIdBox.getValue() != null)
 				contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 			contractPayment.setPaymentTerm((Item) modeBox.getValue());
+			contractPayment.setFinacePaymentTerm((Item) modeBox.getValue());
 
 			contractPayment.setPaymentParty(paymentParty.getValue());
 			contractPaymentService.save(contractPayment);

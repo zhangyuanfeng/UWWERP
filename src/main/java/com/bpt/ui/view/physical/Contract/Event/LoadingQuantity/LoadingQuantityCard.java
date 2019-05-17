@@ -962,10 +962,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				bill.setDischargePort(null);
 			else
 				bill.setDischargePort((Port) portOfDischargeValue.getValue());
-			
-			bLResourceMappingService.save(mapping);
 				
 			billLadingService.save(bill);
+			
+			bLResourceMappingService.save(mapping);
 			
 			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
 			

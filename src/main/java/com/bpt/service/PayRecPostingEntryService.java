@@ -222,10 +222,17 @@ public class PayRecPostingEntryService {
 			
 			List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1);
 			
+			Boolean flag = false;
+			
 			for(PayRecPostingEntry post:postList) {
 				if(cp.getAmount().compareTo(post.getOriginalAMT())==0) {
+					flag = true;
 					continue; //payment Record has been generated
 				}
+			}
+			
+			if(flag) {
+				continue; //payment Record has been generated
 			}
 			
 			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){

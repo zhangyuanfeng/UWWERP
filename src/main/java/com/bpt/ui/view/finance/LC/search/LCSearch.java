@@ -19,18 +19,22 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCSearchService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
+import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.EnumUtil;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -78,6 +82,8 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 	private String imported;
 
+	private TableExport tableExport;
+
 	private final Logger logger = LoggerFactory.getLogger(LCSearch.class);
 
 	public LCSearch(LCFinanceView lcFinanceView, String imported) {
@@ -112,13 +118,15 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 
 	}
 
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 
-		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,
+		table = context.getBean(ErpPagedFilterTable.class,
 				"53022d2a-896b-11e7-8868-005056be5fdf");
 
 		table.setSizeFull();
@@ -148,18 +156,6 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		table.setColumnHeader("operator", StringConstants.Operater);
 		table.setColumnHeader("createTime", StringConstants.Create_Time);
 		table.setColumnHeader("action", StringConstants.ACTION);
-
-		table.addGeneratedColumn("beneficiary", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LCPendingUpdateResponse elementData = (LCPendingUpdateResponse) itemId;
-				if (imported.equals("Import")) {
-					return elementData.getBeneficiary();
-				} else {
-					return elementData.getApplicant();
-				}
-			}
-		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -224,6 +220,45 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 		return mainLayout;
 	}
+	
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("LC Report", table);
+
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("LC Report", table);
+
+			CustFileDownloader downloader = new CustFileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
 
 	class SearchCommand implements Command {
 
@@ -285,6 +320,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.Expired)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
 			lcPendingUpdateRequest.setStatus(null);
 
@@ -316,6 +354,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		} else if (it.getId() == eu.getId(LCStatus.recived)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		} else if (it.getId() == eu.getId(LCStatus.Expired)) {
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.Expired)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		} else {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
@@ -330,6 +371,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.Expired)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		}
 

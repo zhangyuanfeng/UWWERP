@@ -362,7 +362,7 @@ public class IntentionDetailView extends CustomComponent {
 			PriceIndex priceIndex = new PriceIndex();
 			priceIndex.setId(ItemConstants.PRICE_INDEX_FE);
 			if(commodityOne!=null){
-				commodityName = commodityOne.getCnName();
+				commodityName = commodityOne.getName();
 				CommodityTypicalValue typicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(commodityOne, priceIndex);
 				if(typicalValue!=null)
 					fe = typicalValue.getStandardValue();
@@ -375,7 +375,7 @@ public class IntentionDetailView extends CustomComponent {
 				comment = comment + "/" + resourceTwo.getResourceRef();
 				Commodity commodityTwo = commodityService.findById(resourceTwo.getCommodityId());
 				tradeRecord.setSecondCommodity(commodityTwo.getId());
-				commodityName = commodityName + "/" + commodityTwo.getCnName();
+				commodityName = commodityName + "/" + commodityTwo.getName();
 				CommodityTypicalValue typicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(commodityTwo, priceIndex);
 				if(typicalValue!=null)
 					fe = fe + "/" + typicalValue.getStandardValue();

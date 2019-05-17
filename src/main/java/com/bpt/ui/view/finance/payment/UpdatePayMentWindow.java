@@ -678,7 +678,7 @@ public class UpdatePayMentWindow extends Window {
 			}
 
 			contractPayment = getContractPayment();
-			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
+			contractPayment.setFinacePaymentTerm((Item) paymentTermsBox.getValue());
 			contractPayment.setPaymentDate(paymentDateField.getValue());
 			contractPayment.setUpdateBy(getCurrentUser());
 			if(contractPayment.getPaymentStatus().getId().intValue()!=ItemConstants.ITEM_PAYMENT_COMPLETED) {
@@ -691,7 +691,7 @@ public class UpdatePayMentWindow extends Window {
 			
 
 			//payment term选择tr时
-			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
+			if (contractPayment.getFinacePaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 				
 				//create TR for each invoice 
 				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
@@ -746,7 +746,7 @@ public class UpdatePayMentWindow extends Window {
 				}
 			}
 			//payment term选择mix时,trMix值不能小于0且不能大于界面上的amount
-			if(contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
+			if(contractPayment.getFinacePaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
 				//判断trMix值
 				if(!trMixCompare())		
 					return;
@@ -974,8 +974,8 @@ public class UpdatePayMentWindow extends Window {
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if (contractPayment.getPaymentTerm() != null)
-			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		if (contractPayment.getFinacePaymentTerm() != null)
+			PaymentTermsValue.setValue(contractPayment.getFinacePaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
@@ -1027,7 +1027,7 @@ public class UpdatePayMentWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
+		paymentTermsBox.setValue(contractPayment.getFinacePaymentTerm());
 		if (contractPayment.getBankAccount() != null) {
 			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankBox.setValue(contractPayment.getBankAccount().getBank());
@@ -1037,7 +1037,7 @@ public class UpdatePayMentWindow extends Window {
 		
 		paymentDateField.setValue(contractPayment.getPaymentDate());
 		
-		if (contractPayment.getPaymentTerm() != null && contractPayment.getPaymentTerm().getId().equals(169)) {
+		if (contractPayment.getFinacePaymentTerm() != null && contractPayment.getFinacePaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 			norDateValue.setVisible(true);
@@ -1065,8 +1065,8 @@ public class UpdatePayMentWindow extends Window {
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if (contractPayment.getPaymentTerm() != null)
-			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		if (contractPayment.getFinacePaymentTerm() != null)
+			PaymentTermsValue.setValue(contractPayment.getFinacePaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
@@ -1118,7 +1118,7 @@ public class UpdatePayMentWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
+		paymentTermsBox.setValue(contractPayment.getFinacePaymentTerm());
 		if (contractPayment.getBankAccount() != null) {
 			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankBox.setValue(contractPayment.getBankAccount().getBank());

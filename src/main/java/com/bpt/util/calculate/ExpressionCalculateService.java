@@ -695,7 +695,7 @@ public class ExpressionCalculateService {
 		}
 		
 		
-		if (priceIndex.getComponentType().getId() == 15) {
+		if (priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
 				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
 						.findByContractresourceAndComponentValueStageAndPriceComponent(
 								forcast.getContractresource(), "Contract Value", priceIndex);
@@ -764,7 +764,7 @@ public class ExpressionCalculateService {
 			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 			return me;
 		}
-		if (priceIndex.getComponentType().getId() == 15) {
+		if (priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
 			// 装港水分需要特殊计算
 			if (priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)) {
 				PriceIndex priceWaterIndex = new PriceIndex();
@@ -1041,7 +1041,7 @@ public class ExpressionCalculateService {
 			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 			return me;
 		}
-		if (priceIndex.getComponentType().getId() == 15) {
+		if (priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
 			// 装港水分需要特殊计算
 			if (priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)) {
 				PriceIndex priceWaterIndex = new PriceIndex();
@@ -1275,7 +1275,7 @@ public class ExpressionCalculateService {
 			return me;
 		}
 
-		if (priceIndex.getComponentType().getId() == 15) {
+		if (priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
 			// 装港水分需要特殊计算
 			if (priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)) {
 				PriceIndex priceWaterIndex = new PriceIndex();

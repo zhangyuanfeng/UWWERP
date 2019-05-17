@@ -34,6 +34,7 @@ public class PaymentSearchService {
 				"	cp.company_name AS counterCompanyCode, " +
 				"	sp.company_name AS settlementCompanyCode, " +
 				"	pi.`name` AS paymentTermsName, " +
+				"	fpi.`name` AS finacePaymentTermsName, " +
 				"	p.amount AS amount, " +
 				"	(pd.recorded - p.amount) AS bankCharge, " +
 				"	concat(ru.lastname, ru.firstname) AS operationUserName, " +
@@ -55,6 +56,7 @@ public class PaymentSearchService {
 				"	contract_payment AS p " +
 				"LEFT JOIN item AS si ON si.id = p.payment_status " +
 				"LEFT JOIN item AS pi ON pi.id = p.payment_term " +
+				"LEFT JOIN item AS fpi ON fpi.id = p.finace_payment_term " +
 				"LEFT JOIN company AS cp ON cp.id = p.counterparty " +
 				"LEFT JOIN bank_account ba ON ba.id = p.bank_account " +
 				"LEFT JOIN company b ON b.id = ba.bank " +

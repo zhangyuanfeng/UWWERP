@@ -391,7 +391,7 @@ public class FinancePaymentSearch extends CustomComponent {
 		table.setColumnHeader("bankCharge", StringConstants.BANK_CHARGE);
 		
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
-		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
+		table.setColumnHeader("finacePaymentTermsName", StringConstants.Payment_Terms);
 		table.setColumnHeader("MT", "MT");
 		table.setColumnHeader("inputDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateTime", StringConstants.UPDATE_TIME);
