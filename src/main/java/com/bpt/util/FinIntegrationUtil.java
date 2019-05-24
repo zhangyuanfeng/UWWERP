@@ -316,24 +316,29 @@ public class FinIntegrationUtil {
 			//throw new FinIntegrationResourceRefNotDefinedException();
 		}
 
+		if(cp.getFinacePaymentTerm()==null) {
+			cp.setFinacePaymentTerm(cp.getPaymentTerm());
+		}
+		
 		//Receive
 		if(docType.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName())){
+
 			//import/export TT
-			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId() 
-					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId() 
+					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
 				return resourceRef+"-"+vessel+":"+"Pymt Recd";
 			}
 			
 			// export
-			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()
-					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DADP.getId()
-					|| cp.getPaymentTerm().getId() == 395
-					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
-					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
-					|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()){
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()
+					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DADP.getId()
+					|| cp.getFinacePaymentTerm().getId() == 395
+					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_AT_SIGHT.getId()
+					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT.getId()
+					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_LC_180_DAYS_AFTER_SIGHT.getId()){
 				return resourceRef+"-"+vessel+":"+"Pymt Recd";
-			}else if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()||
-					cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DADISCOUNTED.getId()) {
+			}else if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DISCOUNTED.getId()||
+					cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_DADISCOUNTED.getId()) {
 				return resourceRef+"-"+vessel+":"+"Disc Recd";
 			}else{
 				return resourceRef+"-"+vessel+":"+" Recd";
@@ -343,10 +348,10 @@ public class FinIntegrationUtil {
 		
 		//Pay
 		if(docType.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName())){
-			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
 				return resourceRef+"-"+vessel+":"+"TT Pymt";
 			}
-			if(cp.getPaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 				return resourceRef+"-"+vessel+":"+"TR";
 			}
 			return resourceRef+"-"+vessel+":"+cp.getPaymentTerm().getName();

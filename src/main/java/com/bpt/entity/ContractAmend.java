@@ -199,6 +199,16 @@ public class ContractAmend implements Serializable {
 
 	@Column(name = "arbitration_place")
 	private String arbitrationPlace;
+	
+	@Column(name = "commission_rate")
+	private String commissionRate;
+	
+	@Column(name = "obl_return_date")
+	private String oblReturnDate;
+
+	@Column(name = "contract_sign_deadline")
+	private Date contractSignDeadline;
+	
 
 	public String getContractLanguage() {
 		return contractLanguage;
@@ -585,6 +595,32 @@ public class ContractAmend implements Serializable {
 
 	public void setSignedDate(Date signedDate) {
 		this.signedDate = signedDate;
+	}
+
+	
+	
+	public String getCommissionRate() {
+		return commissionRate;
+	}
+
+	public void setCommissionRate(String commissionRate) {
+		this.commissionRate = commissionRate;
+	}
+
+	public String getOblReturnDate() {
+		return oblReturnDate;
+	}
+
+	public void setOblReturnDate(String oblReturnDate) {
+		this.oblReturnDate = oblReturnDate;
+	}
+
+	public Date getContractSignDeadline() {
+		return contractSignDeadline;
+	}
+
+	public void setContractSignDeadline(Date contractSignDeadline) {
+		this.contractSignDeadline = contractSignDeadline;
 	}
 
 	@Override

@@ -276,6 +276,7 @@ public class ContractresourceService {
 
 		// 删除bl_mapping
 		List<Ladingbill> ladingbills = bLResourceMappingService.findBLByResource(resourceItem);
+		
 		for (Ladingbill ladingbill : ladingbills) {
 			bLMappingService.deleteByChildBL(ladingbill);
 		}
@@ -314,20 +315,39 @@ public class ContractresourceService {
 		resourcePriceQPService.deleteByContractresource(resourceItem);
 		// 删除resourceComponent之前，先删除resourceComponentPenalty
 		List<ResourceComponent> resourceComponentList = resourceComponentService.findByContractresource(resourceItem);
+		
 		for (ResourceComponent resourceComponent : resourceComponentList) {
 			resourceComponentPenaltyService.deleteByResourceComponent(resourceComponent);
 		}
 		resourceComponentService.deleteByContractresource(resourceItem);
 		contractCostPriceDetailService.deleteByResource(resourceItem);
 		contractresourcePriceService.deleteByContractResource(resourceItem);
-		blResourceMappingService.deleteByContractResource(resourceItem);
+
 		blDDMappingService.deleteByDisportDeclarationResource(resourceItem);
+		
 		List<DisportDeclaration> ddList = disportDeclarationService.findByResource(resourceItem);
+		
 		for(DisportDeclaration dd:ddList){
 			resourceComponentService.deleteByDisportDeclaration(dd);
 		}
 
 		disportDeclarationService.deleteByResource(resourceItem);
+		
+		// 删除bl_mapping
+		List<Ladingbill> ladingbills = bLResourceMappingService.findBLByResource(resourceItem);
+		
+		for (Ladingbill ladingbill : ladingbills) {
+			bLMappingService.deleteByChildBL(ladingbill);
+		}
+
+		// 删除bl_resource_mapping
+		bLResourceMappingService.deleteByContractResource(resourceItem);
+
+		// 删除ladingbill
+		for (Ladingbill ladingbill : ladingbills) {
+			contractCostService.deleteByBl(ladingbill);
+			billLadingService.delete(ladingbill);
+		}
 	
 		contractShipmentEventService.deleteByContractresource(resourceItem);
 		contractCostService.deleteByContractresource(resourceItem);
@@ -700,9 +720,9 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4286);
+		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(5079);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -1337,8 +1357,7 @@ public class ContractresourceService {
 
 		for (ResourceComponent component : unitIndexList) {
 			if (component.getComponentValueStage() != null
-					&& component.getComponentValueStage().contains(parameterPeriod) && component.getValue() != null
-					&& component.getValue().compareTo(new BigDecimal("0")) > 0) {
+					&& component.getComponentValueStage().contains(parameterPeriod) && component.getValue() != null) {
 				unitComponent = component;
 				break;
 			}
@@ -1792,7 +1811,7 @@ public class ContractresourceService {
 	public void updatePriceQP(){
 			List<ResourcePriceQp> qpList = resourcePriceQPService.findAllQPWithoutTime();
 			for(ResourcePriceQp resourcePriceQp:qpList){
-				if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+				if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range) {
 					resourcePriceQp.setQpstartDay(resourcePriceQp.getStartDay());
 					resourcePriceQp.setQpendDay(resourcePriceQp.getEndDay());
 					resourcePriceQPService.save(resourcePriceQp);

@@ -50,4 +50,12 @@ public class NoticeService {
 	public void save(List<Notice> notices) {
 		noticeRepository.save(notices);
 	}
+	
+	public void save(Notice notice) {
+		noticeRepository.save(notice);
+	}
+	
+	public List<Notice> findByNoticeDataIdAndStatus(Integer noticeDataId, Integer status){
+		return noticeRepository.findByNoticeDataIdAndStatus(noticeDataId, status);
+	}
 }

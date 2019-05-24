@@ -44,6 +44,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.EmailLog;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.TradeRecord;
@@ -61,6 +62,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.EmailLogService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.TradeRecordService;
@@ -146,6 +148,9 @@ public class IntentionDetailView extends CustomComponent {
 	private EmailService emailService;
 	@Autowired
 	private EmailLogService emailLogService;
+	@Autowired
+	private LongTermContractService longTermContractService;
+	
 	private final Logger logger = LoggerFactory.getLogger(SendEmailWindow.class);
 	
 	@Autowired
@@ -171,6 +176,8 @@ public class IntentionDetailView extends CustomComponent {
 	private Label regardCounterpartyLabel;
 	private Label statusValueLabel;
 	private Label profitCenterLabel;
+	private Label contractTypeLabel;
+	private Label longtermContractLabel;
 	private Button submitBtn;
 	private Button postBtn;
 	private ConfirmButton sendTradeBtn;
@@ -185,6 +192,13 @@ public class IntentionDetailView extends CustomComponent {
 	private DateField contractDeadLineValue;
 	private Label contractDeadLineFiledLable;
 	private Label contractDeadLineLabel;
+	
+	private ComboBox contractTypeValue;
+	private ComboBox longTermContractValue;
+	
+	private Label LongTermContract;
+	private Label longTermContractLabel;
+	private BeanItemContainer<LongTermContract> longTermContractContainer;
 
 	private AddIntentionCommodityWindow addIntentionCommodityWindow;
 
@@ -605,7 +619,7 @@ public class IntentionDetailView extends CustomComponent {
 		mainLayout.addComponent(infoPanel);
 
 		// gridview
-		infoGrid = new GridLayout(6, 4);
+		infoGrid = new GridLayout(6, 5);
 		infoGrid.addStyleName("erp-form-view");
 		infoGrid.setSizeUndefined();
 		// infoGrid.setSpacing(true);
@@ -861,6 +875,75 @@ public class IntentionDetailView extends CustomComponent {
 		commissionRateValue= new TextField();
 		commissionRateValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(commissionRateValue, 5, 3);	
+		
+		Label contractTypeLabel = new Label(StringConstants.Offer_Type);
+		infoGrid.addComponent(contractTypeLabel, 0, 4);
+		contractTypeLabel.addStyleName("erp-form-label");
+		
+		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractTypeValue, 1, 4);
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Offer Type can not be null.");
+		ItemGroup contractTypeGroup = new ItemGroup();
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
+		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
+		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		contractTypeValueContainer.addAll(contractTypeList);
+		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
+		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		contractTypeValue.setItemCaptionPropertyId("name");
+		contractTypeValue.setValue(contract.getContractTypeId());
+
+		contractTypeValue.addValueChangeListener(e -> {
+			boolean visible = false;
+			if (contractTypeValue.getValue() != null) {
+				Item type = (Item) contractTypeValue.getValue();
+
+				if (type.getName().startsWith("LTC")) {
+					visible = true;
+				}
+			}
+
+			longTermContractLabel.setVisible(visible);
+			longTermContractValue.setVisible(visible);
+			longTermContractValue.setRequired(visible);
+
+			Contract tmp = new Contract();
+
+			if (counterpartyBox.getValue() != null)
+				tmp.setCounterpartyId((Company) counterpartyBox.getValue());
+
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
+		
+		longTermContractLabel = new Label("Long Term Contract:");
+		longTermContractLabel.addStyleName("erp-form-label");
+		longTermContractValue = new ComboBox();
+		longTermContractValue.addStyleName("erp-form-control");
+		longTermContractValue.setRequiredError("Long Term Contract can not be null.");
+
+		longTermContractContainer = new BeanItemContainer<LongTermContract>(LongTermContract.class);
+		longTermContractValue.setContainerDataSource(longTermContractContainer);
+		longTermContractValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		longTermContractValue.setItemCaptionPropertyId("counterpartyRef");
+		longTermContractValue.setNullSelectionAllowed(false);
+		
+		if (contract.getContractTypeId() != null) {
+			if (contract.getContractTypeId().getName().startsWith("LTC")) {
+				List<LongTermContract> longTermContractList = longTermContractService.findByConfirmStatus();
+				longTermContractContainer.removeAllItems();
+				longTermContractContainer.addAll(longTermContractList);
+				
+				longTermContractValue.setValue(contract.getLongTermContract());
+			}
+		}
+		
+
+		infoGrid.addComponent(longTermContractLabel, 2, 4);
+		infoGrid.addComponent(longTermContractValue, 3, 4);
 
 	}
 
@@ -1021,6 +1104,21 @@ public class IntentionDetailView extends CustomComponent {
 		contractDeadLineValueLabel = new Label();
 		contractDeadLineValueLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(contractDeadLineValueLabel, 5, 3);
+		
+		Label contractType = new Label(StringConstants.Offer_Type);
+		contractType.addStyleName("erp-control-label");
+		infoGrid.addComponent(contractType, 0, 4);
+		contractTypeLabel = new Label();
+		contractTypeLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractTypeLabel, 1, 4);
+		
+		LongTermContract = new Label("Long Term Contract:");
+		LongTermContract.addStyleName("erp-control-label");
+		infoGrid.addComponent(LongTermContract, 2, 4);
+		longtermContractLabel = new Label();
+		longtermContractLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(longtermContractLabel, 3, 4);
+		
 	}
 
 	public void refreshData() {
@@ -1061,6 +1159,27 @@ public class IntentionDetailView extends CustomComponent {
 			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ", Locale.US);
 			if(contract.getContractSignDeadline()!=null)
 				contractDeadLineValueLabel.setValue(formate.format(contract.getContractSignDeadline()));
+		}
+		
+		if(contract.getContractTypeId()!=null) {
+			String txt = contract.getContractTypeId().getName();
+			contractTypeLabel.setValue(txt);
+
+			if (txt.startsWith("LTC")) {
+				LongTermContract.setValue("Long Term Contract:");
+				LongTermContract.setVisible(true);
+				longtermContractLabel.setVisible(true);
+				if (contract.getLongTermContract() != null) {
+					longtermContractLabel.setValue(contract.getLongTermContract().getCounterpartyRef());
+				}
+			}else {
+				LongTermContract.setVisible(false);
+				longtermContractLabel.setVisible(false);
+			}
+		}else {
+			contractTypeLabel.setValue("");
+			LongTermContract.setVisible(false);
+			longtermContractLabel.setVisible(false);
 		}
 	}
 
@@ -1115,6 +1234,27 @@ public class IntentionDetailView extends CustomComponent {
 				contractDeadLineValueLabel.setValue(formate.format(contract.getContractSignDeadline()));
 		}
 
+		if(contract.getContractTypeId()!=null) {
+			String txt = contract.getContractTypeId().getName();
+			contractTypeLabel.setValue(txt);
+
+			if (txt.startsWith("LTC")) {
+				LongTermContract.setValue("Long Term Contract:");
+				LongTermContract.setVisible(true);
+				longtermContractLabel.setVisible(true);
+				if (contract.getLongTermContract() != null) {
+					longtermContractLabel.setValue(contract.getLongTermContract().getCounterpartyRef());
+				}
+			}else {
+				LongTermContract.setVisible(false);
+				longtermContractLabel.setVisible(false);
+			}
+		}else {
+			contractTypeLabel.setValue("");
+			LongTermContract.setVisible(false);
+			longtermContractLabel.setVisible(false);
+		}
+		
 		CommodityInfo();
 
 		if (contract.getStatusId() != null
@@ -1195,6 +1335,15 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setUpdateTime(new Date());
 		contract.setContractSignDeadline(contractDeadLineValue.getValue());
 		contract.setCommissionRate(commissionRateValue.getValue());
+		contract.setContractTypeId((Item) contractTypeValue.getValue());
+		Item type = (Item) contractTypeValue.getValue();
+
+		if (type.getName().startsWith("LTC")) {
+			contract.setLongTermContract((LongTermContract) longTermContractValue.getValue());
+		} else {
+			contract.setLongTermContract(null);
+		}
+		
 		contractService.save(contract);
 	}
 

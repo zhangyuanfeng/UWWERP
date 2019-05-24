@@ -14,12 +14,14 @@ import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LongTermContract;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LongTermContractService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
@@ -73,6 +75,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ApplicationContext context;
 	@Autowired
 	private CompanyTeamService companyTeamService;
+	@Autowired
+	private LongTermContractService longTermContractService;
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -91,6 +95,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox profitCenterBox = new ComboBox();
 	private Label contractDeadLineLabel;
 	private DateField contractDeadLine = new DateField();
+	
+	private ComboBox contractTypeValue = new ComboBox();;
+	private ComboBox longTermContractValue = new ComboBox();
+	
+	private Label longTermContractLabel;
+	private BeanItemContainer<LongTermContract> longTermContractContainer;; 
 	
 	// 自定义容器
 	// private ERPPanel infoPanel;
@@ -353,6 +363,64 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		contractDeadLine.setRequired(true);
 		contractDeadLine.setRequiredError("Contract Sign Deadline can not be null.");
 		
+		Label contractTypeLabel = new Label(StringConstants.Offer_Type);
+		infoGrid.addComponent(contractTypeLabel, 0, 4);
+		contractTypeLabel.addStyleName("erp-form-label");
+		
+		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractTypeValue, 1, 4);
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Offer Type can not be null.");
+		ItemGroup contractTypeGroup = new ItemGroup();
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
+		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
+		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		contractTypeValueContainer.addAll(contractTypeList);
+		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
+		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		contractTypeValue.setItemCaptionPropertyId("name");
+//		contractTypeValue.setValue(contract.getContractTypeId());
+
+		contractTypeValue.addValueChangeListener(e -> {
+			boolean visible = false;
+			if (contractTypeValue.getValue() != null) {
+				Item type = (Item) contractTypeValue.getValue();
+
+				if (type.getName().startsWith("LTC")) {
+					visible = true;
+				}
+			}
+
+			longTermContractLabel.setVisible(visible);
+			longTermContractValue.setVisible(visible);
+			longTermContractValue.setRequired(visible);
+
+			Contract tmp = new Contract();
+
+			if (counterpartyBox.getValue() != null)
+				tmp.setCounterpartyId((Company) counterpartyBox.getValue());
+
+			List<LongTermContract> longTermContractList = longTermContractService.findByContractAndConfirmStatus(tmp);
+			longTermContractContainer.removeAllItems();
+			longTermContractContainer.addAll(longTermContractList);
+		});
+		
+		longTermContractLabel = new Label("Long Term Contract:");
+		longTermContractLabel.addStyleName("erp-form-label");
+		longTermContractValue = new ComboBox();
+		longTermContractValue.addStyleName("erp-form-control");
+		longTermContractValue.setRequiredError("Long Term Contract can not be null.");
+
+		longTermContractContainer = new BeanItemContainer<LongTermContract>(LongTermContract.class);
+		longTermContractValue.setContainerDataSource(longTermContractContainer);
+		longTermContractValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		longTermContractValue.setItemCaptionPropertyId("counterpartyRef");
+		longTermContractValue.setNullSelectionAllowed(false);
+		
+		infoGrid.addComponent(longTermContractLabel, 2, 4);
+		infoGrid.addComponent(longTermContractValue, 3, 4);
+		
 		return infoGrid;
 	}
 
@@ -411,6 +479,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("Regard Counterparty can not be null");
 				return;
 			}
+			
+			if(contractTypeValue.getValue() == null) {
+				NotificationUtil.show("Offer Type can not be null");
+				return;
+			}
+			
+			longTermContractValue.validate();
 
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
@@ -439,6 +514,16 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setCreateTime(new Date());
 			contract.setOperationUserId(getCurrentUser());
 			contract.setCommissionRate(commissionRateValue.getValue());
+			
+			contract.setContractTypeId((Item) contractTypeValue.getValue());
+			Item type = (Item) contractTypeValue.getValue();
+
+			if (type.getName().startsWith("LTC")) {
+				contract.setLongTermContract((LongTermContract) longTermContractValue.getValue());
+			} else {
+				contract.setLongTermContract(null);
+			}
+			
 			contract = contractService.save(contract);
 			submitAfter();
 		});

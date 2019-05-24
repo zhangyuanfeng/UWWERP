@@ -969,8 +969,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			Ladingbill ladingbill = mapping.getBl();
 
 			BLMapping bLMapping = bLMappingService.findByChildBL(ladingbill);
-			if (bLMapping != null)
+			if (bLMapping != null) {
 				bLMappingService.delete(bLMapping);
+			}
 
 			bLResourceMappingService.delete(mapping);
 			resourceComponentService.deleteByBl(ladingbill);

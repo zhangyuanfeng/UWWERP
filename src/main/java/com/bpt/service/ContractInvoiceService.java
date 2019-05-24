@@ -435,7 +435,7 @@ public class ContractInvoiceService {
 	
 	
 	public List<Map<String, Object>> findNeedCompleteInvoice(){
-		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 354 "
+		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 11 "
 				+" AND invoice_status_id = 63 AND TO_DAYS(update_time) + 6 < TO_DAYS(NOW()) "
 				+" AND id NOT IN (	SELECT notice_data_id	FROM notice	WHERE	notice_type_id = 1 AND STATUS = 1)";
 		
@@ -443,8 +443,8 @@ public class ContractInvoiceService {
 	}
 	
 	public List<Map<String, Object>> findCompletedInvoice(){
-		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 354 "
-				+" AND ( invoice_status_id = 64 OR invoice_status_id = 67 )"
+		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE "
+				+" ( invoice_status_id = 64 OR invoice_status_id = 67 )"
 				+" AND id IN (	SELECT notice_data_id	FROM notice	WHERE	notice_type_id = 1 AND STATUS = 1)";
 		
 		return jdbcTemplate.queryForList(sql);		

@@ -337,19 +337,15 @@ public class ScheduleService {
 			notice.setStatus(1);
 			notices.add(notice);
 		}
+		noticeService.save(notices);
 		List<Map<String, Object>> maps2 = contractInvoiceService.findCompletedInvoice();
 		for (Map<String, Object> map : maps2) {
-			Notice notice = new Notice();
-			notice.setCreateTime(date);
-			notice.setNoticeType(noticeType);
-			notice.setTargetUserId((Integer) map.get("create_by"));
-			notice.setNoticeDataId((Integer) map.get("id"));
-			notice.setNoticeDataRef((String) map.get("invoice_ref"));
-			notice.setStatus(0);
-			notices.add(notice);
+			 List<Notice> noticeList = noticeService.findByNoticeDataIdAndStatus((Integer) map.get("id"), 1);
+			 for(Notice notice:noticeList) {
+				 notice.setStatus(0);
+				noticeService.save(notice);
+			 }
 		}
-		noticeService.save(notices);
-		
 		
 	}
 

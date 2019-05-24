@@ -183,7 +183,7 @@ public class GenerateTradeRecordUSWindow extends Window {
 			if(resourceOne!=null){
 				Commodity comodity = commodityService.findById(resourceOne.getCommodityId());
 				tradeRecord.setCommodityId(resourceOne.getCommodityId());
-				commodityName = comodity.getCnName();
+				commodityName = comodity.getName();
 				CommodityTypicalValue typicalFe = commodityTyicalService.findByCommodityAndPriceComponent(comodity, priceIndexFe);
 				if(typicalFe!=null){
 					fe = typicalFe.getStandardValue();
@@ -197,7 +197,7 @@ public class GenerateTradeRecordUSWindow extends Window {
 			if(resourceTwo!=null){
 				Commodity comodity = commodityService.findById(resourceTwo.getCommodityId());
 				tradeRecord.setSecondCommodity(resourceTwo.getCommodityId());
-				commodityName = commodityName + "/" + comodity.getCnName();
+				commodityName = commodityName + "/" + comodity.getName();
 				CommodityTypicalValue typicalFe = commodityTyicalService.findByCommodityAndPriceComponent(comodity, priceIndexFe);
 				if(typicalFe!=null){
 					fe = fe + "/" +  typicalFe.getStandardValue();

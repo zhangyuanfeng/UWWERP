@@ -13,6 +13,8 @@ public interface NoticeRepository extends CrudRepository<Notice, Integer> {
 
 	public List<Notice> findByTargetUserIdAndStatus(Integer targetUserId, Integer status);
 	
+	public List<Notice> findByNoticeDataIdAndStatus(Integer noticeDataId, Integer status);
+	
 	public Notice findByNoticeTypeAndNoticeDataId(NoticeType noticeType, Integer noticeDataId);
 
 }

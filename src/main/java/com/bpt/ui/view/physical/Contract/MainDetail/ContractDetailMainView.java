@@ -311,6 +311,11 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextField applicableLawValue;
 	private Label arbitrationPlace;
 	private TextField arbitrationPlaceValue;
+	
+	private Label oblReturnDateLabel;
+	private TextField oblReturnDateValue;
+	
+	private TextField commissionRateValue;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -1800,7 +1805,7 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermContractContainer = new BeanItemContainer<LongTermContract>(LongTermContract.class);
 		longTermContractValue.setContainerDataSource(longTermContractContainer);
 		longTermContractValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		longTermContractValue.setItemCaptionPropertyId("ltContractRef");
+		longTermContractValue.setItemCaptionPropertyId("counterpartyRef");
 		longTermContractValue.setNullSelectionAllowed(false);
 
 		if (contract.getContractTypeId() != null) {
@@ -2150,7 +2155,27 @@ public class ContractDetailMainView extends CustomComponent {
 		signedDateValue.addStyleName("erp-form-control");
 		signedDateValue.setValue(contract.getSignedDate());
 		mainInfo.addComponent(signedDateValue, 1, 7);
-
+		
+		
+		Label commissionRate = new Label(StringConstants.commission_rate + ":");
+		commissionRate.addStyleName("erp-form-label");
+		mainInfo.addComponent(commissionRate, 2, 7);
+		commissionRateValue = new TextField();
+		commissionRateValue.addStyleName("erp-form-control");
+		commissionRateValue.setValue(contract.getCommissionRate());
+		mainInfo.addComponent(commissionRateValue, 3, 7);
+		
+		Label oblReturnDate = new Label("OBL Return After NOR" + ":");
+		oblReturnDate.addStyleName("erp-form-label");
+		mainInfo.addComponent(oblReturnDate, 4, 7);
+		HorizontalLayout oblLayout = new HorizontalLayout();
+		oblReturnDateValue = new TextField();
+		oblReturnDateValue.addStyleName("erp-form-control");
+		oblReturnDateValue.setValue(contract.getOblReturnDate()==null?"":contract.getOblReturnDate());
+		oblLayout.addComponent(oblReturnDateValue);
+		Label days = new Label(" days");
+		oblLayout.addComponent(days);
+		mainInfo.addComponent(oblLayout, 5, 7);
 		
 		// ****************************** Line 9 *****************************
 		// Payment Terms Remarks
@@ -2265,6 +2290,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contractLanguageValue.setEnabled(false);
 			applicableLawValue.setEnabled(false);
 			arbitrationPlaceValue.setEnabled(false);
+			commissionRateValue.setEnabled(false);
+			oblReturnDateValue.setEnabled(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
 			signedDateValue.setEnabled(false);
 			signerValue.setEnabled(false);
@@ -2297,6 +2324,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contractLanguageValue.setEnabled(true);
 			applicableLawValue.setEnabled(true);
 			arbitrationPlaceValue.setEnabled(true);
+			commissionRateValue.setEnabled(true);
+			oblReturnDateValue.setEnabled(true);
 		}
 
 		// 删除所有自定义容器头部组件
@@ -2538,6 +2567,7 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setArbitrationPlace(arbitrationPlaceValue.getValue());
 		}
 		
+		contract.setOblReturnDate(oblReturnDateValue.getValue());
 		
 		//
 		if (offerCounterpartyValue.getValue() == null)
@@ -2556,6 +2586,8 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setPaymentTermsRemarks(null);
 
 		contract.setSignedDate(signedDateValue.getValue());
+		
+		contract.setCommissionRate(commissionRateValue.getValue());
 
 		contractService.save(contract);
 
@@ -2794,6 +2826,13 @@ public class ContractDetailMainView extends CustomComponent {
 		commissionRateLabel = new Label();
 		commissionRateLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(commissionRateLabel, 3, 6);
+		
+		Label oblReturnDate = new Label("OBL Return After NOR" + ":");
+		oblReturnDate.addStyleName("erp-control-label");
+		mainInfo.addComponent(oblReturnDate, 4, 6);
+		oblReturnDateLabel = new Label();
+		oblReturnDateLabel.addStyleName("erp-form-control");
+		mainInfo.addComponent(oblReturnDateLabel, 5, 6);
 
 		// *********************** Line 9 **************************************
 		// Payment Terms Remarks
@@ -3076,15 +3115,55 @@ public class ContractDetailMainView extends CustomComponent {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
 		}
 		
+		txt = "";
+		amendTxt = "";
 		contractSignDueDate.setValue("");
+		
 		if(contract.getContractSignDeadline()!=null){
-			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
+			txt = sdf.format(contract.getContractSignDeadline());
 		}
 		
-		commissionRateLabel.setValue(contract.getCommissionRate());
+		if (amendContract != null && amendContract.getContractSignDeadline() != null) {
+			amendTxt = sdf.format(amendContract.getContractSignDeadline());
+		} else {
+			amendTxt = "";
+		}
+		
+		contractSignDueDate.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
+		amendTxt = "";
+
+		if(contract.getCommissionRate()!=null){
+			txt = contract.getCommissionRate();
+		}
+		
+		if (amendContract != null && amendContract.getCommissionRate() != null) {
+			amendTxt = amendContract.getCommissionRate();
+		} else {
+			amendTxt = "";
+		}
+		
+		commissionRateLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
+		amendTxt = "";
+
+		if(contract.getOblReturnDate()!=null){
+			txt = contract.getOblReturnDate();
+		}
+		
+		if (amendContract != null && amendContract.getOblReturnDate() != null) {
+			amendTxt = amendContract.getOblReturnDate();
+		} else {
+			amendTxt = "";
+		}
+		
+		oblReturnDateLabel.setValue(getAmend(txt, amendTxt) + " Days");
 
 		contractType.setContentMode(ContentMode.HTML);
 		contractType.setValue(null);
+		
 		txt = "";
 		amendTxt = "";
 		if (contract.getContractTypeId() != null) {
@@ -3101,7 +3180,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				LongTermContract.setValue("Long Term Contract:");
 				if (contract.getLongTermContract() != null)
-					longTermContract.setValue(contract.getLongTermContract().getLtContractRef());
+					longTermContract.setValue(contract.getLongTermContract().getCounterpartyRef());
 			}
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());
@@ -4310,6 +4389,15 @@ public class ContractDetailMainView extends CustomComponent {
 					editPriceComponentWindow.setWidth("1500px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
+				
+				if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND ||
+					contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ||
+					contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected ||
+					contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
+					editBtn.setVisible(true);
+				}else {
+					editBtn.setVisible(false);
+				}
 
 				Button viewButton = new Button("View");
 				viewButton.addClickListener(e -> {
@@ -4476,6 +4564,15 @@ public class ContractDetailMainView extends CustomComponent {
 					editPriceComponentWindow.setWidth("1500px");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
+				
+				if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
+						editBtn.setVisible(true);
+					}else {
+						editBtn.setVisible(false);
+					}
 
 				Button editButton = new Button("View");
 				editButton.addClickListener(e -> {
@@ -4671,6 +4768,15 @@ public class ContractDetailMainView extends CustomComponent {
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
+				if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
+						editBtn.setVisible(true);
+					}else {
+						editBtn.setVisible(false);
+					}
+				
 				Button viewButton = new Button("View");
 				viewButton.addClickListener(e -> {
 					ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);

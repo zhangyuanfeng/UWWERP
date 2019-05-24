@@ -313,6 +313,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("Moisture", BigDecimal.class.getName());
 		tabsMap.put("ELEMENT_STAGE", String.class.getName());
+		tabsMap.put("COMMISSION_RATE", String.class.getName());
 		tabsMap.put("ciq_fe", BigDecimal.class.getName());
 		tabsMap.put("ciq_si", BigDecimal.class.getName());
 		tabsMap.put("ciq_al", BigDecimal.class.getName());
@@ -341,6 +342,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("SCTRREF", "资源号");
 		headerEndatas.put("GRADE", "品名");
 		headerEndatas.put("COMGROUP", "大类");
+		headerEndatas.put("COMMISSION_RATE", "COMMISSION RATE");
 		headerEndatas.put("IMPORT_QTY", "进口量");
 		headerEndatas.put("VESSEL_NAME", "船名");
 		headerEndatas.put("VESSELMOV", "船动态");
@@ -386,7 +388,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		pagedFilterTable.setContainerDataSource(container);
-		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 

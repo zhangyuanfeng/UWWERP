@@ -207,7 +207,9 @@ public class Contract implements Serializable, BaseEntity {
 	
 	@Column(name = "commission_rate")
 	private String commissionRate;
-
+	
+	@Column(name = "obl_return_date")
+	private String oblReturnDate;
 
 	@Column(name = "contract_sign_deadline")
 	private Date contractSignDeadline;
@@ -632,6 +634,16 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setContractSignDeadline(Date contractSignDeadline) {
 		this.contractSignDeadline = contractSignDeadline;
+	}
+
+	
+	
+	public String getOblReturnDate() {
+		return oblReturnDate;
+	}
+
+	public void setOblReturnDate(String oblReturnDate) {
+		this.oblReturnDate = oblReturnDate;
 	}
 
 	@Override

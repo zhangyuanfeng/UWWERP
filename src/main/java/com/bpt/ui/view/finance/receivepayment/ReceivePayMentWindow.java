@@ -487,6 +487,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		contractPayment.setLc(lc);
 
 		contractPayment.setPaymentTerm((Item) modeBox.getValue());
+		contractPayment.setFinacePaymentTerm((Item) modeBox.getValue());
 		if (contractIdBox.getValue() != null)
 			contractPayment.setContractId(((Contract) contractIdBox.getValue()).getId());
 		contractPayment.setPaymentParty(paymentParty.getValue());

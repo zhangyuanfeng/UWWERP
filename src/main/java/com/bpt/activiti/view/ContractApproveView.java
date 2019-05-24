@@ -114,6 +114,9 @@ public class ContractApproveView extends CustomComponent {
 	private Label contractSignDueDate;
 	private Contract contract;
 	private Label updateBy;
+	
+	private Label oblReturnDateLabel;
+	
 	// Amend的合同
 	private ContractAmend amendContract;
 
@@ -412,7 +415,14 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 6);
 		paymentTermsRemarksLabel = new Label();
 		paymentTermsRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 6, 5, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 1, 6, 3, 6);
+		
+		Label oblReturnDate = new Label("OBL Return After NOR" + ":");
+		oblReturnDate.addStyleName("erp-control-label");
+		mainInfo.addComponent(oblReturnDate, 4, 6);
+		oblReturnDateLabel = new Label();
+		oblReturnDateLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(oblReturnDateLabel, 5, 6);
 
 		// *********************** Line 9 **************************************
 		// Strategy
@@ -804,6 +814,23 @@ public class ContractApproveView extends CustomComponent {
 		}
 		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt) + " Days");
 
+		oblReturnDateLabel.setContentMode(ContentMode.HTML);
+		oblReturnDateLabel.setValue(null);
+		txt = "";
+		amendTxt = "";
+
+		if(contract.getOblReturnDate()!=null){
+			txt = contract.getOblReturnDate();
+		}
+		
+		if (amendContract != null && amendContract.getOblReturnDate() != null) {
+			amendTxt = amendContract.getOblReturnDate();
+		} else {
+			amendTxt = "";
+		}
+		
+		oblReturnDateLabel.setValue(getAmend(txt, amendTxt) + " Days");
+		
 		txt = "";
 		amendTxt = "";
 		trader.setValue(null);

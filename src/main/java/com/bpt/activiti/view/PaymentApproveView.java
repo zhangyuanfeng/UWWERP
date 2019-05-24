@@ -330,7 +330,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		attachmentTable = new Table();
 		attachmentTable.addStyleName("erp-table erp-table-striped");
 		attachmentTable.setWidth("100%");
-		attachmentTable.setPageLength(3);
+		attachmentTable.setPageLength(6);
 		attachmentTable.setCaption(StringConstants.Payment_attachments);
 
 		// 配置文件列表

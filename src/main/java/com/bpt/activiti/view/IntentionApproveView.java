@@ -113,6 +113,10 @@ public class IntentionApproveView extends CustomComponent {
 	private HorizontalLayout commodityLayout;
 	private GridLayout infoGrid;
 	private VerticalLayout fileLayout;
+	
+	private Label contractTypeLabel;
+	private Label LongTermContract;
+	private Label longtermContractLabel;
 
 	// 2017-02-15 BE-40
 	private ContractShipmentEventService contractShipmentEventService;
@@ -203,7 +207,7 @@ public class IntentionApproveView extends CustomComponent {
 		mainLayout.addComponent(infoPanel);
 
 		// gridview
-		infoGrid = new GridLayout(6, 4);
+		infoGrid = new GridLayout(6, 5);
 		infoGrid.addStyleName("erp-form-view");
 		infoGrid.setSizeUndefined();
 		// infoGrid.setSpacing(true);
@@ -228,212 +232,6 @@ public class IntentionApproveView extends CustomComponent {
 
 	}
 
-	// 编辑意向主项界面的创建
-	public void editInfo() {
-		infoGrid.removeAllComponents();
-		infoGrid.removeStyleName("erp-form-view");
-		infoGrid.setSpacing(true);
-		infoGrid.removeStyleName("erp-form-view");
-		infoGrid.addStyleName("erp-form");
-
-		// 意向号
-		Label ContractReference = new Label(StringConstants.OFFER_REF);
-		ContractReference.addStyleName("erp-control-label");
-		infoGrid.addComponent(ContractReference, 0, 0);
-		intentionRef = new TextField();
-		intentionRef.setEnabled(false);
-		intentionRef.addStyleName("erp-form-control");
-		infoGrid.addComponent(intentionRef, 1, 0);
-
-		// 合同角色
-		Label roleLabel = new Label(StringConstants.BUY_SELL);
-		roleLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(roleLabel, 2, 0);
-		roleValueBox = new OptionGroup();
-		roleValueBox.addStyleName("erp-radio");
-		roleValueBox.setRequired(true);
-		roleValueBox.setRequiredError("Buy/Sell can not be null.");
-		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
-		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
-		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
-		roleValueContainer.addAll(roleValueList);
-		roleValueBox.setContainerDataSource(roleValueContainer);
-		roleValueBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValueBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(roleValueBox, 3, 0);
-
-		// Status
-		Label status = new Label(StringConstants.STATUS);
-		status.addStyleName("erp-control-label");
-		infoGrid.addComponent(status, 4, 0);
-		statusValue = new TextField();
-		statusValue.addStyleName("erp-form-control");
-		statusValue.setEnabled(false);
-		infoGrid.addComponent(statusValueLabel, 5, 0);
-
-		// Counterparty
-		Label counterpartyLabel = new Label(StringConstants.OFFER_COUNTERY_PARTY);
-		counterpartyLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(counterpartyLabel, 0, 1);
-		counterpartyBox = new ComboBox();
-		counterpartyBox.addStyleName("erp-form-control");
-		counterpartyBox.setRequired(true);
-		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
-		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
-		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		counterpartyBox.setItemCaptionPropertyId("companyCode");
-		infoGrid.addComponent(counterpartyBox, 1, 1);
-
-		// Trader
-		Label traderLabel = new Label(StringConstants.Trader);
-		traderLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(traderLabel, 2, 1);
-		traderBox = new ComboBox();
-		traderBox.addStyleName("erp-form-control");
-		traderBox.setRequired(true);
-		traderBox.setRequiredError("Trader can not be null.");
-		List<User> TraderValueList = userService.findTrader();
-		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
-		TraderValueContainer.addAll(TraderValueList);
-		traderBox.setContainerDataSource(TraderValueContainer);
-		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		traderBox.setItemCaptionPropertyId("userid");
-		infoGrid.addComponent(traderBox, 3, 1);
-
-		// Cost Center
-		Label costCenter = new Label(StringConstants.Int_BU);
-		costCenter.addStyleName("erp-control-label");
-		infoGrid.addComponent(costCenter, 4, 1);
-		costCenterBox = new ComboBox();
-		costCenterBox.addStyleName("erp-form-control");
-		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Int. BU can not be null.");
-		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		costCenterBox.setContainerDataSource(TeamContainer);
-		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		infoGrid.addComponent(costCenterBox, 5, 1);
-
-		traderBox.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-				// costCenterBox.setRequired(false);
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teamList);
-
-				// 设置标题
-				for (CompanyTeam team : teamList) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					costCenterBox.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-
-				// costCenterBox.setRequired(true);
-			}
-		});
-
-		// Offer Type
-		Label offerTypeLabel = new Label(StringConstants.Offer_Type);
-		offerTypeLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerTypeLabel, 0, 2);
-		offerTypeBox = new ComboBox();
-		offerTypeBox.addStyleName("erp-form-control");
-		offerTypeBox.setRequired(true);
-		offerTypeBox.setRequiredError("Offer Type can not be null.");
-		List<Item> OofferTypeList = itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
-		BeanItemContainer<Item> offerTypeContainer = new BeanItemContainer<Item>(Item.class);
-		offerTypeContainer.addAll(OofferTypeList);
-		offerTypeBox.setContainerDataSource(offerTypeContainer);
-		offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerTypeBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(offerTypeBox, 1, 2);
-
-		// Offer Date
-		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
-		offerDateLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerDateLabel, 2, 2);
-		offerDateDateField = new DateField();
-		offerDateDateField.addStyleName("erp-form-control");
-		offerDateDateField.setRequired(true);
-		offerDateDateField.setRequiredError("Offer Date can not be null.");
-		infoGrid.addComponent(offerDateDateField, 3, 2);
-
-		// Operation User
-		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
-		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 4, 2);
-		operationUserBox = new ComboBox();
-		operationUserBox.addStyleName("erp-form-control");
-		operationUserBox.setRequired(true);
-		operationUserBox.setRequiredError("Operation User can not be null.");
-		List<User> OperationUserValueList = userService.findAll();
-		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
-		OperationUserValueContainer.addAll(OperationUserValueList);
-		operationUserBox.setContainerDataSource(OperationUserValueContainer);
-		operationUserBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		operationUserBox.setItemCaptionPropertyId("userid");
-		infoGrid.addComponent(operationUserBox, 5, 2);
-
-		// Payment Type
-		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
-		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 0, 3);
-		paymentTermBox = new ComboBox();
-		paymentTermBox.addStyleName("erp-form-control");
-		List<Item> paymentTermList = itemService.findAll();
-		BeanItemContainer<Item> paymentTermContainer = new BeanItemContainer<Item>(Item.class);
-		paymentTermContainer.addAll(paymentTermList);
-		paymentTermBox.setContainerDataSource(paymentTermContainer);
-		paymentTermBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		paymentTermBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(paymentTermBox, 1, 3);
-
-		// Broker
-		Label brokerLabel = new Label(StringConstants.Broker);
-		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 2, 3);
-		brokerBox = new ComboBox();
-		brokerBox.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
-		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
-		BrokerValueContainer.addAll(BrokerValueList);
-		brokerBox.setContainerDataSource(BrokerValueContainer);
-		brokerBox.setItemCaptionPropertyId("companyCode");
-		infoGrid.addComponent(brokerBox, 3, 3);
-
-		traderBox.addValueChangeListener(e -> {
-			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
-				operationUserBox.setValue((User) traderBox.getValue());
-			}
-		});
-		
-		Label commissionRateLabel = new Label(StringConstants.commission_rate);
-		commissionRateLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(commissionRateLabel, 4, 3);
-		commissionRateValueLabel = new Label();
-		commissionRateValueLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(commissionRateValueLabel, 5, 3);
-		
-		Label contractSignDueDateLabel = new Label(StringConstants.CONTRACT_DEADLINE + ":");
-		contractSignDueDateLabel.addStyleName("erp-control-label");
-		contractSignDueDateLabel.setSizeFull();
-		contractSignDueDate = new Label();
-		contractSignDueDate.addStyleName("erp-form-control");
-
-	}
 
 	// 显示主项信息界面对应编辑按钮的创建
 	public void buildBtn() {
@@ -632,71 +430,20 @@ public class IntentionApproveView extends CustomComponent {
 		contractSignDueDate.addStyleName("erp-form-control");
 		infoGrid.addComponent(contractSignDueDateLabel, 4, 3);	
 		infoGrid.addComponent(contractSignDueDate, 5, 3);	
-	}
-
-	public void refreshData() {
-		intentionRefLabel.setValue(contract.getContractId());
-		if (contract.getRoleId() != null) {
-			roleLLabel.setValue(contract.getRoleId().getName());
-		} else {
-			roleLLabel.setValue("");
-		}
-
-		if (contract.getStatusId() != null)
-			statusValueLabel.setValue(contract.getStatusId().getStatusName());
-		else
-			statusValueLabel.setValue("");
-
-		if (contract.getOfferCounterparty() != null)
-			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
-		else
-			counterpartyLLabel.setValue("");
-
-		if (contract.getCostCenter() != null)
-			costCenterLabel.setValue(contract.getCostCenter().getName());
-		else
-			costCenterLabel.setValue("");
-
-		if (contract.getTraderId() != null)
-			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
-		else
-			traderLLabel.setValue("");
-
-		if (contract.getOfferType() != null)
-			offerTypeLLabel.setValue(contract.getOfferType().getName());
-		else
-			offerTypeLLabel.setValue("");
-
-		if (contract.getOfferDate() != null) {
-			SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-			offerDateLLabel.setValue(formater.format(contract.getOfferDate()));
-
-		} else {
-
-			offerDateLLabel.setValue("");
-		}
-		if (contract.getOperationUserId() != null)
-
-			operationUserLLabel.setValue(
-					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
-		else
-			operationUserLLabel.setValue("");
-
-		if (contract.getPaymentTermId() != null)
-			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
-		else
-			paymentTermLLabel.setValue("");
-
-		if (contract.getBroker() != null)
-			brokerLLabel.setValue(contract.getBroker().getCompanyName());
-		else
-			brokerLLabel.setValue("");
 		
-		if(contract.getCommissionRate()!=null)
-			commissionRateValueLabel.setValue(contract.getCommissionRate());
-		else
-			commissionRateValueLabel.setValue("");
-
+		Label contractType = new Label(StringConstants.Offer_Type);
+		contractType.addStyleName("erp-control-label");
+		infoGrid.addComponent(contractType, 0, 4);
+		contractTypeLabel = new Label();
+		contractTypeLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(contractTypeLabel, 1, 4);
+		
+		LongTermContract = new Label("Long Term Contract:");
+		LongTermContract.addStyleName("erp-control-label");
+		infoGrid.addComponent(LongTermContract, 2, 4);
+		longtermContractLabel = new Label();
+		longtermContractLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(longtermContractLabel, 3, 4);
 	}
 
 	public void initDate(Contract contract) {
@@ -775,6 +522,26 @@ public class IntentionApproveView extends CustomComponent {
 			contractSignDueDate.setValue(sdf.format(contract.getContractSignDeadline()));
 		}
 		
+		if(contract.getContractTypeId()!=null) {
+			String txt = contract.getContractTypeId().getName();
+			contractTypeLabel.setValue(txt);
+
+			if (txt.startsWith("LTC")) {
+				LongTermContract.setValue("Long Term Contract:");
+				LongTermContract.setVisible(true);
+				longtermContractLabel.setVisible(true);
+				if (contract.getLongTermContract() != null) {
+					longtermContractLabel.setValue(contract.getLongTermContract().getCounterpartyRef());
+				}
+			}else {
+				LongTermContract.setVisible(false);
+				longtermContractLabel.setVisible(false);
+			}
+		}else {
+			contractTypeLabel.setValue("");
+			LongTermContract.setVisible(false);
+			longtermContractLabel.setVisible(false);
+		}
 
 		CommodityInfo();
 

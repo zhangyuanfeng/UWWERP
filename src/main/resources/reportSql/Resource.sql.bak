@@ -95,7 +95,7 @@ END AS 'SELL_Laycan_Date',
 	ur.userid as 'import_ops',trader.userid as 'trader',contractresource.buyback,usd.rate as changeRate, fd.fd as vessel_diff, case when rmbSell.avg is not null then rmbSell.avg else case when cpidTocsid.ci is not null then '0' end end  AS RMBSell
 FROM
 	contractresource
-LEFT JOIN (select contractresource_id,round(avg(unit_price),2) as fd from contract_cost where cost_type = 288 and cost_status != 131 and unit_price is not null GROUP BY contractresource_id) fd ON fd.contractresource_id = contractresource.id
+LEFT JOIN (select contractresource_id,round(avg(unit_price*CASE WHEN contract_cost.payment_role = 191 THEN 1 ELSE -1 END),2) as fd from contract_cost where cost_type = 288 and cost_status != 131 and unit_price is not null GROUP BY contractresource_id) fd ON fd.contractresource_id = contractresource.id
 LEFT JOIN (select max(middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
 INNER JOIN (
 	SELECT

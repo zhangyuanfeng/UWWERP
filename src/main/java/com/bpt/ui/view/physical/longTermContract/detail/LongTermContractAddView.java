@@ -225,6 +225,8 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		Label counterpartyRefLabel = new Label(StringConstants.COUNTERPARY_REF);
 		counterpartyRefLabel.addStyleName("erp-form-label");
 		counterpartyRefTxt = new TextField();
+		counterpartyRefTxt.setRequired(true);
+		counterpartyRefTxt.setRequiredError("CounterParty Ref can not be null");
 		counterpartyRefTxt.addStyleName("erp-form-control");
 
 		// 交易员
