@@ -396,12 +396,16 @@ public class ItemConstants {
 	public static final int ITEM_Load_Port_Nor_date = 199;
 
 	public static final int ITEM_Discharge_Port_Nor_date = 201;
+	
+	public static final int ITEM_Settlement_date = 542;
 	//Singapore ETA
 	public static final int ITEM_SINGAPORE_ETA = 313;
 
 	public static final int ITEM_BL_date = 200;
 
 	public static final int ITEM_Discharge_Port_Nor = 211;
+	
+	public static final int ITEM_Settlement_event_date = 543;
 
 	public static final int ITEM_Load_Port_Nor = 206;
 

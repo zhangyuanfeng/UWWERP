@@ -951,7 +951,17 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 							resourceComponentService.save(component);
 						}
 					}
-
+				}
+				if (bill.getLoadingPort().getId().intValue()!= oldBill.getLoadingPort().getId().intValue()) {
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
+					for (ResourceComponent component : componentList) {
+						String oldName = component.getComponentValueStage();
+						if (oldName.indexOf("|Load|") > 0) {
+							String newName = oldName.replace(oldBill.getLoadingPort().getName(), bill.getLoadingPort().getName());
+							component.setComponentValueStage(newName);
+							resourceComponentService.save(component);
+						}
+					}
 				}
 			}
 
@@ -970,6 +980,19 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
 			
 			for(Ladingbill childBL:childBLList) {
+								
+				if (bill.getLoadingPort().getId().intValue()!= childBL.getLoadingPort().getId().intValue()) {
+					List<ResourceComponent> componentList = resourceComponentService.findByBl(childBL);
+					for (ResourceComponent component : componentList) {
+						String oldName = component.getComponentValueStage();
+						if (oldName.indexOf("|Load|") > 0) {
+							String newName = oldName.replace(childBL.getLoadingPort().getName(), bill.getLoadingPort().getName());
+							component.setComponentValueStage(newName);
+							resourceComponentService.save(component);
+						}
+					}
+				}
+				
 				//同步进口提单装卸港到出口
 				childBL.setLoadingPort(bill.getLoadingPort());
 				childBL.setDischargePort(bill.getDischargePort());

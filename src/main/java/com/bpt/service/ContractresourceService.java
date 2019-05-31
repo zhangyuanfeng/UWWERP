@@ -1156,6 +1156,16 @@ public class ContractresourceService {
 			return null;
 		}
 
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Settlement_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractResourcePrice().getContractResource(), 
+					itemService.findById(ItemConstants.ITEM_Settlement_event_date));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
+			}
+		}
+		
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(),
@@ -1211,6 +1221,17 @@ public class ContractresourceService {
 		if (elementData.getReferenceEventId() == null) {
 			return null;
 		}
+		
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Settlement_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractResourcePrice().getContractResource(), 
+					itemService.findById(ItemConstants.ITEM_Settlement_event_date));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
+			}
+		}
+			
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(),
@@ -1906,6 +1927,17 @@ public class ContractresourceService {
 		if(elementData.getContractResourcePrice()==null){
 			return null;
 		}
+		
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Settlement_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractResourcePrice().getContractResource(), 
+					itemService.findById(ItemConstants.ITEM_Settlement_event_date));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
+			}
+		}
+			
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(),

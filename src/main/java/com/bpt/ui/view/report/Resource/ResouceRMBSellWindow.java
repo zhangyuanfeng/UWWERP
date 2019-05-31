@@ -62,7 +62,7 @@ public class ResouceRMBSellWindow extends Window{
 		
 		// 垂直布局放在Panel中
 		VerticalLayout main = new VerticalLayout();
-		main.setWidth("800px");
+		main.setWidth("1200px");
 		
 		panel.setContent(main);
 		
@@ -89,7 +89,7 @@ public class ResouceRMBSellWindow extends Window{
 		
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(5);
+		table.setPageLength(10);
 		table.setWidth("100%");
 		
 		saleRecordContainer = new BeanItemContainer<ReportComment>(ReportComment.class);

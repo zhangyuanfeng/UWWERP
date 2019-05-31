@@ -152,7 +152,11 @@ public class ViewPriceComponentQPWindow extends Window {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
 				if(elementData.getReferenceEventId()!=null){
-					return new Label(getEventDate(elementData).toString());
+					if(getEventDate(elementData)!=null) {
+						return new Label(getEventDate(elementData).toString());
+					}else {
+						return new Label();
+					}
 				}else{
 					return new Label();
 				}
@@ -517,6 +521,17 @@ public class ViewPriceComponentQPWindow extends Window {
 		Date LabelValue = new Date();
 		
 		if(elementData.getReferenceEventId()!=null) {
+			
+			if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Settlement_date) {
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractResourcePrice().getContractResource(), 
+						itemService.findById(ItemConstants.ITEM_Settlement_event_date));
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else{
+					LabelValue = null;
+				}
+			}
+			
 			if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 							elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));

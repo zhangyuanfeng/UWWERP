@@ -438,9 +438,10 @@ public class DisportDeclarationCard extends CustomComponent {
 			blDDMappingService.delete(blDDMappingList);
 		}
 		
-		resourceComponentService.deleteByDisportDeclaration(disportDeclaration);
-		
-		disportDeclarationService.delete(disportDeclaration);
+		if(disportDeclaration.getId()!=null) {
+			resourceComponentService.deleteByDisportDeclaration(disportDeclaration);
+			disportDeclarationService.delete(disportDeclaration);
+		}
 		
 		DDRefresh.refreshCards(this);		
 	}

@@ -1027,7 +1027,7 @@ public class AddContractEventWindow extends Window {
 							}
 							
 							// 处理指标值，如果结算事件不存在指标值就新增							
-							if (resourceComponentService.findByContractresourceAndEvent(contractresource, carEvent)
+							if (resourceComponentService.findByContractresourceAndEvent(contractresource.getCounterpartyResource(), carEvent)
 									.size() == 0) {
 								List<ResourceComponent> resourceComponentList = getActualResultsParameter(
 										contractresource.getCounterpartyResource(), carEvent);								
@@ -1377,6 +1377,7 @@ public class AddContractEventWindow extends Window {
 		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getId());
 		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_DISPORT_DECLARATION.getId());
 		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_LOADING_QUANTITY.getId());
+		singleSet.add(ItemEnum.getInstance().CONTRACT_EVENT_SETTLEMENT_DATE.getId());
 
 		ItemGroup eventTypeGroup = itemGroupService.findByName(ItemGroupConst.Contract_Event);
 		eventTypeList = itemService.findByItemGroup(eventTypeGroup);

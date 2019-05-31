@@ -523,7 +523,7 @@ public class ApproveFile {
 			incoterms = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
 		}
 
-		if (!StringUtils.isTrimEmpty(incoterms)) {
+		if (!StringUtils.isTrimEmpty(incoterms)&&BL!=null&&BL.getDischargePort()!=null) {
 			switch (incoterms) {
 			case "FOB":
 				break;
