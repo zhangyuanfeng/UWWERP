@@ -25,7 +25,7 @@ public class LCSearchService {
 				+ " lc.create_time AS createTime, case when lc.imported = 'Import' then cp.company_code else cpa.company_code end as beneficiary, cpa.company_code AS applicant, "
 				+ " lc.imported ,st.`name` AS statusName,st.id AS statusId,ib.company_code AS issuingBank,"
 				+ " lc.lc_amount AS lcAmount,lc.settled_amt AS lcSettled,cy.`name` AS lcCurrency,"
-				+ "ty.`name` AS lcType,lc.expiry_date AS expiryDate,us.userid  AS operator FROM letterofcredit lc"
+				+ "ty.`name` AS lcType,lc.actual_lc_expiry_date AS expiryDate,us.userid  AS operator FROM letterofcredit lc"
 				+ " LEFT JOIN (SELECT lrm.lc_id,GROUP_CONCAT("
 				+ "case ctr.role_id when 1 THEN cr.resource_ref  else cont.resource_ref END separator '/')  AS resource_ref"
 				+ " FROM lc_resource_mapping lrm " + " LEFT JOIN contractresource cr  ON lrm.resource_id = cr.id "

@@ -234,6 +234,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 								resourceComponent.setContractresource(contractResourcePrice.getContractResource());
 								resourceComponent.setPriceComponent(priceIndexWMT);
 								resourceComponent.setValue(bLDDMapping.getAmount());
+								resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+								resourceComponent.setBl(ladingbill);
 								get = true;
 								break;
 							}
@@ -248,6 +250,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 									resourceComponent.setContractresource(contractResourcePrice.getContractResource());
 									resourceComponent.setPriceComponent(priceIndexWMT);
 									resourceComponent.setValue(bLDDMapping.getAmount());
+									resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+									resourceComponent.setBl(ladingbill);
 									get = true;
 									break;
 								}

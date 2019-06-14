@@ -33,6 +33,7 @@ import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -239,7 +240,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		tableExport = context.getBean(TableExport.class);
 		tableExport.initData("LC Report", table);
 
-		CustFileDownloader xlsxDownloader = new CustFileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LC_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		table.addValueChangeListener(e -> {

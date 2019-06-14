@@ -63,6 +63,7 @@ public class BrowseVesselMovementView extends Window {
 	public BrowseVesselMovementView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		ftpService = context.getBean(FtpService.class);
 		initUI();
 
 	}
@@ -269,27 +270,24 @@ public class BrowseVesselMovementView extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// Download Button
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				downloadButton.addClickListener(e -> {
-					String oldname = contractEventFile.getFileName();
-					String newName = contractEventFile.getFileLocation();
-
-					StreamSource streamSource = new StreamSource() {
-
-						@Override
-						public InputStream getStream() {
-							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-							try {
-								ftpService.retrieveFile("EventFile", newName, outputStream);
-								return new ByteArrayInputStream(outputStream.toByteArray());
-							} catch (Exception e) {
-								NotificationUtil.error(e.getMessage());
-								return null;
-							}							
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				StreamSource streamSource = new StreamSource() {
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						} catch (Exception e) {
+							NotificationUtil.error(e.getMessage());
+							return null;
 						}
-					};
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
-					fileDownloader.extend(downloadButton);
-				});
+
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
+				fileDownloader.extend(downloadButton);
 				operationLayout.addComponents(downloadButton);
 
 				if (contractEventFile.getFileName().endsWith(".eml")) {

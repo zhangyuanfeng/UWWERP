@@ -1521,6 +1521,8 @@ public class ContractPriceCenterView extends CustomComponent {
 						resourceComponent.setContractresource(resourceItem);
 						resourceComponent.setPriceComponent(priceIndex);
 						resourceComponent.setValue(bLDDMapping.getAmount());
+						resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+						resourceComponent.setBl(ladingbill);
 						get = true;
 						break;
 					}
@@ -1536,6 +1538,8 @@ public class ContractPriceCenterView extends CustomComponent {
 							resourceComponent.setContractresource(resourceItem);
 							resourceComponent.setPriceComponent(priceIndex);
 							resourceComponent.setValue(bLDDMapping.getAmount());
+							resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							resourceComponent.setBl(ladingbill);
 							get = true;
 							break;
 						}

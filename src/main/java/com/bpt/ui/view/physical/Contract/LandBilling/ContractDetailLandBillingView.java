@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.LandBilling;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -27,6 +28,8 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.ui.view.physical.Contract.LC.UpdateLCPresent;
+import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -274,12 +277,15 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 							operationLayout.addComponent(DADPBtn);
 							DADPBtn.setStyleName("link");
 							DADPBtn.addClickListener(e -> {
-								BLPool newblpool = new BLPool();
-								newblpool.setLadingbill(importBL);
-								newblpool.setOperator(getCurrentUser());
-								newblpool.setStatus(ItemEnum.getInstance().BL_DA.getItem());
-								blPoolService.save(newblpool);
-								refresh(contract);
+								
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL);
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
+								
 							});
 							
 							Button LCBtn = new Button("LC");
@@ -290,6 +296,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 								newblpool.setLadingbill(importBL);
 								newblpool.setOperator(getCurrentUser());
 								newblpool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
+								newblpool.setCreateDate(new Date());
 								blPoolService.save(newblpool);
 								refresh(contract);
 							});

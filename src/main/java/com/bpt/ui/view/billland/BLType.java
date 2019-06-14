@@ -2,11 +2,12 @@ package com.bpt.ui.view.billland;
 
 import com.bpt.ui.view.finance.blpool.BLPoolView;
 import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLView;
+import com.bpt.ui.view.physical.Contract.returnbl.ReturnedBLView;
 
 public enum BLType {
 	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool"),
-	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book");
-	
+	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book"),
+	RETURNED_BL_VIEW("OBL Returned", ReturnedBLView.RETURNED_BL_VIEW, "OBL Returned Book");
 	/**
 	 * 模块
 	 */

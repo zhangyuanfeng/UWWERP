@@ -11,12 +11,14 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.BLPool;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLPoolService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
@@ -44,6 +46,8 @@ public class ReturnBLWindow extends Window {
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private BLPoolService bLPoolService;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -77,6 +81,7 @@ public class ReturnBLWindow extends Window {
 		templeTable.setContainerDataSource(ladingbillContainer);
 
 		templeTable.setColumnHeader("blRef", StringConstants.BL_NO);
+		templeTable.setColumnHeader("dhlNo", StringConstants.DHL_NO);
 		templeTable.setColumnHeader("weight", StringConstants.BL_Qty);
 		templeTable.setColumnHeader("action", StringConstants.ACTION);
 
@@ -87,6 +92,21 @@ public class ReturnBLWindow extends Window {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLDDMapping bLDDMapping = (BLDDMapping) itemId;
 				return new Label(bLDDMapping.getBl().getBlRef());
+			}
+		});
+		
+		// DHL NO
+		templeTable.addGeneratedColumn("dhlNo", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLDDMapping bLDDMapping = (BLDDMapping) itemId;
+				BLPool blpool = bLPoolService.findByLadingbill(bLDDMapping.getBl());
+				if(blpool !=null) {
+					return new Label(blpool.getDhlNo());
+				}else {
+					return new Label("");
+				}
 			}
 		});
 
@@ -136,7 +156,7 @@ public class ReturnBLWindow extends Window {
 			}
 		});
 
-		templeTable.setVisibleColumns("blRef", "weight", "action");
+		templeTable.setVisibleColumns("blRef","dhlNo", "weight", "action");
 		return templeTable;
 	}
 

@@ -406,7 +406,7 @@ public class AddContractEventWindow extends Window {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-
+				
 				StreamSource streamSource = new StreamSource() {
 
 					@Override

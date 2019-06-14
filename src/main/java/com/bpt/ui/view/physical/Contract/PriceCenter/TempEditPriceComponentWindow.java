@@ -158,6 +158,9 @@ public class TempEditPriceComponentWindow extends Window {
 				textField.addValueChangeListener(e -> {
 					resourcePriceQp.setPrecisionValue(Integer.parseInt(textField.getValue()));
 				});
+				
+				textField.setEnabled(false);
+				
 				return textField;
 			}
 		});
@@ -185,6 +188,8 @@ public class TempEditPriceComponentWindow extends Window {
 					periodTypeValue.setEnabled(false);
 				}
 
+				periodTypeValue.setEnabled(false);
+				
 				periodTypeValue.addValueChangeListener(e -> {
 					resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
 					resourcePriceQp.setReferenceEventId(null);
@@ -230,6 +235,9 @@ public class TempEditPriceComponentWindow extends Window {
 				} else {
 					referenceEventValue.setEnabled(false);
 				}
+				
+				referenceEventValue.setEnabled(false);
+				
 				return referenceEventValue;
 			}
 		});
@@ -260,6 +268,9 @@ public class TempEditPriceComponentWindow extends Window {
 				textField.addValueChangeListener(e -> {
 					resourcePriceQp.setDayBefore(Integer.parseInt(textField.getValue()));
 				});
+				
+				textField.setEnabled(false);
+				
 				return textField;
 			}
 		});
@@ -289,6 +300,9 @@ public class TempEditPriceComponentWindow extends Window {
 				textField.addValueChangeListener(e -> {
 					resourcePriceQp.setDayAfter(Integer.parseInt(textField.getValue()));
 				});
+				
+				textField.setEnabled(false);
+				
 				return textField;
 			}
 		});
@@ -316,6 +330,9 @@ public class TempEditPriceComponentWindow extends Window {
 				dateField.addValueChangeListener(e -> {
 					resourcePriceQp.setStartDay(dateField.getValue());
 				});
+				
+				dateField.setEnabled(false);
+				
 				return dateField;
 			}
 		});
@@ -343,6 +360,9 @@ public class TempEditPriceComponentWindow extends Window {
 				dateField.addValueChangeListener(e -> {
 					resourcePriceQp.setEndDay(dateField.getValue());
 				});
+				
+				dateField.setEnabled(false);
+				
 				return dateField;
 			}
 		});

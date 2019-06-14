@@ -59,6 +59,7 @@ public class BLTransferService {
 		for (BLTransferMapping bLTransferMapping : bLTransferMappings) {
 			BLPool bLPool = bLPoolService.findByLadingbill(bLTransferMapping.getLadingBillId());
 			if(bLPool!=null){
+				bLPool.setDhlNo(bLTransfer.getDhlNo());
 				bLPool.setStatus(bLPoolStatus);
 				bLPoolService.save(bLPool);
 			}

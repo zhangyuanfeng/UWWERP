@@ -78,7 +78,7 @@ public class PhysicalView extends CustomComponent implements BaseView {
 				PhysicalType.CONFIRMPAYMENT_VIEW, PhysicalType.NOTICEDEBET_VIEW, PhysicalType.INVOICE_VIEW, 
 				PhysicalType.VESSEL_MOVEMENT_VIEW);
 		// BL Traffic
-		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW, PhysicalType.RETURN_BL_VIEW);
+		buildModuleGroup("BL Traffic", PhysicalType.CONTRACT_BL_POOL_VIEW, PhysicalType.RETURN_BL_VIEW,PhysicalType.RETURNED_BL_VIEW);
 	}
 
 	private User getCurrentUser() {

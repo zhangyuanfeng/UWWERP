@@ -13,6 +13,7 @@ import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
 import com.bpt.ui.view.physical.Contract.notPreInsured.NotPreInsuredContractView;
 import com.bpt.ui.view.physical.Contract.resource.ResourceNotFinalInvoiceView;
 import com.bpt.ui.view.physical.Contract.returnbl.ReturnBLView;
+import com.bpt.ui.view.physical.Contract.returnbl.ReturnedBLView;
 import com.bpt.ui.view.physical.Contract.unsigned.UnsignedContractView;
 import com.bpt.ui.view.physical.Contract.vesselMovement.ResourceVesselMovementView;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
@@ -48,6 +49,7 @@ public enum PhysicalType {
 	NOTICEOFARRIVAL_VIEW("NoticeArrival", NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival"),
 	CONTRACT_BL_POOL_VIEW("Contract BL Pool", ContractBLPoolView.CONTRACT_BL_POLL_VIEW, "Contract BL Pool"),
 	RETURN_BL_VIEW("OBL Return", ReturnBLView.RETURN_BL_VIEW, "OBL Return Book"),
+	RETURNED_BL_VIEW("OBL Returned", ReturnedBLView.RETURNED_BL_VIEW, "OBL Returned Book"),
 	//PARAMETER_VIEW("Parameter", ParameterView.PARAMETER_VIEW, "Parameter Book"),
 	UNSIGNED_CONTRACT_VIEW("Un-Sign Contract", UnsignedContractView.UNSIGNED_CONTRACT_VIEW, "Un-Sign Contract Book"),
 	NEEDING_LC_CONTRACT_VIEW("Contract Needing  the LC", NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW, "Contract Needing the LC Book"),

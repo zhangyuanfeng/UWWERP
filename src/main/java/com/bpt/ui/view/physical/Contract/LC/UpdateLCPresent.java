@@ -8,10 +8,19 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.BLPool;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLPoolService;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
@@ -29,6 +38,14 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class UpdateLCPresent extends Window{
 
 	private LCService lcService;
+	
+	private LCResourceService lcResourceService;
+	
+	private BLResourceMappingService bLResourceMappingService;
+	
+	private BLMappingService blMappingService;
+	
+	private BLPoolService blPoolService;
 	
 	private ApplicationContext context;
 	
@@ -56,6 +73,14 @@ public class UpdateLCPresent extends Window{
 		
 		lcService = context.getBean(LCService.class);
 		
+		lcResourceService = context.getBean(LCResourceService.class);
+		
+		blMappingService = context.getBean(BLMappingService.class);
+		
+		blPoolService = context.getBean(BLPoolService.class);
+		
+		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
+				
 		setCaption(StringConstants.Browse_view);
 		setModal(true);
 		setWidth("600px");
@@ -143,6 +168,38 @@ public class UpdateLCPresent extends Window{
 			
 			lc.setPresentationStage(presentationStageValue.getValue());
 			lc.setDhlNo(dhlValue.getValue());
+			
+			if(dhlValue.getValue()!=null) {
+				List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+				for(LcResourceMapping lcMapping:lcResourceMappingList) {
+					Contractresource resource = lcMapping.getResource();
+					List<Ladingbill> blList = bLResourceMappingService.findBLByResource(resource);
+					for(Ladingbill cbill:blList) {
+						Ladingbill pbill = blMappingService.findParentByChildBL(cbill);
+						if(pbill!=null) {
+							BLPool blPool = blPoolService.findByLadingbill(pbill);
+							if(blPool!=null) {
+								String dhlNo = blPool.getDhlNo();
+								if(dhlNo!=null && dhlNo.equalsIgnoreCase(dhlValue.getValue())) {
+									continue;
+								}else {
+									blPool.setDhlNo(dhlValue.getValue());
+									blPoolService.save(blPool);
+								}
+							}else {
+								blPool = new BLPool();
+								blPool.setLadingbill(pbill);
+								blPool.setOperator(getCurrentUser());
+								blPool.setCreateDate(new Date());
+								blPool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
+								blPool.setDhlNo(dhlValue.getValue());
+								blPoolService.save(blPool);
+							}
+						}
+					}
+				}
+			}
+			
 			lc.setPresentationComment(presentationCommentValue.getValue());
 			if(presentationDate.getValue()!=null){
 				lc.setPresentationDate(Date.from(presentationDate.getValue().atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()));

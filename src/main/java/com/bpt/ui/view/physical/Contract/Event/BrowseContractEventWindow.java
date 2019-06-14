@@ -20,6 +20,7 @@ import com.bpt.service.ContractConfirmedTransferService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.physical.Contract.Event.transfer.BrowseTransferCard;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -79,6 +80,8 @@ public class BrowseContractEventWindow extends Window {
 		// 主布局panel
 		Panel panel = new Panel();
 		setContent(panel);
+		
+		ftpService = context.getBean(FtpService.class);
 
 		// 垂直布局放在Panel中
 		VerticalLayout main = new VerticalLayout();
@@ -220,26 +223,29 @@ public class BrowseContractEventWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// Download Button
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				downloadButton.addClickListener(e -> {
-					String oldname = contractEventFile.getFileName();
-					String newName = contractEventFile.getFileLocation();
-					StreamSource streamSource = new StreamSource() {
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
 
-						@Override
-						public InputStream getStream() {
-							ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-							try {
-								ftpService.retrieveFile("EventFile", newName, outputStream);
-								return new ByteArrayInputStream(outputStream.toByteArray());
-							} catch (Exception e) {
-								NotificationUtil.error(e.getMessage());
-								return null;
-							}							
+				StreamSource streamSource = new StreamSource() {
+
+					@Override
+					public InputStream getStream() {
+						ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+						try {
+							ftpService.retrieveFile("EventFile", newName, outputStream);
+							return new ByteArrayInputStream(outputStream.toByteArray());
+						} catch (Exception e) {
+							System.out.println("Error"+e.toString());
+							System.out.println(e.getStackTrace());
+							NotificationUtil.error(e.getMessage());
+							return null;
 						}
-					};
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
-					fileDownloader.extend(downloadButton);
-				});
+
+					}
+				};
+				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
+				fileDownloader.extend(downloadButton);
+				
 				operationLayout.addComponents(downloadButton);
 
 				if (contractEventFile.getFileName().endsWith(".eml")) {
@@ -272,12 +278,11 @@ public class BrowseContractEventWindow extends Window {
 			operatorLabel.setValue(contractShipmentEvent.getCreateBy().getUserid());
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {
-			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
-				contractEventFileList.add(contractEventFile);
-				contractEventFileContainer.removeAllItems();
-				contractEventFileContainer.addAll(contractEventFileList);
-			}
+			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
 		}
+		
 		if (contractShipmentEvent.getContract().getRoleId()
 				.equals(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem())) {
 			dhlLayout.setVisible(true);

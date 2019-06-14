@@ -30,6 +30,13 @@ public class ReturnBLResponse {
 	private String blDate;
 	
 	private Integer pendingDay;
+	
+	private String loiStatus;
+	
+	private String dueAfterNor;
+	
+	private Date oblDueDay;
+	
 
 	public Integer getDisportDeclarationId() {
 		return disportDeclarationId;
@@ -133,6 +140,30 @@ public class ReturnBLResponse {
 
 	public void setPendingDay(Integer pendingDay) {
 		this.pendingDay = pendingDay;
+	}
+
+	public String getLoiStatus() {
+		return loiStatus;
+	}
+
+	public void setLoiStatus(String loiStatus) {
+		this.loiStatus = loiStatus;
+	}
+
+	public String getDueAfterNor() {
+		return dueAfterNor;
+	}
+
+	public void setDueAfterNor(String dueAfterNor) {
+		this.dueAfterNor = dueAfterNor;
+	}
+
+	public Date getOblDueDay() {
+		return oblDueDay;
+	}
+
+	public void setOblDueDay(Date oblDueDay) {
+		this.oblDueDay = oblDueDay;
 	}
 	
 	

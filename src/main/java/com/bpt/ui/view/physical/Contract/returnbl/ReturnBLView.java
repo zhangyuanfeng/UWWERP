@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.returnbl;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -41,7 +43,9 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.VerticalLayout;
@@ -149,6 +153,9 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		filterTable.setColumnHeader("importCounterparty", StringConstants.IMPORT_COUNTERPARTY);
 		filterTable.setColumnHeader("pendingDay", "Pending Days");
+		filterTable.setColumnHeader("loiStatus", "LOI Status");
+		filterTable.setColumnHeader("oblDueDay", "Return Due Date");
+		filterTable.setColumnHeader("dueAfterNor", "Due Days After Nor");
 		filterTable.setColumnHeader("norDate", StringConstants.NOR_DATE);
 		filterTable.setColumnHeader("blDate", StringConstants.BL_Date);
 		filterTable.setColumnHeader("vesselName", StringConstants.Vessel);
@@ -158,6 +165,26 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("disportDeclarationMemo", StringConstants.Comment);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
+		filterTable.addGeneratedColumn("oblDueDay", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ReturnBLResponse response = (ReturnBLResponse) itemId;
+				StringBuffer buffer = new StringBuffer();
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				Date dueDate = response.getOblDueDay();
+				
+				if (dueDate!=null&&dueDate.after(new Date())) {
+					buffer.append("<font style=\"color:red;\">");
+					buffer.append(format.format(dueDate));
+					buffer.append("</font>");
+				} else if(dueDate!=null){
+					buffer.append(format.format(dueDate));
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		filterTable.addGeneratedColumn("disportDeclarationMemo", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -198,7 +225,7 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.setVisibleColumns("resourceRef", "oblStatus", "counterparty", "importCounterparty", "norDate","pendingDay", 
+		filterTable.setVisibleColumns("resourceRef", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate","dueAfterNor","oblDueDay","pendingDay", 
 				"disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo", "action");
 		return filterTable;
 	}

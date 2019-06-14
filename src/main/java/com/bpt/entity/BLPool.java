@@ -41,6 +41,9 @@ public class BLPool implements Serializable, BaseEntity {
 	@JoinColumn(name = "operator_user_id")
 	private User operator;
 
+	@Column(name = "dhl_no")
+	private String dhlNo;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -79,6 +82,14 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setOperator(User operator) {
 		this.operator = operator;
+	}
+
+	public String getDhlNo() {
+		return dhlNo;
+	}
+
+	public void setDhlNo(String dhlNo) {
+		this.dhlNo = dhlNo;
 	}
 
 	@Override

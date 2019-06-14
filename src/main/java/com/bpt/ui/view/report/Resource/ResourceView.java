@@ -525,6 +525,34 @@ public class ResourceView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		pagedFilterTable.addGeneratedColumn("BUYER", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				String buyerValue = (String) obj.getItemProperty("BUYER").getValue();
+				
+				Button sellButton = new Button(buyerValue);
+				sellButton.addStyleName("link erp-txt-blue");
+				
+				sellButton.addClickListener(e->{
+					Integer keyName = (Integer) obj.getItemProperty("SELLID").getValue();
+					Contractresource contractresouce = contractresourceService.findById(keyName);
+					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					}
+				});
+							
+				return sellButton;
+			}
+		});
+		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}

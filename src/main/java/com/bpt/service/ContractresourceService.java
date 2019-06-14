@@ -720,9 +720,9 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-//		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(5079);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(5079);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -1986,6 +1986,20 @@ public class ContractresourceService {
 		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
+		
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(LabelValue);
+		// 时
+		calendar.set(Calendar.HOUR_OF_DAY, 0);
+		// 分
+		calendar.set(Calendar.MINUTE, 0);
+		// 秒
+		calendar.set(Calendar.SECOND, 0);
+		// 毫秒
+		calendar.set(Calendar.MILLISECOND, 0);
+		
+		LabelValue = calendar.getTime();
+		
 		return LabelValue;
 	}
 

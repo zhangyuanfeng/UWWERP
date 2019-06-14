@@ -1181,6 +1181,20 @@ public class ExpressionCalculateService {
 		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
+		
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(LabelValue);
+		// 时
+		calendar.set(Calendar.HOUR_OF_DAY, 0);
+		// 分
+		calendar.set(Calendar.MINUTE, 0);
+		// 秒
+		calendar.set(Calendar.SECOND, 0);
+		// 毫秒
+		calendar.set(Calendar.MILLISECOND, 0);
+		
+		LabelValue = calendar.getTime();
+		
 		return LabelValue;
 	}
 

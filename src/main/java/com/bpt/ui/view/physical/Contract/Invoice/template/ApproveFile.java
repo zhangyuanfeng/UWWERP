@@ -573,7 +573,11 @@ public class ApproveFile {
 
 		BigDecimal amount = invoice.getAmount();
 		main.put("${grossValue}", amount);
-
+		
+		
+		//Cost Detail
+		List<Map<String, Object>> costDetailTmpList = new ArrayList<>();
+		
 		// Cost
 		List<Map<String, Object>> costTmpList = new ArrayList<>();
 
@@ -616,6 +620,29 @@ public class ApproveFile {
 							StringUtils.ObjectToString(BL.getDischargePort()!=null?BL.getDischargePort().getName():"").toUpperCase();	
 					main.put("${finalPriceDetail}", finalPriceDetail);
 				}
+				
+				List<ContractCostDetail> costDetailList = contractCostDetailService.findByCost(contractCost);
+				for(ContractCostDetail costDetail:costDetailList) {
+					boolean flag = false;
+					for(int i=0;i<costDetailTmpList.size();i++) {
+						Map<String, Object> tmp = costDetailTmpList.get(i);
+						if(tmp.get("${costDetail}").equals(costDetail.getComponentName())) {
+							flag = true;
+							BigDecimal costDetailValue = (BigDecimal) tmp.get("${costDetailValue}");
+							costDetailValue = costDetailValue.add(costDetail.getCalculateTotalValue());
+							tmp.put("${costDetailValue}", costDetailValue);
+							break;
+						}
+					}
+					if(!flag) {
+						Map<String, Object> tmp = new HashMap<String, Object>();
+						tmp.put("${costDetail}", costDetail.getComponentName());
+						tmp.put("${costDetailValue}", costDetail.getCalculateTotalValue());
+						costDetailTmpList.add(tmp);
+						System.out.println("CostDetail:"+costDetail.getComponentName());
+					}
+				}
+				
 			}else{
 				String type = "";
 				if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
@@ -658,7 +685,9 @@ public class ApproveFile {
 			}
 		}
 	
-
+		map.put("costDetailList", costDetailTmpList);
+		System.out.println("costDetailTmpList:"+costDetailTmpList.size());
+		
 		String incotermsName = "";
 		if (contractresource.getIncoterms() != null)
 			incotermsName = StringUtils.ObjectToString(contractresource.getIncoterms().getName());
