@@ -361,6 +361,15 @@ public class TaskView extends CustomComponent implements BaseView, View {
 				}
 			}
 		}
+		
+		if (costType.equals("LongTermContract")) {
+			LongTermContract ltContract = longTermContractService.findById(NumberUtils.parseInt(costId));
+			if (ltContract != null) {
+				LongTermContractApproveView mainView = context.getBean(LongTermContractApproveView.class);
+				mainView.initDate(ltContract);
+				mainLayout.addComponent(mainView);
+			}
+		}
 
 		if (costType.equals("ComodityCost")) {
 

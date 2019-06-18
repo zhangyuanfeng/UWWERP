@@ -1410,7 +1410,12 @@ public class IntentionDetailView extends CustomComponent {
 			CommodityTypicalValue waterTypicalValue = commodityTypicalValueService.findByCommodityIdAndPriceComponent(resourceItem.getCommodityId(),water);
 			if (waterTypicalValue!=null && waterTypicalValue.getStandardValue()!=null) {
 				waterValue = new BigDecimal(waterTypicalValue.getStandardValue());
+			}else if(waterTypicalValue!=null && waterTypicalValue.getMaxValue()!=null) {
+				waterValue = new BigDecimal(waterTypicalValue.getMaxValue());
+			}else if(waterTypicalValue!=null && waterTypicalValue.getMinValue()!=null) {
+				waterValue = new BigDecimal(waterTypicalValue.getMinValue());
 			}
+			
 			
 			// 重量
 			if (resourceItem.getUint().getName().equals("DMT")) {

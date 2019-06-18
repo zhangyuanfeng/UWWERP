@@ -5082,7 +5082,13 @@ public class ContractDetailMainView extends CustomComponent {
 			resourcecomponent.setComponentValueStage("Contract Value");
 			resourceComponentService.save(resourcecomponent);
 			if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
-				waterValue = new BigDecimal(typicalValue.getStandardValue());
+				if(typicalValue.getStandardValue()!=null) {
+					waterValue = new BigDecimal(typicalValue.getStandardValue());
+				}else if(typicalValue.getMaxValue()!=null) {
+					waterValue = new BigDecimal(typicalValue.getMaxValue());
+				}else if(typicalValue.getMinValue()!=null) {
+					waterValue = new BigDecimal(typicalValue.getMinValue());
+				}
 			}
 		}
 
