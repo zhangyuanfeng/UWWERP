@@ -509,6 +509,8 @@ public class ItemConstants {
 	public static final int MS_62 = 58;
 	public static final int FOB_NB_DMTU = 36;
 	public static final int NB_AU = 29;
+	public static final int ARGUS_62 = 267;
+	public static final int Platts_VIU = 21;
 	
 	public static final int FOREDER_MARKET_ELEMENT = 360;
 	

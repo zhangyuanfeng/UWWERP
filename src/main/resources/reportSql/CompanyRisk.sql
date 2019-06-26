@@ -3,12 +3,14 @@ CASE WHEN ccr.resource_ref is not null then ccr.resource_ref else cr.resource_re
 regard_c.company_code regards, cr.ship ship,
 case when c.role_id = 1 then '进口' else '出口' end AS role,
 offer_c.company_code AS offerParty, c.offer_confirmation_date offerDate,
-contract_c.company_name company ,contract_c.company_address companyAddr, c.contract_sign_deadline signDueDate, c.signed_date signDate,
-lc_c.company_code lcParty, case when c.role_id = 2 then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') end lcDueDate, case when c.role_id = 2 then lc_issue.lc_issue_date end lcIssueDate, 0 lcdiff,
+
+contract_c.company_name company , c.contract_sign_deadline signDueDate, c.signed_date signDate,
+lc_c.company_code lcParty, case when c.role_id = 2 AND c.payment_term_id IN (12,277) then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') end lcDueDate, case when c.role_id = 2 then lc_issue.lc_issue_date end lcIssueDate, 0 lcdiff,
 payment_c.company_code paymentParty, invoice.remain,invoice.invoice_ref invoiceRef, invoice.`STATUS` invoiceStatus, invoice.paydate,invoice.payment_due_date paymentDueDate,
-case when obl.contractresource_id is null then '否' else '是' end obl
+case when obl.contractresource_id is null then '否' else '是' end obl,case when c.role_id = 2 AND c.payment_term_id IN (11) then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') end ttDueDate, item.name paymentMode
 FROM
 contract c
+LEFT JOIN item on item.id = c.payment_term_id
 LEFT JOIN company regard_c on regard_c.id = c.regard_counterparty_id
 LEFT JOIN contractresource cr on cr.contract_id = c.id
 LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource

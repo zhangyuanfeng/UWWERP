@@ -120,7 +120,7 @@ public class ExcelView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Excel Import";
+		return "Market Data";
 	}
 
 	@Override

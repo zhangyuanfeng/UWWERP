@@ -6,6 +6,7 @@ import com.bpt.ui.view.report.CombineCost.CombineCostView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
 import com.bpt.ui.view.report.CostExport.FinalCostView;
 import com.bpt.ui.view.report.CostImport.CostImportView;
+import com.bpt.ui.view.report.FMGRebate.FMGRebateReportView;
 import com.bpt.ui.view.report.Index.IndexView;
 import com.bpt.ui.view.report.InvoiceExport.InvoiceExportView;
 import com.bpt.ui.view.report.InvoiceImport.InvoiceImportView;
@@ -69,7 +70,8 @@ public enum ReportType {
 	RESOURCECIQ_VIEW("Resource CIQ Report",ResourceCIQView.RESOURCECIQ_VIEW,""),
 	RESOURCEPayment_VIEW("Resource Payment Report",ResourcePaymentReportView.ResourcePaymentReport_View,""),
 	FINALCOSTREPORT_VIEW("Final Cost Report",FinalCostView.Final_Cost_VIEW,""),
-	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,"");
+	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,""),
+	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,"");
 	/**
 	 * 模块
 	 */

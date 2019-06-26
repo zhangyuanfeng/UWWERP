@@ -4,7 +4,7 @@ SELECT DISTINCT
 	contractall.cost_center_name AS 'costCenter',
 	contractall.counterparty_name AS 'seller',
 	contractresource.resource_ref AS 'sctrref',
-	shipcse.ship_name AS 'vesselName',
+	contractresource.ship AS 'vesselName',
 	cpidTocsid.username AS 'buyer',
    CONCAT(ROUND(buy_fd.count,2))  'buyerfd',
    CONCAT(ROUND(buy_lt.count,2))  'buyerlaytime',
@@ -27,25 +27,8 @@ INNER JOIN (
 	WHERE
 		contract.role_id = 1
 	AND contract_status.active_resource_flag >= 0
+	AND contract.profit_center_id not in (27)
 ) contractall ON contractresource.contract_id = contractall.id
-LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contractresource_id
-			),
-			ship.`name` AS 'ship_name',
-			CASE WHEN sc.company_code = 'OLDENDORFF' THEN '1' ELSE '0' END AS 'IS_OLDENDORFF_SHIP', 
-			ship.parameters AS 'ship_parameters',
-			ship.dwt
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		INNER JOIN company sc ON sc.id = ship.owner_id
-		WHERE
-			contract_shipment_event.event_id = 170
-		ORDER BY
-			contract_shipment_event.contract_id
-	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN contract crt ON crt.id = contractresource.contract_id
 LEFT JOIN (
 	SELECT
@@ -53,18 +36,10 @@ LEFT JOIN (
 	FROM
 		(
 			SELECT
-				contract.id,
-				contract.contract_id,
-				contract.counterparty_id,
-				contract.operation_user_id,
-				contract.payment_term_id,
-				contract.profit_center_id,
 				contractresource.id AS ci,
 				contractresource.counterparty_resource,
 				contract.regard_counterparty_id,
-				company.company_name AS username,
-				contractresource.price_short_form AS buyPSF,
-				contract_status.status_name AS 'ExpCrt_Status'
+				company.company_name AS username
 			FROM
 				contract
 			INNER JOIN contractresource ON contractresource.contract_id = contract.id
@@ -75,30 +50,6 @@ LEFT JOIN (
 			AND (contract_status.active_resource_flag > 1 or contract_status.id = 7 )
 			AND contractresource.counterparty_resource IS NOT NULL
 		) t1
-	WHERE
-		NOT EXISTS (
-			SELECT
-				*
-			FROM
-				(
-					SELECT
-						contract.id,
-						contractresource.id AS ci,
-						contractresource.counterparty_resource,
-						contract.regard_counterparty_id,
-						company.company_name AS username,
-						contractresource.price_short_form AS buyPSF
-					FROM
-						contract
-					INNER JOIN contractresource ON contractresource.contract_id = contract.id
-					LEFT JOIN company ON company.id = contract.regard_counterparty_id
-					WHERE
-						contract.role_id = 2
-					AND contractresource.counterparty_resource IS NOT NULL
-				) t2
-			WHERE
-				t2.counterparty_resource = t1.ci
-		)
 ) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
 AND cpidTocsid.counterparty_resource IS NOT NULL
 LEFT JOIN (select disport_declaration.resource_id,GROUP_CONCAT(port.shortname SEPARATOR '/') as portname from disport_declaration

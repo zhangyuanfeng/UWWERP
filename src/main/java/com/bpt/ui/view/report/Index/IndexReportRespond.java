@@ -1,6 +1,10 @@
 package com.bpt.ui.view.report.Index;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Vector;
+
+import com.bpt.entity.PriceIndex;
 
 /**
  * 指标
@@ -14,6 +18,8 @@ public class IndexReportRespond {
 	private Date startDate;
 	
 	private Date endDate;
+	
+	private List<PriceIndex> indexList = new Vector();
 
 	public String getIndexDesc() {
 		return indexDesc;
@@ -37,6 +43,14 @@ public class IndexReportRespond {
 
 	public void setEndDate(Date endDate) {
 		this.endDate = endDate;
+	}
+
+	public List<PriceIndex> getIndexList() {
+		return indexList;
+	}
+
+	public void setIndexList(List<PriceIndex> indexList) {
+		this.indexList = indexList;
 	}
 
 	

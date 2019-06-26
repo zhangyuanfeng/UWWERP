@@ -36,6 +36,8 @@ public class UpdateDHLNoWindow extends Window{
 	
 	private Label blNoValue;
 	
+	private BLPool blpool;
+	
 	public UpdateDHLNoWindow(@Autowired ApplicationContext context){
 		super(); // Set window caption
 		center();
@@ -88,13 +90,18 @@ public class UpdateDHLNoWindow extends Window{
 		actionLayout.addComponents(submit);
 		
 		submit.addClickListener(e -> {
-			BLPool newblpool = new BLPool();
-			newblpool.setLadingbill(importBL);
-			newblpool.setOperator(getCurrentUser());
-			newblpool.setStatus(ItemEnum.getInstance().BL_DA.getItem());
-			newblpool.setDhlNo(dhlNoValue.getValue());
-			newblpool.setCreateDate(new Date());
-			blPoolService.save(newblpool);
+			if(blpool==null) {
+				BLPool newblpool = new BLPool();
+				newblpool.setLadingbill(importBL);
+				newblpool.setOperator(getCurrentUser());
+				newblpool.setStatus(ItemEnum.getInstance().BL_DA.getItem());
+				newblpool.setDhlNo(dhlNoValue.getValue());
+				newblpool.setCreateDate(new Date());
+				blPoolService.save(newblpool);
+			}else {
+				blpool.setDhlNo(dhlNoValue.getValue());
+				blPoolService.save(blpool);
+			}
 			
 			close();
 		});
@@ -111,6 +118,14 @@ public class UpdateDHLNoWindow extends Window{
 		this.importBL = bl;
 		
 		blNoValue.setValue(bl.getBlRef());
+		
+		BLPool blpool = blPoolService.findByLadingbill(importBL);
+		if(blpool!=null) {
+			this.blpool = blpool;
+			if(blpool.getDhlNo()!=null) {
+				dhlNoValue.setValue(blpool.getDhlNo());
+			}
+		}
 	}
 	
 	private User getCurrentUser() {

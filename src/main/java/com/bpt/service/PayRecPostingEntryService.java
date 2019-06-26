@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -225,7 +226,7 @@ public class PayRecPostingEntryService {
 			Boolean flag = false;
 			
 			for(PayRecPostingEntry post:postList) {
-				if(cp.getAmount().compareTo(post.getOriginalAMT())==0) {
+				if(cp.getPaymentDate().equals(post.getPayRecDate())) {
 					flag = true;
 					continue; //payment Record has been generated
 				}
@@ -233,6 +234,10 @@ public class PayRecPostingEntryService {
 			
 			if(flag) {
 				continue; //payment Record has been generated
+			}else if(postList.size()>0){
+				SimpleDateFormat sdf = new SimpleDateFormat("ddMM");
+				String ddMM = sdf.format(cp.getCreateTime());
+				cp.setPaymentRef(cp.getPaymentRef()+ddMM);
 			}
 			
 			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){

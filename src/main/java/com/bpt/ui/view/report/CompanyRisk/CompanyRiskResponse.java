@@ -23,7 +23,11 @@ public class CompanyRiskResponse {
 	
 	private String company;
 	
-	private String companyAddr;
+	private String paymentMode;
+	
+	private Date ttDueDate;
+	
+	private Integer paydiff;
 	
 	private Date signDueDate;
 	
@@ -120,13 +124,43 @@ public class CompanyRiskResponse {
 	public void setCompany(String company) {
 		this.company = company;
 	}
-
-	public String getCompanyAddr() {
-		return companyAddr;
+	
+	public String getPaymentMode() {
+		return paymentMode;
 	}
 
-	public void setCompanyAddr(String companyAddr) {
-		this.companyAddr = companyAddr;
+	public void setPaymentMode(String paymentMode) {
+		this.paymentMode = paymentMode;
+	}
+
+	public Date getTtDueDate() {
+		return ttDueDate;
+	}
+
+	public void setTtDueDate(Date ttDueDate) {
+		this.ttDueDate = ttDueDate;
+	}
+
+	public Integer getPaydiff() {
+		if(paymentDueDate!=null&&paydate!=null){
+			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+			try {
+				Date paymentDueDates = dateFormat.parse(paymentDueDate);
+				Date paymentDate = dateFormat.parse(paydate);
+				long diff = paymentDate.getTime() - paymentDueDates.getTime();
+				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
+			} catch (ParseException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				return null;
+			}
+		}else{
+			return null;
+		}
+	}
+
+	public void setPaydiff(Integer paydiff) {
+		this.paydiff = paydiff;
 	}
 
 	public Date getSignDueDate() {
@@ -251,7 +285,7 @@ public class CompanyRiskResponse {
 		if(lcDueDate!=null){
 			return lcDueDate;
 		}else{
-			return "Unfilled";
+			return "";
 		}
 	}
 

@@ -50,11 +50,11 @@ public class ReportRepository {
 
 	public List<Map<String, Object>> findIndexObj(String sql, IndexReportRespond indexReportRespond) {
 		jdbcSecondTemplate.setDataSource(globalDataConfiguration.secondDataSource());
-		if(indexReportRespond!=null){
-			if(indexReportRespond.getIndexDesc()!=null&&!"".equals(indexReportRespond.getIndexDesc())&&!"All".equals(indexReportRespond.getIndexDesc())){
-				sql=sql+" AND price_index.index_desc='"+indexReportRespond.getIndexDesc()+"' ";
-			}
-		}
+//		if(indexReportRespond!=null){
+//			if(indexReportRespond.getIndexDesc()!=null&&!"".equals(indexReportRespond.getIndexDesc())&&!"All".equals(indexReportRespond.getIndexDesc())){
+//				sql=sql+" AND price_index.index_desc='"+indexReportRespond.getIndexDesc()+"' ";
+//			}
+//		}
 		String sort=" ORDER BY market_element_data.element_date DESC ";
 		List<Map<String, Object>>  data = jdbcSecondTemplate.queryForList(sql+sort);
 		jdbcSecondTemplate.setDataSource(globalDataConfiguration.primaryDataSource());

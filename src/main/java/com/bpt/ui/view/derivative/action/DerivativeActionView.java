@@ -30,6 +30,7 @@ import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.FinAuditFileService;
+import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
@@ -97,6 +98,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private DerivativeMatrixVarService derivativeMatrixVarService;
 	@Autowired
 	private FinAuditFileService finAuditFileService;
+	@Autowired
+	private MarketElementService marketElementService;
 
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -270,6 +273,18 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		mtdValue.addClickListener(e->{
 			try {
 				contractresourceService.resourceMTDUpdate();
+				//contractService.deliverdContract();
+			} catch (Exception e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		});
+		
+		Button combineValue = new Button("Update Combine Index");
+		contentLayout.addComponent(combineValue);
+		combineValue.addClickListener(e->{
+			try {
+				marketElementService.combineIndexGen();
 				//contractService.deliverdContract();
 			} catch (Exception e1) {
 				// TODO Auto-generated catch block

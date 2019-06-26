@@ -1558,7 +1558,8 @@ public class AddLCWindow extends Window implements AddLC {
 		ApplicationRuleValue.setValue(lc.getApplicationRule());
 		SettlementTimesValue.setValue(lc.getSettlementTimes());
 		ApplicantValue.setValue(lc.getApplicant());
-		BeneficiaryValue.setValue(lc.getCounterparty());
+		if(contract!=null)
+			BeneficiaryValue.setValue(lc.getCounterparty());
 		ReImbursementValue.setValue(lc.getReImbursement());
 		IssuingBankValue.setValue(lc.getIssueBank());
 		AdvisingBankValue.setValue(lc.getAdvisingBank());

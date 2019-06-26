@@ -268,11 +268,13 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	}
 
 	private void updateValue(BigDecimal value) {
-		if (value == null)
+		if (value == null) {
 			averageValue.setValue("");
-		value = value.setScale(((PriceIndex) priceIndexValue.getValue()).getPrecision(), BigDecimal.ROUND_HALF_UP);
-		averageValue.setValue(
-				NumberUtils.numberToString(value, false, ((PriceIndex) priceIndexValue.getValue()).getPrecision()));
+		}else {
+			value = value.setScale(((PriceIndex) priceIndexValue.getValue()).getPrecision(), BigDecimal.ROUND_HALF_UP);
+			averageValue.setValue(
+					NumberUtils.numberToString(value, false, ((PriceIndex) priceIndexValue.getValue()).getPrecision()));
+		}
 	}
 
 	@SuppressWarnings("unchecked")

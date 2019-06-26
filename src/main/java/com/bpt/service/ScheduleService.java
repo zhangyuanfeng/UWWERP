@@ -83,6 +83,8 @@ public class ScheduleService {
 	private ContractService contractService;
 	@Autowired
 	private LCService lcService;
+	@Autowired
+	private MarketElementService marketElementService;
 
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
@@ -368,6 +370,18 @@ public class ScheduleService {
 	private InvPostingGenerator arapGen;
 	@Autowired
 	private PayRecPostingGenerator payRecGen;
+	
+	@Scheduled(cron = "0 30 12 * * ?")
+	public void combineIndexGenerator() {
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			logger.info("CombineIndex...start");
+			marketElementService.combineIndexGen();
+			logger.info("CombineIndex...end");
+		} else {
+			logger.info("cronJob turnoff");
+		}
+	}
+	
 	
 	@Scheduled(cron = "0 30 23 * * ?")
 	public void finGenerator() {

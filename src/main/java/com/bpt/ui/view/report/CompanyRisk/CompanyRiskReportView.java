@@ -189,10 +189,11 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("offerParty", "报盘方");
 		filterTable.setColumnHeader("offerDate", "报盘日");
 		filterTable.setColumnHeader("company", "合同方");
-		filterTable.setColumnHeader("companyAddr", "合同方地址");
 		filterTable.setColumnHeader("signDueDate", "最晚签合同日");
 		filterTable.setColumnHeader("signDate", "合同签订日");
 		filterTable.setColumnHeader("signdiff", "合同签订时间差(日)");
+		filterTable.setColumnHeader("paymentMode", "结算方式");
+		filterTable.setColumnHeader("ttDueDate", "最晚TT首款日");
 		filterTable.setColumnHeader("lcParty", "信用证方");
 		filterTable.setColumnHeader("lcDueDate", "最晚收证日");
 		filterTable.setColumnHeader("lcIssueDate", "实际收证日");
@@ -203,6 +204,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("invoiceStatus", "状态");
 		filterTable.setColumnHeader("paymentDueDate", "最晚结算日");
 		filterTable.setColumnHeader("paydate", "结算日");
+		filterTable.setColumnHeader("paydiff", "结算时间差(日)");
 		filterTable.setColumnHeader("obl", "提单回收");
 
 		filterTable.addItemClickListener(new ItemClickListener() {
@@ -221,8 +223,8 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 		});
 		
 		filterTable.setVisibleColumns("resourceRef", "regards", "ship", "role", "offerParty","offerDate", 
-				"company", "companyAddr","signDueDate","signDate","signdiff", "lcParty", "lcDueDate", "lcIssueDate","lcdiff","paymentParty",
-				"remain","invoiceRef", "invoiceStatus","paymentDueDate", "paydate","obl");
+				"company","signDueDate","signDate","signdiff","paymentMode", "ttDueDate", "lcParty", "lcDueDate", "lcIssueDate","lcdiff","paymentParty",
+				"remain","invoiceRef", "invoiceStatus","paymentDueDate", "paydate","paydiff","obl");
 		
 		
 		return filterTable;

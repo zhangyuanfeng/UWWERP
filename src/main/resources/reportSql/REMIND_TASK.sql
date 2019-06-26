@@ -3,7 +3,7 @@ SELECT distinct c.id,
 	company_team.team_name as profitTeam,
 	cr.resourceRef,
 	cr.exportContractRef,
-	ciq.bl_date,
+	cr.bl_date,
 	cr.vesselName,
 	IFNULL(ciq.ciq_status, 'Normal') as ciqStatus,
 	DATE_FORMAT(str_to_date(ciq.norDate, '%Y-%m-%d'),'%Y-%m-%d') as norDate,
@@ -25,12 +25,13 @@ LEFT JOIN (
 		c.id AS contractId,
 		GROUP_CONCAT(DISTINCT (CASE WHEN c.role_id = 1 THEN r.resource_ref ELSE cr.resource_ref END) SEPARATOR ' / ') resourceRef,
 		GROUP_CONCAT(DISTINCT (CASE WHEN c.role_id = 1 THEN cc.contract_id ELSE NULL END) SEPARATOR ' / ')  exportContractRef,
-		GROUP_CONCAT(DISTINCT r.ship SEPARATOR ' / ')  vesselName
+		GROUP_CONCAT(DISTINCT r.ship SEPARATOR ' / ')  vesselName , MIN(l.issue_date) AS bl_date
 	FROM contract c
 	LEFT JOIN contractresource r on r.contract_id = c.id
+	LEFT JOIN bl_resource_mapping m on m.resource_id = r.id
+	LEFT JOIN ladingbill l on l.id = m.bl_id
 	LEFT JOIN contractresource cr on CASE WHEN c.role_id = 1 THEN cr.counterparty_resource = r.id ELSE cr.id = r.counterparty_resource END
 	LEFT JOIN contract cc on cc.id = cr.contract_id	
-	LEFT JOIN bl_resource_mapping m on m.resource_id = r.id	
 	WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
 	GROUP BY c.id
 ) cr ON cr.contractId = c.id
@@ -212,5 +213,5 @@ LEFT JOIN(
     LEFT JOIN contractresource ccr ON contractresource.counterparty_resource = ccr.id 
     GROUP BY contractresource.contract_id ) port ON port.CPORT_ID = c.id OR port.SPORT_ID = c.id
 LEFT JOIN report_comment ON report_name = 'Remind Task' AND key_name = concat(c.contract_id,cr.resourceRef)
-WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')
+WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7') 
 AND (cq.final_inv_warning like '%逾期未开票%' OR (cq.final_inv_warning like '%未开票%' AND ciq.ciq_status like '%Due%') ) 

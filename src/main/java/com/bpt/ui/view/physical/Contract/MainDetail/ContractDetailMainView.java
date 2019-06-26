@@ -1923,7 +1923,7 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.addItem("LD");
 		paymentDueDatePre.setItemCaption("LD", "after B/L Issue");
 		paymentDueDatePre.addItem("CD");
-		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.setItemCaption("CD", "after Contract");
 		paymentDueDatePre.addItem("CS");
 		paymentDueDatePre.setItemCaption("CS", "after Contract Sign Date");
 		paymentDueDatePre.addItem("LA");
@@ -1932,7 +1932,7 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre.setItemCaption("LP", "after load port documents");
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
-		paymentDueDatePre.select("DD");
+//		paymentDueDatePre.select("DD");
 		// payment terms的值为lc时，不添加'Before Laycan Start' BE-691
 		Item its = (Item) PaymentTermsValue.getValue();
 		if (its != null) {
@@ -1995,8 +1995,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
-		
-		if (paymentDueDatePre.getValue().equals("DD")) {
+
+		if (paymentDueDatePre.getValue()==null||paymentDueDatePre.getValue().equals("DD")) {
 			dayLabel.setVisible(false);
 		}
 		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout, dayLabel);

@@ -1090,7 +1090,10 @@ public class AddInvoiceWindow extends Window {
 			resource.setCommodityId(((Commodity) commodityValue.getValue()).getId());
 			resource.setIncoterms((Item) incotermsValue.getValue());
 			resource.setQuantity(new BigDecimal("0"));
+			resource.setShipName(((Ship) vesselNameValue.getValue()).getName());
 			resource = contractresourceService.save(resource);
+		}else {
+			resource.setShipName(((Ship) vesselNameValue.getValue()).getName());
 		}
 
 		Item nomination = ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem();

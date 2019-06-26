@@ -25,9 +25,11 @@ import com.bpt.entity.PersonalizeColumn;
 import com.bpt.entity.PersonalizeConfigure;
 import com.bpt.entity.PersonalizeTable;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.User;
 import com.bpt.service.PersonalizeColumnService;
 import com.bpt.service.PersonalizeTableService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.PriceIndexUserService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -35,12 +37,14 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -74,6 +78,8 @@ public class IndexView extends CustomComponent implements BaseView {
 	private PersonalizeColumnService personalizeColumnService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private PriceIndexUserService priceIndexUserService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -172,36 +178,20 @@ public class IndexView extends CustomComponent implements BaseView {
 		List<PriceIndex> tabsList = null;
 		tabsMap = new LinkedHashMap<String, Object>();
 		tabsMap.put("element_date", Date.class.getName());
-		if (indexReportRespond.getIndexDesc() != null && !"".equals(indexReportRespond.getIndexDesc())) {
-			if(indexReportRespond.getIndexDesc().equalsIgnoreCase("All")){
-				tabsList = priceIndexService.findByComponentType(gourpid);
-			}else{
-				tabsList = priceIndexService.findByComponentTypeAndComponentDesc(gourpid,
-						indexReportRespond.getIndexDesc());
-			}
+		
+		if (indexReportRespond.getIndexList() != null && indexReportRespond.getIndexList().size() > 0) {
+			tabsList = indexReportRespond.getIndexList();
 		} else {
-			// 配置表
-			PersonalizeTable personalizeTable = personalizeTableService
-					.findByCode("586ece6a-a28f-11e7-8868-005056be5fdf");
-			List<PersonalizeColumn> personalizeColumn = null;
-			if (personalizeTable != null) {
-				personalizeColumn = personalizeColumnService.findByPersonalizeTable(personalizeTable);
-			}
-			if (personalizeColumn != null) {
-				for (PersonalizeColumn p : personalizeColumn) {
-					if (!"element_date".equals(p.getName().toString())) {
-						tabsMap.put(p.getName().toString(), BigDecimal.class.getName());
-					}
-				}
-			} else {
-				tabsList = priceIndexService.findByComponentType(gourpid);
-			}
+			tabsList = priceIndexUserService.getPriceIndexByUser(getCurrentUser());
+			indexReportRespond.setIndexList(tabsList);
 		}
+		
 		if (tabsList != null) {
 			for (PriceIndex index : tabsList) {
 				tabsMap.put(index.getComponentCode(), BigDecimal.class.getName());
 			}
 		}
+		
 		headerEndatas.put("element_date", "Date");
 
 		tabsDatas = new ArrayList<Map<String, Object>>();
@@ -342,4 +332,7 @@ public class IndexView extends CustomComponent implements BaseView {
 		this.indexReportRespond = indexReportRespond;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }
