@@ -24,6 +24,7 @@ public class LCSearchService {
 		String sql = "SELECT lc.id AS lcId,lc.lc_reference AS lcRef,lcrm.resource_ref AS resourceRef,lc.lc_date AS lcDate,"
 				+ " lc.create_time AS createTime, case when lc.imported = 'Import' then cp.company_code else cpa.company_code end as beneficiary, cpa.company_code AS applicant, "
 				+ " lc.imported ,st.`name` AS statusName,st.id AS statusId,ib.company_code AS issuingBank,"
+				+ " CONCAT(lc.positive_tolerance,'%') lcTol, ROUND(lc_amount*(100+lc.positive_tolerance)/100,2) lcMaxAmount,"
 				+ " lc.lc_amount AS lcAmount,lc.settled_amt AS lcSettled,cy.`name` AS lcCurrency,"
 				+ "ty.`name` AS lcType,lc.actual_lc_expiry_date AS expiryDate,us.userid  AS operator FROM letterofcredit lc"
 				+ " LEFT JOIN (SELECT lrm.lc_id,GROUP_CONCAT("

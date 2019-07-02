@@ -2171,7 +2171,7 @@ public class ContractDetailMainView extends CustomComponent {
 		HorizontalLayout oblLayout = new HorizontalLayout();
 		oblReturnDateValue = new TextField();
 		oblReturnDateValue.addStyleName("erp-form-control");
-		oblReturnDateValue.setValue(contract.getOblReturnDate()==null?"":contract.getOblReturnDate());
+		oblReturnDateValue.setValue(contract.getOblReturnDate()==null?"30":contract.getOblReturnDate());
 		oblLayout.addComponent(oblReturnDateValue);
 		Label days = new Label(" days");
 		oblLayout.addComponent(days);

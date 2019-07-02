@@ -857,19 +857,25 @@ public class LCAmendWindow extends Window implements AddLC {
 				contractEventFileService.save(contractEventFile);
 			}
 			
-			String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
-					"LCAmendConfirm");
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey(flowName).latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "LC");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(lc.getId()).toString());
-
-			formService.submitStartFormData(processDefintition.getId(), variables);
+			if(contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()) {
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+						"LCAmendConfirm");
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey(flowName).latestVersion().singleResult();
+	
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+	
+				formService.submitStartFormData(processDefintition.getId(), variables);
+			}else {
+				lcstatus.setId(ItemConstants.ITEM_Bank_Issued);
+				lc.setStatus(lcstatus);
+				lc = lcService.save(lc);
+			}
 
 			submitAfter();
 		});

@@ -504,7 +504,7 @@ public class AddContractEventWindow extends Window {
 					dhlLayout.setVisible(true);
 					eventTypeValue.setEnabled(false);
 					resourceValue.setEnabled(false);
-					eventDateValue.setEnabled(false);
+					eventDateValue.setEnabled(true);
 					eventNameValue.setEnabled(false);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
 						.getId()) {

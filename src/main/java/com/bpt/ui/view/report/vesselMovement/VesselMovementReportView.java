@@ -227,6 +227,36 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 			}
 		});
 		
+		pagedFilterTable.addGeneratedColumn("NOR_DATE", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				com.vaadin.v7.data.Item item = source.getItem(itemId);
+				Date norDate = (Date) item.getItemProperty("NOR_DATE").getValue();
+				String norType = (String) item.getItemProperty("NOR_STATUS").getValue();
+				if (norDate == null) {
+					return null;
+				}
+				
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+
+				StringBuffer buffer = new StringBuffer();
+				if (norType.equals("0") && norDate.after(new Date())) {
+					buffer.append("<font style=\"font-weight: bold;\">");
+					buffer.append(format.format(norDate));
+					buffer.append("</font>");
+				} else if(norType.equals("0") ) {
+					buffer.append("<font style=\"color:red;\">");
+					buffer.append(format.format(norDate));
+					buffer.append("</font>");
+				}else {
+					buffer.append(format.format(norDate));
+				}
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		pagedFilterTable.addGeneratedColumn("ACTION", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -381,6 +411,11 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 		tabsMap.put("VESSELMOVDATE", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("resouce_month", String.class.getName());
+		tabsMap.put("BL_NO", String.class.getName());
+		tabsMap.put("BL_PLACE", String.class.getName());
+		tabsMap.put("NOR_DATE", Date.class.getName());
+		tabsMap.put("NOR_STATUS", String.class.getName());
+		tabsMap.put("ACTION", String.class.getName());
 
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("SELLER", "上家");
@@ -391,6 +426,9 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 		headerEndatas.put("VESSEL_NAME", "船名");
 		headerEndatas.put("VESSELMOV", "船动态");
 		headerEndatas.put("VESSELMOVDATE", "船动态时间");
+		headerEndatas.put("BL_NO", "BL No.");
+		headerEndatas.put("BL_PLACE", " BL Issued Place");
+		headerEndatas.put("NOR_DATE", "Nor");
 		headerEndatas.put("ACTION", "ACTION");
 		
 		container = new ErpIndexedContainer(tabsMap);
@@ -401,6 +439,8 @@ public class VesselMovementReportView extends CustomComponent implements BaseVie
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 
+		filterTable.setVisibleColumns("COST_CONTER","SELLER","resouce_month","SCTRREF","GRADE","COMGROUP","VESSEL_NAME","VESSELMOVDATE", "BL_NO","BL_PLACE","NOR_DATE","ACTION" );
+		
 	//	container.addAll(datas);
 		return filterTable;
 	}

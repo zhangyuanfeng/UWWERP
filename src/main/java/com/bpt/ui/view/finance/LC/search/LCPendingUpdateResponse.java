@@ -38,6 +38,10 @@ public class LCPendingUpdateResponse {
 	private Integer statusId;
 
 	private Date createTime;
+	
+	private String lcTol;
+	
+	private BigDecimal lcMaxAmount;
 
 	public Date getCreateTime() {
 		return createTime;
@@ -174,5 +178,23 @@ public class LCPendingUpdateResponse {
 	public void setApplicant(String applicant) {
 		this.applicant = applicant;
 	}
+
+	public String getLcTol() {
+		return lcTol;
+	}
+
+	public void setLcTol(String lcTol) {
+		this.lcTol = lcTol;
+	}
+
+	public BigDecimal getLcMaxAmount() {
+		return lcMaxAmount;
+	}
+
+	public void setLcMaxAmount(BigDecimal lcMaxAmount) {
+		this.lcMaxAmount = lcMaxAmount;
+	}
+	
+	
 
 }

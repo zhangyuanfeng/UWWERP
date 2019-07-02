@@ -8,7 +8,7 @@ LEFT JOIN item ct on ct.id = c.contract_type_id
 LEFT JOIN commodity com on com.id = cr.commodity_id
 LEFT JOIN company cp on cp.id = c.counterparty_id
 LEFT JOIN company cpr on cpr.id = c.regard_counterparty_id
-LEFT JOIN (select cr.counterparty_resource,pt.id,pt.shortname,sum(bl.weight) blQty,bl.issue_date blDate from contractresource cr 
+LEFT JOIN (select cr.counterparty_resource,pt.id,pt.shortname,sum(bdm.amount) blQty,bl.issue_date blDate from contractresource cr 
 LEFT JOIN disport_declaration dd on dd.resource_id = cr.id
 LEFT JOIN `port` pt on  pt.id = dd.port_id
 LEFT JOIN bl_disport_mapping bdm on bdm.dd_id = dd.id

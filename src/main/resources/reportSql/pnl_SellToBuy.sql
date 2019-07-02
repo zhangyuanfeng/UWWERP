@@ -178,5 +178,5 @@ LEFT JOIN (
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
 WHERE
 contractall.role_id = 2 AND
-contractall.status_id not in (7,8,9,10,11,12,13)
+contractall.status_id not in (8,9,10,11,12,13)
 )sell GROUP BY buy_id

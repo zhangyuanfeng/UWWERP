@@ -481,7 +481,7 @@ LEFT JOIN (
 ) bls ON bls.resource_id = cr.id 
 WHERE
 contractall.role_id = 2 AND
-contractall.status_id not in (7,8,9,10,11,12,13)) sell on sell.buy_id = contractresource.id
+contractall.status_id not in (8,9,10,11,12,13)) sell on sell.buy_id = contractresource.id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = contractresource.id
 LEFT JOIN (SELECT
         *
@@ -517,6 +517,6 @@ LEFT JOIN (SELECT
         ) s2 ) t2 on t2.contractresource_id = contractresource.id
 WHERE
 contractall.role_id = 1 AND
-contractall.status_id not in (7,8,9,10,11,12,13,24,25)
+contractall.status_id not in (8,9,10,11,12,13,24,25)
 
 

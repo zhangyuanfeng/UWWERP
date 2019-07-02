@@ -8,7 +8,11 @@ SELECT DISTINCT
 	shipevent.eventName AS 'VESSELMOV',
 	DATE_FORMAT(shipevent.eventTime,'%Y%m%d') AS 'VESSELMOVDATE',
 	commodity.description AS 'COMGROUP',
-	shipcse.ship_name AS 'VESSEL_NAME'
+	contractresource.ship AS 'VESSEL_NAME',
+bl.blNo AS 'BL_NO',
+bl.blPlace AS 'BL_PLACE',
+CASE WHEN nor.eventTime is not null THEN nor.eventTime ELSE crf.nor_date END NOR_DATE, 
+CASE WHEN nor.eventTime is not null THEN '1' ELSE '0' END NOR_STATUS, '' ACTION
 FROM
 	contractresource
 INNER JOIN (
@@ -25,106 +29,13 @@ INNER JOIN (
 		contract.role_id = 1
 	AND contract_status.active_resource_flag > 1
 ) contractall ON contractresource.contract_id = contractall.id
-LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contractresource_id
-			),
-			ship.`name` AS 'ship_name',
-			CASE WHEN sc.company_code = 'OLDENDORFF' THEN '1' ELSE '0' END AS 'IS_OLDENDORFF_SHIP', 
-			ship.parameters AS 'ship_parameters',
-			ship.dwt
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		INNER JOIN company sc ON sc.id = ship.owner_id
-		WHERE
-			contract_shipment_event.event_id = 170
-		ORDER BY
-			contract_shipment_event.contract_id
-	) AS shipcse ON contractresource.id = shipcse.contractresource_id
 LEFT JOIN contract crt ON crt.id = contractresource.contract_id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
-LEFT JOIN (
-	SELECT
-		*
-	FROM
-		(
-			SELECT
-				contract.id,
-				contract.contract_id,
-				contract.counterparty_id,
-				contract.operation_user_id,
-				contract.payment_term_id,
-				contract.profit_center_id,
-				contractresource.id AS ci,
-				contractresource.counterparty_resource,
-				contract.regard_counterparty_id,
-				company.company_name AS username,
-				contractresource.price_short_form AS buyPSF,
-				contract_status.status_name AS 'ExpCrt_Status'
-			FROM
-				contract
-			INNER JOIN contractresource ON contractresource.contract_id = contract.id
-			LEFT JOIN company ON company.id = contract.regard_counterparty_id
-			LEFT JOIN contract_status ON contract_status.id = contract.status_id
-			WHERE
-				contract.role_id = 2
-			AND (contract_status.active_resource_flag > 1 or contract_status.id = 7 )
-			AND contractresource.counterparty_resource IS NOT NULL
-		) t1
-	WHERE
-		NOT EXISTS (
-			SELECT
-				*
-			FROM
-				(
-					SELECT
-						contract.id,
-						contractresource.id AS ci,
-						contractresource.counterparty_resource,
-						contract.regard_counterparty_id,
-						company.company_name AS username,
-						contractresource.price_short_form AS buyPSF
-					FROM
-						contract
-					INNER JOIN contractresource ON contractresource.contract_id = contract.id
-					LEFT JOIN company ON company.id = contract.regard_counterparty_id
-					WHERE
-						contract.role_id = 2
-					AND contractresource.counterparty_resource IS NOT NULL
-				) t2
-			WHERE
-				t2.counterparty_resource = t1.ci
-		)
-) cpidTocsid ON cpidTocsid.counterparty_resource = contractresource.id
-AND cpidTocsid.counterparty_resource IS NOT NULL
-LEFT JOIN (
-	SELECT
-		id,
-		'1' AS LC_STATUS
-	FROM
-		contractresource AS export_res
-	WHERE
-		EXISTS (
-			SELECT
-				*
-			FROM
-				lc_resource_mapping AS export_lc_map
-			LEFT JOIN letterofcredit exportLC ON exportLC.id = export_lc_map.lc_id
-			WHERE
-				exportLC.status_id IN (
-					121,
-					122,
-					149,
-					150,
-					254,
-					376,
-					378
-				)
-			AND export_lc_map.resource_id = export_res.id
-		)
-) AS export_lc ON export_lc.id = cpidTocsid.ci
+LEFT JOIN (select cr.id, CASE WHEN bl.bl_ref is not null THEN CASE WHEN locate('TBN',UPPER(GROUP_CONCAT(bl.bl_ref))) THEN 'Pending' ELSE 'Complete' END ELSE '' END blNo,
+CASE WHEN bl.issued_place is not null THEN CASE WHEN locate('TBN',UPPER(GROUP_CONCAT(bl.issued_place))) THEN 'Pending' ELSE 'Complete'  END ELSE '' END blPlace
+from contractresource cr 
+LEFT JOIN bl_resource_mapping brm on brm.resource_id = cr.id 
+LEFT JOIN ladingbill bl on bl.id = brm.bl_id GROUP BY cr.id) bl on bl.id = contractresource.id
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
@@ -150,3 +61,14 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) shipevent ON contractresource.id = shipevent.contractresource_id
+LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = contractresource.id 
+LEFT JOIN (	
+		SELECT
+			contractresource_id,
+			max(event_time) AS eventTime
+		FROM
+			contract_shipment_event
+		WHERE
+			event_id = 224 and subevent_type = 211
+		GROUP BY contractresource_id
+	) nor ON nor.contractresource_id = contractresource.id
