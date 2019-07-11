@@ -124,22 +124,21 @@ public class PNLView extends CustomComponent implements BaseView {
 		
 		datas = reportService.findMapObjBySQL(sql);
 		
-		List<Object> temp = new ArrayList<Object>();
-		List<Object> tempSum = new ArrayList<Object>();
-		List<Map<String, Object>> tempPNL = new ArrayList<Map<String, Object>>();
+//		List<Object> temp = new ArrayList<Object>();
+//		List<Object> tempSum = new ArrayList<Object>();
+//		List<Map<String, Object>> tempPNL = new ArrayList<Map<String, Object>>();
+		
 		for (Map<String, Object> data : datas) {
+			
 			BigDecimal ex;
 			BigDecimal im;
-			if (data.get("ExportAmount") != null
-					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
-				ex = new BigDecimal(data.get("ExportAmount").toString());
-			} else if (data.get("Market_Amount") != null) {
-				ex = new BigDecimal(data.get("Market_Amount").toString());
-			} else {
-				data.put("PNL", null);
-				continue;
+			
+			String unit = null;
+			
+			if(data.get("UNIT")!=null) {
+				unit = data.get("UNIT").toString();
 			}
-
+			
 			if (data.get("Sell_Weight") != null && data.get("BL_Weight") != null) {
 				if (data.get("BL_DMT") != null) {
 					BigDecimal BL_DMTAmount = new BigDecimal(data.get("BL_DMT").toString());
@@ -173,12 +172,71 @@ public class PNLView extends CustomComponent implements BaseView {
 							.setScale(2, RoundingMode.HALF_UP);
 					data.put("Market_Amount", MarketAmount);
 				}
+				if (data.get("BL_Weight") != null) {
+					BigDecimal BL_Amount = new BigDecimal(data.get("Sell_Weight").toString());
+					data.put("BL_Weight", BL_Amount);
+				}
 			}
 
-			if (data.get("ImportAmount") != null) {
+			if (data.get("ImportAmount") != null && (new BigDecimal(data.get("ImportAmount").toString())).compareTo(new BigDecimal("0")) > 0 &&
+					(data.get("BuyQPEnd")== null || ((Date)data.get("BuyQPEnd")).before(new Date()))
+			){
 				im = new BigDecimal(data.get("ImportAmount").toString());
-			} else if (data.get("ImportAmount_Forcast") != null) {
+			}else if(data.get("BL_DMT") != null && (new BigDecimal(data.get("BL_DMT").toString())).compareTo(new BigDecimal("0")) > 0
+					&& data.get("BuyMTD") != null && (new BigDecimal(data.get("BuyMTD").toString())).compareTo(new BigDecimal("20")) > 0
+			){
+				BigDecimal unitPrice = new BigDecimal(0);
+				BigDecimal weight = new BigDecimal(0);
+				BigDecimal wmtweight = new BigDecimal(0);
+				if(data.get("BuyFreight") != null && (new BigDecimal(data.get("BuyFreight").toString())).compareTo(new BigDecimal("0")) > 0) {
+					 unitPrice = new BigDecimal(data.get("BuyMTD").toString()).add(new BigDecimal(data.get("BuyFreight").toString()));
+				}else {
+					 unitPrice = new BigDecimal(data.get("BuyMTD").toString());
+				}
+				if(	data.get("Sell_Weight") != null && (new BigDecimal(data.get("Sell_Weight").toString())).compareTo(new BigDecimal("0")) > 0) {
+					weight = new BigDecimal(data.get("BL_DMT").toString()).multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+							.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP));
+					
+					wmtweight = new BigDecimal(data.get("Sell_Weight").toString());
+				}else {
+					weight = new BigDecimal(data.get("BL_DMT").toString());
+					wmtweight = new BigDecimal(data.get("BL_Weight").toString());
+				}
+				
+				if(unit!=null && unit.equalsIgnoreCase("155")) {
+					im = unitPrice.multiply(weight).setScale(2, RoundingMode.HALF_UP);
+				}else {
+					im = unitPrice.multiply(wmtweight).setScale(2, RoundingMode.HALF_UP);
+				}
+			} else if (data.get("ImportAmount") != null && (new BigDecimal(data.get("ImportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
+				im = new BigDecimal(data.get("ImportAmount").toString());
+			} else if (data.get("ImportAmount_Forcast") != null && (new BigDecimal(data.get("ImportAmount_Forcast").toString())).compareTo(new BigDecimal("0")) > 0) {
 				im = new BigDecimal(data.get("ImportAmount_Forcast").toString());
+			} else {
+				data.put("PNL", null);
+				continue;
+			}
+			
+			if (data.get("ExportAmount") != null
+					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0 &&
+					(data.get("SellQPEnd")== null || ((Date)data.get("SellQPEnd")).before(new Date()))) {
+				ex = new BigDecimal(data.get("ExportAmount").toString());
+			} else if(data.get("BL_DMT") != null && (new BigDecimal(data.get("BL_DMT").toString())).compareTo(new BigDecimal("0")) > 0
+				&& data.get("SellMTD") != null && (new BigDecimal(data.get("SellMTD").toString())).compareTo(new BigDecimal("20")) > 0
+				&& data.get("Sell_Weight") != null && (new BigDecimal(data.get("Sell_Weight").toString())).compareTo(new BigDecimal("0")) > 0) {
+				if(unit!=null && unit.equalsIgnoreCase("155")) {
+					ex = new BigDecimal(data.get("BL_DMT").toString()).multiply( new BigDecimal(data.get("SellMTD").toString()).multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+						.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP)));
+				}else {
+					ex = new BigDecimal(data.get("SellMTD").toString()).multiply(new BigDecimal(data.get("Sell_Weight").toString()));
+				}
+			} else if (data.get("ExportAmount") != null
+					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
+				ex = new BigDecimal(data.get("ExportAmount").toString());
+			}  else if (data.get("ExportAmount_Forcast") != null && (new BigDecimal(data.get("ExportAmount_Forcast").toString())).compareTo(new BigDecimal("0")) > 0) {
+				ex = new BigDecimal(data.get("ExportAmount_Forcast").toString());
+			} else if (data.get("Market_Amount") != null) {
+				ex = new BigDecimal(data.get("Market_Amount").toString());
 			} else {
 				data.put("PNL", null);
 				continue;
@@ -201,8 +259,10 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("Sell_Price", String.class.getName());
 		tabsMap.put("BuyMTD", BigDecimal.class.getName());
 		tabsMap.put("BuyForcast", BigDecimal.class.getName());
+		tabsMap.put("BuyFinal", BigDecimal.class.getName());
 		tabsMap.put("SellMTD", BigDecimal.class.getName());
 		tabsMap.put("SellForcast", BigDecimal.class.getName());
+		tabsMap.put("SellFinal", BigDecimal.class.getName());
 		tabsMap.put("BuyQPStart", Date.class.getName());
 		tabsMap.put("BuyQPEnd", Date.class.getName());
 		tabsMap.put("SellQPStart", Date.class.getName());
@@ -211,6 +271,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("ImportAmount_Forcast", BigDecimal.class.getName());
 		tabsMap.put("Market_Amount", BigDecimal.class.getName());
 		tabsMap.put("ExportAmount", BigDecimal.class.getName());
+		tabsMap.put("ExportAmount_Forcast", BigDecimal.class.getName());
 		tabsMap.put("PNL", BigDecimal.class.getName());
 		tabsMap.put("CommodityName", String.class.getName());
 		tabsMap.put("CommodityDescription", String.class.getName());
@@ -230,8 +291,10 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("Sell_Price", "Sell Price");
 		headerEndatas.put("BuyMTD", "Buy Price-MTD");
 		headerEndatas.put("BuyForcast", "Buy Price-Est");
+		headerEndatas.put("BuyFinal", "Buy Price-Final");
 		headerEndatas.put("SellMTD", "Sell Price-MTD");
 		headerEndatas.put("SellForcast", "Sell Price-Est");
+		headerEndatas.put("SellFinal", "Sell Price-Final");
 		headerEndatas.put("BuyQPStart", "QP Start-Buy");
 		headerEndatas.put("BuyQPEnd", "QP End-Buy");
 		headerEndatas.put("SellQPStart", "QP Start-Sell");
@@ -240,6 +303,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("ImportAmount_Forcast", "ImportAmount_Forcast");
 		headerEndatas.put("Market_Amount", "Market_Amount");
 		headerEndatas.put("ExportAmount", "ExportAmount");
+		headerEndatas.put("ExportAmount_Forcast", "ExportAmount_Forcast");
 		headerEndatas.put("PNL", "PNL");
 		headerEndatas.put("CommodityName", "Resource Name");
 		headerEndatas.put("CommodityDescription", "Resource Group");

@@ -1,6 +1,6 @@
 SELECT DISTINCT
 	contractresource.id AS 'ID',
-  SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
+	SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
 	cpidTocsid.ci AS 'SELLID',
 	contractall.contract_id,
 	contractall.cost_center_name AS 'COST_CONTER',

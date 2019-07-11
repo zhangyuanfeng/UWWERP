@@ -939,6 +939,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
 
+			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
+			
 			if (bill.getId() != null) {
 				Ladingbill oldBill = billLadingService.findById(bill.getId());
 				if (!bill.getBlRef().equals(oldBill.getBlRef())) {
@@ -952,6 +954,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						}
 					}
 				}
+				
 				if (bill.getLoadingPort().getId().intValue()!= oldBill.getLoadingPort().getId().intValue()) {
 					List<ResourceComponent> componentList = resourceComponentService.findByBl(oldBill);
 					for (ResourceComponent component : componentList) {
@@ -965,8 +968,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				}
 			}
 
-			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
-			
 			// 非必选
 			if (portOfDischargeValue.getValue() == null)
 				bill.setDischargePort(null);

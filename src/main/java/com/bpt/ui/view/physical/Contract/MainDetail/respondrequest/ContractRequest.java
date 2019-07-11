@@ -304,10 +304,14 @@ public class ContractRequest {
 		if (contractRespond.getStatusName() != null) {
 			if (StringUtils.equals(contractRespond.getStatusName(), "Not pre-insured")) {
 				sql = sql + " and (csr.insurance_count < csr.resource_count OR csr.resource_count = 0)";
+			}else if (StringUtils.equals(contractRespond.getStatusName(), "All")) {
+				sql = sql + " ";
 			}
 			else {
 				sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
 			}
+		}else {
+			sql = sql + " and c.status_id NOT IN (7,8,24,25) ";
 		}
 
 		if (contractRespond.getRoleName() != null) {

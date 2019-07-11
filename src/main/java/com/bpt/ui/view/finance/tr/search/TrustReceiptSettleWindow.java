@@ -193,7 +193,7 @@ public class TrustReceiptSettleWindow extends Window {
 			trustReceiptResponse.setSettledAmt(trustReceiptResponse.getSettledAmt().add(trustReceiptResponse.getSettlingAmt()));
 			Item status = ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem();
 			if (validate(trustReceiptResponse)) {
-				if (trustReceiptResponse.getAmount().equals(trustReceiptResponse.getSettledAmt())) {
+				if (trustReceiptResponse.getAmount().subtract(trustReceiptResponse.getSettledAmt()).compareTo(new BigDecimal("0.01")) < 0) {
 					status = ItemEnum.getInstance().TR_STATUS_SETTLED.getItem();
 				}else {
 					if(trustReceiptResponse.getSettledAmt().compareTo(new BigDecimal("0"))>0) {

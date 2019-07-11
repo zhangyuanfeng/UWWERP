@@ -142,7 +142,9 @@ public class AllResourceView extends ResourceView implements BaseView {
 		setCompositionRoot(mainLayout);
 		
 		// 查询处理数据
-		updateData();
+		//updateData();
+		Window window = context.getBean(ResourceRequestWindow.class, this);
+		UI.getCurrent().addWindow(window);
 	}
 
 	private CssLayout buildMenuBar() {

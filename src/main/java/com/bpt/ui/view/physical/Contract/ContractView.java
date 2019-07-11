@@ -186,7 +186,7 @@ public class ContractView extends ExtendedBaseView {
 		});
 
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("profitCenter", "commodity", "commodityNameCn");
+		contractFilterGenerator.setSelectFilterColumns("profitCenter", "commodity", "commodityNameCn","counterParty", "broker");
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
@@ -482,6 +482,9 @@ public class ContractView extends ExtendedBaseView {
 			String newName = contractStatus.getStatusName().substring(9);
 			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
+		
+		String newName = "All";
+		status.addItem(newName, new SearchCommand(null)).setCheckable(true);
 
 		addContractBtn = new Button(StringConstants.ADD_CONTRACT);
 		addContractBtn.setIcon(FontAwesome.PLUS);
@@ -548,16 +551,31 @@ public class ContractView extends ExtendedBaseView {
 		MenuItem selectedItem = null;
 		List<MenuItem> items = status.getItems();
 		// 遍历菜单，设置默认状态，找出要被选择的菜单
-		for (MenuItem item : items) {
-			if (item.getText()!=null&&contractStatus.getStatusName()!=null&&contractStatus.getStatusName().length()>9&&item.getText().equals(contractStatus.getStatusName().substring(9))) {
-				selectedItem = item;
+		if(contractStatus != null) {
+			for (MenuItem item : items) {
+				if (item.getText()!=null&&contractStatus.getStatusName()!=null&&contractStatus.getStatusName().length()>9&&item.getText().equals(contractStatus.getStatusName().substring(9))) {
+					selectedItem = item;
+				}
+				item.setChecked(false);
 			}
-			item.setChecked(false);
+		}else {
+			for (MenuItem item : items) {
+				if (item.getText()!=null&&item.getText().equals("All")) {
+					selectedItem = item;
+				}
+				item.setChecked(false);
+			}
 		}
-		if (contractStatus == null || contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
+		if (contractStatus != null && contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
 			selectedItem.setChecked(false);
 			contractRespond.setStatusName(null);
-		} else {
+		}else if(contractStatus == null && !"All".equals(contractRespond.getStatusName())) {
+			selectedItem.setChecked(true);
+			contractRespond.setStatusName("All");
+		}else if(contractStatus == null ){
+			selectedItem.setChecked(false);
+			contractRespond.setStatusName(null);
+		}else {
 			selectedItem.setChecked(true);
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}

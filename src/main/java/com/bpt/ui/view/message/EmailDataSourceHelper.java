@@ -172,11 +172,11 @@ public class EmailDataSourceHelper {
 							: "tt=" + sameShipResource.getTurntime() + "; ";
 					content.add("9.卸货条款：" + dem + tt);
 					// 上家
-					if (sameShipResource.getContract().getCounterpartyId() == null)
+					if (sameShipResource.getContract().getRegardCounterpartyId() != null)
 						content.add(
-								"10.上家单位：" + sameShipResource.getContract().getOfferCounterparty().getCompanyCode());
+								"10.上家单位：" + sameShipResource.getContract().getRegardCounterpartyId().getCompanyCode());
 					else
-						content.add("10.上家单位：" + sameShipResource.getContract().getCounterpartyId().getCompanyCode());
+						content.add("10.上家单位：" + sameShipResource.getContract().getOfferCounterparty().getCompanyCode());
 					// 结算
 					String settlement = sameShipResource.getSettlement() == null ? ""
 							: sameShipResource.getSettlement().getName();
@@ -337,7 +337,7 @@ public class EmailDataSourceHelper {
 				String tt = resource.getTurntime() == null ? "" : "tt=" + resource.getTurntime() + "; ";
 				content.add("10.卸货条款：" + dem + tt);
 				// 上家
-				content.add("11.上家单位：" + resource.getContract().getOfferCounterparty().getCompanyCode());
+				content.add("11.上家单位：" + resource.getContract().getRegardCounterpartyId().getCompanyCode());
 				// 结算
 				String settlement = resource.getSettlement() == null ? "" : resource.getSettlement().getName();
 				content.add("12.结算方式：" + settlement);

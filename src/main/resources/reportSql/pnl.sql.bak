@@ -1,12 +1,13 @@
 SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractresource.resource_ref,
-	shipcse.ship_name,
+	contractresource.ship,
 	contractall.company_code AS 'Regard_As',
 	contractall.cost_center_name AS 'COST_CONTER',
 	bls.issue_weight AS 'BL_Weight',
-bls.issue_date AS 'BL_DATE',
-	CASE
+	bls.issue_date AS 'BL_DATE',
+	contractresource.price_unit AS 'UNIT',
+CASE
 WHEN dmt.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	bls.issue_weight * (1 - dmt.h2o / 100)
@@ -27,6 +28,8 @@ crf.final_unit_price AS 'Buy_Price_Final',
 crf.final_price AS 'ImportAmount_Forcast',
 crf.market_price 'Market_Price',
 crf.market_amount 'Market_Amount',
+crf.pricecenter_final 'BuyFinal',
+crf.freight_unit_price 'BuyFreight',
 sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
@@ -37,6 +40,7 @@ THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
 sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+sell.final_price 'ExportAmount_Forcast',sell.pricecenter_final 'SellFinal',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'
@@ -53,20 +57,7 @@ LEFT JOIN (
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractall.id = contractresource.contract_id 
-LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contractresource_id
-			),
-			ship.`name` AS 'ship_name'
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		WHERE
-			contract_shipment_event.event_id = 170
-		ORDER BY
-			contract_shipment_event.contractresource_id
-) AS shipcse ON contractresource.id = shipcse.contractresource_id/*提单*/
+/*提单*/
 LEFT JOIN (
 	SELECT
 		SUM(weight) AS issue_weight,
@@ -137,81 +128,30 @@ LEFT JOIN (
 		SUM(final2.amount) AS 'amount'
 	FROM
 		(
-			SELECT
-				contract_cost.contractresource_id,
+		SELECT
+				final1.contractresource_id,
 				CASE WHEN final1.payment_role=192 THEN 0-final1.amount
-				ELSE final1.amount END AS 'amount'
-		FROM
-					contract_invoice
+				ELSE final1.amount END AS 'amount' from
+		(
+		select distinct contract_invoice.amount, contract_invoice.payment_role,
+			contract_cost.contractresource_id,contract_invoice.id
+		FROM contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
-		RIGHT JOIN (
-			SELECT
-				contract_invoice.id,
-				contract_invoice.amount,
-				contract_invoice.update_time,
-				contract_invoice.payment_role
-		FROM
-			contract_invoice
-		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-		LEFT JOIN (
-			SELECT
-				contract_payment_detail.contract_invoice_id,
-				contract_payment.amount
-			FROM
-				contract_payment_detail
-			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-			WHERE
-				contract_payment.payment_status IN (38, 246)
-			GROUP BY
-				contract_payment_detail.contract_invoice_id
-		) payment ON payment.contract_invoice_id = contract_invoice.id
-		WHERE
-			invoice_status_id IN (63, 64, 152, 153)
-		) final1 ON final1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL 
-			GROUP BY contract_invoice.id
-		) final2
-	GROUP BY
-		final2.contractresource_id
-	ORDER BY
-		final2.contractresource_id
+			invoice_status_id IN (63, 64, 152, 153)
+		) final1
+		WHERE final1.contractresource_id IS NOT NULL )final2
+		GROUP BY 		final2.contractresource_id
 ) final ON final.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
-		cr.buy_id AS 'buy_id'
-	FROM
-		(
-			SELECT
-				cr.id,
-				contractresource.id AS 'buy_id'
-			FROM
-				contractresource
-			INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
-		) cr /*二次费用*/
-	LEFT JOIN (
-		SELECT
-			cc.contractresource_id,
-			SUM(cc.amount) AS 'amount'
-		FROM
-			contract_cost cc
-		WHERE
-			cc.cost_status != 131
-		AND cc.cost_type = 142
-		GROUP BY
-			cc.contractresource_id
-	) adj ON adj.contractresource_id = cr.id
-	WHERE
-		adj.amount IS NOT NULL
-) selltobuy ON selltobuy.buy_id = contractresource.id
-LEFT JOIN (SELECT
 		cr.buy_id AS 'buy_id',
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
 		bls.issue_weight AS 'Sell_Weight',
 		IFNULL(final.amount, 0) AS 'ExportAmount',
-crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd
+		crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.final_price,crf.pricecenter_final
 	FROM
 	(
 			SELECT
@@ -240,46 +180,22 @@ LEFT JOIN (
 		SUM(final2.amount) AS 'amount'
 	FROM
 		(
-			SELECT
-				contract_cost.contractresource_id,
+		SELECT 
+				final1.contractresource_id,
 				CASE WHEN final1.payment_role=191 THEN 0-final1.amount
-				ELSE final1.amount END AS 'amount'
-		FROM
-					contract_invoice
+				ELSE final1.amount END AS 'amount' from
+		(
+		select distinct contract_invoice.amount, contract_invoice.payment_role,
+			contract_cost.contractresource_id,contract_invoice.id
+		FROM contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
-		RIGHT JOIN (
-			SELECT
-				contract_invoice.id,
-				contract_invoice.amount,
-				contract_invoice.update_time,
-				contract_invoice.payment_role
-		FROM
-			contract_invoice
-		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-		LEFT JOIN (
-			SELECT
-				contract_payment_detail.contract_invoice_id,
-				contract_payment.amount
-			FROM
-				contract_payment_detail
-			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
-			WHERE
-				contract_payment.payment_status IN (38, 246)
-			GROUP BY
-				contract_payment_detail.contract_invoice_id
-		) payment ON payment.contract_invoice_id = contract_invoice.id
-		WHERE
-			invoice_status_id IN (63, 64, 152, 153)
-		) final1 ON final1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			contract_cost.contractresource_id IS NOT NULL 
-			GROUP BY contract_invoice.id
-		) final2
-	GROUP BY
-		final2.contractresource_id
-	ORDER BY
-		final2.contractresource_id
+			invoice_status_id IN (63, 64, 152, 153)
+		) final1
+		WHERE
+			final1.contractresource_id IS NOT NULL 
+	)final2 group by final2.contractresource_id
 ) final ON final.contractresource_id = cr.id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
 LEFT JOIN (
@@ -296,7 +212,7 @@ LEFT JOIN (
 ) bls ON bls.resource_id = cr.id 
 WHERE
 contractall.role_id = 2 AND
-contractall.status_id not in (7,8,9,10,11,12,13)) sell on sell.buy_id = contractresource.id
+contractall.status_id not in ( 8,9,10,11,12,13)) sell on sell.buy_id = contractresource.id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = contractresource.id
 LEFT JOIN (SELECT
         *
@@ -332,4 +248,4 @@ LEFT JOIN (SELECT
         ) s2 ) t2 on t2.contractresource_id = contractresource.id
 WHERE
 contractall.role_id = 1 AND
-contractall.status_id not in (8,9,10,11,12,13,24,25)
+contractall.status_id not in (8,9,10,11,12,13,24,25) 

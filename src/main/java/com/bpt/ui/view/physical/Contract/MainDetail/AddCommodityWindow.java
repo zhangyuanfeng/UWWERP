@@ -1481,6 +1481,7 @@ public class AddCommodityWindow extends Window {
 		// 只有已经持久化的数据才可以这么干，需要先判断
 		if (elementData.getId() != null) {
 			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractCostPriceDetailService.deleteByResourcePrice(elementData);
 			contractresourcePriceService.delete(elementData);
 		}
 
@@ -1497,6 +1498,7 @@ public class AddCommodityWindow extends Window {
 		// 只有已经持久化的数据才可以这么干，需要先判断
 		if (elementData.getId() != null) {
 			resourcePriceQPService.deleteByContractResourcePrice(elementData);
+			contractCostPriceDetailService.deleteByResourcePrice(elementData);
 			contractresourcePriceService.delete(elementData);
 		}
 
