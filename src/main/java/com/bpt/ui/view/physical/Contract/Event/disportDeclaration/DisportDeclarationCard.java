@@ -503,18 +503,17 @@ public class DisportDeclarationCard extends CustomComponent {
 						resourceComponentService.save(component);
 					}
 				}
-
 			}
 		}
 		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);
 		
-		//submit后更改BL表中isSelect状态
-		for(BLDDMapping bldd:blDDMappingList){
-			Ladingbill bl = bldd.getBl();
-			bl.setStatus(277);
-			billLadingService.save(bl);
-		}
+//		//submit后更改BL表中isSelect状态
+//		for(BLDDMapping bldd:blDDMappingList){
+//			Ladingbill bl = bldd.getBl();
+//			bl.setStatus(277);
+//			billLadingService.save(bl);
+//		}
 	}
 	
 	private DisportDeclaration getDisportDeclaration() {

@@ -748,7 +748,7 @@ public class ContractresourceService {
 			String paymentDueDatevalue = resource.getContract().getPaymentDueDate();
 			
 			//检查LC Due Date
-			if(priceForcast.getLcDueDate()== null && paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
+			if(paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
 				String preName = paymentDueDatevalue.substring(0, 2);
 				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
 				if (preName.startsWith("DD")) {

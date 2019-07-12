@@ -1157,10 +1157,9 @@ public class ContractApproveView extends CustomComponent {
 		if (contract.getRoleId() != null && contract.getRoleId().getId() != null
 				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 			StringBuffer sb = new StringBuffer();
-			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID: <")
+			sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef()).append(" ResourceID:")
 					.append(resourceItem.getCounterpartyResource() == null ? ""
-							: resourceItem.getCounterpartyResource().getResourceRef())
-					.append(">");
+							: resourceItem.getCounterpartyResource().getResourceRef());
 			resourceRefTxt = sb.toString();
 		} else {
 			resourceRefTxt = "Resource" + i + ": " + resourceItem.getResourceRef();

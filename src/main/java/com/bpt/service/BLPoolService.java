@@ -62,7 +62,7 @@ public class BLPoolService {
 				+ " cbl.weight, cbl.id AS bLId, dp. NAME AS dischargePort, lp. NAME AS loadingPort, cc.contract_id AS contractRef,"
 				+ "	ccr.resource_ref AS resourceRef, cm.name AS commodity, ve.name AS vessel, lcdata.company_name AS issueBank,"
 				+ " case when cc.role_id = 1 then scy.company_name else cy.company_name end counterparty,"
-				+ " bp.create_date AS createDate, bt.send_date AS deliverDate, ou.userid AS operator, bt.dhl_no AS dhl "
+				+ " bp.create_date AS createDate, bt.send_date AS deliverDate, ou.userid AS operator, bp.dhl_no AS dhl "
 				+ " FROM bl_pool bp LEFT JOIN item s ON s.id = bp.status_id"
 				+ " LEFT JOIN ladingbill cbl ON cbl.id = bp.bl_id LEFT JOIN `port` dp ON dp.id = cbl.discharge_port"
 				+ " LEFT JOIN `port` lp ON lp.id = cbl.loading_port LEFT JOIN bl_resource_mapping cbrm ON cbrm.bl_id = cbl.id"

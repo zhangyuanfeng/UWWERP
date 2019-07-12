@@ -182,9 +182,28 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 				return textField;
 			}
 		});
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ReturnBLResponse response = (ReturnBLResponse) itemId;
+				Button btn = new Button(StringConstants.View);
+				btn.addStyleName("link erp-txt-blue");
+				btn.addClickListener((e) -> {
+					ReturnBLWindow window = context.getBean(ReturnBLWindow.class);
+					window.initData(response.getDisportDeclarationId());
+					UI.getCurrent().addWindow(window);
+					
+					window.addCloseListener(e2->{
+						refresh();
+					});
+				});
+				return btn;
+			}
+		});
 
 
-		filterTable.setVisibleColumns("resourceRef", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate", "disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo");
+		filterTable.setVisibleColumns("resourceRef", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate", "disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo","action");
 		return filterTable;
 	}
 
@@ -204,9 +223,9 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		tableExport = context.getBean(TableExport.class);
-		tableExport.initData("OBL Return Report", pagedFilterTable);
+		tableExport.initData("OBL Returned Report", pagedFilterTable);
 
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "OBL Return Report.xlsx"));
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "OBL Returned Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		container.addItemSetChangeListener(e -> {
@@ -218,9 +237,9 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
 			tableExport.clear();
-			tableExport.initData("OBL Return Report", pagedFilterTable);
+			tableExport.initData("OBL Returned Report", pagedFilterTable);
 
-			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "OBL Return Report.xlsx"));
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "OBL Returned Report.xlsx"));
 			downloader.extend(exportBT);
 		});
 
@@ -236,7 +255,7 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return StringConstants.OBL_RETURN;
+		return StringConstants.OBL_RETURNED;
 	}
 
 	@Override

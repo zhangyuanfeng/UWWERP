@@ -200,6 +200,10 @@ public class Contractresource implements Serializable, BaseEntity {
 	
 	@Column(name = "disport_rate")
 	private BigDecimal disportRate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "ni_type")
+	private Item niType;
 
 	public String getRmbSales() {
 		return rmbSales;
@@ -644,10 +648,16 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.disportRate = disportRate;
 	}
 	
-	
-
 	public String getBuyback() {
 		return buyback;
+	}
+	
+	public Item getNiType() {
+		return niType;
+	}
+
+	public void setNiType(Item niType) {
+		this.niType = niType;
 	}
 
 	public void setBuyback(String buyback) {

@@ -101,9 +101,9 @@ public class ReturnBLWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLDDMapping bLDDMapping = (BLDDMapping) itemId;
-				BLPool blpool = bLPoolService.findByLadingbill(bLDDMapping.getBl());
-				if(blpool !=null) {
-					return new Label(blpool.getDhlNo());
+				ContractShipmentEvent event = contractShipmentEventService.findByBdmId(bLDDMapping.getId());
+				if(event !=null) {
+					return new Label(event.getDhl());
 				}else {
 					return new Label("");
 				}

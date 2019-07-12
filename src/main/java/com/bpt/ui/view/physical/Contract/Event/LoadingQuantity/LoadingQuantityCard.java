@@ -997,6 +997,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				//同步进口提单装卸港到出口
 				childBL.setLoadingPort(bill.getLoadingPort());
 				childBL.setDischargePort(bill.getDischargePort());
+				childBL.setIssueDate(bill.getIssueDate());
+				childBL.setIssuedPlace(bill.getIssuedPlace());
 				billLadingService.save(childBL);
 			}
 			
