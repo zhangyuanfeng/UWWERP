@@ -4,6 +4,7 @@ import com.bpt.ui.view.excel.market.MarketElementExcelView;
 import com.bpt.ui.view.excel.market.MarketElementManageView;
 import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
 import com.bpt.ui.view.excel.market.summary.MarketElementSummaryView;
+import com.bpt.ui.view.excel.nimarketvalue.NiMarketValueView;
 import com.bpt.ui.view.excel.rmbHKD.RMBHKDManageView;
 import com.bpt.ui.view.excel.rmbUSD.RMBUSDManageView;
 import com.bpt.ui.view.excel.tradeRecord.TradeRecordCNView;
@@ -28,7 +29,8 @@ public enum ExcelType {
 	RMB_USD_MANAGE("美元外汇数据查询",RMBUSDManageView.RMB_USD_EXCEL_MANAGE_VIEW,"美元外汇数据查询"),
 	RMB_HKD_MANAGE("港元外汇数据查询",RMBHKDManageView.RMB_HKD_EXCEL_MANAGE_VIEW,"港元外汇数据查询"),
 	TradeRecordCN("人民币交易数据查询",TradeRecordCNView.TradeRecordCN_VIEW,"人民币交易数据查询"),
-	TradeRecordUS("美元交易数据查询",TradeRecordUSView.TradeRecordUS_VIEW,"美元交易数据查询");	
+	TradeRecordUS("美元交易数据查询",TradeRecordUSView.TradeRecordUS_VIEW,"美元交易数据查询"),
+	NI_MKT_MANAGE("镍矿市场数据管理",NiMarketValueView.NI_MARKET_VALUE_VIEW,"镍矿市场数据管理");	
 	
 	/**
 	 * 模块

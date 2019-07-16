@@ -188,6 +188,15 @@ public class ContractController {
 		contractModel.setSignedDate(contract.getSignedDate());
 		contractModel.setDatabaseId(contract.getId());
 		contractModel.setDatabaseName(apiConfiguration.getCurrentDatabaseName());
+		
+		contractModel.setSigner(contract.getSigner());
+		contractModel.setContractLanguage(contract.getContractLanguage());
+		contractModel.setApplicableLaw(contract.getApplicableLaw());
+		contractModel.setArbitrationPlace(contract.getArbitrationPlace());
+		contractModel.setContractSignDeadline(contract.getContractSignDeadline());
+		contractModel.setCommissionRate(contract.getCommissionRate());
+		contractModel.setOblReturnDate(contract.getOblReturnDate());
+		
 		return contractModel;
 	}
 
@@ -263,7 +272,14 @@ public class ContractController {
 			contract.setProfitCenter(companyTeamService.findById(contractModel.getProfitCenterId()));
 		// if (contractModel.getLongTermContractId() != null)
 		// contract.setLongTermContract(longTermContractService.findById(contractModel.getLongTermContractId()));
+		
 		contract.setSignedDate(contractModel.getSignedDate());
-
+		contract.setSigner(contractModel.getSigner());
+		contract.setContractLanguage(contractModel.getContractLanguage());
+		contract.setApplicableLaw(contractModel.getApplicableLaw());
+		contract.setArbitrationPlace(contractModel.getArbitrationPlace());
+		contract.setContractSignDeadline(contractModel.getContractSignDeadline());
+		contract.setCommissionRate(contractModel.getCommissionRate());
+		contract.setOblReturnDate(contractModel.getOblReturnDate());
 	}
 }

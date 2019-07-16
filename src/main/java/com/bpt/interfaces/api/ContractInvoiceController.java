@@ -131,10 +131,11 @@ public class ContractInvoiceController {
 		if (contractInvoice.getPaymentMode() != null)
 			contractInvoiceModel.setPaymentModeId(contractInvoice.getPaymentMode().getId());
 
-		if (resouceItem != null) {
+		if (resouceItem.getContract() != null) {
 			contractInvoiceModel.setContractId(resouceItem.getContract().getDatabaseId());
-			contractInvoiceModel.setResourceId(resouceItem.getDatabaseId());
 		}
+		
+		contractInvoiceModel.setPaymentDueDate(contractInvoice.getPaymentDueDate());
 
 		return contractInvoiceModel;
 	}
@@ -178,6 +179,7 @@ public class ContractInvoiceController {
 		contractInvoice.setSupplierInvoiceNumber(contractInvoiceModel.getSupplierInvoiceNumber());
 		if (contractInvoiceModel.getPaymentModeId() != null)
 			contractInvoice.setPaymentMode(itemService.findById(contractInvoiceModel.getPaymentModeId()));
-
+		
+		contractInvoice.setPaymentDueDate(contractInvoiceModel.getPaymentDueDate());
 	}
 }

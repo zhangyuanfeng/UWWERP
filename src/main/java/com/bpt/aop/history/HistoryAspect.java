@@ -88,7 +88,7 @@ public class HistoryAspect {
 		Object[] args = joinPoint.getArgs();
 
 		// save方法只有一个参数，该参数就是将要操作的实体对象
-		Object arg = args[0];
+		Object arg = args[0];	
 
 		// 只有实现了BaseEntiy接口的实体类才可以进行历史记录追踪，如果是其他的直接屏蔽掉。
 		if (arg instanceof BaseEntity != true) {
@@ -112,6 +112,8 @@ public class HistoryAspect {
 
 		// 执行save()方法
 		Object returnValue = ((ProceedingJoinPoint) joinPoint).proceed();
+		
+		createHistory(currentEntity,formerObject);
 
 		if (id == null) {
 			// 新增
@@ -128,6 +130,46 @@ public class HistoryAspect {
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private void createHistory(BaseEntity currentEntity,BaseEntity formerObject) throws Throwable {
+		// 获取相应的历史类
+		Class tempEntityHistoryClass = Class.forName(getEntityHistory(currentEntity.getClass()));
+
+		// 生成历史对象
+		BaseEntityHistory historyObject = (BaseEntityHistory) tempEntityHistoryClass.newInstance();
+
+		// 通过名字来获取
+		BaseHistoryRepository baseHistoryRepository = (BaseHistoryRepository) context
+				.getBean(getHistoryRepostioryClass(tempEntityHistoryClass));
+
+		// 完善历史记录中的数据
+		Integer version = baseHistoryRepository.countBySourceId(currentEntity.getId()) + 1;
+		
+		if(version==1) {
+			// 将数据粘贴到历史对象
+			historyObject.paste(currentEntity);
+			historyObject.setVersion(version);
+			if (getCurrentUser() != null)
+				historyObject.setUpdateUserId(getCurrentUser().getId());
+			historyObject.setUpdateDate(new Date());
+			historyObject.setOperationType(SAVE_OPERATION);
+			
+			// 保存历史记录
+			baseHistoryRepository.save(historyObject);
+		}else if (!currentEntity.entityEqual(formerObject)){
+			// 将数据粘贴到历史对象
+			historyObject.paste(currentEntity);
+			historyObject.setVersion(version);
+			if (getCurrentUser() != null)
+				historyObject.setUpdateUserId(getCurrentUser().getId());
+			historyObject.setUpdateDate(new Date());
+			historyObject.setOperationType(UPDATE_OPERATION);
+			
+			// 保存历史记录
+			baseHistoryRepository.save(historyObject);
+		}
+	}
+	
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private void createHistory(BaseEntity currentEntity, Integer operationType) throws Throwable {
 		// 获取相应的历史类
 		Class tempEntityHistoryClass = Class.forName(getEntityHistory(currentEntity.getClass()));
@@ -143,6 +185,7 @@ public class HistoryAspect {
 				.getBean(getHistoryRepostioryClass(tempEntityHistoryClass));
 
 		// .getBean(getHistoryRepository(tempEntityHistoryClass));
+		
 
 		// 完善历史记录中的数据
 		Integer version = baseHistoryRepository.countBySourceId(currentEntity.getId()) + 1;

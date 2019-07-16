@@ -147,7 +147,13 @@ public class ContractresourceController {
 		contractresourceModel.setPreInsurance(contractresource.getPreInsurance());
 		contractresourceModel.setIsRequestLc(contractresource.getIsRequestLc());
 		contractresourceModel.setRequestLCIssueDate(contractresource.getRequestLCIssueDate());
+
+		contractresourceModel.setRmbSales(contractresource.getRmbSales());
 		contractresourceModel.setShipName(contractresource.getShipName());
+		contractresourceModel.setDisportRate(contractresource.getDisportRate());
+		contractresourceModel.setBuyback(contractresource.getBuyback());
+		if (contractresource.getNiType() != null)
+			contractresourceModel.setNiType(contractresource.getNiType().getId());
 		
 		return contractresourceModel;
 	}
@@ -218,6 +224,13 @@ public class ContractresourceController {
 		contractresource.setIsRequestLc(contractresourceModel.getIsRequestLc());
 		contractresource.setRequestLCIssueDate(contractresourceModel.getRequestLCIssueDate());
 		contractresource.setLatestCiqDateDesc(contractresourceModel.getLatestCiqDateDesc());
+
+		contractresource.setRmbSales(contractresourceModel.getRmbSales());
 		contractresource.setShipName(contractresourceModel.getShipName());
+		contractresource.setDisportRate(contractresourceModel.getDisportRate());
+		contractresource.setBuyback(contractresourceModel.getBuyback());
+		if(contractresourceModel.getNiType()!=null)
+			contractresource.setNiType(itemService.findById(contractresourceModel.getNiType()));
+		
 	}
 }

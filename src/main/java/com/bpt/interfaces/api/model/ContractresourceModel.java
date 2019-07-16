@@ -3,6 +3,13 @@ package com.bpt.interfaces.api.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.Column;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+
+import com.bpt.entity.Item;
+
 public class ContractresourceModel {
 
 	private String databaseName;
@@ -90,7 +97,15 @@ public class ContractresourceModel {
 
 	private Date requestLCIssueDate;
 	
+	private String rmbSales;
+	
 	private String shipName;
+	
+	private BigDecimal disportRate;
+	
+	private String buyback;
+	
+	private Integer niType;
 
 	public String getDatabaseName() {
 		return databaseName;
@@ -436,6 +451,14 @@ public class ContractresourceModel {
 		this.requestLCIssueDate = requestLCIssueDate;
 	}
 
+	public String getRmbSales() {
+		return rmbSales;
+	}
+
+	public void setRmbSales(String rmbSales) {
+		this.rmbSales = rmbSales;
+	}
+
 	public String getShipName() {
 		return shipName;
 	}
@@ -444,4 +467,29 @@ public class ContractresourceModel {
 		this.shipName = shipName;
 	}
 
+	public BigDecimal getDisportRate() {
+		return disportRate;
+	}
+
+	public void setDisportRate(BigDecimal disportRate) {
+		this.disportRate = disportRate;
+	}
+
+	public String getBuyback() {
+		return buyback;
+	}
+
+	public void setBuyback(String buyback) {
+		this.buyback = buyback;
+	}
+
+	public Integer getNiType() {
+		return niType;
+	}
+
+	public void setNiType(Integer niType) {
+		this.niType = niType;
+	}
+
+	
 }

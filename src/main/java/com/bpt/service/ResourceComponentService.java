@@ -235,7 +235,9 @@ public class ResourceComponentService {
 	}
 	
 	public void save(List<ResourceComponent> resourceComponents) {
-		resourceComponentRepository.save(resourceComponents);
+		for(ResourceComponent resourceComponent:resourceComponents) {
+			resourceComponentRepository.save(resourceComponent);
+		}
 	}
 
 	public void delete(ResourceComponent contract) {

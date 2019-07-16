@@ -3,6 +3,8 @@ package com.bpt.interfaces.api.model;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.Column;
+
 public class ContractModel {
 
 	private String databaseName;
@@ -94,6 +96,20 @@ public class ContractModel {
 	private Integer longTermContractId;
 
 	private Date signedDate;
+	
+	private String signer;
+
+	private String contractLanguage;
+
+	private String applicableLaw;
+
+	private String arbitrationPlace;
+
+	private Date contractSignDeadline;
+	
+	private String commissionRate;
+
+	private String oblReturnDate;
 
 	public String getDatabaseName() {
 		return databaseName;
@@ -455,4 +471,61 @@ public class ContractModel {
 		this.signedDate = signedDate;
 	}
 
+	public String getSigner() {
+		return signer;
+	}
+
+	public void setSigner(String signer) {
+		this.signer = signer;
+	}
+
+	public String getContractLanguage() {
+		return contractLanguage;
+	}
+
+	public void setContractLanguage(String contractLanguage) {
+		this.contractLanguage = contractLanguage;
+	}
+
+	public String getApplicableLaw() {
+		return applicableLaw;
+	}
+
+	public void setApplicableLaw(String applicableLaw) {
+		this.applicableLaw = applicableLaw;
+	}
+
+	public String getArbitrationPlace() {
+		return arbitrationPlace;
+	}
+
+	public void setArbitrationPlace(String arbitrationPlace) {
+		this.arbitrationPlace = arbitrationPlace;
+	}
+
+	public Date getContractSignDeadline() {
+		return contractSignDeadline;
+	}
+
+	public void setContractSignDeadline(Date contractSignDeadline) {
+		this.contractSignDeadline = contractSignDeadline;
+	}
+
+	public String getCommissionRate() {
+		return commissionRate;
+	}
+
+	public void setCommissionRate(String commissionRate) {
+		this.commissionRate = commissionRate;
+	}
+
+	public String getOblReturnDate() {
+		return oblReturnDate;
+	}
+
+	public void setOblReturnDate(String oblReturnDate) {
+		this.oblReturnDate = oblReturnDate;
+	}
+
+	
 }

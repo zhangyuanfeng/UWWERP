@@ -50,7 +50,9 @@ public class ContractInvoiceModel {
 	private Integer contractId;
 
 	private Integer resourceId;
-
+	
+	private Date paymentDueDate;
+	
 	public Integer getResourceId() {
 		return resourceId;
 	}
@@ -234,5 +236,15 @@ public class ContractInvoiceModel {
 	public void setDatabaseName(String databaseName) {
 		this.databaseName = databaseName;
 	}
+
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
+	}
+	
+	
 
 }

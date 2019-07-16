@@ -53,6 +53,10 @@ public class CommodityMarketValueService {
 	public List<CommodityMarketValue> findAll() {
 		return commodityMarketValueRepository.findAll();
 	}
+	
+	public List<CommodityMarketValue> findByMainQP(String mainQP){
+		return commodityMarketValueRepository.findByMainQP(mainQP);
+	}
 
 	public List<CommodityMarketValueResponse> findByCommodityMarketValueRequest(CommodityMarketValueRequest request) {
 		String sql = "SELECT cmv.id, cmv.discount,	cmv.lp_discount AS lpDiscount, cmv.lp_qp lpQP,	cmv.main_qp AS mainQP, cmv.premium,"
