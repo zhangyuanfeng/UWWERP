@@ -51,6 +51,9 @@ public class LCResourceService {
 		Item amendSubmit = new Item();
 		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
 		statusList.add(amend);
+		Item expired = new Item();
+		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
+		statusList.add(expired);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, statusList);
 	}
@@ -65,6 +68,9 @@ public class LCResourceService {
 		Item amendSubmit = new Item();
 		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
 		statusList.add(amend);
+		Item expired = new Item();
+		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
+		statusList.add(expired);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractResource(contractresouce, statusList);
 	}
@@ -79,6 +85,9 @@ public class LCResourceService {
 		Item amendSubmit = new Item();
 		amendSubmit.setId(ItemConstants.ITEM_LC_AMEND_SUBMIT);
 		statusList.add(amend);
+		Item expired = new Item();
+		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
+		statusList.add(expired);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractOrderByLcDate(contract, statusList);
 	}

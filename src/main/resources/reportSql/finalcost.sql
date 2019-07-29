@@ -11,8 +11,6 @@ ELSE
 	CASE
 WHEN pa.counterparty IS NOT NULL THEN
 	pa.counterparty
-WHEN pro.counterparty IS NOT NULL THEN
-	pro.counterparty
 WHEN fd.counterparty IS NOT NULL THEN
 	fd.counterparty
 WHEN laytime.counterparty IS NOT NULL THEN
@@ -24,13 +22,11 @@ END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
- case when  pa.`status` is null and final.`status` is NULL AND crf.pricecenter_mtd > 30 then ROUND((crf.pricecenter_mtd/crf.final_unit_price*crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) ELSE
- case when  pa.`status` is null and final.`status` is NULL AND crf.final_price > 30 then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
+ case when  pa.`status` is null and final.`status` is null then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
  case when pa.`status` is null then null else
- ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end END end AS 'pa_Inv',
- case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 30 then 'MTD' else 
-  case when  pa.`status` is null and final.`status` is null AND crf.final_price > 30 then 'Est MTD' else 
- pa.`status` END END  AS 'pa_Inv_Status',
+ ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end end AS 'pa_Inv',
+ case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 0 then 'Est MTD' else 
+ pa.`status` end AS 'pa_Inv_Status',
  case when final.`status` is null then null else
  ROUND(IFNULL(final.amount,0) - IFNULL(final.paymentAmount,0),2) end AS 'final_Inv',
  final.`status` AS 'final_Inv_Status',
@@ -47,38 +43,6 @@ FROM
 	contractresource
 LEFT JOIN  contractresource cr ON contractresource.counterparty_resource = cr.id
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
-LEFT JOIN (
-	SELECT
-		pro2.contractresource_id,
-		pro2.counterparty
-	FROM
-		(
-			SELECT
-			contract_cost.contractresource_id,
-			pro1.counterparty
-		FROM
-			contract_invoice
-		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
-		RIGHT JOIN (
-			SELECT
-			contract_invoice.id,
-			company.company_name AS 'counterparty'
-		FROM
-			contract_invoice
-		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-		WHERE
-			invoice_type_id = 141 AND invoice_status_id IN (62, 63, 64, 152, 153)
-		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
-		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
-		WHERE
-			contract_cost.contractresource_id IS NOT NULL AND contract_cost.cost_type = 29
-			GROUP BY contract_invoice.id
-		) pro2
-	GROUP BY
-		pro2.contractresource_id
-	ORDER BY
-		pro2.contractresource_id
-) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pa2.contractresource_id,
@@ -341,10 +305,10 @@ LEFT JOIN (
 		) fd1 ON fd1.id = contract_invoice_detail.invoice_id
 	) fd2
 	GROUP BY
-		fd2.contractresource_id
+		fd2.contractresource_id,fd2.counterparty
 	ORDER BY
 		fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id /*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR fd.counterparty = pa.counterparty)/*LAYTIME*/
 LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
@@ -429,10 +393,10 @@ LEFT JOIN (
 		) laytime1 ON laytime1.id = contract_invoice_detail.invoice_id
 		) laytime2
 	GROUP BY
-		laytime2.contractresource_id
+		laytime2.contractresource_id,laytime2.counterparty
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR laytime.counterparty = pa.counterparty)
 /*OTHER*/
 LEFT JOIN (
 	SELECT
@@ -524,10 +488,10 @@ LEFT JOIN (
 		) other1 ON other1.id = contract_invoice_detail.invoice_id
 		) other2
 	GROUP BY
-		other2.contractresource_id
+		other2.contractresource_id,other2.counterparty
 	ORDER BY
 		other2.contractresource_id
-) other ON other.contractresource_id = contractresource.id
+) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty)
 LEFT JOIN (
 	SELECT
 		contract.id,
@@ -655,6 +619,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 
+contractall.status_id IN (3,4,5,6,7,14,15,17,18,25)
 ORDER BY
 	contractall.contract_id DESC

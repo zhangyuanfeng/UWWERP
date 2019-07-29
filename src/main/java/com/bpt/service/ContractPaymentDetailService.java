@@ -87,6 +87,13 @@ public class ContractPaymentDetailService {
 		Item completedStatus = new Item();
 		completedStatus.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 		statusList.add(completedStatus);
+		Item rejectStatus = new Item();
+		rejectStatus.setId(ItemConstants.ITEM_PAYMENT_REJECT);
+		statusList.add(rejectStatus);
+		Item recieveStatus = new Item();
+		recieveStatus.setId(ItemConstants.ITEM_PAYMENT_RECEIEVED);
+		statusList.add(recieveStatus);
+
 
 		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice, statusList);
 	}

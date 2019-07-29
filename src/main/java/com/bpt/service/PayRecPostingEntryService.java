@@ -93,7 +93,8 @@ public class PayRecPostingEntryService {
 			if(cpdSvc.findByPayment(cp).size()==0){
 				continue; //payment not linked with any invoice
 			}
-						
+			
+		
 //			for(ContractPaymentDetail cpd : cpdSvc.findByPayment(cp)){
 			
 				ContractInvoice ci = tr.getContractInvoice();
@@ -123,18 +124,20 @@ public class PayRecPostingEntryService {
 					tranAmt = tr.getSettledAmt();
 				}
 				
-//				BigDecimal tranAmt = tr.getSettledAmt()==null?new BigDecimal(0):tr.getSettledAmt();
 				
 				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				
+				List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(data.getPayRecNo(),1);
+				
+				if(postList.size()>0){
+					SimpleDateFormat sdf = new SimpleDateFormat("ddMM");
+					String ddMM = sdf.format(cp.getCreateTime());
+					data.setPayRecNo(data.getPayRecNo()+ddMM);
+				}
+				
 				data.setInvoiceNo(ci.getInvoiceRef());
 				String dc = "";
-//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AR.getId()){
-//					dc = "C";
-//				}
-//				if(ci.getPaymentRole().getId() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()){
-//					dc = "D";
-//				}
+
 				dc = "D";
 				data.setDc(dc);
 				if(cidSvc.findByContractInvoice(ci)==null || cidSvc.findByContractInvoice(ci).size()==0){
@@ -157,10 +160,8 @@ public class PayRecPostingEntryService {
 				
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
-//					data.setAccount("220105");
 				}else{
 					customerCode = c.getCustomerCode();
-//					data.setAccount("120105");
 				}
 				
 				if(tr.getBankAccount()!=null)

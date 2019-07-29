@@ -14,6 +14,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractEventFile;
@@ -1128,6 +1130,7 @@ public class ContractApproveView extends CustomComponent {
 		List<ContractResourcePriceAmend> amendFreightPriceList = null;
 
 		ContractresourceAmend amendResource = null;
+		
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
@@ -1183,15 +1186,18 @@ public class ContractApproveView extends CustomComponent {
 		CommodityValue.setContentMode(ContentMode.HTML);
 		String commodityTxt = "";
 		
-		if (resourceItem.getCommodityId() != null) {
-			commodityTxt = commodityService.findById(resourceItem.getCommodityId()).getGroup().getName();
+		Commodity commodity = commodityService.findById(resourceItem.getCommodityId());
+		Commodity commodityAmend = amendResource!=null?commodityService.findById(amendResource.getCommodityId()):null;
+		if (commodity != null && commodity.getGroup() != null) {
+			commodityTxt = commodity.getGroup().getName();
 			// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
 		}
 
-		if (amendResource != null && amendResource.getCommodityId() != null && !commodityTxt.equals("")) {
-			commodityTxt = this.getAmend(commodityTxt, commodityService.findById(amendResource.getCommodityId()).getGroup().getName());
+		if (amendResource != null && commodityAmend != null
+				&& commodityAmend.getGroup() != null && !commodityTxt.equals("")) {
+			commodityTxt = this.getAmend(commodityTxt, commodityAmend.getGroup().getName());
 		}
-
+		
 		CommodityValue.setValue(commodityTxt);
 
 		CommodityValue.addStyleName("erp-form-control");
@@ -1677,6 +1683,21 @@ public class ContractApproveView extends CustomComponent {
 
 		latestCiqDateDescValue.addStyleName("erp-form-control");
 
+		// rmb sales
+		Label rmbSalesLabel = new Label(StringConstants.COMMENTS + ":");
+		rmbSalesLabel.addStyleName("erp-control-label");
+		Label rmbSalesValue = new Label();
+		rmbSalesValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getRmbSales() == null ? "" : resourceItem.getRmbSales();
+		amendTxt = "";
+
+		if (amendResource != null) {
+			amendTxt = amendResource.getRmbSales() == null ? " " : amendResource.getRmbSales();
+		}
+		rmbSalesValue.setValue(this.getAmend(txt, amendTxt));
+		rmbSalesValue.addStyleName("erp-form-control");
+		rmbSalesValue.setWidth("100%");
+		
 		// preInsurance
 		Label preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE);
 		preInsuranceLabel.addStyleName("erp-control-label");
@@ -1704,6 +1725,28 @@ public class ContractApproveView extends CustomComponent {
 		}
 		disportRateValue.setValue(this.getAmend(txt, amendTxt));
 		disportRateValue.addStyleName("erp-form-control");
+		
+		// Ni Type 
+		Label niTypeLabel = new Label(StringConstants.Ni_Type + ":");
+		niTypeLabel.addStyleName("erp-control-label");
+		Label niTypeValue = new Label();
+		niTypeValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getNiType() == null ? "" : resourceItem.getNiType().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getNiType() == null ? " " : amendResource.getNiType().getName();
+		}
+		niTypeValue.setValue(this.getAmend(txt, amendTxt));
+		niTypeValue.addStyleName("erp-form-control");
+		niTypeValue.setWidth("100%");
+		
+		if(commodity.getGroup().getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()) {
+			niTypeLabel.setVisible(true);
+			niTypeValue.setVisible(true);
+		}else {
+			niTypeLabel.setVisible(false);
+			niTypeValue.setVisible(false);	
+		}
 
 		commodityInfo.addComponent(Commodity, 0, 0);
 		commodityInfo.addComponent(CommodityValue, 1, 0);
@@ -1769,17 +1812,21 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfo.addComponent(demurrageRateLabel, 2, 12);
 		commodityInfo.addComponent(demurrageRateValue, 3, 12);
 		
-		commodityInfo.addComponent(memoLabel, 0, 13);
-		commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
+		commodityInfo.addComponent(disportRateLabel, 0, 13);
+		commodityInfo.addComponent(disportRateValue, 1, 13);
+		
+		commodityInfo.addComponent(niTypeLabel, 2, 13);
+		commodityInfo.addComponent(niTypeValue, 3, 13);
+		
+		commodityInfo.addComponent(rmbSalesLabel, 0, 14);
+		commodityInfo.addComponent(rmbSalesValue, 1, 14, 3, 14);
+		
+		commodityInfo.addComponent(memoLabel, 0, 15);
+		commodityInfo.addComponent(memoValue, 1, 15, 3, 15);
 
 		if (resourceItem.getContract().getRoleId().getId() == 2) {
-			commodityInfo.addComponent(preInsuranceLabel, 0, 15);
-			commodityInfo.addComponent(preInsuranceGroupValue, 1, 15);
-			commodityInfo.addComponent(disportRateLabel, 2, 15);
-			commodityInfo.addComponent(disportRateValue, 3, 15);
-		} else {
-			commodityInfo.addComponent(disportRateLabel, 0, 15);
-			commodityInfo.addComponent(disportRateValue, 1, 15, 3, 15);
+			commodityInfo.addComponent(preInsuranceLabel, 0, 16);
+			commodityInfo.addComponent(preInsuranceGroupValue, 1, 16, 3, 16);
 		}
 
 		Table provisionalPriceTable = new Table();

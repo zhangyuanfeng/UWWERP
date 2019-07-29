@@ -169,6 +169,13 @@ public class ContractresourceAmend implements Serializable {
 	
 	@Column(name = "disport_rate")
 	private BigDecimal disportRate;
+	
+	@Column(name = "buyback")
+	private String buyback;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "ni_type")
+	private Item niType;
 
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
@@ -539,6 +546,22 @@ public class ContractresourceAmend implements Serializable {
 
 	public void setDisportRate(BigDecimal disportRate) {
 		this.disportRate = disportRate;
+	}
+	
+	public String getBuyback() {
+		return buyback;
+	}
+
+	public void setBuyback(String buyback) {
+		this.buyback = buyback;
+	}
+
+	public Item getNiType() {
+		return niType;
+	}
+
+	public void setNiType(Item niType) {
+		this.niType = niType;
 	}
 
 	@Override

@@ -170,6 +170,7 @@ public class BLParameter extends CustomComponent {
 					importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
 					importCIQ.setValue(resourceComponent.getValue());
 					importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+					importCIQ.setCreateTime(new Date());
 					ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
 					if(old== null){
 						resourceComponentService.save(importCIQ);
@@ -190,6 +191,7 @@ public class BLParameter extends CustomComponent {
 							String valueStage = resourceComponent.getComponentValueStage().replace(resourceComponent.getBl().getBlRef(), templadingbill.getBlRef());
 							valueStage = valueStage.replace(resourceComponent.getBl().getLoadingPort().getName(), templadingbill.getLoadingPort().getName());
 							exportLD.setComponentValueStage(valueStage);	
+							exportLD.setCreateTime(new Date());
 							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
 							if(old== null){
 								resourceComponentService.save(exportLD);
@@ -512,6 +514,7 @@ public class BLParameter extends CustomComponent {
 					resourceComponent.setDisportDeclaration(null);
 					resourceComponent.setPriceComponent(priceIndex);
 					resourceComponent.setComponentValueStage(propertyName);
+					resourceComponent.setCreateTime(new Date());
 					// 根据PriceIndex是否是第一种做特殊处理
 					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 						resourceComponent.setValue(ladingbill.getWeight());

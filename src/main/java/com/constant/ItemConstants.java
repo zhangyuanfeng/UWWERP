@@ -115,6 +115,9 @@ public class ItemConstants {
 	
 	// 费用阶段
 	public static final int Group_TRExpireType = 85;
+	
+	// 镍矿类型
+	public static final int Group_NiType = 86;
 
 	/******************************************************************************/
 
@@ -511,6 +514,7 @@ public class ItemConstants {
 	public static final int NB_AU = 29;
 	public static final int ARGUS_62 = 267;
 	public static final int Platts_VIU = 21;
+	public static final int c5 = 6;
 	
 	public static final int FOREDER_MARKET_ELEMENT = 360;
 	

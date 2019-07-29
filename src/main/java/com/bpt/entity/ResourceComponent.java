@@ -2,6 +2,7 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -72,6 +73,10 @@ public class ResourceComponent implements Serializable, BaseEntity {
 	@Column(name = "out_database_name")
 	private String databaseName;
 
+	@Column(name = "create_time")
+	private Date createTime;
+
+	
 	public Integer getDatabaseId() {
 		return databaseId;
 	}
@@ -172,6 +177,15 @@ public class ResourceComponent implements Serializable, BaseEntity {
 	}
 	
 	
+	
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)

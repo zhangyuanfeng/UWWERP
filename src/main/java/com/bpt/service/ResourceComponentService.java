@@ -227,17 +227,15 @@ public class ResourceComponentService {
 		return resourceComponentRepository.QueryDistinctComponetNameByContractresource(contractresource);
 	}
 
-	public ResourceComponent save(ResourceComponent contract) {
-		if(contract.getContractresource()==null){
+	public ResourceComponent save(ResourceComponent resourceComponent) {
+		if(resourceComponent.getContractresource()==null){
 			return null;
 		}
-		return resourceComponentRepository.save(contract);
+		return resourceComponentRepository.save(resourceComponent);
 	}
 	
 	public void save(List<ResourceComponent> resourceComponents) {
-		for(ResourceComponent resourceComponent:resourceComponents) {
-			resourceComponentRepository.save(resourceComponent);
-		}
+		resourceComponentRepository.save(resourceComponents);
 	}
 
 	public void delete(ResourceComponent contract) {

@@ -20,6 +20,7 @@ import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.configuration.FtpConfiguration;
 import com.bpt.entity.CommodityGroup;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.service.CommodityGroupService;
@@ -37,6 +38,7 @@ import com.bpt.ui.view.ViewType;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
@@ -263,9 +265,16 @@ public final class MainMenu extends CustomComponent {
 			// 跳转的合同界面
 			ResourceMapper resourceMapper = (ResourceMapper) comboBox.getValue();
 
-			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.initData(contractService.findById(resourceMapper.getContractId()));
+			Contractresource contractresouce = contractresourceService.findByResourceRef(resourceMapper.getResourceRef());
+			if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
+				UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+				IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+				view.initData(contractresouce.getContract());
+			} else {
+				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+				view.initData(contractresouce.getContract());
+			}
 		});
 
 		return comboBox;
@@ -366,52 +375,9 @@ public final class MainMenu extends CustomComponent {
 		menuItems.addStyleName("valo-menuitems");
 		menuItems.addStyleName("erp-menu");
 
-		// boolean displayFinance = false;
-		// boolean displayOrganization=false;
-		// boolean displayCompany=false;
-		// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
-		// List<UserMemeber> list =
-		// userMemeberService.findByUser(getCurrentUser());
-		// if (!ObjectUtils.isEmpty(list)) {
-		// for (UserMemeber tmp : list) {
-		// if (tmp.getTeam() != null) {
-		// CompanyTeam team = tmp.getTeam();
-		// if (!StringUtils.isTrimEmpty(team.getName()) &&
-		// team.getName().indexOf(StringConstants.FINANCE_TEAM) != -1) {
-		// displayFinance = true;
-		// }
-		// //只有team中系统管理员才可以看单到organization栏
-		// if(!StringUtils.isTrimEmpty(team.getName()) &&
-		// team.getName().startsWith("系统管理")){
-		// displayOrganization=true;
-		// }
-		// if (!StringUtils.isTrimEmpty(team.getName()) &&
-		// team.getName().indexOf(StringConstants.COMPANY_EDIT_TEAM) != -1) {
-		// displayCompany = true;
-		// }
-		// }
-		// }
-		// }
-
 		// 原有的菜单（除之前的physical）
 		for (final ViewType view : ViewType.values()) {
 			if (!view.getViewName().equals("signout")) {
-				// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
-				// if (view.getViewName().equals(FinanceView.FINANCE_VIEW) &&
-				// !displayFinance) {
-				// continue;
-				// }
-				// //只有team中系统管理员才可以看单到organization栏
-				// if (view.getViewName().equals(UserMemberView.USERMEMBER_VIEW)
-				// && !displayOrganization) {
-				// continue;
-				// }
-				//
-				// if
-				// (view.getViewName().equals(CompanyTypeView.COMPANYTYPE_VIEW)
-				// && !displayCompany) {
-				// continue;
-				// }
 
 				if (umaSvc.isAllowed(getCurrentUser(), view.getViewName(), 1)) {
 					MenuItemButton menuItemComponent = new MenuItemButton(view);

@@ -73,6 +73,8 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 	@Column(name = "expired_date")
 	private Date expiredDate;
 	
+	private String comments;
+	
 	@Transient
 	private String expired;
 
@@ -217,6 +219,16 @@ public class Company implements Serializable, BaseEntity, FilteringCaption {
 
 	public void setExpiredDate(Date expiredDate) {
 		this.expiredDate = expiredDate;
+	}
+	
+	
+
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
 	}
 
 	@Override
