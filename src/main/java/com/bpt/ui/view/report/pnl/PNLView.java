@@ -124,10 +124,6 @@ public class PNLView extends CustomComponent implements BaseView {
 		
 		datas = reportService.findMapObjBySQL(sql);
 		
-//		List<Object> temp = new ArrayList<Object>();
-//		List<Object> tempSum = new ArrayList<Object>();
-//		List<Map<String, Object>> tempPNL = new ArrayList<Map<String, Object>>();
-		
 		for (Map<String, Object> data : datas) {
 			
 			BigDecimal ex;

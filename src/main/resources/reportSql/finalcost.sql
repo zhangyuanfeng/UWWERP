@@ -45,6 +45,21 @@ LEFT JOIN  contractresource cr ON contractresource.counterparty_resource = cr.id
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
 LEFT JOIN (
 	SELECT
+		contract.id,
+		contract.contract_id,
+		contract.role_id,
+		contract.status_id,
+		rc.company_name AS 'Regard_As',
+		c.company_name AS 'coutnerparty',
+		company_team.team_name
+	FROM
+		contract
+	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
+	LEFT JOIN company c ON c.id = contract.counterparty_id
+	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
+) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN (
+	SELECT
 		pa2.contractresource_id,
 		SUM(pa2.amount) AS 'amount',
 		SUM(pa2.paymentamount) AS 'paymentAmount',
@@ -308,7 +323,7 @@ LEFT JOIN (
 		fd2.contractresource_id,fd2.counterparty
 	ORDER BY
 		fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR fd.counterparty = pa.counterparty)/*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR fd.counterparty = pa.counterparty OR fd.counterparty = contractall.coutnerparty)/*LAYTIME*/
 LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
@@ -396,7 +411,7 @@ LEFT JOIN (
 		laytime2.contractresource_id,laytime2.counterparty
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR laytime.counterparty = pa.counterparty)
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR laytime.counterparty = pa.counterparty OR laytime.counterparty = contractall.coutnerparty)
 /*OTHER*/
 LEFT JOIN (
 	SELECT
@@ -491,20 +506,7 @@ LEFT JOIN (
 		other2.contractresource_id,other2.counterparty
 	ORDER BY
 		other2.contractresource_id
-) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty)
-LEFT JOIN (
-	SELECT
-		contract.id,
-		contract.contract_id,
-		contract.role_id,
-		contract.status_id,
-		rc.company_name AS 'Regard_As',
-		company_team.team_name
-	FROM
-		contract
-	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
-	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
-) contractall ON contractresource.contract_id = contractall.id
+) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty = contractall.coutnerparty)
 LEFT JOIN (
 	SELECT
 		issue_date,
@@ -619,6 +621,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-contractall.status_id IN (3,4,5,6,7,14,15,17,18,25)
+contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 
 ORDER BY
 	contractall.contract_id DESC

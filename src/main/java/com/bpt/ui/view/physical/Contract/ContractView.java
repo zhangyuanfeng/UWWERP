@@ -200,6 +200,7 @@ public class ContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
 		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
 		filterTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		filterTable.setColumnHeader("counterPartyRef", StringConstants.COUNTERPARTYREF);
 		filterTable.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
 		filterTable.setColumnHeader("broker", StringConstants.BROKER);
 		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
@@ -446,7 +447,7 @@ public class ContractView extends ExtendedBaseView {
 		});
 		
 		filterTable.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs",
-				"roleName", "shipName", "counterParty", "broker", "contractType", "commodity", "commodityNameCn",
+				"roleName", "shipName", "counterParty", "counterPartyRef", "broker", "contractType", "commodity", "commodityNameCn",
 				"quantity", "laycan", "price", "paymentDueDate", "createDate", "contractDate", "operationUser", "updateDate",
 				"teamName", "rmbSales","disport","agent", "action");
 		return filterTable;

@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 
 import com.bpt.entity.InvPostingEntry;
+import com.bpt.BPTSettings;
 import com.bpt.entity.FinPostingLog;
 import com.bpt.service.FinPostingLogService;
 import com.bpt.service.InvPostingEntryService;
@@ -30,6 +31,8 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 	private InvPostingEntryService svc;
 	@Autowired
 	private FinPostingLogService finPostingLogSvc;
+	@Autowired
+	private BPTSettings bptSettings;
 	private final Logger logger = LoggerFactory.getLogger(InvPostingGenerator.class);
 	
 	// an invoice should only appear twice at most - confirmed and cancel (if there is any)
@@ -141,13 +144,17 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 		
 		cal.add(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
-		try{
-			logger.info("------------------ Activit Timer Task Called ------------------------");
-			process(startDate,endDate);
-			logger.info("------------------ Activit Timer Task Succeed ------------------------");
-		}catch(Exception e){
-			e.printStackTrace();
-			logger.info("------------------ Activit Timer Task Failed ------------------------");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			try{
+				logger.info("------------------ Activit Timer Task Called ------------------------");
+				process(startDate,endDate);
+				logger.info("------------------ Activit Timer Task Succeed ------------------------");
+			}catch(Exception e){
+				e.printStackTrace();
+				logger.info("------------------ Activit Timer Task Failed ------------------------");
+			}
+		}else {
+			logger.info("cronJob turnoff");
 		}
 		
 	}

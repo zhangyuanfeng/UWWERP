@@ -284,6 +284,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 	
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
+		tabsMap.put("CCTRREF", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("COMGROUP", String.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
@@ -334,6 +335,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("BUYER", "下家");
 		headerEndatas.put("SCTRREF", "资源号");
+		headerEndatas.put("CCTRREF", "CounterpartyRef");
 		headerEndatas.put("GRADE", "品名");
 		headerEndatas.put("COMGROUP", "大类");
 		headerEndatas.put("IMPORT_QTY", "进口量");
@@ -382,7 +384,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
 

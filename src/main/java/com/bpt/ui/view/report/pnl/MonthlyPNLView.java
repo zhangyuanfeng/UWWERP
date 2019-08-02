@@ -158,15 +158,130 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 		
 		datas = reportService.findMonthlyPNL(fileName,month,year);
 		for (Map<String, Object> data : datas) {
-			BigDecimal importPrice = new BigDecimal(data.get("BuyMTD").toString());
-			BigDecimal exportPrice = new BigDecimal(data.get("SellMTD").toString());
-			BigDecimal sellWeight = new BigDecimal(data.get("Sell_Weight").toString());
-			BigDecimal importAmount = importPrice.multiply(sellWeight);
-			BigDecimal exportAmount = exportPrice.multiply(sellWeight);
 			
-			data.put("ImportAmount", importAmount);
-			data.put("ExportAmount", exportAmount);
-			data.put("PNL", exportAmount.subtract(importAmount));
+			BigDecimal ex;
+			BigDecimal im;
+			
+			String unit = null;
+			
+			if(data.get("UNIT")!=null) {
+				unit = data.get("UNIT").toString();
+			}
+			
+			if (data.get("Sell_Weight") != null && data.get("BL_Weight") != null) {
+				if (data.get("BL_DMT") != null) {
+					BigDecimal BL_DMTAmount = new BigDecimal(data.get("BL_DMT").toString());
+					BL_DMTAmount = BL_DMTAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
+					data.put("BL_DMT", BL_DMTAmount);
+				}
+				if (data.get("ImportAmount") != null) {
+					BigDecimal immportAmount = new BigDecimal(data.get("ImportAmount").toString());
+					immportAmount = immportAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
+					data.put("ImportAmount", immportAmount);
+				}
+				if (data.get("ImportAmount_Forcast") != null) {
+					BigDecimal ImportAmountForcast = new BigDecimal(data.get("ImportAmount_Forcast").toString());
+					ImportAmountForcast = ImportAmountForcast
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
+					data.put("ImportAmount_Forcast", ImportAmountForcast);
+				}
+				if (data.get("Market_Amount") != null) {
+					BigDecimal MarketAmount = new BigDecimal(data.get("Market_Amount").toString());
+					MarketAmount = MarketAmount
+							.multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+									.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP))
+							.setScale(2, RoundingMode.HALF_UP);
+					data.put("Market_Amount", MarketAmount);
+				}
+				if (data.get("BL_Weight") != null) {
+					BigDecimal BL_Amount = new BigDecimal(data.get("Sell_Weight").toString());
+					data.put("BL_Weight", BL_Amount);
+				}
+			}
+
+			if (data.get("ImportAmount") != null && (new BigDecimal(data.get("ImportAmount").toString())).compareTo(new BigDecimal("0")) > 0 &&
+					(data.get("BuyQPEnd")== null || ((Date)data.get("BuyQPEnd")).before(new Date()))
+			){
+				im = new BigDecimal(data.get("ImportAmount").toString());
+			}else if(data.get("BL_DMT") != null && (new BigDecimal(data.get("BL_DMT").toString())).compareTo(new BigDecimal("0")) > 0
+					&& data.get("BuyMTD") != null && (new BigDecimal(data.get("BuyMTD").toString())).compareTo(new BigDecimal("20")) > 0
+			){
+				BigDecimal unitPrice = new BigDecimal(0);
+				BigDecimal weight = new BigDecimal(0);
+				BigDecimal wmtweight = new BigDecimal(0);
+				if(data.get("BuyFreight") != null && (new BigDecimal(data.get("BuyFreight").toString())).compareTo(new BigDecimal("0")) > 0) {
+					 unitPrice = new BigDecimal(data.get("BuyMTD").toString()).add(new BigDecimal(data.get("BuyFreight").toString()));
+				}else {
+					 unitPrice = new BigDecimal(data.get("BuyMTD").toString());
+				}
+				if(	data.get("Sell_Weight") != null && (new BigDecimal(data.get("Sell_Weight").toString())).compareTo(new BigDecimal("0")) > 0) {
+					weight = new BigDecimal(data.get("BL_DMT").toString()).multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+							.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP));
+					
+					wmtweight = new BigDecimal(data.get("Sell_Weight").toString());
+				}else {
+					weight = new BigDecimal(data.get("BL_DMT").toString());
+					wmtweight = new BigDecimal(data.get("BL_Weight").toString());
+				}
+				
+				if(unit!=null && unit.equalsIgnoreCase("155")) {
+					im = unitPrice.multiply(weight).setScale(2, RoundingMode.HALF_UP);
+				}else {
+					im = unitPrice.multiply(wmtweight).setScale(2, RoundingMode.HALF_UP);
+				}
+			} else if (data.get("ImportAmount") != null && (new BigDecimal(data.get("ImportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
+				im = new BigDecimal(data.get("ImportAmount").toString());
+			} else if (data.get("ImportAmount_Forcast") != null && (new BigDecimal(data.get("ImportAmount_Forcast").toString())).compareTo(new BigDecimal("0")) > 0) {
+				im = new BigDecimal(data.get("ImportAmount_Forcast").toString());
+			} else {
+				data.put("PNL", null);
+				continue;
+			}
+			
+			if (data.get("ExportAmount") != null
+					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0 &&
+					(data.get("SellQPEnd")== null || ((Date)data.get("SellQPEnd")).before(new Date()))) {
+				ex = new BigDecimal(data.get("ExportAmount").toString());
+			} else if(data.get("BL_DMT") != null && (new BigDecimal(data.get("BL_DMT").toString())).compareTo(new BigDecimal("0")) > 0
+				&& data.get("SellMTD") != null && (new BigDecimal(data.get("SellMTD").toString())).compareTo(new BigDecimal("20")) > 0
+				&& data.get("Sell_Weight") != null && (new BigDecimal(data.get("Sell_Weight").toString())).compareTo(new BigDecimal("0")) > 0) {
+				if(unit!=null && unit.equalsIgnoreCase("155")) {
+					ex = new BigDecimal(data.get("BL_DMT").toString()).multiply( new BigDecimal(data.get("SellMTD").toString()).multiply((new BigDecimal(data.get("Sell_Weight").toString()))
+						.divide(new BigDecimal(data.get("BL_Weight").toString()), 8, RoundingMode.HALF_UP)));
+				}else {
+					ex = new BigDecimal(data.get("SellMTD").toString()).multiply(new BigDecimal(data.get("Sell_Weight").toString()));
+				}
+			} else if (data.get("ExportAmount") != null
+					&& (new BigDecimal(data.get("ExportAmount").toString())).compareTo(new BigDecimal("0")) > 0) {
+				ex = new BigDecimal(data.get("ExportAmount").toString());
+			}  else if (data.get("ExportAmount_Forcast") != null && (new BigDecimal(data.get("ExportAmount_Forcast").toString())).compareTo(new BigDecimal("0")) > 0) {
+				ex = new BigDecimal(data.get("ExportAmount_Forcast").toString());
+			} else if (data.get("Market_Amount") != null) {
+				ex = new BigDecimal(data.get("Market_Amount").toString());
+			} else {
+				data.put("PNL", null);
+				continue;
+			}
+
+			data.put("PNL", ex.subtract(im));
+			
+//			BigDecimal importPrice = new BigDecimal(data.get("BuyMTD").toString());
+//			BigDecimal exportPrice = new BigDecimal(data.get("SellMTD").toString());
+//			BigDecimal sellWeight = new BigDecimal(data.get("Sell_Weight").toString());
+//			BigDecimal importAmount = importPrice.multiply(sellWeight);
+//			BigDecimal exportAmount = exportPrice.multiply(sellWeight);
+//			
+//			data.put("ImportAmount", importAmount);
+//			data.put("ExportAmount", exportAmount);
+//			data.put("PNL", exportAmount.subtract(importAmount));
 		}
 		container.removeAllItems();
 		container.addAll(datas);

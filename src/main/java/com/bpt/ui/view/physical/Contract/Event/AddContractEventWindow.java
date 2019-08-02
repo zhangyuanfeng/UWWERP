@@ -500,13 +500,21 @@ public class AddContractEventWindow extends Window {
 					dateLayout.setVisible(false);
 					cardLayout.setVisible(true);
 					cardLayout.addComponent(dischargePortNorCard);
-				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()) {
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_OBL_RETURN.getId()
+						) {
 					dhlLayout.setVisible(true);
 					eventTypeValue.setEnabled(false);
 					resourceValue.setEnabled(false);
 					eventDateValue.setEnabled(true);
 					eventNameValue.setEnabled(false);
-				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
+				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_DOC_TRANSFER.getId()) {
+					dhlLayout.setVisible(true);
+					eventTypeValue.setEnabled(true);
+					resourceValue.setEnabled(true);
+					eventDateValue.setEnabled(true);
+					eventNameValue.setEnabled(true);
+				}
+				else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK
 						.getId()) {
 					confirmLcBankLayout.setVisible(true);
 				} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getId()) {

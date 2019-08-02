@@ -198,6 +198,7 @@ public class StringConstants {
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
 	public static final String COUNTERPARTY = "Counterparty";
+	public static final String COUNTERPARTYREF = "CounterpartyRef";
 	public static final String PAYMENTCOUNTERPARTY = "Payment Counterparty";
 	public static final String CONTRACT_SETTLEMENT_COUNTERPARTY = "Contract Settlement Counterparty";
 	public static final String ORIGIN = "Origin";

@@ -48,6 +48,8 @@ public class ContractRespond {
 	private String shipName;
 	// 合同方
 	private String counterParty;
+	
+	private String counterPartyRef;
 
 	private String regardAs;
 	// 代理
@@ -497,5 +499,14 @@ public class ContractRespond {
 		this.paymentDueDate = paymentDueDate;
 	}
 
+	public String getCounterPartyRef() {
+		return counterPartyRef;
+	}
+
+	public void setCounterPartyRef(String counterPartyRef) {
+		this.counterPartyRef = counterPartyRef;
+	}
+
+	
 	
 }
