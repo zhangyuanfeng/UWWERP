@@ -3,6 +3,7 @@ SELECT DISTINCT
 	SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
 	cpidTocsid.ci AS 'SELLID',
 	contractall.contract_id,
+	contractall.counterparty_ref AS 'CCTRREF',
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractall.counterparty_name AS 'SELLER',
 	contractresource.resource_ref AS 'SCTRREF',

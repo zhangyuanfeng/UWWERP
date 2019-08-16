@@ -481,6 +481,12 @@ public class FinIntegrationUtil {
 			}else {
 				brand = "Coking Coal";
 			}
+		}else if(brand.contains("Coal")) {
+			if(comodityName.toUpperCase().contains("HBI")) {
+				brand = "HBI";
+			}else if(comodityName.toUpperCase().contains("PIG")) {
+				brand = "Pig Iron";
+			}
 		}
 		
 		List<FinIntegrationInvOppositeAccountCode> list = fiioaSvc.findAll();

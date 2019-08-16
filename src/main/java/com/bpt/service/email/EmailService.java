@@ -48,25 +48,7 @@ public class EmailService {
 
 		logger.info("Host:"+emailConfiguration.getHost());
 		
-		 if (emailConfiguration.getHost().contains("qq.com")||emailConfiguration.getHost().contains("brightpointtrd")) {
-			 logger.info("SSL Contect");
-			 properties.put("mail.smtp.starttls.enable", "true");
-			 properties.put("mail.smtp.socketFactory.class","javax.net.ssl.SSLSocketFactory");
-		     MailSSLSocketFactory sf;
-			try {
-				sf = new MailSSLSocketFactory();
-			     sf.setTrustAllHosts(true); 
-			     properties.put("mail.smtp.ssl.enable", "true");
-			     properties.put("mail.smtp.ssl.socketFactory", sf);
-			} catch (GeneralSecurityException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-
-	 }else{
-		 properties.put("mail.smtp.starttls.enable", "true");
-	 }
-
+		properties.put("mail.smtp.starttls.enable", "true");
 		properties.setProperty("mail.smtp.socketFactory.port", emailConfiguration.getPort());
 		properties.setProperty("mail.smtp.socketFactory.fallback", "false");
 	}

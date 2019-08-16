@@ -32,7 +32,8 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.Resource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%') ";
+		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
+				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
 
 		sql += " and ( " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "
@@ -139,7 +140,8 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.AllResource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%')";
+		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
+				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
 
 		sql += " and ( " + getCurrentUser().getId() 
 				+ " in (select um.user_id from user_memeber um WHERE "

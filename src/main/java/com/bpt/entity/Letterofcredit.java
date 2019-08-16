@@ -253,6 +253,7 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	@Column(name = "presentation_date")
 	private Date presentationDate;
 
+
 	public Integer getEditTimes() {
 		if(editTimes==null)
 			editTimes = 0;
@@ -755,8 +756,9 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	public void setAvailableByBank(Item availableByBank) {
 		this.availableByBank = availableByBank;
 	}
-
 	
+	
+
 	public String getDhlNo() {
 		return dhlNo;
 	}
@@ -781,7 +783,6 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.presentationComment = presentationComment;
 	}
 
-	
 	public Date getPresentationDate() {
 		return presentationDate;
 	}
@@ -1129,4 +1130,68 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		return true;
 	}
 
+	public void paste(Object obj) {
+		// TODO Auto-generated method stub
+		LetterofcreditHist lc = (LetterofcreditHist) obj;
+		this.id = lc.getLc().getId();
+		this.counterparty = lc.getCounterparty();
+		this.effectiveDate = lc.getEffectiveDate();
+		this.expiryDate = lc.getExpiryDate();
+		this.requestDate = lc.getRequestDate();
+		this.issueBank = lc.getIssueBank();
+		this.lcAmount = lc.getLcAmount();
+		this.lcCurrency = lc.getLcCurrency();
+		this.lcDate = lc.getLcDate();
+		this.lcReference = lc.getLcReference();
+		this.lcShortDesc = lc.getLcShortDesc();
+		this.lcType = lc.getLcType();
+		this.status = lc.getStatus();
+		this.legalEntity = lc.getLegalEntity();
+		this.tag = lc.getTag();
+		this.docCredit = lc.getDocCredit();
+		this.sightUsance = lc.getSightUsance();
+		this.backToBack = lc.getBackToBack();
+		this.redClause = lc.getRedClause();
+		this.imported = lc.getImported();
+		this.formOfCredit = lc.getFormOfCredit();
+		this.applicationRule = lc.getApplicationRule();
+		this.applicant = lc.getApplicant();
+		this.reImbursement = lc.getReImbursement();
+		this.dayType = lc.getDayType();
+		this.holidayType = lc.getHolidayType();
+		this.revolvingLC = lc.getRevolvingLC();
+		this.externalRef = lc.getExternalRef();
+		this.confirmingBank = lc.getConfirmingBank();
+		this.advisingBank = lc.getAdvisingBank();
+		this.reimbursingBank = lc.getReimbursingBank();
+		this.negotiatingBank = lc.getNegotiatingBank();
+		this.availableBy = lc.getAvailableBy();
+		this.paymentAssured = lc.getPaymentAssured();
+		this.usanceDays = lc.getUsanceDays();
+		this.redClauseAmount = lc.getRedClauseAmount();
+		this.positiveTolerance = lc.getPositiveTolerance();
+		this.negativeTolerance = lc.getNegativeTolerance();
+		this.docPresentationDays = lc.getDocPresentationDays();
+		this.presentation = lc.getPresentation();
+		this.presentationBasis = lc.getPresentationBasis();
+		this.partialShipmentAllowed = lc.getPartialShipmentAllowed();
+		this.transhipmentAllowed = lc.getTranshipmentAllowed();
+		this.chargesAccount = lc.getChargesAccount();
+		this.createBy = lc.getCreateBy();
+		this.createTime = lc.getCreateTime();
+		this.updateBy = lc.getUpdateBy();
+		this.updateTime = lc.getUpdateTime();
+		this.lcAmountCalculation = lc.getLcAmountCalculation();
+		this.annualInterestRate = lc.getAnnualInterestRate();
+		this.placeOfExpiry = lc.getPlaceOfExpiry();
+		this.latestShipmentDate = lc.getLatestShipmentDate();
+		this.latestOpenDate = lc.getLatestOpenDate();
+		this.expiryDateDesc = lc.getExpiryDateDesc();
+		this.dueDate = lc.getDueDate();
+		this.docReciveDate = lc.getDocReciveDate();
+		this.actualLCExpiryDate = lc.getActualLCExpiryDate();
+		this.availableByBank = lc.getAvailableByBank();
+		this.editTimes = lc.getEditTimes();
+		this.settlementTimes = lc.getSettlementTimes();
+	}
 }

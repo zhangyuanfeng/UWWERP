@@ -1,6 +1,6 @@
 SELECT DISTINCT
 	contractresource.id AS 'ID',
-	SUBSTR(contractresource.resource_ref,2,4) AS 'resouce_month',
+	CASE WHEN contractresource.resource_ref LIKE 'P%' THEN SUBSTR(contractresource.resource_ref,2,4) ELSE SUBSTR(contractresource.resource_ref,3,4) END AS 'resouce_month',
 	cpidTocsid.ci AS 'SELLID',
 	contractall.contract_id,
 	contractall.counterparty_ref AS 'CCTRREF',

@@ -1098,6 +1098,7 @@ public class StringConstants {
 	public static final String CHINESE_PSU = "PSU";
 	public static final String Select_Bill = "Select Bill";
 	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
+	public static final String CHINESE_BPREGARDS = "BP(Regards)";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
 	public static final String Create_Template_File = "Create Template File";
@@ -1721,6 +1722,7 @@ public class StringConstants {
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
 	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
+	public static final String CONFIRM_CANCEL_AMEND = "Do you want to cancel this amend";
 
 	public static final String CONFIRM_PREINSURANCE = "Do you want to confirm perinsurance this vessel!";
 
@@ -1783,6 +1785,7 @@ public class StringConstants {
 	public static final String DAY_SELL = "Day Sell";
 	public static final String MONTH_BUY = "Month Buy";
 	public static final String MONTH_SELL = "Month Sell";
+	public static final String ALL = "All";
 	
 	public static final String OBL_RETURN = "OBL Return";
 	public static final String RETURN_BL = "Return BL";

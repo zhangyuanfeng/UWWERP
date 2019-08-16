@@ -2,12 +2,16 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
 import org.activiti.engine.HistoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.history.HistoricProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -19,16 +23,20 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
+import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.menu.MainMenu;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
+import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.UpdateLCPresent;
+import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendResubmitWindow;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.ui.view.physical.Contract.log.LogWindow;
 import com.bpt.ui.view.report.export.TableExport;
@@ -67,9 +75,13 @@ public class LCPanel extends CustomComponent {
 	@Autowired
 	private LCService lcService;
 	@Autowired
+	private LetterofcreditHistoryService lcHistService;
+	@Autowired
 	private ItemService itemService;
 	@Autowired
 	private HistoryService historyService;
+	@Autowired
+	private TaskService taskService;
 	@Autowired
 	private EnumUtil eu;
 	private BeanItemContainer<LCResponse> container;
@@ -99,7 +111,6 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
-		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
@@ -228,7 +239,12 @@ public class LCPanel extends CustomComponent {
 					}
 
 					// Query 历史流程审批
-					if (elementData.getStatus().getId() != ItemConstants.ITEM_LC_DRAFT && lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
+					if (elementData.getStatus().getId() != ItemConstants.ITEM_LC_DRAFT 
+							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND_REJECT 
+							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND
+							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND_SUBMIT 
+							&& lcRole.getId() == ItemConstants.ITEM_LC_IMPORT
+							) {
 						Button queryBtn = new Button("Query");
 						horLayout.addComponent(queryBtn);
 						queryBtn.addStyleName("link erp-txt-blue");
@@ -237,6 +253,29 @@ public class LCPanel extends CustomComponent {
 									.createHistoricProcessInstanceQuery()
 									// 流程定义名称
 									.processDefinitionKey("LCConfirm")
+									// 数据类型
+									.variableValueEquals("eventType", "LC")
+									// 数据主键
+									.variableValueEquals("eventId", lc.getLcId().toString()).list();
+
+							for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
+								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
+								UI.getCurrent().addWindow(window);
+							}
+
+						});
+					}else if((elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT 
+							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT )
+							&& lcRole.getId() == ItemConstants.ITEM_LC_IMPORT){
+						Button queryBtn = new Button("Query");
+						horLayout.addComponent(queryBtn);
+						queryBtn.addStyleName("link erp-txt-blue");
+						queryBtn.addClickListener((e) -> {
+							List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
+									.createHistoricProcessInstanceQuery()
+									// 流程定义名称
+									.processDefinitionKey("LCAmendConfirm")
 									// 数据类型
 									.variableValueEquals("eventType", "LC")
 									// 数据主键
@@ -289,6 +328,37 @@ public class LCPanel extends CustomComponent {
 							issueLCWindow.initBrowseData(elementData);
 							issueLCWindow.setWidth("1200");
 							UI.getCurrent().addWindow(issueLCWindow);
+						});
+					}
+					
+					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT) {
+						Button amendResubmitBtn = new Button(StringConstants.Amend);
+						horLayout.addComponents(amendResubmitBtn);
+						amendResubmitBtn.addStyleName("link erp-txt-blue");
+						amendResubmitBtn.addClickListener(e -> {
+							LCAmendResubmitWindow window = 	context.getBean(LCAmendResubmitWindow.class, lcView);
+							window.initEditLCData(elementData, null);
+							UI.getCurrent().addWindow(window);
+						});
+						
+						ConfirmButton amendCancelBtn = new ConfirmButton(StringConstants.Amend_Cancel,StringConstants.CONFIRM_CANCEL_AMEND);
+						horLayout.addComponents(amendCancelBtn);
+						amendCancelBtn.addStyleName("link erp-txt-blue");
+						
+						amendCancelBtn.addClickListener((e) -> {
+							lcHistService.orverRideContract(elementData.getId());
+							
+							List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+									.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
+					
+							for (Task task : taskList) {
+								Map<String, String> processInsteanceVariables = new HashMap<>();
+								processInsteanceVariables.put("RejectedAction", "Cancel");
+								taskService.setVariables(task.getId(), processInsteanceVariables);
+								taskService.complete(task.getId());
+							}
+							
+							updateData();
 						});
 					}
 				}
@@ -419,7 +489,9 @@ public class LCPanel extends CustomComponent {
 				statusList.add(itemService.findById(eu.getId(LCStatus.Submit)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.bankReject)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.amend)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+				statusList.add(itemService.findById(eu.getId(LCStatus.AmendReject)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
 				statusList.add(itemService.findById(eu.getId(LCStatus.Cancel)));
 				for (Item lcStatus : statusList) {

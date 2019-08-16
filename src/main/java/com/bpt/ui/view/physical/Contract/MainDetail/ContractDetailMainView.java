@@ -1000,6 +1000,12 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("Payment Terms can not be null.");
 				return;
 			}
+			
+			if (CounterpartyRefValue.getValue() == null && (contract.getRegardCounterpartyId().getCompanyName().contains("力拓")
+					||contract.getRegardCounterpartyId().getCompanyName().contains("BHP"))) {
+				NotificationUtil.error("Counterparty Ref Value can not be null when regards as 力拓 or BHP ");
+				return;
+			}
 
 			// 判断资源是否有必填项未填
 			if (!checkResource(contract)) {

@@ -473,6 +473,7 @@ public class AddInsuranceWindow extends Window {
 		contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_DRAFT.getItem());
 		contractInvoice.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 		contractInvoice.setDetail(StringConstants.SYSTEM_GENERATED);
+		contractInvoice.setContract(contract);
 		// 发票编号
 		contractInvoice.setInvoiceRef(getInvoiceRef(contractInvoice, contractInvoiceDetails));
 

@@ -393,16 +393,19 @@ public class ScheduleService {
 		
 		cal.add(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
-		
-		try{
-			logger.info("------------------ Activit Timer Task Called ------------------------");
-			arapGen.process(startDate, endDate);
-			payRecGen.process(startDate, endDate);
-			
-			logger.info("------------------ Activit Timer Task Succeed ------------------------");
-		}catch(Exception e){
-			e.printStackTrace();
-			logger.info("------------------ Activit Timer Task Failed ------------------------");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			try{
+				logger.info("------------------ Activit Timer Task Called ------------------------");
+				arapGen.process(startDate, endDate);
+				payRecGen.process(startDate, endDate);
+				
+				logger.info("------------------ Activit Timer Task Succeed ------------------------");
+			}catch(Exception e){
+				e.printStackTrace();
+				logger.info("------------------ Activit Timer Task Failed ------------------------");
+			}
+		}else {
+			logger.info("cronJob turnoff");
 		}
 	}
 }

@@ -198,6 +198,7 @@ public class StringConstants {
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
 	public static final String COUNTERPARTY = "Counterparty";
+	public static final String COUNTERPARTYREF = "CounterpartyRef";
 	public static final String PAYMENTCOUNTERPARTY = "Payment Counterparty";
 	public static final String CONTRACT_SETTLEMENT_COUNTERPARTY = "Contract Settlement Counterparty";
 	public static final String ORIGIN = "Origin";
@@ -794,6 +795,7 @@ public class StringConstants {
 	public static final String DC_Expired_Date = "证书失效日";
 	public static final String Customer_Code = "Customer Code";
 	public static final String Expired = "Expired";
+	public static final String Audit_Comment = "审核意见";
 
 	public static final String DEPARTMENT_COMPANY = "Company";
 	public static final String DEPARTMENT_CODE = "Department Code";
@@ -1095,6 +1097,7 @@ public class StringConstants {
 	public static final String CHINESE_BP = "BP";
 	public static final String CHINESE_PSU = "PSU";
 	public static final String Select_Bill = "Select Bill";
+	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
 	public static final String Create_Template_File = "Create Template File";
@@ -1214,9 +1217,9 @@ public class StringConstants {
 	public static final String Date_of_Expiry = "Date of Expiry";
 	public static final String Place_of_Expiry = "Place of Expiry";
 	public static final String LC_Amount = "L/C Amount";
+	public static final String LC_Tolerance = "L/C Tolerance";
+	public static final String LC_Amount_Tolerance = "L/C Amount Tolerance";
 	public static final String Settled_Amount = "L/C Settled";
-	public static final String LC_Tolerance = "Tolerance";
-	public static final String LC_Amount_Tolerance = "L/C Amount with Tol";
 	public static final String APT = "Amount Positive Tolerance %";
 	public static final String ANT = "Amount Negative Tolerance %";
 	public static final String LC_Amount_Calculation = "L/C Amount Calculation";
@@ -1239,6 +1242,7 @@ public class StringConstants {
 	public static final String LC_Type = "L/C Type";
 	public static final String Issuing_Bank = "Issuing Bank";
 	public static final String Date_of_Issue = "Date of Issue";
+	public static final String Ni_Type = "Ni Type";
 	// LCPanel
 	public static final String Amend = "Amend";
 	public static final String Present = "Present";
