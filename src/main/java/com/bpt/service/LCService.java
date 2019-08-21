@@ -120,7 +120,9 @@ public class LCService {
 						+ " mvt ON mvt.lc_id = letterofcredit.id  WHERE	1 = 1 ");
 		
 		//团队
-		sql.append( " AND  AResourceR.profit_center_id = " + request.getCompanyTeamId()+" ");
+		if(request.getCompanyTeamId()!=null) {
+			sql.append( " AND  AResourceR.profit_center_id = " + request.getCompanyTeamId()+" ");
+		}
 		
 		// ��Դ�� Contract Reference
 		if (request.getResourceRef() != null && !"".equals(request.getResourceRef().trim())) {
@@ -199,7 +201,7 @@ public class LCService {
 
 		sql.append(" order by letterofcredit.create_time desc ");
 		
-		//System.out.println(sql.toString());
+		System.out.println(sql.toString());
 		return jdbcTemplate.query(sql.toString(), rowMappernew);
 	}
 

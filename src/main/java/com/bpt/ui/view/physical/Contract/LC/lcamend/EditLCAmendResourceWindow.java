@@ -790,7 +790,7 @@ public class EditLCAmendResourceWindow extends Window {
 			if (contractResourcePrice == null)
 				continue;
 
-			BigDecimal unitValue = expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
+			BigDecimal unitValue = expressionCalculateService.getPrice(contractResourcePrice, "Contract Value").getValue();
 
 			BigDecimal price = new BigDecimal(0);
 			if (unitValue != null)

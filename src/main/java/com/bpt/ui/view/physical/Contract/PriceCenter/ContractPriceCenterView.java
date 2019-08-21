@@ -78,6 +78,8 @@ import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.v7.ui.VerticalLayout;
 
+import javafx.util.Pair;
+
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
@@ -1692,10 +1694,9 @@ public class ContractPriceCenterView extends CustomComponent {
 		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 
 			// 计算单价
-			BigDecimal unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
-
-					provisionalparameterPeriod.getValue().toString());
-
+			Pair returnValue = expressionCalculateService.getPrice(contractResourcePrice,provisionalparameterPeriod.getValue().toString());
+			BigDecimal unitvalue = (BigDecimal) returnValue.getValue();
+			contractResourcePrice.setCalculateExpress((String) returnValue.getKey());
 			Integer precision = contractResourcePrice.getPrecision() == null ? 0 : contractResourcePrice.getPrecision();
 			// 对单价进行精度调整
 
@@ -1765,9 +1766,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			// 计算出单个价格的总额
 			totalamount = unitvalue.multiply(quantity).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
 			contractResourcePrice.setTotalValue(totalamount);
-
-			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession());
-
 			totalValue = totalValue.add(totalamount);
 		}
 
@@ -1839,7 +1837,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod);
+				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod).getValue();
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)

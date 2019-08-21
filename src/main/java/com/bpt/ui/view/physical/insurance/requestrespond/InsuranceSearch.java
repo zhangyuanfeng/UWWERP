@@ -59,6 +59,8 @@ public class InsuranceSearch extends CustomComponent {
 
 	// private Button addBtn;
 	private Button searchBtn;
+	
+	private Button refreshBtn;
 
 	@Autowired
 	private ApplicationContext context;
@@ -100,6 +102,10 @@ public class InsuranceSearch extends CustomComponent {
 		cppLayout.addStyleName("erp-form-group erp-mb-0");
 		cppLayout.addStyleName("erp-pull-right");
 
+		refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.addStyleName("erp-btn erp-primary");
+		cppLayout.addComponent(refreshBtn);
+		
 		searchBtn = new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		cppLayout.addComponent(searchBtn);
@@ -223,6 +229,10 @@ public class InsuranceSearch extends CustomComponent {
 			SearchInsuranceWindow window = context.getBean(SearchInsuranceWindow.class);
 			window.initData(insuranceRespond);
 			UI.getCurrent().addWindow(window);
+		});
+		
+		refreshBtn.addClickListener(e->{
+			refresh();
 		});
 
 		// addBtn.addClickListener(e->{

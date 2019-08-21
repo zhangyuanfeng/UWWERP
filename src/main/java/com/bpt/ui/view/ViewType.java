@@ -16,6 +16,7 @@ import com.bpt.ui.view.physical.Contract.NoticeOfArrival.NoticePaymentArrivalVie
 import com.bpt.ui.view.physical.Contract.Parameter.ParameterView;
 import com.bpt.ui.view.physical.Contract.blpool.ContractBLPoolView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
+import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.sysaction.sysActionView;
 import com.bpt.ui.view.tmpreport.TmpReportView;
@@ -39,6 +40,7 @@ public enum ViewType {
 	CONFIRMPAYMENT(ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Fund Received", ConfirmPaymentView.class, FontAwesome.PAYPAL, true),
 	NOTICEOFARRIVAL_VIEW(NoticePaymentArrivalView.NOTICEPAYMENTARRIVAL_VIEW, "Notice Arrival",NoticePaymentArrivalView.class,FontAwesome.FILE, true),
 	BLPOOL_VIEW(BLView.BL_VIEW, "BL Pool",BLView.class,FontAwesome.FILE_POWERPOINT_O, true),
+	INSURANCE_VIEW(InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance",InsuranceMainView.class,FontAwesome.FILE_POWERPOINT_O, true),
 	DERIVATIVE(DerivativeView.DERIVATIVE_VIEW, DisplayConstants.DERIVATIVE, DerivativeView.class, FontAwesome.LAPTOP, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, ExcelView.class, FontAwesome.DATABASE, true),
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),

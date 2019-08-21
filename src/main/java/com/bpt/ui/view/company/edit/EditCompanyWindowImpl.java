@@ -639,11 +639,11 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 	@Override
 	public void initCompany(Company company) {
-		Boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
-		supplierCodeLabel.setVisible(isShow);
-		supplierCodeValue.setVisible(isShow);
-		CustomerCodeLabel.setVisible(isShow);
-		CustomerCodeValue.setVisible(isShow);
+//		Boolean isShow = company.getCompanyType().getId() == ItemConstants.ITEM_TRADER;
+//		supplierCodeLabel.setVisible(isShow);
+//		supplierCodeValue.setVisible(isShow);
+//		CustomerCodeLabel.setVisible(isShow);
+//		CustomerCodeValue.setVisible(isShow);
 
 		companyType.setValue(company.getCompanyType().getName());
 

@@ -1500,7 +1500,7 @@ public class ContractresourceService {
 					String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 					Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 	
-					BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod);
+					BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod).getValue();
 	
 					BigDecimal price = new BigDecimal(0);
 					if (unitValue != null)
@@ -1739,7 +1739,7 @@ public class ContractresourceService {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod);
+				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod).getValue();
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)

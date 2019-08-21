@@ -111,6 +111,9 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
+		mainMenu = (MainMenu) UI.getCurrent().getData();
+		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
+		lcRequest.setCurrentUserId(getCurrentUser().getId());
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
 		container.removeAllItems();
 		container.addAll(lcResponses);
@@ -119,6 +122,7 @@ public class LCPanel extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		mainMenu = (MainMenu) UI.getCurrent().getData();
+		lcRequest.setCompanyTeamId(mainMenu.getCompanyTeamId());		
 		lcRequest.setCurrentUserId(getCurrentUser().getId());
 		initUI();
 		initEvent();

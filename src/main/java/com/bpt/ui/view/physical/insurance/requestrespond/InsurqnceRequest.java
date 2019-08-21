@@ -61,7 +61,9 @@ public class InsurqnceRequest {
 		sql += " where 1=1 ";
 	
 		//团队
-		sql += " AND  co.profit_center_id = " + insuranceRespond.getCompanyTeamId()+" ";
+		if(insuranceRespond.getCompanyTeamId()!=null) {
+			sql += " AND  co.profit_center_id = " + insuranceRespond.getCompanyTeamId()+" ";
+		}
 		
 		if(insuranceRespond.getResourceRef()!=null){
 			sql+=" and  cr.resource_ref='"+insuranceRespond.getResourceRef()+"'";

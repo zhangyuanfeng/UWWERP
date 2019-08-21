@@ -1,6 +1,7 @@
-select export_resource.cn_name,export_resource.qp_month,
+select cn_name,qp_month,AVG_IMPORT,MAX_IMPORT,MIN_IMPORT,BAL,SELL,AVG_SELL from
+(select export_resource.cn_name,export_resource.qp_month,
 ROUND(sum(rmb_import*(bl_amount-sell_qty))/sum(bl_amount-sell_qty),2) AS AVG_IMPORT,
-ROUND(max(rmb_import),2) AS MAX_IMPORT , ROUND(min(rmb_import),2) AS MIN_IMPORT ,ROUND(SUM(bl_amount-sell_qty),3) AS BAL, ROUND(SUM(sell_qty),3) AS SELL,
+ROUND(max(rmb_import),2) AS MAX_IMPORT , ROUND(min(rmb_import),2) AS MIN_IMPORT ,ROUND(SUM(GREATEST(bl_amount-sell_qty,0)),3) AS BAL, ROUND(SUM(sell_qty),3) AS SELL,
 CASE WHEN SUM(sell_amount) = 0 THEN 0 ELSE ROUND(SUM(sell_amount)/SUM(sell_qty),2) END AVG_SELL
 from
 (select export.id,export.cn_name,export.rmb_import,export.qp_month, IFNULL(sum(key_amount),0) as sell_qty, IFNULL(sum(key_amount*key_value),0) as sell_amount from 
@@ -20,5 +21,5 @@ AND (ccr.resource_ref like 'P19%' OR ccr.resource_ref like 'P20%' )) export grou
 LEFT JOIN (select brm.resource_id , round(sum(bl.weight),3) as bl_amount from ladingbill bl
 LEFT JOIN bl_resource_mapping brm on brm.bl_id = bl.id
 where brm.resource_id is not null group by brm.resource_id) bl on bl.resource_id = export_resource.id
-where sell_qty < bl_amount 
-group by export_resource.cn_name,export_resource.qp_month ORDER BY export_resource.qp_month,export_resource.cn_name 
+group by export_resource.cn_name,export_resource.qp_month ) balsql 
+where balsql.BAL > 0

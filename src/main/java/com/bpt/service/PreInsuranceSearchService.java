@@ -36,7 +36,9 @@ public class PreInsuranceSearchService {
 				+ "where 1=1 and c.`name`!='No Insurance' ";
 		
 		//团队
-		sql += " AND  cc.profit_center_id = " + request.getCompanyTeamId()+" ";
+		if(request.getCompanyTeamId()!=null) {
+			sql += " AND  cc.profit_center_id = " + request.getCompanyTeamId()+" ";
+		}
 		
 		if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
 			sql += "and cr.resource_ref like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
@@ -104,7 +106,9 @@ public class PreInsuranceSearchService {
 				+ "where 1=1 ";
 		
 		//团队
-		sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
+		if(request.getCompanyTeamId()!=null) {
+			sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
+		}
 		
 		if (request.getVessel() != null && request.getVessel().getName() != null) {
 			sql += "and s.name like '%" + request.getVessel().getName() + "%' ";

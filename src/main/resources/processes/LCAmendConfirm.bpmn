@@ -49,15 +49,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <endEvent id="endevent2" name="End">
-      <extensionElements>
-        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Cancel]]></activiti:string>
-          </activiti:field>
-        </activiti:executionListener>
-      </extensionElements>
-    </endEvent>
+    <endEvent id="endevent2" name="End"></endEvent>
     <userTask id="Approve3" name="Fin Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">

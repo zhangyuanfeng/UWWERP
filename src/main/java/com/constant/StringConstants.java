@@ -961,6 +961,7 @@ public class StringConstants {
 	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";
 	public static final String TeamSwapSummary = "reportSql" + File.separator + "team_swap_summary.sql";
 	public static final String FMGRebateQuery = "reportSql" + File.separator + "FMGRebate.sql";
+	public static final String RMBBalanceQuery = "reportSql" + File.separator + "RMB_BAL.sql";
 	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";

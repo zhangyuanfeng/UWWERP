@@ -43,6 +43,7 @@ import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -373,6 +374,8 @@ public class BLParameter extends CustomComponent {
 		textField.addValueChangeListener(e -> {
 			String text = textField.getValue().trim();
 			if (text.isEmpty()) {
+				resourceComponent.setValue(null);
+			} else if (!NumberUtils.isFloatNumber(text)) {
 				resourceComponent.setValue(null);
 			} else {
 				resourceComponent.setValue(new BigDecimal(text));

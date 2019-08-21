@@ -7,10 +7,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
+
+import javafx.util.Pair;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -379,7 +383,7 @@ public class ExpressionCalculateService {
 		return new BigDecimal("0");
 	}
 
-	public BigDecimal getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+	public Pair<String,BigDecimal> getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
 	
@@ -440,8 +444,10 @@ public class ExpressionCalculateService {
 			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
 
 			if (StringUtils.isTrimEmpty(userexpression)) {
-				return new BigDecimal("0");
+				return new Pair("",new BigDecimal("0"));
 			}
+			
+			
 
 			if (userexpression != null && userexpression.startsWith("-")) {
 				userexpression = "0" + userexpression;
@@ -509,7 +515,7 @@ public class ExpressionCalculateService {
 			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
 
 			//消除浮点计算8位以后不准的问题
-			return new BigDecimal(result.getRealValue()).setScale(8, BigDecimal.ROUND_HALF_UP);
+			return new Pair(calculateExpreession,new BigDecimal(result.getRealValue()).setScale(8, BigDecimal.ROUND_HALF_UP));
 
 		} catch (ParsingException | EvalException e) {
 			// TODO Auto-generated catch block
@@ -519,7 +525,7 @@ public class ExpressionCalculateService {
 			e.printStackTrace();
 		}
 
-		return new BigDecimal("0");
+		return new Pair("",new BigDecimal("0"));
 
 	}
 
@@ -1396,14 +1402,6 @@ public class ExpressionCalculateService {
 
 	}
 
-	public String getCalculateExpreession() {
-		return calculateExpreession;
-	}
-
-	public void setCalculateExpreession(String calculateExpreession) {
-		this.calculateExpreession = calculateExpreession;
-	}
-	
 	
 }
 

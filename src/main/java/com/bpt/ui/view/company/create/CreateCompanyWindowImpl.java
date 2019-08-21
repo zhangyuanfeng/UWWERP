@@ -748,11 +748,11 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	public void initCompanyType(Integer companyTypeId) {
 		presenter.initCompanyType(companyTypeId);
 
-		Boolean isShow = companyTypeId == ItemConstants.ITEM_TRADER;
-		supplierCodeLabel.setVisible(isShow);
-		supplierCodeValue.setVisible(isShow);
-		CustomerCodeLabel.setVisible(isShow);
-		CustomerCodeValue.setVisible(isShow);
+//		Boolean isShow = companyTypeId == ItemConstants.ITEM_TRADER;
+//		supplierCodeLabel.setVisible(isShow);
+//		supplierCodeValue.setVisible(isShow);
+//		CustomerCodeLabel.setVisible(isShow);
+//		CustomerCodeValue.setVisible(isShow);
 
 	}
 

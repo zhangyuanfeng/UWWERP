@@ -49,6 +49,8 @@ public class VesselInsuranceView extends CustomComponent {
 	private BeanItemContainer<VesselInsuranceResponse> vesselInsuranceContainer;
 	private Button searchBtn;
 	
+	private Button refreshBtn;
+	
 	private MainMenu mainMenu;
 
 	@PostConstruct
@@ -81,6 +83,10 @@ public class VesselInsuranceView extends CustomComponent {
 		cppLayout.addStyleName("erp-form-group erp-mb-0");
 		cppLayout.addStyleName("erp-pull-right");
 
+		refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.addStyleName("erp-btn erp-primary");
+		cppLayout.addComponent(refreshBtn);
+		
 		searchBtn = new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		cppLayout.addComponent(searchBtn);
@@ -163,6 +169,10 @@ public class VesselInsuranceView extends CustomComponent {
 				}
 			});
 			UI.getCurrent().addWindow(window);
+		});
+		
+		refreshBtn.addClickListener(e->{
+			refresh();
 		});
 	}
 
