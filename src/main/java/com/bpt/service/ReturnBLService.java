@@ -40,7 +40,7 @@ public class ReturnBLService {
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +
 				"LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
 				"LEFT JOIN loi_detail loid on loid.resource_id = cr.id "+
-				"LEFT JOIN loi on loi.id = loid.loi_id "+
+				"LEFT JOIN loi on loi.id = loid.loi_id and loi.loi_status not in (346,347)  "+
 				"LEFT JOIN item loii on loii.id = loi.loi_status "+
 				"LEFT JOIN contract ic ON ic.id = cr.contract_id " +
 				"LEFT JOIN company icc ON icc.id = ic.counterparty_id " +
@@ -101,7 +101,7 @@ public class ReturnBLService {
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +
 				"LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
 				"LEFT JOIN loi_detail loid on loid.resource_id = cr.id "+
-				"LEFT JOIN loi on loi.id = loid.loi_id "+
+				"LEFT JOIN loi on loi.id = loid.loi_id and loi.loi_status not in (346,347)  "+
 				"LEFT JOIN item loii on loii.id = loi.loi_status "+
 				"LEFT JOIN contract ic ON ic.id = cr.contract_id " +
 				"LEFT JOIN company icc ON icc.id = ic.counterparty_id " +

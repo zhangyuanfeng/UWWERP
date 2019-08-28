@@ -29,6 +29,8 @@ public class Country implements Serializable, BaseEntity {
 
 	@Column(name = "description")
 	private String desc;
+	
+	private Integer shipday;
 
 	public Integer getId() {
 		return id;
@@ -60,6 +62,15 @@ public class Country implements Serializable, BaseEntity {
 
 	public void setDesc(String desc) {
 		this.desc = desc;
+	}
+		
+
+	public Integer getShipday() {
+		return shipday;
+	}
+
+	public void setShipday(Integer shipday) {
+		this.shipday = shipday;
 	}
 
 	@Override

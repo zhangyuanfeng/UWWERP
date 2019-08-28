@@ -115,6 +115,10 @@ public class LCResourceService {
 	public void deleteByLetterofcredit(Letterofcredit lc) {
 		lcResourceRepository.deleteByLetterofcredit(lc);
 	}
+	
+	public void deleteByResource(Contractresource resource) {
+		lcResourceRepository.deleteByResource(resource);
+	}
 
 	public BigDecimal findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource) {
 		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);

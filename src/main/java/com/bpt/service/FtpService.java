@@ -62,6 +62,7 @@ public class FtpService {
 	}
 
 	private void connect(FTPClient ftpClient) throws Exception {
+		ftpClient.setConnectTimeout(2000);
 		// 连接FTP服务器
 		ftpClient.connect(ftpConfiguration.getAddress(), ftpConfiguration.getPort());
 		// 登录FTP服务器

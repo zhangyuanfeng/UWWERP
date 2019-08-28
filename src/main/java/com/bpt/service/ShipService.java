@@ -25,7 +25,7 @@ public class ShipService {
 			return null;
 		}
 		
-		return shipRepository.findByName(name);
+		return shipRepository.findByName(StringUtils.trimSpaces(name));
 	}
 
 	public List<Ship> findAll() {

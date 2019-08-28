@@ -122,6 +122,9 @@ public class ContractresourceService {
 	private LCResourceService lcResourceService;
 	
 	@Autowired
+	private LCRequestService lcRequestService;
+	
+	@Autowired
 	private ResourcePriceQPService resourcePriceQPService;
 	
 	@Autowired
@@ -135,6 +138,9 @@ public class ContractresourceService {
 	
 	@Autowired
 	private ContractCostDetailService contractCostDetailService;
+	
+	@Autowired
+	private InsuranceService insuranceService;
 	
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
@@ -351,6 +357,13 @@ public class ContractresourceService {
 	
 		contractShipmentEventService.deleteByContractresource(resourceItem);
 		contractCostService.deleteByContractresource(resourceItem);
+		
+		lcResourceService.deleteByResource(resourceItem);
+		
+		lcRequestService.deleteByResource(resourceItem);
+		
+		insuranceService.deleteByResource(resourceItem);
+		
 		contractresourceRepository.delete(resourceItem);
 	}
 
@@ -1311,16 +1324,15 @@ public class ContractresourceService {
 
 		if (loadDate != null) {
 			Country country = commodityService.findById(resource.getCommodityId()).getCountry();
-			if (country!=null&&(country.getName().equalsIgnoreCase("BRAZIL") || country.getName().equalsIgnoreCase("CHILE")
-					|| country.getName().equalsIgnoreCase("PERU"))) {
+			if (country!=null&&country.getShipday()!=null) {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 				gcLast.setTime(loadDate);
-				gcLast.add(Calendar.DATE, 45);
+				gcLast.add(Calendar.DATE, country.getShipday());
 				LabelValue = gcLast.getTime();
 			} else {
 				GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 				gcLast.setTime(loadDate);
-				gcLast.add(Calendar.DATE, 15);
+				gcLast.add(Calendar.DATE, 5);
 				LabelValue = gcLast.getTime();
 			}
 		}
@@ -1338,6 +1350,7 @@ public class ContractresourceService {
 		BigDecimal WMTamount = new BigDecimal("0");
 		BigDecimal DMTamount = new BigDecimal("0");
 		BigDecimal BLamount = new BigDecimal("0");
+		//BigDecimal moisture = new BigDecimal("0");
 
 		PriceIndex priceIndex = priceIndexRepository.findByComponentCode("WMT");
 		List<ResourceComponent> componentList = resourceComponentService

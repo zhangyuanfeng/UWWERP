@@ -662,7 +662,10 @@ public class BuyInsuranceWindow extends Window {
 				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 				for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
 					ContractCost cost = invoiceDetail.getContractCost();
-					if(cost.getCostType().getItemGroup().getId().intValue() == 44){
+					if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId() ||
+							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId() ||
+							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId() 
+							){
 						if(cost.getPaymentRole().getId().intValue() == ItemConstants.ITEM_COST_AR){
 							amount_bd = amount_bd.add(cost.getAmount());
 						}else{

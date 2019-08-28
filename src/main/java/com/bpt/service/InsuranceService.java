@@ -50,6 +50,10 @@ public class InsuranceService {
 	public void delete(Insurance insurance) {
 		insuranceRepository.delete(insurance);
 	}
+	
+	public void deleteByResource(Contractresource resource) {
+		insuranceRepository.deleteByResource(resource);
+	}
 
 	public List<VesselInsuranceResponse> findByVesselInsuranceRequest(VesselInsuranceRequest request) {
 		String sql = "SELECT r.resource_ref AS resourceRef, v.`name` AS vesselName,	ve.event_time AS vesselDate,"

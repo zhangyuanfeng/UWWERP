@@ -143,7 +143,7 @@ public class ContractInvoiceService {
 	public List<ContractInvoice> findByPaymentStatus(Item status) {
 		return contractInvoiceRepository.findByInvoiceStatusId(status);
 	}
-
+	
 	public ContractInvoice save(ContractInvoice contract) {
 		return contractInvoiceRepository.save(contract);
 	}
