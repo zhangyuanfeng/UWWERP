@@ -22,11 +22,13 @@ END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
+ case when  pa.`status` is null and final.`status` is null AND crf.pricecenter_mtd > 30 then ROUND(((crf.pricecenter_mtd-crf.pro_unit_price)/crf.pro_unit_price)*crf.pro_price*(contractall.role_id*2-3),2) else
  case when  pa.`status` is null and final.`status` is null then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
  case when pa.`status` is null then null else
- ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end end AS 'pa_Inv',
- case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 0 then 'Est MTD' else 
- pa.`status` end AS 'pa_Inv_Status',
+ ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end END end AS 'pa_Inv',
+ case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 30 then 'MTD' else 
+ case when  pa.`status` is null and final.`status` is null then 'Est MTD' else 
+ pa.`status` end END AS 'pa_Inv_Status',
  case when final.`status` is null then null else
  ROUND(IFNULL(final.amount,0) - IFNULL(final.paymentAmount,0),2) end AS 'final_Inv',
  final.`status` AS 'final_Inv_Status',

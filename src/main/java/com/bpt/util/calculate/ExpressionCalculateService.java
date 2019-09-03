@@ -1175,6 +1175,7 @@ public class ExpressionCalculateService {
 				LabelValue = null;
 			}
 		}
+		
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
 			List<Ladingbill> bl = billLadingService
 					.findByResource(elementData.getContractResourcePrice().getContractResource());
@@ -1184,8 +1185,14 @@ public class ExpressionCalculateService {
 				LabelValue = null;
 			}
 		}
+		
+
 		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
+		}
+		
+		if(LabelValue==null) {
+			return null;
 		}
 		
 		Calendar calendar = Calendar.getInstance();

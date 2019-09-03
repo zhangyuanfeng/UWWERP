@@ -733,9 +733,9 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(5330);
+		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4852);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -1375,8 +1375,25 @@ public class ContractresourceService {
 		}
 
 		for (ResourceComponent component : componentList) {
-			if (component.getComponentValueStage() != null && component.getComponentValueStage().contains("|Load|")) {
-				BLamount = BLamount.add(component.getValue());
+			if (component.getComponentValueStage() != null
+					&& component.getComponentValueStage().contains(parameterPeriod)) {
+				if (component.getDisportDeclaration() != null
+						&& component.getBl() != null) {
+					BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+							component.getBl(), component.getDisportDeclaration());
+					if (blDD != null) {
+						BLamount = BLamount.add(blDD.getAmount());
+					} else {
+						BLamount = BLamount.add(component.getBl().getWeight());
+					}
+				} else if (component.getBl() != null) {
+					BLamount = BLamount.add(component.getBl().getWeight());
+				} else {
+					ResourceComponent resourceContractComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+									"Contract Value", priceIndex);
+					BLamount = resourceContractComponent.getValue();
+				}
 			}
 		}
 		
@@ -1441,8 +1458,9 @@ public class ContractresourceService {
 							}
 						}
 					}
-
+					System.out.println("price:"+price+"amount:"+amount+"unit:"+unit);
 					totalamount = price.multiply(amount).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
+					System.out.println("subamount:"+totalamount);
 					totalValue = totalValue.add(totalamount);
 				}
 			}
@@ -1453,6 +1471,8 @@ public class ContractresourceService {
 				if (WMTamount.compareTo(new BigDecimal(0)) > 0)
 					priceValue = totalValue.divide(WMTamount, 4, BigDecimal.ROUND_HALF_UP);
 			}
+			System.out.println("TotalPrice:"+totalValue);
+			System.out.println("priceValue:"+priceValue);
 			totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);
 		}
 	}

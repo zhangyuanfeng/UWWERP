@@ -3500,8 +3500,11 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		arbitrationPlaceLabel.setValue(this.getAmend(txt, amendTxt));
 		
+		boolean isVisible = false;
+		if(contract.getProfitCenter()!=null) {
+			isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
+		}
 		
-		boolean isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
 		signerLabel.setVisible(isVisible);
 		SignerLabel.setVisible(isVisible);
 		contractLanguageLabel.setVisible(isVisible);
