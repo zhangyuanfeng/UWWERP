@@ -106,11 +106,12 @@ public class AmendCancelListener implements ExecutionListener {
 						ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
 						BeanUtils.copyProperties(amendPrice, contractResourcePrice,"id");
 						contractResourcePrice.setContractResource(resource);
-						contractresourcePriceService.save(contractResourcePrice);	
+						contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);	
 						List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());				
 						for(ResourcePriceQpAmend resourcePriceQpAmend:amendQpPrices){
 							ResourcePriceQp resourcePriceQp = new ResourcePriceQp();
 							BeanUtils.copyProperties(resourcePriceQpAmend, resourcePriceQp,"id");
+							resourcePriceQp.setContractResourcePrice(contractResourcePrice);
 							resourcePriceQPService.save(resourcePriceQp);
 						}
 					}

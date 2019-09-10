@@ -21,6 +21,7 @@ import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
 import com.bpt.ui.view.report.Resource.ResourceView;
+import com.bpt.ui.view.report.RiskResource.InvoiceOverDueView;
 import com.bpt.ui.view.report.Resource.RMBBalanceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
@@ -73,7 +74,8 @@ public enum ReportType {
 	RESOURCEPayment_VIEW("Resource Payment Report",ResourcePaymentReportView.ResourcePaymentReport_View,""),
 	FINALCOSTREPORT_VIEW("Final Cost Report",FinalCostView.Final_Cost_VIEW,""),
 	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,""),
-	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,"");
+	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,""),
+	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,"");
 	/**
 	 * 模块
 	 */

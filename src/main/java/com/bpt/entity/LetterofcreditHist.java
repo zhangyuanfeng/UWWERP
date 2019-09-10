@@ -247,6 +247,9 @@ public class LetterofcreditHist implements Serializable {
 	
 	@Column(name = "amend_memo")
 	private String amendMemo;
+	
+	@Column(name = "comments")
+	private String comments;
 
 	public String getAmendMemo() {
 		return amendMemo;
@@ -762,6 +765,15 @@ public class LetterofcreditHist implements Serializable {
 	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
 		this.actualLCExpiryDate = actualLCExpiryDate;
 	}
+	
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+
 
 	public void paste(Object obj) {
 		// TODO Auto-generated method stub
@@ -826,5 +838,6 @@ public class LetterofcreditHist implements Serializable {
 		this.availableByBank = lc.getAvailableByBank();
 		this.editTimes = lc.getEditTimes();
 		this.settlementTimes = lc.getSettlementTimes();
+		this.comments = lc.getComments();
 	}
 }

@@ -84,7 +84,7 @@ public class ReturnBLService {
 	public List<ReturnBLResponse> findReturnedBLRequest(ReturnBLRequest request) {
 		String sql = "SELECT DISTINCT" +
 				"	d.id as disportDeclarationId, " +
-				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
+				"	cr.resource_ref, ct.team_name as profitCenter, cr.ship as vesselName, m.bl_date as blDate," +
 				"	'Returned' as oblStatus, " +
 				"	cc.company_name AS counterparty, ROUND(nor_now_days,0) as pendingDay, " +
 				"	icc.company_name AS import_counterparty, " +
@@ -98,6 +98,7 @@ public class ReturnBLService {
 				"FROM disport_declaration d " +
 				"LEFT JOIN contractresource r ON r.id =  d.resource_id " +
 				"LEFT JOIN contract c ON c.id = r.contract_id " +
+				"LEFT JOIN company_team ct ON ct.id = c.profit_center_id " +
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +
 				"LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
 				"LEFT JOIN loi_detail loid on loid.resource_id = cr.id "+

@@ -252,6 +252,10 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	
 	@Column(name = "presentation_date")
 	private Date presentationDate;
+	
+	@Column(name = "comments")
+	private String comments;
+
 
 
 	public Integer getEditTimes() {
@@ -791,6 +795,16 @@ public class Letterofcredit implements Serializable, BaseEntity {
 		this.presentationDate = presentationDate;
 	}
 
+	
+	
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -1126,7 +1140,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 				return false;
 		} else if (!settlementTimes.equals(other.settlementTimes))
 			return false;
-
+		if (comments == null) {
+			if (other.comments != null)
+				return false;
+		} else if (!comments.equals(other.comments))
+			return false;
 		return true;
 	}
 

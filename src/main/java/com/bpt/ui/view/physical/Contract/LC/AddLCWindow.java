@@ -134,6 +134,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private DateField LatestShipmentDateValue;
 	private ComboBox availableByBankValue;
 	private Label lcBankValue;
+	private TextField CommentsValue;
 
 	private ApplicationContext context;
 	/* 文件上传 */
@@ -854,7 +855,12 @@ public class AddLCWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 			}
 		});
-
+		
+		Label CommentsLabel = new Label(StringConstants.Comment);
+		CommentsLabel.addStyleName("erp-form-label");
+		CommentsValue = new TextField();
+		CommentsValue.addStyleName("erp-form-control");
+		
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedValue, 1, 0);
 		gridLayout.addComponent(RequestDate, 2, 0);
@@ -923,6 +929,9 @@ public class AddLCWindow extends Window implements AddLC {
 		gridUnderLayout.addComponent(TranshipmentAllowedValue, 3, 4);
 		gridUnderLayout.addComponent(LatestShipmentDate, 4, 4);
 		gridUnderLayout.addComponent(LatestShipmentDateValue, 5, 4);
+		
+		gridUnderLayout.addComponent(CommentsLabel,0,5);
+		gridUnderLayout.addComponent(CommentsValue,1,5,5,5);
 
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
@@ -1333,6 +1342,7 @@ public class AddLCWindow extends Window implements AddLC {
 		lc.setLcShortDesc(LCDescValue.getValue());
 		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
 		lc.setAvailableByBank((Item) availableByBankValue.getValue());
+		lc.setComments(CommentsValue.getValue());
 
 		lc = lcService.save(lc);
 
@@ -1628,6 +1638,7 @@ public class AddLCWindow extends Window implements AddLC {
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
 		availableByBankValue.setValue(lc.getAvailableByBank());
+		CommentsValue.setValue(lc.getComments());
 
 		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 		

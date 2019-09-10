@@ -76,7 +76,7 @@ public class ReportService {
 				"((MONTH(crf.qp_end_time) = "+Month+" AND YEAR(crf.qp_end_time) = "+Year+") "+
 				"		AND "+
 				"		( sell.Sell_To is null OR sell.has_qp = 0 OR (MONTH(sell.qp_end_time) <= "+Month+" AND YEAR(sell.qp_end_time) = "+Year+")"+
-				"			OR YEAR(sell.qp_end_time) < YEAR(CURRENT_DATE - INTERVAL 1 MONTH))) "+
+				"			OR YEAR(sell.qp_end_time) < "+Year+")) "+
 				"	OR "+
 				"	(((MONTH(sell.qp_end_time) = "+Month+" AND YEAR(sell.qp_end_time) = "+Year+") OR "+
 				"		(sell.has_qp = 0 AND MONTH(sell.Sell_Date) = "+Month+" AND YEAR(sell.Sell_Date) = "+Year+")) "+

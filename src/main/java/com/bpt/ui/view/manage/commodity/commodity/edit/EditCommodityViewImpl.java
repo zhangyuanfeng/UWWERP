@@ -112,7 +112,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 		shortName.addValidator(
-				new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
+				new StringLengthValidator("The Comodity Short Name must be 1-5 characters.", 1, 5, false));
 		shortName.setImmediate(true);
 
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);

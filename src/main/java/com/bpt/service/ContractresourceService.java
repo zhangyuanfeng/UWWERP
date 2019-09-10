@@ -733,9 +733,9 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-//		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4852);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4852);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -987,27 +987,15 @@ public class ContractresourceService {
 		            parameterPeriod = "Contract Value";
 		        }else{
 		        	boolean flag = true;
-		        	for(Ladingbill bl:blList) {
-		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Actual Results|");
-		        		 if (resultlist.size() >= 3){
-				              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
-				              parameterPeriod = "|Actual Results|";
-				              flag = false;
-				              break;
-				         }
-		        	}
-		            
-		        	if(flag) {
-			        	for(Ladingbill bl:blList) {
-			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
-			        		 if (resultlist.size() >= 3){
-					              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+			        for(Ladingbill bl:blList) {
+			        	 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
+			        	 if (resultlist.size() >= 3){
+					             period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
 					              parameterPeriod = "|Disport|";
 					              flag = false;
 					              break;
-					         }
-			        	}
-		        	}
+					     }
+			        }
 		        	
 		        	if(flag) {
 			        	for(Ladingbill bl:blList) {
@@ -1034,7 +1022,7 @@ public class ContractresourceService {
 		       PriceIndex priceDMTIndex;
 		       List<ResourceComponent> componentDMTList;
 		       
-//		       System.out.println("period"+period);
+		       System.out.println("period"+period);
 		       BigDecimal DMTamount = new BigDecimal(0);
 		       
 //		       if ((priceForcast.getProUnitPrice() == null) || (priceForcast.getProUnitPrice().compareTo(new BigDecimal("30")) < 0)){
@@ -1053,14 +1041,16 @@ public class ContractresourceService {
 		           List<ContractCost> costProList = this.contractcostRepository.findByContractresourceAndCostType(
 		  	              resource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem());
 		  	        if (costProList.size() > 0){
+		  	        	BigDecimal totalPro = new BigDecimal(0);
 		  	            for (ContractCost procost : costProList) {
 		  	            	if (procost.getStatus().getId().intValue() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
 			  	               proValue = procost.getUnit_price();
-					           priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));
+			  	               totalPro = totalPro.add(procost.getAmount());
 					           priceForcast.setProUnitPrice(proValue);
 					           priceForcast.setPricecenterPro(proValue);
 		  	            	}
 		  	            }
+				        priceForcast.setProPrice(totalPro);
 		  	        }else {
 		  	        	proValue = countPrice(resource, period, ItemConstants.ITEM_PROVISIONAL_PRICE);
 				        priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));

@@ -956,6 +956,7 @@ public class StringConstants {
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
 	public static final String ContractExecute = "reportSql" + File.separator + "contract_exe.sql";
 	public static final String RiskResource = "reportSql" + File.separator + "riskResource.sql";
+	public static final String InvoiceOverDue = "reportSql" + File.separator + "InvoiceOverDue.sql";
 	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";

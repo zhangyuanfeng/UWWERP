@@ -220,6 +220,9 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "settlement_times")
 	private Item settlementTimes;
+	
+	@Column(name = "comments")
+	private String comments;
 
 	public Item getSettlementTimes() {
 		return settlementTimes;
@@ -735,6 +738,15 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
 		this.actualLCExpiryDate = actualLCExpiryDate;
 	}
+	
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+
 
 	@Override
 	public void paste(Object obj) {
@@ -840,6 +852,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.actualLCExpiryDate=letterofcredit.getActualLCExpiryDate();
 		this.editTimes = letterofcredit.getEditTimes();
 		this.setSettlementTimes(letterofcredit.getSettlementTimes());
+		this.setComments(letterofcredit.getComments());
 	}
 
 }
