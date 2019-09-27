@@ -11,12 +11,15 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.repository.ArrivalNoticeRepository;
+import com.bpt.repository.ContractresourceRepository;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeArrivalRequest;
@@ -31,6 +34,8 @@ public class ArrivalNoticeService {
 	private ArrivalNoticeRepository arrivalNoticeRepository;
 	@Autowired
 	private LCResourceRepository lcResourceRepository;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private UserMemeberRepository userMemberRepository;
 	@Autowired
@@ -105,21 +110,22 @@ public class ArrivalNoticeService {
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
 					vessel.add(lcmap.getResource().getShipName());
-					// List<ContractShipmentEvent> contractShipmentEvents =
-					// contractShipmentEventService
-					// .findByContractresourceAndEventId(lcmap.getResource(),
-					// ItemEnum.getInstance().CONTRACT_EVENT_NOMINATION.getItem());
-					//
-					// if (contractShipmentEvents.size() > 0) {
-					// ContractShipmentEvent contractShipmentEvent = contractShipmentEvents.get(0);
-					// if (contractShipmentEvent.getVessel() != null) {
-					// vessel.add(contractShipmentEvent.getVessel().getName());
-					// }
-					// }
+				}
+				response.setResourceRef(result.toString());
+				response.setVesselName(vessel.toString());
+			}else {
+				Contract contract = item.getContractId();
+				List<Contractresource> contractResourceList = contractresourceService.findByContract(contract);
+				StringJoiner result = new StringJoiner("/");
+				StringJoiner vessel = new StringJoiner("/");
+				for (Contractresource resource : contractResourceList) {
+					result.add(resource.getResourceRef());
+					vessel.add(resource.getShipName());
 				}
 				response.setResourceRef(result.toString());
 				response.setVesselName(vessel.toString());
 			}
+			
 			if (item.getOperatorId() != null) {
 				response.setNoticeOperatorUserName(item.getOperatorId().getUserid());
 			}

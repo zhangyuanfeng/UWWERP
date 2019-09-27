@@ -100,7 +100,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow37" name="Approve" sourceRef="Approve3" targetRef="Approve4">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow39" name="Approve" sourceRef="Approve" targetRef="Approve1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>

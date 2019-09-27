@@ -142,7 +142,7 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		ErpFilterGenerator contractFilterGenerator = new ErpFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("counterparty","oblStatus");
+		contractFilterGenerator.setSelectFilterColumns("counterparty","profitCenter", "oblStatus");
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<>(ReturnBLResponse.class);

@@ -19,7 +19,7 @@ public class ReturnBLService {
 
 	public List<ReturnBLResponse> findReturnBLRequest(ReturnBLRequest request) {
 		String sql = "SELECT DISTINCT" +
-				"	d.id as disportDeclarationId, " +
+				"	d.id as disportDeclarationId, ct.team_name profitTeam ,ct.team_name profitCenter ," +
 				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
 				"	CASE WHEN ic.obl_return_date is not null AND ic.obl_return_date > 0 THEN " +
 				"	CASE WHEN nor_now_days <= ic.obl_return_date - 12 OR nor_now_days is null THEN 'Pending' WHEN nor_now_days <= ic.obl_return_date THEN 'Due Soon' ELSE 'Expired' END " +
@@ -37,6 +37,7 @@ public class ReturnBLService {
 				"FROM disport_declaration d " +
 				"LEFT JOIN contractresource r ON r.id =  d.resource_id " +
 				"LEFT JOIN contract c ON c.id = r.contract_id " +
+				"LEFT JOIN company_team ct ON ct.id = c.profit_center_id " +
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +
 				"LEFT JOIN contractresource cr ON cr.id = r.counterparty_resource " +
 				"LEFT JOIN loi_detail loid on loid.resource_id = cr.id "+
@@ -47,13 +48,14 @@ public class ReturnBLService {
 				"LEFT JOIN `port` p ON p.id = d.port_id " +
 				"LEFT JOIN company da ON da.id = d.disport_agent " +
 				"LEFT JOIN ( " +
-				"	SELECT " +
-				"		contractresource_id, " +
-				"		MIN(event_time) nor_date, " +
-				"		TO_DAYS(NOW()) - TO_DAYS(MIN(event_time)) AS nor_now_days " +
-				"	FROM contract_shipment_event " +
-				"	WHERE subevent_type = 211  " +
-				"	GROUP BY contractresource_id " +
+				"select cr.id as contractresource_id,MIN(event_time) nor_date, " +
+				"TO_DAYS(NOW()) - TO_DAYS( CASE WHEN event_time is not null then MIN(event_time) else DATE_ADD(bl.issue_date,INTERVAL c.shipday DAY) end ) AS nor_now_days " +
+				"from contractresource cr  " +
+				"LEFT JOIN contract_shipment_event cse on  cse.contractresource_id = cr.id AND cse.subevent_type = 211  " +
+				"LEFT JOIN bl_resource_mapping brm on brm.resource_id = cr.id  " +
+				"LEFT JOIN ladingbill bl on bl.id = brm.bl_id " +
+				"LEFT JOIN `port` p on p.id = bl.loading_port " +
+				"LEFT JOIN country c on p.country_id = c.id GROUP BY cr.id " +
 				")ve ON ve.contractresource_id = cr.id " +
 				"LEFT JOIN ( " +
 				"	SELECT " +

@@ -167,8 +167,12 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 						// payment的状态
 
 						contractPayment.setPaymentStatus(ItemEnum.getInstance().PAYMENT_STATUS_DRAFT.getItem());
-						contractPayment.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getItem());						
-						contractPayment.setLc(arrivalNotice.getLcId());
+						if(arrivalNotice.getLcId()!=null) {
+							contractPayment.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getItem());						
+							contractPayment.setLc(arrivalNotice.getLcId());
+						}else {
+							contractPayment.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_DADP.getItem());		
+						}
 
 						Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
 						contractPayment.setPayRole(it);

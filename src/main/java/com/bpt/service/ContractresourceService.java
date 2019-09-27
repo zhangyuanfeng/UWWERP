@@ -196,6 +196,17 @@ public class ContractresourceService {
 		return jdbcTemplate.query(buffer.toString(), resourceMapper);
 	}
 	
+	public List<Contractresource> queryContractresourceByResourceRef(String resourceRef) {
+		List<Contractresource> result = new Vector();
+		for(Contractresource resource:contractresourceRepository.findByResourceRefContaining(resourceRef)) {
+			Contract contract = resource.getContract();
+			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER && !contract.getStatusId().getActiveResourceFlag().equalsIgnoreCase("-1")) {
+				result.add(resource);
+			}
+		}
+		return result;
+	}
+	
 	public List<ResourceMapper> queryByResourceRefAndCounterPartyRef(String resourceRef) {
 		RowMapper<ResourceMapper> resourceMapper = new BeanPropertyRowMapper<ResourceMapper>(ResourceMapper.class);
 
@@ -274,6 +285,12 @@ public class ContractresourceService {
 		bLDDMappingService.deleteByDisportDeclarationResource(resourceItem);
 
 		// 删除disport_declaration
+		List<DisportDeclaration> ddLists = disportDeclarationService.findByResource(resourceItem);
+		
+		for(DisportDeclaration dd:ddLists) {
+			resourceComponentService.deleteByDisportDeclaration(dd);
+		}
+		
 		disportDeclarationService.deleteByResource(resourceItem);
 
 		// 删除declaration event

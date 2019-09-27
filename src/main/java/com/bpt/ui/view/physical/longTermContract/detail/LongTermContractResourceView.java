@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.longTermContract.detail;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -104,7 +105,8 @@ public class LongTermContractResourceView extends CustomComponent {
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
 		table.setColumnHeader("qty", StringConstants.Qty);
-		table.setColumnHeader("contractResourceRef", StringConstants.COMMODITY);
+		table.setColumnHeader("contractResourceRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("laycan", StringConstants.LAYCAN);
 		
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
@@ -187,7 +189,28 @@ public class LongTermContractResourceView extends CustomComponent {
 			}
 		});
 		
-		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","qty","shipName", "counterParty");
+		table.addGeneratedColumn("laycan", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Contract contractRespond = (Contract) itemId;
+				List<Contractresource> resourceList = contractresourceService.findByContract(contractRespond);
+				if(resourceList.size()>0) {
+					Contractresource resource = resourceList.get(0);
+					if(resource.getLaycanStartDate()!=null && resource.getLaycanEndDate()!=null) {
+						SimpleDateFormat sdf = new SimpleDateFormat("yy-MM-dd");
+						String laycanStart = sdf.format(resource.getLaycanStartDate());
+						String laycanEnd = sdf.format(resource.getLaycanEndDate());
+						return laycanStart + " to "+laycanEnd;
+					}else {
+						return "";
+					}
+				}else {
+					return "";
+				}
+			}
+		});
+		
+		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","qty","shipName", "counterParty","laycan");
 	}
 	
 	

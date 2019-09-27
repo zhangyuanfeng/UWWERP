@@ -1141,6 +1141,8 @@ public class LongTermContractDetailView extends CustomComponent {
 				infoPanel.addHeaderBtns(amendCancelBtn);
 				infoPanel.addHeaderBtns(amendPostBtn);
 				infoPanel.addHeaderBtns(editBtn);
+				
+				infoPanel.addFooterCompents(commAdd, "left");
 			}
 		}
 	}
@@ -1471,9 +1473,24 @@ public class LongTermContractDetailView extends CustomComponent {
 				commodityInfo.setWidth("100%");
 				commodityPanel.addBodyContent(commodityInfo);
 
-				// Draft状态的，删除按钮可见
-				if (longTermContract.getStatus().getId() == ItemConstants.LONG_TERM_CONTRACT_STATUS_DRAFT) {
 
+				if (longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Draft.getId()||
+						longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend.getId()||
+						longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Rejected.getId()||
+						longTermContract.getStatus().getId() == ContractStatusEnum.getInstance().Long_Term_Amend_Rejected.getId()
+					) {
+					// 编辑按钮
+					Button commEdit = new Button(StringConstants.EDIT);
+					commEdit.addStyleName("erp-btn erp-primary");
+					commodityPanel.addHeaderBtns(commEdit);
+
+					// 编辑
+					commEdit.addClickListener(e -> {
+						EditLongTermCommodityWindows editLongTermCommodityWindows = context.getBean(EditLongTermCommodityWindows.class);
+						editLongTermCommodityWindows.initData(longTermContractCommodity);
+						UI.getCurrent().addWindow(editLongTermCommodityWindows);
+					});
+					
 					// 删除按钮
 					ConfirmButton commDel = new ConfirmButton(StringConstants.DELETE, StringConstants.CONFIRM_DELETE);
 					commDel.addStyleName("erp-btn erp-primary");
@@ -1483,7 +1500,6 @@ public class LongTermContractDetailView extends CustomComponent {
 					commDel.addClickListener(e -> {
 						delete(longTermContractCommodity);
 					});
-
 				}
 
 				Label nameLabel = new Label(StringConstants.COMMODITY_NAME + ":");

@@ -1467,7 +1467,8 @@ public class StringConstants {
 	public static final String EXPORT_LC_Pending_Update = "Export LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
-	public static final String Add_New_Arrival = "Add New Arrival";
+	public static final String Add_New_Arrival = "Add New LC Arrival";
+	public static final String Add_New_DA_Arrival = "Add New DADP Arrival";
 	public static final String Make_Payment = "Make Payment";
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";

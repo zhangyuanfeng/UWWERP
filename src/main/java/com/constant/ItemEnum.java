@@ -185,6 +185,7 @@ public class ItemEnum {
 	public Content CONTRACT_PAYMENT_TERM_LC_TT = new Content("LC+TT", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_BANKLOAN = new Content("Bank Loan", "Contract Payment Term");
 	public Content CONTRACT_PAYMENT_TERM_CHEQUE = new Content("Cheque", "Contract Payment Term");
+	public Content CONTRACT_PAYMENT_TERM_DADP = new Content("DP/DA", "Contract Payment Term");
 
 	// payment term
 	public Content PAYMENT_TERM_TT = new Content("TT", "Payment Term");
@@ -199,7 +200,7 @@ public class ItemEnum {
 	// Export Payment Role
 	public Content EXPORT_PAYMENT_TYPE_TT = new Content("TT", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_DISCOUNTED = new Content("Discounted", "Export Payment Type");
-	public Content EXPORT_PAYMENT_TYPE_DADISCOUNTED = new Content("DA Discounting", "Export Payment Type");
+	public Content EXPORT_PAYMENT_TYPE_DADISCOUNTED = new Content("DP/DA Discounting", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_AT_SIGHT = new Content("L/C(at sight)", "Export Payment Type");
 	public Content EXPORT_PAYMENT_TYPE_LC_90_DAYS_AFTER_SIGHT = new Content("L/C(90 days after sight)",
 			"Export Payment Type");

@@ -16,7 +16,7 @@ WHEN fd.counterparty IS NOT NULL THEN
 WHEN laytime.counterparty IS NOT NULL THEN
 	laytime.counterparty
 ELSE
-	other.counterparty
+	contractall.coutnerparty
 END
 END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',

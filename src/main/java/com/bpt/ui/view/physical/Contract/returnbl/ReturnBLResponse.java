@@ -9,6 +9,8 @@ public class ReturnBLResponse {
 
 	private String resourceRef;
 	
+	private String profitTeam;
+	
 	private String profitCenter;
 
 	private String oblStatus;
