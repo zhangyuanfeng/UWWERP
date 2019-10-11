@@ -16,20 +16,22 @@ WHEN fd.counterparty IS NOT NULL THEN
 WHEN laytime.counterparty IS NOT NULL THEN
 	laytime.counterparty
 ELSE
-	other.counterparty
+	contractall.coutnerparty
 END
 END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
+ case when  pa.`status` is null and final.`status` is null AND crf.pricecenter_mtd > 30 then ROUND(((crf.pricecenter_mtd-crf.pro_unit_price)/crf.pro_unit_price)*crf.pro_price*(contractall.role_id*2-3),2) else
  case when  pa.`status` is null and final.`status` is null then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
  case when pa.`status` is null then null else
- ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end end AS 'pa_Inv',
- case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 0 then 'Est MTD' else 
- pa.`status` end AS 'pa_Inv_Status',
+ ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end END end AS 'pa_Inv',
+ case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 30 then 'MTD' else 
+ case when  pa.`status` is null and final.`status` is null then 'Est MTD' else 
+ pa.`status` end END AS 'pa_Inv_Status',
  case when final.`status` is null then null else
  ROUND(IFNULL(final.amount,0) - IFNULL(final.paymentAmount,0),2) end AS 'final_Inv',
- final.`status` AS 'final_Inv_Status',
+ final.`status` AS 'final_Inv_Status',final.payment_due_date , final.pendingDate, 
  case when fd.`status` is null then null else
  ROUND(IFNULL(fd.invoiceamount,0) - IFNULL(fd.paymentAmount,0),2) end AS 'fd_Inv',
  concat((case when fd_AF.`invoice_count` is null then '' else '含 ' end),fd.`status`) AS 'fd_Inv_Status',
@@ -154,7 +156,8 @@ LEFT JOIN (
 		final2.update_time,
 		final2.counterparty,
 		final2.contract_id,
-		final2.userid
+		final2.userid,
+final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
 	FROM
 		(
 			SELECT
@@ -180,7 +183,9 @@ LEFT JOIN (
 			final1.update_time,
 			final1.counterparty,
 			final1.userid,
-			contract_cost.contract_id
+			contract_cost.contract_id,
+			MAX(final1.payment_due_date) payment_due_date,paymentDate,
+			MAX(final1.pendingDate) pendingDate
 		FROM
 					contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
@@ -206,7 +211,8 @@ LEFT JOIN (
 				'未出票'
 			END END 
 			END AS 'status',
-			company.company_name AS 'counterparty'
+			company.company_name AS 'counterparty',
+			contract_invoice.payment_due_date,payment.paymentDate, DATEDIFF(IFNULL(payment.paymentDate,CURDATE()),payment_due_date) pendingDate
 		FROM
 			contract_invoice
 		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
@@ -214,7 +220,8 @@ LEFT JOIN (
 		LEFT JOIN (
 			SELECT
 				contract_payment_detail.contract_invoice_id,
-				SUM(contract_payment_detail.amount) paymentAmount
+				SUM(contract_payment_detail.amount) paymentAmount,
+				MAX(contract_payment.payment_date) paymentDate
 			FROM
 				contract_payment_detail
 			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id

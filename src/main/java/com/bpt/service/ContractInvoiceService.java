@@ -143,9 +143,16 @@ public class ContractInvoiceService {
 	public List<ContractInvoice> findByPaymentStatus(Item status) {
 		return contractInvoiceRepository.findByInvoiceStatusId(status);
 	}
-
-	public ContractInvoice save(ContractInvoice contract) {
-		return contractInvoiceRepository.save(contract);
+	
+	public ContractInvoice save(ContractInvoice invoice) {
+		if(invoice.getContract()==null) {
+			List<ContractInvoiceDetail> invoiceDetails = contractInvoiceDetailRepository.findByContractInvoice(invoice);
+			if(invoiceDetails.size()>0) {
+				ContractInvoiceDetail invoiceDetail = invoiceDetails.get(0);
+				invoice.setContract(invoiceDetail.getContractCost().getContract());
+			}
+		}
+		return contractInvoiceRepository.save(invoice);
 	}
 
 	public void delete(ContractInvoice contract) {

@@ -1000,6 +1000,12 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("Payment Terms can not be null.");
 				return;
 			}
+			
+			if (CounterpartyRefValue.getValue() == null && regardCounterpartyValue.getValue()!=null && (((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("力拓")
+					||((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("BHP"))) {
+				NotificationUtil.error("Counterparty Ref Value can not be null when regards as 力拓 or BHP ");
+				return;
+			}
 
 			// 判断资源是否有必填项未填
 			if (!checkResource(contract)) {
@@ -2394,6 +2400,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(reOpen);			
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(StatusClosed);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
@@ -2418,6 +2425,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(reOpen);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(StatusClosed);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
@@ -2967,6 +2975,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(ConCancel);
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		mainInfoPanel.addHeaderComponents(StatusClosed);
 		mainInfoPanel.addHeaderComponents(terminated);
 		mainInfoPanel.addHeaderComponents(hedged);
 		mainInfoPanel.addHeaderComponents(sendToPSUBtn);
@@ -3068,15 +3077,15 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
-			String txt = contract.getRegardCounterpartyId().getCompanyName();
+			String txt = contract.getRegardCounterpartyId().getCompanyNameCn();
 			if (amendContract != null && amendContract.getRegardCounterpartyId() != null) {
-				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyName();
+				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyNameCn();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
 
 			} else {
 				regardCounterparty.setValue(txt);
 				if (StringUtils.isTrimEmpty(txt)) {
-					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
+					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
 				}
 			}
 			// regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
@@ -3491,8 +3500,11 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		arbitrationPlaceLabel.setValue(this.getAmend(txt, amendTxt));
 		
+		boolean isVisible = false;
+		if(contract.getProfitCenter()!=null) {
+			isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
+		}
 		
-		boolean isVisible = contract.getProfitCenter().getCostCenterCode().equals("1010406");
 		signerLabel.setVisible(isVisible);
 		SignerLabel.setVisible(isVisible);
 		contractLanguageLabel.setVisible(isVisible);

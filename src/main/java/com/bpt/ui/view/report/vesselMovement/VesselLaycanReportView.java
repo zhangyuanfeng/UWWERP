@@ -213,6 +213,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 	
 		filterTable.setColumnHeader("costCenter", "团队");
 		filterTable.setColumnHeader("seller", "上家");
+		filterTable.setColumnHeader("priceTerm", "上家PriceTerm");
 		filterTable.setColumnHeader("buyer", "下家");
 		filterTable.setColumnHeader("resouceMonth", "资源月份");
 		filterTable.setColumnHeader("sctrref", "资源号");
@@ -297,7 +298,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 			}
 		});
 		
-		filterTable.setVisibleColumns("costCenter", "seller", "buyer", "resouceMonth", "sctrref","vesselName", 
+		filterTable.setVisibleColumns("costCenter", "seller","priceTerm", "buyer", "resouceMonth", "sctrref","vesselName", 
 				"disport", "nor","sellerlaytime","sellerfd", "buyerlaytime", "buyerfd", "keyComment","action");
 		
 		return filterTable;

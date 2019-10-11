@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
@@ -17,4 +18,7 @@ public interface InsuranceRepository extends CrudRepository<Insurance, Integer> 
 	public List<Insurance> findByResourceContract(Contract contract);
 	
 	public List<Insurance> findByResource(Contractresource resource);
+	
+	@Transactional
+	public void deleteByResource(Contractresource id);
 }

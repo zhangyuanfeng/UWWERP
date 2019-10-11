@@ -54,6 +54,8 @@ public class PreInsuranceSearch extends CustomComponent {
 	private ShipService shipService;
 
 	private Button searchBtn;
+	
+	private Button refreshBtn;
 
 	private BeanItemContainer<PreInsuranceResponse> container;
 	private PreInsuranceRequest preInsuranceRequest = new PreInsuranceRequest();
@@ -79,6 +81,10 @@ public class PreInsuranceSearch extends CustomComponent {
 			Window window = context.getBean(PreInsuranceRequestWindow.class, this);
 			UI.getCurrent().addWindow(window);
 		});
+		
+		refreshBtn.addClickListener(e->{
+			updateData();
+		});
 	}
 
 	private void initUI() {
@@ -94,6 +100,10 @@ public class PreInsuranceSearch extends CustomComponent {
 		mainLayout.addComponent(btnLayout);
 		btnLayout.setWidth("100%");
 
+		refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.addStyleName("erp-btn erp-primary");
+		btnLayout.addComponent(refreshBtn);
+		
 		searchBtn = new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		btnLayout.addComponents(searchBtn);

@@ -21,6 +21,8 @@ import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
 import com.bpt.ui.view.report.Resource.ResourceView;
+import com.bpt.ui.view.report.RiskResource.InvoiceOverDueView;
+import com.bpt.ui.view.report.Resource.RMBBalanceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
@@ -36,6 +38,7 @@ public enum ReportType {
 	//INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
 	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report"),
 	All_RESOURCE_VIEW("All Resource", AllResourceView.AllRESOURCE_VIEW, "All Resource Report"),
+	RMB_RESOURCE_VIEW("RMB Balance Resource", RMBBalanceView.RMB_BALANCE_VIEW, "RMB Balance Resource Report"),
 	//WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report"),
 	//BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
 	//BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),
@@ -71,7 +74,8 @@ public enum ReportType {
 	RESOURCEPayment_VIEW("Resource Payment Report",ResourcePaymentReportView.ResourcePaymentReport_View,""),
 	FINALCOSTREPORT_VIEW("Final Cost Report",FinalCostView.Final_Cost_VIEW,""),
 	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,""),
-	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,"");
+	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,""),
+	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,"");
 	/**
 	 * 模块
 	 */

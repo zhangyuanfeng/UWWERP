@@ -104,12 +104,20 @@ public class LCResourceService {
 		return lcResourceRepository.save(lc);
 	}
 
+	public Iterable<LcResourceMapping> save(List<LcResourceMapping> lcResourceList) {
+		return lcResourceRepository.save(lcResourceList);
+	}
+	
 	public void delete(LcResourceMapping lc) {
 		lcResourceRepository.delete(lc);
 	}
 
 	public void deleteByLetterofcredit(Letterofcredit lc) {
 		lcResourceRepository.deleteByLetterofcredit(lc);
+	}
+	
+	public void deleteByResource(Contractresource resource) {
+		lcResourceRepository.deleteByResource(resource);
 	}
 
 	public BigDecimal findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource) {

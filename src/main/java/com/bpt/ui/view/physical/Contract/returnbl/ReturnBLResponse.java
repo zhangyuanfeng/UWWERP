@@ -8,6 +8,10 @@ public class ReturnBLResponse {
 	private Integer disportDeclarationId;
 
 	private String resourceRef;
+	
+	private String profitTeam;
+	
+	private String profitCenter;
 
 	private String oblStatus;
 
@@ -164,6 +168,14 @@ public class ReturnBLResponse {
 
 	public void setOblDueDay(Date oblDueDay) {
 		this.oblDueDay = oblDueDay;
+	}
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 	
 	

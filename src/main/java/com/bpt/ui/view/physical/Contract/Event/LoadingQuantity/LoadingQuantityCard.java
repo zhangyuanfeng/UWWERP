@@ -933,6 +933,11 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	public void submit() {
 
+		if (portOfLoadingValue.getValue() == null) {
+			NotificationUtil.error("Port Of Loading can not be null");
+			return;
+		}
+		
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
@@ -974,14 +979,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			else
 				bill.setDischargePort((Port) portOfDischargeValue.getValue());
 				
-			billLadingService.save(bill);
+			bill = billLadingService.save(bill);
 			
 			bLResourceMappingService.save(mapping);
 			
 			List<Ladingbill> childBLList = bLMappingService.findByParentBL(bill);
-			
 			for(Ladingbill childBL:childBLList) {
-								
 				if (bill.getLoadingPort().getId().intValue()!= childBL.getLoadingPort().getId().intValue()) {
 					List<ResourceComponent> componentList = resourceComponentService.findByBl(childBL);
 					for (ResourceComponent component : componentList) {

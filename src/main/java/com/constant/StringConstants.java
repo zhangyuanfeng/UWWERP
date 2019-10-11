@@ -956,11 +956,13 @@ public class StringConstants {
 	public static final String PNL_SellToBuy_QUERY = "reportSql" + File.separator + "pnl_SellToBuy.sql";
 	public static final String ContractExecute = "reportSql" + File.separator + "contract_exe.sql";
 	public static final String RiskResource = "reportSql" + File.separator + "riskResource.sql";
+	public static final String InvoiceOverDue = "reportSql" + File.separator + "InvoiceOverDue.sql";
 	public static final String FinalPaymentSummary = "reportSql" + File.separator + "finalPaymentSummary.sql";
 	public static final String INDEX_QUERY = "reportSql" + File.separator + "index.sql";
 	public static final String MONTH_INDEX_QUERY = "reportSql" + File.separator + "month_index.sql";
 	public static final String TeamSwapSummary = "reportSql" + File.separator + "team_swap_summary.sql";
 	public static final String FMGRebateQuery = "reportSql" + File.separator + "FMGRebate.sql";
+	public static final String RMBBalanceQuery = "reportSql" + File.separator + "RMB_BAL.sql";
 	
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
@@ -1096,8 +1098,10 @@ public class StringConstants {
 	public static final String CHINESE_SC = "Spring Cent";
 	public static final String CHINESE_BP = "BP";
 	public static final String CHINESE_PSU = "PSU";
+	public static final String CHINESE_EMTAL = "东铭";
 	public static final String Select_Bill = "Select Bill";
 	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
+	public static final String CHINESE_BPREGARDS = "BP(Regards)";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
 	public static final String Create_Template_File = "Create Template File";
@@ -1464,7 +1468,8 @@ public class StringConstants {
 	public static final String EXPORT_LC_Pending_Update = "Export LC Pending Update";
 	public static final String LC_Reference = "L/C Reference";
 	public static final String Notice_of_arrival = "Notice of arrival";
-	public static final String Add_New_Arrival = "Add New Arrival";
+	public static final String Add_New_Arrival = "Add New LC Arrival";
+	public static final String Add_New_DA_Arrival = "Add New DADP Arrival";
 	public static final String Make_Payment = "Make Payment";
 	public static final String TR_Mix = "TR Mix";
 	public static final String TR_Expried_Date = "TR Expried Date";
@@ -1721,6 +1726,7 @@ public class StringConstants {
 	public static final String UPLOAD_SUCCESS = "File upload successful !";
 	public static final String UPLOAD_ERR = "Please select a file first !";
 	public static final String CONFIRM_REQUEST_LC = "Do you want to request LC for this resource!";
+	public static final String CONFIRM_CANCEL_AMEND = "Do you want to cancel this amend";
 
 	public static final String CONFIRM_PREINSURANCE = "Do you want to confirm perinsurance this vessel!";
 
@@ -1783,6 +1789,7 @@ public class StringConstants {
 	public static final String DAY_SELL = "Day Sell";
 	public static final String MONTH_BUY = "Month Buy";
 	public static final String MONTH_SELL = "Month Sell";
+	public static final String ALL = "All";
 	
 	public static final String OBL_RETURN = "OBL Return";
 	public static final String RETURN_BL = "Return BL";

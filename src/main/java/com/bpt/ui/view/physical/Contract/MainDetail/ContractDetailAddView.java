@@ -431,7 +431,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		Label Role = new Label(StringConstants.CONTRACT_BUY_SELL + ":");
 		Role.addStyleName("erp-form-label");
 		roleValue = new OptionGroup();
-		roleValue.setEnabled(false);
 		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Buy/Sell can not be null.");
@@ -444,21 +443,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
 		roleValue.addStyleName("horizontal");
-
-		roleValue.addValueChangeListener((e) -> {
-			Item it = (Item) roleValue.getValue();
-			if (roleValue.getValue() == null)
-				return;
-			if (it.getName().equals("Buy")) {
-				resourceMonthLabel.setVisible(true);
-				resourceMonthDateField.setVisible(true);
-			} else {
-				resourceMonthLabel.setVisible(false);
-				resourceMonthDateField.setVisible(false);
-				resourceMonthDateField.setValue(new Date());
-			}
-
-		});
 
 		// Status
 		Label statusLabel = new Label(StringConstants.CONTRACT_STATUS + ":");
@@ -517,6 +501,18 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				Scounterparty.setValue(StringConstants.LC_BENEFICIARY + ":");
 			}
 
+			Item it = (Item) roleValue.getValue();
+			if (roleValue.getValue() == null)
+				return;
+			if (it.getName().equals("Buy")) {
+				resourceMonthLabel.setVisible(true);
+				resourceMonthDateField.setVisible(true);
+			} else {
+				resourceMonthLabel.setVisible(false);
+				resourceMonthDateField.setVisible(false);
+				resourceMonthDateField.setValue(new Date());
+			}
+
 		});
 
 		SCounterpartyValue = new ErpComboBox();
@@ -564,6 +560,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_SC,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_BP,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_PSU,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_EMTAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -621,6 +618,72 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		profitCenterBox.setContainerDataSource(priceCenterValueContainer);
 		profitCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		profitCenterBox.setItemCaptionPropertyId("name");
+		
+		roleValue.addValueChangeListener((e) -> {
+			Item it = (Item) roleValue.getValue();
+			if (roleValue.getValue() == null)
+				return;
+			if (it.getName().equals("Buy")) {
+				resourceMonthLabel.setVisible(true);
+				resourceMonthDateField.setVisible(true);
+				
+				companyList.clear();
+				companyList.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
+				
+				regardCompanys.clear();
+				regardCompanys.addAll(companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId()));
+				
+				offerCounterpartyValueContainer.removeAllItems();
+				offerCounterpartyValueContainer.addAll(companyList);
+				CounterpartyValueContainer.removeAllItems();
+				CounterpartyValueContainer.addAll(companyList);
+				SCounterpartyValueContainer.removeAllItems();
+				SCounterpartyValueContainer.addAll(companyList);
+				ICounterpartyValueContainer.removeAllItems();
+				ICounterpartyValueContainer.addAll(companyList);
+				regardCounterpartyValueContainer.removeAllItems();
+				regardCounterpartyValueContainer.addAll(regardCompanys);
+				
+				// 设置标题
+				List<Company> companyLists = regardCounterpartyValueContainer.getItemIds();
+				for (Company company : companyLists) {
+					String caption = company.getCompanyNameCn() == null || company.getCompanyNameCn().equals("")
+							? company.getCompanyName() : company.getCompanyNameCn();
+					regardCounterpartyValue.setItemCaption(company, caption);
+				}
+				
+			} else {
+				resourceMonthLabel.setVisible(false);
+				resourceMonthDateField.setVisible(false);
+				resourceMonthDateField.setValue(new Date());
+				
+				companyList.clear();
+				for(String c:appConfig.getEquivalentIntLe()){
+					companyList.add(companyService.findByCode(c));
+				}
+				
+				regardCompanys.clear();
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RYL));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RGL));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_SC));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_JINGDIAN));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_BPREGARDS));
+				
+				offerCounterpartyValueContainer.removeAllItems();
+				offerCounterpartyValueContainer.addAll(companyList);
+				CounterpartyValueContainer.removeAllItems();
+				CounterpartyValueContainer.addAll(companyList);
+				SCounterpartyValueContainer.removeAllItems();
+				SCounterpartyValueContainer.addAll(companyList);
+				ICounterpartyValueContainer.removeAllItems();
+				ICounterpartyValueContainer.addAll(companyList);
+				regardCounterpartyValueContainer.removeAllItems();
+				regardCounterpartyValueContainer.addAll(regardCompanys);
+			}
+
+		});
+		
 		profitCenterBox.addValueChangeListener((e)->{
 			if(profitCenterBox.getValue()!=null) {
 				CompanyTeam companyTeam = (CompanyTeam) profitCenterBox.getValue();
@@ -648,6 +711,62 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 					arbitrationPlaceValue.clear();
 				}
 			}
+			
+			if(((CompanyTeam)profitCenterBox.getValue()).getId().intValue() != 26 && appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("BP")) {
+				companyList.clear();
+				companyList.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
+				
+				roleValue.setEnabled(true);
+				
+				regardCompanys.clear();
+				regardCompanys.addAll(companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId()));
+				
+				offerCounterpartyValueContainer.removeAllItems();
+				offerCounterpartyValueContainer.addAll(companyList);
+				CounterpartyValueContainer.removeAllItems();
+				CounterpartyValueContainer.addAll(companyList);
+				SCounterpartyValueContainer.removeAllItems();
+				SCounterpartyValueContainer.addAll(companyList);
+				ICounterpartyValueContainer.removeAllItems();
+				ICounterpartyValueContainer.addAll(companyList);
+				regardCounterpartyValueContainer.removeAllItems();
+				regardCounterpartyValueContainer.addAll(regardCompanys);
+				
+				// 设置标题
+				List<Company> companyLists = regardCounterpartyValueContainer.getItemIds();
+				for (Company company : companyLists) {
+					String caption = company.getCompanyNameCn() == null || company.getCompanyNameCn().equals("")
+							? company.getCompanyName() : company.getCompanyNameCn();
+					regardCounterpartyValue.setItemCaption(company, caption);
+				}
+			}else {
+				companyList.clear();
+				for(String c:appConfig.getEquivalentIntLe()){
+					companyList.add(companyService.findByCode(c));
+				}
+				
+				roleValue.setValue(ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getItem());
+				roleValue.setEnabled(false);
+				
+				regardCompanys.clear();
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RYL));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_RGL));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_SC));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_JINGDIAN));
+				
+				offerCounterpartyValueContainer.removeAllItems();
+				offerCounterpartyValueContainer.addAll(companyList);
+				CounterpartyValueContainer.removeAllItems();
+				CounterpartyValueContainer.addAll(companyList);
+				SCounterpartyValueContainer.removeAllItems();
+				SCounterpartyValueContainer.addAll(companyList);
+				ICounterpartyValueContainer.removeAllItems();
+				ICounterpartyValueContainer.addAll(companyList);
+				regardCounterpartyValueContainer.removeAllItems();
+				regardCounterpartyValueContainer.addAll(regardCompanys);
+			}
+			
 		});
 
 		// Contract Type
@@ -999,6 +1118,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		mainInfo.addComponent(Scounterparty, 0, 5);
 		mainInfo.addComponent(SCounterpartyValue, 1, 5);
+		mainInfo.addComponent(resourceMonthLabel, 2, 5);
+		mainInfo.addComponent(resourceMonthDateField, 3, 5);
 		mainInfo.addComponent(OperationUser, 4, 5);
 		mainInfo.addComponent(OperationUserValue, 5, 5);
 

@@ -120,6 +120,8 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		tabsMap.put("pa_Inv_Status", String.class.getName());
 		tabsMap.put("final_Inv", BigDecimal.class.getName());
 		tabsMap.put("final_Inv_Status", String.class.getName());
+		tabsMap.put("payment_due_date", Date.class.getName());
+		tabsMap.put("pendingDate", BigDecimal.class.getName());
 		tabsMap.put("fd_Inv", BigDecimal.class.getName());
 		tabsMap.put("fd_Inv_Status", String.class.getName());
 		tabsMap.put("laytime_Inv", BigDecimal.class.getName());
@@ -140,6 +142,8 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		headerEndatas.put("pa_Inv_Status", "PA Status");
 		headerEndatas.put("final_Inv", "Final Inv");
 		headerEndatas.put("final_Inv_Status", "Final Status");
+		headerEndatas.put("payment_due_date", "FI Due Date");
+		headerEndatas.put("pendingDate", "FI Pending Days");
 		headerEndatas.put("fd_Inv", "FD");
 		headerEndatas.put("fd_Inv_Status", "FD Status");
 		headerEndatas.put("laytime_Inv", "LAYTIME");
@@ -195,7 +199,7 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Res_No.","Regard_As",
+		settlementImportFilterGenerator.setSelectFilterColumns("Res_No.","Profit_Center","Regard_As",
 				"Invoice_Party", "pa_Inv_Status","fd_Inv_Status",
 				"fd_Inv_Status","laytime_Inv_Status","other_Inv_Status");
 		settlementImportFilterGenerator.setCalFilterColumns("pa_Inv", "final_Inv", "fd_Inv",

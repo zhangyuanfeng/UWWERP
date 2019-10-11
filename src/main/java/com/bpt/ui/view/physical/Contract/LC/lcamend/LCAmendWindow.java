@@ -138,6 +138,8 @@ public class LCAmendWindow extends Window implements AddLC {
 	private DateField LatestShipmentDateValue;
 	// private DateField LatestOpenDateValue;
 	private ComboBox availableByBankValue;
+	private TextField CommentsValue;
+	
 
 	private Table table;
 
@@ -822,7 +824,8 @@ public class LCAmendWindow extends Window implements AddLC {
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
 			lc.setAvailableByBank((Item) availableByBankValue.getValue());
-
+			lc.setComments(CommentsValue.getValue());
+			
 			lc = lcService.save(lc);
 
 			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
@@ -1003,6 +1006,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
 		availableByBankValue.setValue(lc.getAvailableByBank());
+		CommentsValue.setValue(lc.getComments());
 
 		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 
@@ -1031,7 +1035,7 @@ public class LCAmendWindow extends Window implements AddLC {
 	}
 
 	private GridLayout buildGridDown() {
-		GridLayout gridLayout = new GridLayout(6, 5);
+		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(true);
 		gridLayout.addStyleName("erp-form");
@@ -1177,6 +1181,11 @@ public class LCAmendWindow extends Window implements AddLC {
 		LatestShipmentDateValue.setRequired(true);
 		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
 		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+		
+		Label CommentsLabel = new Label(StringConstants.Comment);
+		CommentsLabel.addStyleName("erp-form-label");
+		CommentsValue = new TextField();
+		CommentsValue.addStyleName("erp-form-control");
 
 		gridLayout.addComponent(LCAmount, 0, 0);
 		gridLayout.addComponent(LCAmountLayout, 1, 0, 3, 0);
@@ -1204,6 +1213,9 @@ public class LCAmendWindow extends Window implements AddLC {
 		gridLayout.addComponent(TranshipmentAllowedValue, 3, 4);
 		gridLayout.addComponent(LatestShipmentDate, 4, 4);
 		gridLayout.addComponent(LatestShipmentDateValue, 5, 4);
+		
+		gridLayout.addComponent(CommentsLabel,0,5);
+		gridLayout.addComponent(CommentsValue,1,5,5,5);
 
 		return gridLayout;
 	}

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LCRequest;
@@ -18,5 +19,7 @@ public interface LCRequestRepository extends CrudRepository<LCRequest, Integer>{
 	
 	public List<LCRequest> findAllByOrderByRequestDateDesc();
 	
+	@Transactional
+	public void deleteByResource(Contractresource id);
 	
 }

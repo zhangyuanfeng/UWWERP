@@ -29,5 +29,9 @@ public class LCRequestService {
 	public List<LCRequest> findAllByOrderByRequestDateDesc(){
 		return lcRequestRepository.findAllByOrderByRequestDateDesc();
 	}
+	
+	public void deleteByResource(Contractresource id) {
+		lcRequestRepository.deleteByResource(id);
+	}
 
 }

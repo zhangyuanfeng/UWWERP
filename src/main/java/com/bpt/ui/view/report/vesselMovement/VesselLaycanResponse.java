@@ -31,6 +31,8 @@ public class VesselLaycanResponse {
 	private String nor;
 	
 	private String keyCompleted;
+	
+	private String priceTerm;
 
 	public Integer getId() {
 		return id;
@@ -151,5 +153,15 @@ public class VesselLaycanResponse {
 	public void setKeyCompleted(String keyCompleted) {
 		this.keyCompleted = keyCompleted;
 	}
+
+	public String getPriceTerm() {
+		return priceTerm;
+	}
+
+	public void setPriceTerm(String priceTerm) {
+		this.priceTerm = priceTerm;
+	}
+	
+	
 
 }

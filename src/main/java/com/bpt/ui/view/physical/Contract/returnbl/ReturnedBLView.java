@@ -142,13 +142,14 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		ErpFilterGenerator contractFilterGenerator = new ErpFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("counterparty","oblStatus");
+		contractFilterGenerator.setSelectFilterColumns("counterparty","profitCenter", "oblStatus");
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<>(ReturnBLResponse.class);
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
 		filterTable.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 		filterTable.setColumnHeader("counterparty", StringConstants.COUNTERPARTY);
 		filterTable.setColumnHeader("importCounterparty", StringConstants.IMPORT_COUNTERPARTY);
@@ -161,27 +162,6 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("loadingQuantity", StringConstants.Loading_Quantity);
 		filterTable.setColumnHeader("disportDeclarationMemo", StringConstants.Comment);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
-		
-		filterTable.addGeneratedColumn("disportDeclarationMemo", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ReturnBLResponse response = (ReturnBLResponse) itemId;
-				TextField textField = new TextField();
-				if (response.getDisportDeclarationMemo() != null) {
-					textField.setValue(response.getDisportDeclarationMemo());
-				}
-				textField.addValueChangeListener((e) -> {
-					DisportDeclaration disportDeclaration = disportDeclarationService
-							.findById(response.getDisportDeclarationId());
-					disportDeclaration.setMemo(textField.getValue());
-					disportDeclarationService.save(disportDeclaration);
-					NotificationUtil.success("Update DisportDeclaration Comment success!");
-					response.setDisportDeclarationMemo(disportDeclaration.getMemo());
-					filterTable.refreshRowCache();
-				});
-				return textField;
-			}
-		});
 		
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -203,7 +183,7 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		});
 
 
-		filterTable.setVisibleColumns("resourceRef", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate", "disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo","action");
+		filterTable.setVisibleColumns("resourceRef","profitCenter", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate", "disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo","action");
 		return filterTable;
 	}
 

@@ -108,11 +108,17 @@ public class FinalPaymentSummaryView extends CustomComponent implements BaseView
 		tabsMap.put("totalAmount", BigDecimal.class.getName());
 		tabsMap.put("totalSettle", BigDecimal.class.getName());
 		tabsMap.put("balance", BigDecimal.class.getName());
+		tabsMap.put("totalAmountWOP", BigDecimal.class.getName());
+		tabsMap.put("totalSettleWOP", BigDecimal.class.getName());
+		tabsMap.put("balanceWOP", BigDecimal.class.getName());
 
 		headerEndatas.put("counterparty", "Invoice Party");
 		headerEndatas.put("totalAmount", "Total Invoice Amount");
 		headerEndatas.put("totalSettle", "Total Settle Amount");
 		headerEndatas.put("balance", "Total Balance");
+		headerEndatas.put("totalAmountWOP", "Total NonPro Invoice Amount");
+		headerEndatas.put("totalSettleWOP", "Total NonPro Settle Amount");
+		headerEndatas.put("balanceWOP", "Total NonPro Balance");
 	}
 
 	/**
@@ -163,7 +169,7 @@ public class FinalPaymentSummaryView extends CustomComponent implements BaseView
 		// 设置多选查询列
 		finalPaymentFilterGenerator.setSelectFilterColumns("counterparty");
 		// 设置计算列
-		finalPaymentFilterGenerator.setCalFilterColumns("totalAmount", "totalSettle" , "balance");
+		finalPaymentFilterGenerator.setCalFilterColumns("totalAmount", "totalSettle" , "balance", "totalAmountWOP", "totalSettleWOP" , "balanceWOP");
 		filterTable.setFilterGenerator(finalPaymentFilterGenerator);
 
 		filterTable.setFilterBarVisible(true);

@@ -13,7 +13,9 @@ public enum LCStatus {
 	Expired ("Expired"),
 	issued ("Issued"),
 	recived ("Recived"),
-	AmendSubmit ("Amend Submitted");
+	amend ("Amend"),
+	AmendSubmit ("Amend Submitted"),
+	AmendReject ("AmendRejected");
 	
 	private String name;
 	

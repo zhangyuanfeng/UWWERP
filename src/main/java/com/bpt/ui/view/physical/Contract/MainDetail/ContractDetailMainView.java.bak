@@ -110,6 +110,7 @@ import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractComponent;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -211,6 +212,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label refName;
 	private Label additionalRemarksLabel;
 	private Label paymentTermsRemarksLabel;
+	
 	private Label signerLabel;
 	private Label contractLanguageLabel;
 	private Label applicableLawLabel;
@@ -294,10 +296,10 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private DateField signedDateValue;
-	private DateField contractSignDueDateValue;
 	// private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
 	private Label PaymentDueDate;
+	private DateField contractSignDueDateValue;
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
@@ -601,8 +603,12 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 
 				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId()
-						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
+						.getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 					deleteBtn.setVisible(false);
+				}else {
+					deleteBtn.setVisible(true);
+					switchValid.setVisible(false);
+				}
 
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
@@ -630,7 +636,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		fileActionLayout.addComponents(upload, switchTable);
 
-		rightlayout.addComponents(filename, fileActionLayout, table);
+		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
 		upload.addSucceededListener(new SucceededListener() {
@@ -994,6 +1000,12 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("Payment Terms can not be null.");
 				return;
 			}
+			
+			if (CounterpartyRefValue.getValue() == null && regardCounterpartyValue.getValue()!=null && (((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("力拓")
+					||((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("BHP"))) {
+				NotificationUtil.error("Counterparty Ref Value can not be null when regards as 力拓 or BHP ");
+				return;
+			}
 
 			// 判断资源是否有必填项未填
 			if (!checkResource(contract)) {
@@ -1181,7 +1193,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		setCompositionRoot(panel);
 	}
-	
+
 	/**
 	 * 保存附件
 	 * @param contractEventFile
@@ -1204,7 +1216,7 @@ public class ContractDetailMainView extends CustomComponent {
 			initDate(contract);
 		}
 	}
-
+	
 	private void deleteFile(ContractEventFile contractEventFile) {
 		try {
 			ftpService.deleteFile("EventFile", contractEventFile.getFileLocation());
@@ -1990,15 +2002,16 @@ public class ContractDetailMainView extends CustomComponent {
 				paymentDueDatePre.select("CS");
 			}
 			
+			
 			lastName = name.substring(2, name.length());
 		}
-		
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
 
 		if (paymentDueDatePre.getValue()==null||paymentDueDatePre.getValue().equals("DD")) {
 			dayLabel.setVisible(false);
 		}
+		
 		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout, dayLabel);
 
 		paymentDueDateTxt = new TextField();
@@ -2067,6 +2080,7 @@ public class ContractDetailMainView extends CustomComponent {
 						paymentDueDatePre.select("CS");
 					}
 
+					
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 					dayLabel.setVisible(true);
@@ -2264,6 +2278,18 @@ public class ContractDetailMainView extends CustomComponent {
 			arbitrationPlaceValue.setVisible(true);
 		}
 
+		
+		boolean visible = contract.getProfitCenter().getName().equals("Nickel Ore");
+		signerLabel.setVisible(visible);
+		signerValue.setVisible(visible);
+		contractLanguageLabel.setVisible(visible);
+		contractLanguageValue.setVisible(visible);
+		applicableLawLabel.setVisible(visible);
+		applicableLawValue.setVisible(visible);
+		arbitrationPlaceLabel.setVisible(visible);
+		arbitrationPlaceValue.setVisible(visible);
+		
+		
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			roleValue.setEnabled(false);
 			contractDateValue.setEnabled(true);
@@ -2374,6 +2400,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(reOpen);			
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(StatusClosed);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
@@ -2398,6 +2425,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(cancelPost);
 			mainInfoPanel.addHeaderComponents(reOpen);
 			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			mainInfoPanel.addHeaderComponents(StatusClosed);
 			mainInfoPanel.addHeaderComponents(terminated);
 			mainInfoPanel.addHeaderComponents(hedged);
 			mainInfoPanel.addHeaderComponents(sendToPSUBtn);
@@ -2496,6 +2524,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setPaymentTermId((Item) PaymentTermsValue.getValue());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		contract.setContractSignDeadline(contractSignDueDateValue.getValue());
 
 		Item type = (Item) contractTypeValue.getValue();
 
@@ -2511,8 +2540,6 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setShipCounterpartyId(null);
 		else
 			contract.setShipCounterpartyId((Company) SCounterpartyValue.getValue());
-		
-		contract.setContractSignDeadline(contractSignDueDateValue.getValue());
 
 		if (ICounterpartyValue.getValue() == null)
 			contract.setInvoiceCounterpartyId(null);
@@ -2529,9 +2556,11 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 
-		if (paymentDueDatePre.getValue().equals("DD")) {
+		if(paymentDueDatePre.getValue()==null||paymentDueDatePre.getValue().equals("")){
+			contract.setPaymentDueDate(null);
+		}else if (paymentDueDatePre.getValue().equals("DD")&&paymentDueDateDte.getValue()!=null) {
 			contract.setPaymentDueDate(paymentDueDatePre.getValue() + sdf.format(paymentDueDateDte.getValue()));
-		} else {
+		}else if(paymentDueDateTxt.getValue()!=null){
 			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 		}
 
@@ -4248,6 +4277,28 @@ public class ContractDetailMainView extends CustomComponent {
 		disportRateValue.setValue(this.getAmend(txt, amendTxt));
 		disportRateValue.addStyleName("erp-form-control");
 		disportRateValue.setWidth("100%");
+		
+		// Ni Type 
+		Label niTypeLabel = new Label(StringConstants.Ni_Type + ":");
+		niTypeLabel.addStyleName("erp-control-label");
+		Label niTypeValue = new Label();
+		niTypeValue.setContentMode(ContentMode.HTML);
+		txt = resourceItem.getNiType() == null ? "" : resourceItem.getNiType().getName();
+		amendTxt = "";
+		if (amendResource != null) {
+			amendTxt = amendResource.getNiType() == null ? " " : amendResource.getNiType().getName();
+		}
+		niTypeValue.setValue(this.getAmend(txt, amendTxt));
+		niTypeValue.addStyleName("erp-form-control");
+		niTypeValue.setWidth("100%");
+		
+		if(commodity.getGroup().getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()) {
+			niTypeLabel.setVisible(true);
+			niTypeValue.setVisible(true);
+		}else {
+			niTypeLabel.setVisible(false);
+			niTypeValue.setVisible(false);	
+		}
 
 		commodityInfo.addComponent(Commodity, 0, 0);
 		commodityInfo.addComponent(CommodityValue, 1, 0);
@@ -4314,7 +4365,10 @@ public class ContractDetailMainView extends CustomComponent {
 		commodityInfo.addComponent(demurrageRateValue, 3, 12);
 		
 		commodityInfo.addComponent(disportRateLabel, 0, 13);
-		commodityInfo.addComponent(disportRateValue, 1, 13, 3, 13);
+		commodityInfo.addComponent(disportRateValue, 1, 13);
+		
+		commodityInfo.addComponent(niTypeLabel, 2, 13);
+		commodityInfo.addComponent(niTypeValue, 3, 13);
 		
 		commodityInfo.addComponent(rmbSalesLabel, 0, 14);
 		commodityInfo.addComponent(rmbSalesValue, 1, 14, 3, 14);

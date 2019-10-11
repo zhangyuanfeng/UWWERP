@@ -401,14 +401,10 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		
 		container.removeAllItems();
 		
-		if (companyTypeId == ItemConstants.ITEM_TRADER) {
-			pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
+
+		pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
 					"companyAddress", "companyPhone", "companyFax", "companyEmail", "supplierCode", "customerCode",
 					"Action");
-		} else {
-			pagedFilterTable.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn",
-					"companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
-		}
 	}
 	
 	/**

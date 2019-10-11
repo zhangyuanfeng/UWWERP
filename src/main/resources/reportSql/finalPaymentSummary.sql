@@ -1,4 +1,8 @@
-select counterparty, ROUND(SUM(amount),2) AS totalAmount, ROUND(SUM(paymentamount),2) AS totalSettle, ROUND(SUM(amount - paymentamount),2) AS balance from 
+select counterparty, ROUND(SUM(amount),2) AS totalAmount, ROUND(SUM(paymentamount),2) AS totalSettle, ROUND(SUM(amount - paymentamount),2) AS balance ,
+ROUND(SUM(CASE WHEN invoice_type_id = 141 THEN 0 ELSE amount END),2) AS totalAmountWOP,
+ROUND(SUM(CASE WHEN invoice_type_id = 141 THEN 0 ELSE paymentamount END),2) AS totalSettleWOP,
+ROUND(SUM(CASE WHEN invoice_type_id = 141 THEN 0 ELSE amount - paymentamount END),2) AS balanceWOP
+from 
 (		SELECT DISTINCT
 				CASE WHEN ccr.resource_ref is not null THEN ccr.resource_ref ELSE cr.resource_ref END AS 'resourceRef',
 				contract_invoice.invoice_ref,
@@ -6,7 +10,7 @@ select counterparty, ROUND(SUM(amount),2) AS totalAmount, ROUND(SUM(paymentamoun
 				CASE WHEN contract_invoice.payment_role = 191 THEN 0 - contract_invoice.amount
 				ELSE contract_invoice.amount END AS 'amount',
 				CASE WHEN contract_invoice.payment_role = 191 THEN 0 - IFNULL(payment.paymentAmount,0)
-				ELSE IFNULL(payment.paymentAmount,0) END AS 'paymentamount'
+				ELSE IFNULL(payment.paymentAmount,0) END AS 'paymentamount', contract_invoice.invoice_type_id
 		FROM
 					contract_invoice
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id

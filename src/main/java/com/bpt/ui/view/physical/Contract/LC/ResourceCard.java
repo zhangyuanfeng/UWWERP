@@ -701,7 +701,7 @@ public class ResourceCard extends CustomComponent {
 						: contractResourcePrice.getPrecision();
 				//价格公式通过计算产生的单价
 				BigDecimal unitValue = expressionCalculateService.getPrice(contractResourcePrice,
-						provisionalparameterPeriod.getValue().toString());
+						provisionalparameterPeriod.getValue().toString()).getValue();
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)

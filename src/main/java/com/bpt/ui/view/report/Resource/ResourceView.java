@@ -167,6 +167,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		refreshBtn.addClickListener(e -> {
 			updateData();
 			pagedFilterTable.refreshRowCache();
+			pagedFilterTable.refreshFilter();
 		});
 		mainLayout.addComponent(refreshBtn);
 

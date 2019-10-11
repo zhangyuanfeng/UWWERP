@@ -31,6 +31,8 @@ public class NoticeArrivalSearch extends CustomComponent {
 	private BeanItemContainer<NoticeArrivalResponse> container;
 
 	private Button addNoa;
+	
+	private Button addDA;
 
 	private ErpPagedFilterTable<IndexedContainer> table;
 
@@ -45,6 +47,10 @@ public class NoticeArrivalSearch extends CustomComponent {
 
 		addNoa.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(QueryContractByLCView.QUERYCONTRACTBYLC_VIEW);
+		});
+		
+		addDA.addClickListener(e -> {
+			UI.getCurrent().getNavigator().navigateTo(QueryContractByDADPView.QUERYCONTRACTBYDA_VIEW);
 		});
 	}
 
@@ -65,6 +71,11 @@ public class NoticeArrivalSearch extends CustomComponent {
 		addNoa.setIcon(FontAwesome.PLUS);
 		addNoa.addStyleName("erp-btn erp-primary erp-pull-right");
 		menuBar.addComponent(addNoa);
+		
+		addDA = new Button(StringConstants.Add_New_DA_Arrival);
+		addDA.setIcon(FontAwesome.PLUS);
+		addDA.addStyleName("erp-btn erp-primary erp-pull-right");
+		menuBar.addComponent(addDA);
 
 		// 表格
 		table = buildPagedFilterTable();

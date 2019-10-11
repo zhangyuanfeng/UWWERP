@@ -40,6 +40,8 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 	
 	private Button searchBtn;
 	
+	private Button refreshBtn;
+	
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -74,6 +76,10 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		mainLayout.addComponent(btnLayout);
 		btnLayout.setWidth("100%");
+		
+		refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.addStyleName("erp-btn erp-primary");
+		btnLayout.addComponent(refreshBtn);
 		
 		searchBtn=new Button(StringConstants.SRAHCR_BY_CONDITION);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -146,6 +152,10 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 			Window.setWidth("1000px");
 			Window.initData(confirmPreInsuranceRequest);
 			UI.getCurrent().addWindow(Window);
+		});
+		
+		refreshBtn.addClickListener(e->{
+			refresh();
 		});
 	}
 

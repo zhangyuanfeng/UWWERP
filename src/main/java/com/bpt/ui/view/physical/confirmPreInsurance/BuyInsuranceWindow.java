@@ -549,13 +549,14 @@ public class BuyInsuranceWindow extends Window {
 			// 确认状态
 			contractCost.setStatus(ItemEnum.getInstance().COST_STATUS_CONFIRM.getItem());
 			contractCost.setCostType(ItemEnum.getInstance().OTHER_COST_TYPE_INSURANCE.getItem());
-			contractCost.setCompany(insurance.getCompany());
+			contractCost.setCompany((Company) counterpartyValue.getValue());
 
 			contractCost.setDetail(StringConstants.SYSTEM_GENERATED);
 			contractCost.setPaymentTerm(ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getItem());
 			contractCost.setPaymentRole(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem());
 			contractCost.setCostStage(ItemEnum.getInstance().CONTRACT_COST_STAGE_OTHER.getItem());
 
+			
 			contractCost = contractCostService.save(contractCost);
 
 			// 新增草稿状态下的Invoice
@@ -577,7 +578,7 @@ public class BuyInsuranceWindow extends Window {
 			contractInvoice.setUpdateTime(new Date());
 			contractInvoice.setCreateDate(new Date());
 
-			contractInvoice.setCounterpartyId(insurance.getCompany());
+			contractInvoice.setCounterpartyId((Company) counterpartyValue.getValue());
 			contractInvoice.setInvoiceType(ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getItem());
 
 			contractInvoice.setPercentage(new BigDecimal("100"));
@@ -593,6 +594,7 @@ public class BuyInsuranceWindow extends Window {
 			contractInvoice.setSupplierInvoiceNumber(insuranceRefValue.getValue());
 			contractInvoice.setPaymentDueDate(paymentDateValue.getValue());
 			contractInvoice.setPaymentMode(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
+			contractInvoice.setContract(insurance.getResource().getCounterpartyResource().getContract());
 			
 			contractInvoiceService.save(contractInvoice);
 
@@ -660,7 +662,10 @@ public class BuyInsuranceWindow extends Window {
 				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 				for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
 					ContractCost cost = invoiceDetail.getContractCost();
-					if(cost.getCostType().getItemGroup().getId().intValue() == 44){
+					if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId() ||
+							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId() ||
+							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId() 
+							){
 						if(cost.getPaymentRole().getId().intValue() == ItemConstants.ITEM_COST_AR){
 							amount_bd = amount_bd.add(cost.getAmount());
 						}else{

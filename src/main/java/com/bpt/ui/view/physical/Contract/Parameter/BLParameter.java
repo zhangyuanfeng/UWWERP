@@ -43,6 +43,7 @@ import com.bpt.ui.view.message.SendEmailWindow;
 import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -374,6 +375,8 @@ public class BLParameter extends CustomComponent {
 			String text = textField.getValue().trim();
 			if (text.isEmpty()) {
 				resourceComponent.setValue(null);
+			} else if (!NumberUtils.isFloatNumber(text)) {
+				resourceComponent.setValue(null);
 			} else {
 				resourceComponent.setValue(new BigDecimal(text));
 			}
@@ -678,6 +681,7 @@ public class BLParameter extends CustomComponent {
 				resourceComponent.setValue(value);
 				resourceComponent.setPriceComponent(priceIndex);
 				resourceComponent.setContractresource(resource);
+				resourceComponent.setCreateTime(new Date());
 				resourceComponents.add(resourceComponent);
 			}
 
@@ -751,6 +755,7 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
 						resourceComponent.setPriceComponent(priceIndex);
 						resourceComponent.setComponentValueStage(pName);
+						resourceComponent.setCreateTime(new Date());
 						ResourceComponent disportresourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
 										bLDDMapping.getDisportDeclaration().getResource(), ladingbill,
@@ -837,6 +842,7 @@ public class BLParameter extends CustomComponent {
 							resourceComponent.setPriceComponent(priceIndex);
 							resourceComponent.setComponentValueStage(ppName);
 							resourceComponent.setEvent(actualEvent);
+							resourceComponent.setCreateTime(new Date());
 						}
 
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
@@ -907,6 +913,7 @@ public class BLParameter extends CustomComponent {
 						resourceComponent.setEvent(ftzEvent);
 						resourceComponent.setPriceComponent(priceIndex);
 						resourceComponent.setComponentValueStage(pName);
+						resourceComponent.setCreateTime(new Date());
 						ResourceComponent disportresourceComponent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
 										ladingbill, null, priceIndex, ftzEvent);

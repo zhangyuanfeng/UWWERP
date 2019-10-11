@@ -113,7 +113,7 @@ public class HistoryAspect {
 		// 执行save()方法
 		Object returnValue = ((ProceedingJoinPoint) joinPoint).proceed();
 		
-		createHistory(currentEntity,formerObject);
+//		createHistory(currentEntity,formerObject);
 
 		if (id == null) {
 			// 新增

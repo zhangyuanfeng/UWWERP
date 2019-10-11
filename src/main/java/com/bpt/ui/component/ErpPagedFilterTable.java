@@ -1,17 +1,25 @@
 package com.bpt.ui.component;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.datefilter.DateFilterPopup;
+import org.tepi.filtertable.datefilter.DateInterval;
+import org.tepi.filtertable.numberfilter.NumberFilterPopup;
+import org.tepi.filtertable.numberfilter.NumberInterval;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.PersonalizeColumn;
@@ -36,10 +44,13 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Container;
 import com.vaadin.v7.data.util.BeanItemContainer;
-import com.vaadin.v7.data.util.converter.Converter;
-import com.vaadin.v7.data.util.converter.DefaultConverterFactory;
-import com.vaadin.v7.data.Container;
+import com.vaadin.v7.data.util.filter.And;
+import com.vaadin.v7.data.util.filter.Between;
+import com.vaadin.v7.data.util.filter.Compare;
+import com.vaadin.v7.data.util.filter.Compare.Equal;
+import com.vaadin.v7.data.util.filter.SimpleStringFilter;
 import com.vaadin.v7.shared.ui.table.TableConstants;
+import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.TextField;
 
@@ -785,4 +796,155 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 			table.setPageLength(container.size() < 10 ? container.size() : 10);
 		}
 	}
+	
+	// 刷新筛选条件-开始
+	public void refreshFilter() {
+		Map<Object, com.vaadin.ui.Component> columnIdToFilterMap = getColumnIdToFilterMap();
+		for (Object key : columnIdToFilterMap.keySet()) {
+			com.vaadin.ui.Component field = columnIdToFilterMap.get(key);
+			if (field instanceof com.vaadin.v7.ui.AbstractField) {
+				Filter filter = generateFilter(field, key, ((com.vaadin.v7.ui.AbstractField) field).getValue());
+				if (filter == null) {
+					continue;
+				}
+				
+				this.getFilterable().addContainerFilter(filter);
+			}
+		}
+	}
+	
+	private Filter generateFilter(com.vaadin.ui.Component field, Object propertyId, Object value) {
+		try {
+			/* First try to get custom filter based on the field */
+			if (this.getFilterGenerator() != null) {
+				Filter newFilter = this.getFilterGenerator().generateFilter(propertyId, field);
+				if (newFilter != null) {
+					return newFilter;
+				}
+			}
+			if (field instanceof NumberFilterPopup) {
+				return generateNumberFilter(field, propertyId, value);
+			} else if (field instanceof DateFilterPopup) {
+				return generateDateFilter(field, propertyId, value);
+			} else if (value != null && !value.equals("")) {
+				return generateGenericFilter(field, propertyId, value);
+			}
+			return null;
+		} catch (Exception reason) {
+			/* Clear the field on failure during generating filter */
+//			field.setValue(null);
+			/* Notify FilterGenerator, or re-throw if not available */
+			if (this.getFilterGenerator() != null) {
+				return this.getFilterGenerator().filterGeneratorFailed(reason, propertyId, value);
+			} else {
+				throw new RuntimeException(
+						"Creating a filter for property '" + propertyId + "' with value '" + value + "'has failed.",
+						reason);
+			}
+		}
+	}
+	
+	private Filter generateNumberFilter(com.vaadin.ui.Component field, Object propertyId, Object value) throws SecurityException,
+		NoSuchMethodException, IllegalArgumentException, IllegalAccessException, InvocationTargetException {
+		/* Handle number filtering */
+		NumberInterval interval = ((NumberFilterPopup) field).getValue();
+		if (interval == null) {
+			/* Number interval is empty -> no filter */
+			return null;
+		}
+		if (this.getFilterGenerator() != null) {
+			Filter newFilter = this.getFilterGenerator().generateFilter(propertyId, interval);
+			if (newFilter != null) {
+				return newFilter;
+			}
+		}
+		String ltValue = interval.getLessThanValue();
+		String gtValue = interval.getGreaterThanValue();
+		String eqValue = interval.getEqualsValue();
+		Class<?> typeClass = this.getContainerDataSource().getType(propertyId);
+		
+		if (!eqValue.isEmpty()) {
+			return new Compare.Equal(propertyId, parseNumberValue(typeClass, eqValue));
+		} else if (!ltValue.isEmpty() && !gtValue.isEmpty()) {
+			return new And(new Compare.Less(propertyId, parseNumberValue(typeClass, ltValue)),
+					new Compare.Greater(propertyId, parseNumberValue(typeClass, gtValue)));
+		} else if (!ltValue.isEmpty()) {
+			return new Compare.Less(propertyId, parseNumberValue(typeClass, ltValue));
+		} else if (!gtValue.isEmpty()) {
+			return new Compare.Greater(propertyId, parseNumberValue(typeClass, gtValue));
+		}
+		
+		return null;
+	}
+
+	private Filter generateDateFilter(com.vaadin.ui.Component field, Object propertyId, Object value) {
+		/* Handle date filtering */
+		DateInterval interval = ((DateFilterPopup) field).getValue();
+		if (interval == null || interval.isNull()) {
+			/* Date interval is empty -> no filter */
+			return null;
+		}
+		/* Try to get a custom filter from a provided filter generator */
+		if (this.getFilterGenerator() != null) {
+			Filter newFilter = this.getFilterGenerator().generateFilter(propertyId, interval);
+			if (newFilter != null) {
+				return newFilter;
+			}
+		}
+		/* On failure we generate the default filter */
+		Comparable<?> actualFrom = interval.getFrom(), actualTo = interval.getTo();
+		Class<?> type = this.getType(propertyId);
+		if (java.sql.Date.class.equals(type)) {
+			actualFrom = actualFrom == null ? null : new java.sql.Date(interval.getFrom().getTime());
+			actualTo = actualTo == null ? null : new java.sql.Date(interval.getTo().getTime());
+		} else if (Timestamp.class.equals(type)) {
+			actualFrom = actualFrom == null ? null : new Timestamp(interval.getFrom().getTime());
+			actualTo = actualTo == null ? null : new Timestamp(interval.getTo().getTime());
+		}
+		if (actualFrom != null && actualTo != null) {
+			return new Between(propertyId, actualFrom, actualTo);
+		} else if (actualFrom != null) {
+			return new Compare.GreaterOrEqual(propertyId, actualFrom);
+		} else {
+			return new Compare.LessOrEqual(propertyId, actualTo);
+		}
+	}
+
+	private Filter generateGenericFilter(com.vaadin.ui.Component field, Object propertyId, Object value) {
+		/* Handle filtering for other data */
+		if (this.getFilterGenerator() != null) {
+			Filter newFilter = this.getFilterGenerator().generateFilter(propertyId, value);
+			if (newFilter != null) {
+				return newFilter;
+			}
+		}
+		/* Special handling for ComboBox (= enum properties) */
+		if (field instanceof ComboBox) {
+			return new Equal(propertyId, value);
+		} else {
+			return new SimpleStringFilter(propertyId, String.valueOf(value), true, false);
+		}
+	}
+
+	private static Object parseNumberValue(Class<?> typeClass, String value) {
+		if (typeClass == BigDecimal.class)
+			return new BigDecimal(value);
+		if (typeClass == BigInteger.class)
+			return new BigInteger(value);
+		if (typeClass == byte.class || typeClass == Byte.class)
+			return Byte.valueOf(value);
+		if (typeClass == short.class || typeClass == Short.class)
+			return Short.valueOf(value);
+		if (typeClass == int.class || typeClass == Integer.class)
+			return Integer.valueOf(value);
+		if (typeClass == long.class || typeClass == Long.class)
+			return Long.valueOf(value);
+		if (typeClass == float.class || typeClass == Float.class)
+			return Float.valueOf(value);
+		if (typeClass == double.class || typeClass == Double.class)
+			return Double.valueOf(value);
+
+		throw new UnsupportedOperationException("Unsupported number type; " + typeClass.getName());
+	}
+	// 刷新筛选条件-结束
 }

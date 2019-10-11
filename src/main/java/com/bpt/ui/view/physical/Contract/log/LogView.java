@@ -13,6 +13,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.LCResourceService;
@@ -39,13 +40,9 @@ public class LogView extends CustomComponent {
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
-	private LCResourceService lCResourceService;
-	@Autowired
-	private ContractPaymentService contractPaymentService;
-	@Autowired
-	private ContractInvoiceService contractInvoiceService;
-	@Autowired
 	private LogService logService;
+	@Autowired
+	private ActivityControlService acService;
 
 	private Contract contract;
 	private BeanItemContainer<HistoricProcessInstanceImpl> container;
@@ -159,43 +156,24 @@ public class LogView extends CustomComponent {
 		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("IntentionConfirm",
 				"Contract", contract.getId().toString()));
 
-		// 合同
-		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("ContractConfirm",
-				"Contract", contract.getId().toString()));
+		String ContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				"ContractConfirm");
 		
-		historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
-				"RGLContractConfirm", "Contract", contract.getId().toString()));
-
-		/*// 信用证
-		List<Letterofcredit> lcs = lCResourceService.findLCByContract(contract);
-		for (Letterofcredit lc : lcs) {
-			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId("LCConfirm",
-					"LC", lc.getId().toString()));
+		String RGLContractConfirm = acService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+				"RGLContractConfirm");
+		
+		// 合同
+		
+		List<HistoricProcessInstanceImpl> historyList = logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(ContractConfirm,
+				"Contract", contract.getId().toString());
+		
+		if(historyList.size() > 0) {
+			historicProcessInstances.addAll(historyList);
+		}else {
+			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
+				RGLContractConfirm, "Contract", contract.getId().toString()));
 		}
 
-		// 发票
-		List<ContractInvoice> contractInvoiceList = contractInvoiceService.findByContract(contract);
-		for (ContractInvoice invoice : contractInvoiceList) {
-			// 1.ExportInvoiceConfirm
-			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
-					"ExportInvoiceConfirm", "Invoice", invoice.getId().toString()));
-
-			// 2.FinalInvoiceConfirm
-			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
-					"FinalInvoiceConfirm", "Invoice", invoice.getId().toString()));
-
-			// 3.LCInvoiceConfirm
-			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
-					"LCInvoiceConfirm", "Invoice", invoice.getId().toString()));
-		}
-
-		// 付款
-		List<ContractPayment> contractPaymentList = contractPaymentService.findByContract(contract);
-		for (ContractPayment payment : contractPaymentList) {
-			historicProcessInstances.addAll(logService.findByProcessDefinitionKeyAndEnventTypeAndEventId(
-					"PaymentConfirm", "Payment", payment.getId().toString()));
-		}*/
-	
 		container.removeAllItems();
 		container.addAll(historicProcessInstances);
 	}

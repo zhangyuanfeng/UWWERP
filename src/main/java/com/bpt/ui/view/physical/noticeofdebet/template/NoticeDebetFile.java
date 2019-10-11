@@ -115,8 +115,9 @@ public class NoticeDebetFile {
 					}
 				}
 
-				tmp.put("${resourceRef}", resourceRef);
+				tmp.put("${supplierInvoice}", StringUtils.ObjectToString(invoice.getSupplierInvoiceNumber()));
 				tmp.put("${MVName}", vslName.toUpperCase());
+				tmp.put("${resourceRef}", resourceRef);
 
 				// Cost Type List
 				String costType = new String();

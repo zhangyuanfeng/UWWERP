@@ -156,6 +156,22 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 		this.provisionalPrice = provisionalPrice;
 	}
 
+	public void paste(Object obj) {
+		LcResourceHistMapping lcMap = (LcResourceHistMapping) obj;
+
+		this.letterofcredit = lcMap.getLetterofcreditHist().getLc();
+		this.qunatity = lcMap.getQunatity();
+		this.resource = lcMap.getResource();
+		this.amount = lcMap.getAmount();
+		this.PositiveTolerance = lcMap.getPositiveTolerance();
+		this.NegativeTolerance = lcMap.getNegativeTolerance();
+		this.ProvisionalPriceCalculation = lcMap.getProvisionalPriceCalculation();
+		this.moisture = lcMap.getMoisture();
+		this.provisionalPrice = lcMap.getProvisionalPrice();
+		this.latestShipmentDate = lcMap.getLatestShipmentDate();
+	}
+
+	
 	@Override
 	public int hashCode() {
 		final int prime = 41;

@@ -50,6 +50,10 @@ public class InsuranceService {
 	public void delete(Insurance insurance) {
 		insuranceRepository.delete(insurance);
 	}
+	
+	public void deleteByResource(Contractresource resource) {
+		insuranceRepository.deleteByResource(resource);
+	}
 
 	public List<VesselInsuranceResponse> findByVesselInsuranceRequest(VesselInsuranceRequest request) {
 		String sql = "SELECT r.resource_ref AS resourceRef, v.`name` AS vesselName,	ve.event_time AS vesselDate,"
@@ -65,7 +69,9 @@ public class InsuranceService {
 				+ " WHERE c.role_id = 1 AND ( r.resource_ref  like 'P18%' OR r.resource_ref like 'P19%' OR r.resource_ref like 'P2%') ";
 
 		//团队
-		sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
+		if(request.getCompanyTeamId()!=null) {
+			sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
+		}
 		
 		if (request.getResourceRef() != null && !request.getResourceRef().equals(""))
 			sql += " AND r.resource_ref like '%" + request.getResourceRef() + "%'";

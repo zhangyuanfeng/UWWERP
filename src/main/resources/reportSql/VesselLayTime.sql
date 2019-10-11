@@ -5,6 +5,7 @@ SELECT DISTINCT
 	contractall.counterparty_name AS 'seller',
 	contractresource.resource_ref AS 'sctrref',
 	contractresource.ship AS 'vesselName',
+	term.`name` AS 'priceTerm',
 	cpidTocsid.username AS 'buyer',
    CONCAT(ROUND(buy_fd.count,2))  'buyerfd',
    CONCAT(ROUND(buy_lt.count,2))  'buyerlaytime',
@@ -29,7 +30,8 @@ INNER JOIN (
 	AND contract_status.active_resource_flag >= 0
 	AND contract.profit_center_id not in (27)
 ) contractall ON contractresource.contract_id = contractall.id
-LEFT JOIN contract crt ON crt.id = contractresource.contract_id
+LEFT JOIN contract crt ON crt.id = contractresource.contract_id 
+LEFT JOIN item term ON term.id = contractresource.incoterms_id
 LEFT JOIN (
 	SELECT
 		*

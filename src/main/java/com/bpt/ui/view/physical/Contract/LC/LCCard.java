@@ -122,6 +122,7 @@ public class LCCard extends CustomComponent {
 	private Label LatestOpenDateLabel;
 	private Label AvailableByLabel;
 	private Label ActualLCExpiryDateValue;
+	private Label CommentsValue;
 	private Table table;
 	private Button lcApplicationDownload;
 	private Button importApprovalDownload;
@@ -537,7 +538,7 @@ public class LCCard extends CustomComponent {
 
 	private GridLayout buildMainInfo() {
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 11);
+		GridLayout gridLayout = new GridLayout(6, 12);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		// .......................................1
@@ -745,7 +746,14 @@ public class LCCard extends CustomComponent {
 		LatestShipmentDateLabel = new Label();
 		LatestShipmentDateLabel.addStyleName("erp-form-control");
 		LatestShipmentDateLabel.setContentMode(ContentMode.HTML);
-
+		
+		
+		Label CommentsLabel = new Label(StringConstants.Comment);
+		CommentsLabel.addStyleName("erp-control-label");
+		CommentsValue = new Label();
+		CommentsValue.addStyleName("erp-form-control");
+		CommentsValue.setContentMode(ContentMode.HTML);
+		
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedLabel, 1, 0);
 		gridLayout.addComponent(RequestDate, 2, 0);
@@ -811,6 +819,9 @@ public class LCCard extends CustomComponent {
 		gridLayout.addComponent(LatestShipmentDate, 4, 10);
 		gridLayout.addComponent(LatestShipmentDateLabel, 5, 10);
 
+		gridLayout.addComponent(CommentsLabel,0,11);
+		gridLayout.addComponent(CommentsValue,1,11,5,11);
+		
 		return gridLayout;
 	}
 
@@ -1102,6 +1113,18 @@ public class LCCard extends CustomComponent {
 			afterValue = sdf.format(after.getLatestShipmentDate());
 		}
 		LatestShipmentDateLabel.setValue(getValue(beforeValue, afterValue));
+		
+		if (before.getComments() == null) {
+			beforeValue = null;
+		} else {
+			beforeValue = before.getComments();
+		}
+		if (after.getComments() == null) {
+			afterValue = null;
+		} else {
+			afterValue = after.getComments();
+		}
+		CommentsValue.setValue(getValue(beforeValue, afterValue));
 		
 		//Get LC Due Date From Contract to Display
 		List<LcResourceHistMapping> afterMappings = buildResourceData(after);

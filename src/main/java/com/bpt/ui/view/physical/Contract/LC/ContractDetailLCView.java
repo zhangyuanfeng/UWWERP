@@ -1,9 +1,14 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.SimpleDateFormat;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -11,6 +16,8 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.NumberLabel;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendResubmitWindow;
@@ -42,6 +49,12 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 	private LCResourceService lcResourceService;
 
+	@Autowired
+	private LetterofcreditHistoryService lcHistService;
+	
+	@Autowired
+	private TaskService taskService;
+	
 	private Table table;
 
 	private BeanItemContainer<Letterofcredit> container;
@@ -58,7 +71,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		setCaption(StringConstants.LC);
 
 		lcResourceService = context.getBean(LCResourceService.class);
-
+		lcHistService = context.getBean(LetterofcreditHistoryService.class);
 		// 涓诲竷灞€
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -251,6 +264,26 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						LCAmendResubmitWindow window = 	context.getBean(LCAmendResubmitWindow.class, ContractDetailLCView.this);
 						window.initEditLCData(elementData, contract);
 						UI.getCurrent().addWindow(window);
+					});
+					
+					ConfirmButton amendCancelBtn = new ConfirmButton(StringConstants.Amend_Cancel,StringConstants.CONFIRM_CANCEL_AMEND);
+					horLayout.addComponents(amendCancelBtn);
+					amendCancelBtn.addStyleName("link erp-txt-blue");
+					
+					amendCancelBtn.addClickListener((e) -> {
+						lcHistService.orverRideContract(elementData.getId());
+						
+						List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+								.processVariableValueEquals("eventId", new Integer(elementData.getId()).toString()).list();
+				
+						for (Task task : taskList) {
+							Map<String, String> processInsteanceVariables = new HashMap<>();
+							processInsteanceVariables.put("RejectedAction", "Cancel");
+							taskService.setVariables(task.getId(), processInsteanceVariables);
+							taskService.complete(task.getId());
+						}
+						
+						refresh(contract);
 					});
 				}
 				

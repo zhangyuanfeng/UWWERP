@@ -223,7 +223,6 @@ public class ScheduleService {
 
 	@Scheduled(cron = "0 00 05 * * ?")
 	public void resouceCheck() throws Exception {
-		contractresourceService.resourceBalance();
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			logger.info("ResourceBalance...start");
 			contractresourceService.resourceBalance();
@@ -393,16 +392,19 @@ public class ScheduleService {
 		
 		cal.add(Calendar.DATE, -1);
 		Date startDate = cal.getTime();
-		
-		try{
-			logger.info("------------------ Activit Timer Task Called ------------------------");
-			arapGen.process(startDate, endDate);
-			payRecGen.process(startDate, endDate);
-			
-			logger.info("------------------ Activit Timer Task Succeed ------------------------");
-		}catch(Exception e){
-			e.printStackTrace();
-			logger.info("------------------ Activit Timer Task Failed ------------------------");
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			try{
+				logger.info("------------------ Activit Timer Task Called ------------------------");
+				arapGen.process(startDate, endDate);
+				payRecGen.process(startDate, endDate);
+				
+				logger.info("------------------ Activit Timer Task Succeed ------------------------");
+			}catch(Exception e){
+				e.printStackTrace();
+				logger.info("------------------ Activit Timer Task Failed ------------------------");
+			}
+		}else {
+			logger.info("cronJob turnoff");
 		}
 	}
 }
