@@ -1,4 +1,4 @@
-SELECT DISTINCT 
+﻿SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
@@ -328,4 +328,4 @@ LEFT JOIN (
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
 WHERE
-	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24
+	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11
