@@ -560,6 +560,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_SC,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_BP,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_PSU,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_EMTAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);

@@ -751,8 +751,14 @@ public class UpdatePayMentWindow extends Window {
 				if(!trMixCompare())		
 					return;
 				
+				BigDecimal trAmount = new BigDecimal(trMixValue.getValue());
+				
 				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
 					
+					if(trAmount.compareTo(new BigDecimal("0"))<=0){
+						break;
+					}
+				
 					TrustReceipt trustReceipt = trustReceiptService.findByContractPaymentAndContractInvoice(contractPayment,cpd.getContractInvoice());
 					if(trustReceipt==null){
 						 trustReceipt = new TrustReceipt();
@@ -763,6 +769,13 @@ public class UpdatePayMentWindow extends Window {
 					trustReceipt.setCreateDate(new Date());
 					Item trStatus = itemService.findById(165);
 					trustReceipt.setStatus(trStatus);
+					if(cpd.getAmount().compareTo(trAmount)<=0) {
+						trustReceipt.setAmount(cpd.getAmount());
+						trAmount = trAmount.subtract(cpd.getAmount());
+					}else {
+						trustReceipt.setAmount(trAmount);
+						trAmount = trAmount.subtract(cpd.getAmount());
+					}
 					trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
 					trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 					trustReceipt.setContractPayment(contractPayment);

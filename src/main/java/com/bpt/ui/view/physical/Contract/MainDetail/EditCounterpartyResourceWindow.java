@@ -35,7 +35,6 @@ import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class EditCounterpartyResourceWindow extends Window {
-	public final static String ADD_TradePrice_VIEW = "addTradePrice";
 
 	private ContractresourceService contractresourceService;
 

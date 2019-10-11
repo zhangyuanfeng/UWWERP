@@ -163,27 +163,6 @@ public class ReturnedBLView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("disportDeclarationMemo", StringConstants.Comment);
 		filterTable.setColumnHeader("action", StringConstants.ACTION);
 		
-		filterTable.addGeneratedColumn("disportDeclarationMemo", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ReturnBLResponse response = (ReturnBLResponse) itemId;
-				TextField textField = new TextField();
-				if (response.getDisportDeclarationMemo() != null) {
-					textField.setValue(response.getDisportDeclarationMemo());
-				}
-				textField.addValueChangeListener((e) -> {
-					DisportDeclaration disportDeclaration = disportDeclarationService
-							.findById(response.getDisportDeclarationId());
-					disportDeclaration.setMemo(textField.getValue());
-					disportDeclarationService.save(disportDeclaration);
-					NotificationUtil.success("Update DisportDeclaration Comment success!");
-					response.setDisportDeclarationMemo(disportDeclaration.getMemo());
-					filterTable.refreshRowCache();
-				});
-				return textField;
-			}
-		});
-		
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {

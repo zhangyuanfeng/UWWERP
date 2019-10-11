@@ -125,7 +125,7 @@ public class PayRecPostingEntryService {
 				}
 				
 				
-				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"TrSettle",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
+				PayRecPostingEntry data = new PayRecPostingEntry(logId, FinIntegrationUtil.getPayRecDocType(ci,cc),tr.getSettleDate(),payRecNo+"Tr",ccy,new BigDecimal("1.0"),tranAmt,tranAmt,"M");
 				
 				List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(data.getPayRecNo(),1);
 				

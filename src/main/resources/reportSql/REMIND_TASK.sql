@@ -103,8 +103,8 @@ LEFT JOIN (
 				)f
 			)dpo ON dpo.resource_id = r.id
 			LEFT JOIN(
-					select contractresource_id,min(update_date) as event_date from resource_component_history 
-					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%') and component_id =2
+					select contractresource_id,min(create_time) as event_date from resource_component 
+					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%')
 					GROUP BY contractresource_id
 			) dr ON dr.contractresource_id = r.id
 		WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')		

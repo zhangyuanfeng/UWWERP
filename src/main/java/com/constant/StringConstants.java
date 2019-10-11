@@ -1098,6 +1098,7 @@ public class StringConstants {
 	public static final String CHINESE_SC = "Spring Cent";
 	public static final String CHINESE_BP = "BP";
 	public static final String CHINESE_PSU = "PSU";
+	public static final String CHINESE_EMTAL = "东铭";
 	public static final String Select_Bill = "Select Bill";
 	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
 	public static final String CHINESE_BPREGARDS = "BP(Regards)";

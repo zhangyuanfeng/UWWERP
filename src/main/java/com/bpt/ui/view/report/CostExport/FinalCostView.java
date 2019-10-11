@@ -199,7 +199,7 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
-		settlementImportFilterGenerator.setSelectFilterColumns("Res_No.","Regard_As",
+		settlementImportFilterGenerator.setSelectFilterColumns("Res_No.","Profit_Center","Regard_As",
 				"Invoice_Party", "pa_Inv_Status","fd_Inv_Status",
 				"fd_Inv_Status","laytime_Inv_Status","other_Inv_Status");
 		settlementImportFilterGenerator.setCalFilterColumns("pa_Inv", "final_Inv", "fd_Inv",

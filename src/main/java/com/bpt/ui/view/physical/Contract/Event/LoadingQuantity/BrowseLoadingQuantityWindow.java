@@ -69,9 +69,6 @@ public class BrowseLoadingQuantityWindow extends Window {
 	@Autowired
 	private FtpService ftpService;
 	
-	public BrowseLoadingQuantityWindow() {
-		initUI();
-	}
 
 	public BrowseLoadingQuantityWindow(@Autowired ApplicationContext context){
 		this.context = context;

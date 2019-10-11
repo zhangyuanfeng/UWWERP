@@ -207,6 +207,23 @@ public class ContractresourceService {
 		return result;
 	}
 	
+	public List<Contract> queryUnImportContractByResourceRef(String resourceRef){
+		List<Contract> result = new Vector();
+		for(Contractresource resource:contractresourceRepository.findByResourceRefContaining(resourceRef)) {
+			List<Contractresource> resourceList = contractresourceRepository.findByCounterpartyResourceId(resource.getId());
+			for(Contractresource resourceItem:contractresourceRepository.findByResourceRefContaining(resourceRef)) {
+				Contract contract = resourceItem.getContract();
+				if(!contract.getStatusId().getActiveResourceFlag().equalsIgnoreCase("-1")) {
+					if(contract.getCounterpartyId().getId() == 1258) {
+						
+					}
+				}
+			}
+		}
+		
+		return result;
+	}
+	
 	public List<ResourceMapper> queryByResourceRefAndCounterPartyRef(String resourceRef) {
 		RowMapper<ResourceMapper> resourceMapper = new BeanPropertyRowMapper<ResourceMapper>(ResourceMapper.class);
 
