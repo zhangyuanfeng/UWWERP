@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
@@ -804,6 +805,7 @@ public class EditLCAmendResourceWindow extends Window {
 				amount = new BigDecimal(1);
 			} else {
 				PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+				PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
 				ResourceComponent resourceComponent = resourceComponentService
 						.findByContractresourceAndComponentNameAndPriceComponent(
 								contractResourcePrice.getContractResource(), "Contract Value", priceIndex);
@@ -812,7 +814,7 @@ public class EditLCAmendResourceWindow extends Window {
 						if (resourceComponent.getValue() != null)
 							amount = resourceComponent.getValue();
 					}
-					if (uomType.startsWith("BL")) {
+					if (uomType.startsWith("BL WMT")) {
 						if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
 							amount = resourceComponent.getBl().getWeight();
 						else {
@@ -820,6 +822,23 @@ public class EditLCAmendResourceWindow extends Window {
 									.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 											"Contract Value", priceIndex);
 							amount = resourceContractComponent.getValue();
+						}
+					} else if (uomType.startsWith("BL DMT")) {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+						
+						if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+								&& resourceComponent.getBl() != null) {			
+							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+									(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
+							amount = unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+							amount = resourceComponent.getBl().getWeight();
+						} else {
+							ResourceComponent resourceContractComponent = resourceComponentService
+									.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+											"Contract Value", priceIndexDMT);
+							amount = resourceContractComponent.getValue();
+
 						}
 					} else {
 						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");

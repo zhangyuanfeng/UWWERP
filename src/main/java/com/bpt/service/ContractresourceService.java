@@ -1374,6 +1374,7 @@ public class ContractresourceService {
 		BigDecimal WMTamount = new BigDecimal("0");
 		BigDecimal DMTamount = new BigDecimal("0");
 		BigDecimal BLamount = new BigDecimal("0");
+		BigDecimal BLDMTamount = new BigDecimal("0");
 		//BigDecimal moisture = new BigDecimal("0");
 
 		PriceIndex priceIndex = priceIndexRepository.findByComponentCode("WMT");
@@ -1384,23 +1385,7 @@ public class ContractresourceService {
 			if (component.getComponentValueStage() != null
 					&& component.getComponentValueStage().contains(parameterPeriod)) {
 				WMTamount = WMTamount.add(component.getValue());
-			}
-		}
-
-		PriceIndex priceDMTIndex = priceIndexRepository.findByComponentCode("DMT");
-		List<ResourceComponent> componentDMTList = resourceComponentService
-				.findByContractresourceAndPriceIndex(resourceItem, priceDMTIndex);
-
-		for (ResourceComponent component : componentDMTList) {
-			if (component.getComponentValueStage() != null
-					&& component.getComponentValueStage().contains(parameterPeriod)) {
-				DMTamount = DMTamount.add(component.getValue());
-			}
-		}
-
-		for (ResourceComponent component : componentList) {
-			if (component.getComponentValueStage() != null
-					&& component.getComponentValueStage().contains(parameterPeriod)) {
+				
 				if (component.getDisportDeclaration() != null
 						&& component.getBl() != null) {
 					BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
@@ -1420,6 +1405,18 @@ public class ContractresourceService {
 				}
 			}
 		}
+
+		PriceIndex priceDMTIndex = priceIndexRepository.findByComponentCode("DMT");
+		List<ResourceComponent> componentDMTList = resourceComponentService
+				.findByContractresourceAndPriceIndex(resourceItem, priceDMTIndex);
+
+		for (ResourceComponent component : componentDMTList) {
+			if (component.getComponentValueStage() != null
+					&& component.getComponentValueStage().contains(parameterPeriod)) {
+				DMTamount = DMTamount.add(component.getValue());
+			}
+		}
+
 		
 		if(BLamount.compareTo(new BigDecimal(0))==0){
 			BLamount = WMTamount;
@@ -1429,13 +1426,28 @@ public class ContractresourceService {
 		List<ResourceComponent> unitIndexList = resourceComponentService
 				.findByContractresourceAndPriceIndex(resourceItem, unitIndex);
 		ResourceComponent unitComponent = null;
+		
+		BigDecimal loadwater = null;
+		
+		BigDecimal contractwater = null;
 
 		for (ResourceComponent component : unitIndexList) {
 			if (component.getComponentValueStage() != null
 					&& component.getComponentValueStage().contains(parameterPeriod) && component.getValue() != null) {
 				unitComponent = component;
-				break;
 			}
+			if (component.getComponentValueStage() != null
+					&& component.getComponentValueStage().contains("|Load|") && component.getValue() != null) {
+				loadwater = component.getValue();
+			}
+			if (component.getComponentValueStage() != null
+					&& component.getComponentValueStage().contains("Contract Value") && component.getValue() != null) {
+				contractwater = component.getValue();
+			}
+		}
+		
+		if(loadwater==null) {
+			loadwater = contractwater ;
 		}
 
 		if (unitComponent != null) {
@@ -1458,12 +1470,14 @@ public class ContractresourceService {
 						// Get Amount
 						if (uomType.startsWith("WMT")) {
 							amount = WMTamount;
-						} else if (uomType.startsWith("BL") && BLamount.compareTo(new BigDecimal("0")) > 0) {
+						} else if (uomType.startsWith("BL WMT") && BLamount.compareTo(new BigDecimal("0")) > 0) {
 							amount = BLamount;
-						} else if (uomType.startsWith("BL")) {
+						} else if (uomType.startsWith("BL DMT") && BLamount.compareTo(new BigDecimal("0")) > 0) {
+							amount = BLamount.multiply((new BigDecimal(100)).subtract(loadwater).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+						} else if (uomType.startsWith("BL WMT")) {
 							amount = WMTamount;
-						} else {
-							amount = DMTamount;
+						} else if (uomType.startsWith("BL DMT")) {
+							amount = WMTamount.multiply((new BigDecimal(100)).subtract(loadwater).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 						}
 
 						// DMTU or WMTU
@@ -1574,7 +1588,7 @@ public class ContractresourceService {
 						if (uomType.startsWith("WMT")) {
 							if (resourceComponent != null && resourceComponent.getValue() != null)
 								amount = WMTamount;
-						} else if (uomType.startsWith("BL")) {
+						} else if (uomType.startsWith("BL WMT")) {
 							if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
 									&& resourceComponent.getBl() != null) {
 								BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
@@ -1590,6 +1604,31 @@ public class ContractresourceService {
 								ResourceComponent resourceContractComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 												"Contract Value", priceIndex);
+								amount = resourceContractComponent.getValue();
+	
+							}
+	
+						} else if (uomType.startsWith("BL DMT")) {
+							PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+							
+							if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+									&& resourceComponent.getBl() != null) {
+								BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+										resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+								
+								ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+										(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
+								if (blDD != null) {
+									amount = unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								} else {
+									amount = unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								}
+							} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+								amount = resourceComponent.getBl().getWeight();
+							} else {
+								ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+												"Contract Value", priceIndexDMT);
 								amount = resourceContractComponent.getValue();
 	
 							}
@@ -1693,7 +1732,7 @@ public class ContractresourceService {
 						if (uomType.startsWith("WMT")) {
 							if (resourceComponent != null && resourceComponent.getValue() != null)
 								amount = WMTamount;
-						} else if (uomType.startsWith("BL")) {
+						} else if (uomType.startsWith("BL WMT")) {
 							if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
 									&& resourceComponent.getBl() != null) {
 								BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
@@ -1709,6 +1748,31 @@ public class ContractresourceService {
 								ResourceComponent resourceContractComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 												"Contract Value", priceIndex);
+								amount = resourceContractComponent.getValue();
+	
+							}
+	
+						} else if (uomType.startsWith("BL DMT")) {
+							PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+							
+							if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+									&& resourceComponent.getBl() != null) {
+								BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+										resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+								
+								ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+										(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
+								if (blDD != null) {
+									amount = unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								} else {
+									amount = unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								}
+							} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+								amount = resourceComponent.getBl().getWeight();
+							} else {
+								ResourceComponent resourceContractComponent = resourceComponentService
+										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+												"Contract Value", priceIndexDMT);
 								amount = resourceContractComponent.getValue();
 	
 							}
@@ -1813,7 +1877,7 @@ public class ContractresourceService {
 					if (uomType.startsWith("WMT")) {
 						if (resourceComponent != null && resourceComponent.getValue() != null)
 							amount = WMTamount;
-					} else if (uomType.startsWith("BL")) {
+					} else if (uomType.startsWith("BL WMT")) {
 						if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
 								&& resourceComponent.getBl() != null) {
 							BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
@@ -1833,7 +1897,32 @@ public class ContractresourceService {
 
 						}
 
-					} else {
+					} else if (uomType.startsWith("BL DMT")) {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+						
+						if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+								&& resourceComponent.getBl() != null) {
+							BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+									resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+							
+							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+									(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
+							if (blDD != null) {
+								amount = unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+							} else {
+								amount = unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+							}
+						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+							amount = resourceComponent.getBl().getWeight();
+						} else {
+							ResourceComponent resourceContractComponent = resourceComponentService
+									.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
+											"Contract Value", priceIndexDMT);
+							amount = resourceContractComponent.getValue();
+
+						}
+
+					}else {
 						amount = DMTamount;
 					}
 
