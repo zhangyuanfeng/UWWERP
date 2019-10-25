@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
@@ -39,9 +40,9 @@ public class ArrivalNoticeService {
 	@Autowired
 	private UserMemeberRepository userMemberRepository;
 	@Autowired
-	private ContractShipmentEventService contractShipmentEventService;
+	private CommodityService commodityService;
 	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private ContractShipmentEventService contractShipmentEventService;
 
 	public ArrivalNotice save(ArrivalNotice arrivalNotice) {
 		return arrivalNoticeRepository.save(arrivalNotice);
@@ -107,24 +108,38 @@ public class ArrivalNoticeService {
 				List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(item.getLcId());
 				StringJoiner result = new StringJoiner("/");
 				StringJoiner vessel = new StringJoiner("/");
+				StringJoiner commodityGroup = new StringJoiner("/");
 				for (LcResourceMapping lcmap : lcresourceMappings) {
 					result.add(lcmap.getResource().getResourceRef());
 					vessel.add(lcmap.getResource().getShipName());
+					Commodity commodity = commodityService.findById(lcmap.getResource().getCommodityId());
+					if(commodity!=null)
+						commodityGroup.add(commodity.getDescription());
 				}
 				response.setResourceRef(result.toString());
 				response.setVesselName(vessel.toString());
+				response.setCommodityGroup(commodityGroup.toString());
 			}else {
 				Contract contract = item.getContractId();
 				List<Contractresource> contractResourceList = contractresourceService.findByContract(contract);
 				StringJoiner result = new StringJoiner("/");
 				StringJoiner vessel = new StringJoiner("/");
+				StringJoiner commodityGroup = new StringJoiner("/");
 				for (Contractresource resource : contractResourceList) {
 					result.add(resource.getResourceRef());
 					vessel.add(resource.getShipName());
+					Commodity commodity = commodityService.findById(resource.getCommodityId());
+					if(commodity!=null)
+						commodityGroup.add(commodity.getDescription());
 				}
 				response.setResourceRef(result.toString());
 				response.setVesselName(vessel.toString());
+				response.setCommodityGroup(commodityGroup.toString());
 			}
+			
+			if(item.getContractId().getProfitCenter()!=null)
+				response.setProfitCenter(item.getContractId().getProfitCenter().getName());
+			
 			
 			if (item.getOperatorId() != null) {
 				response.setNoticeOperatorUserName(item.getOperatorId().getUserid());

@@ -829,7 +829,14 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setUpdateTime(new Date());
 			contractService.save(contract);
 
-			String ContractAmend = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
+			String ContractAmend;
+			
+			if(checkUpdate()) {
+				ContractAmend = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractUpdate");
+			}else {
+				
+				ContractAmend = acService.findByTeamIdAndProcessName(contract.getProfitCenter(), "ContractAmend");
+			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -1001,7 +1008,7 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			
-			if (CounterpartyRefValue.getValue() == null && regardCounterpartyValue.getValue()!=null && (((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("力拓")
+			if ((CounterpartyRefValue ==null || CounterpartyRefValue.getValue() == null) && regardCounterpartyValue.getValue()!=null && (((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("力拓")
 					||((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("BHP"))) {
 				NotificationUtil.error("Counterparty Ref Value can not be null when regards as 力拓 or BHP ");
 				return;
@@ -1192,6 +1199,69 @@ public class ContractDetailMainView extends CustomComponent {
 		panel.setContent(mainLayout);
 
 		setCompositionRoot(panel);
+	}
+
+	private boolean checkUpdate() {
+		boolean isUpdate = true;
+		
+		if(amendContract.getCounterpartyId().getId().intValue()!=contract.getCounterpartyId().getId().intValue()||
+		   amendContract.getShipCounterpartyId().getId().intValue()!=contract.getShipCounterpartyId().getId().intValue()||
+		   amendContract.getInvoiceCounterpartyId().getId().intValue()!=contract.getInvoiceCounterpartyId().getId().intValue()) {
+			isUpdate = false;
+			return isUpdate;
+		}
+		
+		List<ContractresourceAmend> resourceAmendList = contractresourceAmendService.findByContractId(amendContract);
+												
+		for(ContractresourceAmend resourceAmend:resourceAmendList) {
+			List<Contractresource> resourceList = contractresourceService.findByContractAndResourceRef(contract.getId(), resourceAmend.getResourceRef());
+			
+			if(resourceList.size() == 0) {
+				isUpdate = false;
+				return isUpdate;
+			}
+			
+			Contractresource resource = resourceList.get(0);
+			
+			List<ContractResourcePriceAmend> priceAmendList = contractResourcePriceAmendService.findByResourceId(resourceAmend.getId());
+			List<ContractResourcePrice> priceList = contractresourcePriceService.findByContractRresource(resource);
+			
+			if(priceList.size()!=priceAmendList.size()) {
+				isUpdate = false;
+				return isUpdate;
+			}
+			
+			for(ContractResourcePrice price:priceList) {
+				boolean hasSame = false;
+				for(ContractResourcePriceAmend priceAmend:priceAmendList) {
+					if(!priceAmend.getComponentDetail().equalsIgnoreCase(price.getComponentDetail())) {
+						continue;
+					}else {
+						List<ResourcePriceQpAmend> qpAmendList = resourcePriceQpAmendService.findByPriceId(priceAmend.getId());
+						for(ResourcePriceQpAmend qpAmend:qpAmendList) {
+							ResourcePriceQp qp = resourcePriceQPService.findByContractResourcePriceAndPriceIndexName(price, qpAmend.getPriceIndexName());
+							if(qp==null) {
+								isUpdate = false;
+								return isUpdate;
+							}else {
+								if(!qp.amendEqual(qpAmend)) {
+									isUpdate = false;
+									return isUpdate;
+								}
+							}
+						}
+						hasSame = true;
+						break;
+					}
+				}
+				if(!hasSame) {
+					isUpdate = false;
+					return isUpdate;
+				}
+			}
+		}
+			
+		return isUpdate;
 	}
 
 	/**

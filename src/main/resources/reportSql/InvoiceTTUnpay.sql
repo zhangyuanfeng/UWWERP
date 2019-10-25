@@ -1,0 +1,25 @@
+select ct.team_name,case when c.role_id = 1 then 'Buy' else 'Sell' end role,
+cr.resource_ref,cp.company_name_cn,icp.company_name,cr.ship,cr.issue_date,`user`.userid,
+ci.invoice_ref,ci.amount,item.`name`,ci.payment_due_date,ci.update_time,com.description
+from contract_invoice ci
+LEFT JOIN contract c on ci.contract_id = c.id
+LEFT JOIN company_team ct on c.profit_center_id = ct.id
+LEFT JOIN (select ci.id,cr.ship,cr.commodity_id,case when ccr.resource_ref is not null then ccr.resource_ref  else cr.resource_ref end as resource_ref, bl.issue_date from contract_invoice ci
+LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id
+LEFT JOIN contract_cost cc on cc.id = cid.cost_id
+LEFT JOIN contractresource cr on cr.id = cc.contractresource_id
+LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
+LEFT JOIN bl_resource_mapping brm on brm.resource_id = cr.id
+LEFT JOIN ladingbill bl on bl.id = brm.bl_id GROUP BY ci.id
+) cr on cr.id = ci.id
+LEFT JOIN company cp on cp.id = c.regard_counterparty_id
+LEFT JOIN company icp on icp.id = ci.counterparty_id
+LEFT JOIN `user` on `user`.id = ci.create_by
+LEFT JOIN item on item.id = ci.invoice_type_id
+LEFT JOIN commodity com on com.id = cr.commodity_id
+where ci.id in
+(select ci.id from contract_invoice ci 
+LEFT JOIN  contract_payment_detail cpd on cpd.contract_invoice_id = ci.id
+LEFT JOIN contract_payment cp on cp.id = cpd.payment_id
+where ci.invoice_status_id in (63,64) and ci.payment_mode_id in (11,167,354) and (cp.payment_status is null or cp.payment_status = 38 )
+group by ci.id , ci.amount having sum(IFNULL(cpd.amount,0)) - ci.amount < -0.01)

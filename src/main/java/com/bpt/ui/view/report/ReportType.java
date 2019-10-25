@@ -17,6 +17,7 @@ import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
+import com.bpt.ui.view.report.OutstandingPayment.OutstandingTTPaymentView;
 import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
@@ -75,7 +76,8 @@ public enum ReportType {
 	FINALCOSTREPORT_VIEW("Final Cost Report",FinalCostView.Final_Cost_VIEW,""),
 	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,""),
 	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,""),
-	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,"");
+	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,""),
+	UNPAYTTINVOICE_VIEW("Outstanding TT Invoice Report",OutstandingTTPaymentView.OutstandingTTPayment_VIEW,"");
 	/**
 	 * 模块
 	 */

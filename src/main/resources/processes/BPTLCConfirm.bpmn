@@ -130,7 +130,7 @@
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
-            <activiti:string><![CDATA[02]]></activiti:string>
+            <activiti:string><![CDATA[01]]></activiti:string>
           </activiti:field>
           <activiti:field name="team">
             <activiti:string><![CDATA[MO Bill Team]]></activiti:string>

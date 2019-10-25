@@ -1,4 +1,4 @@
-SELECT DISTINCT
+﻿SELECT DISTINCT
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
@@ -116,7 +116,8 @@ LEFT JOIN (
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id /*H2O*/
 LEFT JOIN (SELECT resource_id, SUM(lc_up) AS lc_up_amount,actual_lc_expiry_date from
-(select ROUND(lc_amount*(100+positive_tolerance)/100,2) AS lc_up,lc_resource_mapping.resource_id,letterofcredit.actual_lc_expiry_date from letterofcredit
+(select ROUND(lc_amount*(100+positive_tolerance)/100,2) AS lc_up,lc_resource_mapping.resource_id,CASE WHEN LENGTH(letterofcredit.expiry_date_desc) = 12 THEN STR_TO_DATE(SUBSTR(letterofcredit.expiry_date_desc FROM 3 FOR 10),'%Y-%m-%d')
+ELSE letterofcredit.actual_lc_expiry_date END actual_lc_expiry_date from letterofcredit
 LEFT JOIN lc_resource_mapping on lc_resource_mapping.lc_id = letterofcredit.id
 WHERE letterofcredit.status_id IN (121,122,150,254,378) and letterofcredit.settlement_times != 281) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
 LEFT JOIN (
@@ -328,4 +329,4 @@ LEFT JOIN (
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
 WHERE
-	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 
+	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11

@@ -33,6 +33,7 @@ import com.bpt.service.PersonalizeTableService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.report.SelectFilterPopup;
 import com.bpt.util.FormatUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.constant.SysConst;
 import com.vaadin.server.VaadinSession;
@@ -393,7 +394,8 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 						}
 					}
 				}
-				super.setColumnFooter(property, sum.setScale(2, BigDecimal.ROUND_HALF_UP).toString());
+				
+				super.setColumnFooter(property, NumberUtils.numberToMoneryString(sum.setScale(2, BigDecimal.ROUND_HALF_UP),true));
 			}
 
 		}

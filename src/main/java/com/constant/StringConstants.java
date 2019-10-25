@@ -909,6 +909,7 @@ public class StringConstants {
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
 	public static final String OUTIMPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_import.sql";
+	public static final String OUTSTANDING_TTPAYMENT_Query = "reportSql" + File.separator + "InvoiceTTUnpay.sql";
 	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String IMPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_import.sql";
 	public static final String EXPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_export.sql";

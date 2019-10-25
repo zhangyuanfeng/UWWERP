@@ -45,14 +45,17 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve3" name="Risk Dept Mgr Approve">
+    <userTask id="Approve3" name="MO Contract Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[Risk Department]]></activiti:string>
+            <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -185,7 +188,7 @@
         <omgdi:waypoint x="197.0" y="104.0"></omgdi:waypoint>
         <omgdi:waypoint x="365.0" y="104.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="257.0" y="87.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="33.0" x="257.0" y="87.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

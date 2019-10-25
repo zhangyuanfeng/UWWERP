@@ -1192,11 +1192,20 @@ public class AddLCWindow extends Window implements AddLC {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
 			} else {
-				// 出口LC不需要审批，直接由财务通知
-				Item approved = new Item();
-				approved.setId(eu.getId(LCStatus.Submit));
-				lc.setStatus(approved);
-				lc = lcService.save(lc);
+				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+						"ELCConfirm");
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey(flowName).latestVersion().singleResult();
+
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("contractOperator", contract.getOperationUserId().getUserid());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+
+				formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 
 			commitAfter();

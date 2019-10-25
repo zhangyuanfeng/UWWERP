@@ -1,4 +1,4 @@
-﻿SELECT DISTINCT
+SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
