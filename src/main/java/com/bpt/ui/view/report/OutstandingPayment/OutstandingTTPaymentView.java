@@ -16,8 +16,10 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ReportComment;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpIndexedContainer;
@@ -26,6 +28,8 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.ui.view.report.remindtask.RemindTaskResponse;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -37,6 +41,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -60,6 +65,9 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 	private ApplicationContext context;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ReportCommentService reportCommentService;
+	
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
 	/**
@@ -137,10 +145,10 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		tableExport = context.getBean(TableExport.class);
-		tableExport.initData("OutStanding Import Payment Report", pagedFilterTable);
+		tableExport.initData("OutStanding TT Inovice Report", pagedFilterTable);
 
 		FileDownloader xlsxDownloader = new FileDownloader(
-				new StreamResource(tableExport, "OutStandingImportPayment_Report.xlsx"));
+				new StreamResource(tableExport, "OutStandingTTInovice_Report.xlsx"));
 		xlsxDownloader.extend(export);
 
 		container.addItemSetChangeListener(e -> {
@@ -152,28 +160,11 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
 
 			tableExport.clear();
-			tableExport.initData("OutStanding Import Payment Report", pagedFilterTable);
+			tableExport.initData("OutStanding TT Inovice Report", pagedFilterTable);
 
 			FileDownloader downloader = new FileDownloader(
-					new StreamResource(tableExport, "OutStandingImportPayment_Report.xlsx"));
+					new StreamResource(tableExport, "OutStandingTTInovice_Report.xlsx"));
 			downloader.extend(exportBT);
-		});
-
-		pagedFilterTable.addItemClickListener(new ItemClickListener() {
-
-			@Override
-			public void itemClick(ItemClickEvent event) {
-				if (event.isDoubleClick()) {
-					com.vaadin.v7.data.Item item = event.getItem();
-					String contractId = (String) item.getItemProperty("CONTRACTREF").getValue();
-					Contract contract = contractService.findByContractId(contractId);
-					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contract);
-					view.setSelectedTab(view.getLcSheet());
-				}
-
-			}
 		});
 
 		return ActionLayout;
@@ -188,7 +179,10 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
 		erpFilterGenerator.setSelectFilterColumns("team_name", "resource_ref","company_name","company_name_cn");
+		erpFilterGenerator.setCalFilterColumns("amount");
 		filterTable.setFilterGenerator(erpFilterGenerator);
+		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
 		
 		tabsMap.put("team_name", String.class.getName());
 		tabsMap.put("role", String.class.getName());
@@ -204,6 +198,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		tabsMap.put("payment_due_date", Date.class.getName());
 		tabsMap.put("update_time", Date.class.getName());
 		tabsMap.put("description", String.class.getName());
+		tabsMap.put("comments", String.class.getName());
 		
 		headerEndatas.put("team_name", "Profit Center");
 		headerEndatas.put("role", "Buy/Sell");
@@ -219,12 +214,48 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		headerEndatas.put("payment_due_date", "Payment Due Date");
 		headerEndatas.put("update_time", "Est Payment Due Date");
 		headerEndatas.put("description", "Commodity Group");
+		headerEndatas.put("comments", "Comment");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container); 
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
+		
+		filterTable.addGeneratedColumn("comments", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Item obj = (Item) source.getItem(itemId);
+				String key_comment = (String) obj.getItemProperty("comments").getValue();
+				if(key_comment == null){
+					key_comment = "";
+				}
+				
+				TextField button = new TextField();
+				button.setValue(key_comment);
+				button.addValueChangeListener(e -> {
+					String reportName = "UnSettle TTInvoice";
+					String invoiceRef = (String) obj.getItemProperty("invoice_ref").getValue();
+					
+					ReportComment reportComment = new ReportComment();
+					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, invoiceRef);
+					if(reportComments.size()>0){
+						reportComment = reportComments.get(0);
+					}
+					if(reportComment.getId() ==null){
+						reportComment = new ReportComment(); 
+						reportComment.setKeyName(invoiceRef);
+						reportComment.setReportName(reportName);
+					}
+					reportComment.setKeyComment(button.getValue());
+					reportComment.setKeyDate(new Date());
+					reportCommentService.save(reportComment);
+					obj.getItemProperty("comments").setValue(button.getValue());
+					NotificationUtil.success("Report Comment Update Success.");
+				});
+				return button;
+			}
+		});
 		
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("update_time", new ColumnGenerator() {

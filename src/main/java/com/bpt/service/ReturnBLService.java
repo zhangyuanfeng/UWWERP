@@ -20,7 +20,7 @@ public class ReturnBLService {
 	public List<ReturnBLResponse> findReturnBLRequest(ReturnBLRequest request) {
 		String sql = "SELECT DISTINCT" +
 				"	d.id as disportDeclarationId, ct.team_name profitTeam ,ct.team_name profitCenter ," +
-				"	cr.resource_ref, cr.ship as vesselName, m.bl_date as blDate," +
+				"	cr.resource_ref,com.description commodityGrop, cr.ship as vesselName, m.bl_date as blDate," +
 				"	CASE WHEN ic.obl_return_date is not null AND ic.obl_return_date > 0 THEN " +
 				"	CASE WHEN nor_now_days <= ic.obl_return_date - 12 OR nor_now_days is null THEN 'Pending' WHEN nor_now_days <= ic.obl_return_date THEN 'Due Soon' ELSE 'Expired' END " +
 				"	ELSE " +
@@ -36,6 +36,7 @@ public class ReturnBLService {
 				"	CASE WHEN ve.nor_date is not null AND ic.obl_return_date is not null AND ic.obl_return_date > 0 THEN DATE_ADD(ve.nor_date, INTERVAL ic.obl_return_date DAY) END AS oblDueDay "+
 				"FROM disport_declaration d " +
 				"LEFT JOIN contractresource r ON r.id =  d.resource_id " +
+				"LEFT JOIN commodity com ON com.id = r.commodity_id " +
 				"LEFT JOIN contract c ON c.id = r.contract_id " +
 				"LEFT JOIN company_team ct ON ct.id = c.profit_center_id " +
 				"LEFT JOIN company cc ON cc.id = c.counterparty_id " +

@@ -1,0 +1,14 @@
+select ct.team_name as profit_center,case when ccr.resource_ref is not null then  ccr.resource_ref  else cr.resource_ref end resource_ref,
+case when c.role_id = 1 then 'Buy' else 'Sell' end role, cr.ship ,cp.company_name,rcp.company_name_cn, com.cn_name, com.description,
+cr.price_short_form,crf.qp_event_date,crf.qp_start_time,crf.qp_end_time,
+case when crf.qp_event_date is null then 'NO' ELSE
+case when crf.qp_event_date <= NOW() then 'NO' else 'YES' end END est
+from contractresource cr 
+LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
+LEFT JOIN contract c on c.id = cr.contract_id
+LEFT JOIN company cp on cp.id = c.counterparty_id
+LEFT JOIN company rcp on rcp.id = c.regard_counterparty_id
+LEFT JOIN commodity com on com.id = cr.commodity_id
+LEFT JOIN company_team ct on ct.id = c.profit_center_id
+LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id 
+where c.status_id in (1,2,3,4,5,6,7,14,15,17,18)

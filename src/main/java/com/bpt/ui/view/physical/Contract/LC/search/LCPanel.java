@@ -18,10 +18,14 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.ConfirmButton;
@@ -84,6 +88,11 @@ public class LCPanel extends CustomComponent {
 	private TaskService taskService;
 	@Autowired
 	private EnumUtil eu;
+	@Autowired
+	private ActivityControlService activityControlService;
+	@Autowired
+	private LCResourceService lcResourceService;
+	
 	private BeanItemContainer<LCResponse> container;
 
 	private LCRequest lcRequest = new LCRequest();
@@ -252,21 +261,36 @@ public class LCPanel extends CustomComponent {
 						Button queryBtn = new Button("Query");
 						horLayout.addComponent(queryBtn);
 						queryBtn.addStyleName("link erp-txt-blue");
+
 						queryBtn.addClickListener((e) -> {
-							List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
-									.createHistoricProcessInstanceQuery()
-									// 流程定义名称
-									.processDefinitionKey("LCConfirm")
-									// 数据类型
-									.variableValueEquals("eventType", "LC")
-									// 数据主键
-									.variableValueEquals("eventId", lc.getLcId().toString()).list();
+							
+							Contract contract = null;					
+							List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(elementData);
 
-							for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
-								UI.getCurrent().addWindow(window);
+							for (LcResourceMapping lcresource : LcResourceMappingList) {
+								if (contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
+									contract = lcresource.getResource().getContract();
+									break;
 							}
-
+							
+							if(contract!=null) {
+								String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+										"LCConfirm");
+								
+								List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
+										.createHistoricProcessInstanceQuery()
+										// 流程定义名称
+										.processDefinitionKey(flowName)
+										// 数据类型
+										.variableValueEquals("eventType", "LC")
+										// 数据主键
+										.variableValueEquals("eventId", lc.getLcId().toString()).list();
+	
+								for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
+									Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
+									UI.getCurrent().addWindow(window);
+								}
+							}
 						});
 					}else if((elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT 
 							|| elementData.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
@@ -276,20 +300,34 @@ public class LCPanel extends CustomComponent {
 						horLayout.addComponent(queryBtn);
 						queryBtn.addStyleName("link erp-txt-blue");
 						queryBtn.addClickListener((e) -> {
-							List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
-									.createHistoricProcessInstanceQuery()
-									// 流程定义名称
-									.processDefinitionKey("LCAmendConfirm")
-									// 数据类型
-									.variableValueEquals("eventType", "LC")
-									// 数据主键
-									.variableValueEquals("eventId", lc.getLcId().toString()).list();
-
-							for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
-								Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
-								UI.getCurrent().addWindow(window);
+							
+							Contract contract = null;
+							
+							List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(elementData);
+							for (LcResourceMapping lcresource : LcResourceMappingList) {
+								if (contract == null && lcresource.getResource() != null && lcresource.getResource().getContract() != null)
+									contract = lcresource.getResource().getContract();
+									break;
 							}
-
+							
+							if(contract!=null) {
+								String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+										"LCAmendConfirm");
+								
+								List<HistoricProcessInstance> lcHistoricProcessInstances = historyService
+										.createHistoricProcessInstanceQuery()
+										// 流程定义名称
+										.processDefinitionKey(flowName)
+										// 数据类型
+										.variableValueEquals("eventType", "LC")
+										// 数据主键
+										.variableValueEquals("eventId", lc.getLcId().toString()).list();
+	
+								for (HistoricProcessInstance historicProcessInstance : lcHistoricProcessInstances) {
+									Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());
+									UI.getCurrent().addWindow(window);
+								}
+							}
 						});
 					}
 

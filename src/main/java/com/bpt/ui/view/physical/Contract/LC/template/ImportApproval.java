@@ -24,6 +24,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.service.ActivityControlService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
@@ -43,6 +44,9 @@ public class ImportApproval {
 	private HistoryService historyService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired
+	private ActivityControlService activityControlService;
+	
 	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
 		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
@@ -263,22 +267,18 @@ public class ImportApproval {
 		} else {
 			lcMain.put("${SubmitOperator}", "");
 		}
+		
+
+		String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+					"LCConfirm");
 
 		List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery()
 				// 流程定义名称
-				.processDefinitionKey("LCConfirm")
+				.processDefinitionKey(flowName)
 				// 数据类型
 				.variableValueEquals("eventType", "LC")
 				// 数据主键
 				.variableValueEquals("eventId", lc.getId().toString()).list();
-		
-		historicProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
-		// 流程定义名称
-		.processDefinitionKey("BPTLCConfirm")
-		// 数据类型
-		.variableValueEquals("eventType", "LC")
-		// 数据主键
-		.variableValueEquals("eventId", lc.getId().toString()).list());
 
 		for (HistoricProcessInstance hpi : historicProcessInstances) {
 			List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()

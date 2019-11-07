@@ -2160,9 +2160,69 @@ public class AddCommodityWindow extends Window {
 		
 		List<ResourceComponent> componentlist = resourceComponentService.findByContractresourceAndComponentValueStage(resourceItem, "Contract Value");
 		
-		if(componentlist.size() < 1){
+		if(componentlist.size() < 2){
 			resourceComponentService.initContractParament(resourceItem);
-		}
+		}else {
+			BigDecimal dmtValue = new BigDecimal("0");
+	        BigDecimal wmtValue = new BigDecimal("0");
+	        BigDecimal waterValue = new BigDecimal("0");
+	        
+	        String componentValueStage = "Contract Value";
+	        
+			 
+	        PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+	        PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+	        PriceIndex water = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
+	        
+	        CommodityTypicalValue waterTypeValue = commodityTypicalValueService.findByCommodityIdAndPriceComponent(resourceItem.getCommodityId(), water);
+	        
+	        if(waterTypeValue!=null) {
+	        	waterValue = new BigDecimal(waterTypeValue.getStandardValue());
+	        }
+	 
+	        ResourceComponent contractwmt =  resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentValueStage, WMT);
+	        ResourceComponent contractdmt =  resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentValueStage, DMT);
+	        
+	        if(contractwmt==null || contractdmt == null) {
+				resourceComponentService.initContractParament(resourceItem);
+	        }else if((resourceItem.getUint().getName().equals("DMT")&&contractdmt.getValue().compareTo(resourceItem.getQuantity()) !=0 )||
+	        		(resourceItem.getUint().getName().equals("WMT")&&contractwmt.getValue().compareTo(resourceItem.getQuantity()) !=0)) {
+	        	 
+		        // 根据unit确定输入的量是干吨还是湿吨量
+		        if (resourceItem.getUint().getName().equals("DMT")) {
+		            // 干吨
+		            dmtValue = resourceItem.getQuantity();
+		            // 反算湿吨
+		            wmtValue = dmtValue.multiply(new BigDecimal("100")).divide((new BigDecimal("100").subtract(waterValue)), 3,
+		                    RoundingMode.HALF_UP);
+		        } else {
+		            // 湿吨
+		            wmtValue = resourceItem.getQuantity();
+		            // 干吨
+		            dmtValue = wmtValue.multiply(new BigDecimal("100").subtract(waterValue)).divide(new BigDecimal("100"), 3,
+		                    RoundingMode.HALF_UP);
+		        }
+		        
+		        ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(
+		        		resourceItem.getContract(), ItemEnum.getInstance().CONTRACT_CREATE.getItem());
+
+		        contractdmt.setValue(dmtValue);
+		        contractdmt.setMaxValue(dmtValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+		                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+		        contractdmt.setMinValue(dmtValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+		                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+		        resourceComponentService.save(contractdmt);
+		 
+		        contractwmt.setValue(wmtValue);
+		        contractwmt.setMaxValue(wmtValue.multiply(new BigDecimal("100").add(resourceItem.getTolerancePlus()))
+		                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+		        contractwmt.setMinValue(wmtValue.multiply(new BigDecimal("100").subtract(resourceItem.getToleranceMinus()))
+		                        .divide(new BigDecimal("100"), 3, RoundingMode.HALF_UP));
+		        resourceComponentService.save(contractwmt);
+	        }
+	       
+	}
+
 
 		commitAfter();
 	}

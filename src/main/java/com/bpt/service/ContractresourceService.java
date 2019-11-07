@@ -769,7 +769,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(4852);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(6064);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -919,6 +919,7 @@ public class ContractresourceService {
 						priceForcast.setQpEventDate(mainQP.getEndDay());
 					} else {
 						Date qpEventDate = getQPQPEventDate(mainQP);
+						System.out.println("qpEventDate"+qpEventDate);
 						if (qpEventDate != null) {
 							priceForcast.setQpEventDate(qpEventDate);
 						} else {

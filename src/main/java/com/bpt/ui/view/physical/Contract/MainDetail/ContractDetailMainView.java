@@ -1008,12 +1008,12 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			
-			if ((CounterpartyRefValue ==null || CounterpartyRefValue.getValue() == null) && regardCounterpartyValue.getValue()!=null && (((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("力拓")
-					||((Company) regardCounterpartyValue.getValue()).getCompanyName().contains("BHP"))) {
+			if ((contract.getCounterpartyRef() == null) && (contract.getRegardCounterpartyId()!=null && 
+					(contract.getRegardCounterpartyId().getCompanyName().contains("力拓")||contract.getRegardCounterpartyId().getCompanyName().contains("BHP")))) {
 				NotificationUtil.error("Counterparty Ref Value can not be null when regards as 力拓 or BHP ");
 				return;
 			}
-
+			
 			// 判断资源是否有必填项未填
 			if (!checkResource(contract)) {
 				return;

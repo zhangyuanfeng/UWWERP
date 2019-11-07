@@ -198,6 +198,8 @@ public class AddLCWindow extends Window implements AddLC {
 	private ApplicationConfiguration appConfig;
 	@Autowired
 	private ActivityControlService activityControlService;
+	
+	private ApplicationConfiguration applicationConfiguration;
 
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh) {
 		super(); // Set window caption
@@ -227,7 +229,9 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-
+		
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
+		
 		appConfig = context.getBean(ApplicationConfiguration.class);
 
 		ftpService = context.getBean(FtpService.class);
@@ -1163,6 +1167,7 @@ public class AddLCWindow extends Window implements AddLC {
 			lcService.save(lc);
 			commitAfter();
 		});
+		
 		// 提交
 		submit.addClickListener(e -> {
 
@@ -1176,6 +1181,14 @@ public class AddLCWindow extends Window implements AddLC {
 			saveData();
 
 			if (lc.getImported().equals("Import")) {
+				
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+						.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+				
+				if(taskList.size()>0) {
+					commitAfter();
+				}
+				
 				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
 						"LCConfirm");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -1192,20 +1205,44 @@ public class AddLCWindow extends Window implements AddLC {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
 			} else {
-				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
-						"ELCConfirm");
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey(flowName).latestVersion().singleResult();
+				List<Company> companyList = new ArrayList<>();
+				for (String c : applicationConfiguration.getEquivalentIntLe()) {
+					companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
+				}			
 
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("contractOperator", contract.getOperationUserId().getUserid());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-
-				formService.submitStartFormData(processDefintition.getId(), variables);
+				if(companyList.contains(contract.getCounterpartyId())||
+						contract.getProfitCenter().getName().contains("Nickel Ore")||
+						contract.getProfitCenter().getName().contains("WuAiping")){
+					//RGL收证不用审批
+					// 团队出口LC不需要审批，直接由财务通知
+					Item approved = new Item();
+					approved.setId(eu.getId(LCStatus.Submit));
+					lc.setStatus(approved);
+					lc = lcService.save(lc);
+				}else {
+					
+					List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+							.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+					
+					if(taskList.size()>0) {
+						commitAfter();
+					}
+					
+					String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(),
+							"ELCConfirm");
+					ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey(flowName).latestVersion().singleResult();
+	
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+					variables.put("contractOperator", contract.getOperationUserId().getUserid());
+					variables.put("eventType", "LC");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(lc.getId()).toString());
+	
+					formService.submitStartFormData(processDefintition.getId(), variables);
+				}
 			}
 
 			commitAfter();
