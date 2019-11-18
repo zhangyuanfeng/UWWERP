@@ -15,7 +15,7 @@ LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
 LEFT JOIN (
 	SELECT
 		issue_date,
-		ladingbill.weight issue_weight,
+		SUM(ladingbill.weight) issue_weight,
 		bl_resource_mapping.resource_id
 	FROM
 		ladingbill

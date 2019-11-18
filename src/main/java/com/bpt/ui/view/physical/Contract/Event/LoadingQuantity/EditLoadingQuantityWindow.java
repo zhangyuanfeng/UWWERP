@@ -1080,7 +1080,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 								mapping.getContractResource(), bill, null, moisturePriceIndex, null);
 	
 				BigDecimal moisture = new BigDecimal("0");
-				if (moistureComponent != null)
+				if (moistureComponent != null && moistureComponent.getValue()!=null) 
 					moisture = moistureComponent.getValue();
 	
 				BigDecimal dmt = wmt.multiply(new BigDecimal("100").subtract(moisture)).divide(new BigDecimal(100), 3,

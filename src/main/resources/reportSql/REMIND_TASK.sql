@@ -104,7 +104,7 @@ LEFT JOIN (
 			)dpo ON dpo.resource_id = r.id
 			LEFT JOIN(
 					select contractresource_id,min(create_time) as event_date from resource_component 
-					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%')
+					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%') and component_id not in (4,8) and value is not null
 					GROUP BY contractresource_id
 			) dr ON dr.contractresource_id = r.id
 		WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7')		
@@ -134,7 +134,7 @@ LEFT JOIN (
 	SELECT 
 		iv.contract_id,
 		GROUP_CONCAT(DISTINCT iv.final_inv_status SEPARATOR ' / ') AS final_inv_warning,
-		GROUP_CONCAT(DISTINCT iv.inv_due_date SEPARATOR ' / ') AS final_inv_due_date
+		GROUP_CONCAT(DISTINCT DATE_FORMAT(iv.inv_due_date,'%Y-%m-%d') SEPARATOR ' / ') AS final_inv_due_date
 	FROM (
 		SELECT 
 			rd.contract_id,
@@ -169,12 +169,9 @@ LEFT JOIN (
 			FROM contractresource r
 			LEFT JOIN contract c ON c.id = r.contract_id
 			LEFT JOIN (
-				SELECT
-					contractresource_id,
-					DATE(MAX(update_date)) AS ciq_date
-				FROM resource_component_history
-				WHERE dd_id IS NOT NULL AND event_id IS NULL AND component_id = 2
-				GROUP BY contractresource_id
+					select contractresource_id,min(create_time) as ciq_date from resource_component 
+					WHERE (component_value_stage like '%|FTZ%' OR component_value_stage like '%|Disport%') and component_id not in (4,8) and value is not null
+					GROUP BY contractresource_id
 			)ci ON ci.contractresource_id = r.id
 			LEFT JOIN (
 				SELECT

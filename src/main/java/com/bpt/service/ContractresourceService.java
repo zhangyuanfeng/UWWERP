@@ -388,8 +388,16 @@ public class ContractresourceService {
 			contractCostService.deleteByBl(ladingbill);
 			billLadingService.delete(ladingbill);
 		}
+		
+		// Cancel所有发票
+		List<ContractInvoice> inviceList = contractInvoiceService.findByContractresouce(resourceItem);
+		for(ContractInvoice invoice:inviceList){
+			invoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Cancel.getItem());
+			contractInvoiceService.save(invoice);
+		}
 	
 		contractShipmentEventService.deleteByContractresource(resourceItem);
+		
 		contractCostService.deleteByContractresource(resourceItem);
 		
 		lcResourceService.deleteByResource(resourceItem);
@@ -1075,6 +1083,8 @@ public class ContractresourceService {
 		           
 		           List<ContractCost> costProList = this.contractcostRepository.findByContractresourceAndCostType(
 		  	              resource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem());
+		           
+		           boolean getPro = false;
 		  	        if (costProList.size() > 0){
 		  	        	BigDecimal totalPro = new BigDecimal(0);
 		  	            for (ContractCost procost : costProList) {
@@ -1083,10 +1093,14 @@ public class ContractresourceService {
 			  	               totalPro = totalPro.add(procost.getAmount());
 					           priceForcast.setProUnitPrice(proValue);
 					           priceForcast.setPricecenterPro(proValue);
+					           
+					           getPro = true;
 		  	            	}
 		  	            }
 				        priceForcast.setProPrice(totalPro);
-		  	        }else {
+		  	        }
+		  	        
+		  	        if(!getPro) {
 		  	        	proValue = countPrice(resource, period, ItemConstants.ITEM_PROVISIONAL_PRICE);
 				        priceForcast.setProPrice(proValue.multiply(DMTamount).setScale(2, 4));
 				        priceForcast.setPricecenterPro(proValue);

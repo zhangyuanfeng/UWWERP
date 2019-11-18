@@ -2544,7 +2544,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		Item type = (Item) contractTypeValue.getValue();
-		if (type.getName().startsWith("LTC")) {
+		if (type!=null && type.getName().startsWith("LTC")) {
 			if (longTermContractValue.getValue() == null) {
 				NotificationUtil.error("Long Term Contract can not be null");
 				return false;
@@ -2571,7 +2571,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		//
-		if ((paymentDueDatePre.getValue().equals("DD") && paymentDueDateDte.getValue() == null)
+		if (paymentDueDatePre.getValue()==null || (paymentDueDatePre.getValue().equals("DD") && paymentDueDateDte.getValue() == null)
 				|| (!paymentDueDatePre.getValue().equals("DD") && paymentDueDateTxt.getValue().equals(""))) {
 			NotificationUtil.error(paymentDueDate.getValue() + " can not be null.");
 			return false;

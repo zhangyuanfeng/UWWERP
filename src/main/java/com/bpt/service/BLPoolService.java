@@ -52,6 +52,10 @@ public class BLPoolService {
 		bLPoolRepository.delete(bLPool);
 	}
 
+	public void deleteByLadingbill(Ladingbill bl) {
+		bLPoolRepository.deleteByLadingbill(bl);
+	}
+	
 	public void deleteById(Integer id) {
 		bLPoolRepository.delete(id);
 	}

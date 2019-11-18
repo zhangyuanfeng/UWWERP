@@ -1,10 +1,12 @@
-select profit_center,contract_id,resource_ref,role,ship,company_name,company_name_cn,cn_name,description,issue_date,weight,price_short_form,qp_start_time,qp_end_time,Outstanding from
-(select ct.team_name as profit_center,c.contract_id,case when ccr.resource_ref is not null then  ccr.resource_ref  else cr.resource_ref end resource_ref,
+select id,profit_center,contract_id,resource_ref,role,ship,company_name,company_name_cn,cn_name,description,issue_date,weight,price_short_form,qp_start_time,qp_end_time,Outstanding,
+payAmount,comments
+ from
+(select cr.id,ct.team_name as profit_center,c.contract_id,case when ccr.resource_ref is not null then  ccr.resource_ref  else cr.resource_ref end resource_ref,
 case when c.role_id = 1 then 'Buy' else 'Sell' end role, cr.ship ,cp.company_name,rcp.company_name_cn, com.cn_name, com.description,
 bls.issue_date,IFNULL(bls.issue_weight,cr.quantity) weight,
 cr.price_short_form,crf.qp_start_time,crf.qp_end_time,
-CASE WHEN pa.amount is not null then pa.amount - pa.pamount else 
-CASE WHEN fa.amount is not null then fa.amount - fa.pamount else
+CASE WHEN pa.amount is not null then pa.amount - IFNULL(pa.pamount,0) else 
+CASE WHEN fa.amount is not null then fa.amount - IFNULL(fa.pamount,0) else
 ROUND((
 	(
 		CASE
@@ -20,9 +22,10 @@ ROUND((
 	) * (
 		IFNULL(bls.issue_weight,cr.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)
 	)
-),2)*(case when c.role_id = 1 then -1 else 1 end ) end end AS 'Outstanding'
+),2)*(case when c.role_id = 1 then -1 else 1 end ) end end AS 'Outstanding', CASE WHEN pa.pamount is not null then pa.pamount else fa.pamount end payAmount,rc.key_comment comments
 from contractresource cr 
 LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
+LEFT JOIN report_comment rc on rc.report_name = 'Resource Balance Report' AND rc.key_name = cr.id 
 LEFT JOIN contract c on c.id = cr.contract_id
 LEFT JOIN company cp on cp.id = c.counterparty_id
 LEFT JOIN company rcp on rcp.id = c.regard_counterparty_id
@@ -66,7 +69,7 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		issue_date,
-		ladingbill.weight issue_weight,
+		SUM(ladingbill.weight) issue_weight,
 		bl_resource_mapping.resource_id
 	FROM
 		ladingbill
@@ -107,6 +110,7 @@ WHERE cp.payment_status in (38,246)
 group by ci.id
 ) cp on cp.id = cc.id
 WHERE
-ci.invoice_type_id = 155 AND ci.invoice_status_id IN (63, 64, 152, 153) ) fa on fa.contractresource_id = cr.id 
+ci.invoice_type_id = 156 AND ci.invoice_status_id IN (63, 64, 152, 153) ) fa on fa.contractresource_id = cr.id 
 where c.status_id in (1,2,3,4,5,6,14,15,17,18) and crf.qp_start_time >= STR_TO_DATE('20190801','%Y%m%d') 
-and c.profit_center_id not in (27,39)) resource where resource.Outstanding != 0
+and c.profit_center_id not in (27,39) and c.counterparty_id not in (2,409,2332,2202,2257)
+) resource where Outstanding != 0 or Outstanding is null

@@ -609,7 +609,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			// company.setCompanyTypeId(item.getId().intValue());
 
 			company.setCompanyName(companyName.getValue());
-			if(companyNameCn!=null) {
+			if(companyNameCn!=null && companyNameCn.getValue().length()>1 ) {
 				company.setCompanyNameCn(companyNameCn.getValue());
 			}else {
 				company.setCompanyNameCn(companyName.getValue());

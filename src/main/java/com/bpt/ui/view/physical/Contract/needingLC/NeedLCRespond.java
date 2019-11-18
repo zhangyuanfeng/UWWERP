@@ -20,6 +20,8 @@ public class NeedLCRespond {
 	
 	private Date requestDate;
 	
+	private Date updateDate;
+	
 	private String lcStatus;
 	
 	private String picName;
@@ -31,6 +33,8 @@ public class NeedLCRespond {
 	private String checkerCmmt;
 	
 	private BigDecimal requestPrice;
+	
+	private BigDecimal estLCAmount;
 
 	public String getContractRef() {
 		return contractRef;
@@ -86,6 +90,24 @@ public class NeedLCRespond {
 
 	public void setRequestDate(Date requestDate) {
 		this.requestDate = requestDate;
+	}
+
+	
+	
+	public BigDecimal getEstLCAmount() {
+		return estLCAmount;
+	}
+
+	public void setEstLCAmount(BigDecimal estLCAmount) {
+		this.estLCAmount = estLCAmount;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
 	}
 
 	public String getLcStatus() {

@@ -17,8 +17,9 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
-
+import com.bpt.entity.ReportComment;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ReportCommentService;
 import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -30,6 +31,7 @@ import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRespond;
 import com.bpt.ui.view.report.Resource.Search.ResourceRequestWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -47,6 +49,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TextField;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
@@ -70,6 +73,8 @@ public class ResourceBalanceView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private ReportCommentService reportCommentService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 
@@ -180,6 +185,7 @@ public class ResourceBalanceView extends CustomComponent implements BaseView {
 
 		filterTable.setFilterBarVisible(true);
 	
+		tabsMap.put("id", Integer.class.getName());
 		tabsMap.put("profit_center", String.class.getName());
 		tabsMap.put("contract_id", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
@@ -195,6 +201,8 @@ public class ResourceBalanceView extends CustomComponent implements BaseView {
 		tabsMap.put("qp_start_time", Date.class.getName());
 		tabsMap.put("qp_end_time", Date.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
+		tabsMap.put("payAmount", BigDecimal.class.getName());
+		tabsMap.put("comments", String.class.getName());
 
 		headerEndatas.put("profit_center", "团队");
 		headerEndatas.put("contract_id", "合同号");
@@ -211,7 +219,43 @@ public class ResourceBalanceView extends CustomComponent implements BaseView {
 		headerEndatas.put("qp_start_time", "QP Start");
 		headerEndatas.put("qp_end_time", "QP End");
 		headerEndatas.put("Outstanding", "预估应收款");
-
+		headerEndatas.put("payAmount", "已收款");
+		headerEndatas.put("comments", "备注");
+		
+		filterTable.addGeneratedColumn("comments", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Item obj = (Item) source.getItem(itemId);
+				String key_comment = (String) obj.getItemProperty("comments").getValue();
+				if(key_comment == null){
+					key_comment = "";
+				}
+				
+				TextField button = new TextField();
+				button.setValue(key_comment);
+				button.addValueChangeListener(e -> {
+					String reportName = "Resource Balance Report";
+					String resourceId = ((Integer) obj.getItemProperty("id").getValue()).toString();
+					
+					ReportComment reportComment = new ReportComment();
+					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, resourceId);
+					if(reportComments.size()>0){
+						reportComment = reportComments.get(0);
+					}
+					if(reportComment.getId() ==null){
+						reportComment = new ReportComment(); 
+						reportComment.setKeyName(resourceId);
+						reportComment.setReportName(reportName);
+					}
+					reportComment.setKeyComment(button.getValue());
+					reportComment.setKeyDate(new Date());
+					reportCommentService.save(reportComment);
+					obj.getItemProperty("comments").setValue(button.getValue());
+					NotificationUtil.success("Report Comment Update Success.");
+				});
+				return button;
+			}
+		});
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

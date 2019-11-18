@@ -2,7 +2,8 @@ select ct.team_name as profit_center,case when ccr.resource_ref is not null then
 case when c.role_id = 1 then 'Buy' else 'Sell' end role, cr.ship ,cp.company_name,rcp.company_name_cn, com.cn_name, com.description,
 cr.price_short_form,crf.qp_event_date,crf.qp_start_time,crf.qp_end_time,
 case when crf.qp_event_date is null then 'NO' ELSE
-case when crf.qp_event_date <= NOW() then 'NO' else 'YES' end END est
+case when crf.qp_event_date <= NOW() then 'NO' else 'YES' end END est,bls.issue_date,IFNULL(bls.issue_weight,cr.quantity) weight,shipevent.eventTime nor,
+DATE_FORMAT(crf.qp_start_time, '%Y-%m') qpMonth
 from contractresource cr 
 LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
 LEFT JOIN contract c on c.id = cr.contract_id
@@ -11,4 +12,42 @@ LEFT JOIN company rcp on rcp.id = c.regard_counterparty_id
 LEFT JOIN commodity com on com.id = cr.commodity_id
 LEFT JOIN company_team ct on ct.id = c.profit_center_id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id 
+LEFT JOIN (
+	SELECT
+		issue_date,
+		ladingbill.weight issue_weight,
+		bl_resource_mapping.resource_id
+	FROM
+		ladingbill
+	INNER JOIN bl_resource_mapping ON bl_resource_mapping.bl_id = ladingbill.id
+	GROUP BY
+		bl_resource_mapping.resource_id
+	ORDER BY
+		ladingbill.issue_date
+) bls ON bls.resource_id = cr.id
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		max(item.description) AS eventName,
+		max(event_time) AS eventTime
+	FROM
+		contract_shipment_event
+	LEFT JOIN (
+		SELECT
+			contractresource_id,
+			max(event_time) AS eventTime
+		FROM
+			contract_shipment_event
+		WHERE
+			event_id = 224
+		GROUP BY
+			contractresource_id
+	) t ON t.contractresource_id = contract_shipment_event.contractresource_id
+	LEFT JOIN item ON item.id = contract_shipment_event.subevent_type
+	WHERE
+		contract_shipment_event.event_time = t.eventTime
+	AND contract_shipment_event.event_id = 224
+	GROUP BY
+		t.contractresource_id
+) shipevent ON cr.id = shipevent.contractresource_id
 where c.status_id in (1,2,3,4,5,6,7,14,15,17,18)
