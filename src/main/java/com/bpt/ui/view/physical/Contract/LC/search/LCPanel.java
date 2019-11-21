@@ -423,15 +423,6 @@ public class LCPanel extends CustomComponent {
 
 		table.setColumnHeader("lcNo", StringConstants.LC_No);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
-		// if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-		// table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
-		// table.setColumnHeader("counterCompanyCode",
-		// StringConstants.COUNTER_PARTY);
-		// } else {
-		// table.setColumnHeader("counterCompanyCode",
-		// StringConstants.Beneficiary);
-		// table.setColumnHeader("beneficiary", StringConstants.COUNTER_PARTY);
-		// }
 		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
 		table.setColumnHeader("applicant", StringConstants.Applicant);
 		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
@@ -443,10 +434,10 @@ public class LCPanel extends CustomComponent {
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setColumnHeader("bl_weight", "Blwmt");
 			table.setColumnHeader("payment_amount", "Total settled value under LC");
-			table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
-		}else{
-			table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
 		}
+		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
+		
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
 		table.setColumnHeader("dueDate", StringConstants.Due_Date);
 		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
@@ -462,12 +453,12 @@ public class LCPanel extends CustomComponent {
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate", "contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
-					"price", "quantity", "amount", "bl_weight", "payment_amount", "issuingBank", "expiryDate", "dueDate", "documentsPresentationDate",
+					"price", "quantity", "amount", "bl_weight", "payment_amount", "issuingBank","advisingBank",  "expiryDate", "dueDate", "documentsPresentationDate",
 					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
 		} else {
 			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef", "vesselMovement", "latestLCIssueDate",
 					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
-					"price", "quantity", "amount", "advisingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
+					"price", "quantity", "amount","issuingBank",  "advisingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
 					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
 		}
 

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Item;
 import com.bpt.repository.CommodityRepository;
+import com.bpt.repositorySHARE.CommodityShareRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 
@@ -26,6 +27,9 @@ public class CommodityService {
 
 	@Autowired
 	private CommodityRepository commodityRepository;
+	
+	@Autowired
+	private CommodityShareRepository commodityShareRepository;
 	
 	private Logger logger = LoggerFactory.getLogger(CommodityService.class);
 
@@ -60,10 +64,16 @@ public class CommodityService {
 	}
 
 	public Commodity save(Commodity contract) {
+		
+		commodityShareRepository.save(contract);
+		
 		return commodityRepository.save(contract);
 	}
 
 	public void delete(Commodity contract) {
+		
+		commodityShareRepository.delete(contract);
+		
 		commodityRepository.delete(contract);
 	}
 

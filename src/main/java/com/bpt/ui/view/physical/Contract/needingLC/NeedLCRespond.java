@@ -14,6 +14,8 @@ public class NeedLCRespond {
 	//船名
 	private String vessel;
 	
+	private String laycan;
+	
 	private String beneficiary;
 	
 	private String latestDate;
@@ -94,6 +96,14 @@ public class NeedLCRespond {
 
 	
 	
+	public String getLaycan() {
+		return laycan;
+	}
+
+	public void setLaycan(String laycan) {
+		this.laycan = laycan;
+	}
+
 	public BigDecimal getEstLCAmount() {
 		return estLCAmount;
 	}

@@ -162,6 +162,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("contractStatus", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("vessel", StringConstants.NAMEA_OF_VESSEL);
+		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("beneficiary", StringConstants.LC_BENEFICIARY);
 		filterTable.setColumnHeader("latestDate", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
@@ -169,9 +170,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("updateDate", StringConstants.Update_Date);
 		filterTable.setColumnHeader("requestPrice", "Request Price");
 		filterTable.setColumnHeader("estLCAmount", "Est LC Amount");
-		filterTable.setColumnHeader("picName", "PIC Name");
 		filterTable.setColumnHeader("contractCmmt", "Contract Team Cmmt");
-		filterTable.setColumnHeader("picCmmt", "PIC Cmmt");
 		filterTable.setColumnHeader("checkerCmmt","Checker Cmmt");
 
 
@@ -199,7 +198,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 					NeedLCRespond contractRespond = (NeedLCRespond) itemId;
 					String lastLC = contractRespond.getLatestDate();
 					
-					if(lastLC!=null && !lastLC.equalsIgnoreCase("Event Not Happen")) {
+					if(lastLC!=null && !lastLC.equalsIgnoreCase("Event Not Happen")&&lastLC.length()==10) {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 						try {
 							Date lastDate = format.parse(lastLC);
@@ -258,37 +257,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("picCmmt", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NeedLCRespond contractRespond = (NeedLCRespond) itemId;
-				String key_comment = contractRespond.getPicCmmt();
-				String key_Name = "pic"+contractRespond.getContractResourceRef();
-				TextField button = new TextField();
-				if(key_comment!=null)
-					button.setValue(key_comment);
-				button.addValueChangeListener(e -> {
-					String reportName = "LC Need";
-					ReportComment reportComment = new ReportComment();
-					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, key_Name);
-					if(reportComments.size()>0){
-						reportComment = reportComments.get(0);
-					}
-					if(reportComment.getId() ==null){
-						reportComment = new ReportComment(); 
-						reportComment.setKeyName(key_Name);
-						reportComment.setReportName(reportName);
-					}
-					reportComment.setKeyComment(button.getValue());
-					reportComment.setKeyDate(new Date());
-					reportCommentService.save(reportComment);
-					NotificationUtil.success("PIC Comment Update Success.");
-					contractRespond.setPicCmmt(button.getValue());
-				});
-				return button;
-			}
-		});
-		
 		filterTable.addGeneratedColumn("checkerCmmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -320,7 +288,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 		filterTable.setVisibleColumns("contractRef", "contractStatus", "contractResourceRef", 
-				"vessel", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount", "picName", "contractCmmt", "picCmmt", "checkerCmmt");
+				"vessel", "laycan", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount","contractCmmt", "checkerCmmt");
 		return filterTable;
 	}
 

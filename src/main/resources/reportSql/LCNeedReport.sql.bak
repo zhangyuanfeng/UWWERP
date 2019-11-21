@@ -3,7 +3,7 @@ cr.ship vessel, case when lcs.company_name is not null then lcs.company_name els
 lcr.request_date requestDate,lcr.update_date updateDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
 case when lcr.latest_issue_date is not null then DATE_FORMAT(lcr.latest_issue_date,'%Y-%m-%d') else
 case when crf.lc_due_date is not null then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') else 
-case when c.payment_due_date is not null then 'Event Not Happen' else '' end end end latestDate,
+case when c.payment_due_date is not null then 'Event Not Happen' else '' end end end latestDate, crf.pro_price estLCAmount,
 case when u.userid is not null then u.userid ELSE
 case when com.description in ('力拓澳洲','FMG澳洲','BHP澳洲','锰矿') then 'huyong' else 'claudettechong' end end picName, rc_pic.key_comment picCmmt, rc_ctr.key_comment contractCmmt , rc_check.key_comment checkerCmmt
 from contractresource cr
