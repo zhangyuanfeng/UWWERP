@@ -2,7 +2,7 @@ SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractresource.resource_ref,
-	shipcse.ship_name,
+	contractresource.ship 'ship_name',
 	contractall.company_code AS 'Regard_As',
 	bls.issue_weight AS 'BL_Weight',
 bls.issue_date AS 'BL_DATE',
@@ -23,7 +23,7 @@ crf.qp_end_time AS 'BuyQPEnd',
 crf.final_unit_price AS 'Buy_Price_Final', 
 sell.Sell_To,
 sell.Sell_Price,
-IFNULL(sell.Sell_Weight,0) Sell_Weight,
+sell.Sell_Weight Sell_Weight,
 CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`
@@ -48,20 +48,6 @@ LEFT JOIN (
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractall.id = contractresource.contract_id 
-LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contractresource_id
-			),
-			ship.`name` AS 'ship_name'
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		WHERE
-			contract_shipment_event.event_id = 170
-		ORDER BY
-			contract_shipment_event.contractresource_id
-) AS shipcse ON contractresource.id = shipcse.contractresource_id/*提单*/
 LEFT JOIN (
 	SELECT
 		SUM(weight) AS issue_weight,

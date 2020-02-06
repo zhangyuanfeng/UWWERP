@@ -1,6 +1,7 @@
 package com.bpt.ui.view.finance.creditusage;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 public class CreditUsageResponse {
 
@@ -18,6 +19,8 @@ public class CreditUsageResponse {
 	private BigDecimal utilizedAmount;
 
 	private BigDecimal remainingAmout;
+	
+	private Date lcExpriedDate;
 	
 	public String getAccountNo() {
 		return accountNo;
@@ -61,5 +64,12 @@ public class CreditUsageResponse {
 	public void setRemainingAmout(BigDecimal remainingAmout) {
 		this.remainingAmout = remainingAmout;
 	}
+	public Date getLcExpriedDate() {
+		return lcExpriedDate;
+	}
+	public void setLcExpriedDate(Date lcExpriedDate) {
+		this.lcExpriedDate = lcExpriedDate;
+	}
+	
 	
 }

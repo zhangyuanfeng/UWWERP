@@ -152,10 +152,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
-		PaymentTerms.setVisible(false);
 		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
-		PaymentTermsValue.setVisible(false);
 		PaymentTermsValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);

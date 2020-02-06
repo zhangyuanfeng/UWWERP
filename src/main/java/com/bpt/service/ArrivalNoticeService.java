@@ -17,6 +17,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.repository.ArrivalNoticeRepository;
@@ -56,6 +57,10 @@ public class ArrivalNoticeService {
 
 	public List<ArrivalNotice> findAll() {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
+	}
+	
+	public List<ArrivalNotice> findByLC(Letterofcredit lc) {
+		return arrivalNoticeRepository.findByLcid(lc.getId());
 	}
 
 	// �������Repository�е�ͬ������������ֵ����ȷ��һǧ��Ϊʲô

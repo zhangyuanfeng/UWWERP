@@ -5,7 +5,7 @@ else 'Export' end AS 'Role',
 case when c.role_id = 1 then cr.resource_ref
 else crc.resource_ref end AS 'ResourceRef',
 cm.company_name AS 'Counterparty',
-c.contract_date AS 'ContractDate',
+c.signed_date AS 'ContractDate',
 shipcse.ship_name AS 'VesselName',
 pa_inv.update_time AS 'PA_INV_TIME',
 pa_inv.payment_date AS 'PA_PAY_TIME',

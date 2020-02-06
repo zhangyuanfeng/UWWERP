@@ -287,7 +287,7 @@ public class ResourceRequestWindow extends Window {
 		List<Company> companyRegardsAsList = companyService
 				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CN.getId());
 		regarsAsValueContainer = new BeanItemContainer<Company>(Company.class);
-		regarsAsValueContainer.addAll(companyList);
+		regarsAsValueContainer.addAll(companyRegardsAsList);
 		regarsAsValue.setContainerDataSource(regarsAsValueContainer);
 		regarsAsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		regarsAsValue.setItemCaptionPropertyId("companyCode");

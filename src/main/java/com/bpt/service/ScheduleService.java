@@ -354,6 +354,8 @@ public class ScheduleService {
 	// 合同状态更新- 从Delivered 到 Close
 	@Scheduled(cron = "0 0 6,12 * * ?")
 	public void closeContractSchedule() {
+		contractService.signedContract();
+		
 		contractService.deliverdContract();
 		
 		contractService.closeContract();

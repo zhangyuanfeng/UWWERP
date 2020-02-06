@@ -2,9 +2,11 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 
@@ -26,4 +28,13 @@ public interface LetterofcreditRepository extends CrudRepository<Letterofcredit,
 	public List<Letterofcredit> findByStatus(Item status);
 	
 	public Letterofcredit findByLcReference(String lcReference);
+	
+	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and actual_lc_expiry_date > DATE_ADD(NOW(), INTERVAL -30 DAY) and imported = 'Import' and issue_bank_id = ?1", nativeQuery = true)
+	public List<Letterofcredit> findActiveLCByIssueBank(Integer bankid);
+	
+	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and actual_lc_expiry_date > DATE_ADD(NOW(), INTERVAL -30 DAY) and imported = 'Import' and issue_bank_id = ?1 and lc_type_id = ?2 ", nativeQuery = true)
+	public List<Letterofcredit> findActiveLCByIssueBankAndLCType(Integer bankid,Integer lcTypeid);
+	
+	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank);
+	
 }

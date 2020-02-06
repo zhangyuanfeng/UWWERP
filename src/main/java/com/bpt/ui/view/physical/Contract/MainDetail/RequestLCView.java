@@ -262,10 +262,10 @@ public class RequestLCView extends Window {
 			
 			TextField priceField = new TextField(resource.getResourceRef());
 			
-			ContractResourcePriceForcast priceForcast = contractresourcePriceForecastService.findByContractresource(resource);
-			if(priceForcast!=null&&priceForcast.getPricecenterPro()!=null){
-				priceField.setValue(priceForcast.getPricecenterPro().toString());
-			}
+
+			priceField.setValue(contractresourceService.getLCEstPrice(resource).toString());
+			
+			
 			priceField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,8})?$",
 					"The Quantity is a BigDecimal and has 1-8 decimal places."));
 			priceSet.put(resource.getResourceRef(), priceField);

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.needingLC;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -17,14 +18,19 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ReportComment;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ReportCommentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -83,6 +89,12 @@ public class NeedingLCContractView extends ExtendedBaseView {
 	private BeanItemContainer<NeedLCRespond> container;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private PriceIndexService priceIndexService;
 	@Autowired
 	private ReportCommentService reportCommentService;
 	@Autowired

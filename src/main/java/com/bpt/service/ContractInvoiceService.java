@@ -252,6 +252,10 @@ public class ContractInvoiceService {
 				invoiceType = "FA";
 			} else if (typeId == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
 				invoiceType = "CI";
+			}else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_PRO.getId()) {
+				invoiceType = "FP";
+			}else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_FINAL.getId()) {
+				invoiceType = "FF";
 			}
 		}
 

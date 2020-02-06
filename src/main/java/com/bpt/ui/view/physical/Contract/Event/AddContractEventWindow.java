@@ -691,7 +691,7 @@ public class AddContractEventWindow extends Window {
 
 				if (resourceValue.getValue() == null) {
 					// 将合同所有的资源都添加进去
-					contractresources.addAll(resourceValueContainer.getItemIds());
+					contractresources.addAll(contractresourceService.findByContract(contract));
 				} else {
 					// 只添加选择的资源
 					contractresources.add((Contractresource) resourceValue.getValue());
@@ -710,11 +710,6 @@ public class AddContractEventWindow extends Window {
 							submit.setEnabled(true);
 							return;
 						}
-//							// ERP-229
-//							if (vesselMovementCard != null && !vesselMovementCard.checkSubmit()) {
-//								submit.setEnabled(true);
-//								return;
-//							}
 					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS
 							.getId()) {
 						List<ContractShipmentEvent> actualList = contractShipmentEventService
@@ -809,9 +804,10 @@ public class AddContractEventWindow extends Window {
 							&& dischargePortNorCard != null) {
 						// ERP-236
 						ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-
+						
 						contractShipmentEvent.setContract(contract);
 						contractShipmentEvent.setContractresource(contractresource);
+						contractShipmentEvent.setEventId(eventType);
 
 						contractShipmentEvent.setCreateBy(getCurrentUser());
 

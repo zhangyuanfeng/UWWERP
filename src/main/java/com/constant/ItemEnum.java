@@ -114,6 +114,8 @@ public class ItemEnum {
 	public Content INV_TYPE_DEBIT_NOTE = new Content("Debit Note", "Invoice Type");
 	public Content INV_TYPE_CREDIT_NOTE = new Content("Credit Note", "Invoice Type");
 	public Content INV_TYPE_FREIGHT_ADJUSTMENT = new Content("Freight Adjustment", "Invoice Type");
+	public Content INV_TYPE_FREIGHT_PRO = new Content("Freight Prov Inv", "Invoice Type");
+	public Content INV_TYPE_FREIGHT_FINAL = new Content("Freight Final Inv", "Invoice Type");
 	public Content INV_TYPE_COMMERCIAL_INVOICE = new Content("Commercial Invoice", "Invoice Type");
 	public Content INV_TYPE_DEMURRAGE = new Content("Demurrage", "Invoice Type");
 	public Content INV_TYPE_DESPATCH = new Content("Despatch", "Invoice Type");
@@ -169,6 +171,23 @@ public class ItemEnum {
 	public Content LC_BANK_Amend = new Content("Amend", "L/C Status");
 	public Content LC_BANK_AmendRejected = new Content("AmendRejected", "L/C Status");
 	public Content LC_BANK_EXPIRED = new Content("Expired", "L/C Status");
+	public Content LC_BANK_COMPLETED = new Content("Completed", "L/C Status");
+	
+	// L/C SettelementTimes
+	public Content LC_SETTIME_PRO = new Content("provisional", "Settlement Times");
+	public Content LC_SETTIME_PROPA = new Content("provisional+adjustment", "Settlement Times");
+	public Content LC_SETTIME_PROFA = new Content("provisional+final", "Settlement Times");
+	public Content LC_SETTIME_PROPAFA = new Content("provisional+adjustment+final", "Settlement Times");
+	public Content LC_SETTIME_FA = new Content("final", "Settlement Times");
+	
+	//L/C Credit Type
+	public Content LC_CREDITTYPE_FTB = new Content("FTB","Bank Credit Type");
+	public Content LC_CREDITTYPE_BTB = new Content("BTB","Bank Credit Type");
+	public Content LC_CREDITTYPE_DA = new Content("DA","Bank Credit Type");
+	public Content LC_CREDITTYPE_DP = new Content("DP","Bank Credit Type");
+	public Content LC_CREDITTYPE_TR = new Content("TR","Bank Credit Type");
+	public Content LC_CREDITTYPE_WC = new Content("Working Capitcal","Bank Credit Type");
+	public Content LC_CREDITTYPE_US = new Content("Unsold","Bank Credit Type");
 	
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");

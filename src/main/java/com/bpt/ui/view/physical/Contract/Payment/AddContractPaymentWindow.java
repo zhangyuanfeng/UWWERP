@@ -1440,8 +1440,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		lcValueContainer.removeAllItems();
 		lcValueContainer.addAll(lcValueList);
 
-		LCValue.select(contractPayment.getLc());
-
+		if(contractPayment.getLc()!=null) {
+			LCValue.select(contractPayment.getLc());
+		}else{
+			if (contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT) {
+				if (lcValueList.size() > 0)
+					LCValue.select(lcValueList.get(0));
+			}
+		}
+		
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			if (paymentDetail.getContractInvoice() == null)

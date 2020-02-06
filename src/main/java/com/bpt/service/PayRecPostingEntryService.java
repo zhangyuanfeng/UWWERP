@@ -131,7 +131,7 @@ public class PayRecPostingEntryService {
 				
 				if(postList.size()>0){
 					SimpleDateFormat sdf = new SimpleDateFormat("ddMM");
-					String ddMM = sdf.format(cp.getCreateTime());
+					String ddMM = sdf.format(cp.getUpdateTime());
 					data.setPayRecNo(data.getPayRecNo()+ddMM);
 				}
 				

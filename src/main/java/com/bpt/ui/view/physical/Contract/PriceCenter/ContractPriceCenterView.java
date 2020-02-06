@@ -1753,14 +1753,14 @@ public class ContractPriceCenterView extends CustomComponent {
 								ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
 										(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
 								if (blDD != null) {
-									quantity = quantity.add(unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+									quantity = quantity.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 								} else {
-									quantity = quantity.add(unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+									quantity = quantity.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 								}
 							} else if (resourceComponent != null && resourceComponent.getBl() != null) {
 								ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
 										(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
-								quantity = quantity.add(unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+								quantity = quantity.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 							} else {
 								ResourceComponent resourceContractComponent = resourceComponentService
 										.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
@@ -1912,9 +1912,9 @@ public class ContractPriceCenterView extends CustomComponent {
 							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
 									(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
 							if (blDD != null) {
-								amount = amount.add(unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+								amount = amount.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 							} else {
-								amount = amount.add(unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+								amount = amount.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 							}
 						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
 							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
@@ -2057,9 +2057,9 @@ public class ContractPriceCenterView extends CustomComponent {
 							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
 									(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
 							if (blDD != null) {
-								amount = amount.add(unitComponent.getValue().multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+								amount = amount.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 							} else {
-								amount = amount.add(unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
+								amount = amount.add((new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP));
 							}
 						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
 							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent

@@ -178,7 +178,12 @@ public class FinIntegrationUtil {
 		case "Freight" :
 			appendix = "105";
 			break;	
-		
+		case "Freight Prov Inv" :
+			appendix = "105";
+			break;	
+		case "Freight Final Inv" :
+			appendix = "105";
+			break;
 		default :
 				throw new FinIntegrationInvTypeNotDefinedException();
 		}
@@ -227,6 +232,7 @@ public class FinIntegrationUtil {
 		case "Final Invoice":
 			appendixB = "Final Inv";
 			break;
+			
 		default :
 				//throw new FinIntegrationInvTypeNotDefinedException();
 			appendixB = invType;
@@ -411,7 +417,12 @@ public class FinIntegrationUtil {
 		case "Freight" :
 			ret = 2;
 			break;	
-		
+		case "Freight Prov Inv" :
+			ret = 2;
+			break;	
+		case "Freight Final Inv" :
+			ret = 2;
+			break;	
 		default :
 				throw new FinIntegrationInvTypeNotDefinedException();
 		}

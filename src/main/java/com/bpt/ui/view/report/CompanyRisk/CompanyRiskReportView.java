@@ -92,6 +92,8 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
@@ -212,11 +214,10 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					CompanyRiskResponse item = (CompanyRiskResponse) event.getItemId();
-					String resourceId = item.getResourceRef();
-					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
+					Contract contract = contractService.findById(item.getContractId());
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractresouce.getContract());
+					view.initData(contract);
 				}
 
 			}

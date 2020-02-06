@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -22,6 +23,18 @@ public class TrustReceiptService {
 		return trustReceiptRepository.findAll();
 	}
 
+	public List<TrustReceipt> findByStatusANDLetterOfCreditIssueBank(Item status,Company bank) {
+		return trustReceiptRepository.findByStatusAndLetterOfCreditIssueBank(status,bank);
+	}
+	
+	public List<TrustReceipt> findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditIssueLcType(Item status,Company bank,Item lcType){
+		return trustReceiptRepository.findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcType(status, bank, lcType);
+	}
+	
+	public List<TrustReceipt> findByStatusAndLetterOfCreditAndBankAccountBank(Item status,Letterofcredit lc,Company bank){
+		return trustReceiptRepository.findByStatusAndLetterOfCreditAndBankAccountBank(status, lc, bank);
+	}
+	
 	public List<TrustReceipt> findByStatus(Item status) {
 		return trustReceiptRepository.findByStatus(status);
 	}

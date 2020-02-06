@@ -461,44 +461,10 @@ public class PaymentContact {
         List<HistoricProcessInstance> historicProcessInstances;
         historicProcessInstances = historyService
                 .createHistoricProcessInstanceQuery()
-                // 流程定义名称
-                .processDefinitionKey("PaymentConfirm")
                 // 数据类型
                 .variableValueEquals("eventType", "Payment")
                 // 数据主键
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        if (ObjectUtils.isEmpty(historicProcessInstances)) {
-            historicProcessInstances = historyService
-                    .createHistoricProcessInstanceQuery()
-                    // 流程定义名称
-                    .processDefinitionKey("TTPaymentConfirm")
-                    // 数据类型
-                    .variableValueEquals("eventType", "Payment")
-                    // 数据主键
-                    .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        }
-        if (ObjectUtils.isEmpty(historicProcessInstances)) {
-            historicProcessInstances = historyService
-                    .createHistoricProcessInstanceQuery()
-                    // 流程定义名称
-                    .processDefinitionKey("BPTPaymentConfirm")
-                    // 数据类型
-                    .variableValueEquals("eventType", "Payment")
-                    // 数据主键
-                    .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        }
-        
-        if (ObjectUtils.isEmpty(historicProcessInstances)) {
-            historicProcessInstances = historyService
-                    .createHistoricProcessInstanceQuery()
-                    // 流程定义名称
-                    .processDefinitionKey("SCPaymentConfirm")
-                    // 数据类型
-                    .variableValueEquals("eventType", "Payment")
-                    // 数据主键
-                    .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        }
-        
         
         for (HistoricProcessInstance hpi : historicProcessInstances) {
             String userName = (String) historyService.createHistoricVariableInstanceQuery()
@@ -553,6 +519,8 @@ public class PaymentContact {
              contractPaymentMap.put("${SubmitTime}", "");
         }
         
+        System.out.println("${MOBillManagerApproveOperator}"+ contractPaymentMap.get("${MOBillManagerApproveOperator}"));
+        
         if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${ContractOperatorApproveOperator}") != null){
             contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${ContractOperatorApproveOperator}"));
             contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${ContractOperatorApproveTime}"));
@@ -568,10 +536,11 @@ public class PaymentContact {
         if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {
              contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${RiskDeptMgrApproveOperator}"));
              contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
+             
              contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
              contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${RiskDeptMgrApproveComment}"));
         }else if (contractPaymentMap.get("${MOAssistantApproveOperator}") != null) {
-            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOAssistantApproveOperator}"));
+          contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOAssistantApproveOperator}"));
          contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOAssistantApproveTime}"));
          contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOAssistantApproveResult}"));
          contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOAssistantApproveComment}"));
@@ -580,6 +549,11 @@ public class PaymentContact {
          contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${BizMgrApproveTime}"));
          contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${BizMgrApproveResult}"));
          contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${BizMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOBillManagerApproveOperator}") != null) {
+            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOBillManagerApproveOperator}"));
+            contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOBillManagerApproveTime}"));
+            contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOBillManagerApproveResult}"));
+            contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOBillManagerApproveComment}"));
         }else if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
             contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
             contractPaymentMap.put("${MOBillMgrApproveTime}", "");

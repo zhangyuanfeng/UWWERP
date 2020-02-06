@@ -35,7 +35,7 @@ public class CompanyRiskResponse {
 	
 	private String lcParty;
 	
-	private String lcDueDate;
+	private Date lcDueDate;
 	
 	private Date lcIssueDate;
 	
@@ -45,11 +45,11 @@ public class CompanyRiskResponse {
 	
 	private String invoiceStatus;
 	
-	private String paydate;
+	private Date paydate;
 	
 	private String obl;
 	
-	private String paymentDueDate;
+	private Date paymentDueDate;
 
 	private Date laycanFromDate;
 	
@@ -144,16 +144,11 @@ public class CompanyRiskResponse {
 	public Integer getPaydiff() {
 		if(paymentDueDate!=null&&paydate!=null){
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-			try {
-				Date paymentDueDates = dateFormat.parse(paymentDueDate);
-				Date paymentDate = dateFormat.parse(paydate);
+				Date paymentDueDates = paymentDueDate;
+				Date paymentDate = paydate;
 				long diff = paymentDate.getTime() - paymentDueDates.getTime();
 				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
-			} catch (ParseException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				return null;
-			}
+
 		}else{
 			return null;
 		}
@@ -187,7 +182,7 @@ public class CompanyRiskResponse {
 		this.lcParty = lcParty;
 	}
 
-	public void setLcDueDate(String lcDueDate) {
+	public void setLcDueDate(Date lcDueDate) {
 		this.lcDueDate = lcDueDate;
 	}
 
@@ -223,11 +218,11 @@ public class CompanyRiskResponse {
 		this.invoiceStatus = invoiceStatus;
 	}
 
-	public String getPaydate() {
+	public Date getPaydate() {
 		return paydate;
 	}
 
-	public void setPaydate(String paydate) {
+	public void setPaydate(Date paydate) {
 		this.paydate = paydate;
 	}
 
@@ -247,7 +242,7 @@ public class CompanyRiskResponse {
 		this.laycanFromDate = laycanFromDate;
 	}
 
-	public String getPaymentDueDate() {
+	public Date getPaymentDueDate() {
 		return paymentDueDate;
 	}
 	
@@ -263,15 +258,10 @@ public class CompanyRiskResponse {
 	public Integer getLcdiff() {
 		if(lcDueDate!=null&&lcIssueDate!=null){
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-			try {
-				Date lcDueIssueDate = dateFormat.parse(lcDueDate);
+				Date lcDueIssueDate = lcDueDate;
 				long diff = lcIssueDate.getTime() - lcDueIssueDate.getTime();
 				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
-			} catch (ParseException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				return null;
-			}
+
 		}else{
 			return null;
 		}
@@ -281,16 +271,12 @@ public class CompanyRiskResponse {
 		this.lcdiff = lcdiff;
 	}
 
-	public String getLcDueDate() {
-		if(lcDueDate!=null){
-			return lcDueDate;
-		}else{
-			return "";
-		}
+	public Date getLcDueDate() {
+		return lcDueDate;
 	}
 
 
-	public void setPaymentDueDate(String paymentDueDate) {
+	public void setPaymentDueDate(Date paymentDueDate) {
 		this.paymentDueDate = paymentDueDate;
 	}
 

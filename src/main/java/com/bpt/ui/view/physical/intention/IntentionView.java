@@ -165,7 +165,7 @@ public class IntentionView extends ExtendedBaseView {
 		});
 
 		IntentionFilterGenerator intentionFilterGenerator = new IntentionFilterGenerator();
-		intentionFilterGenerator.setSelectFilterColumns("offerCounterparty", "profitCenter", "commodityNameCn",
+		intentionFilterGenerator.setSelectFilterColumns("offerCounterparty","statusName", "profitCenter", "commodityNameCn",
 			"commodity","regardCounterparty");
 		filterTable.setFilterGenerator(intentionFilterGenerator);
 

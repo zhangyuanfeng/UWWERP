@@ -163,7 +163,12 @@ public class EmailDataSourceHelper {
 						// 最晚装期
 						vesselDate.append("Latest Shipment ");
 						vesselDate.append(dateFormat.format(sameShipResource.getLatestShipmentDate()));
+					}else if (sameShipResource.getLatestArrivalPeriodDate() != null) {
+						// 最晚装期
+						vesselDate.append("Latest Arrival ");
+						vesselDate.append(dateFormat.format(sameShipResource.getLatestArrivalPeriodDate()));
 					}
+					
 					content.add(vesselDate.toString());
 					// 卸货条款
 					String dem = sameShipResource.getDemurrageRate() == null ? ""

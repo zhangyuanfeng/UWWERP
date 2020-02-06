@@ -1,12 +1,19 @@
 package com.bpt.service;
 
 import java.text.SimpleDateFormat;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.StringJoiner;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
@@ -221,6 +228,27 @@ public class LCService {
 		// return lcRepository.findLcReferenceById(id);
 		return lcRepository.findById(id).getLcReference();
 	}
+	
+	public String findResourceReferenceByLC(Letterofcredit lc) {
+		List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(lc);
+		Set<String> resourceNoSet = new HashSet<String>();
+		for (LcResourceMapping LcResourceMapping : lcresourceMappings) {
+			if (LcResourceMapping.getResource() != null) {
+				Contractresource tmp;
+				if (LcResourceMapping.getResource().getCounterpartyResource() != null)
+					tmp = LcResourceMapping.getResource().getCounterpartyResource();
+				else
+					tmp = LcResourceMapping.getResource();
+				if (!resourceNoSet.contains(tmp.getResourceRef())) {
+					resourceNoSet.add(tmp.getResourceRef());
+				}
+			}
+		}
+		
+		StringJoiner resourceJoiner = new StringJoiner("/");
+		resourceNoSet.forEach(resourceJoiner::add);
+		return resourceJoiner.toString();
+	}
 
 	public List<Letterofcredit> findByStatus(Item status) {
 		return lcRepository.findByStatus(status);
@@ -255,5 +283,17 @@ public class LCService {
 			name.deleteCharAt(name.length() - 1);
 		}
 		return name.toString();
+	}
+	
+	public List<Letterofcredit> findActiveLCByIssueBank(Integer bankid){
+		return lcRepository.findActiveLCByIssueBank(bankid);
+	}
+	
+	public List<Letterofcredit> findActiveLCByIssueBankAndLCType(Integer bankid,Integer lcTypeid){
+		return lcRepository.findActiveLCByIssueBankAndLCType(bankid, lcTypeid);
+	}
+	
+	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank){
+		return lcRepository.findByStatusAndIssueBank(status, bank);
 	}
 }

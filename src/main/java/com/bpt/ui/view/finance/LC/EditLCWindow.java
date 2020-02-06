@@ -51,6 +51,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.ItemGroupConst;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
@@ -92,7 +93,7 @@ public class EditLCWindow extends Window {
 	private Label ApplicantLabel;
 	private Label BeneficiaryLabel;
 	private Label ReImbursementLabel;
-	private Label AdvisingBankLabel;
+	private ErpComboBox AdvisingBankValue;
 	private Label NegotiatingBankLabel;
 	// private Label AvailableByLabel;
 	private Label ExpiryDateLabel;
@@ -253,8 +254,14 @@ public class EditLCWindow extends Window {
 
 		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBank.addStyleName("erp-control-label");
-		AdvisingBankLabel = new Label();
-		AdvisingBankLabel.addStyleName("erp-form-control");
+		AdvisingBankValue = new ErpComboBox();
+		AdvisingBankValue.addStyleName("erp-form-control");
+		AdvisingBankValue.setRequired(true);
+		List<Company> AdvisingBankValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
+		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
 
 		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBank.addStyleName("erp-control-label");
@@ -384,7 +391,7 @@ public class EditLCWindow extends Window {
 		gridLayout.addComponent(ReImbursementLabel, 5, 2);
 
 		gridLayout.addComponent(AdvisingBank, 0, 3);
-		gridLayout.addComponent(AdvisingBankLabel, 1, 3);
+		gridLayout.addComponent(AdvisingBankValue, 1, 3);
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankLabel, 3, 3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
@@ -606,7 +613,8 @@ public class EditLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
-
+			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
+			
 			lc = lcService.save(lc);
 
 			LetterofcreditHist lchist = lcHistService.findByLcAndMaxVersion(lc);
@@ -680,6 +688,7 @@ public class EditLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
+			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
 
 			lc = lcService.save(lc);
 
@@ -804,7 +813,7 @@ public class EditLCWindow extends Window {
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
 		
-
+			AdvisingBankValue.setEnabled(false);
 		} else {
 			ItemGroup LCTypeValueGroup = new ItemGroup();
 			LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
@@ -816,7 +825,7 @@ public class EditLCWindow extends Window {
 			BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 			IssuingBankValueContainer.addAll(IssuingBankValueList);
 			IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
-			
+			AdvisingBankValue.setEnabled(true);
 		}
 		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
 		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -834,7 +843,7 @@ public class EditLCWindow extends Window {
 			BeneficiaryLabel.setValue(lc.getCounterparty().getCompanyCode());
 		ReImbursementLabel.setValue(lc.getReImbursement());
 		if (lc.getAdvisingBank() != null)
-			AdvisingBankLabel.setValue(lc.getAdvisingBank().getCompanyCode());
+			AdvisingBankValue.setValue(lc.getAdvisingBank());
 		if (lc.getNegotiatingBank() != null)
 			NegotiatingBankLabel.setValue(lc.getNegotiatingBank().getCompanyCode());
 		if (lc.getLatestOpenDate() != null)

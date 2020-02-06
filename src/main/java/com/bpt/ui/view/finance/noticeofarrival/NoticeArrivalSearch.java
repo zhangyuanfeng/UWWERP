@@ -64,19 +64,19 @@ public class NoticeArrivalSearch extends CustomComponent {
 		setCompositionRoot(mainLayout);
 
 		CssLayout menuBar = new CssLayout();
-		mainLayout.setWidth("100%");
+		menuBar.setWidth("100%");
 		mainLayout.addComponent(menuBar);
-
-		addNoa = new Button(StringConstants.Add_New_Arrival);
-		addNoa.setIcon(FontAwesome.PLUS);
-		addNoa.addStyleName("erp-btn erp-primary erp-pull-right");
-		menuBar.addComponent(addNoa);
 		
 		addDA = new Button(StringConstants.Add_New_DA_Arrival);
 		addDA.setIcon(FontAwesome.PLUS);
 		addDA.addStyleName("erp-btn erp-primary erp-pull-right");
 		menuBar.addComponent(addDA);
 
+		addNoa = new Button(StringConstants.Add_New_Arrival);
+		addNoa.setIcon(FontAwesome.PLUS);
+		addNoa.addStyleName("erp-btn erp-primary erp-pull-left");
+		menuBar.addComponent(addNoa);
+		
 		// 表格
 		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
