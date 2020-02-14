@@ -49,6 +49,9 @@ public class ContractResourcePriceForcast {
 	@Column(name = "lc_due_date")
 	private Date lcDueDate;
 	
+	@Column(name = "commission_unit_price")
+	private BigDecimal commissionUnitPrice;
+	
 	public BigDecimal getFreightUnitPrice() {
 		return freightUnitPrice;
 	}
@@ -248,6 +251,14 @@ public class ContractResourcePriceForcast {
 
 	public void setCurrentMTD(BigDecimal currentMTD) {
 		this.currentMTD = currentMTD;
+	}
+
+	public BigDecimal getCommissionUnitPrice() {
+		return commissionUnitPrice;
+	}
+
+	public void setCommissionUnitPrice(BigDecimal commissionUnitPrice) {
+		this.commissionUnitPrice = commissionUnitPrice;
 	}
 
 	

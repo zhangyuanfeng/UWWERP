@@ -739,7 +739,9 @@ public class ErpPagedFilterTable<IndexedContainer> extends PagedFilterTable {
 						case "BigDecimal":
 							textField.setInputPrompt(StringBigDecimalConverter.getDefaultPattern());
 							break;
-
+						case "Integer":
+							textField.setInputPrompt(StringBigDecimalConverter.getDefaultPattern());
+							break;
 						case "Date":
 							textField.setInputPrompt(StringDateConverter.getDefaultPattern());
 							break;

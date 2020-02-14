@@ -47,12 +47,6 @@ public class MarketValueListinerInterface{
     	SimpleDateFormat sdfDay=new SimpleDateFormat("yyyy-MM-dd");
     	String month = sdf.format(new Date());
     	String day = sdfDay.format(new Date());
-    	PriceIndex tsiElement = new PriceIndex();
-    	tsiElement.setId(ItemConstants.TSI_62);
-    	PriceIndex tsi65Element = new PriceIndex();
-    	tsi65Element.setId(ItemConstants.TSI_65);
-    	PriceIndex tsi58Element = new PriceIndex();
-    	tsi58Element.setId(ItemConstants.TSI_58);
     	PriceIndex platts58Element = new PriceIndex();
     	platts58Element.setId(ItemConstants.Platts_58);
     	PriceIndex platts62Element = new PriceIndex();
@@ -69,9 +63,9 @@ public class MarketValueListinerInterface{
     	ms62Element.setId(ItemConstants.MS_62);
     	PriceIndex FOB_NB_DMTUElement = new PriceIndex();
     	FOB_NB_DMTUElement.setId(ItemConstants.FOB_NB_DMTU);
-    	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.TSI_62, month);
+    	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.Platts_62, month);
     	List<MarketCalendar> curCalendarList = marketCalendarService.findByMonth(month);
-    	MarketElement lastMarketElement = marketElementService.findByElementAndBeforeIndex(ItemConstants.TSI_62, day, 1).get(0);
+    	MarketElement lastMarketElement = marketElementService.findByElementAndBeforeIndex(ItemConstants.Platts_62, day, 1).get(0);
     	TSISwap tsi = tsiSwapService.findByMonth(month);
     	
 		GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
@@ -80,16 +74,13 @@ public class MarketValueListinerInterface{
 		Date startDay = gcLast.getTime();
 
 		
-		BigDecimal TSI62Value = marketElementService.findByElementAndPeriod(tsiElement, startDay, new Date()).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal TSI65ValueDif = marketElementService.findByElementAndPeriod(tsi65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal TSI58ValueDif = marketElementService.findByElementAndPeriod(tsi58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal Platts62ValueDif = marketElementService.findByElementAndPeriod(platts62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal Platts65ValueDif = marketElementService.findByElementAndPeriod(platts65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal Platts58ValueDif = marketElementService.findByElementAndPeriod(platts58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal MB62ValueDif = marketElementService.findByElementAndPeriod(mb62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		BigDecimal MS62ValueDif = marketElementService.findByElementAndPeriod(ms62Element, startDay, new Date()).subtract(TSI62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts62Value = marketElementService.findByElementAndPeriod(platts62Element, startDay, new Date()).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts65ValueDif = marketElementService.findByElementAndPeriod(platts65Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal Platts58ValueDif = marketElementService.findByElementAndPeriod(platts58Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB62ValueDif = marketElementService.findByElementAndPeriod(mb62Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
+		BigDecimal MS62ValueDif = marketElementService.findByElementAndPeriod(ms62Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		
 		BigDecimal value = marketElementService.findByElementAndBeforeIndex(ItemConstants.NB_AU, sdfDay.format(new Date()),1).get(0).getValue();
 		
@@ -105,9 +96,6 @@ public class MarketValueListinerInterface{
 		gcLast.add(Calendar.MONTH, 1);
 		gcLast.add(Calendar.DATE, -1);
 		Date lastMonthEndDay = gcLast.getTime();
-		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsiElement, lastMonthStartDay, lastMonthEndDay));
-		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsi65Element, lastMonthStartDay, lastMonthEndDay));
-		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(tsi58Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts62Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts65Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(platts58Element, lastMonthStartDay, lastMonthEndDay));
@@ -144,7 +132,7 @@ public class MarketValueListinerInterface{
     	logger.info("Total Data:"+totalData);
 		BigDecimal stepValue = new BigDecimal(0);
 		BigDecimal tsiValue = tsi.getValue();
-		logger.info("TSI Value:"+tsi.getValue().toString());
+		logger.info("Platts Value:"+tsi.getValue().toString());
 		BigDecimal avgRestData = tsiValue.multiply(new BigDecimal(totalDate)).subtract(totalValue).divide(new BigDecimal(totalDate-totalData),4, BigDecimal.ROUND_HALF_EVEN);
 		logger.info("Avg Value:"+avgRestData.toString());
 		logger.info("Last Value:"+lastValue.toString());
@@ -155,7 +143,7 @@ public class MarketValueListinerInterface{
     		if(curCalendar.getDateType() == 1){
     			MarketFutureElement element = new  MarketFutureElement();
     			element.setDate(curCalendar.getDate());
-    			element.setElement(tsiElement);
+    			element.setElement(platts62Element);
     			boolean hasData = false;
     			for(MarketElement curElement:curElementList){
     				if(sdfDay.format(curCalendar.getDate()).equals(sdfDay.format(curElement.getDate()))){
@@ -170,24 +158,6 @@ public class MarketValueListinerInterface{
     				lastValue = element.getValue();
     			}
     			futureElementList.add(element);
-    			
-    			MarketFutureElement elementTSI65 = new  MarketFutureElement();
-    			elementTSI65.setDate(curCalendar.getDate());
-    			elementTSI65.setElement(tsi65Element);
-    			elementTSI65.setValue(element.getValue().add(TSI65ValueDif));
-    			futureElementList.add(elementTSI65);
-    			
-    			MarketFutureElement elementTSI58 = new  MarketFutureElement();
-    			elementTSI58.setDate(curCalendar.getDate());
-    			elementTSI58.setElement(tsi58Element);
-    			elementTSI58.setValue(element.getValue().add(TSI58ValueDif));
-    			futureElementList.add(elementTSI58);
-    			
-    			MarketFutureElement elementP62 = new  MarketFutureElement();
-    			elementP62.setDate(curCalendar.getDate());
-    			elementP62.setElement(platts62Element);
-    			elementP62.setValue(element.getValue().add(Platts62ValueDif));
-    			futureElementList.add(elementP62);
     			
     			MarketFutureElement elementP65 = new  MarketFutureElement();
     			elementP65.setDate(curCalendar.getDate());
@@ -258,28 +228,10 @@ public class MarketValueListinerInterface{
 	    		if(futureCalendar.getDateType() == 1){
 	    			MarketFutureElement element = new  MarketFutureElement();
 	    			element.setDate(futureCalendar.getDate());
-	    			element.setElement(tsiElement);
+	    			element.setElement(platts62Element);
 	    			element.setValue(lastValue.add(stepMonthValue).setScale(4, BigDecimal.ROUND_HALF_UP));
 	    			lastValue = element.getValue();
 	    			futureElementList.add(element);
-	    			
-	    			MarketFutureElement elementTSI65 = new  MarketFutureElement();
-	    			elementTSI65.setDate(futureCalendar.getDate());
-	    			elementTSI65.setElement(tsi65Element);
-	    			elementTSI65.setValue(element.getValue().add(TSI65ValueDif));
-	    			futureElementList.add(elementTSI65);
-	    			
-	    			MarketFutureElement elementTSI58 = new  MarketFutureElement();
-	    			elementTSI58.setDate(futureCalendar.getDate());
-	    			elementTSI58.setElement(tsi58Element);
-	    			elementTSI58.setValue(element.getValue().add(TSI58ValueDif));
-	    			futureElementList.add(elementTSI58);
-	    			
-	    			MarketFutureElement elementP62 = new  MarketFutureElement();
-	    			elementP62.setDate(futureCalendar.getDate());
-	    			elementP62.setElement(platts62Element);
-	    			elementP62.setValue(element.getValue().add(Platts62ValueDif));
-	    			futureElementList.add(elementP62);
 	    			
 	    			MarketFutureElement elementP65 = new  MarketFutureElement();
 	    			elementP65.setDate(futureCalendar.getDate());

@@ -776,7 +776,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(7117);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(6227);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -796,6 +796,7 @@ public class ContractresourceService {
 				priceForcast.setPricecenterFinal(new BigDecimal("0"));
 				priceForcast.setQuantity(resource.getQuantity());
 				priceForcast.setFreightUnitPrice(new BigDecimal("0"));
+				priceForcast.setCommissionUnitPrice(new BigDecimal("0"));
 			}
 			
 			Contract contract = resource.getContract();
@@ -1019,6 +1020,7 @@ public class ContractresourceService {
 				BigDecimal finalAmount = new BigDecimal("0");
 
 				BigDecimal freightValue = new BigDecimal("0");
+				BigDecimal commissionValue = new BigDecimal("0");
 
 		        String period = "";
 		        String parameterPeriod = "";
@@ -1061,6 +1063,8 @@ public class ContractresourceService {
 		            freightValue = countPrice(resource, period, ItemConstants.ITEM_Freight_PRICE);
 		       }
 
+		       commissionValue = countPrice(resource, period, ItemEnum.getInstance().COMMISION_PRICE.getId());
+		       
 		       PriceIndex priceDMTIndex;
 		       List<ResourceComponent> componentDMTList;
 		       
@@ -1173,6 +1177,7 @@ public class ContractresourceService {
 
 				priceForcast.setPricecenterFinal(finalValue);			
 				priceForcast.setFreightUnitPrice(freightValue);
+				priceForcast.setCommissionUnitPrice(commissionValue);
 			}
 
 			if (resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
@@ -1248,7 +1253,26 @@ public class ContractresourceService {
 						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 				if (contractShipmentEvent.size() > 0) {
 					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else {
+					LabelValue = null;
 				}
+			}else {
+				LabelValue = null;
+			}
+			
+			if(LabelValue == null){
+				contractShipmentEvent = contractShipmentEventService
+						.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+					return LabelValue;
+				} else if (elementData.getContractResourcePrice().getContractResource().getCounterpartyResource() != null) {
+					contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+					if (contractShipmentEvent.size() > 0) {
+						LabelValue = contractShipmentEvent.get(0).getEventTime();
+						return LabelValue;
+					}
+				} 
 			}
 		}
 
@@ -1353,7 +1377,20 @@ public class ContractresourceService {
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
 				return LabelValue;
 			}
-		}
+		} 
+		
+		contractShipmentEvent = contractShipmentEventService
+				.findByContractresourceAndSubeventType(resource,ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+		if (contractShipmentEvent.size() > 0) {
+			LabelValue = contractShipmentEvent.get(0).getEventTime();
+			return LabelValue;
+		} else if (resource.getCounterpartyResource() != null) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(resource,ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+				return LabelValue;
+			}
+		} 
 
 		if (bl.size() > 0) {
 			loadDate = bl.get(0).getIssueDate();
@@ -2131,11 +2168,30 @@ public class ContractresourceService {
 						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 				if (contractShipmentEvent.size() > 0) {
 					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else {
+					LabelValue = null;
+				}
+			}else {
+				LabelValue = null;
+			}
+			
+			if(LabelValue == null){
+				contractShipmentEvent = contractShipmentEventService
+						.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+					return LabelValue;
+				} else if (elementData.getContractResourcePrice().getContractResource().getCounterpartyResource() != null) {
+					contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+					if (contractShipmentEvent.size() > 0) {
+						LabelValue = contractShipmentEvent.get(0).getEventTime();
+						return LabelValue;
+					} else {
+						LabelValue = null;
+					}
 				} else {
 					LabelValue = null;
 				}
-			}else{
-				LabelValue = null;
 			}
 		}
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {

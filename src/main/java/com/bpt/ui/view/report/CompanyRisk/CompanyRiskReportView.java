@@ -176,7 +176,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 
 		filterTable.setSizeFull();
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns( "company", "regards");
+		rfg.setSelectFilterColumns( "company", "regards", "paymentMode","profitCenter","invoiceStatus");
 		filterTable.setFilterGenerator(rfg);
 		filterTable.setFilterBarVisible(true);
 		
@@ -186,6 +186,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 	
 		filterTable.setColumnHeader("resourceRef", "资源号");
 		filterTable.setColumnHeader("regards", "Regards As");
+		filterTable.setColumnHeader("profitCenter", "Profit Center");
 		filterTable.setColumnHeader("ship", "船名");
 		filterTable.setColumnHeader("role", "进口/出口");
 		filterTable.setColumnHeader("offerParty", "报盘方");
@@ -223,7 +224,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.setVisibleColumns("resourceRef", "regards", "ship", "role", "offerParty","offerDate", 
+		filterTable.setVisibleColumns("resourceRef", "regards","profitCenter", "ship", "role", "offerParty","offerDate", 
 				"company","signDueDate","signDate","signdiff","paymentMode", "ttDueDate", "lcParty", "lcDueDate", "lcIssueDate","lcdiff","paymentParty",
 				"remain","invoiceRef", "invoiceStatus","paymentDueDate", "paydate","paydiff","obl");
 		

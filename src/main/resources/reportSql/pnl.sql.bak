@@ -1,7 +1,7 @@
 SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractresource.resource_ref,
-	contractresource.ship,
+	contractresource.ship 'ship_name',
 	contractall.company_code AS 'Regard_As',
 	contractall.cost_center_name AS 'COST_CONTER',
 	bls.issue_weight AS 'BL_Weight',

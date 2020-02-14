@@ -147,7 +147,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_DOC_TRANSFER = new Content("Doc Transfer", "Contract Event");
 	
 	public Content CONTRACT_EVENT_SG_ETA = new Content("Singapore ETA","Vessel Movement Type");
-
+	public Content CONTRACT_EVENT_DISCHARGE_ETA = new Content("Discharge Port ETA","Vessel Movement Type");
 	// Cost Status
 	public Content COST_STATUS_DRAFT = new Content("Draft", "Cost Status");
 	public Content COST_STATUS_PENDING_APPROVAL = new Content("Pending Approval", "Cost Status");
@@ -311,6 +311,7 @@ public class ItemEnum {
 	public Content PROVISIONAL_PRICE = new Content("Provisional Price", "Price Formula Type");
 	public Content FINAL_PRICE = new Content("Final Price", "Price Formula Type");
 	public Content FREIGHT_PRICE = new Content("Freight Price", "Price Formula Type");
+	public Content COMMISION_PRICE = new Content("Commission Price", "Price Formula Type");
 	
 	//Trade Menthod
 	public Content TRADEMETHOD_OPEN = new Content("公开招标","Trade Method");

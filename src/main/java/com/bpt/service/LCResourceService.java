@@ -14,6 +14,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.LCResourceRepository;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 
 @Service
 public class LCResourceService {
@@ -54,6 +55,9 @@ public class LCResourceService {
 		Item expired = new Item();
 		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
 		statusList.add(expired);
+		Item completed = new Item();
+		completed.setId(ItemEnum.getInstance().LC_BANK_COMPLETED.getId());
+		statusList.add(completed);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractOrderByRequestDate(contract, statusList);
 	}
@@ -70,7 +74,9 @@ public class LCResourceService {
 		statusList.add(amend);
 		Item expired = new Item();
 		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
-		statusList.add(expired);
+		Item completed = new Item();
+		completed.setId(ItemEnum.getInstance().LC_BANK_COMPLETED.getId());
+		statusList.add(completed);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractResource(contractresouce, statusList);
 	}
@@ -88,6 +94,9 @@ public class LCResourceService {
 		Item expired = new Item();
 		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
 		statusList.add(expired);
+		Item completed = new Item();
+		completed.setId(ItemEnum.getInstance().LC_BANK_COMPLETED.getId());
+		statusList.add(completed);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractOrderByLcDate(contract, statusList);
 	}

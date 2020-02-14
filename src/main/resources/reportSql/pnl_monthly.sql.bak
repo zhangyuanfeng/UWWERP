@@ -23,7 +23,7 @@ crf.qp_end_time AS 'BuyQPEnd',
 crf.final_unit_price AS 'Buy_Price_Final', 
 sell.Sell_To,
 sell.Sell_Price,
-IFNULL(sell.Sell_Weight,0) Sell_Weight,
+sell.Sell_Weight Sell_Weight,
 CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`

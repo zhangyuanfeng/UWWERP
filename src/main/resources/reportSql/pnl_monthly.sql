@@ -16,11 +16,11 @@ AND bls.issue_weight IS NOT NULL THEN
 ELSE	bls.issue_weight
 END AS 'BL_DMT',
 contractresource.price_short_form AS 'Buy_Price',
-crf.pricecenter_mtd AS 'BuyMTD',
-crf.final_unit_price AS 'BuyForcast',
+crf.pricecenter_mtd + crf.freight_unit_price + crf.commission_unit_price AS 'BuyMTD',
+crf.final_unit_price + crf.freight_unit_price + crf.commission_unit_price AS 'BuyForcast',
 crf.qp_start_time AS 'BuyQPStart',
 crf.qp_end_time AS 'BuyQPEnd',
-crf.final_unit_price AS 'Buy_Price_Final', 
+crf.final_unit_price + crf.freight_unit_price + crf.commission_unit_price AS 'Buy_Price_Final', 
 sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight Sell_Weight,
@@ -29,7 +29,7 @@ WHEN  t2.`value` is not NULL
 THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd,0) 'SellMTD',
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price + sell.freight_unit_price + sell.commission_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd+ sell.freight_unit_price + sell.commission_unit_price,0) 'SellMTD',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'
@@ -287,7 +287,7 @@ LEFT JOIN (SELECT
 		bls.issue_weight AS 'Sell_Weight',
 		contractall.create_time AS 'Sell_Date',
 		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount',
-crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.has_qp
+crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.freight_unit_price,crf.commission_unit_price,crf.pricecenter_mtd,crf.has_qp
 	FROM
 	(
 			SELECT

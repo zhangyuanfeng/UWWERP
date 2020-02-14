@@ -1,4 +1,4 @@
-select distinct c.id contractId,
+select distinct c.id contractId,ct.team_name profit_center,
 CASE WHEN ccr.resource_ref is not null then ccr.resource_ref else cr.resource_ref end resourceRef,
 regard_c.company_code regards, cr.ship ship,
 case when c.role_id = 1 then '进口' else '出口' end AS role,
@@ -17,6 +17,7 @@ LEFT JOIN company offer_c on offer_c.id = c.offer_counterparty_id
 LEFT JOIN company contract_c on contract_c.id = c.counterparty_id
 LEFT JOIN company lc_c on lc_c.id = c.ship_counterparty_id
 LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
+LEFT JOIN company_team ct on ct.id = c.profit_center_id
 LEFT JOIN (
 select cr.id, MAX(lc.lc_date) lc_issue_date from letterofcredit lc
 LEFT JOIN lc_resource_mapping lrm on lrm.lc_id = lc.id

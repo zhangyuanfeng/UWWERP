@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report.CompanyRisk;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -10,6 +11,8 @@ public class CompanyRiskResponse {
 	private Integer contractId;
 	
 	private String resourceRef;
+	
+	private String profitCenter;
 	
 	private String regards;
 	
@@ -27,7 +30,7 @@ public class CompanyRiskResponse {
 	
 	private Date ttDueDate;
 	
-	private Integer paydiff;
+	private BigDecimal paydiff;
 	
 	private Date signDueDate;
 	
@@ -55,9 +58,9 @@ public class CompanyRiskResponse {
 	
 	private String paymentDue;
 	
-	private Integer lcdiff;
+	private BigDecimal lcdiff;
 	
-	private Integer signdiff;
+	private BigDecimal signdiff;
 	
 	private String invoiceRef;
 	
@@ -141,20 +144,20 @@ public class CompanyRiskResponse {
 		this.ttDueDate = ttDueDate;
 	}
 
-	public Integer getPaydiff() {
+	public BigDecimal getPaydiff() {
 		if(paymentDueDate!=null&&paydate!=null){
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				Date paymentDueDates = paymentDueDate;
 				Date paymentDate = paydate;
 				long diff = paymentDate.getTime() - paymentDueDates.getTime();
-				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
+				return new BigDecimal((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
 
 		}else{
 			return null;
 		}
 	}
 
-	public void setPaydiff(Integer paydiff) {
+	public void setPaydiff(BigDecimal paydiff) {
 		this.paydiff = paydiff;
 	}
 
@@ -255,19 +258,19 @@ public class CompanyRiskResponse {
 		this.paymentDue = paymentDue;
 	}
 
-	public Integer getLcdiff() {
+	public BigDecimal getLcdiff() {
 		if(lcDueDate!=null&&lcIssueDate!=null){
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 				Date lcDueIssueDate = lcDueDate;
 				long diff = lcIssueDate.getTime() - lcDueIssueDate.getTime();
-				return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
+				return new BigDecimal((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
 
 		}else{
 			return null;
 		}
 	}
 
-	public void setLcdiff(Integer lcdiff) {
+	public void setLcdiff(BigDecimal lcdiff) {
 		this.lcdiff = lcdiff;
 	}
 
@@ -280,16 +283,16 @@ public class CompanyRiskResponse {
 		this.paymentDueDate = paymentDueDate;
 	}
 
-	public Integer getSigndiff() {
+	public BigDecimal getSigndiff() {
 		if(signDueDate!=null&&signDate!=null){
 			long diff = signDate.getTime() - signDueDate.getTime();
-			return new Integer((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
+			return new BigDecimal((int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS));
 		}else{
 			return null;
 		}
 	}
 
-	public void setSigndiff(Integer signdiff) {
+	public void setSigndiff(BigDecimal signdiff) {
 		this.signdiff = signdiff;
 	}
 
@@ -299,6 +302,14 @@ public class CompanyRiskResponse {
 
 	public void setInvoiceRef(String invoiceRef) {
 		this.invoiceRef = invoiceRef;
+	}
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 	
 	

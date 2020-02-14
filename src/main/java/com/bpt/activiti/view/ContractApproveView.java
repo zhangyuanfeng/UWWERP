@@ -1128,7 +1128,8 @@ public class ContractApproveView extends CustomComponent {
 		List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 		List<ContractResourcePriceAmend> amendFinalPriceList = null;
 		List<ContractResourcePriceAmend> amendFreightPriceList = null;
-
+		List<ContractResourcePriceAmend> amendCommissionPriceList = null;
+		
 		ContractresourceAmend amendResource = null;
 		
 
@@ -1147,6 +1148,8 @@ public class ContractApproveView extends CustomComponent {
 					ItemConstants.ITEM_FINAL_PRICE);
 			amendFreightPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
 					ItemEnum.getInstance().FREIGHT_PRICE.getId());
+			amendCommissionPriceList = contractResourcePriceAmendService.findByResourceIdType(amendResource.getId(),
+					ItemEnum.getInstance().COMMISION_PRICE.getId());
 		}
 
 		SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
@@ -2296,6 +2299,189 @@ public class ContractApproveView extends CustomComponent {
 			}
 		}
 
+		Table commissionPriceTable = new Table();
+		
+		BeanItemContainer commissionPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				ContractResourcePrice.class);
+		
+		Item commissionPriceType = ItemEnum.getInstance().COMMISION_PRICE.getItem();
+		commissionPriceContainer.addAll(
+				contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, commissionPriceType));
+		
+		commissionPriceTable.addStyleName("erp-table erp-table-striped");
+		commissionPriceTable.setCaption("Commission Price");
+		commissionPriceTable.setWidth("90%");
+		
+		commissionPriceTable.setContainerDataSource(commissionPriceContainer);
+
+		commissionPriceTable.setPageLength(commissionPriceTable.getItemIds().size());
+
+		commissionPriceTable.setColumnHeader("componentName", "Component Name");
+		commissionPriceTable.setColumnHeader("componentDetail", "Detail");
+		commissionPriceTable.setColumnHeader("uom", "UOM");
+		commissionPriceTable.setColumnHeader("precision", "Precision");
+		commissionPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+		commissionPriceTable.setColumnHeader("action", "Action");
+
+		commissionPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				if (elementData.getUomType() == null)
+					return new Label();
+				else
+					return new Label(elementData.getUomType().getName());
+			}
+		});
+		commissionPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+				CheckBox IsFloorPrice = new CheckBox();
+				IsFloorPrice.setEnabled(false);
+				IsFloorPrice.setValue(elementData.getIsFloorPrice());
+				return IsFloorPrice;
+			}
+		});
+
+		commissionPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editBtn = new Button("Edit");
+				editBtn.setStyleName("link");
+				operationLayout.addComponents(editBtn);
+				
+				editBtn.addClickListener(e -> {
+					// confirm状态求privisional price可以修改 BE-493
+					AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+					elementData.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(elementData));
+					editPriceComponentWindow.initValue(elementData, resourceItem);
+					editPriceComponentWindow.setWidth("1500px");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected ||
+						contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
+						editBtn.setVisible(true);
+					}else {
+						editBtn.setVisible(false);
+					}
+				
+				Button viewButton = new Button("View");
+				viewButton.addClickListener(e -> {
+					ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+					List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+					elementData.setResourcePriceQps(qps);
+					editPriceComponentWindow.initValue(elementData);
+					editPriceComponentWindow.setWidth("800px");
+					UI.getCurrent().addWindow(editPriceComponentWindow);
+				});
+
+				viewButton.setStyleName("link");
+				operationLayout.addComponents(viewButton);
+
+				return operationLayout;
+			}
+		});
+		
+		commissionPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+				"floorPriceApplicable", "action");
+
+		resourceLayout.addComponents(commissionPriceTable);
+		
+		// 增加amend以后的数据
+		if ((contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject)
+				&& amendResource != null && amendProvisionalPriceList != null && amendProvisionalPriceList.size() > 0) {
+			Table amendCommissionPriceTable = new Table();
+			
+			BeanItemContainer<ContractResourcePriceAmend> amendCommissionPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
+					ContractResourcePriceAmend.class);
+			
+			// 在amend状态下 增加显示新的价格信息
+			amendCommissionPriceContainer.addAll(amendCommissionPriceList);
+						
+			amendCommissionPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
+			amendCommissionPriceTable.setCaption("Old Commission Price");
+			amendCommissionPriceTable.setWidth("90%");
+			
+			amendCommissionPriceTable.setContainerDataSource(amendCommissionPriceContainer);
+
+			amendCommissionPriceTable.setPageLength(amendCommissionPriceTable.getItemIds().size());
+
+			amendCommissionPriceTable.setColumnHeader("componentName", "Component Name");
+			amendCommissionPriceTable.setColumnHeader("componentDetail", "Detail");
+			amendCommissionPriceTable.setColumnHeader("uom", "UOM");
+			amendCommissionPriceTable.setColumnHeader("precision", "Precision");
+			amendCommissionPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+			amendCommissionPriceTable.setColumnHeader("action", "Action");
+
+			amendCommissionPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					if (elementData.getUomType() == null)
+						return new Label();
+					else
+						return new Label(elementData.getUomType().getName());
+				}
+			});
+			amendCommissionPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					CheckBox IsFloorPrice = new CheckBox();
+					IsFloorPrice.setEnabled(false);
+					IsFloorPrice.setValue(elementData.getIsFloorPrice());
+					return IsFloorPrice;
+				}
+			});
+
+			amendCommissionPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+				@Override
+				public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+					ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
+					ContractResourcePrice element = new ContractResourcePrice();
+					BeanUtils.copyProperties(elementData, element);
+					HorizontalLayout operationLayout = new HorizontalLayout();
+					Button editButton = new Button("View");
+					editButton.addClickListener(e -> {
+						ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+						List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService
+								.findByPriceId(elementData.getId());
+						List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
+						for (ResourcePriceQpAmend amendQp : amendQps) {
+							ResourcePriceQp qp = new ResourcePriceQp();
+							BeanUtils.copyProperties(amendQp, qp);
+							qps.add(qp);
+						}
+						element.setResourcePriceQps(qps);
+						editPriceComponentWindow.initValue(element);
+						editPriceComponentWindow.setWidth("800px");
+						UI.getCurrent().addWindow(editPriceComponentWindow);
+					});
+
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+
+					return operationLayout;
+				}
+			});
+			amendCommissionPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+					"floorPriceApplicable", "action");
+
+			resourceLayout.addComponents(amendCommissionPriceTable);
+
+		}
+		
 		return resourceLayout;
 	}
 
