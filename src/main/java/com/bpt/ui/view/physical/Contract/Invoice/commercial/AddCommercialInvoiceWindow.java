@@ -707,6 +707,7 @@ public class AddCommercialInvoiceWindow extends Window {
 		contractInvoice.setAmount(amount);
 		contractInvoice.setPercentage(new BigDecimal(100));
 		contractInvoice.setCurrency(currency);
+		contractInvoice.setPaymentMode(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
 
 		contractInvoice.setCreateDate(invoiceDateValue.getValue());
 		contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_DRAFT.getItem());

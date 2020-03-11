@@ -494,8 +494,12 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 
 					switch (historicVariableInstance.getVariableName()) {
 					case "result":
-						contractPaymentMap.put("${" + taskName + "Result}", value);
-						break;
+						if(value.contains("Reject")) {
+							contractPaymentMap.put("${" + taskName + "Result}", value);
+							break;
+						}else {
+							break;
+						}
 					case "memo":
 						contractPaymentMap.put("${" + taskName + "Comment}", value);
 						break;

@@ -1246,7 +1246,256 @@ public class ContractPriceCenterView extends CustomComponent {
 				UpdatePirce(freightQuantityPeriod, freightPriceContainer, freightTypicalValueList, resourceItem,
 						freightparameterPeriod, freightTotalValueLabel, freightUnitValueLabel, freightPriceType, UOMValue);
 			});
+			
+			//Commission 
+			ERPPanel CommissionPanel = new ERPPanel();
+				
+			CommissionPanel.setHeight("");
+			CommissionPanel.setPanelHeight("200");
+
+			CommissionPanel.setHeader("Commodity:" + resourceItem.getResourceRef());
+			mainLayout.addComponent(CommissionPanel);
+
+			// 鏈€缁堜环鏍�
+			Label commissionPrice = new Label(StringConstants.commission);
+			CommissionPanel.addBodyContent(commissionPrice);
+
+			// 閫夋嫨
+			CssLayout commissionLayout = new CssLayout();
+			commissionLayout.addStyleName("erp-form-group erp-mb-0");
+			CommissionPanel.addHeaderComponents(commissionLayout);
+
+			ComboBox commissionQuantityPeriod = new ComboBox("Choose Quantity Period: ");
+			commissionQuantityPeriod.setVisible(false);
+			commissionLayout.addComponent(commissionQuantityPeriod);
+
+			Button commissionQuantityPeriodSeletctBtn = new Button("Seletct Quantity Period");
+			commissionQuantityPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			commissionQuantityPeriodSeletctBtn.setWidth("400px");
+			commissionLayout.addComponent(commissionQuantityPeriodSeletctBtn);
+			commissionQuantityPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(commissionQuantityPeriodSeletctBtn,
+						commissionQuantityPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
+			ComboBox commissionparameterPeriod = new ComboBox("Choose Parameter Period: ");
+			commissionparameterPeriod.setVisible(false);
+			commissionLayout.addComponent(commissionparameterPeriod);
+
+			//
+			Button commissionparameterPeriodSeletctBtn = new Button("Seletct Parameter Period");
+			commissionparameterPeriodSeletctBtn.addStyleName("erp-btn erp-primary");
+			commissionparameterPeriodSeletctBtn.setWidth("400px");
+			commissionLayout.addComponent(commissionparameterPeriodSeletctBtn);
+			commissionparameterPeriodSeletctBtn.addClickListener((e) -> {
+				QuantityPeriodSelectWindow window = new QuantityPeriodSelectWindow(commissionparameterPeriodSeletctBtn,
+						commissionparameterPeriod, contract);
+				UI.getCurrent().addWindow(window);
+			});
+
+			for (String name : ComponentNamelist) {
+				commissionQuantityPeriod.addItem(name);
+				commissionparameterPeriod.addItem(name);
+			}
+
+			//if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+				// 在数量类型上添加按总提单量类型
+				commissionQuantityPeriod.addItem(StringConstants.ALL_ACTUAL);
+				commissionQuantityPeriod.addItem(StringConstants.ALL_LOAD);
+				commissionQuantityPeriod.addItem(StringConstants.ALL_DISPORT_CIQ);
+				commissionQuantityPeriod.addItem(StringConstants.ALL_DISPORT_SGS);
+			//}
+
+			for (String name : ComponentDelearNamelist) {
+				commissionQuantityPeriod.addItem(name);
+			}
+
+			// 在添加了所有的选择项之后，再处理Disport And Delear按Port分选
+			commissionQuantityPeriod
+					.addItems(groupByPortForDeclareOrDisport((List<String>) commissionQuantityPeriod.getItemIds()));
+
+			// 搴曢儴甯冨眬
+			VerticalLayout commissionSummaryLayout = new VerticalLayout();
+			commissionSummaryLayout.setWidth("100%");
+			CommissionPanel.addBottomComponents(commissionSummaryLayout, "right");
+
+			// 鎬讳环
+			CssLayout commissionTotalLayout = new CssLayout();
+			commissionTotalLayout.addStyleName("erp-pr-100");
+			commissionTotalLayout.setWidth("100%");
+			commissionSummaryLayout.addComponent(commissionTotalLayout);
+
+			Label commissionTotalValueLabel = new Label("0.00");
+			commissionTotalValueLabel.setWidth("");
+			commissionTotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			commissionTotalLayout.addComponent(commissionTotalValueLabel);
+			Label commissionTotalLabel = new Label("Total Price: ");
+			commissionTotalLabel.setWidth("");
+			commissionTotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			commissionTotalLayout.addComponent(commissionTotalLabel);
+
+			Label commissionUnitValueLabel = new Label("0.00");
+			commissionUnitValueLabel.setWidth("");
+			commissionUnitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+			commissionTotalLayout.addComponent(commissionUnitValueLabel);
+			Label commissionUnitLabel = new Label(StringConstants.Unit_Price);
+			commissionUnitLabel.setWidth("");
+			commissionUnitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			commissionTotalLayout.addComponent(commissionUnitLabel);
+
+			Label commissionUOMValueLabel = new Label(UOMValue);
+			commissionUOMValueLabel.setWidth("");
+			commissionUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right erp-mr-10");
+			commissionTotalLayout.addComponent(commissionUOMValueLabel);
+			Label commissionUOMLabel = new Label(StringConstants.UOM);
+			commissionUOMLabel.setWidth("");
+			commissionUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			commissionTotalLayout.addComponent(commissionUOMLabel);
+
+			// 鎸夐挳甯冨眬
+			HorizontalLayout commissionALayout = new HorizontalLayout();
+			commissionALayout.setSpacing(true);
+			commissionSummaryLayout.addComponent(commissionALayout);
+			commissionSummaryLayout.setComponentAlignment(commissionALayout, Alignment.MIDDLE_RIGHT);
+
+			// 淇濆瓨鎸夐挳
+			Button commissionSave = new Button(StringConstants.Save_the_changes);
+			commissionSave.addStyleName("erp-btn erp-primary");
+			commissionALayout.addComponent(commissionSave);
+
+			// 鏁版嵁
+			Item commissionPriceType = ItemEnum.getInstance().COMMISION_PRICE.getItem();
+			List<ContractResourcePrice> commissionTypicalValueList = contractresourcePriceService
+					.findByContractResourceAndPriceType(resourceItem, commissionPriceType);
+
+			// 鏌ヨ鍑轰环鏍肩殑qp,骞朵复鏃跺瓨璧锋潵
+			for (ContractResourcePrice contractResourcePrice : commissionTypicalValueList) {
+				contractResourcePrice
+						.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(contractResourcePrice));
+			}
+
+			// 琛ㄦ牸
+			Table commissionPriceTable = buildProvisionalPriceTable(resourceItem, commissionparameterPeriod, commissionQuantityPeriod,
+					commissionTypicalValueList, commissionTotalValueLabel, commissionUnitValueLabel, commissionPriceType);
+			CommissionPanel.addBodyContent(commissionPriceTable);
+
+			BeanItemContainer<ContractResourcePrice> commissionPriceContainer = 
+					(BeanItemContainer<ContractResourcePrice>) commissionPriceTable.getContainerDataSource();
+			
+			commissionPriceContainer.addAll(commissionTypicalValueList);
+			// 璁剧疆琛ㄦ牸楂樺害
+			commissionPriceTable.setPageLength(freightPriceContainer.size());
+
+			commissionSave.addClickListener(e -> {
+				if (commissionTypicalValueList.size() == 0) {
+					return;
+				}
+				for (ContractResourcePrice contractResourcePrice : commissionTypicalValueList) {
+					saveContractResourcePrice(contractResourcePrice);
+				}
+				NotificationUtil.success("Save OK");
+			});
+
+			// 璐圭敤 鎸夐挳
+			Button commissionApprove = new Button(StringConstants.Approve_Price);
+			commissionApprove.addStyleName("erp-btn erp-primary");
+			commissionALayout.addComponent(commissionApprove);
+
+			if (edit) {
+				commissionApprove.setEnabled(true);
+				commissionSave.setEnabled(true);
+			} else {
+				commissionApprove.setEnabled(false);
+				commissionSave.setEnabled(false);
+			}
+
+			commissionApprove.addClickListener(e -> {
+				if (commissionparameterPeriod.getValue() == null) {
+					NotificationUtil.errorrYellowCenter("Please select a parameter period");
+					return;
+				}
+				if (commissionQuantityPeriod.getValue() == null) {
+					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
+					return;
+				}
+
+				List<ContractResourcePrice> typicalValueList = new ArrayList<ContractResourcePrice>();
+
+				for (Iterator<?> iterator = commissionPriceTable.getItemIds().iterator(); iterator.hasNext();) {
+					ContractResourcePrice contractResourcePrice = (ContractResourcePrice) iterator.next();
+					typicalValueList.add(contractResourcePrice);
+				}
+
+				if (typicalValueList.size() == 0) {
+					NotificationUtil
+							.errorrYellowCenter("There is no data in this " + StringConstants.Final_Price + ".");
+					return;
+				}
+
+				BigDecimal unitPrice = new BigDecimal(commissionUnitValueLabel.getValue().replaceAll(",", ""));
+
+				BigDecimal unitAmount = new BigDecimal(commissionTotalValueLabel.getValue().replaceAll(",", ""));
+				//
+				//
+				List<String> quantityPeriods = new ArrayList<>();
+				String quantityComponent = commissionQuantityPeriod.getValue().toString();
+
+				//
+				if (quantityComponent.equals(StringConstants.ALL_LOAD)
+						|| quantityComponent.equals(StringConstants.ALL_ACTUAL)
+						|| quantityComponent.equals(StringConstants.ALL_DISPORT_CIQ)
+						|| quantityComponent.equals(StringConstants.ALL_DISPORT_SGS)) {
+					String separator = resourceComponentService.getSeparatorByQuantityPeriod(quantityComponent);
+					for (String quantityPeriod : (List<String>) commissionQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+				} else if (quantityComponent.contains(StringConstants.ALL_DISPORT)) {
+					String separator = "|Disport|" + quantityComponent.replace("All Disport ", "");
+					for (String quantityPeriod : (List<String>) commissionQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+
+				} else if (quantityComponent.contains(StringConstants.ALL_DECLARE)) {
+					String separator = "|Declare|" + quantityComponent.replace("All Declare ", "");
+					for (String quantityPeriod : (List<String>) commissionQuantityPeriod.getItemIds()) {
+						// 取所有提单
+						if (quantityPeriod.contains(separator)) {
+							quantityPeriods.add(quantityPeriod);
+						}
+					}
+
+				} else {
+					quantityPeriods.add(quantityComponent);
+				}
+				//
+				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
+				approvePriceViewWindow.initData(resourceItem, commissionparameterPeriod.getValue().toString(),
+						commissionQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
+						quantityPeriods);
+				approvePriceViewWindow.setWidth("800px");
+				UI.getCurrent().addWindow(approvePriceViewWindow);
+
+			});
+
+			commissionparameterPeriod.addValueChangeListener(e -> {
+				UpdatePirce(commissionQuantityPeriod, commissionPriceContainer, commissionTypicalValueList, resourceItem,
+						commissionparameterPeriod, commissionTotalValueLabel, commissionUnitValueLabel, commissionPriceType, UOMValue);
+			});
+
+			commissionQuantityPeriod.addValueChangeListener(e -> {
+				UpdatePirce(commissionQuantityPeriod, commissionPriceContainer, commissionTypicalValueList, resourceItem,
+						commissionparameterPeriod, commissionTotalValueLabel, commissionUnitValueLabel, commissionPriceType, UOMValue);
+			});
+			
 		}
+		
 
 		forecasPriceTable.setPageLength(forecasPriceTable.getItemIds().size());
 

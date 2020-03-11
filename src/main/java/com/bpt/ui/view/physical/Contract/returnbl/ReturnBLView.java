@@ -200,9 +200,9 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 							.findById(response.getDisportDeclarationId());
 					disportDeclaration.setMemo(textField.getValue());
 					disportDeclarationService.save(disportDeclaration);
-					NotificationUtil.success("Update DisportDeclaration Comment success!");
+					//NotificationUtil.success("Update DisportDeclaration Comment success!");
 					response.setDisportDeclarationMemo(disportDeclaration.getMemo());
-					filterTable.refreshRowCache();
+					//filterTable.refreshRowCache();
 				});
 				return textField;
 			}

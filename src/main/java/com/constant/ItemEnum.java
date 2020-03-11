@@ -19,6 +19,7 @@ public class ItemEnum {
 	public Content EMAIL_RECEIVER_DEFAULT_RECEIVER = new Content("Default Receiver", "Email Receiver");
 	public Content EMAIL_RECEIVER_INSURANCE_RECEIVER = new Content("Insurance Receiver", "Email Receiver");
 	public Content EMAIL_RECEIVER_INSURANCE_CC = new Content("Insurance CC", "Email Receiver");
+	public Content EMAIL_RECEIVER_PIGIRON = new Content("PIG ORE Receiver", "Email Receiver");
 	// naming convention <item name>_<group name>
 	// Commodity COST TYPE
 	public Content COST_TYPE_OTHERS = new Content("Others Cost", "Commodity Cost Type");
@@ -327,6 +328,14 @@ public class ItemEnum {
 	public Content TR_EXPIRE_TYPE_PAYMENT = new Content("PAYMENT DATE","TRExpireType");
 	public Content TR_EXPIRE_TYPE_DA = new Content("FIXED DA DATE","TRExpireType");
 	
+	//Item CostStage
+	public Content ITEM_COSTSTAGE_PRO = new Content("Provisional","Cost Stage");
+	public Content ITEM_COSTSTAGE_ADV = new Content("Advance","Cost Stage");
+	public Content ITEM_COSTSTAGE_PA = new Content("Price Adjustment","Cost Stage");
+	public Content ITEM_COSTSTAGE_FA = new Content("Final","Cost Stage");
+	public Content ITEM_COSTSTAGE_OTHERS = new Content("Others","Cost Stage");
+	public Content ITEM_COSTSTAGE_FRE = new Content("Freight","Cost Stage");
+	public Content ITEM_COSTSTAGE_COMM = new Content("Commission","Cost Stage");
 	
 	@Autowired
 	private ItemService itemSvc;

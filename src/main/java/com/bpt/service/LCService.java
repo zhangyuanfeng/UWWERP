@@ -51,7 +51,7 @@ public class LCService {
 		StringBuffer sql = new StringBuffer();
 		sql.append(
 				" SELECT letterofcredit.id AS 'lcId', letterofcredit.lc_reference AS 'lcNo', letterofcredit.lc_date AS 'lcDate', "
-						+ "	letterofcredit.lc_amount AS 'amount', letterofcredit.actual_lc_expiry_date AS 'expiryDate',ur.userid AS 'creater', "
+						+ "	letterofcredit.lc_amount AS 'amount',CONCAT('+',letterofcredit.positive_tolerance,'%/-',letterofcredit.negative_tolerance,'%') tolerance, ROUND(letterofcredit.lc_amount*(100+letterofcredit.positive_tolerance)/100,2) maxamount, letterofcredit.actual_lc_expiry_date AS 'expiryDate',ur.userid AS 'creater', "
 						+ "	letterofcredit.doc_recive_date AS 'documentsPresentationDate', 	letterofcredit.due_date AS 'dueDate', "
 						+ "	letterofcredit.create_time AS 'keyinDate', 	letterofcredit.update_time AS 'updateDate', 	"
 						+ " statusitem. NAME AS 'lxStatus', 	settlementitem. NAME AS 'settlementTimes', "
@@ -64,7 +64,7 @@ public class LCService {
 						+ "	AResourceR.presented_docs_action_date AS presentedDocsActionDate,"
 						+ " AResourceR.contract_id AS 'contractRef', AResourceR.userid AS 'finaceOperater', 	AResourceR.team_name AS 'group', "
 						+ "	AResourceR.payment_due_date AS 'latestLCIssueDate', AResourceR.payment_term_id AS payment_term_id, 	"
-						+ " AResourceR.amount AS 'payment_amount', AResourceR.weight AS 'bl_weight',"
+						+ " AResourceR.amount AS 'payment_amount', AResourceR.weight AS 'bl_weight', AResourceR.ship AS 'vessel', "
 						+ " mvt.vessel_movement AS 'vesselMovement', lcquantity.quantity AS 'quantity', advBankcompany.company_name AS 'advisingBank' "
 						+ " FROM letterofcredit LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id "
 						+ " LEFT JOIN item settlementitem ON settlementitem.id = letterofcredit.settlement_times"
@@ -75,7 +75,7 @@ public class LCService {
 						+ " LEFT JOIN company issuingBankcompany ON issuingBankcompany.id = letterofcredit.issue_bank_id"
 						+ " LEFT JOIN company advBankcompany ON advBankcompany.id = letterofcredit.advising_bank"
 						+ " LEFT JOIN (SELECT lrm.lc_id, cf.presented_docs_action_date, GROUP_CONCAT(CASE c.role_id  "
-						+ " WHEN 1 THEN 	cr.resource_ref ELSE cont.resource_ref END SEPARATOR '/ ' ) AS resource_ref, 		"
+						+ " WHEN 1 THEN 	cr.resource_ref ELSE cont.resource_ref END SEPARATOR '/ ' ) AS resource_ref, CASE c.role_id   WHEN 1 THEN 	cr.ship ELSE cont.ship END ship,"
 						+ " case when minpd.importProvInvPmtDueDate is not null then minpd.importProvInvPmtDueDate else minfpd.importProvInvPmtDueDate end AS importProvInvPmtDueDate, "
 						+ " group_concat(lrm.provisional_price SEPARATOR '/' ) AS provisional_price, "
 						+ " group_concat( cm.`name` SEPARATOR '/') AS commodity_name, c.contract_id, c.payment_due_date, c.payment_term_id, "

@@ -85,6 +85,16 @@ public class BLResourceMappingService {
 			return true;
 		}
 	}
+	
+	public Date findBLDateByContract(Contract contract) {
+		List<Ladingbill> blList =  blResourceMappingRepository.findBLByContract(contract);
+		
+		if(blList.size() > 0) {
+			return blList.get(0).getIssueDate();
+		}else {
+			return new Date();
+		}
+	}
 
 	public void cancelResource(Contractresource resource) {
 		List<Ladingbill> blList = findBLByResource(resource);

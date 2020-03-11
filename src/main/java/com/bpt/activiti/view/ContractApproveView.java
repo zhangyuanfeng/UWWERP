@@ -65,6 +65,7 @@ import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.TextField;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
@@ -116,6 +117,8 @@ public class ContractApproveView extends CustomComponent {
 	private Label contractSignDueDate;
 	private Contract contract;
 	private Label updateBy;
+	
+	private Label commissionRateValue;
 	
 	private Label oblReturnDateLabel;
 	
@@ -375,38 +378,42 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 		mainInfo.addComponent(Role, 2, 0);
 		mainInfo.addComponent(role, 3, 0);
+		mainInfo.addComponent(PaymentTerms, 4, 0);
+		mainInfo.addComponent(paymentTerm, 5, 0);
 
 		mainInfo.addComponent(OfferCounterparty, 0, 1);
 		mainInfo.addComponent(offerCounterparty, 1, 1);
-		mainInfo.addComponent(Counterparty, 0, 3);
-		mainInfo.addComponent(counterparty, 1, 3);
-		mainInfo.addComponent(RegardCounterparty, 0, 4);
-		mainInfo.addComponent(regardCounterparty, 1, 4);
-		mainInfo.addComponent(Scounterparty, 0, 5);
-		mainInfo.addComponent(scounterparty, 1, 5);
-		mainInfo.addComponent(Icounterparty, 0, 2);
-		mainInfo.addComponent(icounterparty, 1, 2);
-
-		mainInfo.addComponent(Broker, 4, 2);
-		mainInfo.addComponent(broker, 5, 2);
 		mainInfo.addComponent(ContractDate, 2, 1);
 		mainInfo.addComponent(contractDate, 3, 1);
+		mainInfo.addComponent(ContractType, 4, 1);
+		mainInfo.addComponent(contractType, 5, 1);
+		
+		mainInfo.addComponent(Icounterparty, 0, 2);
+		mainInfo.addComponent(icounterparty, 1, 2);
+		mainInfo.addComponent(Trader, 2, 2);
+		mainInfo.addComponent(trader, 3, 2);
+		mainInfo.addComponent(Broker, 4, 2);
+		mainInfo.addComponent(broker, 5, 2);
+	
+		mainInfo.addComponent(Counterparty, 0, 3);
+		mainInfo.addComponent(counterparty, 1, 3);
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		mainInfo.addComponent(layoutConfirmationDate, 3, 3);
 		mainInfo.addComponent(contractSignDueDateLabel, 4, 3);
 		mainInfo.addComponent(contractSignDueDate, 5, 3);
-		mainInfo.addComponent(ContractType, 4, 1);
-		mainInfo.addComponent(contractType, 5, 1);
+		
+		
+		mainInfo.addComponent(RegardCounterparty, 0, 4);
+		mainInfo.addComponent(regardCounterparty, 1, 4);
 		mainInfo.addComponent(LongTermContract, 2, 4);
 		mainInfo.addComponent(longTermContract, 3, 4);
 		mainInfo.addComponent(CounterpartyRef, 4, 4);
 		mainInfo.addComponent(counterpartyRef, 5, 4);
-		mainInfo.addComponent(Trader, 2, 2);
-		mainInfo.addComponent(trader, 3, 2);
+
+		mainInfo.addComponent(Scounterparty, 0, 5);
+		mainInfo.addComponent(scounterparty, 1, 5);
 		mainInfo.addComponent(PaymentDueDate, 2, 5);
 		mainInfo.addComponent(paymentDueDate, 3, 5);
-		mainInfo.addComponent(PaymentTerms, 4, 0);
-		mainInfo.addComponent(paymentTerm, 5, 0);
 		mainInfo.addComponent(CiqDueDateLabel, 4, 5);
 		mainInfo.addComponent(ciqDueDateLabel, 5, 5);
 
@@ -426,14 +433,6 @@ public class ContractApproveView extends CustomComponent {
 		oblReturnDateLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(oblReturnDateLabel, 5, 6);
 
-		// *********************** Line 9 **************************************
-		// Strategy
-		// Label StrategyLabel = new Label(StringConstants.STRATEGYY);
-		// StrategyLabel.addStyleName("erp-control-label");
-		// mainInfo.addComponent(StrategyLabel, 0, 8);
-		// strategyLabel = new Label();
-		// strategyLabel.addStyleName("erp-form-control");
-		// mainInfo.addComponent(strategyLabel, 1, 8, 5, 8);
 
 		// *********************** Line 10 ************************************
 		// Additional Remarks
@@ -442,7 +441,14 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(AdditionalRemarksLabel, 0, 7);
 		additionalRemarksLabel = new Label();
 		additionalRemarksLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(additionalRemarksLabel, 1, 7, 5, 7);
+		mainInfo.addComponent(additionalRemarksLabel, 1, 7);
+		
+		Label commissionRate = new Label(StringConstants.commission_rate + ":");
+		commissionRate.addStyleName("erp-form-label");
+		mainInfo.addComponent(commissionRate, 2, 7);
+		commissionRateValue = new Label();
+		commissionRateValue.addStyleName("erp-form-control");
+		mainInfo.addComponent(commissionRateValue, 3, 7);
 		//
 		signerLabel = new Label(StringConstants.SIGNER);
 		signerLabel.addStyleName("erp-control-label");
@@ -1016,6 +1022,19 @@ public class ContractApproveView extends CustomComponent {
 		}
 
 		additionalRemarksLabel.setValue(this.getAmend(txt, amendTxt));
+	
+		txt = "";
+		amendTxt = "";
+		commissionRateValue.setValue(null);
+		commissionRateValue.setContentMode(ContentMode.HTML);
+		if (contract.getCommissionRate() != null) {
+			txt = contract.getCommissionRate();
+		}
+		if (amendContract != null && amendContract.getCommissionRate() != null) {
+			amendTxt = amendContract.getCommissionRate();
+		}
+
+		commissionRateValue.setValue(this.getAmend(txt, amendTxt));
 		
 		//
 		txt = "";

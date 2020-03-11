@@ -2262,7 +2262,7 @@ public class AddCommodityWindow extends Window {
 	        
 	        CommodityTypicalValue waterTypeValue = commodityTypicalValueService.findByCommodityIdAndPriceComponent(resourceItem.getCommodityId(), water);
 	        
-	        if(waterTypeValue!=null) {
+	        if(waterTypeValue!=null&&waterTypeValue.getStandardValue()!=null) {
 	        	waterValue = new BigDecimal(waterTypeValue.getStandardValue());
 	        }
 	 

@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.bpt.GlobalDataConfiguration;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDRequest;
 import com.bpt.ui.view.excel.rmbUSD.search.RMBUSDResponse;
 
@@ -19,10 +20,15 @@ public class RMBUSDSearchService {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
+	@Autowired
+	private GlobalDataConfiguration globalDataConfiguration;
+	
 	public List<RMBUSDResponse> findRMBUSDBySql(RMBUSDRequest rmbUSDRequest) {
 		RowMapper<RMBUSDResponse> rowMappernew =
 				new BeanPropertyRowMapper<RMBUSDResponse>(RMBUSDResponse.class);
 
+		jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+		
 		String sql = "SELECT tmp.id id, tmp.date date, tmp.buying_rate buyingRate, tmp.selling_rate sellingRate, "
 				+ "tmp.middle_rate middleRate, tmp.safe_middle_rate safeMiddleRate "
 				+ "FROM rmb_usd tmp "
@@ -47,6 +53,10 @@ public class RMBUSDSearchService {
 		
 		sql += "order by tmp.date asc ";
 
-		return jdbcTemplate.query(sql, rowMappernew);
+		List<RMBUSDResponse> list = jdbcTemplate.query(sql, rowMappernew);
+		
+		jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		
+		return list;
 	}
 }
