@@ -33,7 +33,8 @@ public class ReturnBLService {
 				"	d.quantity AS loadingQuantity, " +
 				"	d.memo AS disportDeclarationMemo, " +
 				"	loii.`name` AS loiStatus, ic.obl_return_date AS dueAfterNor,"+
-				"	CASE WHEN ve.nor_date is not null AND ic.obl_return_date is not null AND ic.obl_return_date > 0 THEN DATE_ADD(ve.nor_date, INTERVAL ic.obl_return_date DAY) END AS oblDueDay "+
+				"   CASE WHEN com.description = 'BHP澳洲' then 	DATE_ADD(m.bl_date, INTERVAL 90 DAY) else " +
+				"	CASE WHEN ve.nor_date is not null AND ic.obl_return_date is not null AND ic.obl_return_date > 0 THEN DATE_ADD(ve.nor_date, INTERVAL ic.obl_return_date DAY) END END AS oblDueDay "+
 				"FROM disport_declaration d " +
 				"LEFT JOIN contractresource r ON r.id =  d.resource_id " +
 				"LEFT JOIN commodity com ON com.id = r.commodity_id " +

@@ -937,6 +937,12 @@ public class EditLCWindow extends Window {
 			save.setVisible(true);
 			rejected.setVisible(true);
 			submit.setVisible(false);
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.Expired)) {
+			settlingAmt.setVisible(false);
+			save.setCaption("LC Update");
+			save.setVisible(true);
+			rejected.setVisible(true);
+			submit.setVisible(false);
 		} else {
 			settlingAmt.setVisible(false);
 			save.setVisible(false);
