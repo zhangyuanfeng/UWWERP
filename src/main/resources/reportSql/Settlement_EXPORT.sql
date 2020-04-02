@@ -1,4 +1,4 @@
-﻿SELECT DISTINCT
+SELECT DISTINCT
 	contractall.contract_id AS 'Crt_No.',
 	cr_ref.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
@@ -197,7 +197,7 @@ LEFT JOIN (
 		pro.contractresource_id
 ) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*浜屾鍙戠エ*/
+	/*二次发票*/
 	SELECT
 		adj.contractresource_id,
 		adj.Invoice_Party
@@ -243,7 +243,7 @@ LEFT JOIN (
 		adj.contractresource_id
 ) adj ON adj.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*灏炬鍙戠エ*/
+	/*尾款发票*/
 	SELECT
 		final.contractresource_id,
 		final.Invoice_Party
