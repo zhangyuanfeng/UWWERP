@@ -160,7 +160,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_fe',
 		round(
 			AVG(
@@ -169,7 +169,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_s',
 		round(
 			AVG(
@@ -178,7 +178,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_h2o',
 		round(
 			AVG(
@@ -187,7 +187,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_p',
 		round(
 			AVG(
@@ -196,7 +196,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_al',
 		round(
 			AVG(
@@ -205,7 +205,7 @@ LEFT JOIN (
 					rc.`value`
 				END
 			),
-			2
+			4
 		) AS 'ciq_si'
 	FROM
 	(select component_id,`value`,case when contractresource.counterparty_resource is null then contractresource.id else contractresource.counterparty_resource end counterparty_resource,

@@ -108,7 +108,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		table.setFilterDecorator(new PaymentDecorator());
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("resourceRef", "lcReference");
+		erpFilterGenerator.setSelectFilterColumns("resourceRef","profitCenter","commodityGroup", "lcReference");
 		table.setFilterGenerator(erpFilterGenerator);
 
 		container = new BeanItemContainer<>(NoticeArrivalResponse.class);
@@ -117,6 +117,8 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 		// 控制标题
 
 		table.setColumnHeader("resourceRef", StringConstants.CONTRACT_RESOURCE_REF);
+		table.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
+		table.setColumnHeader("commodityGroup", StringConstants.COMMODITY_GROUP);
 		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
 		table.setColumnHeader("paymentDueDate", StringConstants.PAYMENT_DUE_DATE);
 		table.setColumnHeader("vesselName", StringConstants.VESSEL_NAME);
@@ -217,7 +219,7 @@ public class NoticePaymentArrivalSearch extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("resourceRef", "lcReference","vesselName","paymentDueDate", "paymentStatusName",
+		table.setVisibleColumns("resourceRef","profitCenter", "commodityGroup","lcReference","vesselName","paymentDueDate", "paymentStatusName",
 				"contractOperatorUserName", "noticeUserName", "noticeDate", "noticeOperatorUserName", "createDate",
 				"action");
 

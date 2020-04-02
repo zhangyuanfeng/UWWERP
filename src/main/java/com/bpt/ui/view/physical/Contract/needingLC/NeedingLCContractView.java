@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.needingLC;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -17,14 +18,19 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ReportComment;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ReportCommentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -83,6 +89,12 @@ public class NeedingLCContractView extends ExtendedBaseView {
 	private BeanItemContainer<NeedLCRespond> container;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private PriceIndexService priceIndexService;
 	@Autowired
 	private ReportCommentService reportCommentService;
 	@Autowired
@@ -162,14 +174,15 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("contractStatus", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("vessel", StringConstants.NAMEA_OF_VESSEL);
+		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("beneficiary", StringConstants.LC_BENEFICIARY);
 		filterTable.setColumnHeader("latestDate", StringConstants.LATEST_LC_DATE);
 		filterTable.setColumnHeader("lcStatus", StringConstants.LC_STATUS);
 		filterTable.setColumnHeader("requestDate", StringConstants.Request_Date);
+		filterTable.setColumnHeader("updateDate", StringConstants.Update_Date);
 		filterTable.setColumnHeader("requestPrice", "Request Price");
-		filterTable.setColumnHeader("picName", "PIC Name");
+		filterTable.setColumnHeader("estLCAmount", "Est LC Amount");
 		filterTable.setColumnHeader("contractCmmt", "Contract Team Cmmt");
-		filterTable.setColumnHeader("picCmmt", "PIC Cmmt");
 		filterTable.setColumnHeader("checkerCmmt","Checker Cmmt");
 
 
@@ -197,7 +210,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 					NeedLCRespond contractRespond = (NeedLCRespond) itemId;
 					String lastLC = contractRespond.getLatestDate();
 					
-					if(lastLC!=null && !lastLC.equalsIgnoreCase("Event Not Happen")) {
+					if(lastLC!=null && !lastLC.equalsIgnoreCase("Event Not Happen")&&lastLC.length()==10) {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 						try {
 							Date lastDate = format.parse(lastLC);
@@ -256,37 +269,6 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("picCmmt", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NeedLCRespond contractRespond = (NeedLCRespond) itemId;
-				String key_comment = contractRespond.getPicCmmt();
-				String key_Name = "pic"+contractRespond.getContractResourceRef();
-				TextField button = new TextField();
-				if(key_comment!=null)
-					button.setValue(key_comment);
-				button.addValueChangeListener(e -> {
-					String reportName = "LC Need";
-					ReportComment reportComment = new ReportComment();
-					List<ReportComment> reportComments = reportCommentService.findByReportNameAndKeyName(reportName, key_Name);
-					if(reportComments.size()>0){
-						reportComment = reportComments.get(0);
-					}
-					if(reportComment.getId() ==null){
-						reportComment = new ReportComment(); 
-						reportComment.setKeyName(key_Name);
-						reportComment.setReportName(reportName);
-					}
-					reportComment.setKeyComment(button.getValue());
-					reportComment.setKeyDate(new Date());
-					reportCommentService.save(reportComment);
-					NotificationUtil.success("PIC Comment Update Success.");
-					contractRespond.setPicCmmt(button.getValue());
-				});
-				return button;
-			}
-		});
-		
 		filterTable.addGeneratedColumn("checkerCmmt", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -318,7 +300,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 		filterTable.setVisibleColumns("contractRef", "contractStatus", "contractResourceRef", 
-				"vessel", "beneficiary", "latestDate", "lcStatus", "requestDate", "requestPrice", "picName", "contractCmmt", "picCmmt", "checkerCmmt");
+				"vessel", "laycan", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount","contractCmmt", "checkerCmmt");
 		return filterTable;
 	}
 

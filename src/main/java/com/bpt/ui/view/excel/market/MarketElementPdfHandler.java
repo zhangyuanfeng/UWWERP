@@ -32,7 +32,7 @@ public class MarketElementPdfHandler {
 
 	// 文件中特定字符串，以此来区分不同日报文件
 	// Metal
-	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "FASTMARKETS MB IRON ORE INDICES  - DAILY MARKET REPORT";
+	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "FASTMARKETS MB IRON ORE INDICES";
 	// SBB
 	private static final String SBB_STEEL_MARKETS_DAILY = "SBB STEEL MARKETS DAILY";
 	// Fixture
@@ -64,11 +64,13 @@ public class MarketElementPdfHandler {
 		// 提取指数
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 		// 全部转化为大写再比较
+		
+//		System.out.print("Text:"+text);
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
-
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(
 					priceComponentService.findByPdfFileName(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT));
+			System.out.println("PI:"+priceIndexs.size());
 		} else if (text.contains(SBB_STEEL_MARKETS_DAILY)) {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(SBB_STEEL_MARKETS_DAILY));
@@ -284,7 +286,7 @@ public class MarketElementPdfHandler {
 	}
 
 	private Date getMetalBulletinDate(String text) {
-//		System.out.println(text);
+		System.out.println(text);
 		int index = text.indexOf("MARKET COMMENTARY");
 		if(index < 0){
 			index = text.indexOf("REPORTED BY METAL BULLETIN EDITORIAL");

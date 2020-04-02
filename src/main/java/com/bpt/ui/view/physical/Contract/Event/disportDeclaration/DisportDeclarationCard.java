@@ -214,6 +214,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportDeclarationValue = new ComboBox();
 		DisportDeclarationValue.addStyleName("erp-form-control");
 		DisportDeclarationValue.setRequired(true);
+		DisportDeclarationValue.setNullSelectionAllowed(false);
 		DisportDeclarationValue.setRequiredError("Disport Declaration can not be null.");
 		DisportDeclarationContainer = new BeanItemContainer<Port>(Port.class); 
 		DisportDeclarationValue.setContainerDataSource(DisportDeclarationContainer);
@@ -231,6 +232,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new ErpComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
+		DisportAgentValue.setRequired(true);
+		DisportAgentValue.setRequiredError("Disport Agnet can not be null.");
+		DisportAgentValue.setNullSelectionAllowed(false);
 		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
 		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
 		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -240,6 +244,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		Label AgentNominator = new Label(StringConstants.Agent_Nominator);
 		AgentNominator.addStyleName("erp-control-label");
 		AgentNominatorValue = new ErpComboBox();
+		AgentNominatorValue.setRequired(true);
+		AgentNominatorValue.setRequiredError("Agnet Nominator can not be null.");
+		AgentNominatorValue.setNullSelectionAllowed(false);
 		AgentNominatorValue.addStyleName("erp-form-control");
 		AgentNominatorContainer = new BeanItemContainer<Company>(Company.class); 
 		AgentNominatorValue.setContainerDataSource(AgentNominatorContainer);
@@ -468,6 +475,17 @@ public class DisportDeclarationCard extends CustomComponent {
 			return false;
 		}
 		
+		if(DisportAgentValue.getValue() == null){
+			NotificationUtil.error("Disport Agent can not be null.");
+			return false;
+		}
+		
+		if(AgentNominatorValue.getValue() == null){
+			NotificationUtil.error("Agent Nominator can not be null.");
+			return false;
+		}
+		
+		
 		return flag;
 	}
 	
@@ -489,6 +507,16 @@ public class DisportDeclarationCard extends CustomComponent {
 				NotificationUtil.error("The Disport Declaration select at least one Bill.");
 				return ;
 			}
+		}
+		
+		if(DisportAgentValue.getValue() == null){
+			NotificationUtil.error("Disport Agent can not be null.");
+			return;
+		}
+		
+		if(AgentNominatorValue.getValue() == null){
+			NotificationUtil.error("Agent Nominator can not be null.");
+			return;
 		}
 		
 		if (disportDeclaration.getId() != null) {

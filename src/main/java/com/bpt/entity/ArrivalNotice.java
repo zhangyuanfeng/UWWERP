@@ -4,6 +4,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -11,8 +12,13 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
+
+import com.bpt.listener.ArrivalNoticeListener;
+import com.bpt.listener.ContractresourceListener;
 
 @Entity
+@EntityListeners({ ArrivalNoticeListener.class })
 @Table(name = "arrival_notice")
 public class ArrivalNotice {
 
@@ -24,9 +30,11 @@ public class ArrivalNotice {
 	@JoinColumn(name = "contract_id")
 	private Contract contractId;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "lc_id")
+	@Transient
 	private Letterofcredit lcId;
+	
+	@Column(name = "lc_id")
+	private Integer lcid;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "operator_id")
@@ -130,6 +138,14 @@ public class ArrivalNotice {
 
 	public void setEventId(Integer eventId) {
 		this.eventId = eventId;
+	}
+
+	public Integer getLcid() {
+		return lcid;
+	}
+
+	public void setLcid(Integer lcid) {
+		this.lcid = lcid;
 	}
 
 

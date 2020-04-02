@@ -111,6 +111,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("payRole", StringConstants.Payment_Role);
+		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
 		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("createTime", StringConstants.Creat_Date);
@@ -159,6 +160,16 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentTerm() == null ? "" : elementData.getPaymentTerm().getName());
+
+			}
+		});
+		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
 			@Override
@@ -296,7 +307,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.setVisibleColumns("paymentRef", "counterParty", "amount", "currency", "status", "payRole",
+		table.setVisibleColumns("paymentRef", "counterParty", "amount", "currency", "status", "payRole","paymentTerm", 
 				"paymentDueDate", "paymentDate", "createTime", "requester", "detail", "Action");
 		table.setWidth("100%");
 

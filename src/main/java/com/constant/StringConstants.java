@@ -909,6 +909,7 @@ public class StringConstants {
 	public static final String WEEKLY_SUMMARY_SELL_Query = "reportSql" + File.separator + "WeeklySummarySell.sql";
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
 	public static final String OUTIMPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_import.sql";
+	public static final String OUTSTANDING_TTPAYMENT_Query = "reportSql" + File.separator + "InvoiceTTUnpay.sql";
 	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String IMPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_import.sql";
 	public static final String EXPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_export.sql";
@@ -933,6 +934,10 @@ public class StringConstants {
 	public static final String OPERATION_PORT_Report_Query = "reportSql" + File.separator + "operation_port.sql";
 	public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
 	public static final String RESOURCE_CIQ_Report_Query = "reportSql" + File.separator + "Resource_ciq.sql";
+	public static final String RESOURCE_QP_Report_Query = "reportSql" + File.separator + "resourceQP.sql";
+	public static final String RESOURCE_QP_Balance_Query = "reportSql" + File.separator + "resourcebalance.sql";
+	
+	public static final String RESOURCE_IRONPARAMETER_Report_Query = "reportSql" + File.separator + "ironParameter.sql";
 	
 	public static final String PSU_Purchase_Query = "reportSql" + File.separator + "PSU_Purchase.sql";
 	public static final String PSU_Sales_Query = "reportSql" + File.separator + "PSU_Sales.sql";
@@ -1512,6 +1517,7 @@ public class StringConstants {
 	public static final String BalancePayment_Report = "BalancePayment Report";
 	public static final String OUTEXPORTPAYMENT_REPORT = "Outstanding_Export Report";
 	public static final String OUTIMPORTPAYMENT_REPORT = "Outstanding_Import Report";
+	public static final String OUTTTPAYMENT_REPORT = "Outstanding TT Report";
 	public static final String Clear = "Clear";
 	public static final String Reset = "Reset";
 	public static final String Filter_lazily = "Filter lazily";

@@ -28,6 +28,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
@@ -144,6 +145,8 @@ public class ContractService {
 	private ContractresourcePriceForecastService contractResourcePriceForcastService;
 	@Autowired
 	private LCRequestService lcRequestService;
+	@Autowired	
+	private ContractEventFileService contractEventFileService;
 	
 	/**
 	 * sql语句存放路径
@@ -553,6 +556,30 @@ public class ContractService {
 		} catch (Exception e) {
 			throw new RuntimeException("Send unsuccessfully");
 		}
+	}
+	
+	/**
+	 * 合同状态更新- 从Contract_Confirmed到Contract_Signed
+	 */
+	public void signedContract() {
+		List<Contract> contracts = contractRepository.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus());
+		
+		//检查双签文件
+		for (Contract contract : contracts) {
+			List<ContractEventFile> eventFiles = contractEventFileService.findByEventLinkTypeAndEventLinkId("Contract", contract.getId());
+			for(ContractEventFile file:eventFiles) {
+				if(file.getAttachmentType().getId().intValue() == ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getId()) {
+					contract.setStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
+					contract.setUpdateBy(file.getUpLoadUser());
+					contract.setUpdateTime(file.getUploadTime());
+					contract.setSignedDate(file.getActionDate());
+					contractRepository.save(contract);			
+					break;
+				}
+			}
+		}
+		
+		
 	}
 	
 	/**

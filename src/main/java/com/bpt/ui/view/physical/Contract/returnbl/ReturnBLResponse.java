@@ -16,6 +16,8 @@ public class ReturnBLResponse {
 	private String oblStatus;
 
 	private String counterparty;
+	
+	private String commodityGrop;
 
 	private String importCounterparty;
 
@@ -76,6 +78,22 @@ public class ReturnBLResponse {
 
 	public String getImportCounterparty() {
 		return importCounterparty;
+	}
+	
+	public String getProfitTeam() {
+		return profitTeam;
+	}
+
+	public void setProfitTeam(String profitTeam) {
+		this.profitTeam = profitTeam;
+	}
+
+	public String getCommodityGrop() {
+		return commodityGrop;
+	}
+
+	public void setCommodityGrop(String commodityGrop) {
+		this.commodityGrop = commodityGrop;
 	}
 
 	public void setImportCounterparty(String importCounterparty) {

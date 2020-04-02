@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,6 +74,26 @@ public class BLResourceMappingService {
 
 	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef) {
 		return blResourceMappingRepository.findBLByContractResourceAndBLRef(contractresource, BLRef);
+	}
+	
+	public boolean findDiffBLDateByContract(Contract contract, Date date){
+		List<Ladingbill> blList = blResourceMappingRepository.findDiffBLDateByContract(contract, date);
+		
+		if(blList.size()==0) {
+			return false;
+		}else {
+			return true;
+		}
+	}
+	
+	public Date findBLDateByContract(Contract contract) {
+		List<Ladingbill> blList =  blResourceMappingRepository.findBLByContract(contract);
+		
+		if(blList.size() > 0) {
+			return blList.get(0).getIssueDate();
+		}else {
+			return new Date();
+		}
 	}
 
 	public void cancelResource(Contractresource resource) {

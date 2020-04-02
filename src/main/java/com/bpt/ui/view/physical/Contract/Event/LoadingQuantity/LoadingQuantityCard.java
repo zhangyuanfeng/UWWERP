@@ -1106,14 +1106,29 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			return false;
 
 		BigDecimal quantityTotal = new BigDecimal("0");
+		
+		Date blDate = null;
+		
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
-
+			
 			Ladingbill bl = mapping.getBl();
 
 			if (bl.getBlRef() == null) {
 				NotificationUtil.error("BL must has BL NO");
+				return false;
+			}
+			
+			if(bl.getIssueDate()==null) {
+				NotificationUtil.error("BL must has Issue Date");
+				return false;
+			}
+			
+			if (blDate==null) {
+				blDate = bl.getIssueDate();
+			}else if(blDate.compareTo(bl.getIssueDate())!=0) {
+				NotificationUtil.error("BL must has same Issue Date");
 				return false;
 			}
 
@@ -1143,6 +1158,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				weight = mapping.getBl().getWeight();
 
 			quantityTotal = quantityTotal.add(weight);
+		}
+		
+		if(bLResourceMappingService.findDiffBLDateByContract(resource.getContract(),blDate)) {
+			NotificationUtil.error("There are differnet BL Issued Date under same Contarct!");
 		}
 
 		BigDecimal quantity = resource.getQuantity() == null ? new BigDecimal("0") : resource.getQuantity();

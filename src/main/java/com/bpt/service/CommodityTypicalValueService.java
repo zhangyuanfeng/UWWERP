@@ -18,6 +18,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
 import com.bpt.repository.CommodityTypicalValueRepository;
+import com.bpt.repositorySHARE.CommodityTypicalValueShareRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 
@@ -26,6 +27,9 @@ public class CommodityTypicalValueService {
 
 	@Autowired
 	private CommodityTypicalValueRepository commodityTypicalValueRepository;
+	
+	@Autowired
+	private CommodityTypicalValueShareRepository commodityTypicalValueShareRepository;
 
 	public CommodityTypicalValue findById(int id) {
 		return commodityTypicalValueRepository.findById(id);
@@ -61,10 +65,16 @@ public class CommodityTypicalValueService {
 	}
 
 	public CommodityTypicalValue save(CommodityTypicalValue typicalValue) {
+		
+		commodityTypicalValueShareRepository.save(typicalValue);
+		
 		return commodityTypicalValueRepository.save(typicalValue);
 	}
 
 	public void delete(CommodityTypicalValue typicalValue) {
+		
+		commodityTypicalValueShareRepository.delete(typicalValue);
+		
 		commodityTypicalValueRepository.delete(typicalValue);
 	}
 

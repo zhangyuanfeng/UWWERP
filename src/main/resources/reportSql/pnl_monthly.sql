@@ -2,7 +2,7 @@ SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractall.cost_center_name AS 'COST_CONTER',
 	contractresource.resource_ref,
-	shipcse.ship_name,
+	contractresource.ship 'ship_name',
 	contractall.company_code AS 'Regard_As',
 	bls.issue_weight AS 'BL_Weight',
 bls.issue_date AS 'BL_DATE',
@@ -16,20 +16,20 @@ AND bls.issue_weight IS NOT NULL THEN
 ELSE	bls.issue_weight
 END AS 'BL_DMT',
 contractresource.price_short_form AS 'Buy_Price',
-crf.pricecenter_mtd AS 'BuyMTD',
-crf.final_unit_price AS 'BuyForcast',
+crf.pricecenter_mtd + crf.freight_unit_price + crf.commission_unit_price AS 'BuyMTD',
+crf.final_unit_price + crf.freight_unit_price + crf.commission_unit_price AS 'BuyForcast',
 crf.qp_start_time AS 'BuyQPStart',
 crf.qp_end_time AS 'BuyQPEnd',
-crf.final_unit_price AS 'Buy_Price_Final', 
+crf.final_unit_price + crf.freight_unit_price + crf.commission_unit_price AS 'Buy_Price_Final', 
 sell.Sell_To,
 sell.Sell_Price,
-IFNULL(sell.Sell_Weight,0) Sell_Weight,
+sell.Sell_Weight Sell_Weight,
 CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd,0) 'SellMTD',
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price + sell.freight_unit_price + sell.commission_unit_price 'SellForcast',IFNULL(sell.pricecenter_mtd+ sell.freight_unit_price + sell.commission_unit_price,0) 'SellMTD',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'
@@ -48,20 +48,6 @@ LEFT JOIN (
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractall.id = contractresource.contract_id 
-LEFT JOIN (
-		SELECT DISTINCT
-			(
-				contract_shipment_event.contractresource_id
-			),
-			ship.`name` AS 'ship_name'
-		FROM
-			contract_shipment_event
-		INNER JOIN ship ON ship.id = contract_shipment_event.vessel_id
-		WHERE
-			contract_shipment_event.event_id = 170
-		ORDER BY
-			contract_shipment_event.contractresource_id
-) AS shipcse ON contractresource.id = shipcse.contractresource_id/*提单*/
 LEFT JOIN (
 	SELECT
 		SUM(weight) AS issue_weight,
@@ -301,7 +287,7 @@ LEFT JOIN (SELECT
 		bls.issue_weight AS 'Sell_Weight',
 		contractall.create_time AS 'Sell_Date',
 		IFNULL(final.amount, 0)+ IFNULL(pa.amount, 0)+ IFNULL(pro.amount, 0) AS 'ExportAmount',
-crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.has_qp
+crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.freight_unit_price,crf.commission_unit_price,crf.pricecenter_mtd,crf.has_qp
 	FROM
 	(
 			SELECT

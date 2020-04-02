@@ -52,6 +52,8 @@ public class LCResponse {
 	private BigDecimal quantity;
 	// 开证金额
 	private BigDecimal amount;
+	
+	private BigDecimal maxamount;
 	// 开证银行
 	private String issuingBank;
 	
@@ -79,10 +81,40 @@ public class LCResponse {
 	// vessel movement 沒有值refer Laycan / Shipment Date
 	private String vesselMovement;
 
+	private String vessel;
+	
 	private Date presentedDocsActionDate;
 	
 	private BigDecimal payment_amount;
 	private BigDecimal bl_weight;
+
+	private String tolerance;
+	
+	
+	
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
+	}
+
+	public String getTolerance() {
+		return tolerance;
+	}
+
+	public void setTolerance(String tolerance) {
+		this.tolerance = tolerance;
+	}
+
+	public BigDecimal getMaxamount() {
+		return maxamount;
+	}
+
+	public void setMaxamount(BigDecimal maxamount) {
+		this.maxamount = maxamount;
+	}
 
 	public Item getStatus() {
 		return status;

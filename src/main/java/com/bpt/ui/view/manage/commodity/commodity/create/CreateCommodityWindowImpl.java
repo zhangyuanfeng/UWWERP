@@ -11,6 +11,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
+import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -46,6 +47,11 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	private BeanItemContainer<Company> manufactoryContainer;
 	private TextField grade;
 	private TextField description;
+	
+	private ComboBox loadPortComboBox;
+	private BeanItemContainer<Port> loadPortContainer;
+	private ComboBox dischargePortComboBox;
+	private BeanItemContainer<Port> dischargePortContainer;
 
 	private Button submit;
 
@@ -132,6 +138,9 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			commodity.setManufactory((Company) manufactoryComboBox.getValue());
 			commodity.setGrade(grade.getValue());
 			commodity.setDescription(description.getValue());
+			
+			commodity.setLoadPort((Port) loadPortComboBox.getValue());
+			commodity.setDischargingPort((Port) dischargePortComboBox.getValue());
 
 			presenter.submit();
 		});
@@ -210,7 +219,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 
 	public GridLayout buildGrid() {
 		// 表格布局
-		grid = new GridLayout(2, 6);
+		grid = new GridLayout(2, 7);
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
 		grid.setWidth("100%");
@@ -262,6 +271,20 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		description = new TextField(StringConstants.COMMODITY_DESC);
 		description.addValidator(
 				new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
+		
+		loadPortComboBox = new ComboBox(StringConstants.Load_Port);
+		loadPortContainer = new BeanItemContainer<Port>(Port.class);
+		loadPortComboBox.setContainerDataSource(loadPortContainer);
+		loadPortComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		loadPortComboBox.setItemCaptionPropertyId("name");
+		loadPortComboBox.setNullSelectionItemId("");
+		
+		dischargePortComboBox = new ComboBox(StringConstants.Dischange_Port);
+		dischargePortContainer = new BeanItemContainer<Port>(Port.class);
+		dischargePortComboBox.setContainerDataSource(dischargePortContainer);
+		dischargePortComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		dischargePortComboBox.setItemCaptionPropertyId("name");
+		dischargePortComboBox.setNullSelectionItemId("");
 
 		grid.addComponent(name, 0, 0, 1, 0);
 		grid.addComponent(shortName, 0, 1);
@@ -271,6 +294,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		grid.addComponent(countryComboBox, 0, 4);
 		grid.addComponent(manufactoryComboBox, 1, 4);
 		grid.addComponent(description, 0, 5, 1, 5);
+		grid.addComponent(loadPortComboBox, 0, 6);
+		grid.addComponent(dischargePortComboBox, 1, 6);
 
 		return grid;
 	}
@@ -315,6 +340,12 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
 			description.setValue(commodity.getDescription());
+		
+		if(commodity.getLoadPort()!=null)
+			loadPortComboBox.setValue(commodity.getLoadPort());
+		
+		if(commodity.getDischargingPort()!=null)
+			dischargePortComboBox.setValue(commodity.getDischargingPort());
 	}
 
 	@Override
@@ -332,5 +363,13 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);
+	}
+
+	@Override
+	public void initPortComboxBox(List<Port> portList) {
+		loadPortContainer.removeAllItems();
+		loadPortContainer.addAll(portList);
+		dischargePortContainer.removeAllItems();
+		dischargePortContainer.addAll(portList);
 	}
 }

@@ -515,7 +515,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				// 添加一个最晚付款日期,保存到notice arrival 表 BE-734
 				ArrivalNotice arrivalNotice = new ArrivalNotice();
 				arrivalNotice.setContractId(lcResourceMapping.getResource().getContract());
-				arrivalNotice.setLcId(lc);
+				arrivalNotice.setLcid(lc.getId());
 				arrivalNotice.setPaymentDueDate(lastPaymentDate.getValue());
 				arrivalNotice.setCreateDate(new Date());
 				arrivalNotice.setOperatorId(getCurrentUser());

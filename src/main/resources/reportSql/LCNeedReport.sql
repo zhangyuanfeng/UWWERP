@@ -1,11 +1,33 @@
 select cr.resource_ref contractResourceRef, c.contract_id contractRef, cs.status_name contractStatus,
 cr.ship vessel, case when lcs.company_name is not null then lcs.company_name else cm.company_name end beneficiary,
-lcr.request_date requestDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
+lcr.request_date requestDate,lcr.update_date updateDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
 case when lcr.latest_issue_date is not null then DATE_FORMAT(lcr.latest_issue_date,'%Y-%m-%d') else
 case when crf.lc_due_date is not null then DATE_FORMAT(crf.lc_due_date,'%Y-%m-%d') else 
-case when c.payment_due_date is not null then 'Event Not Happen' else '' end end end latestDate,
+case when c.payment_due_date is not null then 'Event Not Happen' else '' end end end latestDate, crf.pro_price estLCAmount,
 case when u.userid is not null then u.userid ELSE
-case when com.description in ('力拓澳洲','FMG澳洲','BHP澳洲','锰矿') then 'huyong' else 'claudettechong' end end picName, rc_pic.key_comment picCmmt, rc_ctr.key_comment contractCmmt , rc_check.key_comment checkerCmmt
+case when com.description in ('力拓澳洲','FMG澳洲','BHP澳洲','锰矿') then 'huyong' else 'claudettechong' end end picName, rc_pic.key_comment picCmmt, rc_ctr.key_comment contractCmmt , rc_check.key_comment checkerCmmt,
+CASE WHEN cr.laycan_start_date IS NOT NULL THEN
+	TRIM(
+		CONCAT(
+			DATE_FORMAT(
+				cr.laycan_start_date,
+				'%y%m%d'
+			),
+			'-',
+			DATE_FORMAT(
+				cr.laycan_end_date,
+				'%y%m%d'
+			)
+		)
+	)
+ELSE
+	TRIM(
+		DATE_FORMAT(
+			cr.latest_shipment_date,
+			'%y%m%d'
+		)
+	)
+END AS 'laycan'
 from contractresource cr
 LEFT JOIN commodity com on cr.commodity_id = com.id
 LEFT JOIN contract c on cr.contract_id = c.id

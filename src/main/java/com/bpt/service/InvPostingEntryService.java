@@ -284,7 +284,7 @@ public class InvPostingEntryService {
 					
 						BigDecimal amt = getOffsetAmt(linkedInvs.get(i));
 						
-						exInvsAmt[i] = amt;	
+						exInvsAmt[i] = amt.abs();	
 					
 					}
 					StringJoiner invNoSj = new StringJoiner(";");

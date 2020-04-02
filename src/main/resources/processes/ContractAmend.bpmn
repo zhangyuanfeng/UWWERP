@@ -44,11 +44,6 @@
     </sequenceFlow>
     <userTask id="Approve5" name="MO Contract Approve">
       <extensionElements>
-        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Contract Amend Posted]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
             <activiti:string><![CDATA[Middle Office]]></activiti:string>
@@ -58,6 +53,11 @@
           </activiti:field>
           <activiti:field name="team">
             <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
+          <activiti:field name="statusUpdate">
+            <activiti:string><![CDATA[Contract Amend Posted]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -145,14 +145,14 @@
         <omgdi:waypoint x="249.0" y="167.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="191.0" y="167.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="191.0" y="167.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow33" id="BPMNEdge_flow33">
         <omgdi:waypoint x="172.0" y="235.0"></omgdi:waypoint>
         <omgdi:waypoint x="172.0" y="280.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="177.0" y="249.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="177.0" y="249.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow34" id="BPMNEdge_flow34">
@@ -160,7 +160,7 @@
         <omgdi:waypoint x="323.0" y="207.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="249.0" y="210.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="249.0" y="210.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

@@ -92,6 +92,8 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractService contractService;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
@@ -174,7 +176,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 
 		filterTable.setSizeFull();
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns( "company", "regards");
+		rfg.setSelectFilterColumns( "company", "regards", "paymentMode","profitCenter","invoiceStatus");
 		filterTable.setFilterGenerator(rfg);
 		filterTable.setFilterBarVisible(true);
 		
@@ -184,6 +186,7 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 	
 		filterTable.setColumnHeader("resourceRef", "资源号");
 		filterTable.setColumnHeader("regards", "Regards As");
+		filterTable.setColumnHeader("profitCenter", "Profit Center");
 		filterTable.setColumnHeader("ship", "船名");
 		filterTable.setColumnHeader("role", "进口/出口");
 		filterTable.setColumnHeader("offerParty", "报盘方");
@@ -212,17 +215,16 @@ public class CompanyRiskReportView extends CustomComponent implements BaseView {
 			public void itemClick(ItemClickEvent event) {
 				if (event.isDoubleClick()) {
 					CompanyRiskResponse item = (CompanyRiskResponse) event.getItemId();
-					String resourceId = item.getResourceRef();
-					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
+					Contract contract = contractService.findById(item.getContractId());
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contractresouce.getContract());
+					view.initData(contract);
 				}
 
 			}
 		});
 		
-		filterTable.setVisibleColumns("resourceRef", "regards", "ship", "role", "offerParty","offerDate", 
+		filterTable.setVisibleColumns("resourceRef", "regards","profitCenter", "ship", "role", "offerParty","offerDate", 
 				"company","signDueDate","signDate","signdiff","paymentMode", "ttDueDate", "lcParty", "lcDueDate", "lcIssueDate","lcdiff","paymentParty",
 				"remain","invoiceRef", "invoiceStatus","paymentDueDate", "paydate","paydiff","obl");
 		

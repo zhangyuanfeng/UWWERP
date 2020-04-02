@@ -508,7 +508,14 @@ public class ApprovePriceViewWindow extends Window {
 				Item costType = itemService.findByItemGroupAndName(
 				itemGroupService.findById(ItemConstants.GROUP_COMODITY_COST_TYPE), StringConstants.Others_Cost);
 				contractCost.setCostType(costType);
+			} else if (costStage.getId().intValue() == ItemEnum.getInstance().ITEM_COSTSTAGE_FRE.getId()) {
+				Item costType = ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT.getItem();
+				contractCost.setCostType(costType);
+			} else if (costStage.getId().intValue() == ItemEnum.getInstance().ITEM_COSTSTAGE_COMM.getId()) {
+				Item costType = ItemEnum.getInstance().OTHER_COST_TYPE_COMMISSION_FEE.getItem();
+				contractCost.setCostType(costType);
 			}
+
 
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);

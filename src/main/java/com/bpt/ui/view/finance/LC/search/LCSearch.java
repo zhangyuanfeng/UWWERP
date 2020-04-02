@@ -19,6 +19,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCSearchService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
@@ -29,6 +30,7 @@ import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.EnumUtil;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -140,6 +142,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		// 控制标题
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vesselName", StringConstants.Vessel_Name);
 		table.setColumnHeader("lcDate", StringConstants.LC_Date);
 		if (imported.equals("Import")) {
 			table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
@@ -189,12 +192,26 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 					UI.getCurrent().addWindow(editLCWindow);
 				});
 
+				String status = elementData.getStatusName();
+				if(status.equalsIgnoreCase("Issued")||status.equalsIgnoreCase("Expired")) {
+					// 编辑按钮
+					ConfirmButton CompleteBtn = new ConfirmButton(StringConstants.Complete,"Are sure all the balance of this LC can be completed?");
+					horLayout.addComponents(CompleteBtn);
+					CompleteBtn.addStyleName("link");
+					CompleteBtn.addClickListener(e -> {
+						Letterofcredit lc = lcService.findById(elementData.getLcId());
+						lc.setStatus(ItemEnum.getInstance().LC_BANK_COMPLETED.getItem());
+						lcService.save(lc);
+						refreshData(lcPendingUpdateRequest.getStatus());
+					});
+				}
+				
 				return horLayout;
 			}
 
 		});
 
-		table.setVisibleColumns("lcRef", "resourceRef", "lcDate", "beneficiary", "statusName", "issuingBank",
+		table.setVisibleColumns("lcRef", "resourceRef","vesselName",  "lcDate", "beneficiary", "statusName", "issuingBank",
 				"lcAmount","lcTol","lcMaxAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "createTime", "action");
 
 		return table;
@@ -216,6 +233,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
+		statusList.add(itemService.findById(eu.getId(LCStatus.completed)));
 		
 		for (Item lcStatus : statusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
@@ -327,6 +345,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.Expired)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.completed)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
 			lcPendingUpdateRequest.setStatus(null);
 
 			logger.debug("Container:" + container.size());
@@ -359,6 +380,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		} else if (it.getId() == eu.getId(LCStatus.Expired)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.Expired)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		}else if (it.getId() == eu.getId(LCStatus.completed)) {
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.completed)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		} else {
 			lcPendingUpdateRequest.setStatus(itemService.findById(ItemConstants.ITEM_LC_Approved));

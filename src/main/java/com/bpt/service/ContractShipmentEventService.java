@@ -257,7 +257,7 @@ public class ContractShipmentEventService {
 		if (resource == null) {
 			return new Vector<>();
 		}
-		return contractShipmentEventRepository.findByContractresourceIdAndSubeventType(resource.getId(), subeventType);
+		return contractShipmentEventRepository.findByContractresourceIdAndSubeventTypeOrderByEventTime(resource.getId(), subeventType);
 	}
 
 	public List<ContractShipmentEvent> findByContractAndSubeventTypeOrderByEventTime(Contract contract,

@@ -676,6 +676,11 @@ public class UpdatePayMentWindow extends Window {
 				NotificationUtil.error("Payment Date can not be null");
 				return;
 			}
+			
+			if (((Item) paymentTermsBox.getValue()).getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR) && trExpriedDate.getValue()==null) {
+				NotificationUtil.error("TR Expired can not be null");
+				return;
+			}
 
 			contractPayment = getContractPayment();
 			contractPayment.setFinacePaymentTerm((Item) paymentTermsBox.getValue());
@@ -714,7 +719,11 @@ public class UpdatePayMentWindow extends Window {
 					trustReceipt.setCreateUser(getCurrentUser());
 					Item trStatus = itemService.findById(165);
 					trustReceipt.setStatus(trStatus);
-					trustReceipt.setAmount(cpd.getAmount());
+					if(cpd.getContractInvoice().getPaymentRole().getId().intValue() == ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()) {
+						trustReceipt.setAmount(cpd.getAmount());
+					}else {
+						trustReceipt.setAmount(cpd.getAmount().multiply(new BigDecimal("-1")));
+					}
 					trustReceipt.setLetterOfCredit(contractPayment.getLc());
 					trustReceipt.setContractPayment(contractPayment);
 					trustReceipt.setContractInvoice(cpd.getContractInvoice());

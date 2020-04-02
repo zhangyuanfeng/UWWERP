@@ -16,13 +16,13 @@ WHEN fd.counterparty IS NOT NULL THEN
 WHEN laytime.counterparty IS NOT NULL THEN
 	laytime.counterparty
 ELSE
-	other.counterparty
+	contractall.coutnerparty
 END
 END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
- case when  pa.`status` is null and final.`status` is null AND crf.pricecenter_mtd > 30 then ROUND(((crf.pricecenter_mtd-crf.pro_unit_price)/crf.pro_unit_price)*crf.pro_price*(contractall.role_id*2-3),2) else
+ case when  pa.`status` is null and final.`status` is null AND crf.pricecenter_mtd > 30 then ROUND(((crf.pricecenter_mtd-crf.pricecenter_pro)/crf.pricecenter_pro)*crf.pricecenter_pro*(contractall.role_id*2-3),2) else
  case when  pa.`status` is null and final.`status` is null then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
  case when pa.`status` is null then null else
  ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end END end AS 'pa_Inv',
@@ -330,7 +330,7 @@ LEFT JOIN (
 		fd2.contractresource_id,fd2.counterparty
 	ORDER BY
 		fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR fd.counterparty = pa.counterparty OR fd.counterparty = contractall.coutnerparty)/*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty = contractall.coutnerparty AND final.counterparty IS NULL AND pa.counterparty IS NULL ))/*LAYTIME*/
 LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
@@ -418,7 +418,7 @@ LEFT JOIN (
 		laytime2.contractresource_id,laytime2.counterparty
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR laytime.counterparty = pa.counterparty OR laytime.counterparty = contractall.coutnerparty)
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty = contractall.coutnerparty AND final.counterparty IS NULL AND pa.counterparty IS NULL ))
 /*OTHER*/
 LEFT JOIN (
 	SELECT

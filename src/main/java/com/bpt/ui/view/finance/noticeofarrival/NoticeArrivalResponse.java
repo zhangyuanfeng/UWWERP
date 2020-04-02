@@ -8,6 +8,10 @@ public class NoticeArrivalResponse {
 
 	private String resourceRef;
 	
+	private String profitCenter;
+	
+	private String commodityGroup;
+	
 	private String contractRef;
 
 	private String lcReference;
@@ -40,7 +44,21 @@ public class NoticeArrivalResponse {
 		this.id = id;
 	}
 
-	
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
+	}
+
+	public String getCommodityGroup() {
+		return commodityGroup;
+	}
+
+	public void setCommodityGroup(String commodityGroup) {
+		this.commodityGroup = commodityGroup;
+	}
 
 	public String getVesselName() {
 		return vesselName;

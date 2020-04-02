@@ -830,7 +830,7 @@ public class EditLCAmendResourceWindow extends Window {
 								&& resourceComponent.getBl() != null) {			
 							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
 									(resourceItem, resourceComponent.getBl() , null , unitIndex, null);
-							amount = unitComponent.getValue().multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+							amount = (new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
 							amount = resourceComponent.getBl().getWeight();
 						} else {

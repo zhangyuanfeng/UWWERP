@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
@@ -40,6 +41,10 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 
 	@Query("select i.bl from BLResourceMapping i where i.contractResource.contract = ?1")
 	public List<Ladingbill> findBLByContract(Contract contract);
+	
+	
+	@Query("select i.bl from BLResourceMapping i where i.contractResource.contract = ?1 and i.bl.issueDate != ?2")
+	public List<Ladingbill> findDiffBLDateByContract(Contract contract, Date date);
 
 	public BLResourceMapping findByBl(Ladingbill bl);
 

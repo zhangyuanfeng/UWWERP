@@ -272,20 +272,10 @@ public class PaymentSearch extends CustomComponent {
 					queryBtn.addClickListener((e) -> {
 						List<HistoricProcessInstance> paymentHistoricProcessInstances = historyService
 								.createHistoricProcessInstanceQuery()
-								// 流程定义名称
-								.processDefinitionKey("PaymentConfirm")
 								// 数据类型
 								.variableValueEquals("eventType", "Payment")
 								// 数据主键
 								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list();
-
-						paymentHistoricProcessInstances.addAll(historyService.createHistoricProcessInstanceQuery()
-								// 流程定义名称
-								.processDefinitionKey("TTPaymentConfirm")
-								// 数据类型
-								.variableValueEquals("eventType", "Payment")
-								// 数据主键
-								.variableValueEquals("eventId", paymentResponse.getPaymentId().toString()).list());
 
 						for (HistoricProcessInstance historicProcessInstance : paymentHistoricProcessInstances) {
 							Window window = context.getBean(LogWindow.class, historicProcessInstance.getId());

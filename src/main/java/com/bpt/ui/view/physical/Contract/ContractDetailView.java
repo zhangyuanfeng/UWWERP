@@ -38,6 +38,7 @@ import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -975,6 +976,162 @@ public class ContractDetailView extends Window {
 
 				commodityLayout.addComponents(finalPriceTable);
 
+				Table freightPriceTable = new Table();
+				
+				boolean freightIsVisible = false;
+				if (resourceItem.getIncoterms() != null 
+						&& resourceItem.getIncoterms().getId() == ItemEnum.getInstance().INCORTERM_TYPE_FOB.getId()) {
+					freightIsVisible = true;
+				}
+				freightPriceTable.setVisible(freightIsVisible);
+
+				BeanItemContainer freightPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
+				
+				Item freightPriceType = ItemEnum.getInstance().FREIGHT_PRICE.getItem();
+				freightPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, freightPriceType));
+				
+				freightPriceTable.addStyleName("erp-table erp-table-striped");
+				freightPriceTable.setCaption("Freight Price");
+				freightPriceTable.setWidth("90%");
+				
+				freightPriceTable.setContainerDataSource(freightPriceContainer);
+
+				freightPriceTable.setPageLength(freightPriceTable.getItemIds().size());
+
+				freightPriceTable.setColumnHeader("componentName", "Component Name");
+				freightPriceTable.setColumnHeader("componentDetail", "Detail");
+				freightPriceTable.setColumnHeader("uom", "UOM");
+				freightPriceTable.setColumnHeader("precision", "Precision");
+				freightPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+				freightPriceTable.setColumnHeader("action", "Action");
+
+				freightPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						if (elementData.getUomType() == null)
+							return new Label();
+						else
+							return new Label(elementData.getUomType().getName());
+					}
+				});
+				
+				freightPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						CheckBox IsFloorPrice = new CheckBox();
+						IsFloorPrice.setEnabled(false);
+						IsFloorPrice.setValue(elementData.getIsFloorPrice());
+						return IsFloorPrice;
+					}
+				});
+
+				freightPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+						HorizontalLayout operationLayout = new HorizontalLayout();
+						
+						Button viewButton = new Button("View");
+						viewButton.addClickListener(e -> {
+							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData);
+							editPriceComponentWindow.setWidth("800px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);
+						});
+
+						viewButton.setStyleName("link");
+						operationLayout.addComponents(viewButton);
+
+						return operationLayout;
+					}
+				});
+				freightPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+						"floorPriceApplicable", "action");
+
+				commodityLayout.addComponents(freightPriceTable);
+
+				Table commissionPriceTable = new Table();
+			
+				BeanItemContainer commissionPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
+				
+				Item commissionPriceType = ItemEnum.getInstance().COMMISION_PRICE.getItem();
+				commissionPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, commissionPriceType));
+				
+				commissionPriceTable.addStyleName("erp-table erp-table-striped");
+				commissionPriceTable.setCaption("Commission Price");
+				commissionPriceTable.setWidth("90%");
+				
+				commissionPriceTable.setContainerDataSource(commissionPriceContainer);
+
+				commissionPriceTable.setPageLength(commissionPriceTable.getItemIds().size());
+
+				commissionPriceTable.setColumnHeader("componentName", "Component Name");
+				commissionPriceTable.setColumnHeader("componentDetail", "Detail");
+				commissionPriceTable.setColumnHeader("uom", "UOM");
+				commissionPriceTable.setColumnHeader("precision", "Precision");
+				commissionPriceTable.setColumnHeader("floorPriceApplicable", StringConstants.Floor_Price_Applicable);
+				commissionPriceTable.setColumnHeader("action", "Action");
+
+				commissionPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						if (elementData.getUomType() == null)
+							return new Label();
+						else
+							return new Label(elementData.getUomType().getName());
+					}
+				});
+				commissionPriceTable.addGeneratedColumn("floorPriceApplicable", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						CheckBox IsFloorPrice = new CheckBox();
+						IsFloorPrice.setEnabled(false);
+						IsFloorPrice.setValue(elementData.getIsFloorPrice());
+						return IsFloorPrice;
+					}
+				});
+
+				commissionPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+
+						HorizontalLayout operationLayout = new HorizontalLayout();
+						Button editBtn = new Button("Edit");
+						editBtn.setStyleName("link");
+						operationLayout.addComponents(editBtn);
+						
+						Button viewButton = new Button("View");
+						viewButton.addClickListener(e -> {
+							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData);
+							editPriceComponentWindow.setWidth("800px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);
+						});
+
+						viewButton.setStyleName("link");
+						operationLayout.addComponents(viewButton);
+
+						return operationLayout;
+					}
+				});
+				
+				commissionPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+						"floorPriceApplicable", "action");
+
+				commodityLayout.addComponents(commissionPriceTable);
+				
 				i++;
 			}
 		}

@@ -10,6 +10,8 @@ public class LCPendingUpdateResponse {
 	private String lcRef;
 
 	private String resourceRef;
+	
+	private String vesselName;
 
 	private Date lcDate;
 
@@ -73,6 +75,16 @@ public class LCPendingUpdateResponse {
 
 	public void setResourceRef(String resourceRef) {
 		this.resourceRef = resourceRef;
+	}
+
+	
+	
+	public String getVesselName() {
+		return vesselName;
+	}
+
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
 	}
 
 	public String getBeneficiary() {

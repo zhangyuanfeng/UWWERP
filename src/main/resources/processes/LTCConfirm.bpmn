@@ -49,14 +49,17 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve3" name="Risk Dept Mgr Approve">
+    <userTask id="Approve3" name="MO Contract Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[Risk Department]]></activiti:string>
+            <activiti:string><![CDATA[Middle Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="team">
+            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

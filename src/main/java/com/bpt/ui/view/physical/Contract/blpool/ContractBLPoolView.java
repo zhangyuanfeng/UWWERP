@@ -225,8 +225,6 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
 
-				int status = ItemEnum.getInstance().BL_RECEIVED.getId();
-
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
 				/** 编辑cost */
@@ -239,6 +237,19 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 						window.initData(billLadingService.findById(bLPoolResponse.getbLId()));
 						window.setWidth("1200");
 						UI.getCurrent().addWindow(window);
+					});
+				}
+				
+				if (StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getName())||
+						StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_LC.getName())||
+						StringUtils.equals(bLPoolResponse.getStatus(), ItemEnum.getInstance().BL_DA.getName())
+						) {
+					ConfirmButton cancelButton = new ConfirmButton(StringConstants.Cancel,"Are you confirm to cancel this BL?");
+					operationLayout.addComponent(cancelButton);
+					cancelButton.addStyleName("link erp-txt-blue");
+					cancelButton.addClickListener(e -> {
+						bLPoolService.deleteByLadingbill(billLadingService.findById(bLPoolResponse.getbLId()));
+						refresh();
 					});
 				}
 
@@ -287,22 +298,22 @@ public class ContractBLPoolView extends ExtendedBaseView implements ContractBLPo
 			}
 		});
 
-		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
-				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
-				if (resource != null) {
-					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
-					for (Letterofcredit lc : lcList) {
-						if (lc.getIssueBank() != null) {
-							return new Label(lc.getIssueBank().getCompanyName(),ContentMode.HTML);
-						}
-					}
-				}
-				return new Label("",ContentMode.HTML);
-			}
-		});
+//		table.addGeneratedColumn("issueBank", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(Table source, Object itemId, Object columnId) {
+//				BLPoolResponse bLPoolResponse = (BLPoolResponse) itemId;
+//				Contractresource resource = contractresourceService.findByResourceRef(bLPoolResponse.getResourceRef());
+//				if (resource != null) {
+//					List<Letterofcredit> lcList = lcResourceService.findIssuedLCByResouce(resource);
+//					for (Letterofcredit lc : lcList) {
+//						if (lc.getIssueBank() != null) {
+//							return new Label(lc.getIssueBank().getCompanyName(),ContentMode.HTML);
+//						}
+//					}
+//				}
+//				return new Label("",ContentMode.HTML);
+//			}
+//		});
 
 		table.addItemClickListener(new ItemClickListener() {
 			@Override

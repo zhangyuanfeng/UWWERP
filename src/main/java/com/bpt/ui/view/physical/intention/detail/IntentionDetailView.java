@@ -492,6 +492,12 @@ public class IntentionDetailView extends CustomComponent {
 								String[] addressesCCArray = contract.getProfitCenter().getTeamEmail().split(";");
 								List<String> addressesCCList = Arrays.asList(addressesCCArray);
 								
+								Commodity commodity = commodityService.findById(resource.getCommodityId());
+								if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")) {
+									String[] pigironaddressesArray = ItemEnum.getInstance().EMAIL_RECEIVER_PIGIRON.getItem().getDescription().split(";");
+									addressesList.addAll(Arrays.asList(pigironaddressesArray));
+								}
+								
 								email.setContent(contentBuffer.toString());
 								emailService.sendEmail(email, addressesList,addressesCCList);
 			
@@ -1541,12 +1547,24 @@ public class IntentionDetailView extends CustomComponent {
 		btn.addClickListener((e) -> {
 			SendEmailWindow window = context.getBean(SendEmailWindow.class,
 					emailDataSourceHelper.buildEmailDataSource(resource));
-			window.setAddress(ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription());
+			
+			String emailList = ItemEnum.getInstance().EMAIL_RECEIVER_DEFAULT_RECEIVER.getItem().getDescription();
+			
+			Commodity commodity = commodityService.findById(resource.getCommodityId());
+			
+			if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")) {
+				emailList = emailList + "; "+ItemEnum.getInstance().EMAIL_RECEIVER_PIGIRON.getItem().getDescription();
+			}
+			
+			window.setAddress(emailList);
+			
 			if(resource.getContract().getProfitCenter()!=null) {
 				window.setCCAddress(resource.getContract().getProfitCenter().getTeamEmail());
 			}else {
 				window.setCCAddress("");
 			}
+			
+
 			
 			UI.getCurrent().addWindow(window);
 		});

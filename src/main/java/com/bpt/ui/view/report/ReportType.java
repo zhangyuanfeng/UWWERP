@@ -17,12 +17,16 @@ import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
+import com.bpt.ui.view.report.OutstandingPayment.OutstandingTTPaymentView;
 import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
+import com.bpt.ui.view.report.Resource.ResourceParameterView;
+import com.bpt.ui.view.report.Resource.ResourceQPView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.RiskResource.InvoiceOverDueView;
 import com.bpt.ui.view.report.Resource.RMBBalanceView;
+import com.bpt.ui.view.report.Resource.ResourceBalanceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
@@ -75,7 +79,11 @@ public enum ReportType {
 	FINALCOSTREPORT_VIEW("Final Cost Report",FinalCostView.Final_Cost_VIEW,""),
 	CONTRACT_NEEDLC_VIEW("Contract NeedLC Report",NeedingLCContractView.NEEDING_LC_CONTRACT_VIEW,""),
 	FMGREBATE_VIEW("FMG Rebate Report",FMGRebateReportView.FMGRebateReportView,""),
-	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,"");
+	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,""),
+	UNPAYTTINVOICE_VIEW("Outstanding TT Invoice Report",OutstandingTTPaymentView.OutstandingTTPayment_VIEW,""),
+	RESOURCE_QP_VIEW("Resource QP Report",ResourceQPView.RESOURCEQP_VIEW,""),
+	RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
+	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,"");
 	/**
 	 * 模块
 	 */

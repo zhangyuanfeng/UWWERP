@@ -148,7 +148,16 @@ public class DischargePortNorCard extends CustomComponent {
 	}
 
 	public void submit(ContractShipmentEvent event, Set<ContractEventFile> contractEventFileList) {
-		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
+
+		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		getContractShipmentEvent();
+		contractShipmentEvent.setDetail(this.contractShipmentEvent.getDetail());
+		contractShipmentEvent.setLoadingPort(this.contractShipmentEvent.getLoadingPort());
+		contractShipmentEvent.setUnloadingPort(this.contractShipmentEvent.getUnloadingPort());
+		contractShipmentEvent.setEventTime(this.contractShipmentEvent.getEventTime());
+		contractShipmentEvent.setVessel(this.contractShipmentEvent.getVessel());
+		contractShipmentEvent.setEventId(this.contractShipmentEvent.getEventId());
+		contractShipmentEvent.setSubeventType(this.contractShipmentEvent.getSubeventType());
 		
 		if(event.getContractresource().getCounterpartyResource()!=null){
 			contractShipmentEvent.setContract(event.getContractresource().getCounterpartyResource().getContract());
@@ -159,6 +168,8 @@ public class DischargePortNorCard extends CustomComponent {
 		}
 		contractShipmentEvent.setCreateBy(event.getCreateBy());
 		contractShipmentEvent.setEventName(event.getEventName());
+		
+		System.out.println("SaveNor:"+contractShipmentEvent.getContractresource().getResourceRef());
 		
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 	}

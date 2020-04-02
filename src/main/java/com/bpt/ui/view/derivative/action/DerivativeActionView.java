@@ -30,6 +30,7 @@ import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.FinAuditFileService;
+import com.bpt.service.LcCreditService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.ScheduleService;
@@ -100,6 +101,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private FinAuditFileService finAuditFileService;
 	@Autowired
 	private MarketElementService marketElementService;
+	@Autowired
+	private LcCreditService lcCreditService;
 
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -290,6 +293,13 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
 			}
+		});
+		
+		
+		Button lcCreditValue = new Button("Update lcCreditValue");
+		contentLayout.addComponent(lcCreditValue);
+		lcCreditValue.addClickListener(e->{
+			lcCreditService.updateLCCredit();
 		});
 		
 		setSizeFull();

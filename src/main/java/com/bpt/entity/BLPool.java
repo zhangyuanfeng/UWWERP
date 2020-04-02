@@ -44,6 +44,10 @@ public class BLPool implements Serializable, BaseEntity {
 	@Column(name = "dhl_no")
 	private String dhlNo;
 	
+	@Column(name = "dp_fixed_duedate")
+	private Date dpFixedDueDate;
+	
+	
 	public Integer getId() {
 		return id;
 	}
@@ -90,6 +94,16 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setDhlNo(String dhlNo) {
 		this.dhlNo = dhlNo;
+	}
+
+	
+	
+	public Date getDpFixedDueDate() {
+		return dpFixedDueDate;
+	}
+
+	public void setDpFixedDueDate(Date dpFixedDueDate) {
+		this.dpFixedDueDate = dpFixedDueDate;
 	}
 
 	@Override

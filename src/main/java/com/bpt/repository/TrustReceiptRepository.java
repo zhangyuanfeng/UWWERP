@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -28,4 +29,10 @@ public interface TrustReceiptRepository extends CrudRepository<TrustReceipt, Int
 	
 	@Query("select tr from TrustReceipt tr where tr.updateDate >= ?1 and tr.updateDate <= ?2 and tr.status in (?3)")
 	public List<TrustReceipt> findByTimeAndStatus(Date startDate, Date endDate, Item... status);
+	
+	public List<TrustReceipt> findByStatusAndLetterOfCreditIssueBank(Item status,Company bank);
+	
+	public List<TrustReceipt> findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcType(Item status,Company bank,Item lcType);
+	
+	public List<TrustReceipt> findByStatusAndLetterOfCreditAndBankAccountBank(Item status,Letterofcredit lc,Company bank);
 }

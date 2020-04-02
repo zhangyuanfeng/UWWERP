@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.RMBUSD;
-import com.bpt.repository.RMBUSDRepository;
+import com.bpt.repositorySHARE.RMBUSDRepository;
 import com.bpt.util.ObjectUtils;
 
 @Service

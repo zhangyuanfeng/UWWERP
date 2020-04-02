@@ -117,6 +117,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		tabsMap.put("PRESENTATION", String.class.getName());
 		tabsMap.put("DHL", String.class.getName());
 		tabsMap.put("OTHER", String.class.getName());
+		tabsMap.put("PRESENTER", String.class.getName());
 
 		headerEndatas.put("RESOURCE", "Resource no.");
 		headerEndatas.put("CUSTOMER", "Customer");
@@ -125,7 +126,7 @@ public class ExportLCPresentView extends CustomComponent implements BaseView {
 		headerEndatas.put("PRESENTATION", "交单情况");
 		headerEndatas.put("DHL", "DHL NO.");
 		headerEndatas.put("OTHER", "Others");
-
+		headerEndatas.put("PRESENTER", "交单人员");
 	}
 
 	/**

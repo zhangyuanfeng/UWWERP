@@ -27,6 +27,7 @@ import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.CheckBox;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
@@ -216,30 +217,13 @@ public class AddBLWindow extends Window {
 		submitBtn.addStyleName("erp-btn erp-secondary");
 		submitBtn.addClickListener((e) -> {
 			
-			Item status = ItemEnum.getInstance().BL_DA.getItem();
+			AddDABLWindow window = context.getBean(AddDABLWindow.class);
+			window.initDate(bLPoolResponses);
+			UI.getCurrent().addWindow(window);
 			
-			List<BLPool> bLPools = new ArrayList<>();			
-			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
-				if (bLPoolResponse.isSelected()) {
-					BLPool bLPool = new BLPool();
-					Ladingbill ladingbill = new Ladingbill();
-					ladingbill.setId(bLPoolResponse.getbLId());
-					bLPool.setLadingbill(ladingbill);
-
-					bLPool.setStatus(status);
-					bLPool.setCreateDate(new Date());
-					bLPool.setOperator(getCurrentUser());
-					bLPools.add(bLPool);
-				}
-			}
-			if (bLPools.size() == 0) {
-				NotificationUtil.error("Please select a bl.");
-				return;
-			}
-
-			bLPoolService.save(bLPools);
-			NotificationUtil.success("Insert success!");
-			close();
+			window.addCloseListener(e2->{
+				close();
+			});
 		});
 		return submitBtn;
 	}

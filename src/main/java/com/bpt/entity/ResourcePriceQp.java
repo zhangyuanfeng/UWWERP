@@ -193,6 +193,51 @@ public class ResourcePriceQp implements Serializable, BaseEntity {
 		this.qpendDay = qpendDay;
 	}
 
+	public boolean amendEqual(ResourcePriceQpAmend other) {
+		if (dayAfter == null) {
+			if (other.getDayAfter() != null)
+				return false;
+		} else if (!dayAfter.equals(other.getDayAfter()))
+			return false;
+		if (dayBefore == null) {
+			if (other.getDayBefore() != null)
+				return false;
+		} else if (!dayBefore.equals(other.getDayBefore()))
+			return false;
+		if (endDay == null) {
+			if (other.getEndDay() != null)
+				return false;
+		} else if (!endDay.equals(other.getEndDay()))
+			return false;
+		if (periodTypeId == null) {
+			if (other.getPeriodTypeId() != null)
+				return false;
+		} else if (!periodTypeId.equals(other.getPeriodTypeId()))
+			return false;
+		if (precisionValue == null) {
+			if (other.getPrecisionValue() != null)
+				return false;
+		} else if (!precisionValue.equals(other.getPrecisionValue()))
+			return false;
+		if (priceIndexName == null) {
+			if (other.getPriceIndexName() != null)
+				return false;
+		} else if (!priceIndexName.equals(other.getPriceIndexName()))
+			return false;
+		if (referenceEventId == null) {
+			if (other.getReferenceEventId() != null)
+				return false;
+		} else if (!referenceEventId.equals(other.getReferenceEventId()))
+			return false;
+		if (startDay == null) {
+			if (other.getStartDay() != null)
+				return false;
+		} else if (!startDay.equals(other.getStartDay()))
+			return false;
+		
+		return true;
+	}
+	
 	@Override
 	public int hashCode() {
 		final int prime = 31;

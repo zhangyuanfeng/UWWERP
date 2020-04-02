@@ -105,6 +105,9 @@ public class ContractPaymentService {
 		return contractPaymentRepository.findByPaymentRef(paymentRef);
 	}
 
+	public List<ContractPayment> findByLc(Letterofcredit lc){
+		return contractPaymentRepository.findByLc(lc);
+	}
 	/**
 	 * PaymentRef自动生成 生成规则如下 日期+流水号
 	 * 

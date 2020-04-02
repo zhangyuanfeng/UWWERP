@@ -14,11 +14,15 @@ public class NeedLCRespond {
 	//船名
 	private String vessel;
 	
+	private String laycan;
+	
 	private String beneficiary;
 	
 	private String latestDate;
 	
 	private Date requestDate;
+	
+	private Date updateDate;
 	
 	private String lcStatus;
 	
@@ -31,6 +35,8 @@ public class NeedLCRespond {
 	private String checkerCmmt;
 	
 	private BigDecimal requestPrice;
+	
+	private BigDecimal estLCAmount;
 
 	public String getContractRef() {
 		return contractRef;
@@ -86,6 +92,32 @@ public class NeedLCRespond {
 
 	public void setRequestDate(Date requestDate) {
 		this.requestDate = requestDate;
+	}
+
+	
+	
+	public String getLaycan() {
+		return laycan;
+	}
+
+	public void setLaycan(String laycan) {
+		this.laycan = laycan;
+	}
+
+	public BigDecimal getEstLCAmount() {
+		return estLCAmount;
+	}
+
+	public void setEstLCAmount(BigDecimal estLCAmount) {
+		this.estLCAmount = estLCAmount;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
 	}
 
 	public String getLcStatus() {

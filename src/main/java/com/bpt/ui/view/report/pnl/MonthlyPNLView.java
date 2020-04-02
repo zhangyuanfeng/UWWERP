@@ -272,16 +272,6 @@ public class MonthlyPNLView extends CustomComponent implements BaseView {
 			}
 
 			data.put("PNL", ex.subtract(im));
-			
-//			BigDecimal importPrice = new BigDecimal(data.get("BuyMTD").toString());
-//			BigDecimal exportPrice = new BigDecimal(data.get("SellMTD").toString());
-//			BigDecimal sellWeight = new BigDecimal(data.get("Sell_Weight").toString());
-//			BigDecimal importAmount = importPrice.multiply(sellWeight);
-//			BigDecimal exportAmount = exportPrice.multiply(sellWeight);
-//			
-//			data.put("ImportAmount", importAmount);
-//			data.put("ExportAmount", exportAmount);
-//			data.put("PNL", exportAmount.subtract(importAmount));
 		}
 		container.removeAllItems();
 		container.addAll(datas);

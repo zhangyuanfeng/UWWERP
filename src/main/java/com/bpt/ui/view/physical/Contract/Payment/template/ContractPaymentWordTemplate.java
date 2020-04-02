@@ -459,13 +459,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				contractPayment.getPaymentDueDate() == null ? "" : sdf.format(contractPayment.getPaymentDueDate()));
 
 		List<HistoricProcessInstance> historicProcessInstances = historyService.createHistoricProcessInstanceQuery()
-				// 流程定义名称
-				.processDefinitionKey("PaymentConfirm")
 				// 数据类型
 				.variableValueEquals("eventType", "Payment")
 				// 数据主键
 				.variableValueEquals("eventId", contractPayment.getId().toString()).list();
 
+		System.out.println("HistPaymentProcess:"+historicProcessInstances.size());
+		
 		for (HistoricProcessInstance hpi : historicProcessInstances) {
 			String userName = (String) historyService.createHistoricVariableInstanceQuery()
 					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult().getValue();
@@ -494,8 +494,12 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 
 					switch (historicVariableInstance.getVariableName()) {
 					case "result":
-						contractPaymentMap.put("${" + taskName + "Result}", value);
-						break;
+						if(value.contains("Reject")) {
+							contractPaymentMap.put("${" + taskName + "Result}", value);
+							break;
+						}else {
+							break;
+						}
 					case "memo":
 						contractPaymentMap.put("${" + taskName + "Comment}", value);
 						break;
@@ -527,6 +531,11 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${BizMgrApproveTime}"));
         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${BizMgrApproveResult}"));
         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${BizMgrApproveComment}"));
+       }else if (contractPaymentMap.get("${MOBillManagerApproveOperator}") != null) {
+           contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOBillManagerApproveOperator}"));
+           contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOBillManagerApproveTime}"));
+           contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOBillManagerApproveResult}"));
+           contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOBillManagerApproveComment}"));
        }else if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
            contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
            contractPaymentMap.put("${MOBillMgrApproveTime}", "");

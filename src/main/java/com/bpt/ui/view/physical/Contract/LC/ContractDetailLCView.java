@@ -20,6 +20,8 @@ import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.NumberLabel;
+import com.bpt.ui.view.finance.LC.EditLCWindow;
+import com.bpt.ui.view.finance.LC.search.LCSearch;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendResubmitWindow;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.ui.view.physical.Contract.LC.template.ExportApproval;
@@ -218,6 +220,37 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				
+				if(contract.getRoleId() != null && contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {		
+					// 编辑按钮
+					Button UpdateBtn = new Button(StringConstants.UPDATE);
+					horLayout.addComponents(UpdateBtn);
+					UpdateBtn.addStyleName("link");
+					UpdateBtn.addClickListener(e -> {
+						UpdateLCDateWindow editLCWindow = new UpdateLCDateWindow(context);
+						editLCWindow.initEditLCData(elementData);
+						editLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(editLCWindow);
+					});
+				}else {
+					Set<Integer> set = new HashSet<>();
+					set = new HashSet<>();
+					set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
+					set.add(ItemEnum.getInstance().LC_BANK_ISSUED.getId());
+					set.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
+					
+					if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
+						Button updateBtn = new Button(StringConstants.UPDATE);
+						horLayout.addComponents(updateBtn);
+						updateBtn.addStyleName("link erp-txt-blue");
+						updateBtn.addClickListener(e -> {
+							updateLCWindow = new UpdateLCWindow(context, ContractDetailLCView.this);
+							updateLCWindow.initUpdateLCData(elementData, contract);
+							updateLCWindow.setWidth("1200");
+							UI.getCurrent().addWindow(updateLCWindow);
+						});
+					}
+				}
+				
 				Set<Integer> set = new HashSet<>();
 				set.add(ItemEnum.getInstance().LC_BANK_DRAFT.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
@@ -236,22 +269,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					});
 				}
 				
-				set = new HashSet<>();
-				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
-				set.add(ItemEnum.getInstance().LC_BANK_ISSUED.getId());
-				set.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
-				
-				if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
-					Button updateBtn = new Button(StringConstants.UPDATE);
-					horLayout.addComponents(updateBtn);
-					updateBtn.addStyleName("link erp-txt-blue");
-					updateBtn.addClickListener(e -> {
-						updateLCWindow = new UpdateLCWindow(context, ContractDetailLCView.this);
-						updateLCWindow.initUpdateLCData(elementData, contract);
-						updateLCWindow.setWidth("1200");
-						UI.getCurrent().addWindow(updateLCWindow);
-					});
-				}
+
 				
 				set = new HashSet<>();
 				set.add(ItemEnum.getInstance().LC_BANK_AmendRejected.getId());

@@ -11,6 +11,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.CountryService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
 import com.constant.StringConstants;
 
 @Component
@@ -26,6 +27,8 @@ public class EditCommodityPresenterImpl implements EditCommodityPresenter {
 	private CompanyService companyService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired
+	private PortService portService;
 
 	private EditCommodityView view;
 
@@ -79,6 +82,7 @@ public class EditCommodityPresenterImpl implements EditCommodityPresenter {
 		view.initGroupComboBox(itemService.findByItemGroup(gourpid));
 		view.initCountryComboBox(countryService.findAll());
 		view.initManufactoryComboBox(companyService.findActiveAll());
+		view.initPortComboxBox(portService.findAll());
 	}
 
 	@Override

@@ -200,10 +200,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					mapping.setContractResource(resource);
 					bLResourceMappings.add(mapping);
 
-				} else { // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+				} else { // 如果之前没有提单 则取出同合同其他资源提单日期赋值给当前提单
 					BLResourceMapping mapping = new BLResourceMapping();
 					Ladingbill ladingbill = new Ladingbill();
-					ladingbill.setIssueDate(new Date());
+					ladingbill.setIssueDate(bLResourceMappingService.findBLDateByContract(resource.getContract()));
 					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 					mapping.setBl(ladingbill);
 					mapping.setContractResource(resource);
@@ -1080,7 +1080,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 								mapping.getContractResource(), bill, null, moisturePriceIndex, null);
 	
 				BigDecimal moisture = new BigDecimal("0");
-				if (moistureComponent != null)
+				if (moistureComponent != null && moistureComponent.getValue()!=null) 
 					moisture = moistureComponent.getValue();
 	
 				BigDecimal dmt = wmt.multiply(new BigDecimal("100").subtract(moisture)).divide(new BigDecimal(100), 3,

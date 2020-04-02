@@ -388,6 +388,10 @@ public class EditPriceComponentWindow extends Window {
 						.refreshFreightPriceTable(contractResource.getContractResourcePrices());
 			}
 
+			if (contractResourcePrice.getPriceType().getName().equals("Commission Price")) {
+				view.getMainSheet().getAddShipPartyWindow().refreshCommissionPriceTable(contractResource.getContractResourcePrices());
+			}
+			
 			close();
 		});
 
