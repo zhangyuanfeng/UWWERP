@@ -8,12 +8,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.RMBUSD;
-import com.bpt.repositorySHARE.RMBUSDRepository;
+import com.bpt.repository.RMBUSDRepository;
+import com.bpt.repositorySHARE.RMBUSDShareRepository;
 import com.bpt.util.ObjectUtils;
 
 @Service
 public class RMBUSDService {
 
+	@Autowired
+	private RMBUSDShareRepository rmbUSDShareRepository;
+	
 	@Autowired
 	private RMBUSDRepository rmbUSDRepository;
 
@@ -32,14 +36,16 @@ public class RMBUSDService {
 			rmbUSD.setId(tmp.getId());
 		}
 		
+		rmbUSDShareRepository.save(rmbUSD);
+		
 		return rmbUSDRepository.save(rmbUSD);
 	}
 
-	public List<RMBUSD> save(List<RMBUSD> rmbUSDList) {
+	public void save(List<RMBUSD> rmbUSDList) {
 		List<RMBUSD> tmpList = new ArrayList<>();
 		
 		if (ObjectUtils.isEmpty(rmbUSDList))
-			return tmpList;
+			return;
 
 		for (RMBUSD tsiSwap : rmbUSDList) {
 			if (tsiSwap.getDate() == null)
@@ -51,8 +57,10 @@ public class RMBUSDService {
 				tmpList.add(tmp);
 			}
 		}
+		
+		rmbUSDShareRepository.save(tmpList);
 
-		return tmpList;
+		rmbUSDRepository.save(tmpList);
 	}
 	
 	public List<RMBUSD> findAll() {

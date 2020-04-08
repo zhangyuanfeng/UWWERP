@@ -65,7 +65,7 @@ public class MarketElementPdfHandler {
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 		// 全部转化为大写再比较
 		
-//		System.out.print("Text:"+text);
+		System.out.print("Text:"+text);
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(
@@ -169,7 +169,7 @@ public class MarketElementPdfHandler {
 
 							// 取出不包括节点到换行符之间的内容
 							temp = temp.substring(node.length(), eol).trim();
-							System.out.println("Value:"+temp);
+
 							String[] sp = temp.split("\\s+");
 
 							// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
@@ -239,14 +239,15 @@ public class MarketElementPdfHandler {
 
 		int index = text.indexOf("/");
 		text = text.substring(index + 1);
-
 		index = text.indexOf("/");
+//		text = text.substring(index + 1);
+//		index = text.indexOf("/");
 		text = text.substring(index + 1);
-
 		index = text.indexOf("\n");
 		text = text.substring(1, index);
 		text = text.replace(" ", "");
 		text = text.trim();
+		System.out.print("Text3:"+text);
 		SimpleDateFormat formater = new SimpleDateFormat("MMMdd,yyyy", Locale.US);
 		Date date = null;
 		try {

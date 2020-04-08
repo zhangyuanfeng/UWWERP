@@ -232,9 +232,9 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				}
 			}
 
-			paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n").append(percentage.toString()).append("% ");
+			paymentTerm.append(paymentTerm.length() == 0 ? "" : "\r\n").append(percentage.toString()).append("%");
 			if (contractInvoice.getInvoiceType() != null) {
-				paymentTerm.append(contractInvoice.getInvoiceType().getName()).append(" ");
+				paymentTerm.append(contractInvoice.getInvoiceType().getDescription()).append(" ");
 			}
 			if (contract.getPaymentTermId() != null) {
 				paymentTerm.append("under ");
@@ -245,7 +245,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 					if (paymentTermSet.contains("LC+TT"))
 						paymentTerm.append("LC+TT");
 					else
-						paymentTerm.append("L/C+TT");
+						paymentTerm.append("LC+TT");
 				}
 			}
 

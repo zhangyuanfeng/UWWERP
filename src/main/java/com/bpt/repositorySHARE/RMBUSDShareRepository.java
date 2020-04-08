@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.bpt.entity.RMBUSD;
 
 @Repository
-public interface RMBUSDRepository extends CrudRepository<RMBUSD, Integer> {
+public interface RMBUSDShareRepository extends CrudRepository<RMBUSD, Integer> {
 
 	public RMBUSD findById(Integer id);
 	

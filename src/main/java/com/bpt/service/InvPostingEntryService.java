@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.InvPostingEntry;
+import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -245,10 +246,6 @@ public class InvPostingEntryService {
 					// reversal are the ones need to fill in the exinvno and exinvamt
 					for(ContractInvoiceOffset offsetInv : linkedInvs){
 						
-						if(offsetInv.getContractInvoice().getInvoiceRef().contains("P1708028SSF")){
-							System.out.println("XX");
-						}
-						
 						offsetInv.getLinkContractInvoice();
 						//if the invoice at this level appeared at any further deeper level, should be removed
 						List<ContractInvoice> otherLinkedInvs = new ArrayList<ContractInvoice>();
@@ -304,6 +301,13 @@ public class InvPostingEntryService {
 					
 				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
+				
+				if(d.getResourceNo()==null && d.getCompanyId()!=null) {
+					Company company = companySvc.findById(d.getCompanyId());
+					if(company!=null && company.getComments()!=null && company.getComments().startsWith("BR")) {
+						d.setResourceNo(company.getComments());
+					}
+				}
 				
 			} catch (FinIntegrationVesselNotDefinedException | FinIntegrationResourceRefNotDefinedException
 					//| FinIntegrationReveralInvNotPostedBeforeException
