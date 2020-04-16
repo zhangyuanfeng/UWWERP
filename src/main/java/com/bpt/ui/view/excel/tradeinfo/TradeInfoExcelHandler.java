@@ -290,9 +290,18 @@ public class TradeInfoExcelHandler {
 			value = criteria.trim();
 			Contractresource resource = contractresourceService.findByResourceRef(value);
 			if(resource!=null) {
-				contractresourceService.findByCounterpartyResource(resource);
+				List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
+				
+				for(Contractresource exportresource:resourceList) {
+					if(exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RGL")||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RYL")) {
+						marketElement.setResource(exportresource);
+						break;
+					}
+				}
+			}else {
+				marketElement.setResource(null);
 			}
-			marketElement.setResource(resource);
+
 			break;
 		case "buyer":
 			value = criteria.trim();
@@ -302,6 +311,25 @@ public class TradeInfoExcelHandler {
 			value = criteria.trim();
 			marketElement.setPort(value);
 			break;
+		case "price":
+			BigDecimal price = null;
+
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				price = new BigDecimal(criteria.trim());
+
+				marketElement.setPrice(price);
+			}
+			break;
+		case "qty":
+			BigDecimal qty = null;
+
+			if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+				qty = new BigDecimal(criteria.trim());
+
+				marketElement.setQty(qty);
+			}
+			break;
+			
 		default:
 			break;
 		}
