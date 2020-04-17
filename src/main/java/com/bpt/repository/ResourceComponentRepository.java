@@ -95,7 +95,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType);
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2  order by r.priceComponent.sort")
-	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);`
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.componentValueStage = ?2 and r.priceComponent.componentType=?3  order by r.priceComponent.sort")
     public List<ResourceComponent> findByContractresourceAndComponentValueStageAndComponentType(Contractresource contractresource,String stage, Item componentType);
