@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcCredit;
 import com.bpt.entity.Letterofcredit;
@@ -27,6 +28,9 @@ public class LcCreditService {
 	
 	@Autowired
 	private LCService lcService;
+	
+	@Autowired
+	private ContractresourceService contractresourceService;
 	
 	@Autowired
 	private ContractPaymentService contractPaymentService;
@@ -90,6 +94,7 @@ public class LcCreditService {
 					BankCreditUsedResponse response = new BankCreditUsedResponse();
 					response.setLcNo(lc.getLcReference());
 					response.setResourceRef(lcService.findResourceReferenceByLC(lc));
+					response.setVesselName(lcService.findVesselNameByLC(lc));
 					response.setLcAmount(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
 					response.setLcBalance(totalBalance);
 					response.setTotalUsage(totalBalance);

@@ -263,8 +263,16 @@ public class FinIntegrationUtil {
 					appendixB = "Dem";
 				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_DESPATCH.getId()){
 					appendixB = "Des";
+				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL.getId()){
+					appendixB = "Freight Differential";
+				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSURANCE.getId()) {
+					appendixB = "Insurance fee";
+				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSPECTION_FEE.getId()) {
+					appendixB = "Inspection fee";
 				}
 			}		
+			
+			
 			
 			return  resourceRef+"-"+vessel+": "+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
 		}
@@ -525,6 +533,15 @@ public class FinIntegrationUtil {
 		}else{
 			ret = list.get(0).getAccountCode();
 		}
+		
+		Item costType = cc.getCostType();
+		
+		if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSURANCE.getId()) {
+			ret = "61010103";
+		}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSPECTION_FEE.getId()) {
+			ret = "610103";
+		}
+		
 		return ret;
 	}
 	

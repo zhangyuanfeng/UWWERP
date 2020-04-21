@@ -98,6 +98,7 @@ public class BankCreditUsedWindows extends Window{
 		
 		table.setColumnHeader("lcNo", "LC No");
 		table.setColumnHeader("resourceNo", "Resource Ref");
+		table.setColumnHeader("vessel", "Vessel Name");
 		table.setColumnHeader("lcAmount", "LC Amount");
 		table.setColumnHeader("lcBalance", "LC Balance");
 		table.setColumnHeader("trUsage", "TR Usage");
@@ -106,28 +107,30 @@ public class BankCreditUsedWindows extends Window{
 
 		table.addContainerProperty("lcNo", String.class, null);
 		table.addContainerProperty("resourceNo", String.class, null);
+		table.addContainerProperty("vessel", String.class, null);
 		table.addContainerProperty("lcAmount", String.class, null);
 		table.addContainerProperty("lcBalance", String.class, null);
 		table.addContainerProperty("trUsage",  String.class, null);
 		table.addContainerProperty("totalUsage",  String.class, null);
 		table.addContainerProperty("lcExpriedDate",  String.class, null);
 		
-		table.setVisibleColumns("lcNo","resourceNo", "lcAmount", "lcBalance", "trUsage", "totalUsage","lcExpriedDate");
+		table.setVisibleColumns("lcNo","resourceNo","vessel", "lcAmount", "lcBalance", "trUsage", "totalUsage","lcExpriedDate");
 		
 		List<BankCreditUsedResponse> datas = lcCreditService.getBankCreditUsage(bank, lcType);
 		
-		Object[] lines= new Object[7];
+		Object[] lines= new Object[8];
 		
 		table.removeAllItems();
 		
 		for(BankCreditUsedResponse data:datas) {
 			lines[0] = data.getLcNo();
 			lines[1] = data.getResourceRef();
-			lines[2] = decimalFormat.format(data.getLcAmount());
-			lines[3] = decimalFormat.format(data.getLcBalance());
-			lines[4] = decimalFormat.format(data.getTrUsage());
-			lines[5] = decimalFormat.format(data.getTotalUsage());
-			lines[6] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
+			lines[2] = data.getVesselName();
+			lines[3] = decimalFormat.format(data.getLcAmount());
+			lines[4] = decimalFormat.format(data.getLcBalance());
+			lines[5] = decimalFormat.format(data.getTrUsage());
+			lines[6] = decimalFormat.format(data.getTotalUsage());
+			lines[7] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
 			j++;
 			table.addItem(lines, new Integer(j));
 		}

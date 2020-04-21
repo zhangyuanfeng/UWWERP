@@ -170,7 +170,6 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 				RMBTradeInfo marketElementTmp = (RMBTradeInfo) itemId;
 				if (marketElementTmp.getTradeDate() != null)
 					return new Label(sdf.format(marketElementTmp.getTradeDate()));
-
 				return null;
 			}
 		});
@@ -278,15 +277,6 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				// 保存临时文件
-				contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName(receiver.getOldName());
-				contractEventFile.setFileLocation(receiver.getNewName());
-				contractEventFile.setUploadTime(new Date());
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				// 附件类型
-				Item itemType = ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MarketIndexAttachment.getItem();
-				contractEventFile.setAttachmentType(itemType);
 
 				String fileName = receiver.getOldName();
 				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();

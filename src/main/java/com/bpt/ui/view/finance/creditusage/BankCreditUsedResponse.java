@@ -9,6 +9,8 @@ public class BankCreditUsedResponse {
 	
 	private String resourceRef;
 	
+	private String vesselName;
+	
 	private BigDecimal lcAmount;
 	
 	private BigDecimal lcBalance;
@@ -34,6 +36,16 @@ public class BankCreditUsedResponse {
 
 	public void setResourceRef(String resourceRef) {
 		this.resourceRef = resourceRef;
+	}
+	
+	
+
+	public String getVesselName() {
+		return vesselName;
+	}
+
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
 	}
 
 	public BigDecimal getLcAmount() {

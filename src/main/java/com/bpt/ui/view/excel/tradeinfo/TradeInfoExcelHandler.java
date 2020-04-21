@@ -81,6 +81,8 @@ public class TradeInfoExcelHandler {
 			// 所有的列信息,以列编号——列信息的形式保存
 			Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
 
+			System.out.println("columnMap:"+columnMap.size());
+			
 			if (columnMap.size() != 0) {
 				// 遍历每一行数据
 				for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
@@ -107,6 +109,7 @@ public class TradeInfoExcelHandler {
 			book.close();
 		}
 
+		System.out.println("marketElementTmps:"+marketElementTmps.size());
 		return marketElementTmps;
 	}
 
@@ -139,10 +142,11 @@ public class TradeInfoExcelHandler {
 		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
 
 		// 所有的字段信息
-		HashMap<String, HashMap<String, String>> property = bptSettings
-				.getExcelTitlePropertyByClassName("TradeInfoElement");
+		HashMap<String, HashMap<String, String>> property = bptSettings.getExcelTitlePropertyByClassName("TradeInfoElement");
 		HashMap<String, String> title = bptSettings.getExcelTitleMapByClassName("TradeInfoElement");
 
+		System.out.println("title:"+title.toString());
+			
 		// 获取列头所在的行
 		for (int rowNum = 0; rowNum <= sheet.getLastRowNum(); rowNum++) {
 			if (sheet.getRow(rowNum) != null) {
@@ -165,10 +169,12 @@ public class TradeInfoExcelHandler {
 		int firstColumnNum = row.getFirstCellNum();
 		int lastColumnNum = row.getLastCellNum();
 
+
 		Cell cell = null;
 		String name = null;
 		HashMap<String, String> tmp = null;
 		HashSet<String> has = new HashSet<String>();
+		
 
 		// 遍历列
 		for (int i = firstColumnNum; i < lastColumnNum; i++) {
@@ -184,23 +190,10 @@ public class TradeInfoExcelHandler {
 			tmp = new HashMap<String, String>();
 			tmp.put("name", title.get(name));
 			tmp.putAll(property.get(title.get(name)));
+			
 
 			map.put(i, tmp);
-
-			// 记录获得列
-			has.add(title.get(name));
-		}
-
-		// 判断数据是否齐全
-		Iterator<Entry<String, HashMap<String, String>>> iterator = property.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Entry<String, HashMap<String, String>> entry = iterator.next();
-
-			tmp = entry.getValue();
-
-			if (tmp.get("isNeed").equals("Y") && !has.contains(entry.getKey())) {
-				return new HashMap<Integer, HashMap<String, String>>();
-			}
+			
 		}
 
 		return map;
@@ -344,17 +337,11 @@ public class TradeInfoExcelHandler {
 		String criteria = "";
 		boolean supported = true;
 		Date date = null;
-
-		if (dataCell == null) {
-			if (excelColumn.get("isNeed").equals("Y"))
-				prompt = "The Cell can not be empty.";
-
-			return prompt;
-		}
-
+		
 		switch (dataCell.getCellType()) {
 		case Cell.CELL_TYPE_NUMERIC:
 			date = dataCell.getDateCellValue();
+			
 			break;
 		case Cell.CELL_TYPE_STRING:
 			criteria = dataCell.getStringCellValue();
@@ -364,11 +351,13 @@ public class TradeInfoExcelHandler {
 			}
 
 			String value = formatDate(criteria);
+
+			
 			if (StringUtils.isTrimEmpty(value)) {
 				supported = false;
 				date = null;
 			} else {
-				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
 				ParsePosition pos = new ParsePosition(0);
 				date = format.parse(value, pos);
 			}
@@ -376,18 +365,18 @@ public class TradeInfoExcelHandler {
 		}
 
 		switch (excelColumn.get("name")) {
-		case "tradeDate":
-			marketElement.setTradeDate(date);
-			if (excelColumn.get("isNeed").equals("Y") && date == null) {
-				
-				prompt = "The Date can not be empty.";
-				if (!supported)
-					prompt = "The Date [" + criteria + "] format is not supported.";
+			case "tradedate":
+				marketElement.setTradeDate(date);
+				if (excelColumn.get("isNeed").equals("Y") && date == null) {
+					
+					prompt = "The Date can not be empty.";
+					if (!supported)
+						prompt = "The Date [" + criteria + "] format is not supported.";
+				}
+				break;
+			default:
+				break;
 			}
-			break;
-		default:
-			break;
-		}
 
 		return prompt;
 	}
