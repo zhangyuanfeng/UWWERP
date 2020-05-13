@@ -785,7 +785,7 @@ public class UpdatePayMentWindow extends Window {
 						trustReceipt.setAmount(trAmount);
 						trAmount = trAmount.subtract(cpd.getAmount());
 					}
-					trustReceipt.setAmount(new BigDecimal(trMixValue.getValue()));
+					
 					trustReceipt.setLetterOfCredit(contractPayment.getLc());				
 					trustReceipt.setContractPayment(contractPayment);
 					trustReceipt.setContractInvoice(cpd.getContractInvoice());

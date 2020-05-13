@@ -26,6 +26,6 @@ LEFT JOIN contract_payment_detail cpd on cpd.contract_invoice_id = ci.id
 LEFT JOIN contract_payment cp on cpd.payment_id = cp.id
 WHERE  ci.payment_due_date is not null  and cp.payment_status = 38 and cp.payment_date <= ci.payment_due_date) 
 AND ci.payment_due_date is not null 
-AND ci.invoice_type_id not in (140,141,155) AND ct.id is not null
+AND ci.invoice_type_id not in (140,141,155,674) AND ct.id is not null
 group by ci.payment_role,ct.team_name,item.`name`,c.contract_id,co.company_name) od
 group by team_name,company_name

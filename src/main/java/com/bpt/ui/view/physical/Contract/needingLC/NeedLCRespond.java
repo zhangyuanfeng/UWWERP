@@ -34,6 +34,8 @@ public class NeedLCRespond {
 	
 	private String checkerCmmt;
 	
+	private String priceShort;
+	
 	private BigDecimal requestPrice;
 	
 	private BigDecimal estLCAmount;
@@ -96,6 +98,14 @@ public class NeedLCRespond {
 
 	
 	
+	public String getPriceShort() {
+		return priceShort;
+	}
+
+	public void setPriceShort(String priceShort) {
+		this.priceShort = priceShort;
+	}
+
 	public String getLaycan() {
 		return laycan;
 	}

@@ -302,6 +302,9 @@ public class InvPostingEntryService {
 				
 				d.setPostFlag(PostFlagConst.Pending_File_Gen);
 				
+				if(d.getVessel()!=null)
+					d.setVessel(d.getVessel().replaceAll("'", ""));
+				
 				if(d.getResourceNo()==null && d.getCompanyId()!=null) {
 					Company company = companySvc.findById(d.getCompanyId());
 					if(company!=null && company.getComments()!=null && company.getComments().startsWith("BR")) {

@@ -56,6 +56,8 @@ public class LcCreditService {
 			for(Letterofcredit lc:lcList) {
 				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 				
+				System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
+				
 				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
 				
 				Item setTimes = lc.getSettlementTimes();
@@ -90,7 +92,9 @@ public class LcCreditService {
 					totalBalance = new BigDecimal("0");
 				}
 				
-				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
+				System.out.println("anCount:"+anCount+"|TotalBalance:"+totalBalance);
+				
+//				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
 					BankCreditUsedResponse response = new BankCreditUsedResponse();
 					response.setLcNo(lc.getLcReference());
 					response.setResourceRef(lcService.findResourceReferenceByLC(lc));
@@ -100,8 +104,10 @@ public class LcCreditService {
 					response.setTotalUsage(totalBalance);
 					response.setTrUsage(new BigDecimal("0"));
 					response.setLcExpriedDate(lc.getActualLCExpiryDate());
+					response.setLcType(lc.getLcType().getName());
+					response.setSettlementTime(lc.getSettlementTimes().getName());
 					result.add(response);
-				}
+//				}
 			}
 			
 			//计算总的TR使用额度
@@ -132,6 +138,8 @@ public class LcCreditService {
 					response.setTotalUsage(trAmount);
 					response.setTrUsage(trAmount);
 					response.setLcExpriedDate(tr.getLetterOfCredit().getActualLCExpiryDate());
+					response.setLcType(tr.getLetterOfCredit().getLcType().getName());
+					response.setSettlementTime(tr.getLetterOfCredit().getSettlementTimes().getName());
 					result.add(response);
 				}
 			}
@@ -148,9 +156,111 @@ public class LcCreditService {
 				response.setLcBalance(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
 				response.setTotalUsage(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
 				response.setTrUsage(new BigDecimal("0"));
+				response.setSettlementTime(lc.getSettlementTimes().getName());
 				result.add(response);
 			}
 		}
+		return result;
+	}
+	
+	public List<BankCreditUsedResponse> getBankCreditUsage(Company bank){
+		List<BankCreditUsedResponse> result = new Vector();
+	
+		//拿到该银行所有使用的LC
+		List<Letterofcredit> 	lcList = lcService.findActiveLCByIssueBankOrderByLCType(bank.getId());
+			
+			//计算单个LC的未到单额度使用量
+			for(Letterofcredit lc:lcList) {
+				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				
+				System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
+				
+				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
+				
+				Item setTimes = lc.getSettlementTimes();
+				
+				//最大到单次数
+				int settlementTime = 1;
+				
+				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() || 
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId() ) {
+					settlementTime = 1;
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()||
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()) {
+					settlementTime = 2;
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()) {
+					settlementTime = 3;
+				}
+				
+				int anCount = 0;
+				
+				for(ContractPayment an:anList) {
+					
+					if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
+						continue;
+					}
+					
+					anCount = anCount + 1;
+					
+					totalBalance = totalBalance.subtract(an.getAmount());
+				}
+				
+				if(anCount >= settlementTime) {
+					totalBalance = new BigDecimal("0");
+				}
+				
+				System.out.println("anCount:"+anCount+"|TotalBalance:"+totalBalance);
+				
+				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
+					BankCreditUsedResponse response = new BankCreditUsedResponse();
+					response.setLcNo(lc.getLcReference());
+					response.setResourceRef(lcService.findResourceReferenceByLC(lc));
+					response.setVesselName(lcService.findVesselNameByLC(lc));
+					response.setLcAmount(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
+					response.setLcBalance(totalBalance);
+					response.setTotalUsage(totalBalance);
+					response.setTrUsage(new BigDecimal("0"));
+					response.setLcExpriedDate(lc.getActualLCExpiryDate());
+					response.setLcType(lc.getLcType().getName());
+					response.setSettlementTime(lc.getSettlementTimes().getName());
+					result.add(response);
+				}
+			}
+			
+			//计算总的TR使用额度
+			List<TrustReceipt> activeTRList = trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank );
+			
+			activeTRList.addAll(trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank ));
+			
+			for(TrustReceipt tr:activeTRList) {
+				BigDecimal trAmount = tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt());
+				
+				boolean hasFlag = false;
+				
+				for(BankCreditUsedResponse response:result) {
+					if(response.getLcNo().equalsIgnoreCase(tr.getLetterOfCredit().getLcReference())) {
+						response.setTrUsage(response.getTrUsage().add(trAmount));
+						response.setTotalUsage(response.getTotalUsage().add(trAmount));
+						hasFlag = true;
+						break;
+					}
+				}
+				
+				if(!hasFlag) {
+					BankCreditUsedResponse response = new BankCreditUsedResponse();
+					response.setLcNo(tr.getLetterOfCredit().getLcReference());
+					response.setResourceRef(lcService.findResourceReferenceByLC(tr.getLetterOfCredit()));
+					response.setLcAmount(tr.getLetterOfCredit().getLcAmount().multiply(tr.getLetterOfCredit().getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
+					response.setLcBalance(new BigDecimal("0"));
+					response.setTotalUsage(trAmount);
+					response.setTrUsage(trAmount);
+					response.setLcExpriedDate(tr.getLetterOfCredit().getActualLCExpiryDate());
+					response.setLcType(tr.getLetterOfCredit().getLcType().getName());
+					response.setSettlementTime(tr.getLetterOfCredit().getSettlementTimes().getName());
+					result.add(response);
+				}
+			}
+		
 		return result;
 	}
 	

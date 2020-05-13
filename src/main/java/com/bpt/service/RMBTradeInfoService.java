@@ -5,6 +5,9 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.RMBTradeInfo;
@@ -12,6 +15,8 @@ import com.bpt.entity.RMBUSD;
 import com.bpt.repository.RMBTradeInfoRepository;
 import com.bpt.repository.RMBUSDRepository;
 import com.bpt.repositorySHARE.RMBUSDShareRepository;
+import com.bpt.ui.view.excel.tradeinfo.TradeInfoResponse;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.util.ObjectUtils;
 
 @Service
@@ -21,6 +26,9 @@ public class RMBTradeInfoService {
 	@Autowired
 	private RMBTradeInfoRepository rmbTradeInfoRepository;
 
+	@Autowired
+	private JdbcTemplate query;
+	
 	public RMBTradeInfo findById(int id) {
 		return rmbTradeInfoRepository.findById(id);
 	}
@@ -41,4 +49,33 @@ public class RMBTradeInfoService {
 	public RMBTradeInfo findByTradeDate(Date date) {
 		return rmbTradeInfoRepository.findByTradeDate(date);
 	}
+
+	public List<TradeInfoResponse> queryTradeInfo() {
+		RowMapper<TradeInfoResponse> rm = new BeanPropertyRowMapper<TradeInfoResponse>(TradeInfoResponse.class);
+		
+		String sql = "select ct.team_name profitCenter,ccr.resource_ref resourceRef, " + 
+				"rti.buyer,rti.`port`,rti.trade_date tradeDate, commodity.cn_name commodityName, " + 
+				"rti.price rmbPrice,rmb_usd.middle_rate rate ,ROUND(((rti.price-30)/1.13)*100/rmb_usd.middle_rate,4) usd_price, " + 
+				"crf.final_unit_price importPrice ,rti.qty, IFNULL(lq.value,dx.`value`) water," + 
+				"ROUND((ROUND(((rti.price-30)/1.13)*100/rmb_usd.middle_rate,4) - crf.final_unit_price*(100- IFNULL(lq.value,dx.`value`))/100)* rti.qty,2) AS profit " + 
+				"from rmb_trade_info rti  " + 
+				"LEFT JOIN contractresource cr on cr.id = rti.resource_id " + 
+				"LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource " + 
+				"LEFT JOIN commodity on commodity.id = cr.commodity_id "+
+				"LEFT JOIN contract c on c.id = cr.contract_id " + 
+				"LEFT JOIN company_team ct on ct.id = c.profit_center_id " + 
+				"LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = rti.resource_id " + 
+				"LEFT JOIN rmb_usd on rmb_usd.date = rti.trade_date " + 
+				"LEFT JOIN (select component_id,`value`,rc.contractresource_id from  " + 
+				"	resource_component rc WHERE rc.component_value_stage LIKE '%|Load|%' " + 
+				"	AND rc.component_id = 9 GROUP BY rc.contractresource_id) lq ON lq.contractresource_id = rti.resource_id " + 
+				"LEFT JOIN (select component_id,`value`,rc.contractresource_id from  " + 
+				"	resource_component rc WHERE rc.component_value_stage LIKE 'Contract Value' " + 
+				"	AND rc.component_id = 9 GROUP BY rc.contractresource_id) dx ON dx.contractresource_id = rti.resource_id";
+		
+	
+		return query.query(sql, rm);
+	}
+	
+	
 }

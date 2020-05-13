@@ -307,6 +307,10 @@ public class LCService {
 		return lcRepository.findActiveLCByIssueBankAndLCType(bankid, lcTypeid);
 	}
 	
+	public List<Letterofcredit> findActiveLCByIssueBankOrderByLCType(Integer bankid){
+		return lcRepository.findActiveLCByIssueBankOrderByLCType(bankid);
+	}
+	
 	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank){
 		return lcRepository.findByStatusAndIssueBank(status, bank);
 	}

@@ -121,6 +121,9 @@ public class ItemEnum {
 	public Content INV_TYPE_DEMURRAGE = new Content("Demurrage", "Invoice Type");
 	public Content INV_TYPE_DESPATCH = new Content("Despatch", "Invoice Type");
 	public Content INV_TYPE_FREIGHT = new Content("Freight", "Invoice Type");
+	public Content INV_TYPE_2ND_PROV = new Content("2nd Prov Invoice", "Invoice Type");
+	
+	
 	// Price Component Type
 	public Content PRICE_COMPONENT_TYPE_QUANTITY_COMPONENT = new Content("Quantity Component", "Price Component Type");
 	public Content COMMODITY_COMPONENT = new Content("Commodity Component", "Price Component Type");
@@ -189,6 +192,7 @@ public class ItemEnum {
 	public Content LC_CREDITTYPE_TR = new Content("TR","Bank Credit Type");
 	public Content LC_CREDITTYPE_WC = new Content("Working Capitcal","Bank Credit Type");
 	public Content LC_CREDITTYPE_US = new Content("Unsold","Bank Credit Type");
+	public Content LC_CREDITTYPE_All = new Content("All","Bank Credit Type");
 	
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");

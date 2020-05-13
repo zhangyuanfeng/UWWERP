@@ -9,6 +9,7 @@ import com.bpt.ui.view.excel.rmbHKD.RMBHKDManageView;
 import com.bpt.ui.view.excel.rmbUSD.RMBUSDManageView;
 import com.bpt.ui.view.excel.tradeRecord.TradeRecordCNView;
 import com.bpt.ui.view.excel.tradeRecord.TradeRecordUSView;
+import com.bpt.ui.view.excel.tradeinfo.TradeInfoDailyReport;
 import com.bpt.ui.view.excel.tradeinfo.TradeInfoExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapExcelView;
 import com.bpt.ui.view.excel.tsiSwap.TsiSwapManageView;
@@ -32,7 +33,8 @@ public enum ExcelType {
 	TradeRecordCN("人民币交易数据查询",TradeRecordCNView.TradeRecordCN_VIEW,"人民币交易数据查询"),
 	TradeRecordUS("美元交易数据查询",TradeRecordUSView.TradeRecordUS_VIEW,"美元交易数据查询"),
 	NI_MKT_MANAGE("镍矿市场数据管理",NiMarketValueView.NI_MARKET_VALUE_VIEW,"镍矿市场数据管理"),
-	TRADE_INFO("集团交易数据",TradeInfoExcelView.TRADEINFO_EXCEL_VIEW,"集团交易数据");	
+	TRADE_INFO("集团交易数据导入",TradeInfoExcelView.TRADEINFO_EXCEL_VIEW,"集团交易数据导入"),
+	TRADE_INFO_REPORT("集团交易数据查询",TradeInfoDailyReport.RMB_TRADEINFO_REPORT,"集团交易数据查询");	
 	
 	/**
 	 * 模块

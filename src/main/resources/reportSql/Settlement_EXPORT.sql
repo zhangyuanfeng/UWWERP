@@ -188,7 +188,7 @@ LEFT JOIN (
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 			) ci ON ci.id = cid.id
 			WHERE
-				ci.invoice_type_id = 141
+				ci.invoice_type_id IN (141,674) 
 			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
 				cid.contractresource_id

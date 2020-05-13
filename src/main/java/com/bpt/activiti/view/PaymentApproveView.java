@@ -289,21 +289,19 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
 		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
-		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
-		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("payRole", StringConstants.Payment_Role);
 		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
 
 		table.setPageLength(3);
 
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.addContainerProperty("invoiceRef", AbstractComponent.class, null);
-		table.addContainerProperty("oblStatus", Label.class, null);
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
@@ -311,11 +309,11 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("payRole", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
-		table.addContainerProperty("invoiceId", Label.class, null);
+		table.addContainerProperty("oblStatus", Label.class, null);
 
 		table.setWidth("100%");
-		table.setVisibleColumns("invoiceId", "invoiceRef", "oblStatus", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"payAmount","payRole", "currency");
+		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+				"payAmount","payRole", "currency", "oblStatus");
 		mainLayout.addComponent(table);
 
 		// Download File

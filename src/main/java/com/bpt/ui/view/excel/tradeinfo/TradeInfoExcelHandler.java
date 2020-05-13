@@ -286,15 +286,57 @@ public class TradeInfoExcelHandler {
 				List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
 				
 				for(Contractresource exportresource:resourceList) {
-					if(exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RGL")||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RYL")) {
+					if(exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RGL")||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RYL")
+							||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("XINSTEEL")
+							) {
 						marketElement.setResource(exportresource);
 						break;
 					}
 				}
+				
+				if(marketElement.getResource()==null) {
+					marketElement.setComment(value + " not found.");
+				}
 			}else {
 				marketElement.setResource(null);
+				marketElement.setComment(value + " not found.");
 			}
 
+			break;
+			
+		case "data":
+			value = criteria.trim();
+			
+			value = value.substring(value.indexOf(":")+1,value.length());
+			
+			value = value.substring(value.indexOf("：")+1,value.length());
+			
+			String[] info = value.split("[0-9]*\\.?[0-9]+");
+		
+			String[] number = value.split("[^0-9*\\.]");
+			
+			StringBuffer sb = new StringBuffer();
+		    for(int i=0; i<number.length; i++) {
+		           if("".equals(number[i])) {
+		               continue;
+		           }
+		           sb.append(number[i]);
+		           if(i != number.length - 1) {
+		               sb.append(";");
+		           }
+		       }
+		    
+		    number = sb.toString().split(";");
+			
+			if(info.length>=2&&number.length>=3) {
+				marketElement.setBuyer(info[0]);
+				marketElement.setPort(info[1]);
+				marketElement.setPrice(new BigDecimal(number[0]));
+				marketElement.setQty(new BigDecimal(number[2]).multiply(new BigDecimal("10000")));
+			}else {
+				marketElement.setComment(value + " cannot convert");
+			}
+			
 			break;
 		case "buyer":
 			value = criteria.trim();

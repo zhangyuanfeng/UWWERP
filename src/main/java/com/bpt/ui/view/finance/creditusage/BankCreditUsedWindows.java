@@ -5,6 +5,7 @@ import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -17,6 +18,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.service.LcCreditService;
 import com.bpt.ui.view.report.export.TableExport;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
@@ -89,7 +91,11 @@ public class BankCreditUsedWindows extends Window{
 		this.bank = bank;
 		this.lcType = lcType;
 		
-		bankName.setValue(bank.getCompanyName()+" "+lcType.getName());
+		if(lcType!=null) {
+			bankName.setValue(bank.getCompanyName()+" "+lcType.getName());
+		}else {
+			bankName.setValue(bank.getCompanyName()+" Pending Issue");
+		}
 
 		int j = 1;
 
@@ -97,6 +103,7 @@ public class BankCreditUsedWindows extends Window{
 		SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
 		
 		table.setColumnHeader("lcNo", "LC No");
+		table.setColumnHeader("lcType", "LC Type");
 		table.setColumnHeader("resourceNo", "Resource Ref");
 		table.setColumnHeader("vessel", "Vessel Name");
 		table.setColumnHeader("lcAmount", "LC Amount");
@@ -104,8 +111,10 @@ public class BankCreditUsedWindows extends Window{
 		table.setColumnHeader("trUsage", "TR Usage");
 		table.setColumnHeader("totalUsage", "Total Usage");
 		table.setColumnHeader("lcExpriedDate", "LC Expired Date");
+		table.setColumnHeader("settlementTime", "Settlement Time");
 
 		table.addContainerProperty("lcNo", String.class, null);
+		table.addContainerProperty("lcType", String.class, null);
 		table.addContainerProperty("resourceNo", String.class, null);
 		table.addContainerProperty("vessel", String.class, null);
 		table.addContainerProperty("lcAmount", String.class, null);
@@ -113,24 +122,33 @@ public class BankCreditUsedWindows extends Window{
 		table.addContainerProperty("trUsage",  String.class, null);
 		table.addContainerProperty("totalUsage",  String.class, null);
 		table.addContainerProperty("lcExpriedDate",  String.class, null);
+		table.addContainerProperty("settlementTime",  String.class, null);
 		
-		table.setVisibleColumns("lcNo","resourceNo","vessel", "lcAmount", "lcBalance", "trUsage", "totalUsage","lcExpriedDate");
+		table.setVisibleColumns("lcNo","lcType","resourceNo","vessel", "lcAmount", "lcBalance", "trUsage", "totalUsage","lcExpriedDate","settlementTime");
 		
-		List<BankCreditUsedResponse> datas = lcCreditService.getBankCreditUsage(bank, lcType);
+		List<BankCreditUsedResponse> datas = new Vector();
 		
-		Object[] lines= new Object[8];
+		if(lcType!=null && lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_All.getId()) {
+			datas = lcCreditService.getBankCreditUsage(bank);
+		}else {
+			datas = lcCreditService.getBankCreditUsage(bank, lcType);
+		}
+		
+		Object[] lines= new Object[10];
 		
 		table.removeAllItems();
 		
 		for(BankCreditUsedResponse data:datas) {
 			lines[0] = data.getLcNo();
-			lines[1] = data.getResourceRef();
-			lines[2] = data.getVesselName();
-			lines[3] = decimalFormat.format(data.getLcAmount());
-			lines[4] = decimalFormat.format(data.getLcBalance());
-			lines[5] = decimalFormat.format(data.getTrUsage());
-			lines[6] = decimalFormat.format(data.getTotalUsage());
-			lines[7] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
+			lines[1] = data.getLcType();
+			lines[2] = data.getResourceRef();
+			lines[3] = data.getVesselName();
+			lines[4] = decimalFormat.format(data.getLcAmount());
+			lines[5] = decimalFormat.format(data.getLcBalance());
+			lines[6] = decimalFormat.format(data.getTrUsage());
+			lines[7] = decimalFormat.format(data.getTotalUsage());
+			lines[8] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
+			lines[9] = data.getSettlementTime();
 			j++;
 			table.addItem(lines, new Integer(j));
 		}

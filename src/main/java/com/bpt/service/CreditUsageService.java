@@ -46,7 +46,9 @@ public class CreditUsageService {
 				 + ItemConstants.ITEM_Bank_Issued +","
 				 + ItemConstants.ITEM_LC_Submited +","
 				 + ItemConstants.ITEM_LC_SENT+","
-				 + ItemConstants.ITEM_LC_AMEND+""
+				 + ItemConstants.ITEM_LC_AMEND+","
+				 + ItemConstants.ITEM_LC_AMEND_SUBMIT+","
+				 + ItemConstants.ITEM_LC_AMEND_REJECT
 				 + ") "
 				 + "and imported = '"+ItemConstants.ITEM_LC_IMPORT_STR+"' "
 				 +" group by issue_bank_id,lc_currency_id,lc_type_id"

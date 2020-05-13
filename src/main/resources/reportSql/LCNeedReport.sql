@@ -1,4 +1,4 @@
-select cr.resource_ref contractResourceRef, c.contract_id contractRef, cs.status_name contractStatus,
+select cr.resource_ref contractResourceRef, c.contract_id contractRef, cs.status_name contractStatus, cr.price_short_form priceShort,
 cr.ship vessel, case when lcs.company_name is not null then lcs.company_name else cm.company_name end beneficiary,
 lcr.request_date requestDate,lcr.update_date updateDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
 case when lcr.latest_issue_date is not null then DATE_FORMAT(lcr.latest_issue_date,'%Y-%m-%d') else
@@ -58,6 +58,6 @@ LEFT JOIN
 (select key_value,key_name,key_comment from report_comment 
 where report_name = 'LC Need' ) rc_check  on rc_check.key_name = CONCAT("check",cr.resource_ref)
 where  c.role_id = 1
-AND ( cs.id in (1,3,4,5,6,14,15,17,18))
+AND ( cs.id in (1,3,4,5,6,11,14,15,17,18))
 AND c.payment_term_id in (12,277)
 AND lci.status_id is null 

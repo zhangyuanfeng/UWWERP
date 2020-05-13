@@ -673,6 +673,41 @@ public class ContractService {
 			return false;
 		}
 	}
+	
+	public boolean invoiceWithSettleByResource(Contractresource contractresource) {
+//		BigDecimal paymentAmount = jdbcTemplate.queryForObject("SELECT	SUM(pd.amount) AS inv_amount_sum FROM contract_payment_detail pd "+
+//				"LEFT JOIN contract_payment p ON p.id = pd.payment_id "+
+//				"WHERE p.payment_status <> 68 AND pd.contract_invoice_id IN (select distinct contract_invoice_detail.invoice_id from contract_invoice_detail "+
+//	"LEFT JOIN contract_cost on contract_cost.id = contract_invoice_detail.cost_id "+
+//	"LEFT JOIN contract_invoice on contract_invoice.id = contract_invoice_detail.invoice_id "+
+//	"WHERE contract_cost.contract_id = "+contract.getId()+" AND contract_invoice.invoice_status_id not in (67))",BigDecimal.class);
+//		
+//		BigDecimal invoiceAmount = jdbcTemplate.queryForObject("select SUM(contract_invoice.amount) from contract_invoice "+
+//				"WHERE contract_invoice.id IN (select distinct contract_invoice_detail.invoice_id from contract_invoice_detail "+
+//	"LEFT JOIN contract_cost on contract_cost.id = contract_invoice_detail.cost_id "+
+//	"LEFT JOIN contract_invoice on contract_invoice.id = contract_invoice_detail.invoice_id "+
+//	"WHERE contract_cost.contract_id = "+contract.getId()+" AND contract_invoice.invoice_status_id not in (67))",BigDecimal.class);
+//		
+//		if(paymentAmount!=null&&invoiceAmount!=null&&paymentAmount.subtract(invoiceAmount).compareTo(new BigDecimal("-0.01"))>0){
+//			return true;
+//		}else{
+//			return false;
+//		}
+		
+		Integer count = jdbcTemplate.queryForObject("select count(ci.id) from contract_invoice ci " + 
+				"						LEFT JOIN ( select contract_invoice_id, sum(cpd.amount) amount from contract_payment_detail cpd " + 
+				"						LEFT JOIN contract_payment cp on cp.id = cpd.payment_id " + 
+				"						where cp.payment_status = 38 GROUP BY cpd.contract_invoice_id) pay on pay.contract_invoice_id = ci.id " + 
+				"						LEFT JOIN contract_invoice_detail cid on cid.invoice_id = ci.id " + 
+				"						LEFT JOIN contract_cost cc on cc.id = cid.cost_id " + 
+				"						where ci.invoice_status_id != 67 and (ci.amount - pay.amount > 0.01 or pay.amount is null ) and cc.contractresource_id = '"+contractresource.getId()+"'",Integer.class);
+		
+		if (count == 0){
+			return true;
+		}else{
+			return false;
+		}
+	}
 
 	// 所有非Cancel Cost都已经关联发票
 	private boolean costWithInvoice(Contract contract) {
