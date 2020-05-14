@@ -252,6 +252,8 @@ public class PayRecPostingEntryService {
 					// to do - fix payment currency problem - if not registered any currency use invoice currency.,
 					ccy = ci.getCurrency().getName();
 				}
+				
+				System.out.println("Invoice:"+ci.getInvoiceRef());
 				ContractCost cc = cidSvc.findByContractInvoice(ci).get(0).getContractCost();
 				String payRecNo = cp.getPaymentRef();
 				
