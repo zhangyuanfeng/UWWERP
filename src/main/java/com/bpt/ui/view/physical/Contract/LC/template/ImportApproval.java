@@ -1,11 +1,17 @@
 package com.bpt.ui.view.physical.Contract.LC.template;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Vector;
 
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
@@ -17,20 +23,35 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.MarketElement;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
+import com.bpt.repository.ContractResourcePriceRepository;
+import com.bpt.repository.ContractresourceRepository;
+import com.bpt.repository.ItemRepository;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.MarketElementService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
+import com.constant.SysConst;
 
 @Component
 @Scope("prototype")
@@ -46,6 +67,17 @@ public class ImportApproval {
 	private CommodityService commodityService;
 	@Autowired
 	private ActivityControlService activityControlService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractresourcePriceService contractResourcePriceService;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private MarketElementService marketElementService;
+	
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
 	
 	public Map<String, Object> getConfig(Letterofcredit lc) {
 		// 查询出合同主项的子项信息
@@ -163,6 +195,8 @@ public class ImportApproval {
 			if (lcResource.getProvisionalPrice() != null) {
 				sb_lcPrice.append(df.format(lcResource.getProvisionalPrice()));
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
+				
+				sb_lcPrice.append(" ").append(getProPrice(resource));
 			} else {
 				sb_lcPrice.append(0);
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
@@ -374,4 +408,248 @@ public class ImportApproval {
 
 		return lcMain;
 	}
+	
+	
+	private String getProPrice(Contractresource resource) {
+		
+		List<ContractResourcePrice> priceList = contractResourcePriceService.findByContractResourceAndPriceType(resource,ItemEnum.getInstance().PROVISIONAL_PRICE.getItem());
+		
+		//计算价格公式的QP
+		ResourcePriceQp mainQP = null;
+		List<PriceIndex> indexList = new Vector();
+		for (ContractResourcePrice price : priceList) {
+			List<ResourcePriceQp> qpList = price.getResourcePriceQps();
+			for (ResourcePriceQp qp : qpList) {
+				if (qp.getPriceIndexNameId().getShip() == null) {
+					mainQP = qp;
+					indexList.add(qp.getPriceIndexNameId());
+				}
+			}
+				
+			if (mainQP != null) {
+				break;
+			}
+		}
+		
+		if(mainQP==null) {
+			return "固定价";
+		}else {
+			String result = " ";
+			
+			if (mainQP != null) {
+				SimpleDateFormat  formate = new SimpleDateFormat("MM/dd");
+				
+				if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range) {
+					if(mainQP.getStartDay().compareTo(mainQP.getEndDay())==0) {
+						result = result + formate.format(mainQP.getEndDay());
+					}else {
+						result = result + formate.format(mainQP.getQpstartDay())+"-"+formate.format(mainQP.getEndDay());
+					}
+					
+					List<MarketElement> elements = new Vector();
+					
+					for(PriceIndex index :indexList) {
+						elements.addAll(marketElementService.findListByElementAndPeriod(index,mainQP.getQpstartDay(), mainQP.getEndDay()));
+					}
+					
+					BigDecimal sum = new BigDecimal("0");
+					for (MarketElement b : elements) {
+						sum = sum.add(b.getValue());
+					}
+
+					if (elements.size() == 0) {
+						result = result + "没有数据";
+					} else {
+						result = result + ":"+sum.divide(new BigDecimal(elements.size()),2, RoundingMode.HALF_UP).toString();
+					}
+					
+				} else {
+					Date qpEventDate = getQPQPEventDate(mainQP);
+					if (qpEventDate != null) {
+						Date startDay = null;
+						Date endDay = null;
+						if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.MONTH, 0);
+							gcLast.set(Calendar.DAY_OF_MONTH, 1);
+							startDay = gcLast.getTime();
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.add(Calendar.DATE, -1);
+							endDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.set(Calendar.DAY_OF_MONTH, 1);
+							startDay = gcLast.getTime();
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.add(Calendar.DATE, -1);
+							endDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.MONTH, 2);
+							gcLast.set(Calendar.DAY_OF_MONTH, 1);
+							startDay = gcLast.getTime();
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.add(Calendar.DATE, -1);
+							endDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.MONTH, 3);
+							gcLast.set(Calendar.DAY_OF_MONTH, 1);
+							startDay = gcLast.getTime();
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.add(Calendar.DATE, -1);
+							endDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.MONTH, 4);
+							gcLast.set(Calendar.DAY_OF_MONTH, 1);
+							startDay = gcLast.getTime();
+							gcLast.add(Calendar.MONTH, 1);
+							gcLast.add(Calendar.DATE, -1);
+							endDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index
+								|| mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index
+								|| mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period
+								|| mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.add(Calendar.DATE, gcLast.get(Calendar.DATE) + (mainQP.getDayAfter()!=null?mainQP.getDayAfter():0));
+							endDay = gcLast.getTime();
+							gcLast.setTime(qpEventDate);
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0));
+							startDay = gcLast.getTime();
+						} else if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+							GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+							gcLast.setTime(qpEventDate);
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0));
+							startDay = gcLast.getTime();
+							gcLast.setTime(qpEventDate);
+							gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - (mainQP.getDayBefore()!=null?mainQP.getDayBefore():0) + 1);
+							endDay = gcLast.getTime();
+						}
+						
+						if(startDay.compareTo(endDay)==0) {
+							result = result + formate.format(endDay);
+						}else {
+							result = result + formate.format(startDay)+"-"+formate.format(endDay);
+						}
+						
+						List<MarketElement> elements = new Vector();
+						
+						for(PriceIndex index :indexList) {
+							elements.addAll(marketElementService.findListByElementAndPeriod(index,startDay, endDay));
+						}
+						
+						BigDecimal sum = new BigDecimal("0");
+						for (MarketElement b : elements) {
+							sum = sum.add(b.getValue());
+						}
+
+						if (elements.size() == 0) {
+							result = result + " 没有数据";
+						} else {
+							result = result + ":" + sum.divide(new BigDecimal(elements.size()), 2 , RoundingMode.HALF_UP).toString();
+						}
+					}else {
+						result = result + "没有数据";
+					}
+				}
+			}else {
+				result = result + "没有数据";
+			}
+			
+			return result;
+		}
+	}
+	
+	private Date getQPQPEventDate(ResourcePriceQp elementData) {
+		List<ContractShipmentEvent> contractShipmentEvent = new Vector<>();
+		Date LabelValue = null;
+
+		if (elementData.getReferenceEventId() == null) {
+			return null;
+		}
+
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Settlement_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndEventId(elementData.getContractResourcePrice().getContractResource(), 
+					itemService.findById(ItemConstants.ITEM_Settlement_event_date));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
+			}
+		}
+		
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(),
+					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			} else if (elementData.getContractResourcePrice().getContractResource().getCounterpartyResource() != null) {
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
+						itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}
+			}
+		}
+
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date) {
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(),
+					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			if (contractShipmentEvent.size() > 0) {
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			} else if (elementData.getContractResourcePrice().getContractResource().getCounterpartyResource() != null) {
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(),
+						itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else {
+					LabelValue = null;
+				}
+			}else {
+				LabelValue = null;
+			}
+			
+			if(LabelValue == null){
+				contractShipmentEvent = contractShipmentEventService
+						.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+				if (contractShipmentEvent.size() > 0) {
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+					return LabelValue;
+				} else if (elementData.getContractResourcePrice().getContractResource().getCounterpartyResource() != null) {
+					contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(elementData.getContractResourcePrice().getContractResource(),ItemEnum.getInstance().CONTRACT_EVENT_DISCHARGE_ETA.getItem());
+					if (contractShipmentEvent.size() > 0) {
+						LabelValue = contractShipmentEvent.get(0).getEventTime();
+						return LabelValue;
+					}
+				} 
+			}
+		}
+
+		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
+			List<Ladingbill> bl = bLResourceMappingService.findBLByResource(elementData.getContractResourcePrice().getContractResource());
+			if (bl.size() > 0) {
+				LabelValue = bl.get(0).getIssueDate();
+			} else {
+				LabelValue = null;
+			}
+		}
+
+		if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
+		}
+		return LabelValue;
+	}
+	
 }

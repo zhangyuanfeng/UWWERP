@@ -776,7 +776,7 @@ public class ContractresourceService {
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(7235);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(7730);
 		
 		for (Contractresource resource : contractResourceList) {
 			
@@ -894,7 +894,7 @@ public class ContractresourceService {
 			}
 
 			List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);	
-
+			
 			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("30")) < 0) {		
 				
 				//计算NOR时间

@@ -184,6 +184,9 @@ public class PayRecPostingEntryService {
 				data.setVessel(vessel);
 				data.setInvType(invType);
 				
+				if(data.getVessel()!=null)
+					data.setVessel(data.getVessel().replaceAll("'", ""));
+				
 				try{
 					data.setOppositeAccount(FinIntegrationUtil.getTRPayRecOppositeAccount(cp,appConfig.getDefaultIntLE(),baSvc));
 					data.setDescription(FinIntegrationUtil.getTRTranDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
@@ -337,6 +340,9 @@ public class PayRecPostingEntryService {
 				data.setVendorCode(vendorCode);
 				data.setVessel(vessel);
 				data.setInvType(invType);
+				
+				if(data.getVessel()!=null)
+					data.setVessel(data.getVessel().replaceAll("'", ""));
 				
 				try{
 					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));

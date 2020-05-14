@@ -190,6 +190,15 @@ public class ApplyBLTransferWindow extends Window {
 				return;
 			}
 			
+			// 保存提单与转单匹配信息
+			for (BLTransferMapping blTransferMapping : blTransferMappingList) {
+				if(blTransferMappingService.findActiveBLTransferByBL(blTransferMapping.getLadingBillId())!=null) {				
+					NotificationUtil.error("BL has been selected other Transfer request");
+
+					return;
+				}
+			}
+			
 			User user = getCurrentUser();
 
 			if (operationUserValue.getValue() != null)
@@ -222,12 +231,15 @@ public class ApplyBLTransferWindow extends Window {
 			
 			// 保存提单与转单匹配信息
 			for (BLTransferMapping blTransferMapping : blTransferMappingList) {
-				blTransferMappingService.save(blTransferMapping);
-				
-				BLPool bLPool = bLPoolService.findByLadingbill(blTransferMapping.getLadingBillId());
-				bLPool.setStatus(ItemEnum.getInstance().BL_PENDING_APPROVAL.getItem());
-				
-				bLPoolService.save(bLPool);
+				if(blTransferMappingService.findActiveBLTransferByBL(blTransferMapping.getLadingBillId())==null) {		
+					
+					blTransferMappingService.save(blTransferMapping);
+		
+					BLPool bLPool = bLPoolService.findByLadingbill(blTransferMapping.getLadingBillId());
+					bLPool.setStatus(ItemEnum.getInstance().BL_PENDING_APPROVAL.getItem());
+					
+					bLPoolService.save(bLPool);
+				}
 			}
 
 			for (BLTransferDetail bLTransferDetail : deletedBLTransferDetails) {
@@ -682,15 +694,27 @@ public class ApplyBLTransferWindow extends Window {
 	// 将选择的提单添加到提单信息table中
 	public void addLading(List<Ladingbill> ladingBillList) {
 		for (Ladingbill ladingbill : ladingBillList) {
-			BLTransferMapping blTransferMapping = new BLTransferMapping();
-			blTransferMapping.setLadingBillId(ladingbill);
-			blTransferMapping.setBlTransferId(bLTransfer);
-
-			if (ladingbill.getResource() != null){
-				blTransferMapping.setCommodity(commodityService.findById(ladingbill.getResource().getCommodityId()));
-				blTransferMapping.setVessel(ladingbill.getResource().getShipName());
+			boolean has = false;
+			
+			for(BLTransferMapping blTransfer:blTransferMappingList) {
+				if(blTransfer.getLadingBillId().getId().intValue() == ladingbill.getId().intValue()) {
+					has = true;
+					break;
+				}
 			}
-			blTransferMappingList.add(blTransferMapping);
+			
+			if(!has) {
+				BLTransferMapping blTransferMapping = new BLTransferMapping();
+				blTransferMapping.setLadingBillId(ladingbill);
+				blTransferMapping.setBlTransferId(bLTransfer);
+				
+				if (ladingbill.getResource() != null) {
+					blTransferMapping.setCommodity(commodityService.findById(ladingbill.getResource().getCommodityId()));
+					blTransferMapping.setVessel(ladingbill.getResource().getShipName());
+				}
+				
+				blTransferMappingList.add(blTransferMapping);
+			}
 		}
 
 		blTransferMappingContainer.removeAllItems();

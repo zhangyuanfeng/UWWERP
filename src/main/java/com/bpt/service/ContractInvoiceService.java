@@ -256,6 +256,8 @@ public class ContractInvoiceService {
 				invoiceType = "FP";
 			}else if (typeId == ItemEnum.getInstance().INV_TYPE_FREIGHT_FINAL.getId()) {
 				invoiceType = "FF";
+			}else if (typeId == ItemEnum.getInstance().INV_TYPE_2ND_PROV.getId()) {
+				invoiceType = "2P";
 			}
 		}
 

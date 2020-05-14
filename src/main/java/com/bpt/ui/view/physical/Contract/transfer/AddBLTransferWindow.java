@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -220,8 +221,13 @@ public class AddBLTransferWindow extends Window {
 				}
 			}
 			// 保存提单与转单匹配信息
+			List<Integer> saveList = new Vector();
+			
 			for (BLTransferMapping blTransferMapping : blTransferMappingList) {
-				blTransferMappingService.save(blTransferMapping);
+				if(!saveList.contains(blTransferMapping.getLadingBillId().getId())) {
+					blTransferMappingService.save(blTransferMapping);
+					saveList.add(blTransferMapping.getLadingBillId().getId());
+				}
 			}
 
 			for (BLTransferDetail bLTransferDetail : deletedBLTransferDetails) {

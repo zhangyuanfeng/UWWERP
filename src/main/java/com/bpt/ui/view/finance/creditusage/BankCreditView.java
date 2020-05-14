@@ -132,6 +132,25 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("totalUsed", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LcCredit item = (LcCredit) itemId;			
+				
+				Button button = new Button(decimalFormat.format(item.getTotalUsed()));
+				button.addStyleName("link erp-txt-blue");
+				
+				button.addClickListener(e->{
+					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
+					browseCreditUsedWindow.setWidth("1400");
+					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_All.getItem());
+					UI.getCurrent().addWindow(browseCreditUsedWindow);
+				});
+				
+				return button;
+			}
+		});
+		
 		table.addGeneratedColumn("ftbUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -142,7 +161,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_FTB.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -161,7 +180,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_BTB.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -180,7 +199,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_DA.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -199,7 +218,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_DP.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -218,7 +237,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_WC.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -237,7 +256,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});
@@ -256,7 +275,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 				
 				button.addClickListener(e->{
 					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1200");
+					browseCreditUsedWindow.setWidth("1400");
 					browseCreditUsedWindow.initData(item.getBank(),null);
 					UI.getCurrent().addWindow(browseCreditUsedWindow);
 				});

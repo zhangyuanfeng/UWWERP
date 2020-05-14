@@ -23,6 +23,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.FtpService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.RMBTradeInfoService;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.excel.market.MarketElementExcelHandler;
@@ -62,22 +63,16 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 
 	public final static String TRADEINFO_EXCEL_VIEW = "tradeinfoExcelView";
 
-	@Autowired
-	private MarketElementTmpService marketElementTmpService;
-	@Autowired
-	private PriceIndexService priceComponentService;
+
 	@Autowired
 	private ApplicationContext context;
-	@Autowired
-	private ContractEventFileService contractEventFileService;
-	@Autowired
-	private RepositoryService repositoryService;
 	private Upload upload;
 	private FtpFileReceiver receiver;
-	private ContractEventFile contractEventFile;
 	private Button save;
 	@Autowired
 	private FormService formService;
+	@Autowired
+	private RMBTradeInfoService tradeInfoService;
 	private BeanItemContainer<RMBTradeInfo> container = new BeanItemContainer<>(RMBTradeInfo.class);
 	private List<RMBTradeInfo> marketElementList = new ArrayList<RMBTradeInfo>();;
 	@Autowired
@@ -123,8 +118,24 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 				NotificationUtil.error("列表为空,数据导入失败！");
 			} else {
 				try {
+					
+					for(RMBTradeInfo tradeInfo:marketElementList) {
+						if(tradeInfo.getResource()!=null) {
+							tradeInfo.setUpdateDate(new Date());
+							tradeInfo.setCreateDate(new Date());
+							tradeInfo.setCreateBy(getCurrentUser());
+							tradeInfo.setUpdateBy(getCurrentUser());
+						}else {
+							marketElementList.remove(tradeInfo);
+						}
+					}
 					// 保存列表中的数据到临时表
-
+					tradeInfoService.save(marketElementList);
+					
+					marketElementList.clear();
+					container.removeAllItems();
+					container.addAll(marketElementList);
+					
 					NotificationUtil.success("数据导入成功！");
 
 					
@@ -146,6 +157,7 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 		table.setColumnHeader("port", "港口");
 		table.setColumnHeader("price", "交易价格");
 		table.setColumnHeader("qty", "交易量");
+		table.setColumnHeader("comment", "备注");
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() {
 
@@ -170,7 +182,6 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 				RMBTradeInfo marketElementTmp = (RMBTradeInfo) itemId;
 				if (marketElementTmp.getTradeDate() != null)
 					return new Label(sdf.format(marketElementTmp.getTradeDate()));
-
 				return null;
 			}
 		});
@@ -254,9 +265,29 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("comment", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				RMBTradeInfo marketElementTmp = (RMBTradeInfo) itemId;
+				TextField textField = new TextField();
+				if (marketElementTmp.getComment() != null) {
+					textField.setValue(marketElementTmp.getComment());
+				}
+				textField.addValueChangeListener((e) -> {
+					if (!textField.getValue().equals("")) {
+						marketElementTmp.setComment(textField.getValue());
+					} else {
+						marketElementTmp.setComment(null);
+					}
+				});
+				return textField;
+			}
+		});
+		
 		table.setContainerDataSource(container);
 
-		table.setVisibleColumns("tradeDate","resourceRef", "buyer", "port", "price", "qty");
+		table.setVisibleColumns("tradeDate","resourceRef", "buyer", "port", "price", "qty","comment");
 
 		return table;
 	}
@@ -278,15 +309,6 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				// 保存临时文件
-				contractEventFile = new ContractEventFile();
-				contractEventFile.setFileName(receiver.getOldName());
-				contractEventFile.setFileLocation(receiver.getNewName());
-				contractEventFile.setUploadTime(new Date());
-				contractEventFile.setUpLoadUser(getCurrentUser());
-				// 附件类型
-				Item itemType = ItemEnum.getInstance().CONTRACTEVENTFILE_TYPE_MarketIndexAttachment.getItem();
-				contractEventFile.setAttachmentType(itemType);
 
 				String fileName = receiver.getOldName();
 				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();
@@ -354,29 +376,9 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
 
-		Label titleLabel = new Label("市场数据导入");
+		Label titleLabel = new Label("集团成交数据导入");
 		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
-
-		// Excel下载模板
-		CssLayout templateDownload = new CssLayout();
-		templateDownload.addStyleName("erp-ph-controls");
-		titleLayout.addComponent(templateDownload);
-
-		Button downloadButton = new Button("模板下载", FontAwesome.DOWNLOAD);
-		templateDownload.addComponent(downloadButton);
-		downloadButton.addStyleName("crm-btn crm-primary");
-		downloadButton.setDescription("模板下载");
-
-		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-		MarketElementFile marketElementFile = context.getBean(MarketElementFile.class);
-
-		// 根据合同数据以及模板文件，进行初始化
-		excelTemplate.initData(marketElementFile.getConfig(), "Market_Value.xlsx");
-
-		StreamResource marketElementSR = new StreamResource(excelTemplate, "Market_Value.xlsx");
-		FileDownloader fileDownloader = new FileDownloader(marketElementSR);
-		fileDownloader.extend(downloadButton);
 
 		return mainLayout;
 	}
@@ -392,7 +394,7 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 
 	@Override
 	public String getPathName() {
-		return "Market data import ";
+		return "RMB Trade Data Import ";
 	}
 
 	@Override

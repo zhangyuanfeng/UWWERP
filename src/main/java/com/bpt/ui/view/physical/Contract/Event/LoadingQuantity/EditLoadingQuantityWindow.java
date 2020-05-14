@@ -1252,7 +1252,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			
 			if(oldAmount.compareTo(new BigDecimal("0"))>0 && oldAmount.compareTo(quantityTotal)!=0){
 				//Total BL Qty Change,check all invoice have payment
-				if(!contractService.invoiceWithSettle(resource.getContract())) {
+				if(!contractService.invoiceWithSettleByResource(resource)) {
 					NotificationUtil.error("The total Qty cannot be changed until all unpayment invoice be canceled!");
 					return false;
 				}

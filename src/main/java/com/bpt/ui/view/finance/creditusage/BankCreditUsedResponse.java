@@ -7,7 +7,11 @@ public class BankCreditUsedResponse {
 
 	private String lcNo;
 	
+	private String lcType;
+	
 	private String resourceRef;
+	
+	private String vesselName;
 	
 	private BigDecimal lcAmount;
 	
@@ -18,6 +22,8 @@ public class BankCreditUsedResponse {
 	private BigDecimal totalUsage;
 	
 	private Date lcExpriedDate;
+	
+	private String settlementTime;
 	
 	public String getLcNo() {
 		return lcNo;
@@ -34,6 +40,24 @@ public class BankCreditUsedResponse {
 
 	public void setResourceRef(String resourceRef) {
 		this.resourceRef = resourceRef;
+	}
+	
+	
+
+	public String getLcType() {
+		return lcType;
+	}
+
+	public void setLcType(String lcType) {
+		this.lcType = lcType;
+	}
+
+	public String getVesselName() {
+		return vesselName;
+	}
+
+	public void setVesselName(String vesselName) {
+		this.vesselName = vesselName;
 	}
 
 	public BigDecimal getLcAmount() {
@@ -74,6 +98,14 @@ public class BankCreditUsedResponse {
 
 	public void setLcExpriedDate(Date lcExpriedDate) {
 		this.lcExpriedDate = lcExpriedDate;
+	}
+
+	public String getSettlementTime() {
+		return settlementTime;
+	}
+
+	public void setSettlementTime(String settlementTime) {
+		this.settlementTime = settlementTime;
 	}
 	
 	

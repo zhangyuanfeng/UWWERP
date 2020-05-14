@@ -174,6 +174,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setColumnHeader("contractStatus", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("vessel", StringConstants.NAMEA_OF_VESSEL);
+		filterTable.setColumnHeader("priceShort", StringConstants.Price_Short_Form);
 		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
 		filterTable.setColumnHeader("beneficiary", StringConstants.LC_BENEFICIARY);
 		filterTable.setColumnHeader("latestDate", StringConstants.LATEST_LC_DATE);
@@ -300,7 +301,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 			}
 		});
 		filterTable.setVisibleColumns("contractRef", "contractStatus", "contractResourceRef", 
-				"vessel", "laycan", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount","contractCmmt", "checkerCmmt");
+				"vessel","priceShort",  "laycan", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount","contractCmmt", "checkerCmmt");
 		return filterTable;
 	}
 

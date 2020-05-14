@@ -249,6 +249,20 @@ public class LCService {
 		resourceNoSet.forEach(resourceJoiner::add);
 		return resourceJoiner.toString();
 	}
+	
+	public String findVesselNameByLC(Letterofcredit lc) {
+		List<LcResourceMapping> lcresourceMappings = lcResourceRepository.findByLetterofcredit(lc);
+		Set<String> resourceNoSet = new HashSet<String>();
+		for (LcResourceMapping LcResourceMapping : lcresourceMappings) {
+			if (LcResourceMapping.getResource() != null && !resourceNoSet.contains(LcResourceMapping.getResource().getShipName())) {
+				resourceNoSet.add(LcResourceMapping.getResource().getShipName());
+			}
+		}
+		
+		StringJoiner resourceJoiner = new StringJoiner("/");
+		resourceNoSet.forEach(resourceJoiner::add);
+		return resourceJoiner.toString();
+	}
 
 	public List<Letterofcredit> findByStatus(Item status) {
 		return lcRepository.findByStatus(status);
@@ -291,6 +305,10 @@ public class LCService {
 	
 	public List<Letterofcredit> findActiveLCByIssueBankAndLCType(Integer bankid,Integer lcTypeid){
 		return lcRepository.findActiveLCByIssueBankAndLCType(bankid, lcTypeid);
+	}
+	
+	public List<Letterofcredit> findActiveLCByIssueBankOrderByLCType(Integer bankid){
+		return lcRepository.findActiveLCByIssueBankOrderByLCType(bankid);
 	}
 	
 	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank){

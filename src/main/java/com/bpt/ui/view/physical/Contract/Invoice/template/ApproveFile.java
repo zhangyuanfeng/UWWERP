@@ -106,7 +106,7 @@ public class ApproveFile {
 			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()).toUpperCase());
 		}
 
-		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("F0", "F").replaceAll("PA0", "PA").replaceAll("P0","P").replaceAll("S/", ""));
+		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("-F0", "-F").replaceAll("-PA0", "-PA").replaceAll("-P0","-P").replaceAll("S/", ""));
 
 		if (invoice.getCreateTime() != null)
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateTime()));
