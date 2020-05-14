@@ -149,6 +149,7 @@ public class ItemEnum {
 	public Content CONTRACT_EVENT_FTZ_PORT = new Content("FreeTradeZone Disport", "Contract Event");
 	public Content CONTRACT_EVENT_NOTICE_OF_ARRIVAL = new Content("Notice of Arrival", "Contract Event");
 	public Content CONTRACT_EVENT_DOC_TRANSFER = new Content("Doc Transfer", "Contract Event");
+	public Content CONTRACT_EVENT_SGS = new Content("SGS Results", "Contract Event");
 	
 	public Content CONTRACT_EVENT_SG_ETA = new Content("Singapore ETA","Vessel Movement Type");
 	public Content CONTRACT_EVENT_DISCHARGE_ETA = new Content("Discharge Port ETA","Vessel Movement Type");

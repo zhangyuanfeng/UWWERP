@@ -163,7 +163,7 @@ public class BLParameter extends CustomComponent {
 		resourceComponentService.save(resourceComponents);
 		for (ResourceComponent resourceComponent : resourceComponents) {		
 			if(resourceComponent.getValue()!=null && resourceComponent.getComponentValueStage()!=null){
-				if(resourceComponent.getComponentValueStage().contains("Disport")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
+				if((resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results"))&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
 					ResourceComponent importCIQ = new ResourceComponent();
 					importCIQ.setBl(resourceComponent.getBl());
 					importCIQ.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
@@ -765,25 +765,25 @@ public class BLParameter extends CustomComponent {
 						}
 					}
 					
-					// ERP-545
-					if (resourceComponent.getValue() == null && isSell) {
-						List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
-						for(Contractresource subResource : resourceList) {
-							List<ResourceComponent> componentList = 
-									resourceComponentService.findByContractresourceAndPriceIndex(subResource, priceIndex);
-							for(ResourceComponent component : componentList) {
-								if (component.getComponentValueStage().contains("|Disport|")
-										&& component.getValue() != null) {
-									resourceComponent.setValue(component.getValue());
-									break;
-								}
-							}
-							
-							if (resourceComponent.getValue() != null) {
-								break;
-							}
-						}
-					}
+//					// ERP-545
+//					if (resourceComponent.getValue() == null && !isSell) {
+//						List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
+//						for(Contractresource subResource : resourceList) {
+//							List<ResourceComponent> componentList = 
+//									resourceComponentService.findByContractresourceAndPriceIndex(subResource, priceIndex);
+//							for(ResourceComponent component : componentList) {
+//								if (component.getComponentValueStage().contains("|Disport|")
+//										&& component.getValue() != null) {
+//									resourceComponent.setValue(component.getValue());
+//									break;
+//								}
+//							}
+//							
+//							if (resourceComponent.getValue() != null) {
+//								break;
+//							}
+//						}
+//					}
 
 					TextField textField = buildTextField(resourceComponent, pName);
 					textFieldMap.put(columnId.toString() + priceIndex.getId(), textField);
@@ -843,6 +843,25 @@ public class BLParameter extends CustomComponent {
 							resourceComponent.setComponentValueStage(ppName);
 							resourceComponent.setEvent(actualEvent);
 							resourceComponent.setCreateTime(new Date());
+						}
+
+						if (resourceComponent.getValue() == null && !isSell) {
+							List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
+							for(Contractresource subResource : resourceList) {
+								List<ResourceComponent> componentList = 
+										resourceComponentService.findByContractresourceAndPriceIndex(subResource, priceIndex);
+								for(ResourceComponent component : componentList) {
+									if (component.getComponentValueStage().contains("|SGS Results|") && component.getDisportDeclaration().getId().intValue() == resourceComponent.getDisportDeclaration().getId().intValue()
+											&& component.getValue() != null) {
+										resourceComponent.setValue(component.getValue());
+										break;
+									}
+								}
+								
+								if (resourceComponent.getValue() != null) {
+									break;
+								}
+							}
 						}
 
 						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {

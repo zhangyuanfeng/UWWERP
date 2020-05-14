@@ -702,6 +702,7 @@ public class AddContractEventWindow extends Window {
 					// Vessel Nomination, load quantity, load quality, Disport
 					// declaration
 					// 特殊Event type同资源下允许存在一条
+					
 					if (singleSet.contains(eventType.getId())) {
 						List<ContractShipmentEvent> list = contractShipmentEventService
 									.findByContractresourceAndEventId(contractresource, eventType);
@@ -709,6 +710,18 @@ public class AddContractEventWindow extends Window {
 							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
 							submit.setEnabled(true);
 							return;
+						}
+					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_SGS
+							.getId()) {
+						List<ContractShipmentEvent> sgsList = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
+						for (ContractShipmentEvent actualEvent : sgsList) {
+							if (actualEvent.getEventName().equals(eventName)) {
+								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
+										+ " has an event-type event named " + eventName);
+								submit.setEnabled(true);
+								return;
+							}
 						}
 					} else if (eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_ACTUAL_RESULTS
 							.getId()) {
@@ -857,9 +870,32 @@ public class AddContractEventWindow extends Window {
 							contractShipmentEvent.setEventName(eventNameValue.getValue());
 
 
-						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
+						if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION){
 							contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent,
 									contractEventFileList);
+						}
+						
+						if(eventType.getId().intValue() == ItemEnum.getInstance().CONTRACT_EVENT_SGS.getId()) {
+							if(contractresource.getCounterpartyResource()!=null) {
+								
+								List<ContractShipmentEvent> sgsList = contractShipmentEventService
+										.findByContractresourceAndEventId(contractresource.getCounterpartyResource(), eventType);
+								
+								if(sgsList.size() == 0) {
+									ContractShipmentEvent importcontractShipmentEvent = new ContractShipmentEvent();
+									
+									importcontractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
+									importcontractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
+									importcontractShipmentEvent.setDhl(dhlField.getValue());
+									importcontractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+									importcontractShipmentEvent.setEventTime(eventDateValue.getValue());
+									importcontractShipmentEvent.setCreateBy(getCurrentUser());
+									importcontractShipmentEvent.setEventName(eventNameValue.getValue());
+									contractShipmentEventService.save(importcontractShipmentEvent,
+											contractEventFileList);
+								}
+							}
+						}
 
 						if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
 							List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource,
