@@ -23,6 +23,8 @@ public class InsuranceRespond {
 	private String shipName;
 	//贸易术语
 	private String traderTerms;
+	//贸易术语
+	private String sellTerms;
 	//客户
 	private String counteryParty;
 	//出保单日期
@@ -77,6 +79,7 @@ public class InsuranceRespond {
 	public Integer getInsuranceId() {
 		return insuranceId;
 	}
+	
 	public void setInsuranceId(Integer insuranceId) {
 		this.insuranceId = insuranceId;
 	}
@@ -222,6 +225,14 @@ public class InsuranceRespond {
 
 	public void setResource(String resource) {
 		this.resource = resource;
+	}
+
+	public String getSellTerms() {
+		return sellTerms;
+	}
+
+	public void setSellTerms(String sellTerms) {
+		this.sellTerms = sellTerms;
 	}
 
 	

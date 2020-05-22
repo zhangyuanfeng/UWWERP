@@ -29,6 +29,7 @@ public class InsurqnceRequest {
            " u.userid AS userName, "+
            " s.name AS shipName, "+
            " ie.name AS traderTerms, "+
+           " sell.sellterm AS sellTerms, "+
            " com.company_code as counteryParty, "+
            " ir.issue_date AS issueDate, "+
            " ir.insurance_ref AS insuranceRef, "+
@@ -42,7 +43,9 @@ public class InsurqnceRequest {
            " co.contract_id as contractRef "+
   	"FROM  insurance  ir "+
   	"LEFT JOIN contract_cost cc ON cc.id = ir.insurance_cost_id "+
-   "LEFT JOIN contractresource cr ON cr.id=cc.contractresource_id "+
+   "LEFT JOIN contractresource cr ON cr.id=cc.contractresource_id "+ 
+  	"LEFT JOIN (select cr.counterparty_resource, GROUP_CONCAT(item.`name` SEPARATOR '/') sellterm from contractresource cr " + 
+  	" LEFT JOIN item on cr.incoterms_id = item.id where counterparty_resource is not null group by cr.counterparty_resource) sell on sell.counterparty_resource = cr.id " +
    "LEFT JOIN (SELECT c.id,c.operation_user_id,c.contract_id,c.counterparty_id,c.profit_center_id FROM contract c) co ON co.id= cc.contract_id  "+
    "LEFT JOIN user u ON u.id=co.operation_user_id "+
    "LEFT JOIN (SELECT cse.contractresource_id,cse.vessel_id,cse.insurance_cover_id FROM contract_shipment_event  cse where cse.event_id=170) cs "+

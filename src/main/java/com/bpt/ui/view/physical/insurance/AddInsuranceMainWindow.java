@@ -155,6 +155,7 @@ public class AddInsuranceMainWindow extends Window {
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
+		companyValue.setValue(companyService.findByCode("AJG"));
 
 		Label resourceCost = new Label(StringConstants.Resource_Cost);
 		resourceCostValue = new ComboBox();
@@ -168,7 +169,7 @@ public class AddInsuranceMainWindow extends Window {
 
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
-		ratioValue.setValue("0.019");
+		ratioValue.setValue("0.0175");
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");

@@ -229,7 +229,9 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Pending_Approval));
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Approved));
 		statusList.add(itemService.findById(ItemConstants.ITEM_LC_Submited));
+		statusList.add(itemService.findById(eu.getId(LCStatus.amend)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+		statusList.add(itemService.findById(eu.getId(LCStatus.AmendReject)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.recived)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.issued)));
 		statusList.add(itemService.findById(eu.getId(LCStatus.Expired)));
@@ -335,8 +337,14 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.issued)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.amend)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+			
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendReject)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));
@@ -374,6 +382,12 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		} else if (it.getId() == eu.getId(LCStatus.AmendSubmit)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendSubmit)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		} else if (it.getId() == eu.getId(LCStatus.amend)) {
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.amend)));
+			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
+		} else if (it.getId() == eu.getId(LCStatus.AmendReject)) {
+			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.AmendReject)));
 			container.addAll(lcSearchService.findLcPendingUpdateBysql(lcPendingUpdateRequest));
 		} else if (it.getId() == eu.getId(LCStatus.recived)) {
 			lcPendingUpdateRequest.setStatus(itemService.findById(eu.getId(LCStatus.recived)));

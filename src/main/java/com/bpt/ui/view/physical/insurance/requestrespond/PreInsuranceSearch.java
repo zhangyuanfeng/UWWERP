@@ -154,6 +154,8 @@ public class PreInsuranceSearch extends CustomComponent {
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
+		table.setColumnHeader("incoterms", StringConstants.TRADE_TERMS);
+		table.setColumnHeader("sellTerms", StringConstants.Sell_Terms);
 		table.setColumnHeader("insuranceCover", StringConstants.Insurance_Cover);
 		table.setColumnHeader("insuredAmount", StringConstants.Insurance_Amount);
 		table.setColumnHeader("preInsuranced", StringConstants.Pre_Insuranced);
@@ -161,7 +163,7 @@ public class PreInsuranceSearch extends CustomComponent {
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("resourceRef", "vesselName", "insuranceCover", "insuredAmount", "preInsuranced",
+		table.setVisibleColumns("resourceRef", "vesselName","incoterms","sellTerms",  "insuranceCover", "insuredAmount", "preInsuranced",
 				"createDate", "action");
 		
 		return table;

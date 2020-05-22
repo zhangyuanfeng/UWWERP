@@ -136,11 +136,12 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
 		table.setColumnHeader("sellContractRef", StringConstants.SALES_CONTRACT_REF);
 		table.setColumnHeader("incoterms", StringConstants.TRADE_TERMS);
+		table.setColumnHeader("sellTerms", StringConstants.Sell_Terms);
 		table.setColumnHeader("insuredAmount", StringConstants.Insurance_Amount);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "insuredAmount", "action");
+		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "sellTerms", "insuredAmount", "action");
 
 		return table;
 	}

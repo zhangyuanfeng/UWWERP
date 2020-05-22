@@ -211,6 +211,8 @@ public class LCPanel extends CustomComponent {
 						txt = lastName + " days after Vessel Pass SG";
 					} else if (preName.equals("DC")) {
 						txt = lastName + " days after Custom Declaration";
+					}else if (preName.equals("VN")) {
+						txt = lastName + " days after Vessel Nomination";
 					}
 				}
 				return new Label(txt);

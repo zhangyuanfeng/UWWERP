@@ -12,7 +12,24 @@ public class PreInsuranceResponse {
 	private BigDecimal insuredAmount;
 	private String preInsuranced;
 	private Date createDate;
+	private String incoterms;
+	//贸易术语
+	private String sellTerms;
 	
+	
+
+	public String getIncoterms() {
+		return incoterms;
+	}
+	public void setIncoterms(String incoterms) {
+		this.incoterms = incoterms;
+	}
+	public String getSellTerms() {
+		return sellTerms;
+	}
+	public void setSellTerms(String sellTerms) {
+		this.sellTerms = sellTerms;
+	}
 	public Integer getPreInsuranceId() {
 		return preInsuranceId;
 	}

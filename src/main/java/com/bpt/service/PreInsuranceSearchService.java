@@ -27,12 +27,17 @@ public class PreInsuranceSearchService {
 
 		String sql = "select p.id preInsuranceId, cr.resource_ref resourceRef, s.name vesselName, "
 				+ "c.name insuranceCover, p.insured_amount insuredAmount, p.pre_insuranced preInsuranced, "
-				+ "p.create_date createDate "
+		         +  " ie.name AS traderTerms, "
+		         +  " sell.sellterm AS sellTerms, "
+				+ " p.create_date createDate "
 				+ "from pre_insurance p "
 				+ "left outer join contractresource cr on cr.id = p.resource_id "
 				+ "LEFT JOIN contract cc ON cc.id = cr.contract_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join item c on c.id = p.insurance_cover_id "
+				+  "LEFT JOIN item ie on ie.id=cr.incoterms_id "
+			  	+ " LEFT JOIN (select cr.counterparty_resource, GROUP_CONCAT(item.`name` SEPARATOR '/') sellterm from contractresource cr " 
+			  	+ " LEFT JOIN item on cr.incoterms_id = item.id where counterparty_resource is not null group by cr.counterparty_resource) sell on sell.counterparty_resource = cr.id " 
 				+ "where 1=1 and c.`name`!='No Insurance' ";
 		
 		//团队
@@ -81,7 +86,7 @@ public class PreInsuranceSearchService {
 
 		String sql = "select p.insured_amount insuredAmount, s.name vesselName, "
 				+ "p.resource_id resourceId, cr.resource_ref resourceRef, "
-				+ "r.sellContractId, r.sellContractRef, r.incoterms "
+				+ "r.sellContractId, r.sellContractRef, r.incoterms , sell.sellterm AS sellTerms "
 				+ "from ("
 					+ "SELECT MAX(id) id "
 					+ "FROM pre_insurance "
@@ -91,6 +96,8 @@ public class PreInsuranceSearchService {
 				+ "left outer join pre_insurance p on p.id = pr.id "
 				+ "left outer join contractresource cr ON cr.id = p.resource_id "
 				+ "LEFT OUTER JOIN contract c ON c.id = cr.contract_id "
+			  	+ "LEFT JOIN (select cr.counterparty_resource, GROUP_CONCAT(item.`name` SEPARATOR '/') sellterm from contractresource cr " + 
+			  	" LEFT JOIN item on cr.incoterms_id = item.id where counterparty_resource is not null group by cr.counterparty_resource) sell on sell.counterparty_resource = cr.id " 
 				+ "left outer join ship s on s.id = p.vessel_id "
 				+ "left outer join ("
 					+ "SELECT MAX(cr.id) resourceId, MAX(cr.resource_ref) resourceRef, MAX(itm.name) incoterms, "

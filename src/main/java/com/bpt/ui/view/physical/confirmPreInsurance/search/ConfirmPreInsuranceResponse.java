@@ -11,6 +11,8 @@ public class ConfirmPreInsuranceResponse {
 	private Integer sellContractId;
 	private String sellContractRef;
 	private String incoterms;
+	//贸易术语
+	private String sellTerms;
 	private String insuranceCover;
 	private BigDecimal insuredAmount;
 	private Date createDate;
@@ -69,4 +71,11 @@ public class ConfirmPreInsuranceResponse {
 	public void setSellContractId(Integer sellContractId) {
 		this.sellContractId = sellContractId;
 	}
+	public String getSellTerms() {
+		return sellTerms;
+	}
+	public void setSellTerms(String sellTerms) {
+		this.sellTerms = sellTerms;
+	}
+	
 }

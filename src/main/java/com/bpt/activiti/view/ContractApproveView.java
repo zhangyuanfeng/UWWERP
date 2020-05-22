@@ -924,6 +924,8 @@ public class ContractApproveView extends CustomComponent {
 				txt = lastName + " after receiving written notice about actual laycan";
 			}else if (preName.equals("LP")) {
 				txt = lastName + " after load port documents";
+			}else if (preName.equals("VN")) {
+				txt = lastName + " after Vessel Nomination";
 			}
 
 		}
@@ -951,6 +953,8 @@ public class ContractApproveView extends CustomComponent {
 					amendTxt = lastName + " after load port documents";
 				}else if (preName.equals("LA")) {
 					amendTxt = lastName + " after receiving written notice about actual laycan";
+				}else if (preName.equals("VN")) {
+					amendTxt = lastName + " after Vessel Nomination";
 				}
 
 			} else {

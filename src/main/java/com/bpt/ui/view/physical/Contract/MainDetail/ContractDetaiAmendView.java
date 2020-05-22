@@ -1057,17 +1057,24 @@ public class ContractDetaiAmendView extends CustomComponent {
 		// 设置模式
 		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		// 设置标题
-		paymentDueDatePre.addItem("LD");
-		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
-		paymentDueDatePre.addItem("CD");
-		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.addItem("DC");
+		paymentDueDatePre.setItemCaption("DC", "after Custom Declaration");
 		paymentDueDatePre.addItem("SD");
 		paymentDueDatePre.setItemCaption("SD", "after Vessel Pass SG");
-		paymentDueDatePre.addItem("DD");
+		paymentDueDatePre.addItem("LD");
+		paymentDueDatePre.setItemCaption("LD", "after B/L Issue");
+		paymentDueDatePre.addItem("CD");
+		paymentDueDatePre.setItemCaption("CD", "after Contract");
+		paymentDueDatePre.addItem("CS");
+		paymentDueDatePre.setItemCaption("CS", "after Contract Sign Date");
 		paymentDueDatePre.addItem("LA");
 		paymentDueDatePre.setItemCaption("LA", "after receiving written notice about actual laycan");
+		paymentDueDatePre.addItem("LP");
+		paymentDueDatePre.setItemCaption("LP", "after load port documents");
+		paymentDueDatePre.addItem("VN");
+		paymentDueDatePre.setItemCaption("LP", "after Vessel Nomination");
+		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
-		paymentDueDatePre.select("DD");
 
 		String name = contract.getPaymentDueDate();
 		String lastName = "";
@@ -1079,11 +1086,20 @@ public class ContractDetaiAmendView extends CustomComponent {
 				paymentDueDatePre.select("CD");
 			} else if (preName.equals("DD")) {
 				paymentDueDatePre.select("DD");
-			}else if (preName.equals("LA")) {
-				paymentDueDatePre.select("LA");
-			}else if (preName.equals("SD")) {
+			} else if (preName.equals("BD")) {
+				paymentDueDatePre.select("BD");
+			} else if (preName.equals("SD")) {
 				paymentDueDatePre.select("SD");
+			} else if (preName.equals("LA")) {
+				paymentDueDatePre.select("LA");
+			}else if (preName.equals("LP")) {
+				paymentDueDatePre.select("LP");
+			}else if (preName.equals("CS")) {
+				paymentDueDatePre.select("CS");
+			}else if (preName.equals("VN")) {
+				paymentDueDatePre.select("VN");
 			}
+			
 			lastName = name.substring(2, name.length());
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
@@ -1142,12 +1158,20 @@ public class ContractDetaiAmendView extends CustomComponent {
 						paymentDueDatePre.select("LD");
 					} else if (paymentDueDatevalue.startsWith("CD")) {
 						paymentDueDatePre.select("CD");
-					} else if (paymentDueDatevalue.startsWith("DD")) {
-						paymentDueDatePre.select("DD");
+					} else if (paymentDueDatevalue.startsWith("BD")) {
+						paymentDueDatePre.select("BD");
 					} else if (paymentDueDatevalue.startsWith("SD")) {
 						paymentDueDatePre.select("SD");
 					} else if (paymentDueDatevalue.startsWith("LA")) {
 						paymentDueDatePre.select("LA");
+					}else if (paymentDueDatevalue.startsWith("DC")) {
+						paymentDueDatePre.select("DC");
+					}else if (paymentDueDatevalue.startsWith("LP")) {
+						paymentDueDatePre.select("LP");
+					}else if (paymentDueDatevalue.startsWith("CS")) {
+						paymentDueDatePre.select("CS");
+					}else if (paymentDueDatevalue.startsWith("VN")) {
+						paymentDueDatePre.select("VN");
 					}
 
 					paymentDueDateDte.setVisible(false);
@@ -1172,8 +1196,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")
-						|| paymentDueDatePre.getValue().equals("SD")|| paymentDueDatePre.getValue().equals("LA")) {
-					logger.debug("CD/LD");
+						|| paymentDueDatePre.getValue().equals("BD") || paymentDueDatePre.getValue().equals("SD")
+						|| paymentDueDatePre.getValue().equals("DC")|| paymentDueDatePre.getValue().equals("LA")
+						|| paymentDueDatePre.getValue().equals("LP")|| paymentDueDatePre.getValue().equals("CS")|| paymentDueDatePre.getValue().equals("VN")) {
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
 
@@ -1907,7 +1932,9 @@ public class ContractDetaiAmendView extends CustomComponent {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
 				txt = lastName + " days after Contract Date";
-			} else if (preName.equals("DD")) {
+			} else if (preName.equals("CS")) {
+				txt = lastName + " days after Contract Sign Date";
+			}else if (preName.equals("DD")) {
 				txt = "Determine the date " + lastName;
 			} else if (preName.equals("BD")) {
 				txt = lastName + " days before Laycan Start";
@@ -1915,8 +1942,12 @@ public class ContractDetaiAmendView extends CustomComponent {
 				txt = lastName + " days after Vessel Pass SG";
 			} else if (preName.equals("DC")) {
 				txt = lastName + " days after Custom Declaration";
-			}else if (preName.equals("LA")) {
+			} else if (preName.equals("LA")) {
 				txt = lastName + " after receiving written notice about actual laycan";
+			} else if (preName.equals("LP")) {
+				txt = lastName + " after load port documents";
+			}else if (preName.equals("VN")) {
+				txt = lastName + " after Vessel Nomination";
 			}
 		}
 		if (amendContract != null) {
@@ -1929,9 +1960,11 @@ public class ContractDetaiAmendView extends CustomComponent {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
 					amendTxt = lastName + " days after Contract Date";
+				} else if (preName.equals("CS")) {
+					amendTxt = lastName + " days after Contract Sign Date";
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
-				}else if (preName.equals("BD")) {
+				} else if (preName.equals("BD")) {
 					amendTxt = lastName + " days before Laycan Start";
 				} else if (preName.equals("SD")) {
 					amendTxt = lastName + " days after Vessel Pass SG";
@@ -1939,6 +1972,10 @@ public class ContractDetaiAmendView extends CustomComponent {
 					amendTxt = lastName + " days after Custom Declaration";
 				}else if (preName.equals("LA")) {
 					amendTxt = lastName + " after receiving written notice about actual laycan";
+				}else if (preName.equals("LP")) {
+					amendTxt = lastName + " after load port documents";
+				}else if (preName.equals("VN")) {
+					amendTxt = lastName + " after Vessel Nomination";
 				}
 			} else {
 				amendTxt = " ";

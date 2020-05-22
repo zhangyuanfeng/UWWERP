@@ -226,7 +226,7 @@ public class BuyInsuranceWindow extends Window {
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
 		//Insurance Company Default AS SWISSRE
-		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
+		Company swissRe = companyService.findByCodeAndCompanyType("AJG",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
 		companyValue.setValue(swissRe);
 		
 		Label counterparty = new Label(StringConstants.COUNTER_PARTY);
@@ -249,7 +249,7 @@ public class BuyInsuranceWindow extends Window {
 
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
-		ratioValue.setValue("0.019");
+		ratioValue.setValue("0.0175");
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");

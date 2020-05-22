@@ -375,6 +375,22 @@ public class NotPreInsuredContractView extends ExtendedBaseView {
 							date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
 							txt = format.format(date.getTime());
 						}
+					} else if (preName.startsWith("VN")) {
+						// after B/L Issue，取最早提单事件日期后几天
+						Integer lastDay = 0;
+						lastDay = Integer.valueOf(lastName);
+						if (lastDay >= 0) {
+							Item eventType = new Item(ItemConstants.ITEM_VESSEL_NOMINATION);
+							List<ContractShipmentEvent> events = contractShipmentEventService
+									.findByContractAndEventIdOrderByEventTime(contract, eventType);
+							if (events.size() != 0) {
+								ContractShipmentEvent event = events.get(0);
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+								txt = format.format(lastTime.getTime());
+							}
+						}
 					} else if (preName.startsWith("SD")) {
 						// after Vessel Pass SG，取经过新加坡的船移动事件后几天
 						if (!lastName.equals("")) {

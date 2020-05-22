@@ -1171,6 +1171,7 @@ public class AddInvoiceWindow extends Window {
 		invoiceDetail.setContractInvoice(contractInvoice);
 		invoiceDetail.setContractCost(contractCost);
 		invoiceDetail.setCurrency(currency);
+		invoiceDetail.setAmount(amount);
 
 		// 新增invoiceDetail
 		contractInvoiceDetailService.save(invoiceDetail);

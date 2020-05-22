@@ -280,6 +280,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> paymentTermContainer = new BeanItemContainer<Item>(Item.class);
 		paymentTermContainer.addAll(PaymentTermsValueList);
+		paymentTermBox.setRequired(true);
+		paymentTermBox.setRequiredError("Payment Type can not be null.");
 		paymentTermBox.setContainerDataSource(paymentTermContainer);
 		paymentTermBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermBox.setItemCaptionPropertyId("name");
@@ -482,6 +484,11 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			
 			if(contractTypeValue.getValue() == null) {
 				NotificationUtil.show("Offer Type can not be null");
+				return;
+			}
+			
+			if(paymentTermBox.getValue() == null) {
+				NotificationUtil.show("Payment Type can not be null");
 				return;
 			}
 			

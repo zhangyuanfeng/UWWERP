@@ -266,8 +266,10 @@ public class FinIntegrationUtil {
 				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_DIFFERENTIAL.getId()){
 					appendixB = "Freight Differential";
 				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSURANCE.getId()) {
+					appendixA = "";
 					appendixB = "Insurance fee";
 				}else if(costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_INSPECTION_FEE.getId()) {
+					appendixA = "";
 					appendixB = "Inspection fee";
 				}
 			}		

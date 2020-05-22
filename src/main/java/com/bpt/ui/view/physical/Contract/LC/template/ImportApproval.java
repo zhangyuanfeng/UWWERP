@@ -443,7 +443,7 @@ public class ImportApproval {
 					if(mainQP.getStartDay().compareTo(mainQP.getEndDay())==0) {
 						result = result + formate.format(mainQP.getEndDay());
 					}else {
-						result = result + formate.format(mainQP.getQpstartDay())+"-"+formate.format(mainQP.getEndDay());
+						result = result + formate.format(mainQP.getStartDay())+"-"+formate.format(mainQP.getEndDay());
 					}
 					
 					List<MarketElement> elements = new Vector();

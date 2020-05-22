@@ -186,6 +186,7 @@ public class InsuranceSearch extends CustomComponent {
 		filterTable.setColumnHeader("userName", StringConstants.OPERATION_USER);
 		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
 		filterTable.setColumnHeader("traderTerms", StringConstants.Trader_Terms);
+		filterTable.setColumnHeader("sellTerms", StringConstants.Sell_Terms);
 		filterTable.setColumnHeader("counteryParty", StringConstants.COUNTER_PARTY);
 		filterTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		filterTable.setColumnHeader("insuranceRef", StringConstants.INSURANCE_REF);
@@ -217,7 +218,7 @@ public class InsuranceSearch extends CustomComponent {
 		});
 
 		filterTable.setVisibleColumns("resourceRef","resource",  "preInsurance","status", "insuranceOver", "userName", "shipName",
-				"traderTerms", "counteryParty", "issueDate", "insuranceRef", "insuranceRatio", "insuranceFee", "amount",
+				"traderTerms","sellTerms",  "counteryParty", "issueDate", "insuranceRef", "insuranceRatio", "insuranceFee", "amount",
 				"payDate", "compensateRecord","action");
 
 	

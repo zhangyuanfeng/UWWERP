@@ -1412,7 +1412,8 @@ public class StringConstants {
 	public static final String Insurance_Amount = "Insurance Amount";
 	public static final String Insurance_Fee = "Insurance Fee";
 	public static final String InsuranceRatio = "InsuranceRatio";
-	public static final String Trader_Terms = "Trader Terms";
+	public static final String Trader_Terms = "Import Trade Terms";
+	public static final String Sell_Terms = "Export Trade Terms";
 	public static final String Insurance_Coverage = "Insurance Coverage";
 	public static final String PreInsurance = "PreInsurance";
 	public static final String Pre_Insuranced = "Pre-Insuranced";
