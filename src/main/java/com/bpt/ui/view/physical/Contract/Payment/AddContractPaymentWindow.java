@@ -443,7 +443,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
 		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("invoiceDetail", StringConstants.Payment_Role);
 		table.setColumnHeader("invoiceStatus", StringConstants.INVOICE_STATUS);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
@@ -1461,7 +1461,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractInvoice.getInvoiceType() != null) {
 				invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 			}
-			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label invoiceDetail = new Label(contractInvoice.getPaymentRole().getName());
 			Label invoiceStatus = new Label(contractInvoice.getInvoiceStatusId().getName());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
@@ -1525,18 +1525,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						return;
 					}
 
-					BigDecimal totalAmount = new BigDecimal("0.0");
-					for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
-						int iid = (Integer) ids.next();
-						com.vaadin.v7.data.Item item = table.getItem(iid);
-						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-						totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
-					}
-					AmountValue.setValue(totalAmount.toString());
+					paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
+					
+					calculateAmount();
+					
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
+					
 					NotificationUtil.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
 					save.setEnabled(false);
@@ -1597,9 +1594,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// contractInvoiceContainer.addAll(PaymentDetailList);
 		BigDecimal amount = new BigDecimal("0.0");
 		Date paymentDueDate = estimatePaymentDateValue.getValue();
+		
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency());
-			amount = amount.add(paymentDetail.getAmount());
 			contractInvoiceContainer.addBean(paymentDetail);
 
 			if (paymentDetail.getPaymentDueDate() != null) {
@@ -1612,7 +1609,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 		}
-		AmountValue.setValue(amount.toString());
+		
+		calculateAmount();
+		
 		estimatePaymentDateValue.setValue(paymentDueDate);
 		table.setPageLength(PaymentDetailList.size());
 	}
@@ -1669,7 +1668,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				if (contractInvoice.getInvoiceType() != null) {
 					invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 				}
-				Label invoiceDetail = new Label(contractInvoice.getDetail());
+				Label invoiceDetail = new Label(contractInvoice.getPaymentRole().getName());
 				Label invoiceStatus = new Label(paymentDetail.getContractInvoice().getInvoiceStatusId().getName());
 				Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
 
@@ -1726,14 +1725,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							return;
 						}
 
-						BigDecimal totalAmount = new BigDecimal("0.0");
-						for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
-							int iid = (Integer) ids.next();
-							com.vaadin.v7.data.Item item = table.getItem(iid);
-							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-							totalAmount = totalAmount.add(new BigDecimal(payAmountSelect.getValue()));
-						}
-						// AmountValue.setValue(df.format(totalAmount));
+						paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
+						
+						calculateAmount();
+						
 						save.setEnabled(true);
 						submit.setEnabled(true);
 

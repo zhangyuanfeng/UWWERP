@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.TSISwap;
 import com.bpt.repository.TSISwapRepository;
+import com.bpt.repositorySHARE.TSISwapSHARERepository;
 import com.bpt.util.ObjectUtils;
 
 @Service
@@ -17,6 +18,9 @@ public class TSISwapService {
 
 	@Autowired
 	private TSISwapRepository tsiSwapRepository;
+	
+	@Autowired
+	private TSISwapSHARERepository tsiSwapSHARERepository;
 
 	public TSISwap findById(int id) {
 		return tsiSwapRepository.findById(id);
@@ -41,6 +45,8 @@ public class TSISwapService {
 //			}
 //		}
 //		
+		tsiSwapSHARERepository.save(tsiSwap);
+		
 		return tsiSwapRepository.save(tsiSwap);
 	}
 
@@ -65,14 +71,23 @@ public class TSISwapService {
 	}
 	
 	public void deleteAll() {
+		
+		tsiSwapSHARERepository.deleteAll();
+		
 		tsiSwapRepository.deleteAll();
 	}
 	
 	public void delete(TSISwap tsiSwap) {
-		tsiSwapRepository.deleteAll();
+		
+		tsiSwapSHARERepository.delete(tsiSwap);
+		
+		tsiSwapRepository.delete(tsiSwap);
 	}
 	
 	public void delete(List<TSISwap> tsiSwapList) {
+		
+		tsiSwapSHARERepository.delete(tsiSwapList);
+		
 		tsiSwapRepository.delete(tsiSwapList);
 	}
 

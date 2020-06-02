@@ -150,6 +150,9 @@ public class FinIntegrationUtil {
 		case "Provisional Invoice" :
 			appendix = "103";
 			break;
+		case "2nd Prov Invoice" :
+			appendix = "103";
+			break;
 		case "Commercial Invoice" :
 			appendix = "103";
 			break;
@@ -397,6 +400,9 @@ public class FinIntegrationUtil {
 			ret = 0;
 			break;
 		case "Provisional Invoice" :
+			ret = 0;
+			break;
+		case "2nd Prov Invoice" :
 			ret = 0;
 			break;
 		case "Commercial Invoice" :

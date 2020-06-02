@@ -943,6 +943,11 @@ public class EditLCWindow extends Window {
 			save.setVisible(true);
 			rejected.setVisible(true);
 			submit.setVisible(false);
+		} else if (lc.getStatus().getId() == eu.getId(LCStatus.amend)) {
+			settlingAmt.setValue(lc.getSettlingAmt().toString());
+			save.setCaption(LCStatus.Expired.getName());
+			rejected.setVisible(false);
+			submit.setVisible(true);
 		} else if (lc.getStatus().getId() == eu.getId(LCStatus.completed)) {
 			settlingAmt.setValue(lc.getSettlingAmt().toString());
 			save.setCaption(LCStatus.Expired.getName());
