@@ -341,6 +341,12 @@ public class PayRecPostingEntryService {
 				data.setVessel(vessel);
 				data.setInvType(invType);
 				
+				if(data.getResourceNo()==null && c !=null) {
+					if(c!=null && c.getComments()!=null && c.getComments().startsWith("BR")) {
+						data.setResourceNo(c.getComments());
+					}
+				}
+				
 				if(data.getVessel()!=null)
 					data.setVessel(data.getVessel().replaceAll("'", ""));
 				
