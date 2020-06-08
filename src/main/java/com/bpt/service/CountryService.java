@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Country;
 import com.bpt.repository.CountryRepository;
+import com.bpt.repositorySHARE.CountryShareRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 
@@ -22,6 +23,9 @@ public class CountryService {
 
 	@Autowired
 	private CountryRepository countryRepository;
+	
+	@Autowired
+	private CountryShareRepository countryShareRepository;
 
 	public List<Country> findAll() {
 		return countryRepository.findAll();
@@ -72,6 +76,9 @@ public class CountryService {
 	}
 
 	public void save(Country country) {
+		
+		countryShareRepository.save(country);
+		
 		countryRepository.save(country);
 	}
 

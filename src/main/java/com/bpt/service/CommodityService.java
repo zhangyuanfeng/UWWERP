@@ -63,18 +63,30 @@ public class CommodityService {
 		return commodityRepository.findAll();
 	}
 
-	public Commodity save(Commodity contract) {
+	public Commodity save(Commodity c) {
 		
-		commodityShareRepository.save(contract);
+		Commodity bptComm = new Commodity();
 		
-		return commodityRepository.save(contract);
+		bptComm.setCnName(c.getCnName());
+		bptComm.setCountry(c.getCountry());
+		bptComm.setDescription(c.getDescription());
+		bptComm.setDischargingPort(c.getDischargingPort());
+		bptComm.setGrade(c.getGrade());
+		bptComm.setGroup(c.getGroup());
+		bptComm.setManufactory(c.getManufactory());
+		bptComm.setName(c.getName());
+		bptComm.setShortName(c.getShortName());
+		
+		commodityShareRepository.save(bptComm);
+		
+		return commodityRepository.save(c);
 	}
 
-	public void delete(Commodity contract) {
+	public void delete(Commodity c) {
 		
-		commodityShareRepository.delete(contract);
+		commodityShareRepository.delete(c);
 		
-		commodityRepository.delete(contract);
+		commodityRepository.delete(c);
 	}
 
 	public List<Commodity> queryByCondition(List<Condition> conditionList) {

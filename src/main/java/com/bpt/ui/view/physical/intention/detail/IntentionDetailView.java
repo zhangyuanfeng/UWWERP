@@ -493,7 +493,7 @@ public class IntentionDetailView extends CustomComponent {
 								List<String> addressesCCList = Arrays.asList(addressesCCArray);
 								
 								Commodity commodity = commodityService.findById(resource.getCommodityId());
-								if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")) {
+								if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")||commodity.getDescription().contains("方坯")) {
 									String[] pigironaddressesArray = ItemEnum.getInstance().EMAIL_RECEIVER_PIGIRON.getItem().getDescription().split(";");
 									addressesList.addAll(Arrays.asList(pigironaddressesArray));
 								}

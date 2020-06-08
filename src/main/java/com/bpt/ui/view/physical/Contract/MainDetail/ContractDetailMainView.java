@@ -5329,7 +5329,7 @@ public class ContractDetailMainView extends CustomComponent {
 			
 			Commodity commodity = commodityService.findById(resource.getCommodityId());
 			
-			if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")) {
+			if(commodity.getDescription().contains("生铁")||commodity.getDescription().contains("HBI")||commodity.getDescription().contains("方坯")) {
 				emailList = emailList + "; "+ItemEnum.getInstance().EMAIL_RECEIVER_PIGIRON.getItem().getDescription();
 			}
 			
