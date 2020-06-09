@@ -230,4 +230,9 @@ public class ReportService {
 				" AND price_index.index_desc != ''";
 		return reportRepository.findIndexDesc(sql);
 	}
+
+	public List<Map<String, Object>> findCommodityIndexObj(String indexQuery, List<Commodity> commodityList) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }
