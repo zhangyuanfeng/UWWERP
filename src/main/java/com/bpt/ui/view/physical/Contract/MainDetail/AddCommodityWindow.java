@@ -1759,6 +1759,11 @@ public class AddCommodityWindow extends Window {
 				return;
 			}
 
+			if(memoValue.getValue()!=null && memoValue.getValue().length() > 250 ) {
+				NotificationUtil.error("Notes could not be more than 250 char.");
+				return;
+			}
+			
 			save();
 		});
 
