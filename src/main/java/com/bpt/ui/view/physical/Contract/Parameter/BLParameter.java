@@ -161,46 +161,74 @@ public class BLParameter extends CustomComponent {
 
 	public void save() {
 		resourceComponentService.save(resourceComponents);
-		for (ResourceComponent resourceComponent : resourceComponents) {		
+		for (ResourceComponent resourceComponent : resourceComponents) {
 			if(resourceComponent.getValue()!=null && resourceComponent.getComponentValueStage()!=null){
-				if((resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results"))&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
-					ResourceComponent importCIQ = new ResourceComponent();
-					importCIQ.setBl(resourceComponent.getBl());
-					importCIQ.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
-					importCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
-					importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
-					importCIQ.setValue(resourceComponent.getValue());
-					importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
-					importCIQ.setCreateTime(new Date());
-					ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
-					if(old== null){
-						resourceComponentService.save(importCIQ);
-					}else if(old.getValue()==null) {
-						old.setValue(resourceComponent.getValue());
-						resourceComponentService.save(old);
+				if(resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
+					if(resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results")){
+						ResourceComponent importCIQ = new ResourceComponent();
+						importCIQ.setBl(resourceComponent.getBl());
+						importCIQ.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
+						importCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
+						importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
+						importCIQ.setValue(resourceComponent.getValue());
+						importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+						importCIQ.setCreateTime(new Date());
+						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
+						if(old== null || old.getValue() == null ){
+							resourceComponentService.save(importCIQ);
+						}
+					}else if(resourceComponent.getComponentValueStage().contains("Load")) {
+						ResourceComponent importLD = new ResourceComponent();
+						importLD.setBl(blMappingService.findParentByChildBL(resourceComponent.getBl()));
+						importLD.setContractresource(resourceComponent.getContractresource().getCounterpartyResource());
+						importLD.setPriceComponent(resourceComponent.getPriceComponent());
+						importLD.setValue(resourceComponent.getValue());
+						importLD.setComponentValueStage(resourceComponent.getComponentValueStage());	
+						importLD.setCreateTime(new Date());
+						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), importLD.getPriceComponent(), importLD.getComponentValueStage());
+						if(old== null || old.getValue() == null  ){
+							resourceComponentService.save(importLD);
+						}
 					}
-				}else if (resourceComponent.getComponentValueStage().contains("Load")&&resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
-					List<Ladingbill> ladingbills = blMappingService.findByParentBL(resourceComponent.getBl());
-					for (Ladingbill templadingbill : ladingbills) {
-						BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(templadingbill);
-						if(resourceMapping!=null){
-							ResourceComponent exportLD = new ResourceComponent();
-							exportLD.setBl(templadingbill);
-							exportLD.setContractresource(resourceMapping.getContractResource());
-							exportLD.setPriceComponent(resourceComponent.getPriceComponent());
-							exportLD.setValue(resourceComponent.getValue());
-							String valueStage = resourceComponent.getComponentValueStage().replace(resourceComponent.getBl().getBlRef(), templadingbill.getBlRef());
-							valueStage = valueStage.replace(resourceComponent.getBl().getLoadingPort().getName(), templadingbill.getLoadingPort().getName());
-							exportLD.setComponentValueStage(valueStage);	
-							exportLD.setCreateTime(new Date());
-							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
-							if(old== null){
-								resourceComponentService.save(exportLD);
-							}else{
-								old.setValue(resourceComponent.getValue());
-								resourceComponentService.save(old);
+				}else if (resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
+					if(resourceComponent.getComponentValueStage().contains("Load")) {	
+						List<Ladingbill> ladingbills = blMappingService.findByParentBL(resourceComponent.getBl());
+						for (Ladingbill templadingbill : ladingbills) {
+							BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(templadingbill);
+							if(resourceMapping!=null){
+								ResourceComponent exportLD = new ResourceComponent();
+								exportLD.setBl(templadingbill);
+								exportLD.setContractresource(resourceMapping.getContractResource());
+								exportLD.setPriceComponent(resourceComponent.getPriceComponent());
+								exportLD.setValue(resourceComponent.getValue());
+								String valueStage = resourceComponent.getComponentValueStage().replace(resourceComponent.getBl().getBlRef(), templadingbill.getBlRef());
+								valueStage = valueStage.replace(resourceComponent.getBl().getLoadingPort().getName(), templadingbill.getLoadingPort().getName());
+								exportLD.setComponentValueStage(valueStage);	
+								exportLD.setCreateTime(new Date());
+								ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
+								if(old== null || old.getValue() == null ){
+									resourceComponentService.save(exportLD);
+								}
 							}
 						}
+					}else if(resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results")){
+						BLResourceMapping resourceMapping = blResourceMappingService.findByLadingbill(resourceComponent.getBl());
+						if(resourceMapping!=null){
+							ResourceComponent exportCIQ = new ResourceComponent();
+							exportCIQ.setBl(resourceComponent.getBl());
+							exportCIQ.setContractresource(resourceMapping.getContractResource());
+							exportCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
+							exportCIQ.setPriceComponent(resourceComponent.getPriceComponent());
+							exportCIQ.setValue(resourceComponent.getValue());
+							exportCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+							exportCIQ.setCreateTime(new Date());
+							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), exportCIQ.getPriceComponent(), exportCIQ.getComponentValueStage());
+
+							if(old== null || old.getValue() == null ){
+								resourceComponentService.save(exportCIQ);
+							}
+						}
+						
 					}
 				}
 			}
