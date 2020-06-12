@@ -58,6 +58,10 @@ public class CommodityService {
 	public List<Commodity> findByCountryId(int countryId) {
 		return commodityRepository.findByCountryId(countryId);
 	}
+	
+	public List<Commodity> findByDescription(String desc){
+		return commodityRepository.findByDescription(desc);
+	}
 
 	public List<Commodity> findAll() {
 		return commodityRepository.findAll();

@@ -29,6 +29,7 @@ import com.bpt.ui.view.report.Resource.RMBBalanceView;
 import com.bpt.ui.view.report.Resource.ResourceBalanceView;
 import com.bpt.ui.view.report.SettlementExport.SettlementExportView;
 import com.bpt.ui.view.report.SettlementImport.SettlementImportView;
+import com.bpt.ui.view.report.commodityIndex.CommodityIndexView;
 import com.bpt.ui.view.report.lcmanagement.LCManagementView;
 import com.bpt.ui.view.report.pnl.MonthlyPNLView;
 import com.bpt.ui.view.report.pnl.PNLView;
@@ -83,7 +84,8 @@ public enum ReportType {
 	UNPAYTTINVOICE_VIEW("Outstanding TT Invoice Report",OutstandingTTPaymentView.OutstandingTTPayment_VIEW,""),
 	RESOURCE_QP_VIEW("Resource QP Report",ResourceQPView.RESOURCEQP_VIEW,""),
 	RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
-	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,"");
+	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,""),
+	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,"");
 	/**
 	 * 模块
 	 */

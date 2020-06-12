@@ -116,7 +116,6 @@ public class ResourceParameter extends CustomComponent {
 
 	public void save() {
 		for (BLParameter bLParameter : blParameterList) {
-			System.out.println("Resource Parameter Save.");
 			bLParameter.save();
 		}
 	}

@@ -261,6 +261,7 @@ public class IndexView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.setFooterVisible(true);
+		
 		// 为所有BigDecimal类型的列添加平均值
 		for (Entry<String, Object> entry : tabsMap.entrySet()) {
 			if (entry.getValue().equals(BigDecimal.class.getName()))

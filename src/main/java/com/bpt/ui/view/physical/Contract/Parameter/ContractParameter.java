@@ -122,13 +122,12 @@ public class ContractParameter extends CustomComponent {
 	private void initEvent() {
 		// 保存
 		save.addClickListener(e -> {
-//			for (ResourceComponent rresourceComponent : resourceComponents) {
-//				if (rresourceComponent.getValue() == null) {
-//					rresourceComponent.setValue(new BigDecimal("0"));
-//				}
-//				resourceComponentService.save(rresourceComponent);
-//			}
-			System.out.println("Contract Parameter Save.");
+			for (ResourceComponent rresourceComponent : resourceComponents) {
+				if (rresourceComponent.getValue() == null) {
+					rresourceComponent.setValue(new BigDecimal("0"));
+				}
+				resourceComponentService.save(rresourceComponent);
+			}
 			resourceParameter.save();
 			NotificationUtil.success("Resource Parameter has saved!");
 			resourceParameter.refreshUI();

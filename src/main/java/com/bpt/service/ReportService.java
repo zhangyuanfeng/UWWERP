@@ -2,11 +2,13 @@ package com.bpt.service;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
@@ -230,9 +232,56 @@ public class ReportService {
 				" AND price_index.index_desc != ''";
 		return reportRepository.findIndexDesc(sql);
 	}
+	
+	public List<String> findCommodityIndexDesc(List<Commodity> commodityList) {
+		if(commodityList.size() > 0) {
+			String commodityId = "(";
+			for(Commodity com:commodityList) {
+				commodityId = commodityId + com.getId() + ",";
+			}
+			
+			//去掉最后一个，
+			commodityId = commodityId.substring(0,commodityId.length()-1);
+			commodityId = commodityId + ")";
+			
+			String sql = "select distinct pri.index_code from commodity c " + 
+					"LEFT JOIN commodity_typical_value ctv on c.id = ctv.commodity_id " + 
+					"LEFT JOIN price_index pri on pri.id = ctv.parameter_code_id WHERE pri.index_code is not null  " ;
+			sql = sql + " AND c.id in "+commodityId +" order by pri.index_type_id,pri.id ";
+			
+			System.out.println("SQL"+sql);
+			
+			return jdbcTemplate.queryForList(sql,String.class);
+		}else {
+			return new Vector();
+		}
+	}
 
-	public List<Map<String, Object>> findCommodityIndexObj(String indexQuery, List<Commodity> commodityList) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<Map<String, Object>> findCommodityIndexObj(List<Commodity> commodityList) {
+		if(commodityList.size() > 0) {
+			String commodityId = "(";
+			for(Commodity com:commodityList) {
+				commodityId = commodityId + com.getId() + ",";
+			}
+			
+			//去掉最后一个，
+			commodityId = commodityId.substring(0,commodityId.length()-1);
+			commodityId = commodityId + ")";
+			
+			String sql = "select c.cn_name,pri.index_code,ctv.min_value,ctv.max_value,ctv.standard_value,lp.lp_value,dp.dp_value from commodity c " + 
+					"LEFT JOIN commodity_typical_value ctv on c.id = ctv.commodity_id " + 
+					"LEFT JOIN price_index pri on pri.id = ctv.parameter_code_id " + 
+					"LEFT JOIN (select cr.commodity_id,rc.component_id,ROUND(AVG(rc.`value`),4) lp_value from resource_component rc  " + 
+					"LEFT JOIN contractresource cr on rc.contractresource_id = cr.id " + 
+					"where rc.component_value_stage like '%Load%' AND rc.`value` is not null GROUP BY cr.commodity_id,rc.component_id) lp on lp.commodity_id = c.id and lp.component_id = ctv.parameter_code_id " + 
+					"LEFT JOIN (select cr.commodity_id,rc.component_id,ROUND(AVG(rc.`value`),4) dp_value from resource_component rc " + 
+					"LEFT JOIN contractresource cr on rc.contractresource_id = cr.id " + 
+					"where rc.component_value_stage like '%Disport%' AND rc.`value` is not null GROUP BY cr.commodity_id,rc.component_id) dp on dp.commodity_id = c.id and dp.component_id = ctv.parameter_code_id ";
+			sql = sql + " where pri.index_code is not null AND c.id in "+commodityId;
+			
+			return reportRepository.findMapObj(sql);
+		}else {
+			return new ArrayList<Map<String, Object>>();
+		}
 	}
 }

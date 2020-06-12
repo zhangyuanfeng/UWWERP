@@ -24,10 +24,12 @@ public interface CommodityRepository extends JpaRepository<Commodity, Integer>, 
 	@Query("select t from Commodity t where lower(t.name)= lower(:name)")
 	public Commodity findByName(@Param("name") String name);
 	
-	@Query("select distinct t.description from Commodity t")
+	@Query("select distinct t.description from Commodity t where t.description is not null and t.description != '' ")
 	public List<String> findAllCommodityGroup();
 
 	public List<Commodity> findByGroup(Item type);
+	
+	public List<Commodity> findByDescription(String desc);
 	
 	public List<Commodity> findByCountryId(Integer countryId);
 
