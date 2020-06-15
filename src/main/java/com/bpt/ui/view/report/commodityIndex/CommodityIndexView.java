@@ -203,7 +203,7 @@ public class CommodityIndexView extends CustomComponent implements BaseView {
 			for (Map<String, Object> tabsData : tabsDatas) {
 				if(tabsData.get("index_name").equals(data.get("index_code"))) {
 					tabsData.put(data.get("cn_name")+" Min", data.get("min_value"));
-					tabsData.put(data.get("cn_name")+" Min", data.get("max_value"));
+					tabsData.put(data.get("cn_name")+" Max", data.get("max_value"));
 					tabsData.put(data.get("cn_name")+" Tyical", data.get("standard_value"));
 					tabsData.put(data.get("cn_name")+" Load", data.get("lp_value"));
 					tabsData.put(data.get("cn_name")+" CIQ", data.get("dp_value"));
