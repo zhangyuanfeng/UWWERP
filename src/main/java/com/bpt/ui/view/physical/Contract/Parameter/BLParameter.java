@@ -174,8 +174,11 @@ public class BLParameter extends CustomComponent {
 						importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
 						importCIQ.setCreateTime(new Date());
 						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
-						if(old== null || old.getValue() == null ){
+						if(old== null){
 							resourceComponentService.save(importCIQ);
+						}else if(old.getValue() == null ) {
+							old.setValue(resourceComponent.getValue());
+							resourceComponentService.save(old);
 						}
 					}else if(resourceComponent.getComponentValueStage().contains("Load")) {
 						ResourceComponent importLD = new ResourceComponent();
@@ -186,8 +189,11 @@ public class BLParameter extends CustomComponent {
 						importLD.setComponentValueStage(resourceComponent.getComponentValueStage());	
 						importLD.setCreateTime(new Date());
 						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), importLD.getPriceComponent(), importLD.getComponentValueStage());
-						if(old== null || old.getValue() == null  ){
+						if(old== null){
 							resourceComponentService.save(importLD);
+						}else if(old.getValue() == null ) {
+							old.setValue(resourceComponent.getValue());
+							resourceComponentService.save(old);
 						}
 					}
 				}else if (resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
@@ -206,8 +212,11 @@ public class BLParameter extends CustomComponent {
 								exportLD.setComponentValueStage(valueStage);	
 								exportLD.setCreateTime(new Date());
 								ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
-								if(old== null || old.getValue() == null ){
+								if(old== null){
 									resourceComponentService.save(exportLD);
+								}else if(old.getValue() == null ) {
+									old.setValue(resourceComponent.getValue());
+									resourceComponentService.save(old);
 								}
 							}
 						}
@@ -224,8 +233,11 @@ public class BLParameter extends CustomComponent {
 							exportCIQ.setCreateTime(new Date());
 							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), exportCIQ.getPriceComponent(), exportCIQ.getComponentValueStage());
 
-							if(old== null || old.getValue() == null ){
+							if(old== null){
 								resourceComponentService.save(exportCIQ);
+							}else if(old.getValue() == null ) {
+								old.setValue(resourceComponent.getValue());
+								resourceComponentService.save(old);
 							}
 						}
 						
