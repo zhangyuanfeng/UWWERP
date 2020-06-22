@@ -31,12 +31,23 @@ public class TrRate {
 	@JoinColumn(name = "data_type")
 	private Item dataType;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "sub_type")
-	private Item subType;
+	@Column(name = "on_value")
+	private BigDecimal overNightValue;
 	
-	@Column(name = "value")
-	private BigDecimal value;
+	@Column(name = "onew_value")
+	private BigDecimal oneWeekValue;
+	
+	@Column(name = "twow_value")
+	private BigDecimal twoWeekValue;
+	
+	@Column(name = "threew_value")
+	private BigDecimal threeWeekValue;
+	
+	@Column(name = "onem_value")
+	private BigDecimal oneMonthValue;
+	
+	@Column(name = "threem_value")
+	private BigDecimal threeMonthValue;
 	
 	@Column(name = "create_date")
 	private Date createDate;
@@ -77,20 +88,53 @@ public class TrRate {
 		this.dataType = dataType;
 	}
 
-	public Item getSubType() {
-		return subType;
+
+	public BigDecimal getOverNightValue() {
+		return overNightValue;
 	}
 
-	public void setSubType(Item subType) {
-		this.subType = subType;
+	public void setOverNightValue(BigDecimal overNightValue) {
+		this.overNightValue = overNightValue;
 	}
 
-	public BigDecimal getValue() {
-		return value;
+	public BigDecimal getOneWeekValue() {
+		return oneWeekValue;
 	}
 
-	public void setValue(BigDecimal value) {
-		this.value = value;
+	public void setOneWeekValue(BigDecimal oneWeekValue) {
+		this.oneWeekValue = oneWeekValue;
+	}
+
+	public BigDecimal getTwoWeekValue() {
+		return twoWeekValue;
+	}
+
+	public void setTwoWeekValue(BigDecimal twoWeekValue) {
+		this.twoWeekValue = twoWeekValue;
+	}
+
+	public BigDecimal getThreeWeekValue() {
+		return threeWeekValue;
+	}
+
+	public void setThreeWeekValue(BigDecimal threeWeekValue) {
+		this.threeWeekValue = threeWeekValue;
+	}
+
+	public BigDecimal getOneMonthValue() {
+		return oneMonthValue;
+	}
+
+	public void setOneMonthValue(BigDecimal oneMonthValue) {
+		this.oneMonthValue = oneMonthValue;
+	}
+
+	public BigDecimal getThreeMonthValue() {
+		return threeMonthValue;
+	}
+
+	public void setThreeMonthValue(BigDecimal threeMonthValue) {
+		this.threeMonthValue = threeMonthValue;
 	}
 
 	public Date getCreateDate() {

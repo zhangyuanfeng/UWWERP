@@ -103,6 +103,8 @@ public class ItemConstants {
 	public static final int GROUP_SETTLEMENT_TIMES = 69;
 
 	public static final int GROUP_COMPANY_STATUS_TYPE = 71;
+	
+	public static final int GROUP_TR_RATE_TYPE = 87;
 
 	// Movement Type
 	public static final int Movement_Type = 55;

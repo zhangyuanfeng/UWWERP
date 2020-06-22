@@ -8,6 +8,7 @@ import com.bpt.ui.view.finance.blpool.BLPoolView;
 import com.bpt.ui.view.finance.creditusage.BankCreditView;
 import com.bpt.ui.view.finance.creditusage.CreditUsageView;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeLCArrivalView;
+import com.bpt.ui.view.finance.tr.TrRateView;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.report.trReport.TRReportView;
@@ -22,7 +23,8 @@ public enum FinanceType {
 	NOTICE_OF_ARRIVAL("Notice of Arrival",NoticeLCArrivalView.NOTICEARRIVAL_VIEW,"Notice of Arrival"),
 	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool"),
 	TR_DUE("TR Due Date Report",TRReportView.TRReportView,"TR Due Date Report"),
-	BANK_CREDIT("Bank Credit Report",BankCreditView.BANKCREDIT_VIEW,"Bank Credit Report");
+	BANK_CREDIT("Bank Credit Report",BankCreditView.BANKCREDIT_VIEW,"Bank Credit Report"),
+	TRRATTE_CREDIT("TR Rate Report",TrRateView.TR_RATE_VIEW,"TR Rate Report");
 	
 	/**
 	 * 模块

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
+import com.bpt.entity.TSISwap;
 import com.bpt.entity.TrRate;
 import com.bpt.entity.TradeRecord;
 
@@ -15,6 +16,8 @@ import com.bpt.entity.TradeRecord;
 public interface TrRateRepository extends CrudRepository<TrRate, Integer>{
 
 	public TrRate findById(Integer id);
+	
+	public List<TrRate> findAll();
 	
 	public List<TrRate> findByBank(Company bank);
 	
