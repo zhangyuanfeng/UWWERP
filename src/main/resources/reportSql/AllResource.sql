@@ -88,7 +88,7 @@ END AS 'SELL_Laycan_Date',
  ciq.ciq_h2o,
  ciq.ciq_p,
  ciq.ciq_al,
- ciq.ciq_si,
+ ciq.ciq_si,ciq.ciq_ccs, 
  CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN '1' ELSE '0' END market_data,
  ROUND(CASE WHEN contract_resource_forcast.pricecenter_mtd > 30 THEN contract_resource_forcast.pricecenter_mtd ELSE contract_resource_forcast.final_unit_price END +IFNULL(contract_resource_forcast.freight_unit_price,0),2) import_MTD,
  IFNULL(invoice_amount.amount,0) as import_amount, contractall.commission_rate AS COMMISSION_RATE,
@@ -401,7 +401,16 @@ LEFT JOIN (
 				END
 			),
 			2
-		) AS 'ciq_si'
+		) AS 'ciq_si',
+		round(
+			AVG(
+				CASE
+				WHEN rc.component_id = 243 THEN
+					rc.`value`
+				END
+			),
+			2
+		) AS 'ciq_ccs'
 	FROM
 	(select component_id,`value`,case when contractresource.counterparty_resource is null then contractresource.id else contractresource.counterparty_resource end counterparty_resource from 
 	resource_component rc

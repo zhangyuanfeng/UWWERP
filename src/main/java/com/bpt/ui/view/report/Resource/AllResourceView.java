@@ -309,6 +309,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		tabsMap.put("P", BigDecimal.class.getName());
 		tabsMap.put("S", BigDecimal.class.getName());
 		tabsMap.put("Moisture", BigDecimal.class.getName());
+		tabsMap.put("CCS", BigDecimal.class.getName());
 		tabsMap.put("ELEMENT_STAGE", String.class.getName());
 		tabsMap.put("COMMISSION_RATE", String.class.getName());
 		tabsMap.put("ciq_fe", BigDecimal.class.getName());
@@ -317,6 +318,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		tabsMap.put("ciq_p", BigDecimal.class.getName());
 		tabsMap.put("ciq_s", BigDecimal.class.getName());
 		tabsMap.put("ciq_h2o", BigDecimal.class.getName());
+		tabsMap.put("ciq_ccs", BigDecimal.class.getName());
 		tabsMap.put("import_MTD", BigDecimal.class.getName());
 		tabsMap.put("import_MTD_RMB", BigDecimal.class.getName());
 		tabsMap.put("export_MTD", BigDecimal.class.getName());
@@ -363,6 +365,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		headerEndatas.put("P", "P");
 		headerEndatas.put("S", "S");
 		headerEndatas.put("Moisture", "H2O");
+		headerEndatas.put("CCS", "CCS");
 		headerEndatas.put("ELEMENT_STAGE", "指标阶段");
 		headerEndatas.put("ciq_fe", "CIQ FE");
 		headerEndatas.put("ciq_si", "CIQ SI");
@@ -370,6 +373,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 		headerEndatas.put("ciq_p", "CIQ P");
 		headerEndatas.put("ciq_s", "CIQ S");
 		headerEndatas.put("ciq_h2o", "CIQ H2O");
+		headerEndatas.put("ciq_ccs", "CIQ CCS");
 		headerEndatas.put("import_MTD", "Import MTD Price");
 		headerEndatas.put("import_MTD_RMB", "进口人民币");
 		headerEndatas.put("export_MTD", "Export MTD Price");
@@ -385,8 +389,8 @@ public class AllResourceView extends ResourceView implements BaseView {
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
-				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
-			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
+				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","CCS","ELEMENT_STAGE","ciq_fe","RMBSell",
+			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","ciq_ccs","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
 
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
