@@ -21,6 +21,7 @@ import com.bpt.service.TRRateService;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.finance.receivepayment.SelectContractAfter;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
@@ -220,8 +221,8 @@ public class TrRateAddWindows extends Window {
 		onAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(onAmountLabel, 0, 3);
 		onAmount = new TextField();
-		onAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		onAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
 		onAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(onAmount, 1, 3);
 		
@@ -229,7 +230,7 @@ public class TrRateAddWindows extends Window {
 		oneWAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(oneWAmountLabel, 0, 4);
 		oneWAmount = new TextField();
-		oneWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+		oneWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
 				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		oneWAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(oneWAmount, 1, 4);
@@ -238,8 +239,8 @@ public class TrRateAddWindows extends Window {
 		twoWAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(twoWAmountLabel, 0, 5);
 		twoWAmount = new TextField();
-		twoWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		twoWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
 		twoWAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(twoWAmount, 1, 5);
 		
@@ -247,8 +248,8 @@ public class TrRateAddWindows extends Window {
 		threeWAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(threeWAmountLabel, 0, 6);
 		threeWAmount = new TextField();
-		threeWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		threeWAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
 		threeWAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(threeWAmount, 1, 6);
 		
@@ -256,8 +257,8 @@ public class TrRateAddWindows extends Window {
 		oneMAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(oneMAmountLabel, 0, 7);
 		oneMAmount = new TextField();
-		oneMAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		oneMAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
 		oneMAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(oneMAmount, 1, 7);
 		
@@ -265,8 +266,8 @@ public class TrRateAddWindows extends Window {
 		threeMAmountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(threeMAmountLabel, 0, 8);
 		threeMAmount = new TextField();
-		threeMAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Amount is a BigDecimal and has 1-3 decimal places."));
+		threeMAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
 		threeMAmount.addStyleName("erp-form-control");
 		editGrid.addComponent(threeMAmount, 1, 8);
 		
@@ -411,37 +412,37 @@ public class TrRateAddWindows extends Window {
 			
 			trRate.setDataDate(dataDateDate.getValue());
 			
-			if(onAmount!=null) {
+			if(onAmount.getValue()!=null && NumberUtils.isFloatNumber(onAmount.getValue())) {
 				trRate.setOverNightValue(new BigDecimal(onAmount.getValue()));
 			}else {
 				trRate.setOverNightValue(null);
 			}
 			
-			if(oneWAmount!=null) {
+			if(oneWAmount.getValue()!=null && NumberUtils.isFloatNumber(oneWAmount.getValue())) {
 				trRate.setOneWeekValue(new BigDecimal(oneWAmount.getValue()));
 			}else {
 				trRate.setOneWeekValue(null);
 			}
 			
-			if(twoWAmount!=null) {
+			if(twoWAmount.getValue()!=null && NumberUtils.isFloatNumber(twoWAmount.getValue())) {
 				trRate.setTwoWeekValue(new BigDecimal(twoWAmount.getValue()));
 			}else {
-				trRate.setTwoWeekValue(null);
+				trRate.setTwoWeekValue(null );
 			}
 			
-			if(threeWAmount!=null) {
+			if(threeWAmount.getValue()!=null && NumberUtils.isFloatNumber(threeWAmount.getValue())) {
 				trRate.setThreeWeekValue(new BigDecimal(threeWAmount.getValue()));
 			}else {
 				trRate.setThreeWeekValue(null);
 			}
 			
-			if(oneMAmount!=null) {
+			if(oneMAmount.getValue()!=null && NumberUtils.isFloatNumber(oneMAmount.getValue())) {
 				trRate.setOneMonthValue(new BigDecimal(oneMAmount.getValue()));
 			}else {
 				trRate.setOneMonthValue(null);
 			}
 			
-			if(threeMAmount!=null) {
+			if(threeMAmount.getValue()!=null && NumberUtils.isFloatNumber(threeMAmount.getValue())) {
 				trRate.setThreeMonthValue(new BigDecimal(threeMAmount.getValue()));
 			}else {
 				trRate.setThreeMonthValue(null);

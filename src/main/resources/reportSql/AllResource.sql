@@ -417,7 +417,7 @@ LEFT JOIN (
 	LEFT JOIN contractresource on rc.contractresource_id = contractresource.id
 	WHERE
 		rc.component_value_stage LIKE '%|DISPORT|%'
-	AND rc.component_id IN (2, 3, 9, 10, 11, 12)) rc
+	AND rc.component_id IN (2, 3, 9, 10, 11, 12, 243)) rc
 	GROUP BY
 		counterparty_resource
 ) ciq ON ciq.counterparty_resource = contractresource.id
