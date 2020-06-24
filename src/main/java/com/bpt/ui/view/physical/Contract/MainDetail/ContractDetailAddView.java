@@ -225,6 +225,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			return false;
 		}
 		
+		if(profitCenterBox.getValue()==null){
+			NotificationUtil.error("Profit Center can not be null");
+			return false;
+		}
+		
 		return true;
 	}
 

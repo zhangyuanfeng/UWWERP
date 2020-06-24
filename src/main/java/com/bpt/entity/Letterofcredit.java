@@ -256,7 +256,8 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	@Column(name = "comments")
 	private String comments;
 
-
+	@Column(name = "btb_amount")
+	private BigDecimal btbAmount;
 
 	public Integer getEditTimes() {
 		if(editTimes==null)
@@ -803,6 +804,16 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	public void setComments(String comments) {
 		this.comments = comments;
+	}
+
+	
+	
+	public BigDecimal getBtbAmount() {
+		return btbAmount;
+	}
+
+	public void setBtbAmount(BigDecimal btbAmount) {
+		this.btbAmount = btbAmount;
 	}
 
 	@Override

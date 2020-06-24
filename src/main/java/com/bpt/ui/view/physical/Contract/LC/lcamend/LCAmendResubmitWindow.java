@@ -745,6 +745,11 @@ public class LCAmendResubmitWindow extends Window implements AddLC {
 				submit.setEnabled(false);
 				return;
 			}
+			
+			if(lcAmendMemoValue.getValue()!=null&&lcAmendMemoValue.getValue().length() > 250) {
+				NotificationUtil.error("Amend Memo cannot be more than 250 char!");
+				return;
+			}
 
 			submit.setEnabled(false);
 			

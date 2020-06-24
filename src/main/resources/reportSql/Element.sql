@@ -28,7 +28,7 @@ LEFT JOIN (SELECT
                 FROM
                     price_index
             ) pi ON commodity_typical_value.parameter_code_id = pi.id
-		where parameter_code_id IN (2,3,10,11,12,9)
+		where parameter_code_id IN (2,3,10,11,12,9,243)
 		GROUP BY commodity_id,parameter_code_id
         ) s0 ) t0 on t0.commodity_id = contractresource.commodity_id
 LEFT JOIN (SELECT
@@ -50,7 +50,7 @@ LEFT JOIN (SELECT
                     price_index
             ) pi ON rc.component_id = pi.id
             WHERE
-                rc.component_id IN (2,3,10,11,12,9)
+                rc.component_id IN (2,3,10,11,12,9,243)
 						and rc.component_value_stage like '%Contract%'
             GROUP BY
                 contractresource.id,rc.component_id
@@ -74,7 +74,7 @@ LEFT JOIN (SELECT
                     price_index
             ) pi ON rc.component_id = pi.id
             WHERE
-                rc.component_id IN (2,3,10,11,12,9)
+                rc.component_id IN (2,3,10,11,12,9,243)
 						and rc.component_value_stage like '%Load%'
             GROUP BY
                 contractresource.id,rc.component_id
