@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -286,6 +287,20 @@ public class PayRecPostingEntryService {
 							resourceNo = cc.getContractresource().getCounterpartyResource().getResourceRef();
 						}
 					}
+				}
+				
+				if(cp.getFinacePaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()) {
+					TrustReceipt tr = trSvc.findByContractPayment(cp);
+					
+					data.setTrAmount(tr.getAmount());
+					
+					data.setTtAmount(cp.getAmount().subtract(tr.getAmount()));
+					
+					BankAccount account = baSvc.findByCompanyAndBankAndAccountTypeAndAccountCcyType(tr.getBankAccount().getCompany(), tr.getBankAccount().getBank(), 
+							ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem(), tr.getBankAccount().getAccountCcyType());
+					
+					if(account!=null)
+						data.setTtAccount(account.getUfidaAccountCode());
 				}
 				
 				Company c = cp.getCounterparty();

@@ -13,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 @Entity(name = "payrec_posting_entry")
 public class PayRecPostingEntry {//extends FinIntegrationBase {
 	@Id
@@ -75,6 +76,15 @@ public class PayRecPostingEntry {//extends FinIntegrationBase {
 	@Column(name = "quantity")
 	private BigDecimal quantity;
 	
+	@Transient
+	private BigDecimal ttAmount;
+	
+	@Transient
+	private BigDecimal trAmount;
+	
+	@Transient
+	private String ttAccount;
+	
 	public BigDecimal getQuantity() {
 		return quantity;
 	}
@@ -103,6 +113,30 @@ public class PayRecPostingEntry {//extends FinIntegrationBase {
 	private String dc;
 	
 	
+	public BigDecimal getTtAmount() {
+		return ttAmount;
+	}
+
+	public void setTtAmount(BigDecimal ttAmount) {
+		this.ttAmount = ttAmount;
+	}
+
+	public BigDecimal getTrAmount() {
+		return trAmount;
+	}
+
+	public void setTrAmount(BigDecimal trAmount) {
+		this.trAmount = trAmount;
+	}
+
+	public String getTtAccount() {
+		return ttAccount;
+	}
+
+	public void setTtAccount(String ttAccount) {
+		this.ttAccount = ttAccount;
+	}
+
 	public PayRecPostingEntry(){
 
 	}

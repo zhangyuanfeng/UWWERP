@@ -51,6 +51,7 @@ public interface FinGenerator extends JavaDelegate {
 		Element parent = doc.createElement(fileElementName);
 		doc.appendChild(parent);
 		Element baseElement2 = null;
+		Element baseElement3 = null;
 		for(Object data:datas){
 		
 			Element baseElement = doc.createElement(baseElementName);
@@ -81,6 +82,8 @@ public interface FinGenerator extends JavaDelegate {
 			// for pay rec , generate a duplicate record, without oppsite account field, but replace account value with oppsiteaccount
 			if(isGenPayRec){
 				baseElement2 = (Element) baseElement.cloneNode(true);
+				
+				baseElement3 = (Element) baseElement.cloneNode(true);
 			}
 			
 			
@@ -94,52 +97,72 @@ public interface FinGenerator extends JavaDelegate {
 			PayRecPostingEntry da = (PayRecPostingEntry)data;
 			oldNode.setNodeValue(((PayRecPostingEntry)data).getOppositeAccount());
 			
-			
-			
-			BigDecimal totalOAmt = new BigDecimal("0");
-			BigDecimal totalLAmt = new BigDecimal("0");
-			for(int i = 0; i<datas.length;i++) {
-				PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
-				
-				//For Export AR "C" -> incoming cashflow "+" , Import AP "D" -> outgoing cashflow "-"
-				
-				
-				BigDecimal oAmt = d.getOriginalAMT()== null?new BigDecimal("0"):d.getOriginalAMT();
-				BigDecimal lAmt = d.getLocalAMT()== null?new BigDecimal("0"):d.getLocalAMT();
-				if(d.getDc().equalsIgnoreCase("C")){
-					//do nothing
-				}else { // "D" sign oppostie
-					oAmt = oAmt.multiply(new BigDecimal("-1"));
-					lAmt = lAmt.multiply(new BigDecimal("-1"));
+				BigDecimal totalOAmt = new BigDecimal("0");
+				BigDecimal totalLAmt = new BigDecimal("0");
+				for(int i = 0; i<datas.length;i++) {
+					PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
+					
+					//changing sign - C(Credit)-> position , D(Debit)->Negative
+					//the final sign should be the opposite of the total amount sign . ie : totalAmt<0 , set the opposite dc to credit.
+					String dc = d.getDc();
+					BigDecimal multi = new BigDecimal ("-1");
+					
+					totalOAmt = totalOAmt.add(d.getOriginalAMT().multiply(multi));
+					totalLAmt = totalLAmt.add(d.getLocalAMT().multiply(multi));
 				}
 				
-				totalOAmt = totalOAmt.add(oAmt);
+				String oppositeDC = "";
+				if(totalOAmt.compareTo(new BigDecimal("0"))<=0){
+					oppositeDC = "C";
+				}else {
+					oppositeDC = "D";
+				}
+				Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
+				CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
+				oldDCNode.setNodeValue(oppositeDC);	
 				
+			if(da.getTrAmount() ==null){		
+	
+				Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
+				Text oldOANode = (Text)elOA.getFirstChild();
+				oldOANode.setNodeValue(totalOAmt.abs().toString());
 				
-				totalLAmt = totalLAmt.add(lAmt);
-			}
-			
-			String oppositeDC = "";
-			if(totalOAmt.compareTo(new BigDecimal("0"))<=0){
-				oppositeDC = "C";
+				Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
+				Text oldLANode = (Text)elLA.getFirstChild();
+				oldLANode.setNodeValue(totalLAmt.abs().toString());
+				
+				parent.appendChild(baseElement2);
 			}else {
-				oppositeDC = "D";
+					
+				Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
+				Text oldOANode = (Text)elOA.getFirstChild();
+				oldOANode.setNodeValue(da.getTrAmount().toString());
+				
+				Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
+				Text oldLANode = (Text)elLA.getFirstChild();
+				oldLANode.setNodeValue(da.getTrAmount().toString());
+				
+				parent.appendChild(baseElement2);
+				
+				Element elDC2 = ((Element)baseElement3.getElementsByTagName("DC").item(0));
+				CDATASection oldDCNode2 = (CDATASection)elDC2.getFirstChild();
+				oldDCNode2.setNodeValue(oppositeDC);
+				
+				Element elOA2 = ((Element)baseElement3.getElementsByTagName("OriginalAMT").item(0));
+				Text oldOANode2 = (Text)elOA2.getFirstChild();
+				oldOANode2.setNodeValue(da.getTtAmount().toString());
+				
+				Element elLA2 = ((Element)baseElement3.getElementsByTagName("LocalAMT").item(0));
+				Text oldLANode2 = (Text)elLA2.getFirstChild();
+				oldLANode2.setNodeValue(da.getTtAmount().toString());
+				
+				Element elAc2 = ((Element)baseElement3.getElementsByTagName("Account").item(0));
+				Text oldAcNode2 = (Text)elAc2.getFirstChild();
+				oldAcNode2.setNodeValue(da.getTtAccount());
+				
+				parent.appendChild(baseElement3);
+				
 			}
-			Element elDC = ((Element)baseElement2.getElementsByTagName("DC").item(0));
-			CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
-			oldDCNode.setNodeValue(oppositeDC);
-			
-			Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
-			Text oldOANode = (Text)elOA.getFirstChild();
-			if(oldOANode!=null)
-				oldOANode.setNodeValue(totalOAmt==null||totalOAmt.abs()==null?"":totalOAmt.abs().toString());
-			
-			Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
-			Text oldLANode = (Text)elLA.getFirstChild();
-			if(oldLANode!=null)
-				oldLANode.setNodeValue(totalLAmt==null||totalLAmt.abs()==null?"":totalLAmt.abs().toString());
-			
-			parent.appendChild(baseElement2);
 		}
 		
 		
