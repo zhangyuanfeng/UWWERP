@@ -120,6 +120,9 @@ public class EditLCWindow extends Window {
 	private TextField LCDescValue;
 	private DateField ActualLCExpiryDateValue;
 	private TextField lcAmendNoValue;
+	
+	private Label btbAmountLabel;
+	private TextField btbAmountValue;
 
 	private Button addExportLCBank;
 
@@ -500,6 +503,16 @@ public class EditLCWindow extends Window {
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
 		LCTypeValue.addStyleName("erp-form-control");
+		
+		LCTypeValue.addValueChangeListener(e->{
+			if(LCTypeValue.getValue()!=null && ((Item)LCTypeValue.getValue()).getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+				btbAmountLabel.setVisible(true);
+				btbAmountValue.setVisible(true);
+			}else {
+				btbAmountLabel.setVisible(false);
+				btbAmountValue.setVisible(false);
+			}
+		});
 
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
@@ -565,6 +578,14 @@ public class EditLCWindow extends Window {
 
 		financeGrid.addComponent(lcAmendNo, 2, 2);
 		financeGrid.addComponent(lcAmendNoValue, 3, 2);
+		
+		btbAmountLabel = new Label("BTB Amount");
+		btbAmountLabel.setVisible(false);
+		btbAmountLabel.addStyleName("erp-form-label");
+		
+		btbAmountValue = new TextField();
+		btbAmountValue.addStyleName("erp-form-control");
+		btbAmountValue.setVisible(false);
 
 		// 附件表格布局
 		VerticalLayout tableLayout = buildFile();
@@ -614,6 +635,8 @@ public class EditLCWindow extends Window {
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
+			
+			lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
 			
 			lc = lcService.save(lc);
 
@@ -689,6 +712,8 @@ public class EditLCWindow extends Window {
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
+			
+			lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
 
 			lc = lcService.save(lc);
 
@@ -902,6 +927,16 @@ public class EditLCWindow extends Window {
 
 		LcResourceMappingContainer.removeAllItems();
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
+		
+		if(LCTypeValue.getValue()!=null && ((Item)LCTypeValue.getValue()).getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+			btbAmountLabel.setVisible(true);
+			btbAmountValue.setVisible(true);
+			
+			btbAmountValue.setValue(lc.getBtbAmount().toString());
+		}else {
+			btbAmountLabel.setVisible(false);
+			btbAmountValue.setVisible(false);
+		}
 
 		table.setPageLength(table.getItemIds().size());
 

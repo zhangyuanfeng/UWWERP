@@ -790,9 +790,9 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(7730);
+		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(8699);
 		
 		for (Contractresource resource : contractResourceList) {
 			
