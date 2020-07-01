@@ -86,15 +86,24 @@ public class MarketElementService {
 		}
 
 		if (ret.size() == 0) {
-			return new BigDecimal("0");
+			if(Start.compareTo(End)==0) {
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				
+				List<MarketElement> afterElement = marketElementRepository.findByElementAndAfterIndex(element.getId(),sdf.format(Start), 1);
+				
+				List<MarketElement> beforeElement = marketElementRepository.findByElementAndBeforeIndex(element.getId(),sdf.format(Start), 1);
+				
+				if(afterElement.size()>0&&beforeElement.size()>0) {
+					return beforeElement.get(0).getValue();
+				}else {
+					return new BigDecimal("0");
+				}
+			}else {
+				return new BigDecimal("0");
+			}
 		} else {
-			// sum.setScale(9, RoundingMode.HALF_EVEN);
-			// sum.divide(new BigDecimal(ret.size()),RoundingMode.HALF_EVEN);
-//			if(element.getPrecision()==null) {
+
 				return sum.divide(new BigDecimal(ret.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_UP);
-//			}else {
-//				return sum.divide(new BigDecimal(ret.size()), element.getPrecision(), RoundingMode.HALF_UP);
-//			}
 		}
 	}
 
