@@ -102,13 +102,17 @@ public interface FinGenerator extends JavaDelegate {
 				for(int i = 0; i<datas.length;i++) {
 					PayRecPostingEntry d = (PayRecPostingEntry)datas[i];
 					
-					//changing sign - C(Credit)-> position , D(Debit)->Negative
-					//the final sign should be the opposite of the total amount sign . ie : totalAmt<0 , set the opposite dc to credit.
-					String dc = d.getDc();
-					BigDecimal multi = new BigDecimal ("-1");
+					BigDecimal oAmt = d.getOriginalAMT()== null?new BigDecimal("0"):d.getOriginalAMT();
+					BigDecimal lAmt = d.getLocalAMT()== null?new BigDecimal("0"):d.getLocalAMT();
+					if(d.getDc().equalsIgnoreCase("C")){
+						//do nothing
+					}else { // "D" sign oppostie
+						oAmt = oAmt.multiply(new BigDecimal("-1"));
+						lAmt = lAmt.multiply(new BigDecimal("-1"));
+					}
 					
-					totalOAmt = totalOAmt.add(d.getOriginalAMT().multiply(multi));
-					totalLAmt = totalLAmt.add(d.getLocalAMT().multiply(multi));
+					totalOAmt = totalOAmt.add(oAmt);					
+					totalLAmt = totalLAmt.add(lAmt);
 				}
 				
 				String oppositeDC = "";
@@ -121,15 +125,17 @@ public interface FinGenerator extends JavaDelegate {
 				CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
 				oldDCNode.setNodeValue(oppositeDC);	
 				
-			if(da.getTrAmount() ==null){		
-	
+			if(da.getTrAmount() ==null || da.getTrAmount().compareTo(new BigDecimal(0))>0){		
+				
 				Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
 				Text oldOANode = (Text)elOA.getFirstChild();
-				oldOANode.setNodeValue(totalOAmt.abs().toString());
+				if(oldOANode!=null)
+					oldOANode.setNodeValue(totalOAmt==null||totalOAmt.abs()==null?"":totalOAmt.abs().toString());
 				
 				Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
 				Text oldLANode = (Text)elLA.getFirstChild();
-				oldLANode.setNodeValue(totalLAmt.abs().toString());
+				if(oldLANode!=null)
+					oldLANode.setNodeValue(totalLAmt==null||totalLAmt.abs()==null?"":totalLAmt.abs().toString());
 				
 				parent.appendChild(baseElement2);
 			}else {

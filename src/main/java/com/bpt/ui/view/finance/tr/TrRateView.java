@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.TSISwap;
 import com.bpt.entity.TrRate;
@@ -24,6 +25,7 @@ import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.finance.LC.search.LCPendingUpdateResponse;
 import com.bpt.ui.view.finance.receivepayment.ReceivePayMentWindow;
 import com.bpt.ui.view.physical.Contract.ContractCopyWindow;
+import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.StringUtils;
@@ -102,6 +104,7 @@ public class TrRateView extends ExtendedBaseView {
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1f);
+		contentLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 
 		mainLayout.addComponent(buildActionLayout());
 
@@ -135,18 +138,20 @@ public class TrRateView extends ExtendedBaseView {
 
 		table = context.getBean(ErpPagedFilterTable.class,
 				"51222d2a-836b-21e7-4468-005056be5fdf");
-		
+		table.setWidth("100%");
 		table.setSizeFull();
-		
 		table.setFilterBarVisible(true);
 
-		table.setFilterDecorator(new LCDecorator());
+		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
+		contractFilterGenerator.setSelectFilterColumns("bankCode", "dataType");
+		table.setFilterGenerator(contractFilterGenerator);
 		
 		table.setContainerDataSource(container);
 		
-		table.addStyleName("erp-table erp-table-striped erp-table-hover");
+//		table.addStyleName("erp-table erp-table-striped erp-table-hover");
+		
 		// 加入基础字段的列标题
-		table.setColumnHeader("bank", "Bank");
+		table.setColumnHeader("bankCode", "Bank");
 		table.setColumnHeader("dataType", "Data Type");
 		table.setColumnHeader("dataDate", "Data Date");
 		table.setColumnHeader("overNightValue", "Over Night");
@@ -157,16 +162,6 @@ public class TrRateView extends ExtendedBaseView {
 		table.setColumnHeader("threeMonthValue", "3M");
 		table.setColumnHeader("action", "Action");
 		
-		table.addGeneratedColumn("bank", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				TrRate tsiSwapTmp = (TrRate) itemId;
-				return new Label(tsiSwapTmp.getBank().getCompanyCode());
-
-			}
-		});
-
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("dataDate", new ColumnGenerator() {
 
@@ -217,7 +212,7 @@ public class TrRateView extends ExtendedBaseView {
 			}
 		});
 
-		table.setVisibleColumns("bank", "dataType", "dataDate", "overNightValue","oneWeekValue","twoWeekValue","threeWeekValue","oneMonthValue","threeMonthValue","action");
+		table.setVisibleColumns("bankCode", "dataType", "dataDate", "overNightValue","oneWeekValue","twoWeekValue","threeWeekValue","oneMonthValue","threeMonthValue","action");
 
 		return table;
 	}

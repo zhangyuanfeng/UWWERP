@@ -161,8 +161,17 @@ public class BLParameter extends CustomComponent {
 
 	public void save() {
 		resourceComponentService.save(resourceComponents);
+		PriceIndex wmt = new PriceIndex();
+		wmt.setId(ItemConstants.PRICE_INDEX_WMT);
+		
+		PriceIndex dmt = new PriceIndex();
+		dmt.setId(ItemConstants.PRICE_INDEX_DMT);
+		
 		for (ResourceComponent resourceComponent : resourceComponents) {
 			if(resourceComponent.getValue()!=null && resourceComponent.getComponentValueStage()!=null){
+				
+
+				
 				if(resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==2){
 					if(resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results")){
 						ResourceComponent importCIQ = new ResourceComponent();
@@ -180,6 +189,18 @@ public class BLParameter extends CustomComponent {
 							old.setValue(resourceComponent.getValue());
 							resourceComponentService.save(old);
 						}
+						
+						if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+
+							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), wmt, importCIQ.getComponentValueStage());
+							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), dmt, importCIQ.getComponentValueStage());
+
+							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								oldDMT.setValue(dmtValue);
+								resourceComponentService.save(oldDMT);
+							}
+						}
 					}else if(resourceComponent.getComponentValueStage().contains("Load")) {
 						ResourceComponent importLD = new ResourceComponent();
 						importLD.setBl(blMappingService.findParentByChildBL(resourceComponent.getBl()));
@@ -194,6 +215,18 @@ public class BLParameter extends CustomComponent {
 						}else if(old.getValue() == null ) {
 							old.setValue(resourceComponent.getValue());
 							resourceComponentService.save(old);
+						}
+						
+						if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+
+							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), wmt, importLD.getComponentValueStage());
+							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), dmt, importLD.getComponentValueStage());
+
+							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								oldDMT.setValue(dmtValue);
+								resourceComponentService.save(oldDMT);
+							}
 						}
 					}
 				}else if (resourceComponent.getContractresource().getContract().getRoleId().getId().intValue()==1){
@@ -218,6 +251,18 @@ public class BLParameter extends CustomComponent {
 									old.setValue(resourceComponent.getValue());
 									resourceComponentService.save(old);
 								}
+								
+								if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+
+									ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), wmt, exportLD.getComponentValueStage());
+									ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), dmt, exportLD.getComponentValueStage());
+
+									if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+										oldDMT.setValue(dmtValue);
+										resourceComponentService.save(oldDMT);
+									}
+								}
 							}
 						}
 					}else if(resourceComponent.getComponentValueStage().contains("Disport")||resourceComponent.getComponentValueStage().contains("SGS Results")){
@@ -238,6 +283,18 @@ public class BLParameter extends CustomComponent {
 							}else if(old.getValue() == null ) {
 								old.setValue(resourceComponent.getValue());
 								resourceComponentService.save(old);
+							}
+							
+							if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+
+								ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), wmt, exportCIQ.getComponentValueStage());
+								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), dmt, exportCIQ.getComponentValueStage());
+
+								if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+									oldDMT.setValue(dmtValue);
+									resourceComponentService.save(oldDMT);
+								}
 							}
 						}
 						

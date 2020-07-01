@@ -49,6 +49,7 @@ import com.bpt.util.EnumUtil;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
@@ -586,6 +587,9 @@ public class EditLCWindow extends Window {
 		btbAmountValue = new TextField();
 		btbAmountValue.addStyleName("erp-form-control");
 		btbAmountValue.setVisible(false);
+		
+		financeGrid.addComponent(btbAmountLabel, 4, 2);
+		financeGrid.addComponent(btbAmountValue, 5, 2);
 
 		// 附件表格布局
 		VerticalLayout tableLayout = buildFile();
@@ -636,7 +640,8 @@ public class EditLCWindow extends Window {
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
 			
-			lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
+			if(btbAmountValue.getValue()!=null && NumberUtils.isFloatNumber(btbAmountValue.getValue()))
+				lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
 			
 			lc = lcService.save(lc);
 
@@ -713,7 +718,8 @@ public class EditLCWindow extends Window {
 			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 			lc.setAdvisingBank((Company)AdvisingBankValue.getValue());
 			
-			lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
+			if(btbAmountValue.getValue()!=null && NumberUtils.isFloatNumber(btbAmountValue.getValue()))
+				lc.setBtbAmount(new BigDecimal(btbAmountValue.getValue()));
 
 			lc = lcService.save(lc);
 
@@ -932,7 +938,8 @@ public class EditLCWindow extends Window {
 			btbAmountLabel.setVisible(true);
 			btbAmountValue.setVisible(true);
 			
-			btbAmountValue.setValue(lc.getBtbAmount().toString());
+			if(lc.getBtbAmount()!=null)
+				btbAmountValue.setValue(lc.getBtbAmount().toString());
 		}else {
 			btbAmountLabel.setVisible(false);
 			btbAmountValue.setVisible(false);

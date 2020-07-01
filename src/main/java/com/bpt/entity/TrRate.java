@@ -12,6 +12,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name = "tr_rate")
@@ -55,6 +56,9 @@ public class TrRate {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createBy;
+	
+	@Transient
+	private String bankCode;
 	
 	public Integer getId() {
 		return id;
@@ -151,6 +155,17 @@ public class TrRate {
 
 	public void setCreateBy(User createBy) {
 		this.createBy = createBy;
+	}
+
+	public String getBankCode() {
+		if(bank!=null)
+			return bank.getCompanyCode();
+		else
+			return "";
+	}
+
+	public void setBankCode(String bankCode) {
+		this.bankCode = bankCode;
 	}
 	
 	
