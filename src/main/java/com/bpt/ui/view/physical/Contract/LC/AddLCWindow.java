@@ -1210,7 +1210,7 @@ public class AddLCWindow extends Window implements AddLC {
 					companyList.add(companyService.findByCodeAndCompanyType(c,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 				}			
 
-				if(companyList.contains(contract.getCounterpartyId())||
+				if((companyList.contains(contract.getCounterpartyId())&&!contract.getCounterpartyId().getCompanyCode().equals("XINSTEEL"))||
 						contract.getProfitCenter().getName().contains("Nickel Ore")||
 						contract.getProfitCenter().getName().contains("WuAiping")){
 					//RGL收证不用审批

@@ -5693,14 +5693,34 @@ public class ContractDetailMainView extends CustomComponent {
 		Contract contract = resource.getContract();
 		boolean isSell = contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
 		String caption = "";
+		
+
+		
 		// Panel的标题
 		if (isSell) {
 			if (resource.getCounterpartyResource() != null) {
-				caption = "Ref:" + resource.getCounterpartyResource().getResourceRef()+" "+resource.getShipName();
+				
+				String resourceRef = resource.getCounterpartyResource().getResourceRef();
+				if(resourceRef.endsWith("02")||resourceRef.endsWith("03")||resourceRef.endsWith("04")) {
+					resourceRef = resourceRef.substring(0,resourceRef.length()-2);
+				}
+				
+				caption = "Ref:" + resourceRef+" "+resource.getShipName();
 			}else {
-				caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
+				
+				String resourceRef = resource.getResourceRef();
+				if(resourceRef.endsWith("02")||resourceRef.endsWith("03")||resourceRef.endsWith("04")) {
+					resourceRef = resourceRef.substring(0,resourceRef.length()-2);
+				}
+				
+				caption = "Ref:" + resourceRef+" "+resource.getShipName();
 			}
 		} else {
+			
+			String resourceRef = resource.getResourceRef();
+			if(resourceRef.endsWith("02")||resourceRef.endsWith("03")||resourceRef.endsWith("04")) {
+				resourceRef = resourceRef.substring(0,resourceRef.length()-2);
+			}
 			caption = "Ref:" + resource.getResourceRef()+" "+resource.getShipName();
 		}
 		return caption;

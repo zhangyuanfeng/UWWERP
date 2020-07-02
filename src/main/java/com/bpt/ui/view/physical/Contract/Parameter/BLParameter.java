@@ -180,9 +180,11 @@ public class BLParameter extends CustomComponent {
 						importCIQ.setDisportDeclaration(resourceComponent.getDisportDeclaration());
 						importCIQ.setPriceComponent(resourceComponent.getPriceComponent());
 						importCIQ.setValue(resourceComponent.getValue());
-						importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+						importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());
+						importCIQ.setEvent(resourceComponent.getEvent());
 						importCIQ.setCreateTime(new Date());
-						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), importCIQ.getPriceComponent(), importCIQ.getComponentValueStage());
+						ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+								(importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), importCIQ.getPriceComponent(), importCIQ.getEvent());
 						if(old== null){
 							resourceComponentService.save(importCIQ);
 						}else if(old.getValue() == null ) {
@@ -192,9 +194,10 @@ public class BLParameter extends CustomComponent {
 						
 						if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
 
-							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), wmt, importCIQ.getComponentValueStage());
-							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importCIQ.getContractresource(), dmt, importCIQ.getComponentValueStage());
-
+							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+									importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), wmt, importCIQ.getEvent());
+							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+									importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), dmt, importCIQ.getEvent());
 							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
 								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 								oldDMT.setValue(dmtValue);
@@ -209,8 +212,8 @@ public class BLParameter extends CustomComponent {
 						importLD.setValue(resourceComponent.getValue());
 						importLD.setComponentValueStage(resourceComponent.getComponentValueStage());	
 						importLD.setCreateTime(new Date());
-						ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), importLD.getPriceComponent(), importLD.getComponentValueStage());
-						if(old== null){
+						ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+								(importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), importLD.getPriceComponent(), importLD.getEvent());						if(old== null){
 							resourceComponentService.save(importLD);
 						}else if(old.getValue() == null ) {
 							old.setValue(resourceComponent.getValue());
@@ -219,9 +222,11 @@ public class BLParameter extends CustomComponent {
 						
 						if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
 
-							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), wmt, importLD.getComponentValueStage());
-							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(importLD.getContractresource(), dmt, importLD.getComponentValueStage());
-
+							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+									importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), wmt, importLD.getEvent());
+							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+									importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), dmt, importLD.getEvent());
+							
 							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
 								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 								oldDMT.setValue(dmtValue);
@@ -244,7 +249,9 @@ public class BLParameter extends CustomComponent {
 								valueStage = valueStage.replace(resourceComponent.getBl().getLoadingPort().getName(), templadingbill.getLoadingPort().getName());
 								exportLD.setComponentValueStage(valueStage);	
 								exportLD.setCreateTime(new Date());
-								ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), exportLD.getPriceComponent(), exportLD.getComponentValueStage());
+								ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+										(exportLD.getContractresource(),exportLD.getBl(),exportLD.getDisportDeclaration(), exportLD.getPriceComponent(), exportLD.getEvent());	
+								
 								if(old== null){
 									resourceComponentService.save(exportLD);
 								}else if(old.getValue() == null ) {
@@ -254,9 +261,11 @@ public class BLParameter extends CustomComponent {
 								
 								if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
 
-									ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), wmt, exportLD.getComponentValueStage());
-									ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportLD.getContractresource(), dmt, exportLD.getComponentValueStage());
-
+									ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+											exportLD.getContractresource(),exportLD.getBl(),exportLD.getDisportDeclaration(), wmt, exportLD.getEvent());
+									ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+											exportLD.getContractresource(),exportLD.getBl(),exportLD.getDisportDeclaration(), dmt, exportLD.getEvent());
+									
 									if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
 										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 										oldDMT.setValue(dmtValue);
@@ -275,9 +284,11 @@ public class BLParameter extends CustomComponent {
 							exportCIQ.setPriceComponent(resourceComponent.getPriceComponent());
 							exportCIQ.setValue(resourceComponent.getValue());
 							exportCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
+							exportCIQ.setEvent(resourceComponent.getEvent());
 							exportCIQ.setCreateTime(new Date());
-							ResourceComponent old = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), exportCIQ.getPriceComponent(), exportCIQ.getComponentValueStage());
-
+							ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+									(exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), exportCIQ.getPriceComponent(), exportCIQ.getEvent());	
+							
 							if(old== null){
 								resourceComponentService.save(exportCIQ);
 							}else if(old.getValue() == null ) {
@@ -287,9 +298,11 @@ public class BLParameter extends CustomComponent {
 							
 							if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
 
-								ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), wmt, exportCIQ.getComponentValueStage());
-								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndPriceComponentAndComponentName(exportCIQ.getContractresource(), dmt, exportCIQ.getComponentValueStage());
-
+								ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), wmt, exportCIQ.getEvent());
+								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), dmt, exportCIQ.getEvent());
+								
 								if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
 									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 									oldDMT.setValue(dmtValue);

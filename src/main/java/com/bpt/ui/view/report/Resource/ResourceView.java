@@ -395,6 +395,25 @@ public class ResourceView extends CustomComponent implements BaseView {
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 
+		pagedFilterTable.addGeneratedColumn("SCTRREF", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+
+				Item obj = (Item) source.getItem(itemId);
+				String resourceRef = (String) obj.getItemProperty("SCTRREF").getValue();
+				
+				if (resourceRef == null) {
+					return null;
+				}else {
+					if(resourceRef.endsWith("02")||resourceRef.endsWith("03")||resourceRef.endsWith("04")) {
+						resourceRef = resourceRef.substring(0,resourceRef.length()-2);
+					}
+				}
+				
+				return resourceRef;
+			}
+		});
+		
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		pagedFilterTable.addGeneratedColumn("VESSEL_NAME", new ColumnGenerator() {
 			@Override
