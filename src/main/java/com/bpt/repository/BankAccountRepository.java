@@ -25,6 +25,10 @@ public interface BankAccountRepository extends CrudRepository<BankAccount, Integ
 	public List<BankAccount> findByCompanyAndBank(Company company, Company bank);
 	
 	public List<BankAccount> findByCompanyAndBankAndAccountType(Company company, Company bank, Item accountType);
+	
+	public List<BankAccount> findByCompanyAndBankAndAccountCcyType(Company company, Company bank, Item accountCcyType);
+	
+	public List<BankAccount> findByCompanyAndBankAndAccountCcyTypeAndAccountType(Company company, Company bank, Item accountCcyType , Item accountType);
 
 	@Query("select o from BankAccount o where o.company =?1 and o.bank = ?2 and o.accountType = ?3 and o.accountCcyType = ?4")
 	public BankAccount findByCompanyAndBankAndAccountTypeAndAccountCcyType(Company company, Company bank, Item accountType,Item accountCcyType);

@@ -32,6 +32,14 @@ public class BankAccountService {
 		return bankAccountRepository.findByCompanyAndBankAndAccountType(company, bank, accountType);
 	}
 	
+	public List<BankAccount> findByCompanyAndBankAndAccountCcyType(Company company, Company bank, Item accountCcyType){
+		return bankAccountRepository.findByCompanyAndBankAndAccountCcyType(company, bank, accountCcyType);
+	}
+	
+	public List<BankAccount> findByCompanyAndBankAndAccountCcyTypeAndAccountType(Company company, Company bank, Item accountCcyType , Item accountType){
+		return bankAccountRepository.findByCompanyAndBankAndAccountCcyTypeAndAccountType(company, bank, accountCcyType, accountType);
+	}
+	
 	public BankAccount findByCompanyAndBankAndAccountTypeAndAccountCcyType(Company company, Company bank, Item accountType,Item accountCcyType) {
 		return bankAccountRepository.findByCompanyAndBankAndAccountTypeAndAccountCcyType(company, bank, accountType, accountCcyType);
 	}

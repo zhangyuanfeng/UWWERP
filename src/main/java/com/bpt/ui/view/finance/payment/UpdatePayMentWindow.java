@@ -936,11 +936,11 @@ public class UpdatePayMentWindow extends Window {
 
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
-			accountValueList = bankAccountService.findByCompanyAndBank(intLE,(Company) BankBox.getValue());
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency());
 		}else if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()){
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(intLE,(Company) BankBox.getValue(),ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem());
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency(),ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem());
 		}else{
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountType(intLE,(Company) BankBox.getValue(),atItem);
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency(),atItem);
 		}
 		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 		accountValueContainer.addAll(accountValueList);

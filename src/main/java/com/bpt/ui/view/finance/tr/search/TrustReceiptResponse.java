@@ -13,6 +13,9 @@ public class TrustReceiptResponse {
 
 	// 资源号
 	private String resourceRef;
+	
+	// profitCenter
+	private String profitCenter;
 
 	// 状态
 	private String statusName;
@@ -166,6 +169,14 @@ public class TrustReceiptResponse {
 
 	public void setSettleDate(Date settleDate) {
 		this.settleDate = settleDate;
+	}
+
+	public String getProfitCenter() {
+		return profitCenter;
+	}
+
+	public void setProfitCenter(String profitCenter) {
+		this.profitCenter = profitCenter;
 	}
 
 	

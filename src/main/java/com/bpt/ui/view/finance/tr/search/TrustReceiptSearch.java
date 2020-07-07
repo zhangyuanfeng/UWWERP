@@ -24,6 +24,7 @@ import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.finance.tr.TRDecorator;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
+import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
@@ -122,13 +123,16 @@ public class TrustReceiptSearch extends CustomComponent {
 		table = context.getBean(ErpPagedFilterTable.class, tableCode);
 		table.setSizeFull();
 		
-		table.setFilterDecorator(new TRDecorator());
+		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
+		contractFilterGenerator.setSelectFilterColumns("profitCenter");
+		table.setFilterGenerator(contractFilterGenerator);
 		
 		container = new BeanItemContainer<>(TrustReceiptResponse.class);
 		table.setContainerDataSource(container);
 
 		// 控制标题
 		table.setColumnHeader("jobNo", StringConstants.Job_No);
+		table.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
 		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
@@ -331,10 +335,10 @@ public class TrustReceiptSearch extends CustomComponent {
 		});
 
 		if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_SETTLED) == 0) {
-			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
+			table.setVisibleColumns("jobNo","profitCenter", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
 					"currency", "usageDate", "settleDate", "settledAction");
 		} else if (trustReceiptRequest.getStatus().getId().compareTo(ItemConstants.ITEM_TR_STATUS_ACTIVE) == 0) {
-			table.setVisibleColumns("jobNo", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
+			table.setVisibleColumns("jobNo","profitCenter", "lcRef", "resourceRef", "invRef","statusName", "account", "bankName", "amount",
 					"settledAmt", "remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt", "activeAction");
 		}
 
