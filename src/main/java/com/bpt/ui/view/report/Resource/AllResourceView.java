@@ -392,7 +392,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","CCS","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","ciq_ccs","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
 
-		pagedFilterTable.addGeneratedColumn("SCTRREF", new ColumnGenerator() {
+		filterTable.addGeneratedColumn("SCTRREF", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 

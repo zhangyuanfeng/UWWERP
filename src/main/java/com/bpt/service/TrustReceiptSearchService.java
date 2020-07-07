@@ -21,15 +21,16 @@ public class TrustReceiptSearchService {
 	public List<TrustReceiptResponse> findTRBySql(TrustReceiptRequest request) {
 		RowMapper<TrustReceiptResponse> rowMappernew = new BeanPropertyRowMapper<TrustReceiptResponse>(
 				TrustReceiptResponse.class);
-		String sql = " SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef, " +
+		String sql = " SELECT tr.id AS jobNo,lc.lc_reference AS lcRef,rr.resource_ref AS resourceRef, rr.team_name AS profitCenter, " +
 				"st.`name` AS statusName,ba.account_no AS account,cp.company_code AS bankName, "+
 				"tr.amount AS amount,cyit.`name` AS currency,tr.usage_date AS usageDate, "+
 				"tr.expire_date AS expireDate,tr.settled_amt AS settledAmt, tr.settle_date AS settleDate FROM trust_receipt tr "+
 				" LEFT JOIN letterofcredit lc ON tr.lc_id = lc.id "+
-				" LEFT JOIN (select cid.invoice_id,GROUP_CONCAT(cr.resource_ref SEPARATOR '/') AS resource_ref FROM "+
+				" LEFT JOIN (select cid.invoice_id,ct.team_name,GROUP_CONCAT(cr.resource_ref SEPARATOR '/') AS resource_ref FROM "+
 				 "contract_invoice_detail cid "+
 				 "LEFT JOIN contract_cost cct ON cid.cost_id = cct.id "+
 				 "LEFT JOIN contractresource cr ON cct.contractresource_id = cr.id "+
+				 "LEFT JOIN contract c ON c.id = cr.contract_id LEFT JOIN company_team ct ON ct.id = c.profit_center_id  "+
 				 "GROUP BY cid.invoice_id) AS rr ON tr.contract_invoice_id = rr.invoice_id "+
 				"	LEFT JOIN item st ON tr.tr_status = st.id "+
 				 "LEFT JOIN bank_account ba ON tr.account_id = ba.id LEFT JOIN company cp ON ba.bank = cp.id "+
