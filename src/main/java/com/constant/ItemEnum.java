@@ -251,7 +251,11 @@ public class ItemEnum {
 
 	// Currency Type
 	public Content CURRENCY_USD = new Content("USD", "Currency Type");
-
+	public Content CURRENCY_SGD = new Content("SGD", "Currency Type");
+	public Content CURRENCY_RMB = new Content("CNY", "Currency Type");
+	
+	
+	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell", "Contract Role");
 	public Content CONTRACT_ROLE_BUYER = new Content("Buy", "Contract Role");
@@ -300,6 +304,9 @@ public class ItemEnum {
 	// Currency Type
 	public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
 	public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
+	public Content CURRENCY_TYPE_SGD = new Content("SGD", "Currency Type");
+	public Content CURRENCY_TYPE_EUR = new Content("EUR", "Currency Type");
+	
 	// Incorterm Type
 	public Content INCORTERM_TYPE_CFR = new Content("CFR", "Incorterm Type");
 	public Content INCORTERM_TYPE_FOB = new Content("FOB", "Incorterm Type");
@@ -308,6 +315,10 @@ public class ItemEnum {
 	// bank account type
 	public Content ACCOUNT_TYPE_TR = new Content("TR Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_CURRENT = new Content("Current Account", "Bank Account Type");
+	public Content ACCOUNT_TYPE_USD = new Content("USD Account", "Bank Account Type");
+	public Content ACCOUNT_TYPE_SGD = new Content("SGD Account", "Bank Account Type");
+	public Content ACCOUNT_TYPE_EUR = new Content("EUR Account", "Bank Account Type");
+	
 	//TR STATUS
 	public Content TR_STATUS_ACTIVE = new Content("Active", "TR Status");
 	public Content TR_STATUS_SETTLED = new Content("Settled", "TR Status");

@@ -933,14 +933,24 @@ public class UpdatePayMentWindow extends Window {
 		}
 
 		List<BankAccount> accountValueList = new ArrayList<BankAccount>();
+		
+		Item accountCcy = new Item();
+		
+		if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_USD.getId()) {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_USD.getItem();
+		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_EUR.getId()) {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_EUR.getItem();
+		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_SGD.getId()) {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_SGD.getItem();
+		}
 
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency());
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyType(intLE,(Company) BankBox.getValue(),accountCcy);
 		}else if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()){
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency(),ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem());
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),accountCcy,ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem());
 		}else{
-			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),contractPayment.getCurrency(),atItem);
+			accountValueList = bankAccountService.findByCompanyAndBankAndAccountCcyTypeAndAccountType(intLE,(Company) BankBox.getValue(),accountCcy,atItem);
 		}
 		accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 		accountValueContainer.addAll(accountValueList);
