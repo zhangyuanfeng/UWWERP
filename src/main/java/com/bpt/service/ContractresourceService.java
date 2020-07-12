@@ -1069,8 +1069,8 @@ public class ContractresourceService {
 					              break;
 					     }
 			        }
-		        	
-		        	if(flag) {
+			               	
+		        	if(flag||(resource.getFeSettlement()!=null&&resource.getFeSettlement().getId().intValue()==ItemEnum.getInstance().FE_SETTLEMENT_TYPE_LP.getId())) {
 			        	for(Ladingbill bl:blList) {
 			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
 			        		 if (resultlist.size() >= 3){

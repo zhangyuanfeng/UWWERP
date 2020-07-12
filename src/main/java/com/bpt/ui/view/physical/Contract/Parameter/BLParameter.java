@@ -213,7 +213,8 @@ public class BLParameter extends CustomComponent {
 						importLD.setComponentValueStage(resourceComponent.getComponentValueStage());	
 						importLD.setCreateTime(new Date());
 						ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
-								(importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), importLD.getPriceComponent(), importLD.getEvent());						if(old== null){
+								(importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), importLD.getPriceComponent(), importLD.getEvent());						
+						if(old== null){
 							resourceComponentService.save(importLD);
 						}else if(old.getValue() == null ) {
 							old.setValue(resourceComponent.getValue());
