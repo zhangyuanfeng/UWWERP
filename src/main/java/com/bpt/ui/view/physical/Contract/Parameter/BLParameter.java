@@ -183,25 +183,37 @@ public class BLParameter extends CustomComponent {
 						importCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());
 						importCIQ.setEvent(resourceComponent.getEvent());
 						importCIQ.setCreateTime(new Date());
-						ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
-								(importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), importCIQ.getPriceComponent(), importCIQ.getEvent());
-						if(old== null){
-							resourceComponentService.save(importCIQ);
-						}else if(old.getValue() == null ) {
-							old.setValue(resourceComponent.getValue());
-							resourceComponentService.save(old);
-						}
 						
-						if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
-
-							ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-									importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), wmt, importCIQ.getEvent());
-							ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-									importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), dmt, importCIQ.getEvent());
-							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
-								oldDMT.setValue(dmtValue);
-								resourceComponentService.save(oldDMT);
+						if(resourceComponent.getComponentValueStage().contains("Disport")){
+							ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+									(importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), importCIQ.getPriceComponent(), importCIQ.getEvent());
+							if(old== null){
+								resourceComponentService.save(importCIQ);
+							}else if(old.getValue() == null ) {
+								old.setValue(resourceComponent.getValue());
+								resourceComponentService.save(old);
+							}
+							
+							if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+	
+								ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), wmt, importCIQ.getEvent());
+								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+										importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), dmt, importCIQ.getEvent());
+								if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+									oldDMT.setValue(dmtValue);
+									resourceComponentService.save(oldDMT);
+								}
+							}
+						}else {
+							ResourceComponent old = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(importCIQ.getContractresource(), importCIQ.getComponentValueStage(), importCIQ.getPriceComponent());
+							
+							if(old== null){
+								resourceComponentService.save(importCIQ);
+							}else if(old.getValue() == null ) {
+								old.setValue(resourceComponent.getValue());
+								resourceComponentService.save(old);
 							}
 						}
 					}else if(resourceComponent.getComponentValueStage().contains("Load")) {
@@ -286,27 +298,39 @@ public class BLParameter extends CustomComponent {
 							exportCIQ.setComponentValueStage(resourceComponent.getComponentValueStage());	
 							exportCIQ.setEvent(resourceComponent.getEvent());
 							exportCIQ.setCreateTime(new Date());
-							ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
-									(exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), exportCIQ.getPriceComponent(), exportCIQ.getEvent());	
 							
-							if(old== null){
-								resourceComponentService.save(exportCIQ);
-							}else if(old.getValue() == null ) {
-								old.setValue(resourceComponent.getValue());
-								resourceComponentService.save(old);
-							}
-							
-							if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
-
-								ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-										exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), wmt, exportCIQ.getEvent());
-								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
-										exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), dmt, exportCIQ.getEvent());
+							if(resourceComponent.getComponentValueStage().contains("Disport")){
+								ResourceComponent old = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+										(exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), exportCIQ.getPriceComponent(), exportCIQ.getEvent());	
 								
-								if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
-									oldDMT.setValue(dmtValue);
-									resourceComponentService.save(oldDMT);
+								if(old== null){
+									resourceComponentService.save(exportCIQ);
+								}else if(old.getValue() == null ) {
+									old.setValue(resourceComponent.getValue());
+									resourceComponentService.save(old);
+								}
+								
+								if(resourceComponent.getPriceComponent().getId().intValue() == ItemConstants.PRICE_INDEX_Moisture) {
+	
+									ResourceComponent oldWMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+											exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), wmt, exportCIQ.getEvent());
+									ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+											exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), dmt, exportCIQ.getEvent());
+									
+									if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
+										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+										oldDMT.setValue(dmtValue);
+										resourceComponentService.save(oldDMT);
+									}
+								}
+							}else {
+								ResourceComponent old = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(exportCIQ.getContractresource(), exportCIQ.getComponentValueStage(), exportCIQ.getPriceComponent());
+								
+								if(old== null){
+									resourceComponentService.save(exportCIQ);
+								}else if(old.getValue() == null ) {
+									old.setValue(resourceComponent.getValue());
+									resourceComponentService.save(old);
 								}
 							}
 						}
