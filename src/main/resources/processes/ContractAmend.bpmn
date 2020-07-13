@@ -62,28 +62,10 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow31" sourceRef="Approve5" targetRef="Approve1">
+    <sequenceFlow id="flow31" name="Approve" sourceRef="Approve5" targetRef="endevent1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow32" name="Reject" sourceRef="Approve5" targetRef="Rejected">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
-    </sequenceFlow>
-    <userTask id="Approve1" name="Risk Mgr Approve">
-      <extensionElements>
-        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="department">
-            <activiti:string><![CDATA[Risk Department]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="role">
-            <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
-      </extensionElements>
-    </userTask>
-    <sequenceFlow id="flow33" name="Approve" sourceRef="Approve1" targetRef="endevent1">
-      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
-    </sequenceFlow>
-    <sequenceFlow id="flow34" name="Reject" sourceRef="Approve1" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
   </process>
@@ -93,7 +75,7 @@
         <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="0.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent1" id="BPMNShape_endevent1">
-        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="280.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="155.0" y="200.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="271.0" y="86.0"></omgdc:Bounds>
@@ -103,9 +85,6 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve5" id="BPMNShape_Approve5">
         <omgdc:Bounds height="55.0" width="105.0" x="120.0" y="86.0"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
-        <omgdc:Bounds height="55.0" width="105.0" x="120.0" y="180.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge bpmnElement="flow21" id="BPMNEdge_flow21">
         <omgdi:waypoint x="172.0" y="35.0"></omgdi:waypoint>
@@ -138,7 +117,10 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow31" id="BPMNEdge_flow31">
         <omgdi:waypoint x="172.0" y="141.0"></omgdi:waypoint>
-        <omgdi:waypoint x="172.0" y="180.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="200.0"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds height="14.0" width="100.0" x="172.0" y="153.0"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow32" id="BPMNEdge_flow32">
         <omgdi:waypoint x="172.0" y="141.0"></omgdi:waypoint>
@@ -146,21 +128,6 @@
         <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="191.0" y="167.0"></omgdc:Bounds>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow33" id="BPMNEdge_flow33">
-        <omgdi:waypoint x="172.0" y="235.0"></omgdi:waypoint>
-        <omgdi:waypoint x="172.0" y="280.0"></omgdi:waypoint>
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="177.0" y="249.0"></omgdc:Bounds>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="flow34" id="BPMNEdge_flow34">
-        <omgdi:waypoint x="225.0" y="207.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="207.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="141.0"></omgdi:waypoint>
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="249.0" y="210.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

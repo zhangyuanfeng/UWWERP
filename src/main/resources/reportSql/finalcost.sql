@@ -22,10 +22,9 @@ END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
- case when  pa.`status` is null and final.`status` is null AND crf.pricecenter_mtd > 30 then ROUND(((crf.pricecenter_mtd-crf.pricecenter_pro)/crf.pricecenter_pro)*crf.pro_price*(contractall.role_id*2-3),2) else
- case when  pa.`status` is null and final.`status` is null then ROUND((crf.final_price-crf.pro_price)*(contractall.role_id*2-3),2) else
- case when pa.`status` is null then null else
- ROUND(IFNULL(pa.amount,0) - IFNULL(pa.paymentAmount,0),2) end END end AS 'pa_Inv',
+ROUND(case when final.`status` is not null then IFNULL(pa.amount,0) else 
+((case when crf.pricecenter_mtd > 15 then crf.pricecenter_mtd else crf.final_unit_price end) * (crf.pro_price/crf.pricecenter_pro) -
+(case when pro.amount > 20000 then pro.amount else crf.pro_price end )) *(contractall.role_id*2-3) END - IFNULL(pa.paymentAmount,0),2)  AS 'pa_Inv',
  case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 30 then 'MTD' else 
  case when  pa.`status` is null and final.`status` is null then 'Est MTD' else 
  pa.`status` end END AS 'pa_Inv_Status',
@@ -60,6 +59,45 @@ LEFT JOIN (
 	LEFT JOIN company c ON c.id = contract.counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractresource.contract_id = contractall.id
+LEFT JOIN (
+	SELECT
+		pro.contractresource_id,pro.amount
+	FROM
+		(
+			SELECT
+				cid.contractresource_id, SUM(ci.amount) AS amount
+			FROM
+				(
+					SELECT
+						DISTINCT ci.id,cc.contractresource_id
+					FROM
+						contract_invoice_detail
+					LEFT JOIN contract_invoice ci ON ci.id = contract_invoice_detail.invoice_id
+					LEFT JOIN contract_cost cc ON cc.id = contract_invoice_detail.cost_id
+				) cid
+			LEFT JOIN (
+				SELECT
+					contract_invoice.invoice_status_id,
+					contract_invoice.id,
+					contract_invoice.update_time,
+					contract_invoice.invoice_type_id,
+					contract_invoice.amount,
+					ti.description AS 'tid',
+					company.company_code AS 'Invoice_Party'
+				FROM
+					contract_invoice
+				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
+				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+			) ci ON ci.id = cid.id
+			WHERE
+				ci.invoice_type_id IN (140,141,674) 
+			AND ci.invoice_status_id IN (63, 64, 152, 153)
+			GROUP BY
+				cid.contractresource_id
+		) pro
+	GROUP BY
+		pro.contractresource_id
+) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pa2.contractresource_id,

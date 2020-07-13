@@ -254,7 +254,9 @@ public class ItemEnum {
 	public Content CURRENCY_SGD = new Content("SGD", "Currency Type");
 	public Content CURRENCY_RMB = new Content("CNY", "Currency Type");
 	
-	
+	//Fe Settlement Type
+	public Content FE_SETTLEMENT_TYPE_LP = new Content("LP","Fe Settlement");
+	public Content FE_SETTLEMENT_TYPE_LPCIQ = new Content("LP VS CIQ","Fe Settlement");
 	
 	// Contract Role
 	public Content CONTRACT_ROLE_SELLER = new Content("Sell", "Contract Role");
