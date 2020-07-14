@@ -116,6 +116,13 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
+	
+	
+	@Transient
+	private String invoiceTypeValue;
+	
+	@Transient
+	private String counterPartyValue;
 
 	public Integer getDatabaseId() {
 		return databaseId;
@@ -319,6 +326,24 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+	
+	
+
+	public String getInvoiceTypeValue() {
+		return invoiceTypeValue;
+	}
+
+	public void setInvoiceTypeValue(String invoiceTypeValue) {
+		this.invoiceTypeValue = invoiceTypeValue;
+	}
+
+	public String getCounterPartyValue() {
+		return counterPartyValue;
+	}
+
+	public void setCounterPartyValue(String counterPartyValue) {
+		this.counterPartyValue = counterPartyValue;
 	}
 
 	@Override
