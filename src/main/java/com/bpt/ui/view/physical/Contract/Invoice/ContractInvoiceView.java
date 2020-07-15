@@ -168,8 +168,8 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
-		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
-		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceTypeValue", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterPartyValue", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("percentage", StringConstants.Percentage);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
@@ -183,14 +183,14 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 
-		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
+		table.addGeneratedColumn("invoiceTypeValue", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				if (elementData.getInvoiceType() != null) {
-					return new Label(elementData.getInvoiceType().getName());
+					return elementData.getInvoiceType().getName();
 				} else {
-					return new Label();
+					return "";
 				}
 
 			}
@@ -234,14 +234,14 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
+		table.addGeneratedColumn("counterPartyValue", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				if (elementData.getCounterpartyId() != null) {
-					return new Label(elementData.getCounterpartyId().getCompanyName());
+					return elementData.getCounterpartyId().getCompanyName();
 				} else {
-					return new Label();
+					return "";
 				}
 
 			}
@@ -451,7 +451,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+		table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
 				"currency", "status", "paymentMode", "PaymentStatus", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
@@ -571,10 +571,10 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		container.addAll(sortInvoice(contractInvoiceService.findByContract(contract)));
 
 		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
-			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
 					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
 		} else {
-			table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "paymentRole", "percentage", "amount",
+			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "paymentRole", "percentage", "amount",
 					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "detail", "Action");
 		}
 

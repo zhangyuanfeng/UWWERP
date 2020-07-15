@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -22,9 +23,11 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LongTermContract;
+import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyDepartmentService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -32,12 +35,14 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.SystemEmailService;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemEnum;
 
 /**
  * 指定组任务办理人
@@ -78,6 +83,12 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 	@Autowired
 	public ContractService contractService;
+	
+	@Autowired
+	public CommodityService commodityService;
+	
+	@Autowired
+	public ContractresourceService contractresourceService;
 
 	@Autowired
 	public LongTermContractService longTermContractService;
@@ -106,7 +117,9 @@ public class GetCandidateListinerImpl implements TaskListener {
 
 		CompanyTeam departmentValue = new CompanyTeam();
 
-		String approveDetail = "";
+		String approveDetail = ""; 
+		
+		String commodityGroup = "";
 
 		if (costType.equals("LongTermContract")) {
 
@@ -123,6 +136,17 @@ public class GetCandidateListinerImpl implements TaskListener {
 			if (contract != null) {
 				departmentValue = contract.getProfitCenter();
 				approveDetail = contract.getContractId();
+				
+				List<Contractresource> comList = contractresourceService.findByContract(contract);
+				
+				for(Contractresource com:comList) {
+					Commodity comdoity = commodityService.findById(com.getCommodityId());
+					if(comdoity!=null&&(comdoity.getGroup().getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId())) {
+						commodityGroup = "生铁方坯镍矿";
+					}else if(comdoity!=null&&(comdoity.getDescription().contains("生铁")||comdoity.getDescription().contains("方坯")||comdoity.getDescription().contains("HBI"))) {
+						commodityGroup = "生铁方坯镍矿";
+					}
+				}
 			}
 		} 
 
@@ -189,8 +213,14 @@ public class GetCandidateListinerImpl implements TaskListener {
 				CompanyTeam assignTeam = companyTeamService.findByTeamNameAndDepartmentName(
 						team.getValue(delegateTask).toString(), department.getValue(delegateTask).toString());
 				if (assignTeam != null) {
-					candidateGroup = assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString();
-					delegateTask.addCandidateGroup(candidateGroup);
+					if(department.getValue(delegateTask).toString().equalsIgnoreCase("Middle Office")&&
+							assignTeam.getName().equalsIgnoreCase("MO Contract Team")&&commodityGroup.equalsIgnoreCase("生铁方坯镍矿")) {
+						candidateGroup = "1010606" + role.getValue(delegateTask).toString();
+						delegateTask.addCandidateGroup(candidateGroup);
+					}else{
+						candidateGroup = assignTeam.getCostCenterCode() + role.getValue(delegateTask).toString();
+						delegateTask.addCandidateGroup(candidateGroup);
+					}
 				} else {
 					CompanyTeam assignTeam2 = companyTeamService.findByTeamName(team.getValue(delegateTask).toString());
 					if (assignTeam2 != null
