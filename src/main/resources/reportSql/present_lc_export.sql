@@ -1,4 +1,4 @@
-select lc.lc_reference 'LC_NO',scc.company_name 'CUSTOMER',bcr.resource_ref 'RESOURCE',lc.lc_date 'LC_DATE',bcc.company_name 'IMPORT_BANK',
+select DISTINCT lc.lc_reference 'LC_NO',scc.company_name 'CUSTOMER',bcr.resource_ref 'RESOURCE',lc.lc_date 'LC_DATE',bcc.company_name 'IMPORT_BANK',
 CASE WHEN lc.presentation_stage = 'Est submit to bank at' OR lc.presentation_stage = 'Submitted at' OR lc.presentation_stage = 'Clean at' THEN
 Concat(lc.presentation_stage," ",date_format(lc.presentation_date,'%y%m%d'))
 ELSE lc.presentation_stage END 'PRESENTATION',lc.dhl_no 'DHL',lc.presentation_comment 'OTHER', cef.userid 'PRESENTER' 
