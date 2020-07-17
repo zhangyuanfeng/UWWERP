@@ -9,10 +9,14 @@ import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.RMBTradeInfo;
+import com.bpt.entity.TradeRecord;
 import com.bpt.service.RMBTradeInfoService;
+import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.ui.view.excel.tradeRecord.AddTradeRecordCNWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.ContractView;
@@ -35,7 +39,9 @@ import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
+import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.VerticalLayout;
+import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -111,9 +117,45 @@ public class TradeInfoDailyReport extends ExtendedBaseView{
 		filterTable.setColumnHeader("qty", "交易量");
 		filterTable.setColumnHeader("water", "水");
 		filterTable.setColumnHeader("profit", "利润");
+		filterTable.setColumnHeader("action", "Action");
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TradeInfoResponse elementData = (TradeInfoResponse) itemId;
+				HorizontalLayout horLayout = new HorizontalLayout();
+				Integer id =  elementData.getId();
+				
+				RMBTradeInfo tradeInfo = tradeInfoService.findById(id);
+				
+				Button editBtn = new Button(StringConstants.EDIT);
+				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);
+				
+				editBtn.addClickListener(e -> {
+					TradeInfoEditWindows window = context.getBean(TradeInfoEditWindows.class);
+					window.initData(tradeInfo);
+					UI.getCurrent().addWindow(window);
+					
+					window.addCloseListener(e1->{
+						refresh();
+					});
+				});
+				
+				ConfirmButton cancelBtn = new ConfirmButton(StringConstants.DELETE,
+						StringConstants.DELETE);
+				cancelBtn.addStyleName("link");
+				horLayout.addComponent(cancelBtn);
+				cancelBtn.addClickListener(e -> {
+					tradeInfoService.delete(tradeInfo);
+					refresh();
+				});
+				return horLayout;
+			}
+		});
 		
 		filterTable.setVisibleColumns("profitCenter", "resourceRef", "commodityName", "tradeDate", "buyer",
-				"port", "rmbPrice", "rate", "usdPrice", "importPrice", "qty", "water", "profit");
+				"port", "rmbPrice", "rate", "usdPrice", "importPrice", "qty", "water", "profit","action");
 		
 		return filterTable;
 	}

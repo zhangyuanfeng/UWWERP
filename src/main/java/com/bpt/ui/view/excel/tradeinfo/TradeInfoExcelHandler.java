@@ -281,6 +281,11 @@ public class TradeInfoExcelHandler {
 		switch (excelColumn.get("name")) {
 		case "resource":
 			value = criteria.trim();
+			
+			if(value!=null&&value.startsWith("NG")) {
+				value = value.substring(2,value.length());
+			}
+
 			Contractresource resource = contractresourceService.findByResourceRef(value);
 			if(resource!=null) {
 				List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
@@ -332,7 +337,7 @@ public class TradeInfoExcelHandler {
 				marketElement.setBuyer(info[0]);
 				marketElement.setPort(info[1]);
 				marketElement.setPrice(new BigDecimal(number[0]));
-				marketElement.setQty(new BigDecimal(number[2]).multiply(new BigDecimal("10000")));
+				marketElement.setQty(new BigDecimal(number[number.length-1]).multiply(new BigDecimal("10000")));
 			}else {
 				marketElement.setComment(value + " cannot convert");
 			}

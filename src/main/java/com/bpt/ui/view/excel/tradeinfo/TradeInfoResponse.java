@@ -5,6 +5,8 @@ import java.util.Date;
 
 public class TradeInfoResponse {
 
+	private Integer id;
+	
 	private String profitCenter;
 	
 	private String resourceRef;
@@ -30,6 +32,16 @@ public class TradeInfoResponse {
 	private BigDecimal water;
 	
 	private BigDecimal profit;
+	
+	
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
 
 	public String getProfitCenter() {
 		return profitCenter;

@@ -42,6 +42,10 @@ public class RMBTradeInfoService {
 		rmbTradeInfoRepository.save(tmpList);
 	}
 	
+	public void delete(RMBTradeInfo rmbTradeInfo) {
+		rmbTradeInfoRepository.delete(rmbTradeInfo);
+	}
+	
 	public List<RMBTradeInfo> findAll() {
 		return rmbTradeInfoRepository.findAll();
 	}
@@ -53,7 +57,7 @@ public class RMBTradeInfoService {
 	public List<TradeInfoResponse> queryTradeInfo() {
 		RowMapper<TradeInfoResponse> rm = new BeanPropertyRowMapper<TradeInfoResponse>(TradeInfoResponse.class);
 		
-		String sql = "select ct.team_name profitCenter,ccr.resource_ref resourceRef, " + 
+		String sql = "select rti.id, ct.team_name profitCenter,ccr.resource_ref resourceRef, " + 
 				"rti.buyer,rti.`port`,rti.trade_date tradeDate, commodity.cn_name commodityName, " + 
 				"rti.price rmbPrice,rmb_usd.middle_rate rate ,ROUND(((rti.price-30)/1.13)*100/rmb_usd.middle_rate,4) usd_price, " + 
 				"crf.final_unit_price importPrice ,rti.qty, IFNULL(lq.value,dx.`value`) water," + 
