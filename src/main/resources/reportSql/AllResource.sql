@@ -19,7 +19,7 @@ WHEN bls.issue_date IS NOT NULL THEN
 ELSE
 	contractresource.quantity
 END AS 'IMPORT_QTY',
- shipcse.ship_name AS 'VESSEL_NAME',
+ contractresource.ship AS 'VESSEL_NAME',
  shipcse.IS_OLDENDORFF_SHIP,
  shipcse.dwt AS 'DWT',
  bls.issue_date AS 'ISSUE_DATE',

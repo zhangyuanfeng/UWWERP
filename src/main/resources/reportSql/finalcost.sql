@@ -22,7 +22,7 @@ END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
-ROUND(case when final.`status` is not null then IFNULL(pa.amount,0) else 
+ROUND(case when pa.`status` is not null then IFNULL(pa.amount,0) else 
 ((case when crf.pricecenter_mtd > 15 then crf.pricecenter_mtd else crf.final_unit_price end) * (crf.pro_price/crf.pricecenter_pro) -
 (case when pro.amount > 20000 then pro.amount else crf.pro_price end )) *(contractall.role_id*2-3) END - IFNULL(pa.paymentAmount,0),2)  AS 'pa_Inv',
  case when  pa.`status` is null and final.`status` is null and crf.pricecenter_mtd > 30 then 'MTD' else 

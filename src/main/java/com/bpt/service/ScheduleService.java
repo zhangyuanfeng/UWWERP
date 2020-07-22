@@ -352,13 +352,17 @@ public class ScheduleService {
 
 	//合同状态更新- 从Contract_Confirmed,Contract_Signed 到 Delivered
 	// 合同状态更新- 从Delivered 到 Close
-	@Scheduled(cron = "0 0 6,12 * * ?")
+	@Scheduled(cron = "0 0 6 * * ?")
 	public void closeContractSchedule() {
+		logger.info("StatusUpdate...start");
+		
 		contractService.signedContract();
 		
 		contractService.deliverdContract();
 		
 		contractService.closeContract();
+		
+		logger.info("StatusUpdate...End");
 	}
 	
 	//更新PRICE QP
