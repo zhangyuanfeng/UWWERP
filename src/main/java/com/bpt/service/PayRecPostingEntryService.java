@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -356,7 +357,7 @@ public class PayRecPostingEntryService {
 				data.setVessel(vessel);
 				data.setInvType(invType);
 				
-				if(data.getResourceNo()==null && c !=null) {
+				if(StringUtils.isEmpty(data.getResourceNo())&& c !=null) {
 					if(c!=null && c.getComments()!=null && c.getComments().startsWith("BR")) {
 						data.setResourceNo(c.getComments());
 					}

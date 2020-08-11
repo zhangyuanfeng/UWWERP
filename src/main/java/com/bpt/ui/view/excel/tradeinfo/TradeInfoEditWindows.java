@@ -209,7 +209,7 @@ public class TradeInfoEditWindows extends Window {
 	public void initData(RMBTradeInfo tradeInfo) {
 		this.tradeInfo = tradeInfo;
 		
-		resouceRef.setValue(tradeInfo.getResource().getCounterpartyResource().getResourceRef());
+		resouceRef.setValue(tradeInfo.getResource().getResourceRef());
 		
 		tradeDate.setValue(tradeInfo.getTradeDate());
 		

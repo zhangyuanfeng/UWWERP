@@ -422,6 +422,12 @@ public class ContractresourceService {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		
+		List<ContractStatus> exactiveStatusList = new ArrayList<>();
+		exactiveStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
+		exactiveStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		exactiveStatusList.add(contractStatusRepository.findByName("Contract Closed"));
+		
 		List<Contractresource> resultList = new Vector();
 		List<Contractresource> resoucreList = contractresourceRepository.findActiveCounterPartyResource(Role, commodity.getId(),
 				activeStatusList);
@@ -431,8 +437,9 @@ public class ContractresourceService {
 				importBLQty = resourceItem.getQuantity();
 			}
 
+
 			List<Contractresource> exportresoucreList = contractresourceRepository
-					.findByCounterpartyActiveResourceId(resourceItem.getId(), activeStatusList);
+					.findByCounterpartyActiveResourceId(resourceItem.getId(), exactiveStatusList);
 
 			BigDecimal exportTotalQty = new BigDecimal("0");
 			for (Contractresource exportItem : exportresoucreList) {

@@ -288,20 +288,7 @@ public class TradeInfoExcelHandler {
 
 			Contractresource resource = contractresourceService.findByResourceRef(value);
 			if(resource!=null) {
-				List<Contractresource> resourceList = contractresourceService.findByCounterpartyResource(resource);
-				
-				for(Contractresource exportresource:resourceList) {
-					if(exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RGL")||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("RYL")
-							||exportresource.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("XINSTEEL")
-							) {
-						marketElement.setResource(exportresource);
-						break;
-					}
-				}
-				
-				if(marketElement.getResource()==null) {
-					marketElement.setComment(value + " not found.");
-				}
+				marketElement.setResource(resource);
 			}else {
 				marketElement.setResource(null);
 				marketElement.setComment(value + " not found.");

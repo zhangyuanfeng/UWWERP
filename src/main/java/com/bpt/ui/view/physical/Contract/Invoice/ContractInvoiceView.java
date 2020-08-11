@@ -574,7 +574,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
 					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
 		} else {
-			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "paymentRole", "percentage", "amount",
+			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
 					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "detail", "Action");
 		}
 

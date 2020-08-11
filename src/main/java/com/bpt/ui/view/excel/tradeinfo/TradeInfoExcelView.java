@@ -6,6 +6,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
+
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -118,19 +120,33 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 				NotificationUtil.error("列表为空,数据导入失败！");
 			} else {
 				try {
+					List<RMBTradeInfo> savaDate = new Vector();
 					
 					for(RMBTradeInfo tradeInfo:marketElementList) {
 						if(tradeInfo.getResource()!=null) {
-							tradeInfo.setUpdateDate(new Date());
-							tradeInfo.setCreateDate(new Date());
-							tradeInfo.setCreateBy(getCurrentUser());
-							tradeInfo.setUpdateBy(getCurrentUser());
-						}else {
-							marketElementList.remove(tradeInfo);
+							
+							RMBTradeInfo oldTradeInfo = tradeInfoService.findByResourceAndTradeDateAndBuyerAndPortAndPrice(tradeInfo.getResource(), tradeInfo.getTradeDate(), tradeInfo.getBuyer(), tradeInfo.getPort(), tradeInfo.getPrice());
+							
+							if(oldTradeInfo!=null) {
+								oldTradeInfo.setUpdateDate(new Date());
+								oldTradeInfo.setQty(tradeInfo.getQty());
+								oldTradeInfo.setComment(tradeInfo.getComment());
+								oldTradeInfo.setUpdateBy(getCurrentUser());
+								
+								savaDate.add(oldTradeInfo);
+							}else {
+								tradeInfo.setUpdateDate(new Date());
+								tradeInfo.setCreateDate(new Date());
+								tradeInfo.setCreateBy(getCurrentUser());
+								tradeInfo.setUpdateBy(getCurrentUser());
+								
+								savaDate.add(tradeInfo);
+							}
 						}
 					}
+					
 					// 保存列表中的数据到临时表
-					tradeInfoService.save(marketElementList);
+					tradeInfoService.save(savaDate);
 					
 					marketElementList.clear();
 					container.removeAllItems();
@@ -167,7 +183,7 @@ public class TradeInfoExcelView extends ExtendedBaseView {
 				Contractresource result = marketElementTmp.getResource();
 				
 				if(result!=null)
-					return new Label(result.getCounterpartyResource().getResourceRef());
+					return new Label(result.getResourceRef());
 				else
 					return new Label("Cannot convert data");
 

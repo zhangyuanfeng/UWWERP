@@ -38,20 +38,20 @@ public class MarketElementPdfHandler {
 	// Fixture
 	private static final String BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT = "BALTIC EXCHANGE DAILY FIXTURE REPORT";
 	// BCI
-	private static final String BALTIC_EXCHANGE_CAPESIZE_INDEX = "BALTIC EXCHANGE CAPES IZE INDEX";
+	private static final String BALTIC_EXCHANGE_CAPESIZE_INDEX = "BALTIC CAPESIZE INDEX";
 	// Cape 4TC
 	private static final String BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE = "4TC AVERAGE";
 	// BEP
 	private static final String BALTIC_EXCHANGE_PANAMAX_ASIA = "BALTIC EXCHANGE PANAMAX - AS IA (BEP AS IA)";
 	// BPI
-	private static final String BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE PANAMAX INDEX AND ROUTE REPORTS";
+	private static final String BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC PANAMAX INDEX";
 	// BSI
-	private static final String BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE SUPRAMAX INDEX AND ROUTE REPORTS";
+	private static final String BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS = "BALTIC SUPRAMAX INDEX";
 
 	// BES-58
 	private static final String BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58 = "BALTIC EXCHANGE SUPRAMAX - AS IA TES S  58";
 	// BHSI
-	private static final String BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS = "BALTIC EXCHANGE HANDYS IZE INDEX AND ROUTE REPORTS";
+	private static final String BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS = "BALTIC HANDYSIZE INDEX";
 	//mysteel
 	private static final String MYSTEEL_RAW_MATERALS_DAIY = "MYSTEEL";
 
@@ -75,31 +75,31 @@ public class MarketElementPdfHandler {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(SBB_STEEL_MARKETS_DAILY));
 		} else if (text.contains(BALTIC_EXCHANGE_CAPESIZE_INDEX)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_CAPESIZE_INDEX));
 		} else if (text.contains(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_DAILY_FIXTURE_REPORT));
 
 		} else if (text.contains(BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_CAPESIZE_4TC_AVERAGE));
 		} else if (text.contains(BALTIC_EXCHANGE_PANAMAX_ASIA)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_PANAMAX_ASIA));
 		} else if (text.contains(BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs
 					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_SUPRAMAX_INDEX_AND_ROUTE_REPORTS));
 		} else if (text.contains(BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_SUPRAMAX_ASIA_TESS_58));
 		} else if (text.contains(BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs
 					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_HANDYSIZE_INDEX_AND_ROUTE_REPORTS));
 		} else if (text.contains(BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS)) {
-			date = getDefaultDate(text);
+			date = getBALTICDate(text);
 			priceIndexs
 					.addAll(priceComponentService.findByPdfFileName(BALTIC_EXCHANGE_PANAMAX_INDEX_AND_ROUTE_REPORTS));
 		}else if(text.contains(MYSTEEL_RAW_MATERALS_DAIY)){
@@ -349,6 +349,25 @@ public class MarketElementPdfHandler {
 		text = text.replace(" ", "");
 		text = text.trim();
 		SimpleDateFormat formater = new SimpleDateFormat("ddMMMyyyy", Locale.US);
+		Date date = null;
+		try {
+			date = formater.parse(text);
+		} catch (ParseException e) {
+			date = new Date();
+		}
+		return date;
+	}
+	
+	private Date getBALTICDate(String text) {
+		
+		int index = text.indexOf("\n");
+		text = text.substring(0, index);
+		
+		index = text.lastIndexOf(" ");
+		text = text.substring(index + 1);
+		text = text.trim();
+		System.out.println("Date:"+text);
+		SimpleDateFormat formater = new SimpleDateFormat("dd/MMM/yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);

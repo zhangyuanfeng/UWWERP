@@ -568,7 +568,7 @@ public class ContractService {
 		for (Contract contract : contracts) {
 			List<ContractEventFile> eventFiles = contractEventFileService.findByEventLinkTypeAndEventLinkId("Contract", contract.getId());
 			for(ContractEventFile file:eventFiles) {
-				if(file.getAttachmentType().getId().intValue() == ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getId()) {
+				if(file.getAttachmentType()!=null && file.getAttachmentType().getId().intValue() == ItemEnum.getInstance().ATTACHMENT_TYPE_CONTRACT_SIGNED.getId()) {
 					contract.setStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus());
 					contract.setUpdateBy(file.getUpLoadUser());
 					contract.setUpdateTime(file.getUploadTime());

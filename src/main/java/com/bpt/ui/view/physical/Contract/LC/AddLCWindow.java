@@ -2198,7 +2198,12 @@ public class AddLCWindow extends Window implements AddLC {
 				// Delete Button
 				ConfirmButton deleteBtn = new ConfirmButton(FontAwesome.TRASH_O, StringConstants.CONFIRM_DELETE);
 				deleteBtn.addClickListener(e -> {
-					deleteFile(contractEventFile);
+					if(contract.getRoleId()!=null&&contract.getRoleId().getId().intValue()==ItemConstants.ITEM_ROLE_SELLER) {
+						NotificationUtil.error("ELC Cannot Delete File");
+						return;
+					}else {
+						deleteFile(contractEventFile);
+					}
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
