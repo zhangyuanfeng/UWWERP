@@ -133,8 +133,8 @@ public class AddInsuranceWindow extends Window {
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
-		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
-		companyValue.setValue(swissRe);
+//		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
+		companyValue.setValue(companyService.findByCode("AJG"));
 
 		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
 		resourceInvoiceValue = new OptionGroup();

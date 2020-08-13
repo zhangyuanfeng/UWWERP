@@ -1,5 +1,6 @@
 SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
+	contractall.Crt_Type,
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
@@ -94,12 +95,14 @@ LEFT JOIN (
 		contract.status_id,
 		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
-		regardCompany.company_name AS 'regardAs'
+		regardCompany.company_name AS 'regardAs',
+		item.`name` AS 'Crt_Type'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
+	LEFT JOIN item on item.id = contract.contract_type_id
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (

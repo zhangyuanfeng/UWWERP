@@ -7,6 +7,8 @@ public class ReturnBLResponse {
 
 	private Integer disportDeclarationId;
 
+	private String contractType;
+	
 	private String resourceRef;
 	
 	private String profitTeam;
@@ -43,6 +45,15 @@ public class ReturnBLResponse {
 	
 	private Date oblDueDay;
 	
+
+	
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
 
 	public Integer getDisportDeclarationId() {
 		return disportDeclarationId;

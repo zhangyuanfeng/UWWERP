@@ -142,12 +142,13 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
 		ErpFilterGenerator contractFilterGenerator = new ErpFilterGenerator();
-		contractFilterGenerator.setSelectFilterColumns("counterparty","profitCenter", "oblStatus");
+		contractFilterGenerator.setSelectFilterColumns("contractType", "counterparty","profitCenter", "oblStatus");
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
 		container = new BeanItemContainer<>(ReturnBLResponse.class);
 		filterTable.setContainerDataSource(container);
 
+		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
 		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("profitCenter", StringConstants.ProfitCenter);
 		filterTable.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
@@ -227,7 +228,7 @@ public class ReturnBLView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.setVisibleColumns("resourceRef", "profitCenter","commodityGrop", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate","dueAfterNor","oblDueDay","pendingDay", 
+		filterTable.setVisibleColumns("contractType","resourceRef", "profitCenter","commodityGrop", "oblStatus","loiStatus", "counterparty", "importCounterparty", "norDate","dueAfterNor","oblDueDay","pendingDay", 
 				"disport", "disportAgent","blDate","vesselName", "loadingQuantity", "disportDeclarationMemo", "action");
 		return filterTable;
 	}

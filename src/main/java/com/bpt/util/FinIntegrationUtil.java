@@ -48,7 +48,9 @@ public class FinIntegrationUtil {
 				ret = "R";
 			}
 		}else if(cc.getContract().getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()){
-			if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
+			if(ci.getDetail()!=null && ci.getDetail().contains("PortCharge Retrun")) {
+				ret = "R";
+			}else if(ci.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId()){
 				ret = "ADP";
 			}else{
 				ret = "P";
@@ -69,7 +71,7 @@ public class FinIntegrationUtil {
 		return ret;
 	}
 	
-	public static String getPayRecOppositeAccount(ContractPayment cp) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
+	public static String getPayRecOppositeAccount(ContractPayment cp, ContractInvoice ci) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
 		String ret = "";
 		//payment term is not defined. mostly from credit/debit note
 		if(cp.getPaymentTerm() == null){
@@ -96,10 +98,29 @@ public class FinIntegrationUtil {
 //				|| cp.getPaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){
 //			ret = cp.getBankAccount().getUfidaAccountCode();
 //		}
+		
+		if(ci.getDetail()!=null && ci.getDetail().contains("PortCharge Retrun")) {
+			return "610102";
+		}
+		
 		ret = cp.getBankAccount().getUfidaAccountCode();
 		return ret;
 	}
 	
+	public static String getPayRecOppositeAccount(ContractPayment cp) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
+		String ret = "";
+		//payment term is not defined. mostly from credit/debit note
+		if(cp.getPaymentTerm() == null){
+			throw new FinIntegrationExceptionNoPaymentTerm();
+		}
+		//opposite account is the bank account in ufida
+		if(cp.getBankAccount()==null||cp.getBankAccount().getUfidaAccountCode()==null){
+			throw new FinIntegrationBankAccountNotDefinedException();
+		}
+	
+		ret = cp.getBankAccount().getUfidaAccountCode();
+		return ret;
+	}
 	
 	public static String getTRPayRecOppositeAccount(ContractPayment cp, Company defaultIntLe , BankAccountService repoSvc ) throws FinIntegrationTRNotDefinedException,FinIntegrationBankAccountNotDefinedException,FinIntegrationDocTypeNotDefinedException, FinIntegrationInvTypeNotDefinedException, FinIntegrationExceptionNoPaymentTerm{
 		// Current System Design - > Only allow same bank / Same Currency TR Settlement
@@ -316,7 +337,7 @@ public class FinIntegrationUtil {
 		return ret ;
 	}
 	
-	public static String getPayRecDescription(ContractPayment cp,Integer roleId, String resourceRef,String invType, String vessel) 
+	public static String getPayRecDescription(ContractPayment cp,Integer roleId, String resourceRef,String invType, String vessel, ContractInvoice ci) 
 			throws FinIntegrationVesselNotDefinedException, 
 			FinIntegrationResourceRefNotDefinedException, 
 			FinIntegrationInvTypeNotDefinedException, 
@@ -342,6 +363,11 @@ public class FinIntegrationUtil {
 		//Receive
 		if(docType.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName())){
 
+			//PortCharge Return
+			if(ci.getDetail()!=null && ci.getDetail().contains("PortCharge Retrun")) {
+				return resourceRef+"-"+vessel+":"+"Port Charge Rebate";
+			}
+			
 			//import/export TT
 			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId() 
 					|| cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getId()){

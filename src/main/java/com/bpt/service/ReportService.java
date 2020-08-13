@@ -284,4 +284,51 @@ public class ReportService {
 			return new ArrayList<Map<String, Object>>();
 		}
 	}
+	
+	public List<Map<String, Object>> findWorkLoad(Date start,Date end){
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		
+		String startDay = sdf.format(start);
+		
+		String endDay = sdf.format(end);
+		
+		String sql = "select u.userid,impC.amount, expC.amount , expiC.amount, ilc.amount , elc.amount , eilc.amount , da.amount , ii.amount , ei.amount , eii.amount from `user` u " + 
+				"LEFT JOIN user_memeber um on um.user_id = u.id   " + 
+				"LEFT JOIN (select operation_user_id,count(c.id) amount from contract c left join contract_status cs on cs.id = c.status_id " + 
+				"where c.role_id = 1 and cs.active_resource_flag >= 0 and c.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and c.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"group by operation_user_id) impC on impC.operation_user_id = u.id " + 
+				"LEFT JOIN (select operation_user_id,count(c.id) amount from contract c left join contract_status cs on cs.id = c.status_id " + 
+				"where c.role_id = 2 and cs.active_resource_flag >= 0 and c.counterparty_id not in (2,1245,74,409,11,2332,2202,2632,2457) and c.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and c.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"group by operation_user_id) expC on expC.operation_user_id = u.id " + 
+				"LEFT JOIN (select operation_user_id,count(c.id) amount from contract c left join contract_status cs on cs.id = c.status_id " + 
+				"where c.role_id = 2 and cs.active_resource_flag >= 0 and c.counterparty_id in (2,1245,74,409,11,2332,2202,2632,2457) and c.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and c.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"group by operation_user_id) expiC on expiC.operation_user_id = u.id " + 
+				"LEFT JOIN (select lc.create_by,count(id) as amount from letterofcredit lc  " + 
+				"where lc.status_id != 123 and lc.imported = 'Import' and lc.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and lc.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"GROUP BY lc.create_by ) ilc on ilc.create_by = u.id " + 
+				"LEFT JOIN (select lc.create_by,count(id) as amount from letterofcredit lc  " + 
+				"where lc.status_id != 123 and lc.imported = 'Export' and lc.counterparty_id not in (2,1245,74,409,11,2332,2202,2632,2457)  and lc.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and lc.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"GROUP BY lc.create_by ) elc on elc.create_by = u.id " + 
+				"LEFT JOIN (select lc.create_by,count(id) as amount from letterofcredit lc  " + 
+				"where lc.status_id != 123 and lc.imported = 'Export' and lc.counterparty_id in (2,1245,74,409,11,2332,2202,2632,2457)  and lc.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and lc.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
+				"GROUP BY lc.create_by ) eilc on eilc.create_by = u.id " + 
+				"LEFT JOIN (select update_by, count(1) as amount from contract_payment cp " + 
+				"where cp.payment_term in (395,527) and cp.payment_status = 38 and cp.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and cp.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"GROUP BY update_by) da on da.update_by = u.id " + 
+				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 1 and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"GROUP BY ci.create_by) ii on ii.create_by = u.id " + 
+				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 and c.counterparty_id not in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"GROUP BY ci.create_by) ei on ei.create_by = u.id " + 
+				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 and c.counterparty_id in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"GROUP BY ci.create_by) eii on eii.create_by = u.id " + 
+				"where um.team_id = 23 and um.role_id = 51 and u.is_actived = 1";
+		
+		System.out.println("SQL:"+sql);
+		
+		return reportRepository.findMapObj(sql);
+	}
 }

@@ -186,6 +186,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		
 		tabsMap.put("team_name", String.class.getName());
 		tabsMap.put("role", String.class.getName());
+		tabsMap.put("Crt_Type", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("company_name_cn", String.class.getName());
 		tabsMap.put("company_name", String.class.getName());
@@ -203,6 +204,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		
 		headerEndatas.put("team_name", "Profit Center");
 		headerEndatas.put("role", "Buy/Sell");
+		headerEndatas.put("Crt_Type", "Crt Type");
 		headerEndatas.put("resource_ref", "Resource Ref");
 		headerEndatas.put("company_name_cn", "Regards As");
 		headerEndatas.put("company_name", "Invoice Party");

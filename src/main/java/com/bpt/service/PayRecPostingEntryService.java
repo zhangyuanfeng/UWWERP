@@ -314,6 +314,11 @@ public class PayRecPostingEntryService {
 				if(contractRole.getName().equalsIgnoreCase(ItemStrConst.Contract_Buy)){
 					vendorCode = c.getSupplierCode(); 
 					data.setAccount("220105");
+					
+					if(ci.getDetail()!=null && ci.getDetail().contains("PortCharge Retrun")) {
+						data.setAccount("120105");
+					}
+					
 					dc = "D";
 					//System AR AP is different from finance AR AP. System AR AP is the money flow direction
 					
@@ -367,8 +372,8 @@ public class PayRecPostingEntryService {
 					data.setVessel(data.getVessel().replaceAll("'", ""));
 				
 				try{
-					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp));
-					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel));
+					data.setOppositeAccount(FinIntegrationUtil.getPayRecOppositeAccount(cp,ci));
+					data.setDescription(FinIntegrationUtil.getPayRecDescription(cp, contractRole.getId(), resourceNo, invType, vessel, ci));
 					
 					data.setPostFlag(PostFlagConst.Pending_File_Gen);
 			

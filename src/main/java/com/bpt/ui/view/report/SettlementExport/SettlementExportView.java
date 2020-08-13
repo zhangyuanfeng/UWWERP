@@ -135,6 +135,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("Crt_No.", String.class.getName());
+		tabsMap.put("Crt_Type", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
 		tabsMap.put("Profit_Center", String.class.getName());
 		tabsMap.put("Crt_Party", String.class.getName());
@@ -161,6 +162,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("qp_end_time", Date.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
+		headerEndatas.put("Crt_Type", "Crt Type");
 		headerEndatas.put("Res_No.", "Res No.");
 		headerEndatas.put("Profit_Center", "Profit Center");
 		headerEndatas.put("Crt_Party", "Crt Party");
