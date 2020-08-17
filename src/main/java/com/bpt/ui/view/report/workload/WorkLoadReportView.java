@@ -21,11 +21,16 @@ import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
+import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.Index.IndexReportRespond;
 import com.bpt.ui.view.report.Index.IndexRequestWindow;
 import com.bpt.ui.view.report.Index.IndexView;
+import com.bpt.ui.view.report.Resource.ResourceFilterGenerator;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -36,17 +41,19 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.v7.ui.DateField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
 @UIScope
 @SpringView(name = WorkLoadReportView.WORKLOAD_REPORT_VIEW)
-public class WorkLoadReportView extends CustomComponent implements BaseView{
+public class WorkLoadReportView extends ExtendedBaseView {
 	private static final long serialVersionUID = 1L;
 	public final static String WORKLOAD_REPORT_VIEW = "WorkLoadReportView";
 	
@@ -62,6 +69,9 @@ public class WorkLoadReportView extends CustomComponent implements BaseView{
 	
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
+	private DateField startDateValue;
+	
+	private DateField endDateValue;
 	
 	private Date startDay;
 	
@@ -77,24 +87,23 @@ public class WorkLoadReportView extends CustomComponent implements BaseView{
 	/**
 	 * 列名
 	 */
-	private Map<String, Object> tabsMap = null;
+	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 
 	/**
 	 * 英文标题集合
 	 */
 	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 
+
 	private ErpIndexedContainer container;
 	
 	@PostConstruct
-	public void OperationView() {
-		
+	public void init() {
 		createUI();
 	}
 	
 	public void createUI() {
 		// 查询处理数据
-		ProcessingData();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
@@ -119,8 +128,18 @@ public class WorkLoadReportView extends CustomComponent implements BaseView{
 	private CssLayout buildMenuBar() {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.setWidth("100%");
-
-		setCondition = new Button(StringConstants.Set_Condition);
+		
+		startDateValue = new DateField();
+		startDateValue.setCaption("From");
+		
+		mainLayout.addComponent(startDateValue);
+		
+		endDateValue = new DateField();
+		endDateValue.setCaption("To");
+		
+		mainLayout.addComponent(endDateValue);
+		
+		setCondition = new Button(StringConstants.Search);
 		setCondition.setIcon(FontAwesome.SEARCH);
 		setCondition.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setCondition);
@@ -131,14 +150,32 @@ public class WorkLoadReportView extends CustomComponent implements BaseView{
 	
 	private void initEvent() {
 		setCondition.addClickListener(e -> {
-			Window window = context.getBean(IndexRequestWindow.class, this);
-			UI.getCurrent().addWindow(window);
+			
+			if(startDateValue.getValue()==null) {
+				NotificationUtil.error("From Date cannot be null");
+				return ;
+			}
+			
+			startDay = startDateValue.getValue();
+			
+			if(endDateValue.getValue()!=null) {
+				endDay = endDateValue.getValue();
+			}else {
+				endDay = new Date();
+				endDateValue.setValue(endDay);
+			}
+			
+			ProcessingData();
 		});
 	}
 	
 	private void ProcessingData() {
 		
 		datas = reportService.findWorkLoad(startDay,endDay);
+		
+		container.removeAllItems();
+		
+		container.addAll(datas);
 	}
 	
 	/**
@@ -183,45 +220,77 @@ public class WorkLoadReportView extends CustomComponent implements BaseView{
 	@SuppressWarnings({ "serial", "unchecked" })
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		ErpPagedFilterTable<IndexedContainer> filterTable = context.getBean(ErpPagedFilterTable.class,
-				"586ece6a-a28f-11e7-8868-005056be5fdf");
+				"582e321a-a28f-11e7-82318-005056be5fdf");
 
 		filterTable.setSizeFull();
+		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
+		rfg.setSelectFilterColumns("userid");
+		rfg.setCalFilterColumns("impC", "expC", "expIC","iLC", "eLC", "eiLC", "da","iI", "eI", "eiI");
+		filterTable.setFilterGenerator(rfg);
+
 		filterTable.setFilterBarVisible(true);
 		
-		// 为所有BigDecimal类型的列添加平均值
-		for (Entry<String, Object> entry : tabsMap.entrySet()) {
-			if (entry.getValue().equals(BigDecimal.class.getName()))
-				filterTable.addColumnOperation(entry.getKey(), false, false, true, false);
-		}
-
-		PersonalizeConfigure personalizeConfigure = new PersonalizeConfigure();
-		personalizeConfigure.setPattern("#,##0.0#");
+		filterTable.setFooterVisible(true);
+		// Summary标志
+		filterTable.setColumnFooter("userid", "Summary");
+		
+		tabsMap.put("userid", String.class.getName());
+		tabsMap.put("impC", BigDecimal.class.getName());
+		tabsMap.put("expC", BigDecimal.class.getName());
+		tabsMap.put("expIC", BigDecimal.class.getName());
+		tabsMap.put("iLC", BigDecimal.class.getName());
+		tabsMap.put("eLC", BigDecimal.class.getName());
+		tabsMap.put("eiLC", BigDecimal.class.getName());
+		tabsMap.put("da", BigDecimal.class.getName());
+		tabsMap.put("iI", BigDecimal.class.getName());
+		tabsMap.put("eI", BigDecimal.class.getName());
+		tabsMap.put("eiI", BigDecimal.class.getName());
+		
+		headerEndatas.put("userid", "Name");
+		headerEndatas.put("impC", "Import Contract");
+		headerEndatas.put("expC", "Export External Contract");
+		headerEndatas.put("expIC", "Export Internal Contract");
+		headerEndatas.put("iLC", "Import LC");
+		headerEndatas.put("eLC", "Export External LC");
+		headerEndatas.put("eiLC", "Export Internal LC");
+		headerEndatas.put("da", "DA/DP");
+		headerEndatas.put("iI", "Import Invoice");
+		headerEndatas.put("eI", "Export External Invoice");
+		headerEndatas.put("eiI", "Export Internal Invoice");
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-
-		container.addAll(tabsDatas);
+		
+		for (Entry<String, String> entry : headerEndatas.entrySet()) {
+			filterTable.setColumnHeader(entry.getKey(), entry.getValue());
+		}
 		return filterTable;
 	}
 	
 	@Override
+	public void enter(ViewChangeEvent event) {
+		if (isAccessible()) {
+			init();
+		} else {
+			setCompositionRoot(new Label("You have no access to this view."));
+		}
+	}
+
+	
+	@Override
 	public String getPathName() {
-		// TODO Auto-generated method stub
-		return null;
+		return "Work Load Report";
 	}
 	@Override
 	public FontAwesome getPathIcon() {
-		// TODO Auto-generated method stub
-		return null;
+		return FontAwesome.FILE_WORD_O;
 	}
 	@Override
 	public String getViewName() {
-		// TODO Auto-generated method stub
-		return null;
+		return WorkLoadReportView.WORKLOAD_REPORT_VIEW;
 	}
 	@Override
 	public String getParentViewName() {
-		// TODO Auto-generated method stub
-		return null;
+		return ReportView.REPORT_VIEW;
 	}
 }

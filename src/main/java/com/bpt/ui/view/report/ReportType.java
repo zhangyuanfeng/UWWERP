@@ -37,6 +37,7 @@ import com.bpt.ui.view.report.remindtask.CompleteInvoiceTaskView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 import com.bpt.ui.view.report.vesselMovement.VesselLaycanReportView;
 import com.bpt.ui.view.report.vesselMovement.VesselMovementReportView;
+import com.bpt.ui.view.report.workload.WorkLoadReportView;
 
 public enum ReportType {
 
@@ -85,7 +86,8 @@ public enum ReportType {
 	RESOURCE_QP_VIEW("Resource QP Report",ResourceQPView.RESOURCEQP_VIEW,""),
 	RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
 	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,""),
-	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,"");
+	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,""),
+	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,"");
 	/**
 	 * 模块
 	 */

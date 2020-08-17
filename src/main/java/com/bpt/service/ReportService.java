@@ -293,7 +293,7 @@ public class ReportService {
 		
 		String endDay = sdf.format(end);
 		
-		String sql = "select u.userid,impC.amount, expC.amount , expiC.amount, ilc.amount , elc.amount , eilc.amount , da.amount , ii.amount , ei.amount , eii.amount from `user` u " + 
+		String sql = "select u.userid,impC.amount as impC, expC.amount as expC, expiC.amount as expIC, ilc.amount iLC, elc.amount as eLC, eilc.amount as eiLC, da.amount as da, ii.amount as iI, ei.amount as eI, eii.amount as eiI from `user` u " + 
 				"LEFT JOIN user_memeber um on um.user_id = u.id   " + 
 				"LEFT JOIN (select operation_user_id,count(c.id) amount from contract c left join contract_status cs on cs.id = c.status_id " + 
 				"where c.role_id = 1 and cs.active_resource_flag >= 0 and c.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and c.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')  " + 
@@ -316,14 +316,14 @@ public class ReportService {
 				"LEFT JOIN (select update_by, count(1) as amount from contract_payment cp " + 
 				"where cp.payment_term in (395,527) and cp.payment_status = 38 and cp.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and cp.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
 				"GROUP BY update_by) da on da.update_by = u.id " + 
-				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
-				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 1 and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"LEFT JOIN (select ci.create_by,count(distinct ci.contract_id,ci.invoice_type_id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 1 AND ci.invoice_type_id in (140,141,155,156) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
 				"GROUP BY ci.create_by) ii on ii.create_by = u.id " + 
-				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
-				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 and c.counterparty_id not in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"LEFT JOIN (select ci.create_by,count(distinct ci.contract_id,ci.invoice_type_id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 AND ci.invoice_type_id in (140,141,155,156) and c.counterparty_id not in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
 				"GROUP BY ci.create_by) ei on ei.create_by = u.id " + 
-				"LEFT JOIN (select ci.create_by,count(ci.id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
-				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 and c.counterparty_id in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
+				"LEFT JOIN (select ci.create_by,count(distinct ci.contract_id,ci.invoice_type_id) as amount from contract_invoice ci LEFT JOIN contract c on ci.contract_id = c.id " + 
+				"where ci.invoice_status_id in (62,63,64,65) and c.role_id = 2 AND ci.invoice_type_id in (140,141,155,156) and c.counterparty_id in (2,1245,74,409,11,2332,2202,2632,2457) and ci.create_time > STR_TO_DATE('"+startDay+"','%d/%m/%Y') and ci.create_time < STR_TO_DATE('"+endDay+"','%d/%m/%Y')   " + 
 				"GROUP BY ci.create_by) eii on eii.create_by = u.id " + 
 				"where um.team_id = 23 and um.role_id = 51 and u.is_actived = 1";
 		
