@@ -217,9 +217,11 @@ public class TradeInfoEditWindows extends Window {
 		
 		port.setValue(tradeInfo.getPort());
 		
-		price.setValue(tradeInfo.getPrice().toString());
+		if(tradeInfo.getPrice()!=null)
+			price.setValue(tradeInfo.getPrice().toString());
 		
-		qty.setValue(tradeInfo.getQty().toString());
+		if(tradeInfo.getQty()!=null)
+			qty.setValue(tradeInfo.getQty().toString());
 		
 		comment.setValue(tradeInfo.getComment());
 	}
