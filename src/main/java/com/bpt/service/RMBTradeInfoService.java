@@ -65,11 +65,12 @@ public class RMBTradeInfoService {
 		
 		String sql = "select rti.id, ct.team_name profitCenter,cr.resource_ref resourceRef, " + 
 				"rti.buyer,rti.`port`,rti.trade_date tradeDate, commodity.cn_name commodityName, " + 
-				"rti.price rmbPrice,rmb_usd.middle_rate rate ,ROUND(((rti.price-30)/1.13)*100/rmb_usd.middle_rate,4) usd_price, " + 
+				"rti.price rmbPrice,rmb_usd.middle_rate rate ,ROUND(((rti.price-IFNULL(port_charge.port_charge,30))/1.13)*100/rmb_usd.middle_rate,4) usd_price, " + 
 				"crf.final_unit_price importPrice ,rti.qty, IFNULL(lq.value,dx.`value`) water," + 
-				"ROUND((ROUND(((rti.price-30)/1.13)*100/rmb_usd.middle_rate,4) - crf.final_unit_price*(100- IFNULL(lq.value,dx.`value`))/100)* rti.qty,2) AS profit " + 
+				"ROUND((ROUND(((rti.price- IFNULL(port_charge.port_charge,30))/1.13)*100/rmb_usd.middle_rate,4) - crf.final_unit_price*(100- IFNULL(lq.value,dx.`value`))/100 - IFNULL(crf.freight_unit_price,0))* rti.qty,2) AS profit " + 
 				"from rmb_trade_info rti  " + 
 				"LEFT JOIN contractresource cr on cr.id = rti.resource_id " + 
+				"LEFT JOIN port_charge on port_charge.port_name = rti.port " +
 				"LEFT JOIN commodity on commodity.id = cr.commodity_id "+
 				"LEFT JOIN contract c on c.id = cr.contract_id " + 
 				"LEFT JOIN company_team ct on ct.id = c.profit_center_id " + 
