@@ -210,5 +210,5 @@ LEFT JOIN(
     LEFT JOIN contractresource ccr ON contractresource.counterparty_resource = ccr.id 
     GROUP BY contractresource.contract_id ) port ON port.CPORT_ID = c.id OR port.SPORT_ID = c.id
 LEFT JOIN report_comment ON report_name = 'Remind Task' AND key_name = concat(c.contract_id,cr.resourceRef)
-WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7') 
+WHERE c.status_id NOT IN ('8','9','10','11','12','13','24','1','3','7') AND c.profit_center_id != 41
 AND (cq.final_inv_warning like '%逾期未开票%' OR (cq.final_inv_warning like '%未开票%' AND ciq.ciq_status like '%Due%') ) 
