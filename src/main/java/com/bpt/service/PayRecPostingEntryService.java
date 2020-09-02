@@ -316,6 +316,8 @@ public class PayRecPostingEntryService {
 					data.setAccount("220105");
 					
 					if(ci.getDetail()!=null && ci.getDetail().contains("PortCharge Retrun")) {
+						vendorCode = null;
+						customerCode = c.getCustomerCode();
 						data.setAccount("120105");
 					}
 					

@@ -352,6 +352,9 @@ public class AmendPriceComponentWindow extends Window {
 
 				resourcePriceQp.setStartDay(startDate.getValue());
 				resourcePriceQp.setEndDay(endDate.getValue());
+				
+				resourcePriceQp.setQpendDay(endDate.getValue());
+				resourcePriceQp.setQpstartDay(startDate.getValue());
 
 				newQPList.add(resourcePriceQp);
 			}

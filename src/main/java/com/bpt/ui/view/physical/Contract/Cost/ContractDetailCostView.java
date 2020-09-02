@@ -23,6 +23,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -34,6 +35,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractresourcePriceForecastService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
@@ -89,6 +91,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
+	private ContractresourcePriceForecastService contractresourceforcastService;
+	@Autowired
 	private ApplicationConfiguration applicationConfiguration;
 	@Autowired
 	private CompanyService companyService;
@@ -115,6 +119,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		runtimeService = context.getBean(RuntimeService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		billLadingService = context.getBean(BillLadingService.class);
+		contractresourceforcastService = context.getBean(ContractresourcePriceForecastService.class);
 		
 		setCaption(StringConstants.Contract_Cost);
 		setSizeFull();
@@ -459,6 +464,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							ContractCost cost = contractCostService.findById(elementData.getId());
 							cost.setStatus(item);
 							contractCostService.save(cost);
+							
+							if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()&&cost.getContractresource()!=null) {
+								ContractResourcePriceForcast contractresourceforcast =  contractresourceforcastService.findByContractresource(cost.getContractresource());
+								contractresourceforcast.setPricecenterFinal(null);
+								contractresourceforcastService.save(contractresourceforcast);
+							}
 
 							initDate(contract, true);
 

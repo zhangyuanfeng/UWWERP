@@ -25,4 +25,8 @@ public class ContractresourcePriceForecastService {
 	public void deleteByContractResource(Contractresource contractresource){
 		contractResourcePriceForecastRepository.deleteByContractresource(contractresource);
 	}
+	
+	public ContractResourcePriceForcast save(ContractResourcePriceForcast entity) {
+		return contractResourcePriceForecastRepository.save(entity);
+	}
 }
