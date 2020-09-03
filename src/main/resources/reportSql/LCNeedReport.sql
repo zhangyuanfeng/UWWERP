@@ -57,7 +57,7 @@ where report_name = 'LC Need' ) rc_ctr  on rc_ctr.key_name = CONCAT("ctr",cr.res
 LEFT JOIN 
 (select key_value,key_name,key_comment from report_comment 
 where report_name = 'LC Need' ) rc_check  on rc_check.key_name = CONCAT("check",cr.resource_ref)
-where  c.role_id = 1
+where  c.role_id = 1 AND c.profit_center_id != 41
 AND ( cs.id in (1,3,4,5,6,11,14,15,17,18))
 AND c.payment_term_id in (12,277)
 AND lci.status_id is null 

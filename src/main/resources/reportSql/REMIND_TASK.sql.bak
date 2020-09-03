@@ -134,7 +134,7 @@ LEFT JOIN (
 	SELECT 
 		iv.contract_id,
 		GROUP_CONCAT(DISTINCT iv.final_inv_status SEPARATOR ' / ') AS final_inv_warning,
-		GROUP_CONCAT(DISTINCT iv.inv_due_date SEPARATOR ' / ') AS final_inv_due_date
+		GROUP_CONCAT(DISTINCT DATE_FORMAT(iv.inv_due_date,'%Y-%m-%d') SEPARATOR ' / ') AS final_inv_due_date
 	FROM (
 		SELECT 
 			rd.contract_id,
