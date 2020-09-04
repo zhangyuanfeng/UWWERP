@@ -51,6 +51,7 @@ LEFT JOIN (
 		contract.contract_id,
 		contract.role_id,
 		contract.status_id,
+		contract.profit_center_id,
 		rc.company_name AS 'Regard_As',
 		c.company_name AS 'coutnerparty',
 		company_team.team_name
@@ -667,6 +668,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) 
+contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) AND contractall.profit_center_id != 41
 ORDER BY
 	contractall.contract_id DESC
