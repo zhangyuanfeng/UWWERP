@@ -279,7 +279,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 							DADPBtn.addClickListener(e -> {
 								
 								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
-								window.initDate(importBL);
+								window.initDate(importBL,ItemEnum.getInstance().BL_DA.getItem());
 								UI.getCurrent().addWindow(window);
 								
 								window.addCloseListener(e2->{
@@ -292,28 +292,56 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 							operationLayout.addComponent(LCBtn);
 							LCBtn.setStyleName("link");
 							LCBtn.addClickListener(e -> {
-								BLPool newblpool = new BLPool();
-								newblpool.setLadingbill(importBL);
-								newblpool.setOperator(getCurrentUser());
-								newblpool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
-								newblpool.setCreateDate(new Date());
-								blPoolService.save(newblpool);
-								refresh(contract);
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL,ItemEnum.getInstance().BL_LC.getItem());
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
 							});
-						}else if(blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_DA.getItem().getId().intValue()) {
-							Button DADPBtn = new Button("Edit");
+						}else if(blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_DA.getItem().getId().intValue()
+								|| blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_LC.getItem().getId().intValue()) {
+							Button DADPBtn = new Button("DADP");
 							operationLayout.addComponent(DADPBtn);
 							DADPBtn.setStyleName("link");
 							DADPBtn.addClickListener(e -> {
 								
 								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
-								window.initDate(importBL);
+								window.initDate(importBL,blpool.getStatus());
 								UI.getCurrent().addWindow(window);
 								
 								window.addCloseListener(e2->{
 									refresh(contract);	
 								});
 								
+							});
+						}else if(blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getItem().getId().intValue()){
+							Button DADPBtn = new Button("Edit");
+							operationLayout.addComponent(DADPBtn);
+							DADPBtn.setStyleName("link");
+							DADPBtn.addClickListener(e -> {
+								
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL,ItemEnum.getInstance().BL_DA.getItem());
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
+							});
+							
+							Button LCBtn = new Button("LC");
+							operationLayout.addComponent(LCBtn);
+							LCBtn.setStyleName("link");
+							LCBtn.addClickListener(e -> {
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL,ItemEnum.getInstance().BL_LC.getItem());
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
 							});
 						}
 					}

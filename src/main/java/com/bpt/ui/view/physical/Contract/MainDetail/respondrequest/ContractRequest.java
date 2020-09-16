@@ -311,7 +311,7 @@ public class ContractRequest {
 				sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
 			}
 		}else {
-			sql = sql + " and c.status_id NOT IN ( 8,24,25) ";
+			sql = sql + " and c.status_id NOT IN ( 8 ) ";
 		}
 
 		if (contractRespond.getRoleName() != null) {

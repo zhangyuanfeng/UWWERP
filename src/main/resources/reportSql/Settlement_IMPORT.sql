@@ -126,7 +126,7 @@ WHERE letterofcredit.status_id IN (121,122,150,254,378) and letterofcredit.settl
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
-		t.`value` AS 'h2o'
+		AVG(t.`value`) AS 'h2o'
 	FROM
 		(
 			SELECT
@@ -143,7 +143,7 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
-		t.`value` AS 'h2o'
+		AVG(t.`value`) AS 'h2o'
 	FROM
 		(
 			SELECT

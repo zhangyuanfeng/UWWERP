@@ -24,6 +24,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
+import com.bpt.entity.ContractCostIndexDetail;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
@@ -36,6 +37,7 @@ import com.bpt.entity.User;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostDetailService;
+import com.bpt.service.ContractCostIndexDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ItemGroupService;
@@ -47,6 +49,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
@@ -63,6 +66,9 @@ import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.ui.VerticalLayout;
+
+import fr.expression4j.basic.MathematicalElement;
+
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
@@ -102,6 +108,8 @@ public class ApprovePriceViewWindow extends Window {
 
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
+	private ContractCostIndexDetailService contractCostIndexDetailService; 
+	
 	private BillLadingService billLadingService;
 
 	private Ladingbill bl;
@@ -109,6 +117,8 @@ public class ApprovePriceViewWindow extends Window {
 	private BigDecimal unitPrice;
 
 	private BigDecimal unitAmount;
+	
+	private List<ContractCostIndexDetail> costIndexList;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -118,6 +128,9 @@ public class ApprovePriceViewWindow extends Window {
 
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	
+	@Autowired
+	private ExpressionCalculateService expressionCalculateService;
 
 	private CompanyService companyService;
 	
@@ -134,6 +147,8 @@ public class ApprovePriceViewWindow extends Window {
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
 
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		
+		contractCostIndexDetailService = context.getBean(ContractCostIndexDetailService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
 
@@ -146,7 +161,12 @@ public class ApprovePriceViewWindow extends Window {
 		billLadingService = context.getBean(BillLadingService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		
 		companyService = context.getBean(CompanyService.class);
+		
+		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
+				
+		costIndexList = new Vector();
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -419,20 +439,75 @@ public class ApprovePriceViewWindow extends Window {
 						Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 						if (!pattern.matcher(element).matches()) {
 							if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
-									&& !elements.equals("Fe")) {
+									&& !elements.equals("Fe")&& !elements.equals("FE")) {
 								elements.addElement(element);
 							}
 						}
 					}
 				}
+				
+				PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
+	
+				ContractCostIndexDetail costIndexWMT = new ContractCostIndexDetail();
+				
+				costIndexWMT.setResourcePrice(typicalValue);
+				
+				costIndexWMT.setPriceIndex(priceIndexWMT);
+				
+				MathematicalElement indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, "WMT");
+				
+				costIndexWMT.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+				
+				costIndexList.add(costIndexWMT);
+				
+				PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
+				
+				ContractCostIndexDetail costIndexDMT = new ContractCostIndexDetail();
+				
+				costIndexDMT.setResourcePrice(typicalValue);
+				
+				costIndexDMT.setPriceIndex(priceIndexDMT);
+				
+				indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, "DMT");
+				
+				costIndexDMT.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+				
+				costIndexList.add(costIndexDMT);
+				
+				PriceIndex priceIndexFe = priceComponentService.findByComponentCode("Fe");
+				
+				ContractCostIndexDetail costIndexFe = new ContractCostIndexDetail();
+				
+				costIndexFe.setResourcePrice(typicalValue);
+				
+				costIndexFe.setPriceIndex(priceIndexFe);
+				
+				indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, "Fe");
+				
+				costIndexFe.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+				
+				costIndexList.add(costIndexFe);
+				
 
 				for (String element : elements) {
+					
 					PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
 					if (priceIndex == null) {
 						continue;
 					}
-
+					
+					ContractCostIndexDetail costIndex = new ContractCostIndexDetail();
+					
+					costIndex.setResourcePrice(typicalValue);
+					costIndex.setPriceIndex(priceIndex);
+					
+					indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, element);
+					
+					costIndex.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+					
+					costIndexList.add(costIndex);
+					
 					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
 							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 						continue;
@@ -585,6 +660,13 @@ public class ApprovePriceViewWindow extends Window {
 
 			contractCost = contractCostService.save(contractCost);
 
+			for(ContractCostIndexDetail costIndex : costIndexList) {
+				costIndex.setContractCost(contractCost);
+				
+				contractCostIndexDetailService.save(costIndex);
+			}
+			
+			
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();
 			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
 				ContractCostDetail detail = new ContractCostDetail();

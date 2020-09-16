@@ -335,11 +335,11 @@ public class ContractPriceCenterView extends CustomComponent {
 				
 				if(priceForcast!=null){
 					//调用系统程序自动计算出的数值计算单价和总价
-					BigDecimal pricepro = priceForcast.getPricecenterPro().setScale(2, BigDecimal.ROUND_HALF_UP);
+					BigDecimal pricepro = priceForcast.getPricecenterPro()!=null?priceForcast.getPricecenterPro().setScale(2, BigDecimal.ROUND_HALF_UP):new BigDecimal(0);
 					priceValue.setValue(currency + " "+ decimalFormat.format(pricepro) + priceUint);
-					BigDecimal priceMTD = priceForcast.getPricecenterMTD().setScale(2, BigDecimal.ROUND_HALF_UP);
+					BigDecimal priceMTD = priceForcast.getPricecenterMTD()!=null?priceForcast.getPricecenterMTD().setScale(2, BigDecimal.ROUND_HALF_UP):new BigDecimal(0);
 					MTDpriceValue.setValue(currency + " "+ decimalFormat.format(priceMTD) + priceUint);
-					BigDecimal priceFinal = priceForcast.getPricecenterFinal().setScale(2, BigDecimal.ROUND_HALF_UP);
+					BigDecimal priceFinal = priceForcast.getPricecenterFinal()!=null?priceForcast.getPricecenterFinal().setScale(2, BigDecimal.ROUND_HALF_UP):new BigDecimal(0);
 					finalpriceValue.setValue(currency + " "+ decimalFormat.format(priceFinal) + priceUint);
 					if(resourceItem.getPriceUint()!=null&&resourceItem.getPriceUint().getName().equals("DMT")&&componet!=null&&componet.getValue()!=null){
 						BigDecimal proTotal = pricepro.multiply(componet.getValue());

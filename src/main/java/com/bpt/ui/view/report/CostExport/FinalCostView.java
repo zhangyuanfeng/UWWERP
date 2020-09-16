@@ -109,6 +109,7 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		datas = reportService.findMapObj(fileName);
 		tabsMap.put("BU_SE", String.class.getName());
 		tabsMap.put("Res_No.", String.class.getName());
+		tabsMap.put("Contract_Type", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("Invoice_Party", String.class.getName());
 		tabsMap.put("Profit_Center", String.class.getName());
@@ -131,6 +132,7 @@ public class FinalCostView extends CustomComponent implements BaseView {
 
 		headerEndatas.put("BU_SE", "BU_SE");
 		headerEndatas.put("Res_No.", "Res No.");
+		headerEndatas.put("Contract_Type", "Contract_Type");
 		headerEndatas.put("Profit_Center", "Profit Center");
 		headerEndatas.put("Regard_As", "Regard As");
 		headerEndatas.put("Invoice_Party", "Invoice Party");
@@ -200,7 +202,7 @@ public class FinalCostView extends CustomComponent implements BaseView {
 
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
 		settlementImportFilterGenerator.setSelectFilterColumns("Res_No.","Profit_Center","Regard_As",
-				"Invoice_Party", "pa_Inv_Status","fd_Inv_Status",
+				"Invoice_Party", "pa_Inv_Status","fd_Inv_Status","Contract_Type",
 				"fd_Inv_Status","laytime_Inv_Status","other_Inv_Status");
 		settlementImportFilterGenerator.setCalFilterColumns("pa_Inv", "final_Inv", "fd_Inv",
 				"laytime_Inv", "OTHERCOST");

@@ -36,6 +36,8 @@ public class ContractCostService {
 	@Autowired
 	private ContractCostRepository contractCostRepository;
 	@Autowired
+	private ContractCostIndexDetailService contractCostIndexDetailService;
+	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 	@Autowired
 	private ContractCostDetailService contractCostDetailService;
@@ -55,6 +57,7 @@ public class ContractCostService {
 		for (ContractCost contractCost : contractCostList) {
 			contractCostDetailService.deleteByCost(contractCost);
 			contractInvoiceDetailRepository.deleteByContractCost(contractCost);
+			contractCostIndexDetailService.deleteByContractCost(contractCost);
 		}
 		contractCostRepository.deleteByContractresource(contractresource);
 	}
@@ -116,10 +119,16 @@ public class ContractCostService {
 	}
 
 	public void delete(ContractCost contract) {
+		
+		contractCostIndexDetailService.deleteByContractCost(contract);
+		
 		contractCostRepository.delete(contract);
 	}
 
 	public void deleteBy(ContractCost contract) {
+		
+		contractCostIndexDetailService.deleteByContractCost(contract);
+		
 		contractCostRepository.delete(contract);
 	}
 
@@ -271,6 +280,7 @@ public class ContractCostService {
 		List<ContractCost> costList = contractCostRepository.findByBl(ladingBill);
 		for(ContractCost cost:costList){
 			contractCostDetailService.deleteByCost(cost);
+			
 			contractInvoiceDetailRepository.deleteByContractCost(cost);
 			delete(cost);
 		}

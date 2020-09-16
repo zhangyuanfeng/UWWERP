@@ -1,7 +1,7 @@
 SELECT distinct 
 	case when contractall.role_id = 1 then 'Buy' else 'Sell' end AS 'BU_SE',
 	case when cr.resource_ref is not null then cr.resource_ref else contractresource.resource_ref end AS 'Res_No.',
-	contractall.Regard_As,
+	contractall.Regard_As,contractall.Contract_Type,
 	contractall.team_name 'Profit_Center',
 CASE when final.userid is not null THEN final.userid else pa.userid end AS 'PIC',
 	CASE
@@ -54,11 +54,13 @@ LEFT JOIN (
 		contract.profit_center_id,
 		rc.company_name AS 'Regard_As',
 		c.company_name AS 'coutnerparty',
-		company_team.team_name
+		company_team.team_name,
+		item.name AS 'Contract_Type'
 	FROM
 		contract
 	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
 	LEFT JOIN company c ON c.id = contract.counterparty_id
+	LEFT JOIN item  ON contract_type_id = item.id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (

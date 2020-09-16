@@ -915,7 +915,7 @@ public class ExpressionCalculateService {
 			MathematicalElement me = NumberFactory.createReal(value.doubleValue());
 			return me;
 		}
-		if (priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
+		if (priceIndex.getComponentType().getId() == 13 || priceIndex.getComponentType().getId() == 15 || priceIndex.getComponentType().getId() == 256 ) {
 			// 装港水分需要特殊计算
 			if (priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)) {
 				PriceIndex priceWaterIndex = new PriceIndex();

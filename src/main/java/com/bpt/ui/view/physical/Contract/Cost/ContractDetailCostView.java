@@ -467,7 +467,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							
 							if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()&&cost.getContractresource()!=null) {
 								ContractResourcePriceForcast contractresourceforcast =  contractresourceforcastService.findByContractresource(cost.getContractresource());
-								contractresourceforcast.setPricecenterFinal(null);
+								contractresourceforcast.setPricecenterFinal(new BigDecimal(0));
 								contractresourceforcastService.save(contractresourceforcast);
 							}
 

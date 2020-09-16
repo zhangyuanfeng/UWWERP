@@ -1,5 +1,6 @@
 SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
+	contractall.Crt_Type,
 	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
@@ -94,12 +95,14 @@ LEFT JOIN (
 		contract.status_id,
 		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
-		regardCompany.company_name AS 'regardAs'
+		regardCompany.company_name AS 'regardAs',
+		item.`name` AS 'Crt_Type'
 	FROM
 		contract
 	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN company AS regardCompany ON regardCompany.id = contract.regard_counterparty_id
+	LEFT JOIN item on item.id = contract.contract_type_id
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 LEFT JOIN (
@@ -123,7 +126,7 @@ WHERE letterofcredit.status_id IN (121,122,150,254,378) and letterofcredit.settl
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
-		t.`value` AS 'h2o'
+		AGV(t.`value`) AS 'h2o'
 	FROM
 		(
 			SELECT
@@ -140,7 +143,7 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
-		t.`value` AS 'h2o'
+		AGV(t.`value`) AS 'h2o'
 	FROM
 		(
 			SELECT
@@ -188,7 +191,7 @@ LEFT JOIN (
 				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
 			) ci ON ci.id = cid.id
 			WHERE
-				ci.invoice_type_id = 141
+				ci.invoice_type_id IN (141,674) 
 			AND ci.invoice_status_id IN (63, 64, 152, 153)
 			GROUP BY
 				cid.contractresource_id
@@ -197,7 +200,7 @@ LEFT JOIN (
 		pro.contractresource_id
 ) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*浜屾鍙戠エ*/
+	/*二次发票*/
 	SELECT
 		adj.contractresource_id,
 		adj.Invoice_Party
@@ -243,7 +246,7 @@ LEFT JOIN (
 		adj.contractresource_id
 ) adj ON adj.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*灏炬鍙戠エ*/
+	/*尾款发票*/
 	SELECT
 		final.contractresource_id,
 		final.Invoice_Party
@@ -315,7 +318,8 @@ LEFT JOIN (
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract c ON c.id = contract_invoice.contract_id
-		WHERE contract_invoice.counterparty_id = c.counterparty_id OR contract_invoice.counterparty_id = c.invoice_counterparty_id
+		WHERE (contract_invoice.counterparty_id = c.counterparty_id OR contract_invoice.counterparty_id = c.invoice_counterparty_id )
+			AND contract_invoice.invoice_type_id in (140,141,155,156)
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38
@@ -331,4 +335,4 @@ LEFT JOIN (
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
 WHERE
-	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11
+	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 
