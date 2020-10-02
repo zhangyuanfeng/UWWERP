@@ -35,6 +35,7 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.FilePreviewWindow;
+import com.bpt.ui.view.physical.Contract.Cost.ViewCostPriceComponentDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NotificationUtil;
@@ -384,12 +385,12 @@ public class CostConfirmComponent extends CustomComponent {
 				componentDetail.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(componentDetail);
 				componentDetail.addClickListener(e -> {
-					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-							context, false);
+					ViewCostPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewCostPriceComponentDetailWindow(
+							context);
 					viewPriceComponentDetailWindow.setWidth("1000");
 					List<String> auantityPeriods = getQuantityPeriod(QuantityPeriod,
 							contractResourcePrice.getContractResource());
-					viewPriceComponentDetailWindow.initData(contractResourcePrice, ParameterPeriod, QuantityPeriod,
+					viewPriceComponentDetailWindow.initData(contractCost,contractResourcePrice, ParameterPeriod, QuantityPeriod,
 							auantityPeriods);
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 

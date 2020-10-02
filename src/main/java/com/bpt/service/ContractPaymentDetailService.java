@@ -42,7 +42,15 @@ public class ContractPaymentDetailService {
 	}
 	
 	public List<ContractInvoiceDetail> findInvoiceDetailByPayment(ContractPayment payment) {
-		return contractPaymentDetailRepository.findInvoiceDetailByPaymentId(payment.getId());
+		List<ContractPaymentDetail> invoiceList = contractPaymentDetailRepository.findByPaymentId(payment.getId());
+		
+		List<ContractInvoiceDetail> data = new Vector();
+		
+		for(ContractPaymentDetail paymentDetail:invoiceList) {
+			data.addAll(contractInvoiceDetailRepository.findByContractInvoice(paymentDetail.getContractInvoice()));
+		}
+		
+		return data;
 	}
 
 	public BigDecimal findTotalAmountByPayment(ContractPayment payment) {

@@ -28,8 +28,8 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	public List<ContractPaymentDetail> findByPaymentId(Integer PaymentId);
 	
-	@Query("SELECT DISTINCT(p) FROM ContractPaymentDetail pd, ContractInvoiceDetail p WHERE pd.contractInvoice = p.contractInvoice AND pd.paymentId = ?1")
-	public List<ContractInvoiceDetail> findInvoiceDetailByPaymentId(Integer PaymentId);
+//	@Query("SELECT DISTINCT(p) FROM ContractPaymentDetail pd, ContractInvoiceDetail p WHERE pd.contractInvoice = p.contractInvoice AND pd.paymentId = ?1")
+//	public List<ContractInvoiceDetail> findInvoiceDetailByPaymentId(Integer PaymentId);
 
 	@Transactional
 	public void deleteByPaymentId(Integer payment);

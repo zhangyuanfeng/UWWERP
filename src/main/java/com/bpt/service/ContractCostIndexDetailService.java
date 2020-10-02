@@ -30,12 +30,15 @@ public class ContractCostIndexDetailService {
 		return contractCostIndexRepository.findByDatabaseNameAndDatabaseId(databaseName, databaseId);
 	}
 
-	public ContractCostIndexDetail findByContractCostAndPriceIndex(ContractCost contractCost,
-			PriceIndex priceIndex) {
-		if (contractCost == null || contractCost.getId() == null || priceIndex == null || priceIndex.getId() == null)
+	public ContractCostIndexDetail findByContractCostAndResourcePriceAndPriceIndex(ContractCost contractCost,ContractResourcePrice resourcePrice,
+			PriceIndex priceIndex){
+		List<ContractCostIndexDetail> data = contractCostIndexRepository.findByContractCostAndResourcePriceAndPriceIndex(contractCost, resourcePrice, priceIndex);
+		
+		if(data.size() > 0) {
+			return data.get(0);
+		}else {
 			return null;
-
-		return contractCostIndexRepository.findByContractCostAndPriceIndex(contractCost, priceIndex);
+		}
 	}
 
 	public void deleteByContractCost(ContractCost contractid) {

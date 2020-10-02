@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -23,7 +24,7 @@ import com.bpt.entity.Item;
  */
 @Repository
 
-public interface ContractInvoiceDetailRepository extends CrudRepository<ContractInvoiceDetail, Integer> {
+public interface ContractInvoiceDetailRepository extends CrudRepository<ContractInvoiceDetail, Integer>, JpaSpecificationExecutor<ContractInvoiceDetail> {
 
 	public ContractInvoiceDetail findById(Integer id);
 

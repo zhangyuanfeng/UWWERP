@@ -13,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Item;
@@ -38,7 +39,7 @@ public class ContractInvoiceDetail implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "cost_id")
 	private ContractCost contractCost;
-
+	
 	private BigDecimal amount;
 
 	@ManyToOne(fetch = FetchType.EAGER)

@@ -241,7 +241,7 @@ public class SelectInvoiceWindow extends Window {
 					contractInvoice.setAmount(new BigDecimal(balAmount.getValue()));
 
 					PaymentDetail.setContractInvoice(contractInvoice);
-					PaymentDetail.setCurrency(contractInvoice.getCurrency());
+					PaymentDetail.setCurrency(contractInvoice.getCurrency().getId());
 					paymentDetailList.add(PaymentDetail);
 				}
 			}

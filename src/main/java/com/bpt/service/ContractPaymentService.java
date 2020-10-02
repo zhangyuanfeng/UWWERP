@@ -108,6 +108,35 @@ public class ContractPaymentService {
 	public List<ContractPayment> findByLc(Letterofcredit lc){
 		return contractPaymentRepository.findByLc(lc);
 	}
+	
+	public Integer findNumberOfResourceByPayment(ContractPayment payment) {
+		Integer result = 0;
+		
+		//找到所有的发票
+		List<ContractPaymentDetail> invoiceList = contractPaymentDetailRepository.findByPaymentId(payment.getId());
+		
+		List<String> resourceList = new Vector();
+		
+		for(ContractPaymentDetail invoice:invoiceList) {
+			
+			//按照发票号提取资源号
+			String invoiceRef = invoice.getContractInvoice().getInvoiceRef();
+			
+			String[] resourceBuff = invoiceRef.split("-");
+			
+			if(resourceBuff.length > 0) {
+				String resourceRef = resourceBuff[0];
+				
+				if(!resourceList.contains(resourceRef)) {
+					resourceList.add(resourceRef);
+					result = result + 1;
+				}
+			}
+		}
+		
+		return result;
+	}
+	
 	/**
 	 * PaymentRef自动生成 生成规则如下 日期+流水号
 	 * 
@@ -163,7 +192,7 @@ public class ContractPaymentService {
 							ContractPaymentDetail newDetail = new ContractPaymentDetail();
 							newDetail.setContractInvoice(invoice);
 							newDetail.setPaymentId(payment.getId());
-							newDetail.setCurrency(payment.getCurrency());
+							newDetail.setCurrency(payment.getCurrency().getId());
 							newDetail.setAmount(invoice.getAmount());
 							contractPaymentDetailRepository.save(newDetail);
 							match = true;
@@ -186,7 +215,7 @@ public class ContractPaymentService {
 							ContractPaymentDetail newDetail = new ContractPaymentDetail();
 							newDetail.setContractInvoice(invoice);
 							newDetail.setPaymentId(payment.getId());
-							newDetail.setCurrency(payment.getCurrency());
+							newDetail.setCurrency(payment.getCurrency().getId());
 							newDetail.setAmount(invoice.getAmount());
 							contractPaymentDetailRepository.save(newDetail);
 						}
@@ -237,7 +266,7 @@ public class ContractPaymentService {
 								ContractPaymentDetail newDetail = new ContractPaymentDetail();
 								newDetail.setContractInvoice(invoice);
 								newDetail.setPaymentId(payment.getId());
-								newDetail.setCurrency(payment.getCurrency());
+								newDetail.setCurrency(payment.getCurrency().getId());
 								newDetail.setAmount(invoice.getAmount());
 								contractPaymentDetailRepository.save(newDetail);
 								match = true;
@@ -260,7 +289,7 @@ public class ContractPaymentService {
 								ContractPaymentDetail newDetail = new ContractPaymentDetail();
 								newDetail.setContractInvoice(invoice);
 								newDetail.setPaymentId(payment.getId());
-								newDetail.setCurrency(payment.getCurrency());
+								newDetail.setCurrency(payment.getCurrency().getId());
 								newDetail.setAmount(invoice.getAmount());
 								contractPaymentDetailRepository.save(newDetail);
 							}

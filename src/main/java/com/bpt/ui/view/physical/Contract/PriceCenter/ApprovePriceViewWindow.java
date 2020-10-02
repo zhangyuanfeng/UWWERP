@@ -454,7 +454,7 @@ public class ApprovePriceViewWindow extends Window {
 				
 				costIndexWMT.setPriceIndex(priceIndexWMT);
 				
-				MathematicalElement indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, "WMT");
+				MathematicalElement indexValue =  expressionCalculateService.getValue(typicalValue, QuantityPeriod, "WMT");
 				
 				costIndexWMT.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
 				
@@ -468,7 +468,7 @@ public class ApprovePriceViewWindow extends Window {
 				
 				costIndexDMT.setPriceIndex(priceIndexDMT);
 				
-				indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, "DMT");
+				indexValue =  expressionCalculateService.getValue(typicalValue, QuantityPeriod, "DMT");
 				
 				costIndexDMT.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
 				

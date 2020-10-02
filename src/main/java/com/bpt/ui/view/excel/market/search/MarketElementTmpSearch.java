@@ -1,6 +1,7 @@
 package com.bpt.ui.view.excel.market.search;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -154,9 +155,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 			container.removeItem(marketElementTmpResponse);
 		}
 		
-		if(isApproved) {
-			contractresourceService.resourceMTDUpdate();
-		}
+//		if(isApproved) {
+//			contractresourceService.resourceMTDUpdate();
+//		}
+		
 	}
 
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {

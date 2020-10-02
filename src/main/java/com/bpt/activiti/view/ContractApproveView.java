@@ -796,6 +796,13 @@ public class ContractApproveView extends CustomComponent {
 				if (contract.getLongTermContract() != null) {
 					longTermContract.setValue(contract.getLongTermContract().getCounterpartyRef());
 				}
+			}else if(txt.startsWith("LC Agency")) {
+				LongTermContract.setVisible(true);
+				longTermContract.setVisible(true);
+				
+				LongTermContract.setValue("LC Agent:");
+				if (contract.getLcAgent() != null)
+					longTermContract.setValue(contract.getLcAgent().getCompanyName());
 			} else {
 				LongTermContract.setVisible(false);
 				longTermContract.setVisible(false);

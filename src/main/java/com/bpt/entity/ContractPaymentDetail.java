@@ -42,9 +42,8 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 
 	private BigDecimal amount;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "currency")
-	private Item currency;
+	@Column(name = "currency")
+	private Integer currency;
 	
 	@Transient
 	private Date paymentDueDate;
@@ -84,11 +83,11 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 		this.amount = amount;
 	}
 
-	public Item getCurrency() {
+	public Integer getCurrency() {
 		return currency;
 	}
 
-	public void setCurrency(Item currency) {
+	public void setCurrency(Integer currency) {
 		this.currency = currency;
 	}
 

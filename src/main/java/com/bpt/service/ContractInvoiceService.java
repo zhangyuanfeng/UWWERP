@@ -152,6 +152,11 @@ public class ContractInvoiceService {
 				invoice.setContract(invoiceDetail.getContractCost().getContract());
 			}
 		}
+		
+		if(invoice.getLc() !=null) {
+			invoice.setLcId(invoice.getLc().getId());
+		}
+		
 		return contractInvoiceRepository.save(invoice);
 	}
 

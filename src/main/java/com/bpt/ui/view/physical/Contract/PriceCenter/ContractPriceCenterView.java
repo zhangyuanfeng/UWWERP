@@ -2212,7 +2212,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		totalValueLabel.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(totalValue));
 		priceValueLabel.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(priceValue) + "/"
-				+ resourceItem.getPriceUint().getName());
+				+ resourceItem.getPriceUint()!=null?resourceItem.getPriceUint().getName():"");
 	}
 
 	private void countMKTPrice(Contractresource resourceItem, String parameterPeriod, Label totalValueLabel,

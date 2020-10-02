@@ -214,6 +214,10 @@ public class Contract implements Serializable, BaseEntity {
 	@Column(name = "contract_sign_deadline")
 	private Date contractSignDeadline;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "lc_agent_id")
+	private Company lcAgent;
+	
 	public String getContractLanguage() {
 		return contractLanguage;
 	}
@@ -635,7 +639,6 @@ public class Contract implements Serializable, BaseEntity {
 	public void setContractSignDeadline(Date contractSignDeadline) {
 		this.contractSignDeadline = contractSignDeadline;
 	}
-
 	
 	
 	public String getOblReturnDate() {
@@ -644,6 +647,15 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setOblReturnDate(String oblReturnDate) {
 		this.oblReturnDate = oblReturnDate;
+	}
+
+	
+	public Company getLcAgent() {
+		return lcAgent;
+	}
+
+	public void setLcAgent(Company lcAgent) {
+		this.lcAgent = lcAgent;
 	}
 
 	@Override

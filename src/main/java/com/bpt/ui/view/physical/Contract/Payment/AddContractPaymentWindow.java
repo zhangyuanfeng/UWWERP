@@ -806,6 +806,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					NotificationUtil.error("Payment Due Date cannot be null during TT payment.");
 					return;
 				}
+			}else if(((Item)PaymentTermsValue.getValue()).getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_LC.getId() &&
+					LCValue.getValue() == null) {
+				NotificationUtil.error("LC No cannot be null during LC payment.");
+				return;
 			}
 			
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
@@ -1367,13 +1371,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (PaymentDetail != null) {
 				if (!payAmount.getValue().equals(""))
 					PaymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
-				PaymentDetail.setCurrency(invoice.getCurrency());
+				PaymentDetail.setCurrency(invoice.getCurrency().getId());
 			} else {
 				PaymentDetail = new ContractPaymentDetail();
 				PaymentDetail.setAmount(new BigDecimal(payAmount.getValue().equals("") ? "0" : payAmount.getValue()));
 				PaymentDetail.setContractInvoice(invoice);
 				PaymentDetail.setPaymentId(contractPayment.getId());
-				PaymentDetail.setCurrency(invoice.getCurrency());
+				PaymentDetail.setCurrency(invoice.getCurrency().getId());
 			}
 
 			contractPaymentDetails.add(PaymentDetail);
@@ -1596,7 +1600,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Date paymentDueDate = estimatePaymentDateValue.getValue();
 		
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			CurrencyValue.setValue(paymentDetail.getCurrency());
+			CurrencyValue.setValue(paymentDetail.getContractInvoice().getCurrency());
 			contractInvoiceContainer.addBean(paymentDetail);
 
 			if (paymentDetail.getPaymentDueDate() != null) {
@@ -1646,8 +1650,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				lcValueList.addAll(lcResourceService.findLCByResource(cost.getContractresource()));
 			}
 
-			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
-				CurrencyValue.setValue(paymentDetail.getCurrency());
+			if (CurrencyValue.getValue() == null && paymentDetail.getContractInvoice().getCurrency() != null)
+				CurrencyValue.setValue(paymentDetail.getContractInvoice().getCurrency());
 			if (CounterpartyValue.getValue() == null && contractInvoice.getCounterpartyId() != null)
 				CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 			if (paymentDetail.getPaymentDueDate() != null) {

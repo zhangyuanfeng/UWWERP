@@ -19,7 +19,7 @@ public interface ContractCostIndexRepository extends CrudRepository<ContractCost
 
 	public ContractCostIndexDetail findByDatabaseNameAndDatabaseId(String databaseName, Integer databaseId);
 
-	public ContractCostIndexDetail findByContractCostAndPriceIndex(ContractCost contractCost,
+	public List<ContractCostIndexDetail> findByContractCostAndResourcePriceAndPriceIndex(ContractCost contractCost,ContractResourcePrice resourcePrice,
 			PriceIndex priceIndex);
 
 	public List<ContractCostIndexDetail> findByContractCost(ContractCost contractCost);

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
@@ -51,6 +52,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 	private LCResourceService lcResourceService;
 
+	private LCService lcService;
+	
 	@Autowired
 	private LetterofcreditHistoryService lcHistService;
 	
@@ -74,6 +77,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 		lcResourceService = context.getBean(LCResourceService.class);
 		lcHistService = context.getBean(LetterofcreditHistoryService.class);
+		lcService = context.getBean(LCService.class);
+		
 		// 涓诲竷灞€
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -324,6 +329,18 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					});				
 				}
 				
+				//Reopen Expired LC
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_EXPRIED){
+					ConfirmButton reopenBtn=new ConfirmButton("Reopen","Do you want to reopen this LC?");				
+					reopenBtn.addStyleName("link erp-txt-blue");
+					horLayout.addComponents(reopenBtn);
+					reopenBtn.addClickListener(e->{
+						elementData.setStatus(ItemEnum.getInstance().LC_BANK_ISSUED.getItem());
+						lcService.save(elementData);
+						refresh(contract);
+					});				
+				}
+				
 				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
 					Button EditBtn=new Button(StringConstants.Request_Issue);
 					horLayout.addComponents(EditBtn);
@@ -335,6 +352,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(issueLCWindow);
 					});
 				}
+				
 				// 出口合同LC界面已经Issue的LC增加导出交单审核表的功能
 				if(contract.getRoleId() != null && contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()
 						&& elementData.getStatus().getId() == ItemEnum.getInstance().LC_BANK_ISSUED.getId()

@@ -355,6 +355,9 @@ public class ItemEnum {
 	public Content ITEM_COSTSTAGE_FRE = new Content("Freight","Cost Stage");
 	public Content ITEM_COSTSTAGE_COMM = new Content("Commission","Cost Stage");
 	
+	//Contract Type
+	public Content ITEM_CONTRACTTYPE_LC_Agency = new Content("LC Agency","Contract Type");
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

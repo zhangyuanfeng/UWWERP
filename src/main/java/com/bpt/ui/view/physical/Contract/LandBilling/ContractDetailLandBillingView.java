@@ -343,6 +343,19 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 									refresh(contract);	
 								});
 							});
+							
+							Button DABtn = new Button("DA");
+							operationLayout.addComponent(DABtn);
+							DABtn.setStyleName("link");
+							DABtn.addClickListener(e -> {
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL,ItemEnum.getInstance().BL_DA.getItem());
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
+							});
 						}
 					}
 				}

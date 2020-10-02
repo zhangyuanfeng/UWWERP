@@ -286,7 +286,7 @@ public class TradeInfoExcelHandler {
 				value = value.substring(2,value.length());
 			}
 
-			if(value!=null&&value.indexOf("-")>0) {
+			if(value!=null&&value.indexOf("-")>0&&value.indexOf("ROY-F")<=0) {
 				value = value.substring(0,value.indexOf("-"));
 			}
 			

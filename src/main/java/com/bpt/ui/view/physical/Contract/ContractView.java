@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
@@ -46,6 +47,7 @@ import com.bpt.ui.view.report.export.TableExport;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -404,6 +406,7 @@ public class ContractView extends ExtendedBaseView {
 					});
 
 				}
+				
 				/* 复制合同 */
 				Button copyBtn = new Button(StringConstants.COPY);
 				horLayout.addComponent(copyBtn);
@@ -458,6 +461,23 @@ public class ContractView extends ExtendedBaseView {
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 
 				}
+				
+				if(contractRespond.getProfitCenter()!=null  
+						&& !contractRespond.getProfitCenter().equalsIgnoreCase("Biz PSU RMB")) {
+					/*LC Agency 合同移去PSU RMB*/
+					ConfirmButton rmbBtn = new ConfirmButton("TO RMB","Do you want to transfer this Contract to PSU RMB ProfitCenter");
+					horLayout.addComponent(rmbBtn);
+					rmbBtn.addStyleName("link erp-txt-blue");
+					rmbBtn.addClickListener(e -> {
+						Contract contract = contractService.findById(contractRespond.getContractId());
+						CompanyTeam psuRMB = new CompanyTeam();
+						psuRMB.setId(ItemConstants.COMPANY_TEAM_PSURMB);
+						contract.setProfitCenter(psuRMB);
+						contractService.save(contract);
+						refresh();
+					});
+				}
+				
 				return horLayout;
 			}
 		});

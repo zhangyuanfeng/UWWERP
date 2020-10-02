@@ -39,6 +39,8 @@ public class NeedLCRespond {
 	private BigDecimal requestPrice;
 	
 	private BigDecimal estLCAmount;
+	
+	private BigDecimal qty;
 
 	public String getContractRef() {
 		return contractRef;
@@ -98,6 +100,14 @@ public class NeedLCRespond {
 
 	
 	
+	public BigDecimal getQty() {
+		return qty;
+	}
+
+	public void setQty(BigDecimal qty) {
+		this.qty = qty;
+	}
+
 	public String getPriceShort() {
 		return priceShort;
 	}

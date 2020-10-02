@@ -13,6 +13,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcCredit;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.repository.LcCreditRepository;
@@ -28,6 +29,9 @@ public class LcCreditService {
 	
 	@Autowired
 	private LCService lcService;
+	
+	@Autowired
+	private LCResourceService lcResourceService;
 	
 	@Autowired
 	private ContractresourceService contractresourceService;
@@ -75,6 +79,10 @@ public class LcCreditService {
 					settlementTime = 3;
 				}
 				
+				List<LcResourceMapping> lsResourceList = lcResourceService.findByLetterofcredit(lc);
+				
+				settlementTime = settlementTime * lsResourceList.size();
+				
 				int anCount = 0;
 				
 				for(ContractPayment an:anList) {
@@ -83,7 +91,7 @@ public class LcCreditService {
 						continue;
 					}
 					
-					anCount = anCount + 1;
+					anCount = anCount + contractPaymentService.findNumberOfResourceByPayment(an);
 					
 					totalBalance = totalBalance.subtract(an.getAmount());
 				}
@@ -172,9 +180,7 @@ public class LcCreditService {
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-				
-				System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
-				
+								
 				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
 				
 				Item setTimes = lc.getSettlementTimes();
@@ -192,6 +198,10 @@ public class LcCreditService {
 					settlementTime = 3;
 				}
 				
+				List<LcResourceMapping> lsResourceList = lcResourceService.findByLetterofcredit(lc);
+				
+				settlementTime = settlementTime * lsResourceList.size();
+				
 				int anCount = 0;
 				
 				for(ContractPayment an:anList) {
@@ -200,7 +210,12 @@ public class LcCreditService {
 						continue;
 					}
 					
-					anCount = anCount + 1;
+					if(an.getPaymentTerm().getId().intValue()!=ItemEnum.getInstance().PAYMENT_TERM_TT.getId()||
+							an.getPaymentTerm().getId().intValue()!=ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()) {
+						continue;
+					}
+					
+					anCount = anCount + contractPaymentService.findNumberOfResourceByPayment(an);;
 					
 					totalBalance = totalBalance.subtract(an.getAmount());
 				}
@@ -208,9 +223,7 @@ public class LcCreditService {
 				if(anCount >= settlementTime) {
 					totalBalance = new BigDecimal("0");
 				}
-				
-				System.out.println("anCount:"+anCount+"|TotalBalance:"+totalBalance);
-				
+								
 				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
 					BankCreditUsedResponse response = new BankCreditUsedResponse();
 					response.setLcNo(lc.getLcReference());

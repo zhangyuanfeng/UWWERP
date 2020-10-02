@@ -246,6 +246,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label contractSignDueDate;
 	private Label commissionRateLabel;
 
+	private Label lcAgentLabel;
+	
 	private ConfirmButton amend;
 	private ConfirmButton amendCancel;
 	private ConfirmButton sendToPSUBtn;
@@ -300,6 +302,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextArea additionalRemarksValue;
 	private Label PaymentDueDate;
 	private DateField contractSignDueDateValue;
+	
+	private ErpComboBox lcAgentValue;
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
@@ -1148,13 +1152,34 @@ public class ContractDetailMainView extends CustomComponent {
 							.processDefinitionKey(ContractConfirm)
 							.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
 				}
+				if(taskList.size() > 0) {
+					for (Task task : taskList) {
+						Map<String, String> processInsteanceVariables = new HashMap<>();
+						processInsteanceVariables.put("RejectedAction", "ReSubmit");
+						taskService.setVariables(task.getId(), processInsteanceVariables);
+						taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+						taskService.complete(task.getId());
+					}
+				}else {
+					
+					ProcessDefinition processDefintition;
+					
+					if (companyList.contains(contract.getCounterpartyId())) {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
+					} else {
+						processDefintition = repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey(ContractConfirm).latestVersion().singleResult();
+					}
 
-				for (Task task : taskList) {
-					Map<String, String> processInsteanceVariables = new HashMap<>();
-					processInsteanceVariables.put("RejectedAction", "ReSubmit");
-					taskService.setVariables(task.getId(), processInsteanceVariables);
-					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-					taskService.complete(task.getId());
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Contract");
+					variables.put("eventAction", "Submit");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(contract.getId()).toString());
+
+					formService.submitStartFormData(processDefintition.getId(), variables);
 				}
 
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
@@ -1851,12 +1876,23 @@ public class ContractDetailMainView extends CustomComponent {
 
 				if (type.getName().startsWith("LTC")) {
 					visible = true;
+					LongTermContract.setVisible(visible);
+					longTermContractValue.setVisible(visible);
+					longTermContractValue.setRequired(visible);
+					mainInfo.removeComponent(2, 4);
+					mainInfo.removeComponent(3, 4);
+					mainInfo.addComponent(LongTermContract, 2, 4);
+					mainInfo.addComponent(longTermContractValue, 3, 4);
+				}else if(type.getName().startsWith("LC Agency")) {
+					mainInfo.removeComponent(2, 4);
+					mainInfo.removeComponent(3, 4);
+					mainInfo.addComponent(lcAgentLabel, 2, 4);
+					mainInfo.addComponent(lcAgentValue, 3, 4);
+				}else {
+					mainInfo.removeComponent(2, 4);
+					mainInfo.removeComponent(3, 4);
 				}
 			}
-
-			LongTermContract.setVisible(visible);
-			longTermContractValue.setVisible(visible);
-			longTermContractValue.setRequired(visible);
 
 			Contract tmp = new Contract();
 
@@ -1874,6 +1910,17 @@ public class ContractDetailMainView extends CustomComponent {
 		String typeValue = contract.getContractTypeId() == null ? "" : contract.getContractTypeId().getName();
 
 		// Contract Type
+		lcAgentLabel = new Label("LC Agent:");
+		lcAgentLabel.addStyleName("erp-form-label");
+		lcAgentValue = new ErpComboBox();
+		lcAgentValue.addStyleName("erp-form-control");
+		List<Company> lcAgentValueList = companyService
+				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		BeanItemContainer<Company> lcAgentValueContainer = new BeanItemContainer<Company>(Company.class);
+		lcAgentValueContainer.addAll(lcAgentValueList);
+		lcAgentValue.setContainerDataSource(lcAgentValueContainer);
+		
+		lcAgentValue.setValue(contract.getLcAgent());
 
 		LongTermContract = new Label("Long Term Contract:");
 		LongTermContract.addStyleName("erp-form-label");
@@ -2222,8 +2269,6 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(createDateValue, 5, 3);
 		mainInfo.addComponent(ContractType, 4, 1);
 		mainInfo.addComponent(contractTypeValue, 5, 1);
-		mainInfo.addComponent(LongTermContract, 2, 4);
-		mainInfo.addComponent(longTermContractValue, 3, 4);
 		mainInfo.addComponent(CounterpartyRef, 4, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 5, 4);
 		mainInfo.addComponent(Trader, 2, 2);
@@ -2236,6 +2281,23 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
 		mainInfo.addComponent(ciqDueDateLabel, 4, 6);
 		mainInfo.addComponent(ciqLayout, 5, 6);
+		
+		if(contract.getContractTypeId()!=null) {
+			if (contract.getContractTypeId().getName().startsWith("LTC")) {
+				mainInfo.removeComponent(2, 4);
+				mainInfo.removeComponent(3, 4);
+				mainInfo.addComponent(LongTermContract, 2, 4);
+				mainInfo.addComponent(longTermContractValue, 3, 4);
+			}else if(contract.getContractTypeId().getName().startsWith("LC Agency")) {
+				mainInfo.removeComponent(2, 4);
+				mainInfo.removeComponent(3, 4);
+				mainInfo.addComponent(lcAgentLabel, 2, 4);
+				mainInfo.addComponent(lcAgentValue, 3, 4);
+			}else {
+				mainInfo.removeComponent(2, 4);
+				mainInfo.removeComponent(3, 4);
+			}
+		}
 
 		// ****************************** Line 8 *****************************
 		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
@@ -2608,6 +2670,12 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setLongTermContract((LongTermContract) longTermContractValue.getValue());
 		} else {
 			contract.setLongTermContract(null);
+		}
+		
+		if (type.getName().startsWith("LC Agency")) {
+			contract.setLcAgent((Company) lcAgentValue.getValue());
+		} else {
+			contract.setLcAgent(null);
 		}
 
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
@@ -3283,10 +3351,13 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (txt.startsWith("LTC")) {
-
 				LongTermContract.setValue("Long Term Contract:");
 				if (contract.getLongTermContract() != null)
 					longTermContract.setValue(contract.getLongTermContract().getCounterpartyRef());
+			}else if(txt.startsWith("LC Agency")) {
+				LongTermContract.setValue("LC Agent:");
+				if (contract.getLcAgent() != null)
+					longTermContract.setValue(contract.getLcAgent().getCompanyName());
 			}
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());
@@ -3684,7 +3755,7 @@ public class ContractDetailMainView extends CustomComponent {
 			amendPost.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
-			upload.setEnabled(false);
+			upload.setEnabled(true);
 			ConCancel.setVisible(false);
 			StatusSigned.setVisible(false);
 			amendCancel.setVisible(false);

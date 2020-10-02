@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,8 @@ public class ContractInvoiceDetailService {
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
 	@Autowired
 	private ContractInvoiceRepository contractInvoiceRepository;
+	@Autowired
+	private ContractCostService contractCostService;
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
@@ -355,7 +358,10 @@ public class ContractInvoiceDetailService {
 	}
 
 	public List<ContractInvoiceDetail> findByContractCost(ContractCost contractCost) {
-		return contractInvoiceDetailRepository.findByContractCost(contractCost);
+		if(contractCost!=null)
+			return contractInvoiceDetailRepository.findByContractCost(contractCost);
+		else
+			return new Vector();
 	}
 
 	public List<ContractInvoice> findContractInvoiceByContractCost(ContractCost contractCost) {

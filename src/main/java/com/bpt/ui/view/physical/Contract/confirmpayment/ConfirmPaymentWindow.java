@@ -733,13 +733,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 			// 如果已有付款详细，则金额更新，没有则新建
 			if (paymentDetail != null) {
 				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
-				paymentDetail.setCurrency(invoice.getCurrency());
+				paymentDetail.setCurrency(invoice.getCurrency().getId());
 			} else {
 				paymentDetail = new ContractPaymentDetail();
 				paymentDetail.setAmount(new BigDecimal(payAmount.getValue()));
 				paymentDetail.setContractInvoice(invoice);
 				paymentDetail.setPaymentId(contractPayment.getId());
-				paymentDetail.setCurrency(invoice.getCurrency());
+				paymentDetail.setCurrency(invoice.getCurrency().getId());
 			}
 			contractPaymentDetails.add(paymentDetail);
 		}
@@ -816,7 +816,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 					payLineAmt = new BigDecimal(payAmountSelect.getValue());
 				}
 				paymentDetail.setAmount(payLineAmt);
-				paymentDetail.setCurrency(invoice.getCurrency());
+				paymentDetail.setCurrency(invoice.getCurrency().getId());
 			} else {
 				BigDecimal payLineAmt = new BigDecimal("0");
 				if (payAmountSelect.getValue() != null && !payAmountSelect.getValue().isEmpty()) {
@@ -827,7 +827,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				paymentDetail.setAmount(payLineAmt);
 				paymentDetail.setContractInvoice(invoice);
 				paymentDetail.setPaymentId(contractPayment.getId());
-				paymentDetail.setCurrency(invoice.getCurrency());
+				paymentDetail.setCurrency(invoice.getCurrency().getId());
 			}
 			contractPaymentDetails.add(paymentDetail);
 		}

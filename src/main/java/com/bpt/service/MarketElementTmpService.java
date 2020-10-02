@@ -228,7 +228,7 @@ public class MarketElementTmpService {
 
 		MarketElement marketElement = marketElementRepository
 				.findByDateAndAlement(sdf.format(marketElementTmp.getDate()), marketElementTmp.getElement());
-
+		
 		if (marketElement == null) {
 			marketElement = new MarketElement();
 
@@ -238,9 +238,10 @@ public class MarketElementTmpService {
 		} else {
 			marketElement.setValue(marketElementTmp.getValue());
 		}
-
+		
 		marketElementTmpRepository.delete(marketElementTmp);
 
+		
 		return marketElementRepository.save(marketElement);
 	}
 

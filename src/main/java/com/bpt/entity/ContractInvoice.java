@@ -6,6 +6,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -20,6 +21,8 @@ import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Item;
+import com.bpt.listener.ContractInvoiceListener;
+import com.bpt.listener.ContractresourceListener;
 
 /**
  * The persistent class for the contract_invoice database table.
@@ -27,6 +30,7 @@ import com.bpt.entity.Item;
  */
 @Entity
 @Table(name = "contract_invoice")
+@EntityListeners({ ContractInvoiceListener.class })
 @NamedQuery(name = "ContractInvoice.findAll", query = "SELECT c FROM ContractInvoice c")
 public class ContractInvoice implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -74,9 +78,11 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@JoinColumn(name = "update_by")
 	private User updateBy;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "lc_id")
+	@Transient
 	private Letterofcredit lc;
+	
+	@Column(name = "lc_id")
+	private Integer lcId;
 
 	@Column(name = "update_time")
 	private Date updateTime;
@@ -123,6 +129,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	
 	@Transient
 	private String counterPartyValue;
+
+	public Integer getLcId() {
+		return lcId;
+	}
+
+	public void setLcId(Integer lcId) {
+		this.lcId = lcId;
+	}
 
 	public Integer getDatabaseId() {
 		return databaseId;
