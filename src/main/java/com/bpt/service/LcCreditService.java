@@ -210,8 +210,8 @@ public class LcCreditService {
 						continue;
 					}
 					
-					if(an.getPaymentTerm().getId().intValue()!=ItemEnum.getInstance().PAYMENT_TERM_TT.getId()||
-							an.getPaymentTerm().getId().intValue()!=ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()) {
+					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()) {
 						continue;
 					}
 					

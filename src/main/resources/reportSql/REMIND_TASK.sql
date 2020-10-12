@@ -125,7 +125,7 @@ LEFT JOIN (
 		LEFT JOIN item t ON t.id = i.invoice_type_id
 		LEFT JOIN contract_invoice_detail ivd on ivd.invoice_id = i.id
 		LEFT JOIN contract_cost c ON c.id = ivd.cost_id
-		WHERE t.name = 'Final Invoice' and s.name not in('Draft', 'Cancel')
+		WHERE t.name = 'Final Invoice' and s.name not in('Cancel')
 		ORDER BY i.create_date
 	)i
 	GROUP BY i.contract_id

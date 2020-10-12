@@ -1320,7 +1320,7 @@ public class BLParameter extends CustomComponent {
 				continue;
 
 			BigDecimal loadValue = new BigDecimal("0");
-			if (loadTextField.getValue() != null && !loadTextField.getValue().isEmpty())
+			if (loadTextField.getValue() != null && !loadTextField.getValue().isEmpty() && NumberUtils.isFloatNumber(loadTextField.getValue()))
 				loadValue = new BigDecimal(loadTextField.getValue());
 
 			for (String disportColumnId : disportColumnIds) {
@@ -1334,9 +1334,10 @@ public class BLParameter extends CustomComponent {
 				BigDecimal value = new BigDecimal("0");
 				if (priceIndex.getId() == ItemConstants.PRICE_INDEX_WMT
 						|| priceIndex.getId() == ItemConstants.PRICE_INDEX_DMT) {
-					if (!loadValue.equals(new BigDecimal("0")))
+					if (loadValue.compareTo(new BigDecimal("0"))!=0) {
 						value = disportValue.subtract(loadValue).multiply(new BigDecimal("100"))
 								.divide(loadValue, 4, BigDecimal.ROUND_HALF_EVEN);
+					}
 				} else {
 					value = disportValue.subtract(loadValue);
 				}

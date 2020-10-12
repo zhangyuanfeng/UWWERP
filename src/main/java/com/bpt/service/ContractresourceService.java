@@ -2243,6 +2243,10 @@ public class ContractresourceService {
 			LabelValue = elementData.getContractResourcePrice().getContractResource().getLaycanStartDate();
 		}
 		
+		if(LabelValue == null) {
+			return null;
+		}
+		
 		Calendar calendar = Calendar.getInstance();
 		calendar.setTime(LabelValue);
 		// 时

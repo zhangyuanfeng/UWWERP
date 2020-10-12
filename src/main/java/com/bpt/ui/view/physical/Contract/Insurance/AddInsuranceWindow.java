@@ -126,7 +126,7 @@ public class AddInsuranceWindow extends Window {
 		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateValue = new DateField();
 
-		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
+		Label company = new Label(StringConstants.COUNTER_PARTY);
 		companyValue = new ErpComboBox();
 		companyValue.setRequired(true);
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
@@ -289,7 +289,6 @@ public class AddInsuranceWindow extends Window {
 			insurance.setInsuranceRef(insuranceRefValue.getValue());
 			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
-			insurance.setCompany((Company) companyValue.getValue());
 			insurance.setRatio(
 					ratioValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(ratioValue.getValue()));
 			insurance.setFee(feeValue.getValue() == null ? new BigDecimal("0") : new BigDecimal(feeValue.getValue()));

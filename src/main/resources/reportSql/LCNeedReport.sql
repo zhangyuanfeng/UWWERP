@@ -1,4 +1,4 @@
-select cr.resource_ref contractResourceRef, c.contract_id contractRef, cs.status_name contractStatus, cr.price_short_form priceShort,
+select cr.resource_ref contractResourceRef, c.contract_id contractRef,cn.company_name_cn regardAs, cs.status_name contractStatus, cr.price_short_form priceShort,
 cr.ship vessel, case when lcs.company_name is not null then lcs.company_name else cm.company_name end beneficiary,
 lcr.request_date requestDate,lcr.update_date updateDate, lcs.`name` lcStatus, lcr.lc_price requestPrice, 
 case when lcr.latest_issue_date is not null then DATE_FORMAT(lcr.latest_issue_date,'%Y-%m-%d') else
@@ -32,6 +32,7 @@ IFNULL(lci.qunatity,cr.quantity) AS qty
 from contractresource cr
 LEFT JOIN commodity com on cr.commodity_id = com.id
 LEFT JOIN contract c on cr.contract_id = c.id
+LEFT JOIN company cn on cn.id = c.regard_counterparty_id
 LEFT JOIN contract_status cs on cs.id = c.status_id
 LEFT JOIN 
 (select lrm.resource_id,lc.status_id,lrm.qunatity from letterofcredit lc

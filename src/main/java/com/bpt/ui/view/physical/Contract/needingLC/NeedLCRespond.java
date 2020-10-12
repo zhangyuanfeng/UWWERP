@@ -14,6 +14,8 @@ public class NeedLCRespond {
 	//船名
 	private String vessel;
 	
+	private String regardAs;
+	
 	private String laycan;
 	
 	private String beneficiary;
@@ -41,6 +43,16 @@ public class NeedLCRespond {
 	private BigDecimal estLCAmount;
 	
 	private BigDecimal qty;
+
+	
+	
+	public String getRegardAs() {
+		return regardAs;
+	}
+
+	public void setRegardAs(String regardAs) {
+		this.regardAs = regardAs;
+	}
 
 	public String getContractRef() {
 		return contractRef;

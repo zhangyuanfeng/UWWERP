@@ -163,7 +163,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setFilterDecorator(new PaymentDecorator());
 		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
 		
-		contractFilterGenerator.setSelectFilterColumns("contractRef", "contractStatus", "lcStatus", "beneficiary", "picName");
+		contractFilterGenerator.setSelectFilterColumns("contractRef","regardAs",  "contractStatus", "lcStatus", "beneficiary", "picName");
 		
 		filterTable.setFilterGenerator(contractFilterGenerator);
 
@@ -171,6 +171,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		filterTable.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
 		filterTable.setColumnHeader("contractStatus", StringConstants.Contract_Status);
 		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
 		filterTable.setColumnHeader("vessel", StringConstants.NAMEA_OF_VESSEL);
@@ -301,7 +302,7 @@ public class NeedingLCContractView extends ExtendedBaseView {
 				return button;
 			}
 		});
-		filterTable.setVisibleColumns("contractRef", "contractStatus", "contractResourceRef", 
+		filterTable.setVisibleColumns("contractRef","regardAs",  "contractStatus", "contractResourceRef", 
 				"vessel","priceShort","qty", "laycan", "beneficiary", "latestDate", "lcStatus", "requestDate","updateDate", "requestPrice","estLCAmount","contractCmmt", "checkerCmmt");
 		return filterTable;
 	}

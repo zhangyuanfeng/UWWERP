@@ -96,7 +96,6 @@ public class BuyInsuranceWindow extends Window {
 	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private DateField issueDateValue;
-	private ErpComboBox companyValue;
 	private ErpComboBox counterpartyValue;
 	private OptionGroup resourceInvoiceValue;
 	private BeanItemContainer<ContractInvoice> resourceInvoiceContainer;
@@ -219,16 +218,6 @@ public class BuyInsuranceWindow extends Window {
 		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateValue = new DateField();
 
-		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
-		companyValue = new ErpComboBox();
-		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
-		companyValue.setContainerDataSource(companyContainer);
-		companyValue.setNullSelectionAllowed(false);
-		//Insurance Company Default AS SWISSRE
-		Company swissRe = companyService.findByCodeAndCompanyType("AJG",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
-		companyValue.setValue(swissRe);
-		
 		Label counterparty = new Label(StringConstants.COUNTER_PARTY);
 		counterpartyValue = new ErpComboBox();
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
@@ -283,20 +272,18 @@ public class BuyInsuranceWindow extends Window {
 		gridLayout.addComponent(resourceValue, 1, 1);
 		gridLayout.addComponent(issueDate, 0, 2);
 		gridLayout.addComponent(issueDateValue, 1, 2);
-		gridLayout.addComponent(company, 0, 3);
-		gridLayout.addComponent(companyValue, 1, 3);
-		gridLayout.addComponent(counterparty,0,4);
-		gridLayout.addComponent(counterpartyValue, 1, 4);
-		gridLayout.addComponent(resourceInvoice, 0, 5);
-		gridLayout.addComponent(resourceInvoiceValue, 1, 5);
-		gridLayout.addComponent(ratio, 0, 6);
-		gridLayout.addComponent(ratioLayout, 1, 6);
-		gridLayout.addComponent(fee, 0, 7);
-		gridLayout.addComponent(feeValue, 1, 7);
-		gridLayout.addComponent(paymentDate, 0, 8);
-		gridLayout.addComponent(paymentDateValue, 1, 8);
-		gridLayout.addComponent(status, 0, 9);
-		gridLayout.addComponent(statusValue, 1, 9);
+		gridLayout.addComponent(counterparty,0,3);
+		gridLayout.addComponent(counterpartyValue, 1,3);
+		gridLayout.addComponent(resourceInvoice, 0, 4);
+		gridLayout.addComponent(resourceInvoiceValue, 1, 4);
+		gridLayout.addComponent(ratio, 0, 5);
+		gridLayout.addComponent(ratioLayout, 1, 5);
+		gridLayout.addComponent(fee, 0, 6);
+		gridLayout.addComponent(feeValue, 1, 6);
+		gridLayout.addComponent(paymentDate, 0, 7);
+		gridLayout.addComponent(paymentDateValue, 1, 7);
+		gridLayout.addComponent(status, 0, 8);
+		gridLayout.addComponent(statusValue, 1, 8);
 		
 		return gridLayout;
 	}
@@ -480,7 +467,6 @@ public class BuyInsuranceWindow extends Window {
 			insurance.setInsuranceRef(insuranceRefValue.getValue());
 			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
-			insurance.setCompany((Company) companyValue.getValue());
 			insurance.setRatio(new BigDecimal(ratioValue.getValue()));
 			insurance.setFee(new BigDecimal(feeValue.getValue()));
 			insurance.setPaymentDate(paymentDateValue.getValue());

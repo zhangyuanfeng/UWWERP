@@ -471,7 +471,7 @@ public class LCManagementView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "B/L Issuance Management";
+		return "L/C Management Report";
 	}
 
 	@Override

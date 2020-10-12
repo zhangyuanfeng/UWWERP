@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -123,6 +124,10 @@ public class ViewContractInvoiceWindow extends Window {
 	private FtpService ftpService;
 	
 	private ApproveFile approveFile;
+	
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
+	
 	private String fileName = "";
 
 	public ViewContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
@@ -138,6 +143,7 @@ public class ViewContractInvoiceWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		// 主布局panel
 		// Panel panel = new Panel();
 		// setContent(panel);
@@ -878,6 +884,56 @@ public class ViewContractInvoiceWindow extends Window {
 				excelTemplate.initData(approveFile.getConfig(contractInvoice), fileName , 
 						WaterRemarkContract.OrginalWaterRemark, 7, 2);
 			});
+		}else if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER
+				&& contractInvoice.getInvoiceType() != null) {
+			if(contract.getCounterpartyId().getCompanyName().contains("XINSTEEL") && applicationConfiguration.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("BP")) {
+				CssLayout btLlayout = new CssLayout();
+				actionLayout.addComponent(btLlayout);
+				btLlayout.addStyleName("erp-pull-right erp-mr-5");
+
+				Button invoiceDownload = new Button("Download : Generate Invoice");
+				btLlayout.addComponent(invoiceDownload);
+				invoiceDownload.addStyleName("erp-btn erp-primary");
+				
+				btLlayout.addComponent(invoiceDownload);
+
+				StreamSourceAsExcelTemplate excelTemplate = context.getBean(StreamSourceAsExcelTemplate.class);
+				
+				String invoiceRef = StringUtils.ObjectToString(contractInvoice.getInvoiceRef());
+				Matcher matcher = Pattern.compile("[/\\:*?<>|]").matcher(invoiceRef);
+				invoiceRef = matcher.replaceAll("-");
+				
+				if (!StringUtils.isTrimEmpty(invoiceRef)) {
+					invoiceRef += "_";
+				}
+				
+				int invoiceType = contractInvoice.getInvoiceType().getId().intValue();
+				
+				if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {		
+					approveFile = context.getBean(InvoicePApprove.class);
+					fileName = "BP_Invoice_P_Approve.xlsx";
+					DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + fileName);
+					PApproveDownloader.extend(invoiceDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()) {
+					approveFile = context.getBean(InvoicePAApprove.class);
+					fileName = "BP_Invoice_PA_Approve.xlsx";
+					DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + fileName);
+					PApproveDownloader.extend(invoiceDownload);
+				} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
+					approveFile = context.getBean(InvoiceFApprove.class);
+					fileName = "BP_Invoice_F_Approve.xlsx";
+					DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
+							invoiceRef + fileName);
+					PApproveDownloader.extend(invoiceDownload);
+				} 
+				
+				invoiceDownload.addClickListener(e->{
+					excelTemplate.initData(approveFile.getConfig(contractInvoice), fileName , 
+							WaterRemarkContract.OrginalWaterRemark, 7, 2);
+				});
+			}
 		}
 
 		blEventFileContainer.removeAllItems();

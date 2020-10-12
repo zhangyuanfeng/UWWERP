@@ -22,11 +22,14 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.finance.payment.PaymentSearchView;
+import com.bpt.ui.view.finance.payment.search.FinancePaymentSearch;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -243,13 +246,24 @@ public class UploadAttachmentWindow extends Window {
 		return main;
 	}
 	public void initEvent() {
+		
 		this.addCloseListener((e)->{
-			PaymentView view = (PaymentView) UI.getCurrent().getNavigator().getCurrentView();
-			view.initData();
+			View currentView = UI.getCurrent().getNavigator().getCurrentView();
+			
+			if(currentView.getClass() == PaymentSearchView.class) {
+				PaymentSearchView view = (PaymentSearchView) currentView;
+				view.initData();
+			}else if(currentView.getClass() == PaymentView.class) {
+				PaymentView view = (PaymentView) currentView;
+				view.initData();
+			}
+			
 		});
+		
 		submit.addClickListener((e)->{
 			upload.submitUpload();
 		});
+		
 		// 文件上传按钮
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
@@ -277,11 +291,7 @@ public class UploadAttachmentWindow extends Window {
 								new ByteArrayInputStream(receiver.getFos().toByteArray()));
 						
 						contractEventFileService.save(contractEventFile);
-						
-						
-						// 上传附件 付款的更新时间 更新
-//						contractPayment.setUpdateTime(new Date());
-//						contractPaymentService.save(contractPayment);
+
 						
 						// 提示信息
 						NotificationUtil.success(StringConstants.UPLOAD_SUCCESS);

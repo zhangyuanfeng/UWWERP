@@ -427,7 +427,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 				}
 
 				StringBuffer buffer = new StringBuffer();
-				if (isOldendorffShip.equals("1")) {
+				if (isOldendorffShip!=null && isOldendorffShip.equals("1")) {
 					buffer.append("<font style=\"color:red;\">");
 					buffer.append(vesselName);
 					buffer.append("</font>");

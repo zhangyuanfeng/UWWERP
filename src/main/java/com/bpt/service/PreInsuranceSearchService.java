@@ -105,7 +105,7 @@ public class PreInsuranceSearchService {
 					+ "FROM contractresource cr "
 					+ "LEFT OUTER JOIN contract c ON c.id = cr.contract_id "
 					+ "LEFT OUTER JOIN contractresource cpr ON cpr.counterparty_resource = cr.id "
-					+ "LEFT OUTER JOIN item itm ON itm.id = cpr.incoterms_id "
+					+ "LEFT OUTER JOIN item itm ON itm.id = cr.incoterms_id "
 					+ "LEFT OUTER JOIN contract cp ON cp.id = cpr.contract_id "
 					+ "WHERE c.role_id = "+ItemConstants.ITEM_ROLE_BUYER+" AND cpr.id IS NOT NULL "
 					+ "GROUP BY CONCAT(cr.id,'_', cp.id) "

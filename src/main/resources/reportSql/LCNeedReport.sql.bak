@@ -27,13 +27,14 @@ ELSE
 			'%y%m%d'
 		)
 	)
-END AS 'laycan'
+END AS 'laycan',
+IFNULL(lci.qunatity,cr.quantity) AS qty
 from contractresource cr
 LEFT JOIN commodity com on cr.commodity_id = com.id
 LEFT JOIN contract c on cr.contract_id = c.id
 LEFT JOIN contract_status cs on cs.id = c.status_id
 LEFT JOIN 
-(select lrm.resource_id,lc.status_id from letterofcredit lc
+(select lrm.resource_id,lc.status_id,lrm.qunatity from letterofcredit lc
 LEFT JOIN lc_resource_mapping lrm on lc.id = lrm.lc_id
 WHERE lc.status_id IN (121,122,150,254,378,540) group by lrm.resource_id
 ) lci on lci.resource_id = cr.id

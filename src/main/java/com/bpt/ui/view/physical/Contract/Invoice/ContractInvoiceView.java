@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -179,6 +180,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
 		table.setColumnHeader("supplierInvoiceNumber", StringConstants.SUPPLIER_INVOICE_NUMBER);
+		table.setColumnHeader("linkdedInvoice", StringConstants.LINKED_INVOICE_NUMBER);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
@@ -220,7 +222,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 				}
 			}
 		});
-
+		
 		table.addGeneratedColumn("amount", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -272,6 +274,28 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
+		table.addGeneratedColumn("linkdedInvoice", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source,final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+
+				List<ContractInvoiceOffset> offsetList = contractInvoiceOffsetService.findByContractInvoice(elementData);
+				
+				StringJoiner sj = new StringJoiner("/");
+				
+				for(ContractInvoiceOffset offset:offsetList) {
+					ContractInvoice offsetInvoice = offset.getLinkContractInvoice();
+					String invoiceRef = offsetInvoice.getInvoiceRef();
+					//Linked Invoice Ref after "-"
+					if(invoiceRef.lastIndexOf("-")>0 && invoiceRef.lastIndexOf("-")+1 < invoiceRef.length()) {
+						sj.add(invoiceRef.subSequence(invoiceRef.lastIndexOf("-")+1, invoiceRef.length()));
+					}
+				}
+				
+				return new Label(sj.toString());
+			}
+		});
+		
 		table.addGeneratedColumn("paymentMode", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source,final Object itemId, Object columnId) {
@@ -452,7 +476,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		});
 
 		table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
-				"currency", "status", "paymentMode", "PaymentStatus", "createDate", "detail", "Action");
+				"currency", "status", "paymentMode", "PaymentStatus","linkdedInvoice", "createDate", "detail", "Action");
 		table.setWidth("100%");
 
 	}
@@ -572,10 +596,10 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 		if (contract.getRoleId().equals(ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getItem())) {
 			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
-					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "supplierInvoiceNumber", "detail", "Action");
+					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "supplierInvoiceNumber","linkdedInvoice", "detail", "Action");
 		} else {
 			table.setVisibleColumns("invoiceRef", "invoiceTypeValue", "counterPartyValue", "paymentRole", "percentage", "amount",
-					"currency", "status",  "paymentMode","PaymentStatus", "createDate", "detail", "Action");
+					"currency", "status",  "paymentMode","PaymentStatus", "createDate","linkdedInvoice", "detail", "Action");
 		}
 
 		//

@@ -106,8 +106,13 @@ public class ApproveFile {
 			main.put("${counterpartyAddress}", StringUtils.ObjectToString(counterparty.getCompanyAddress()).toUpperCase());
 		}
 
-		main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("-F0", "-F").replaceAll("-PA0", "-PA").replaceAll("-P0","-P").replaceAll("S/", ""));
-
+		
+		if(invoice.getInvoiceRef().startsWith("S")) {
+			main.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()).replaceAll("-F0", "-F").replaceAll("-PA0", "-PA").replaceAll("-P0","-P").replaceAll("S/", ""));
+		}else {
+			main.put("${invoiceRef}", invoice.getSupplierInvoiceNumber());
+		}
+		
 		if (invoice.getCreateTime() != null)
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateTime()));
 
@@ -607,13 +612,16 @@ public class ApproveFile {
 
 				BigDecimal amountTmp = contractCost.getAmount() == null ? new BigDecimal(0)
 						: contractCost.getAmount();
-				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
+				
+				if ((StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole) && contractresource.getContract().getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER )
+					||((StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getName(), cRole)&& contractresource.getContract().getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER ))) {
 					totalShipmentValue = totalShipmentValue.add(amountTmp);
 					inoviceAmount = inoviceAmount.add(amountOdd);
 				} else {
 					totalShipmentValue = totalShipmentValue.subtract(amountTmp);
 					inoviceAmount = inoviceAmount.subtract(amountOdd);
 				}
+				
 				if (contractCost.getCostType()!=null && contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost && contractCost.getUnit_price()!=null ){
 					String finalPriceDetail = "USD "+contractCost.getUnit_price()+"/"+contractresource.getPriceUint().getName()+" "+
 							contractresource.getIncoterms().getName()+" "+
@@ -753,10 +761,11 @@ public class ApproveFile {
 					paymentRoleId = link.getPaymentRole().getId().intValue();
 				}
 
-				if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+				if ((paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_CREDIT && contractresource.getContract().getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)||
+						(paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET && contractresource.getContract().getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_BUYER )) {
 					// 付款
 					offsetAmount = offsetAmount.add(amountLess);
-				} else if (paymentRoleId == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+				} else {
 					// 收款
 					offsetAmount = offsetAmount.subtract(amountLess);
 				}

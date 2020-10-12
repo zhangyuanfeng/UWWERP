@@ -130,8 +130,10 @@ public class QuantityPeriodSelectWindow extends Window {
 				btn.setDescription(period.getValue());
 				btn.addStyleName("erp-btn link");
 				btn.addClickListener((e) -> {
-					comboBox.setValue(period.getValue());
-					button.setCaption(period.getValue());
+					if(period!=null) {
+						comboBox.setValue(period.getValue());
+						button.setCaption(period.getValue());
+					}
 					QuantityPeriodSelectWindow.this.close();
 				});
 				return btn;

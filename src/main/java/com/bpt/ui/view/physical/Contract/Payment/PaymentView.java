@@ -87,10 +87,8 @@ public class PaymentView extends ExtendedBaseView implements PaymentRefresh {
 				if(caption==null) {
 					creditPaymentPanel.updateData();
 				}if (caption.equals(StringConstants.RECEIVING_LIST)) {
-					System.out.println("Caption:"+caption);
 					debetPaymentPanel.updateData();
 				}else if (caption.equals(StringConstants.PAYMENT_LIST)) {
-					System.out.println("Caption:"+caption);
 					creditPaymentPanel.updateData();
 				}
 			}
