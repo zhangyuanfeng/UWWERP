@@ -629,7 +629,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 						}
 						BigDecimal sellQty = new BigDecimal(eMap.get("EXPORT_QTY").toString());
 						BigDecimal balance = importQtyMap.get(dMap.get("ID").toString()).subtract(sellQty);
-						if(balance.compareTo(sellQty.divide(new BigDecimal(10),2 ,BigDecimal.ROUND_HALF_UP))<0){
+						if(balance.compareTo(sellQty.divide(new BigDecimal(eMap.get("TOLER").toString()),2 ,BigDecimal.ROUND_HALF_UP))<=0){
 							balance = new BigDecimal(0);
 						};
 						BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);

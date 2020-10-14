@@ -62,6 +62,7 @@ import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.navigator.View;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -425,22 +426,27 @@ public class EditInsuranceMainWindow extends Window {
 	}
 
 	public void initEditData(Insurance insurance, Contract contract) {
+		
 		this.insurance = insurance;
 		
-		String eventName = "Invoice " + insurance.getInvoice().getInvoiceRef() + " File Upload";
-		shipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(insurance.getResource(), eventName);
-		
-		if(shipmentEvent==null){
-			shipmentEvent = new ContractShipmentEvent();
-			shipmentEvent.setContract(contract);
-			Item docGenerate = new Item();
-			docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-			shipmentEvent.setEventId(docGenerate);
-			shipmentEvent.setEventName(eventName);
-			shipmentEvent.setEventTime(new Date());
+		if(insurance.getInvoice()!=null) {
+			String eventName = "Invoice " + insurance.getInvoice().getInvoiceRef() + " File Upload";
+			
+			shipmentEvent = contractShipmentEventService.findByContractresourceAndEventName(insurance.getResource(), eventName);
+			
+			if(shipmentEvent==null){
+				shipmentEvent = new ContractShipmentEvent();
+				shipmentEvent.setContract(contract);
+				Item docGenerate = new Item();
+				docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+				shipmentEvent.setEventId(docGenerate);
+				shipmentEvent.setEventName(eventName);
+				shipmentEvent.setEventTime(new Date());
+			}
+			
+			contractEventFileList = contractEventFileService.findByContractShipmentEvent(shipmentEvent);
+			
 		}
-		
-		contractEventFileList = contractEventFileService.findByContractShipmentEvent(shipmentEvent);
 		
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
@@ -461,8 +467,16 @@ public class EditInsuranceMainWindow extends Window {
 
 	public void submitAfter() {
 		close();
-		InsuranceSearch view = (InsuranceSearch) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh();
+		
+		View mainView = UI.getCurrent().getNavigator().getCurrentView();
+		
+		if(mainView.getClass() == InsuranceMainView.class) {
+			InsuranceMainView view = (InsuranceMainView) mainView;
+			view.getInsuranceSearch().refresh();
+		}else {
+			InsuranceSearch view = (InsuranceSearch) mainView ;
+			view.refresh();
+		}
 	}
 
 	public Boolean submitBefore() {

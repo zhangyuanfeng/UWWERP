@@ -92,6 +92,40 @@ public class InsuranceMainView extends ExtendedBaseView {
 
 	}
 
+	
+	
+	public InsuranceSearch getInsuranceSearch() {
+		return insuranceSearch;
+	}
+
+	public void setInsuranceSearch(InsuranceSearch insuranceSearch) {
+		this.insuranceSearch = insuranceSearch;
+	}
+
+	public ConfirmPreInsuranceView getConfirmPreInsuranceView() {
+		return confirmPreInsuranceView;
+	}
+
+	public void setConfirmPreInsuranceView(ConfirmPreInsuranceView confirmPreInsuranceView) {
+		this.confirmPreInsuranceView = confirmPreInsuranceView;
+	}
+
+	public PreInsuranceSearch getPreInsuranceSearch() {
+		return preInsuranceSearch;
+	}
+
+	public void setPreInsuranceSearch(PreInsuranceSearch preInsuranceSearch) {
+		this.preInsuranceSearch = preInsuranceSearch;
+	}
+
+	public VesselInsuranceView getVesselInsuranceView() {
+		return vesselInsuranceView;
+	}
+
+	public void setVesselInsuranceView(VesselInsuranceView vesselInsuranceView) {
+		this.vesselInsuranceView = vesselInsuranceView;
+	}
+
 	@Override
 	public String getPathName() {
 		return "Insurance Book";

@@ -1,5 +1,6 @@
 SELECT
     contractresource.id AS 's_cpidTocsid',
+		contractresource.tolerance_plus AS 'TOLER',
     contractall.counterparty_name AS 'BUYER',
     CASE
 	WHEN bls.issue_date IS NOT NULL THEN

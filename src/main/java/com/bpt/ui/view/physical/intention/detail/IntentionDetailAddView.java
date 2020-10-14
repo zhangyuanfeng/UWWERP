@@ -302,7 +302,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		
 		brokerBox.addValueChangeListener(e->{
 			Company broker = (Company) brokerBox.getValue();
-			if(broker.getCommissionRate()!= null){
+			if(broker!=null && broker.getCommissionRate()!= null){
 				commissionRateValue.setValue(broker.getCommissionRate());
 			}else{
 				commissionRateValue.setValue("");

@@ -18,6 +18,9 @@ public class BillLadingService {
 
 	@Autowired
 	private BillLadingRepository billLadingRepository;
+	
+	@Autowired
+	private ContractCostService contractCostService;
 
 	public Ladingbill findById(Integer id) {
 		return billLadingRepository.findById(id);
@@ -68,6 +71,9 @@ public class BillLadingService {
 	}
 
 	public void delete(Ladingbill bl) {
+		
+		contractCostService.deleteByBl(bl);
+		
 		billLadingRepository.delete(bl);
 	}
 

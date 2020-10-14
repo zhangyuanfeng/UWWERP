@@ -1672,9 +1672,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				if (contractInvoice.getInvoiceType() != null) {
 					invoiceType.setValue(contractInvoice.getInvoiceType().getName());
 				}
+				
 				Label invoiceDetail = new Label(contractInvoice.getPaymentRole().getName());
 				Label invoiceStatus = new Label(paymentDetail.getContractInvoice().getInvoiceStatusId().getName());
-				Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+				Label counterParty = new Label(contractInvoice.getCounterpartyId()!=null?contractInvoice.getCounterpartyId().getCompanyCode():"");
 
 				Label amount = new Label();
 				if (contractInvoice.getAmount() != null)
