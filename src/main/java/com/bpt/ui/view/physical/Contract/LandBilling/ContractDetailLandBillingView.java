@@ -302,6 +302,20 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 							});
 						}else if(blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_DA.getItem().getId().intValue()
 								|| blpool.getStatus().getId().intValue() == ItemEnum.getInstance().BL_LC.getItem().getId().intValue()) {
+							
+							Button LCBtn = new Button("LC");
+							operationLayout.addComponent(LCBtn);
+							LCBtn.setStyleName("link");
+							LCBtn.addClickListener(e -> {
+								UpdateDHLNoWindow window = new UpdateDHLNoWindow(context);				
+								window.initDate(importBL,ItemEnum.getInstance().BL_LC.getItem());
+								UI.getCurrent().addWindow(window);
+								
+								window.addCloseListener(e2->{
+									refresh(contract);	
+								});
+							});
+							
 							Button DADPBtn = new Button("DADP");
 							operationLayout.addComponent(DADPBtn);
 							DADPBtn.setStyleName("link");

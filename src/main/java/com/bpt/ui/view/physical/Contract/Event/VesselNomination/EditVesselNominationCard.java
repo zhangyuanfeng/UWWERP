@@ -269,8 +269,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			contractShipmentEvent.setDemurrageRate(new BigDecimal(demurrageRateValue.getValue()));
 
 		// insured amount
-		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("")
-				|| !NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim()))
+		if (insuredAmountValue.getValue() == null || insuredAmountValue.getValue().equals("") || !NumberUtils.isFloatNumber(insuredAmountValue.getValue().trim()))
 			contractShipmentEvent.setInsuredAmount(null);
 		else
 			contractShipmentEvent.setInsuredAmount(new BigDecimal(insuredAmountValue.getValue().trim()));

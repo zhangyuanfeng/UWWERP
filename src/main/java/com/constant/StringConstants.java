@@ -19,6 +19,7 @@ public class StringConstants {
 
 	// 结算
 	public static final String REMIND_TASK_REPORT = "Remind Task Report";
+	public static final String RGLREMIND_TASK_REPORT = "RGL Remind Task Report";
 	public static final String NORMAL = "Normal";
 	public static final String SOON_DUE = "Soon Due";
 	public static final String PAST_DUE = "Past Due";
@@ -955,6 +956,7 @@ public class StringConstants {
 	public static final String FinalCost_IMPORT = "reportSql" + File.separator + "final_cost_import.sql";
 	public static final String FinalCost_EXPORT = "reportSql" + File.separator + "final_cost_export.sql";
 	public static final String REMIND_TASK_QUERY = "reportSql" + File.separator + "REMIND_TASK.sql";
+	public static final String REMIND_TASK_RGL_QUERY = "reportSql" + File.separator + "REMIND_TASK_RGL.sql";
 	public static final String COMPLETED_INOVICE_QUERY = "reportSql" + File.separator + "COMPLETED_INOVICE.sql";
 	public static final String PNL_QUERY = "reportSql" + File.separator + "pnl.sql";
 	public static final String MONTHLY_PNL_QUERY = "reportSql" + File.separator + "pnl_monthly.sql";

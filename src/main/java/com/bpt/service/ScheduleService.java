@@ -125,7 +125,7 @@ public class ScheduleService {
 	}
 
 	// 新浪期货数据
-	@Scheduled(cron = "0 30 15 * * ?")
+//	@Scheduled(cron = "0 30 15 * * ?")
 	public void sinaData() throws Exception {
 		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
 			logger.info("SinaInterface...start");

@@ -34,6 +34,7 @@ import com.bpt.ui.view.report.lcmanagement.LCManagementView;
 import com.bpt.ui.view.report.pnl.MonthlyPNLView;
 import com.bpt.ui.view.report.pnl.PNLView;
 import com.bpt.ui.view.report.remindtask.CompleteInvoiceTaskView;
+import com.bpt.ui.view.report.remindtask.RemindTaskRGLView;
 import com.bpt.ui.view.report.remindtask.RemindTaskView;
 import com.bpt.ui.view.report.vesselMovement.VesselLaycanReportView;
 import com.bpt.ui.view.report.vesselMovement.VesselMovementReportView;
@@ -62,6 +63,7 @@ public enum ReportType {
 	ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),
 	ExportLCForecast_VIEW("LCForecast_Export", ExportLCForecastView.ExportLCForecastView_VIEW, "LC Forecast Report-Export"),
 	REMIND_TASK_VIEW("RemindTask", RemindTaskView.REMIND_TASK_VIEW, "Remind Task Report"),
+	RGL_REMIND_TASK_VIEW("RGLRemindTask", RemindTaskRGLView.REMIND_RGLTASK_VIEW, "RGL Remind Task Report"),
 	COMPLETED_INVOICE_VIEW("Completed Inovice", CompleteInvoiceTaskView.REMIND_TASK_VIEW, "Completed Inovice Report"),
 	PNL_VIEW("PNL", PNLView.PNL_VIEW, "PNL Report"),
 	Monthly_PNL_VIEW("Monthly PNL", MonthlyPNLView.PNL_VIEW, "Monthly PNL Report"),

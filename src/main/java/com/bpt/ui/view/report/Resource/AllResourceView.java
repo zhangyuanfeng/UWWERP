@@ -425,7 +425,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 				}
 
 				StringBuffer buffer = new StringBuffer();
-				if (isOldendorffShip.equals("1")) {
+				if (isOldendorffShip!=null && isOldendorffShip.equals("1")) {
 					buffer.append("<font style=\"color:red;\">");
 					buffer.append(vesselName);
 					buffer.append("</font>");
@@ -558,8 +558,12 @@ public class AllResourceView extends ResourceView implements BaseView {
 						if(balance.compareTo(sellQty.divide(new BigDecimal(10),2 ,BigDecimal.ROUND_HALF_UP))<0){
 							balance = new BigDecimal(0);
 						};
-						BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-						dMap.put("import_final_amount", importfinalAmount);		
+						if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
+							BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+							dMap.put("import_final_amount", importfinalAmount);		
+						}else {
+							dMap.put("import_final_amount", new BigDecimal(0));		
+						}
 						importQtyMap.put(dMap.get("ID").toString(), balance);
 						dMap.putAll(eMap);
 						removeList(sellDatas, eMap);
@@ -603,8 +607,12 @@ public class AllResourceView extends ResourceView implements BaseView {
 				}else{
 					BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY")==null?"0":dMap.get("IMPORT_QTY").toString());
 					BigDecimal importAmount = new BigDecimal(dMap.get("import_amount")==null?"0":dMap.get("import_amount").toString());
-					BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-					newMap.put("import_final_amount", importfinalAmount);	
+					if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
+						BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+						dMap.put("import_final_amount", importfinalAmount);		
+					}else {
+						dMap.put("import_final_amount", new BigDecimal(0));		
+					}
 				}
 				importQtyMap.remove(dMap.get("ID"));
 				newdatas.add(newMap);

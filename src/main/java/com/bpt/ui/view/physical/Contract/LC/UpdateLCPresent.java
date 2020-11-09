@@ -169,36 +169,36 @@ public class UpdateLCPresent extends Window{
 			lc.setPresentationStage(presentationStageValue.getValue());
 			lc.setDhlNo(dhlValue.getValue());
 			
-//			if(dhlValue.getValue()!=null) {
-//				List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
-//				for(LcResourceMapping lcMapping:lcResourceMappingList) {
-//					Contractresource resource = lcMapping.getResource();
-//					List<Ladingbill> blList = bLResourceMappingService.findBLByResource(resource);
-//					for(Ladingbill cbill:blList) {
-//						Ladingbill pbill = blMappingService.findParentByChildBL(cbill);
-//						if(pbill!=null) {
-//							BLPool blPool = blPoolService.findByLadingbill(pbill);
-//							if(blPool!=null) {
-//								String dhlNo = blPool.getDhlNo();
-//								if(dhlNo!=null && dhlNo.equalsIgnoreCase(dhlValue.getValue())) {
-//									continue;
-//								}else {
-//									blPool.setDhlNo(dhlValue.getValue());
-//									blPoolService.save(blPool);
-//								}
-//							}else {
-//								blPool = new BLPool();
-//								blPool.setLadingbill(pbill);
-//								blPool.setOperator(getCurrentUser());
-//								blPool.setCreateDate(new Date());
-//								blPool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
-//								blPool.setDhlNo(dhlValue.getValue());
-//								blPoolService.save(blPool);
-//							}
-//						}
-//					}
-//				}
-//			}
+			if(dhlValue.getValue()!=null) {
+				List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+				for(LcResourceMapping lcMapping:lcResourceMappingList) {
+					Contractresource resource = lcMapping.getResource();
+					List<Ladingbill> blList = bLResourceMappingService.findBLByResource(resource);
+					for(Ladingbill cbill:blList) {
+						Ladingbill pbill = blMappingService.findParentByChildBL(cbill);
+						if(pbill!=null) {
+							BLPool blPool = blPoolService.findByLadingbill(pbill);
+							if(blPool!=null) {
+								String dhlNo = blPool.getDhlNo();
+								if(dhlNo!=null && dhlNo.equalsIgnoreCase(dhlValue.getValue())) {
+									continue;
+								}else {
+									blPool.setDhlNo(dhlValue.getValue());
+									blPoolService.save(blPool);
+								}
+							}else {
+								blPool = new BLPool();
+								blPool.setLadingbill(pbill);
+								blPool.setOperator(getCurrentUser());
+								blPool.setCreateDate(new Date());
+								blPool.setStatus(ItemEnum.getInstance().BL_LC.getItem());
+								blPool.setDhlNo(dhlValue.getValue());
+								blPoolService.save(blPool);
+							}
+						}
+					}
+				}
+			}
 			
 			lc.setPresentationComment(presentationCommentValue.getValue());
 			if(presentationDate.getValue()!=null){

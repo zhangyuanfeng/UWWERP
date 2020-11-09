@@ -341,6 +341,10 @@ public class AddCommodityWindow extends Window {
 					latestShipmentDateValue.setValue(counterResource.getLatestShipmentDate());
 					latestArrivalPeriodDateValue.setValue(counterResource.getLatestArrivalPeriodDate());
 					
+					settlementValue.setValue(counterResource.getSettlement());
+					feSettlementValue.setValue(counterResource.getFeSettlement());
+					chemicalSettlementValue.setValue(counterResource.getChemicalSettlement());
+					
 					//销售PSU的镍矿同步所有数据
 					if(	resourceItem.getContract().getCounterpartyId().getCompanyCode().equalsIgnoreCase("PSU") &&
 						((Item)CommodityValue.getValue()).getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()){
@@ -348,9 +352,6 @@ public class AddCommodityWindow extends Window {
 						basisPortValue.setValue(counterResource.getBasisPort());
 						priceUintValue.setValue(counterResource.getPriceUint());
 						dischargingPortValue.setValue(counterResource.getDischargingPort());
-						settlementValue.setValue(counterResource.getSettlement());
-						feSettlementValue.setValue(counterResource.getFeSettlement());
-						chemicalSettlementValue.setValue(counterResource.getChemicalSettlement());
 						isFloorPriceValue.setValue(counterResource.getIsFloorPrice());
 						if (counterResource.getFloorPriceDetails() != null && !counterResource.getFloorPriceDetails().equals(""))
 							floorPriceDetailsValue.setValue(counterResource.getFloorPriceDetails());

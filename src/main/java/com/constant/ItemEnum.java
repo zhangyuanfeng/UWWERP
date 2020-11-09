@@ -358,6 +358,16 @@ public class ItemEnum {
 	//Contract Type
 	public Content ITEM_CONTRACTTYPE_LC_Agency = new Content("LC Agency","Contract Type");
 	
+	//LC Type
+	
+	public Content ITEM_LCTYPE_FTB = new Content("FTB","Bank Credit Type");
+	public Content ITEM_LCTYPE_BTB = new Content("BTB","Bank Credit Type");
+	public Content ITEM_LCTYPE_DA = new Content("DA","Bank Credit Type");
+	public Content ITEM_LCTYPE_DP = new Content("DP","Bank Credit Type");
+	public Content ITEM_LCTYPE_TR = new Content("TR","Bank Credit Type");
+	public Content ITEM_LCTYPE_WorkingCapital = new Content("Working Capital","Bank Credit Type");
+	
+	
 	@Autowired
 	private ItemService itemSvc;
 	@Autowired

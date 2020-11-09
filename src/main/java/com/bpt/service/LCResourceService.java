@@ -76,6 +76,7 @@ public class LCResourceService {
 		expired.setId(ItemConstants.ITEM_LC_EXPRIED);
 		Item completed = new Item();
 		completed.setId(ItemEnum.getInstance().LC_BANK_COMPLETED.getId());
+		statusList.add(expired);
 		statusList.add(completed);
 		statusList.add(amendSubmit);
 		return lcResourceRepository.findIssuedLCByContractResource(contractresouce, statusList);
