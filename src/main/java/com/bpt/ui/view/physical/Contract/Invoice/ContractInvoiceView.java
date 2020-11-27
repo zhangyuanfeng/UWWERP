@@ -353,7 +353,11 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 					} else {
 						buffer.append(payment.getPaymentRef());
 					}
-					buffer.append(":已结算").append(decimalFormater.format(paymentAmount)).append("金额");
+					if(!pendingPayment){
+						buffer.append(":待结算").append(decimalFormater.format(paymentAmount)).append("金额");
+					}else {
+						buffer.append(":已结算").append(decimalFormater.format(paymentAmount)).append("金额");
+					}
 					buffer.append(" ").append(payment.getPaymentStatus().getName());
 					buffer.append("/ ");
 				}

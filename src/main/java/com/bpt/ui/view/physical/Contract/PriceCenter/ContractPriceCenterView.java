@@ -1914,7 +1914,6 @@ public class ContractPriceCenterView extends CustomComponent {
 		} else {
 			ResourceComponent resourceComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName, priceIndex);
-			System.out.println("resourceComponent"+resourceComponent.getComponentValueStage()+"|"+resourceComponent.getPriceComponent().getComponentCode());
 			resourceComponents.put(componentName, resourceComponent);
 			ResourceComponent resourceDMTComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, componentName,

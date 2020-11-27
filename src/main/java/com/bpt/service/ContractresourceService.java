@@ -795,8 +795,11 @@ public class ContractresourceService {
 
 	public void resourceBalance() {
 		List<ContractStatus> activeStatusList = new ArrayList<>();
+		
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
+		
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 //		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(8699);
@@ -826,7 +829,7 @@ public class ContractresourceService {
 			String paymentDueDatevalue = resource.getContract().getPaymentDueDate();
 			
 			//检查LC Due Date
-			if(paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
+			if(priceForcast.getLcDueDate()==null&&paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
 				String preName = paymentDueDatevalue.substring(0, 2);
 				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
 				if (preName.startsWith("DD")) {
@@ -932,15 +935,18 @@ public class ContractresourceService {
 				}
 			}
 
-			List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);	
+
 			
 			if (priceForcast.getPricecenterFinal() == null || priceForcast.getPricecenterFinal().compareTo(new BigDecimal("30")) < 0) {		
+				
+				List<ContractResourcePrice> priceList = contractResourcePriceRepository.findByContractResource(resource);	
 				
 				//计算NOR时间
 				priceForcast.setNorDate(getNorDate(resource));
 				
 				//计算价格公式的QP
 				ResourcePriceQp mainQP = null;
+				
 				for (ContractResourcePrice price : priceList) {
 					//根据尾款公式计算
 					if (price.getPriceType().getId() == ItemConstants.ITEM_FINAL_PRICE) {

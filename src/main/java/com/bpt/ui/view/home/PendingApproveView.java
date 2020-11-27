@@ -299,7 +299,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		getTaskRespond(listApproveTask);
 	}
 	
-	public void refreshPendingList(String taskId) {		
+	public void refreshPendingList(String taskId) {	
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid()).taskDefinitionKeyLike("Approve%");
 		List<TaskPending> listApproveTask = new Vector();
 		for(Task task:usertask.list()){
@@ -332,6 +332,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	public void getTaskRespond(List<TaskPending> taskList) {
 		List<TaskRespond> newtaskList = new Vector<TaskRespond>();
 		for (TaskPending taskpending : taskList) {
+			
+
 			Task task = taskpending.getTask();
 			Boolean action = taskpending.getAction();
 			Boolean contain = false;
@@ -490,8 +492,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 							if (!resourceNoSet.contains(tmp.getResourceRef())) {
 								resourceNoSet.add(tmp.getResourceRef());
 							}
-	
-							// 船名-Invoice
 						}
 					}
 					

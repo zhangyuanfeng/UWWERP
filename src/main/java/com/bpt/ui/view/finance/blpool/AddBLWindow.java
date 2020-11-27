@@ -195,7 +195,12 @@ public class AddBLWindow extends Window {
 					bLPool.setStatus(status);
 					bLPool.setCreateDate(new Date());
 					bLPool.setOperator(getCurrentUser());
+					
+					bLPool.setUpdateBy(getCurrentUser());
+					bLPool.setUpdateTime(new Date());
+					
 					bLPools.add(bLPool);
+					
 				}
 			}
 			if (bLPools.size() == 0) {

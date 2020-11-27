@@ -87,6 +87,10 @@ public class AddDABLWindow extends Window  {
 					bLPool.setStatus(status);
 					bLPool.setCreateDate(new Date());
 					bLPool.setOperator(getCurrentUser());
+					
+					bLPool.setUpdateBy(getCurrentUser());
+					bLPool.setUpdateTime(new Date());
+					
 					bLPools.add(bLPool);
 				}
 			}

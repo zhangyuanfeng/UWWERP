@@ -19,46 +19,45 @@ public class ContractRequest {
 	public List<ContractRespond> queryContract(ContractRespond contractRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		String sql = " select c.id as contractId, c.counterparty_ref as counterPartyRef ,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
-				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,"
-				+ "  co.company_name as counterparty, cr.rmbSales,cr.commodityName AS commodity, cr.commodityNameCn, cr.quantity,"
-				+ "	 cr.priceShortForm as price,  c.offer_date as offerDate, c.create_time as createDate, cr.name  as origin, c.payment_due_date as paymentDueDate, "
-				+ "	 ctp.team_name as profitCenter, ct.team_name as teamName,  cse.`name` as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate,cr.laycan, disport.disport, disport.agent "
-				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
-				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
-				+ "	 left join  company  co on co.id=c.counterparty_id"
-				+ "	 left join  company  bc on bc.id=c.broker_id"
-				+ "	 left join  company  rc on rc.id=c.regard_counterparty_id"
-				+ "	 left join company_team ct on ct.id =c.cost_center"
-				+ "	 left join company_team ctp on ctp.id =c.profit_center_id"
-				+ "	 left join (select contract_id,	group_concat(case WHEN s.NAME is NOT null "
-				+ "	 then CONCAT_WS('#', s.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "
-				+ "	 else null end SEPARATOR '/') AS NAME from contractresource con "
-				+ "	 left join ship   s on  s.`name` =con.ship LEFT JOIN company sc ON sc.id = s.owner_id"
-				+ "	  group by contract_id ) cse on cse.contract_id=c.id "
-				+ "	 left join item ie on ie.id=c.contract_type_id LEFT JOIN  ("
-				+ "  select r.contract_id, group_concat(case ctr.role_id when 1 THEN r.resource_ref  else cont.resource_ref END separator '/')  as resourceRef"
-				+ "  from contractresource as r " + "  LEFT JOIN contract ctr on ctr.id = r.contract_id  "
-				+ "  LEFT JOIN contractresource cont on cont.id=r.counterparty_resource  GROUP BY r.contract_id"
-				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
-				+ " select r.contract_id, group_concat(r.rmb_sales separator '/') as rmbSales , group_concat(m.`name` separator '/') as commodityName , group_concat(m.cn_name SEPARATOR '/') AS commodityNameCn,  SUM(quantity) as quantity,group_concat(r.price_short_form separator '/') as priceShortForm, cu.name"
-				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan,r.laycan_start_date as laycanFromDate"
-				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
-				+ " left join country cu on cu.id= m.country_id "
-				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id"
-				 + " left join item pt on pt.id=c.payment_term_id "
-		 + " left join (select contract.id,group_concat(disport.company_name_cn separator '/') agent,group_concat(disport.shortname separator '/') disport from "
-		 + " contract LEFT JOIN (select distinct ctrc.contract_id buy_contract, contractresource.contract_id sell_contract,`port`.shortname,company.company_name_cn from disport_declaration dd "
-		 + " LEFT JOIN port on `port`.id = dd.port_id LEFT JOIN company on company.id = dd.disport_agent LEFT JOIN contractresource on contractresource.id = dd.resource_id "
-		 + " LEFT JOIN contractresource ctrc on ctrc.id = contractresource.counterparty_resource) disport ON contract.id = disport.buy_contract or contract.id = disport.sell_contract GROUP BY contract.id) disport on disport.id = c.id";
+		String sql = "select c.id as contractId, c.counterparty_ref as counterPartyRef ,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,  "+
+				"u.userid as operationUser,group_concat(case c.role_id when 1 THEN cor.resource_ref  else cont.resource_ref END separator '/') as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,  "+  
+				"co.company_name as counterparty, group_concat(cor.rmb_sales separator '/') rmbSales, group_concat(m.`name` separator '/') AS commodity, "+
+				"group_concat(m.cn_name SEPARATOR '/') commodityNameCn, SUM(cor.quantity) as  quantity,	group_concat(cor.price_short_form separator '/') as price, "+
+				 "c.offer_date as offerDate, c.create_time as createDate, cu.name  as origin, c.payment_due_date as paymentDueDate, 	 ctp.team_name as profitCenter, "+
+				 "ct.team_name as teamName,  group_concat(case WHEN ship.NAME is NOT null "+
+				"then CONCAT_WS('#', ship.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "+
+				"else null end SEPARATOR '/') as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate, "+
+				"group_concat(CONCAT(DATE_FORMAT(cor.laycan_start_date,'%m%d'),'-',DATE_FORMAT(cor.laycan_end_date,'%m%d') ) separator '/') laycan, "+
+				"group_concat(port.shortname separator '/') disport, group_concat(ac.company_name_cn separator '/') agent "+	 
+				"from contract c "+
+				"left join contract_status cs on cs.id=c.status_id "+  
+				"left join item itm on itm.id = c.role_id "+
+				"left join `user` u on u.id=c.operation_user_id	"+ 
+				"left join company  co on co.id=c.counterparty_id "+ 
+				"left join company  bc on bc.id=c.broker_id	 "+
+				"left join company  rc on rc.id=c.regard_counterparty_id "+	 
+				"left join company_team ct on ct.id =c.cost_center "+ 
+				"left join company_team ctp on ctp.id =c.profit_center_id "+	 
+				"LEFT JOIN contractresource cor on cor.contract_id = c.id "+
+				"left join ship on  ship.`name` = cor.ship "+
+				"LEFT JOIN company sc ON sc.id = ship.owner_id "+
+				"left join item ie on ie.id=c.contract_type_id "+
+				"LEFT JOIN contractresource cont on cont.id= cor.counterparty_resource "+
+				"LEFT JOIN contractresource scont on cor.id= scont.counterparty_resource "+
+				"LEFT JOIN commodity m on m.id= cor.commodity_id "+
+				"left join country cu on cu.id= m.country_id "+
+				"left join item pt on pt.id=c.payment_term_id "+
+				"LEFT JOIN disport_declaration dd on dd.resource_id = case when scont.id is null then cor.id else scont.id end "+
+				"LEFT JOIN port on `port`.id = dd.port_id "+
+				"LEFT JOIN company ac on ac.id = dd.disport_agent ";
 
 		sql += " WHERE (cs.status_name like 'Contract%') ";
 		
 		sql += getCondition(contractRespond);
 
-		sql = sql + " order by c.update_time desc ";
+		sql = sql + " group by c.id order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		//System.out.println(sql);
+//		System.out.println(sql);
 		return query.query(sql, rm);
 
 	}
@@ -180,7 +179,9 @@ public class ContractRequest {
 		
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		
 		//System.out.println(sql);
+		
 		return query.query(sql, rm);
 
 	}
@@ -236,7 +237,9 @@ public class ContractRequest {
 		
 		sql = sql + " order by c.update_time desc ";
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		//System.out.println(sql);
+		
+		System.out.println(sql);
+		
 		return query.query(sql, rm);
 
 	}
@@ -311,7 +314,7 @@ public class ContractRequest {
 				sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
 			}
 		}else {
-			sql = sql + " and c.status_id NOT IN ( 8 ) ";
+			sql = sql + " and c.status_id NOT IN ( 7, 8, 24, 25 ) ";
 		}
 
 		if (contractRespond.getRoleName() != null) {

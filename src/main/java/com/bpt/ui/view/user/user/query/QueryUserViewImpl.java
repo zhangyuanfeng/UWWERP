@@ -158,25 +158,6 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 				String str = event.getText();
 				presenter.search(str);
 
-//				panel.setLoadHandler(new LoadHandler() {
-//
-//					@Override
-//					public void load() {
-//						String str = event.getText();
-//						presenter.search(str);
-//					}
-//
-//					@Override
-//					public boolean hasMore() {
-//						if (page.hasNext()) {
-//							pageable = page.nextPageable();
-//							return true;
-//						}
-//						return false;
-//					}
-//
-//				});
-
 			}
 		});
 

@@ -189,6 +189,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 		xlsxDownloader.extend(export);
 
 		pagedFilterTableBuy.addValueChangeListener(e -> {
+			
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -213,6 +214,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView {
 		});
 
 		pagedFilterTableSell.addValueChangeListener(e -> {
+			
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);

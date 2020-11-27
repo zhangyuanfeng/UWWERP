@@ -3,6 +3,12 @@ package com.bpt.ui.view.finance.blpool;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+
+import com.bpt.entity.User;
+
 public class BLPoolResponse {
 
 	private boolean isSelected;
@@ -42,6 +48,10 @@ public class BLPoolResponse {
 	private String dhl;
 	
 	private String issueBank;
+	
+	private Date updateTime;
+	
+	private String updateBy;
 
 	public Integer getId() {
 		return id;
@@ -193,6 +203,22 @@ public class BLPoolResponse {
 
 	public void setIssueBank(String issueBank) {
 		this.issueBank = issueBank;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
+	}
+
+	public String getUpdateBy() {
+		return updateBy;
+	}
+
+	public void setUpdateBy(String updateBy) {
+		this.updateBy = updateBy;
 	}
 
 	

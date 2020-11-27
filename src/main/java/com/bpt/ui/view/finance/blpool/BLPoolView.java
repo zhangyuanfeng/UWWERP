@@ -1,6 +1,7 @@
 package com.bpt.ui.view.finance.blpool;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -13,6 +14,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.User;
 import com.bpt.service.BLPoolService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
@@ -35,6 +37,7 @@ import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -132,6 +135,8 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		table.setColumnHeader("deliverDate", StringConstants.Deliver_Date);
 		table.setColumnHeader("createDate", StringConstants.APPLY_DATE);
 		table.setColumnHeader("operator", StringConstants.OPERATOR);
+		table.setColumnHeader("updateBy", StringConstants.update_by);
+		table.setColumnHeader("updateTime", StringConstants.Update_Date);
 
 		table.addGeneratedColumn("isSelected", new ColumnGenerator() {
 
@@ -189,7 +194,7 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		});
 
 		table.setVisibleColumns("isSelected", "bLRef", "status", "contractRef", "resourceRef", "commodity", "vessel",
-				"issueDate", "weight", "counterparty","issueBank", "deliverDate", "createDate", "operator");
+				"issueDate", "weight", "counterparty","issueBank", "deliverDate", "createDate", "operator","updateBy","updateTime");
 
 		return table;
 	}
@@ -222,7 +227,11 @@ public class BLPoolView extends CustomComponent implements BaseView {
 			for (BLPoolResponse bLPoolResponse : container.getItemIds()) {
 				if (bLPoolResponse.isSelected()) {
 					BLPool bLPool = bLPoolService.findById(bLPoolResponse.getId());
+					
 					bLPool.setStatus(status);
+					bLPool.setUpdateBy(getCurrentUser());
+					bLPool.setUpdateTime(new Date());
+					
 					bLPools.add(bLPool);
 				}
 			}
@@ -314,4 +323,8 @@ public class BLPoolView extends CustomComponent implements BaseView {
 		return FinanceView.FINANCE_VIEW;
 	}
 
+	// 获取当前用户
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

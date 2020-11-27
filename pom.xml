@@ -98,14 +98,14 @@
 			<artifactId>expression4j</artifactId>
 			<version>1.0</version>
 			<scope>system</scope>
-			<systemPath>${basedir}/lib/expression4j.jar</systemPath>
+			<systemPath>${pom.basedir}/lib/expression4j.jar</systemPath>
 		</dependency>
 		<dependency>
 			<groupId>fr.expression4jCFG</groupId>
 			<artifactId>expression4jCFG</artifactId>
 			<version>1.0</version>
 			<scope>system</scope>
-			<systemPath>${basedir}/lib/expression4jCFG.jar</systemPath>
+			<systemPath>${pom.basedir}/lib/expression4jCFG.jar</systemPath>
 		</dependency>
 
 		<!-- Manual Addons -->

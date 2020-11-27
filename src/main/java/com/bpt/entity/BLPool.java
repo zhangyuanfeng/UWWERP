@@ -47,6 +47,13 @@ public class BLPool implements Serializable, BaseEntity {
 	@Column(name = "dp_fixed_duedate")
 	private Date dpFixedDueDate;
 	
+	@Column(name = "update_time")
+	private Date updateTime;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "update_by")
+	private User updateBy;
+	
 	
 	public Integer getId() {
 		return id;
@@ -104,6 +111,24 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setDpFixedDueDate(Date dpFixedDueDate) {
 		this.dpFixedDueDate = dpFixedDueDate;
+	}
+	
+	
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
+	}
+
+	public User getUpdateBy() {
+		return updateBy;
+	}
+
+	public void setUpdateBy(User updateBy) {
+		this.updateBy = updateBy;
 	}
 
 	@Override
