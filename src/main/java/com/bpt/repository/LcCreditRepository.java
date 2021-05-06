@@ -23,6 +23,8 @@ public interface LcCreditRepository extends CrudRepository<LcCredit, Integer> {
 
 	public List<LcCredit> findAll();
 	
+	public LcCredit findByBank(Company bank);
+	
 	@Query("select c.bank from LcCredit c")
 	public List<Company> findAllBank();
 	

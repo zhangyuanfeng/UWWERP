@@ -87,6 +87,11 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Label createTimeValue;
 	private Label detailValue;
 	private Label paymentRoleValue;
+	
+	private Label fxTypeValue;
+	private Label fxAmountValue;
+	private Label fxRateValue;
+	
 	private Label createUserValue;
 	private Label updateUserValue;
 	private Table table;
@@ -109,7 +114,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 7);
+		GridLayout gridLayout = new GridLayout(6, 8);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
@@ -237,6 +242,28 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		gridLayout.addComponent(paymentRole, 4, 5);
 		gridLayout.addComponent(paymentRoleValue, 5, 5);
 
+		Label fxType = new Label(StringConstants.FX_TYPE);
+		fxType.addStyleName("erp-control-label");
+		fxTypeValue = new Label();
+		fxTypeValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(fxType, 0, 6);
+		gridLayout.addComponent(fxTypeValue, 1, 6);
+
+		Label fxAmount = new Label(StringConstants.FX_AMOUNT);
+		fxAmount.addStyleName("erp-control-label");
+		fxAmountValue = new Label();
+		fxAmountValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(fxAmount, 2, 6);
+		gridLayout.addComponent(fxAmountValue, 3, 6);
+
+		// Payment Role
+		Label fxRate = new Label(StringConstants.FX_RATE);
+		fxRate.addStyleName("erp-control-label");
+		fxRateValue = new Label();
+		fxRateValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(fxRate, 4, 6);
+		gridLayout.addComponent(fxRateValue, 5, 6);
+		
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
@@ -471,6 +498,15 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		}
 		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
+		
+		if(contractPayment.getFxType()!=null)
+			fxTypeValue.setValue(contractPayment.getFxType().getName());
+		
+		if(contractPayment.getFxRate()!=null)
+			fxRateValue.setValue(sdf.format(contractPayment.getFxRate()));
+		
+		if(contractPayment.getFxAmount()!=null)
+			fxAmountValue.setValue(sdf.format(contractPayment.getFxAmount()));
 		
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

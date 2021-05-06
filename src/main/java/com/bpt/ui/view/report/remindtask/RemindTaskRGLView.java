@@ -183,7 +183,7 @@ public class RemindTaskRGLView extends CustomComponent implements BaseView {
 						@Override
 						public void windowClose(CloseEvent e) {
 							container.removeAllItems();
-							datas = reportService.findRemindTaskMapObj(StringConstants.REMIND_TASK_QUERY);
+							datas = reportService.findRemindTaskMapObj(StringConstants.REMIND_TASK_RGL_QUERY);
 							container.addAll(datas);
 						}
 					});

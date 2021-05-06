@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.ContractAmend;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 
 
@@ -24,6 +25,8 @@ public interface ContractresourceAmendRepository extends JpaRepository<Contractr
 
 	@Query("select r  from ContractresourceAmend r where r.contractAmend=?1")
 	public  List<ContractresourceAmend> findByContractId(ContractAmend contract);
+	
+	public  List<ContractresourceAmend> findByCounterpartyResource(Contractresource resource);
 	
 	public ContractresourceAmend findByContractAmendAndResourceRef(ContractAmend contractAmend,String resourceRef);
 	

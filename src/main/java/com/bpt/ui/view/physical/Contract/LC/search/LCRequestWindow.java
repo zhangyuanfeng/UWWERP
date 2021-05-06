@@ -117,7 +117,7 @@ public class LCRequestWindow extends Window {
 		}
 		
 		// 客户Counter party
-		counterPartyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
+		counterPartyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
 		
 		//// 信用证状态 L/C Status
 		 List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
@@ -130,7 +130,7 @@ public class LCRequestWindow extends Window {
 	        docPresentationStatusValue.addItem("N");
 
 		// 开证银行 Issuing bank
-		issuingBankContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId()));
+		issuingBankContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId()));
 
 		// 部门Group
 		groupContainer.addAll(companyTeamService.findAll());

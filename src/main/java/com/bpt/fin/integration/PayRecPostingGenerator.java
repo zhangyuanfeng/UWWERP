@@ -37,7 +37,7 @@ public class PayRecPostingGenerator implements FinGenerator {
 		FinPostingLog log = finPostingLogSvc.startNewLog("PAY_REC", startDate, endDate);
 		
 		Date da = new Date();
-		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
 		String subDateFolder = sdf.format(startDate);
 		
 		List<PayRecPostingEntry>list = svc.findByInvDate(log, startDate,endDate);

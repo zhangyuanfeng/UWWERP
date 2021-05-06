@@ -143,6 +143,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			commodity.setDischargingPort((Port) dischargePortComboBox.getValue());
 
 			presenter.submit();
+			
+			this.close();
 		});
 
 	}
@@ -266,7 +268,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		manufactoryComboBox.setContainerDataSource(manufactoryContainer);
 		manufactoryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		manufactoryComboBox.setItemCaptionPropertyId("companyName");
-		manufactoryComboBox.setNullSelectionItemId("");
+		manufactoryComboBox.setNullSelectionAllowed(true);
+		manufactoryComboBox.setNullSelectionItemId(null);
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
 		description.addValidator(

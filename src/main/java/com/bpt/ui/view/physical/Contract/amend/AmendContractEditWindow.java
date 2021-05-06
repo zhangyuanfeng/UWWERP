@@ -350,7 +350,7 @@ public class AmendContractEditWindow extends Window{
 		SCounterpartyValue = new ErpComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> SCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
@@ -362,7 +362,7 @@ public class AmendContractEditWindow extends Window{
 		ICounterpartyValue = new ErpComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
 		List<Company> ICounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
@@ -373,7 +373,7 @@ public class AmendContractEditWindow extends Window{
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> regardCounterpartyValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -394,7 +394,7 @@ public class AmendContractEditWindow extends Window{
 		BrokerValue = new ErpComboBox();
 		BrokerValue.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+				companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);

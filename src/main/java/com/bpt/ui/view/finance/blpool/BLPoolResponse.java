@@ -20,6 +20,10 @@ public class BLPoolResponse {
 	private Integer bLId;
 
 	private String bLRef;
+	
+	private Integer lcId;
+	
+	private String lcRef;
 
 	private String resourceRef;
 
@@ -219,6 +223,22 @@ public class BLPoolResponse {
 
 	public void setUpdateBy(String updateBy) {
 		this.updateBy = updateBy;
+	}
+
+	public String getLcRef() {
+		return lcRef;
+	}
+
+	public void setLcRef(String lcRef) {
+		this.lcRef = lcRef;
+	}
+
+	public Integer getLcId() {
+		return lcId;
+	}
+
+	public void setLcId(Integer lcId) {
+		this.lcId = lcId;
 	}
 
 	

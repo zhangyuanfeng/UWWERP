@@ -663,7 +663,7 @@ public class LCAmendWindow extends Window implements AddLC {
 				Company PSU = applicationConfiguration.getDefaultIntLE();
 
 				List<Company> companyList = companyService
-						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+						.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(PSU);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
@@ -1329,7 +1329,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		AdvisingBankValue.setRequired(true);
 		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
 		List<Company> AdvisingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
@@ -1339,7 +1339,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		NegotiatingBankValue = new ErpComboBox();
 		NegotiatingBankValue.addStyleName("erp-form-control");
 		List<Company> NegotiatingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
 		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
@@ -1580,7 +1580,7 @@ public class LCAmendWindow extends Window implements AddLC {
 		IssuingBankValue = new ErpComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);

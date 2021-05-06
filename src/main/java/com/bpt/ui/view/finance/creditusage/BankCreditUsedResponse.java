@@ -19,6 +19,8 @@ public class BankCreditUsedResponse {
 	
 	private BigDecimal trUsage;
 	
+	private BigDecimal margin;
+	
 	private BigDecimal totalUsage;
 	
 	private Date lcExpriedDate;
@@ -106,6 +108,14 @@ public class BankCreditUsedResponse {
 
 	public void setSettlementTime(String settlementTime) {
 		this.settlementTime = settlementTime;
+	}
+
+	public BigDecimal getMargin() {
+		return margin;
+	}
+
+	public void setMargin(BigDecimal margin) {
+		this.margin = margin;
 	}
 	
 	

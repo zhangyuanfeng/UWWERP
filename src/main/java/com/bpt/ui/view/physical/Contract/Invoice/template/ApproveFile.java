@@ -92,9 +92,9 @@ public class ApproveFile {
 		// 将信息转换称Map
 		Map<String, Object> map = new HashMap<>();
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
+		SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy");
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.##");
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
 		// 主项
 		Map<String, Object> main = new HashMap<>();
@@ -445,7 +445,7 @@ public class ApproveFile {
 				Map<String, String> tmp = new HashMap<String, String>();
 				blTmpList.add(tmp);
 				tmp.put("${blRef}", BL.getBlRef());
-				tmp.put("subiterator_name", BL.getBlRef());
+				tmp.put("subiterator_name", BL.getBlRef().replaceAll("[^a-zA-Z0-9]", "_"));
 			}
 		}
 
@@ -497,7 +497,7 @@ public class ApproveFile {
 		// Quantity Analysis
 		//setParameterList(ItemConstants.ITEM_QUANTITY_COMPONENT,contractresource, map, main, "blList",BL,componentNameList);
 			
-		DecimalFormat decimalFormatQty =  new DecimalFormat("#,##0.###");
+		DecimalFormat decimalFormatQty =  new DecimalFormat("#,##0.000");
 		
 		if (contractresource.getPriceUint() != null)
 			main.put("${RUOM}", "Per " + StringUtils.ObjectToString(contractresource.getPriceUint().getName()));
@@ -677,9 +677,9 @@ public class ApproveFile {
 				tmp.put("${costCenter}", symbol + " " + type + " " + costCenter);
 				tmp.put("${costCurrency}", currency);
 				if (!StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole))
-					tmp.put("${costAmount}", amountOdd.multiply(new BigDecimal(-1)));
+					tmp.put("${costAmount}", decimalFormat.format(amountOdd.multiply(new BigDecimal(-1))));
 				else
-					tmp.put("${costAmount}", amountOdd);
+					tmp.put("${costAmount}", decimalFormat.format(amountOdd));
 	
 				if (StringUtils.equals(ItemEnum.getInstance().PAYMENT_ROLE_AR.getName(), cRole)) {
 					// totalShipmentValue = totalShipmentValue.add(amountTmp);
@@ -716,7 +716,7 @@ public class ApproveFile {
 				costTmp.put("${costCenter}", partShipmentPCT.toString() + " PCT OF SHIPMENT:");
 			costTmp.put("${costCurrency}", currency);
 
-			costTmp.put("${costAmount}", inoviceAmount);
+			costTmp.put("${costAmount}", decimalFormat.format(inoviceAmount));
 			costTmpList.add(costTmp);
 		}
 		
@@ -777,11 +777,12 @@ public class ApproveFile {
 
 		offsetTmp.put("${offsetInvoiceRef}", "Offset Total Amount");
 		offsetTmp.put("${offsetInvoiceCurrency}", currency);
-		offsetTmp.put("${offsetInvoiceValue}", offsetAmount);
+		offsetTmp.put("${offsetInvoiceValue}", decimalFormat.format(offsetAmount));
 
 		balanceAmount = inoviceAmount.add(offsetAmount);
 
-		main.put("${balanceAmount}", balanceAmount);
+
+		main.put("${balanceAmount}", decimalFormat.format(balanceAmount));
 		String englishAmount = EnglishNumberUtil.parse(NumberUtils.toString(balanceAmount, "#0.00"));
 		main.put("${englishAmount}", "(Say Total U.S. Dollars " + englishAmount);
 
@@ -793,6 +794,9 @@ public class ApproveFile {
 			return map;
 		}
 
+		main.put("${totalShipmentValue}", decimalFormat.format(totalShipmentValue));
+		main.put("${cargoValue}", decimalFormat.format(totalCargomentValue));
+		
 		return map;
 	}
 
@@ -966,7 +970,7 @@ public class ApproveFile {
 				continue;
 			}
 			
-			String listName = superName + "_" + currentName + "_" + blRef;
+			String listName = superName + "_" + currentName + "_" + blRef.replaceAll("[^a-zA-Z0-9]", "_");
 			if (!analysisList.containsKey(listName))
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 
@@ -1186,6 +1190,8 @@ public class ApproveFile {
 			tmp.put("${blRef}", blRef.toString());
 			tmp.put("subiterator_name", blRef.toString().replaceAll(",", "_").replaceAll("/", "_"));
 
+			System.out.println("subiterator_name:"+tmp.get("subiterator_name"));
+			
 			putParameterList(map, "chemical", tmp.get("subiterator_name"), chemicalList);
 			putParameterList(map, "physical", tmp.get("subiterator_name"), physicalList);
 

@@ -149,8 +149,6 @@ public class ContractView extends ExtendedBaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 
-		//mainLayout.addComponent(buildActionLayout());
-
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -476,6 +474,7 @@ public class ContractView extends ExtendedBaseView {
 						CompanyTeam psuRMB = new CompanyTeam();
 						psuRMB.setId(ItemConstants.COMPANY_TEAM_PSURMB);
 						contract.setProfitCenter(psuRMB);
+						contract.setContractTypeId(ItemEnum.getInstance().ITEM_CONTRACTTYPE_LC_Agency.getItem());
 						contractService.save(contract);
 						refresh();
 					});

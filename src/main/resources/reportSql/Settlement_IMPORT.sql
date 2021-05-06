@@ -21,17 +21,14 @@ END AS 'Invoice_Party',
  commodity.short_name AS 'Commodity',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
- bls.issue_weight AS 'BL_Qty',
+ IFNULL(bls.issue_weight,contractresource.quantity) AS 'BL_Qty',
  CASE
 WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	ROUND(bls.issue_weight * (1 - h2o.h2o / 100),3)
 ELSE  CASE
-WHEN h2oc.h2o IS NOT NULL
-AND bls.issue_weight IS NOT NULL THEN
+WHEN h2oc.h2o IS NOT NULL THEN
 	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oc.h2o / 100),3)
-ELSE
-	ROUND(bls.issue_weight,3)
 END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
@@ -83,7 +80,7 @@ CASE WHEN lc_amount.lc_up_amount is not null THEN
 	) - lc_amount.lc_up_amount,2),0)
 ELSE NULL END AS 'LC_OutSide_Amount',
  crf.qp_start_time,
- crf.qp_end_time
+ crf.qp_end_time,nor.nor_date
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
@@ -119,10 +116,9 @@ LEFT JOIN (
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id /*H2O*/
 LEFT JOIN (SELECT resource_id, SUM(lc_up) AS lc_up_amount,actual_lc_expiry_date from
-(select ROUND(lc_amount*(100+positive_tolerance)/100,2) AS lc_up,lc_resource_mapping.resource_id,CASE WHEN LENGTH(letterofcredit.expiry_date_desc) = 12 THEN STR_TO_DATE(SUBSTR(letterofcredit.expiry_date_desc FROM 3 FOR 10),'%Y-%m-%d')
-ELSE letterofcredit.actual_lc_expiry_date END actual_lc_expiry_date from letterofcredit
+(select CASE WHEN letterofcredit.settlement_times = 281 THEN 0 ELSE ROUND(lc_resource_mapping.amount*(100+positive_tolerance)/100,2) END AS lc_up,lc_resource_mapping.resource_id, actual_lc_expiry_date from letterofcredit
 LEFT JOIN lc_resource_mapping on lc_resource_mapping.lc_id = letterofcredit.id
-WHERE letterofcredit.status_id IN (121,122,150,254,378) and letterofcredit.settlement_times != 281) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
+WHERE letterofcredit.status_id IN (121,122,148,150,254,378)) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
 LEFT JOIN (
 	SELECT
 		t.contractresource_id,
@@ -334,5 +330,9 @@ LEFT JOIN (
 		contractresource
 	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 ) cr_ref ON cr_ref.id = contractresource.id
+LEFT JOIN (
+select contractresource_id,event_time AS nor_date from contract_shipment_event 
+where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
+) nor ON nor.contractresource_id = contractresource.id
 WHERE
 	contractall.role_id = 1 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 

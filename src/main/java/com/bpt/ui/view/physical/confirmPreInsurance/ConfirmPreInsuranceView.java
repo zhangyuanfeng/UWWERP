@@ -10,7 +10,9 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.PreInsuranceSearchService;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
@@ -19,6 +21,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSearch;
+import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -46,6 +49,8 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 	private ApplicationContext context;
 	@Autowired
 	private PreInsuranceSearchService preInsuranceSearchService;
+	@Autowired
+	private ContractresourceService contractResourceService;
 	
 	private MainMenu mainMenu;
 	
@@ -110,6 +115,12 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 				Button confirmButton = new Button(StringConstants.Buy_Insurance);
 				confirmButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(confirmButton);
+				
+				Contractresource resource = contractResourceService.findByResourceRef(response.getResourceRef());
+				
+				if(resource.getIncoterms().getId().intValue() == ItemEnum.getInstance().INCORTERM_TYPE_CIF.getId()) {
+					confirmButton.setVisible(false);
+				}
 				
 				confirmButton.addClickListener(e -> {
 					BuyInsuranceWindow window = context.getBean(BuyInsuranceWindow.class);

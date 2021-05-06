@@ -14,7 +14,6 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
 
-import javafx.util.Pair;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +28,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Country;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.MarketElement;
+import com.bpt.entity.Pair;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -382,7 +382,7 @@ public class ExpressionCalculateService {
 		return new BigDecimal("0");
 	}
 
-	public Pair<String,BigDecimal> getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+	public Pair getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
 	
@@ -662,7 +662,7 @@ public class ExpressionCalculateService {
 
 	}
 	
-	public Pair<String,BigDecimal> getEstProPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+	public Pair getEstProPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
 		try {
 	
@@ -727,7 +727,6 @@ public class ExpressionCalculateService {
 			}
 			
 			
-
 			if (userexpression != null && userexpression.startsWith("-")) {
 				userexpression = "0" + userexpression;
 			}
@@ -778,6 +777,151 @@ public class ExpressionCalculateService {
 					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
 				} else {
 					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+				}
+				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
+				calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
+			}
+
+//			System.out.println("calculateExpreession"+calculateExpreession);
+			userexpression = userexpression.replaceAll(",-", ",0-");
+			
+			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");
+
+			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
+					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
+
+			MathematicalElement result = expression2.evaluate(supOperatorManager, parameters);
+
+			//消除浮点计算8位以后不准的问题
+			return new Pair(calculateExpreession,new BigDecimal(result.getRealValue()).setScale(8, BigDecimal.ROUND_HALF_UP));
+
+		} catch (ParsingException | EvalException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (ModelException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return new Pair("",new BigDecimal("0"));
+
+	}
+	
+	public Pair getMktPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+
+		try {
+	
+			ExpressionModel customOperatorExpressionModel = ExpressionModelFactory.getExpressionModel("CustomOperatorExpressionModel");
+			
+			if(customOperatorExpressionModel==null){
+				
+				customOperatorExpressionModel = ExpressionModelFactory
+							.createExpressionModel("CustomOperatorExpressionModel");
+				
+				// create the new operator
+				Operator maxOperator = OperatorFactory.createOperator("max", "$", false);
+				Operator supOperator = OperatorFactory.createOperator("sup", "#", false);
+				Operator plusOperator = OperatorFactory.createOperator("plus", "+", false);
+				Operator minusOperator = OperatorFactory.createOperator("minus", "-", false);
+				Operator divOperator = OperatorFactory.createOperator("div", "/", false);
+				Operator timeOperator = OperatorFactory.createOperator("time", "*", false);
+				Operator greaterOperator = OperatorFactory.createOperator("greater", ">", false);
+				Operator ifOperator = OperatorFactory.createOperator("if", "^", false);
+				// add binary operator supported by the specific expression model
+				customOperatorExpressionModel.addBinaryOperator(supOperator, 1);
+				customOperatorExpressionModel.addBinaryOperator(plusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(minusOperator, 2);
+				customOperatorExpressionModel.addBinaryOperator(divOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(timeOperator, 3);
+				customOperatorExpressionModel.addBinaryOperator(maxOperator, 4);
+				customOperatorExpressionModel.addBinaryOperator(greaterOperator, 5);
+				customOperatorExpressionModel.addBinaryOperator(ifOperator, 6);
+	
+				// add standardexpression element
+				customOperatorExpressionModel.addExpressionElement(new ComplexOrRealExpressionElement(), 1);
+				customOperatorExpressionModel.addExpressionElement(new FunctionExpressionElement(), 2);
+				customOperatorExpressionModel.addExpressionElement(new ConstantOrVariableExpressionElement(), 3);
+				customOperatorExpressionModel.addExpressionElement(new ParenthesisExpressionElement(), 4);
+				
+				Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+
+				Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+				Expression expression4 = ExpressionFactory.createExpression("IF(x,y)=x^y", ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+				
+			}
+
+			OperatorManager supOperatorManager = OperatorManagerFactory.getOperatorManager("supOperatorManager");
+
+			if(supOperatorManager==null){
+				supOperatorManager = OperatorManagerFactory.createOperatorManager("supOperatorManager");
+				supOperatorManager.addOperatorImpl(new OperatorSupRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorPlussRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorGreaterRealReal());
+				supOperatorManager.addOperatorImpl(new OperatorIFRealReal());
+			}
+
+			String userexpression = contractResourcePrice.getComponentDetail().replaceAll(" ", "");
+
+			if (StringUtils.isTrimEmpty(userexpression)) {
+				return new Pair("",new BigDecimal("0"));
+			}
+			
+			
+			if (userexpression != null && userexpression.startsWith("-")) {
+				userexpression = "0" + userexpression;
+			}
+
+			userexpression = userexpression.toUpperCase();
+
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/>");
+
+			Vector<String> elements = new Vector<String>();
+			while (st.hasMoreElements()) {
+				String element = st.nextToken().trim();
+				if (!element.equals("ROUND") && !element.equals("MAX")&& !element.equals("IF")) {
+					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+					if (!pattern.matcher(element).matches()) {
+						elements.addElement(element);
+					}
+				}
+			}
+
+			String expreessionString = "f(";
+			Parameters parameters = ExpressionFactory.createParameters();
+			
+			// 按照字符串长度倒序排序
+			Collections.sort(elements, new Comparator<String>() {
+				public int compare(String a, String b) {
+					a.compareTo(b);
+					if (a.length() >= b.length()) {
+						return -1;
+					} else {
+						return 1;
+					}
+				}
+			});
+
+			String calculateExpreession = contractResourcePrice.getComponentDetail().replaceAll(" ", "").toUpperCase();
+			
+			for (int i = 0; i < elements.size(); i++) {
+				if (i == 0) {
+					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
+				} else {
+					expreessionString = expreessionString + "," + elements.get(i).replaceAll("<", "less");
+				}
+
+				BigDecimal elementCostValue = getCostPriceDetailValue(contractResourcePrice,
+						elements.get(i).toString());
+				MathematicalElement elementValue;
+				if (elementCostValue != null) {
+					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
+				} else {
+					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
 				}
 				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
 				calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());

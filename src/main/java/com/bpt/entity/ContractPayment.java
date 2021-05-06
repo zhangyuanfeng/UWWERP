@@ -111,6 +111,16 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "finace_payment_term")
 	private Item finacePaymentTerm;
+	
+	@Column(name = "fx_amount")
+	private BigDecimal fxAmount;
+	
+	@Column(name = "fx_rate")
+	private BigDecimal fxRate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "fx_type")
+	private Item fxType;
 
 	public ContractPayment() {
 	}
@@ -289,6 +299,32 @@ public class ContractPayment implements Serializable, BaseEntity {
 
 	public void setFinacePaymentTerm(Item finacePaymentTerm) {
 		this.finacePaymentTerm = finacePaymentTerm;
+	}
+	
+	
+
+	public BigDecimal getFxAmount() {
+		return fxAmount;
+	}
+
+	public void setFxAmount(BigDecimal fxAmount) {
+		this.fxAmount = fxAmount;
+	}
+
+	public BigDecimal getFxRate() {
+		return fxRate;
+	}
+
+	public void setFxRate(BigDecimal fxRate) {
+		this.fxRate = fxRate;
+	}
+
+	public Item getFxType() {
+		return fxType;
+	}
+
+	public void setFxType(Item fxType) {
+		this.fxType = fxType;
 	}
 
 	@Override

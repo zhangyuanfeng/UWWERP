@@ -244,6 +244,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship_name", String.class.getName());
+		tabsMap.put("laycan", String.class.getName());
 		tabsMap.put("Regard_As", String.class.getName());
 		tabsMap.put("BL_Weight", BigDecimal.class.getName());
 		tabsMap.put("BL_DMT", BigDecimal.class.getName());
@@ -256,6 +257,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("BuyMTD", BigDecimal.class.getName());
 		tabsMap.put("BuyForcast", BigDecimal.class.getName());
 		tabsMap.put("BuyFinal", BigDecimal.class.getName());
+		tabsMap.put("RMB", BigDecimal.class.getName());
 		tabsMap.put("SellMTD", BigDecimal.class.getName());
 		tabsMap.put("SellForcast", BigDecimal.class.getName());
 		tabsMap.put("SellFinal", BigDecimal.class.getName());
@@ -276,6 +278,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("COST_CONTER", "团队");
 		headerEndatas.put("resource_ref", "Ref");
 		headerEndatas.put("ship_name", "Ship Name");
+		headerEndatas.put("laycan", "Laycan");
 		headerEndatas.put("Regard_As", "Buy From");
 		headerEndatas.put("BL_Weight", "BL Weight");
 		headerEndatas.put("BL_DMT", "BL DMT");
@@ -288,6 +291,7 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("BuyMTD", "Buy Price-MTD");
 		headerEndatas.put("BuyForcast", "Buy Price-Est");
 		headerEndatas.put("BuyFinal", "Buy Price-Final");
+		headerEndatas.put("RMB", "RMB Price");
 		headerEndatas.put("SellMTD", "Sell Price-MTD");
 		headerEndatas.put("SellForcast", "Sell Price-Est");
 		headerEndatas.put("SellFinal", "Sell Price-Final");

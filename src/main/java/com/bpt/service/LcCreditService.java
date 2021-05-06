@@ -1,6 +1,8 @@
 package com.bpt.service;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
@@ -9,15 +11,21 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.LCMerginAdj;
 import com.bpt.entity.LcCredit;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.repository.LcCreditRepository;
 import com.bpt.ui.view.finance.creditusage.BankCreditUsedResponse;
+import com.bpt.ui.view.finance.creditusage.BnakCreditResponse;
+import com.bpt.ui.view.finance.creditusage.LCCreditResponse;
 import com.constant.ItemEnum;
 import com.vaadin.ui.Label;
 
@@ -31,6 +39,9 @@ public class LcCreditService {
 	private LCService lcService;
 	
 	@Autowired
+	private LetterofcreditHistoryService lcAmendService;
+	
+	@Autowired
 	private LCResourceService lcResourceService;
 	
 	@Autowired
@@ -40,13 +51,322 @@ public class LcCreditService {
 	private ContractPaymentService contractPaymentService;
 	
 	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+	
+	@Autowired
 	private ArrivalNoticeService arrivalNoticeService;
 	
 	@Autowired
 	private TrustReceiptService trustReceiptService;
 	
+	@Autowired
+	private LCMerginAdjService lcMerginAdjService;
+	
 	public List<LcCredit> findAll(){
 		return lcCreditRepository.findAll();
+	}
+	
+	public List<BnakCreditResponse> findBankCreditResponse(){
+		List<LcCredit> lcCreditList = lcCreditRepository.findAll();
+		
+		List<BnakCreditResponse> result = new Vector();
+		
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		
+		for(LcCredit lcCredit:lcCreditList) {
+			BnakCreditResponse response = new BnakCreditResponse();
+			
+			response.setBank(lcCredit.getBank());
+			
+			response.setBankName(lcCredit.getBank().getCompanyCode());
+			
+			if(lcCredit.getTotalCredit()!=null) {
+				response.setTotalCredit(decimalFormat.format(lcCredit.getTotalCredit()));
+				response.setTotalAva(decimalFormat.format(lcCredit.getTotalCredit().subtract(lcCredit.getTotalUsed())));
+			}
+			
+			response.setTotalUsed(decimalFormat.format(lcCredit.getTotalUsed()));
+					
+			if(lcCredit.getFtbCredit()!=null) {
+				response.setFtbCredit(decimalFormat.format(lcCredit.getFtbCredit()));
+				response.setFtbAva(decimalFormat.format(lcCredit.getFtbCredit().subtract(lcCredit.getFtbUsed())));
+			}
+			
+			response.setFtbUsed(decimalFormat.format(lcCredit.getFtbUsed()));
+			
+			if(lcCredit.getFtbRGLCredit()!=null) {
+				response.setFtbRGLCredit(decimalFormat.format(lcCredit.getFtbRGLCredit()));
+				response.setFtbRGLAva(decimalFormat.format(lcCredit.getFtbRGLCredit().subtract(lcCredit.getFtbRGLUsed())));
+			}
+			
+			response.setFtbRGLUsed(decimalFormat.format(lcCredit.getFtbRGLUsed()));
+			
+			if(lcCredit.getFtb3rdCredit()!=null) {
+				response.setFtb3rdCredit(decimalFormat.format(lcCredit.getFtb3rdCredit()));
+				response.setFtb3rdAva(decimalFormat.format(lcCredit.getFtb3rdCredit().subtract(lcCredit.getFtb3rdUsed())));
+			}
+			
+			response.setFtb3rdUsed(decimalFormat.format(lcCredit.getFtb3rdUsed()));
+			
+			if(lcCredit.getBtbCredit()!=null) {
+				response.setBtbCredit(decimalFormat.format(lcCredit.getBtbCredit()));
+				response.setBtbAva(decimalFormat.format(lcCredit.getBtbCredit().subtract(lcCredit.getBtbUsed())));
+			}
+			
+			response.setBtbUsed(decimalFormat.format(lcCredit.getBtbUsed()));
+			
+			if(lcCredit.getDaCredit()!=null) {
+				response.setDaCredit(decimalFormat.format(lcCredit.getDaCredit()));
+				response.setDaAva(decimalFormat.format(lcCredit.getDaCredit().subtract(lcCredit.getDaUsed())));
+			}
+			
+			response.setDaUsed(decimalFormat.format(lcCredit.getDaUsed()));
+			
+			if(lcCredit.getDpCredit()!=null) {
+				response.setDpCredit(decimalFormat.format(lcCredit.getDpCredit()));
+				response.setDpAva(decimalFormat.format(lcCredit.getDpCredit().subtract(lcCredit.getDpUsed())));
+			}
+			
+			response.setDpUsed(decimalFormat.format(lcCredit.getDpUsed()));
+			
+			response.setDaUsed(decimalFormat.format(lcCredit.getDaUsed()));
+			
+			if(lcCredit.getUsCredit()!=null) {
+				response.setUsCredit(decimalFormat.format(lcCredit.getUsCredit()));
+				response.setUsAva(decimalFormat.format(lcCredit.getUsCredit().subtract(lcCredit.getUsUsed())));
+			}
+			
+			response.setUsUsed(decimalFormat.format(lcCredit.getUsUsed()));
+			
+			response.setPendingIssue(decimalFormat.format(lcCredit.getPendingIssue()));
+			
+			response.setWcCredit(decimalFormat.format(lcCredit.getWcCredit()));
+			
+			response.setMargin(decimalFormat.format(lcCredit.getMargin()));
+			
+			result.add(response);
+		}
+	
+		
+		return result;
+	}
+	
+	public List<LCCreditResponse> findAllBankCredit(){
+		List<LcCredit> lcCreditList = lcCreditRepository.findAll();
+		
+		List<LCCreditResponse> result = new Vector();
+		
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		
+		for(LcCredit lcCredit:lcCreditList) {
+			Company bank = lcCredit.getBank();
+			
+			//Total
+			if(lcCredit.getTotalCredit()!=null && lcCredit.getTotalCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("Total Creidt");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_All.getItem());
+				total.setTotalCredit(lcCredit.getTotalCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getTotalUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				total.setPendingIssue(lcCredit.getPendingIssue().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setFinalAvaLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).subtract(new BigDecimal(total.getPendingIssue())).toString());
+				total.setMargin(decimalFormat.format(lcCredit.getMargin()));
+				result.add(total);
+				
+			}else if(lcCredit.getTotalUsed()!=null && lcCredit.getTotalUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("Total Credit");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_All.getItem());
+				total.setTotalUtilized(lcCredit.getTotalUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//FTB
+			if(lcCredit.getFtbCredit()!=null && lcCredit.getFtbCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTB.getItem());
+				total.setCreditType("FTB");
+				total.setTotalCredit(lcCredit.getFtbCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getFtbUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getFtbUsed()!=null && lcCredit.getFtbUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTB.getItem());
+				total.setCreditType("FTB");
+				total.setTotalUtilized(lcCredit.getFtbUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//FTB RGL
+			if(lcCredit.getFtbRGLCredit()!=null && lcCredit.getFtbRGLCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("FTB RGL");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getItem());
+				total.setTotalCredit(lcCredit.getFtbRGLCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getFtbRGLUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getFtbRGLUsed()!=null && lcCredit.getFtbRGLUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("FTB RGL");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getItem());
+				total.setTotalUtilized(lcCredit.getFtbRGLUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//FTB 3rd
+			if(lcCredit.getFtb3rdCredit()!=null && lcCredit.getFtb3rdCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("FTB 3rd");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getItem());
+				total.setTotalCredit(lcCredit.getFtb3rdCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getFtb3rdUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getFtb3rdUsed()!=null && lcCredit.getFtb3rdUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("FTB 3rd");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getItem());
+				total.setTotalUtilized(lcCredit.getFtb3rdUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//BTB
+			if(lcCredit.getBtbCredit()!=null && lcCredit.getBtbCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("BTB");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_BTB.getItem());
+				total.setTotalCredit(lcCredit.getBtbCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getBtbUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getBtbUsed()!=null && lcCredit.getBtbUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("BTB");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_BTB.getItem());
+				total.setTotalUtilized(lcCredit.getBtbUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//DA
+			if(lcCredit.getDaCredit()!=null && lcCredit.getDaCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("DA");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_DA.getItem());
+				total.setTotalCredit(lcCredit.getDaCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getDaUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getDaUsed()!=null && lcCredit.getDaUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("DA");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_DA.getItem());
+				total.setTotalUtilized(lcCredit.getDaUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//DP
+			if(lcCredit.getDpCredit()!=null && lcCredit.getDpCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("DP");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_DP.getItem());
+				total.setTotalCredit(lcCredit.getDpCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getDpUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getDpUsed()!=null && lcCredit.getDpUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("DP");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_DP.getItem());
+				total.setTotalUtilized(lcCredit.getDpUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//WC
+			if(lcCredit.getWcCredit()!=null && lcCredit.getWcCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("WC");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_WC.getItem());
+				total.setTotalCredit(lcCredit.getWcCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getWcCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getWcUsed()!=null && lcCredit.getWcUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("WC");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_WC.getItem());
+				total.setTotalUtilized(lcCredit.getWcUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			//UnSold
+			if(lcCredit.getUsCredit()!=null && lcCredit.getUsCredit().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("UnSold");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
+				total.setTotalCredit(lcCredit.getUsCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getUsUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				
+				result.add(total);
+			}else if(lcCredit.getUsUsed()!=null && lcCredit.getUsUsed().compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();		
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("UnSold");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
+				total.setTotalUtilized(lcCredit.getUsUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
+			
+		}
+		
+		return result;
+		
 	}
 	
 	public List<BankCreditUsedResponse> getBankCreditUsage(Company bank,Item lcType){
@@ -58,7 +378,21 @@ public class LcCreditService {
 			
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
-				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				BigDecimal totalBalance = new BigDecimal(0);
+				
+				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
+					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				}else {
+					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
+					
+					if(UnAmendLC==null) {
+						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}else {
+						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}
+				}
+				
+				BigDecimal orgBalance = totalBalance;
 				
 				System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
 				
@@ -69,19 +403,15 @@ public class LcCreditService {
 				//最大到单次数
 				int settlementTime = 1;
 				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() || 
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId() ) {
+				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
 					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()||
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
 					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
 					settlementTime = 3;
 				}
-				
-				List<LcResourceMapping> lsResourceList = lcResourceService.findByLetterofcredit(lc);
-				
-				settlementTime = settlementTime * lsResourceList.size();
 				
 				int anCount = 0;
 				
@@ -91,69 +421,202 @@ public class LcCreditService {
 						continue;
 					}
 					
-					anCount = anCount + contractPaymentService.findNumberOfResourceByPayment(an);
+					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
+						continue;
+					}
+					
+					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+					
+					for(ContractPaymentDetail paymentDetail:paymentDetails) {
+						ContractInvoice invoice = paymentDetail.getContractInvoice();
+						
+						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+							anCount = 3;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+							anCount = 2;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+							anCount = 1;
+						}
+					}
 					
 					totalBalance = totalBalance.subtract(an.getAmount());
 				}
 				
-				if(anCount >= settlementTime) {
-					totalBalance = new BigDecimal("0");
+				
+				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
+				
+				Boolean trSetted = false;
+				BigDecimal trAmount = new BigDecimal("0");
+				Boolean trRemain = false;
+				
+				BigDecimal lcBalance = totalBalance;
+				
+				for(TrustReceipt tr:trList) {
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
+						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trAmount = trAmount.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trRemain = true;
+					}
+					
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
+						trSetted = true;
+					}
 				}
 				
-				System.out.println("anCount:"+anCount+"|TotalBalance:"+totalBalance);
+				if(!trRemain) {
+					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}
+					
+					//CITIBANK ING LC过期14天不算USEAGE
+					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITIC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC") 
+							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
+							&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+					}
+				}
+											
+				BigDecimal lcmargin = new BigDecimal("0");
+
 				
-//				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
+				if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
+					lcmargin = new BigDecimal("0");
+				}else {
+					if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
+						lcmargin = new BigDecimal("0");
+					}else {
+						
+						LCMerginAdj lcMerginAdj = lcMerginAdjService.findByLC(lc);
+						
+						if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
+							lcmargin = lcMerginAdj.getMargin();
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}	
+						}else if(bank.getCompanyCode().equalsIgnoreCase("UOB")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted && lcType.getId().intValue() != ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(bank.getCompanyCode().equalsIgnoreCase("KBCSG")) {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()){
+								lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()||
+									lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||
+									lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()){
+								lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+							}
+						}else{							
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+								lcmargin = new BigDecimal("0");
+							}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE")) {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.1));
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+						
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted ) {
+								lcmargin = totalBalance;
+							}
+						}
+					}
+				}
+				
+				if(totalBalance.compareTo(new BigDecimal("0.01"))>0 && lcType!=null ) {
 					BankCreditUsedResponse response = new BankCreditUsedResponse();
 					response.setLcNo(lc.getLcReference());
 					response.setResourceRef(lcService.findResourceReferenceByLC(lc));
 					response.setVesselName(lcService.findVesselNameByLC(lc));
 					response.setLcAmount(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
-					response.setLcBalance(totalBalance);
+					response.setLcBalance(lcBalance);
 					response.setTotalUsage(totalBalance);
 					response.setTrUsage(new BigDecimal("0"));
 					response.setLcExpriedDate(lc.getActualLCExpiryDate());
 					response.setLcType(lc.getLcType().getName());
 					response.setSettlementTime(lc.getSettlementTimes().getName());
-					result.add(response);
-//				}
-			}
-			
-			//计算总的TR使用额度
-			List<TrustReceipt> activeTRList = trustReceiptService.findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditIssueLcType(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank, lcType);
-			
-			activeTRList.addAll(trustReceiptService.findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditIssueLcType(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank, lcType));
-			
-			for(TrustReceipt tr:activeTRList) {
-				BigDecimal trAmount = tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt());
-				
-				boolean hasFlag = false;
-				
-				for(BankCreditUsedResponse response:result) {
-					if(response.getLcNo().equalsIgnoreCase(tr.getLetterOfCredit().getLcReference())) {
-						response.setTrUsage(response.getTrUsage().add(trAmount));
-						response.setTotalUsage(response.getTotalUsage().add(trAmount));
-						hasFlag = true;
-						break;
-					}
-				}
-				
-				if(!hasFlag) {
-					BankCreditUsedResponse response = new BankCreditUsedResponse();
-					response.setLcNo(tr.getLetterOfCredit().getLcReference());
-					response.setResourceRef(lcService.findResourceReferenceByLC(tr.getLetterOfCredit()));
-					response.setLcAmount(tr.getLetterOfCredit().getLcAmount().multiply(tr.getLetterOfCredit().getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
-					response.setLcBalance(new BigDecimal("0"));
-					response.setTotalUsage(trAmount);
+					response.setMargin(lcmargin);
 					response.setTrUsage(trAmount);
-					response.setLcExpriedDate(tr.getLetterOfCredit().getActualLCExpiryDate());
-					response.setLcType(tr.getLetterOfCredit().getLcType().getName());
-					response.setSettlementTime(tr.getLetterOfCredit().getSettlementTimes().getName());
 					result.add(response);
 				}
 			}
 		
 		} else {
 			List<Letterofcredit> pdlcList = lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_APPROVED.getItem(), bank);
+			
+			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_Amend.getItem(), bank));
+			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_SUBMITTED.getItem(), bank));
 			
 			//待开证额度
 			for(Letterofcredit lc:pdlcList) {
@@ -176,11 +639,28 @@ public class LcCreditService {
 	
 		//拿到该银行所有使用的LC
 		List<Letterofcredit> 	lcList = lcService.findActiveLCByIssueBankOrderByLCType(bank.getId());
-			
-			//计算单个LC的未到单额度使用量
+		
+		LcCredit lcCredit = lcCreditRepository.findByBank(bank);
+		
+		//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
-				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-								
+				
+				BigDecimal totalBalance = new BigDecimal(0);
+				
+				//Issue LC 按照当前金额，Amend LC 确认前按照原金额
+				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
+					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				}else {
+					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);					
+					if(UnAmendLC==null) {
+						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}else {
+						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}
+				}
+				
+				BigDecimal orgBalance = totalBalance;
+							
 				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
 				
 				Item setTimes = lc.getSettlementTimes();
@@ -188,20 +668,16 @@ public class LcCreditService {
 				//最大到单次数
 				int settlementTime = 1;
 				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() || 
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId() ) {
+				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
 					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()||
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
 					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+					setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+					setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
 					settlementTime = 3;
 				}
-				
-				List<LcResourceMapping> lsResourceList = lcResourceService.findByLetterofcredit(lc);
-				
-				settlementTime = settlementTime * lsResourceList.size();
-				
+								
 				int anCount = 0;
 				
 				for(ContractPayment an:anList) {
@@ -211,69 +687,211 @@ public class LcCreditService {
 					}
 					
 					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
-							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()) {
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+									an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+									an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
 						continue;
 					}
 					
-					anCount = anCount + contractPaymentService.findNumberOfResourceByPayment(an);;
+					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+					
+					for(ContractPaymentDetail paymentDetail:paymentDetails) {
+						ContractInvoice invoice = paymentDetail.getContractInvoice();
+						
+						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+							anCount = 3;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+							anCount = 2;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+							anCount = 1;
+						}
+					}
 					
 					totalBalance = totalBalance.subtract(an.getAmount());
 				}
 				
-				if(anCount >= settlementTime) {
-					totalBalance = new BigDecimal("0");
+				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
+				
+				Boolean trSetted = false;
+				BigDecimal trAmount = new BigDecimal("0");
+				Boolean trRemain = false;
+				
+				BigDecimal lcBalance = totalBalance;
+				
+				for(TrustReceipt tr:trList) {
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
+						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trAmount = trAmount.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trRemain = true;
+					}
+					
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
+						trSetted = true;
+					}
+				}
+				
+				if(!trRemain) {
+					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")&& !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}
+					
+					//CITIBANK ING LC过期14天不算USEAGE
+					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
+						totalBalance = new BigDecimal("0");
+						lcBalance = new BigDecimal("0");
+					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITIC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC") 
+							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
+							&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+					}
 				}
 								
-				if(totalBalance.compareTo(new BigDecimal("0.01"))>0) {
+				BigDecimal lcmargin = new BigDecimal("0");
+				
+				Item lcType = lc.getLcType();
+				
+				if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
+					lcmargin = new BigDecimal("0");
+				}else {
+					if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
+						lcmargin = new BigDecimal("0");
+					}else {
+						
+						LCMerginAdj lcMerginAdj = lcMerginAdjService.findByLC(lc);
+						
+						if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
+							lcmargin = lcMerginAdj.getMargin();
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}	
+						}else if(bank.getCompanyCode().equalsIgnoreCase("UOB")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted && lcType.getId().intValue() != ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+								lcmargin = new BigDecimal("0");
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+								lcmargin = totalBalance;
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()){
+								lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+							
+						}else if(bank.getCompanyCode().equalsIgnoreCase("KBCSG")) {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+							
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+								lcmargin = totalBalance;
+							}
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP")) {
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()||
+									lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||
+									lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()){
+								lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+							}
+						}else{							
+							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+								lcmargin = new BigDecimal("0");
+							}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE")) {
+								lcmargin = totalBalance.multiply(new BigDecimal(0.1));
+							}else {
+								lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+							}
+						
+							if(lcmargin.compareTo(totalBalance)>0 && trSetted ) {
+								lcmargin = totalBalance;
+							}
+						}
+					}
+				}
+								
+				if(totalBalance.compareTo(new BigDecimal("0.01"))>0 && lcType!=null) {
 					BankCreditUsedResponse response = new BankCreditUsedResponse();
 					response.setLcNo(lc.getLcReference());
 					response.setResourceRef(lcService.findResourceReferenceByLC(lc));
 					response.setVesselName(lcService.findVesselNameByLC(lc));
 					response.setLcAmount(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
-					response.setLcBalance(totalBalance);
+					response.setLcBalance(lcBalance);
 					response.setTotalUsage(totalBalance);
 					response.setTrUsage(new BigDecimal("0"));
 					response.setLcExpriedDate(lc.getActualLCExpiryDate());
 					response.setLcType(lc.getLcType().getName());
 					response.setSettlementTime(lc.getSettlementTimes().getName());
-					result.add(response);
-				}
-			}
-			
-			//计算总的TR使用额度
-			List<TrustReceipt> activeTRList = trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank );
-			
-			activeTRList.addAll(trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank ));
-			
-			for(TrustReceipt tr:activeTRList) {
-				BigDecimal trAmount = tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt());
-				
-				boolean hasFlag = false;
-				
-				for(BankCreditUsedResponse response:result) {
-					if(response.getLcNo().equalsIgnoreCase(tr.getLetterOfCredit().getLcReference())) {
-						response.setTrUsage(response.getTrUsage().add(trAmount));
-						response.setTotalUsage(response.getTotalUsage().add(trAmount));
-						hasFlag = true;
-						break;
-					}
-				}
-				
-				if(!hasFlag) {
-					BankCreditUsedResponse response = new BankCreditUsedResponse();
-					response.setLcNo(tr.getLetterOfCredit().getLcReference());
-					response.setResourceRef(lcService.findResourceReferenceByLC(tr.getLetterOfCredit()));
-					response.setLcAmount(tr.getLetterOfCredit().getLcAmount().multiply(tr.getLetterOfCredit().getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
-					response.setLcBalance(new BigDecimal("0"));
-					response.setTotalUsage(trAmount);
+					response.setMargin(lcmargin);
 					response.setTrUsage(trAmount);
-					response.setLcExpriedDate(tr.getLetterOfCredit().getActualLCExpiryDate());
-					response.setLcType(tr.getLetterOfCredit().getLcType().getName());
-					response.setSettlementTime(tr.getLetterOfCredit().getSettlementTimes().getName());
 					result.add(response);
 				}
 			}
-		
+			
+
+			//增加WC的Margin记录
+			if(lcCredit.getWcCredit()!=null && lcCredit.getWcCredit().compareTo(new BigDecimal(0))>0) {
+				
+				LCMerginAdj lcMerginAdj = lcMerginAdjService.findByWcBank(bank);
+				
+				BankCreditUsedResponse response = new BankCreditUsedResponse();
+				response.setLcType("Work Capital");
+				response.setTotalUsage(lcCredit.getWcCredit());
+				response.setTrUsage(new BigDecimal("0"));
+				response.setMargin(lcMerginAdj!=null?lcMerginAdj.getMargin():new BigDecimal("0"));
+				
+				result.add(response);
+			}
+			
 		return result;
 	}
 	
@@ -293,13 +911,33 @@ public class LcCreditService {
 			BigDecimal wcUsed = new BigDecimal("0");
 			BigDecimal usUsed = new BigDecimal("0");
 			BigDecimal piUsed = new BigDecimal("0");
+			BigDecimal ftbrglUsed = new BigDecimal("0");
+			BigDecimal ftb3rdUsed = new BigDecimal("0");
+			
+			BigDecimal margin = new BigDecimal("0");
 			
 			//拿到该银行所有使用的LC
 			List<Letterofcredit> lcList = lcService.findActiveLCByIssueBank(bank.getId());
 			
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
-				BigDecimal totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				
+				BigDecimal totalBalance = new BigDecimal(0);
+				
+				//Issue LC 按照当前金额，Amend LC 确认前按照原金额
+				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
+					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+				}else {
+					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
+					
+					if(UnAmendLC==null) {
+						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}else {
+						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}
+				}
+				
+				BigDecimal orgBalance = totalBalance;
 				
 				if(lc.getLcType()==null) {
 					lc.setLcType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
@@ -315,13 +953,13 @@ public class LcCreditService {
 				//最大到单次数
 				int settlementTime = 1;
 				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() || 
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId() ) {
+				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
 					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()||
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
 					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()) {
+				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
 					settlementTime = 3;
 				}
 				
@@ -333,73 +971,212 @@ public class LcCreditService {
 						continue;
 					}
 					
-					anCount = anCount + 1;
+					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
+						continue;
+					}
 					
+					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+					
+					for(ContractPaymentDetail paymentDetail:paymentDetails) {
+						ContractInvoice invoice = paymentDetail.getContractInvoice();
+						
+						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+							anCount = 3;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+							anCount = 2;
+						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+							anCount = 1;
+						}
+					}
+
 					totalBalance = totalBalance.subtract(an.getAmount());
 				}
 				
-				if(anCount >= settlementTime) {
-					totalBalance = new BigDecimal("0");
+				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
+				
+				Boolean trSetted = false;
+				Boolean trRemain = false;			
+				
+				for(TrustReceipt tr:trList) {
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
+						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trRemain = true;
+					}
+					
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
+						trSetted = true;
+					}
 				}
 				
-				//增加额度使用量
-				totalUsed = totalUsed.add(totalBalance);
-				
-				if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()) {
-					ftbUsed = ftbUsed.add(totalBalance);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
-					btbUsed = btbUsed.add(totalBalance);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
-					daUsed = daUsed.add(totalBalance);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()) {
-					dpUsed = dpUsed.add(totalBalance);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_WC.getId()) {
-					wcUsed = wcUsed.add(totalBalance);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_US.getId()) {
-					usUsed = usUsed.add(totalBalance);
+				if(!trRemain) {
+					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						totalBalance = new BigDecimal("0");
+					}
+					
+					//CITIBANK ING LC过期14天不算USEAGE
+					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
+						totalBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
+						totalBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+						totalBalance = new BigDecimal("0");
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
+						totalBalance = new BigDecimal("0");
+					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITIC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC") 
+							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
+							&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
+							totalBalance = new BigDecimal("0");
+					}
 				}
+				
+				BigDecimal lcmargin = new BigDecimal("0");
+				
+				if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
+					lcmargin = new BigDecimal("0");
+				}else {
+					
+					LCMerginAdj lcMerginAdj = lcMerginAdjService.findByLC(lc);
+					
+					if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
+						lcmargin = lcMerginAdj.getMargin();
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+							lcmargin = new BigDecimal("0");
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+							lcmargin = totalBalance;
+						}else {
+							lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+						}
+						
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+							lcmargin = totalBalance;
+						}	
+					}else if(bank.getCompanyCode().equalsIgnoreCase("UOB")) {
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+							lcmargin = new BigDecimal("0");
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+							lcmargin = totalBalance;
+						}else {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+						}
+						
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+							lcmargin = totalBalance;
+						}
+						
+					}else if(bank.getCompanyCode().equalsIgnoreCase("KBCSG")) {
+						lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+						
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+							lcmargin = totalBalance;
+						}
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")) {
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+							lcmargin = new BigDecimal("0");
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+							lcmargin = totalBalance;
+						}else {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
+						}
+						
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+							lcmargin = totalBalance;
+						}
+						
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC")) {
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
+							lcmargin = new BigDecimal("0");
+						}if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
+							lcmargin = totalBalance;
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()||lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()){
+							lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+						}else {
+							lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+						}
+						
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted) {
+							lcmargin = totalBalance;
+						}
+						
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP")) {
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
+							lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()||
+								lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||
+								lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()){
+							lcmargin = orgBalance.multiply(new BigDecimal(0.1));
+						}
+					}else{							
+						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+							lcmargin = new BigDecimal("0");
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE")) {
+							lcmargin = totalBalance.multiply(new BigDecimal(0.1));
+						}else {
+							lcmargin = orgBalance.multiply(new BigDecimal(0.05));
+						}
+					
+						if(lcmargin.compareTo(totalBalance)>0 && trSetted ) {
+							lcmargin = totalBalance;
+						}
+					}
+				}
+				
+			
+				if(totalBalance.compareTo(new BigDecimal("0.01"))>0 && lcType!=null) {
+					//增加额度使用量
+					totalUsed = totalUsed.add(totalBalance);
+				
+					margin = margin.add(lcmargin);	
+					
+					if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()) {
+						ftbUsed = ftbUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
+						btbUsed = btbUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
+						daUsed = daUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()) {
+						if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")) {
+							dpUsed = dpUsed.add(totalBalance.multiply(new BigDecimal(0.95)).setScale(2,BigDecimal.ROUND_HALF_UP));
+						}else{
+							dpUsed = dpUsed.add(totalBalance);
+						}
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_WC.getId()) {
+						wcUsed = wcUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_US.getId()) {
+						usUsed = usUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()) {
+						ftbrglUsed = ftbrglUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()) {
+						ftb3rdUsed = ftb3rdUsed.add(totalBalance);
+					}
+				}
+			}
+			
+			LCMerginAdj lcMerginAdj = lcMerginAdjService.findByWcBank(bank);
+			
+			if(lcMerginAdj!=null &&lcMerginAdj.getMargin()!=null) {
+				margin = margin.add(lcMerginAdj.getMargin());	
 			}
 			
 			List<Letterofcredit> pdlcList = lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_APPROVED.getItem(), bank);
 			
+			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_Amend.getItem(), bank));
+			 
 			//待开证额度
 			for(Letterofcredit lc:pdlcList) {
 				piUsed = piUsed.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));
 			}
 			
-			//计算总的TR使用额度
-			List<TrustReceipt> activeTRList = trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank);
-			
-			activeTRList.addAll( trustReceiptService.findByStatusANDLetterOfCreditIssueBank(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank));
-			
-			for(TrustReceipt tr:activeTRList) {
-				Item lcType = tr.getLetterOfCredit().getLcType();
+			//增加WC使用
+			totalUsed = totalUsed.add(lcCredit.getWcCredit());
 				
-				BigDecimal trAmount = tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt());
-				
-				totalUsed = totalUsed.add(trAmount);
-						
-				if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB.getId()) {
-					ftbUsed = ftbUsed.add(trAmount);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId()) {
-					btbUsed = btbUsed.add(trAmount);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DA.getId()) {
-					daUsed = daUsed.add(trAmount);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()) {
-					dpUsed = dpUsed.add(trAmount);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_WC.getId()) {
-					wcUsed = wcUsed.add(trAmount);
-				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_US.getId()) {
-					usUsed = usUsed.add(trAmount);
-				}
-			}
-			
-			//计算OCBC无LC使用额度
-			List<TrustReceipt> activeNonLCTRList =  trustReceiptService.findByStatusAndLetterOfCreditAndBankAccountBank(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(),null, bank);
-			
-			activeNonLCTRList.addAll( trustReceiptService.findByStatusAndLetterOfCreditAndBankAccountBank(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(),null, bank));
-			
-			
 			lcCredit.setTotalUsed(totalUsed);
 			lcCredit.setFtbUsed(ftbUsed);
 			lcCredit.setBtbUsed(btbUsed);
@@ -408,6 +1185,9 @@ public class LcCreditService {
 			lcCredit.setWcUsed(wcUsed);
 			lcCredit.setUsUsed(usUsed);
 			lcCredit.setPendingIssue(piUsed);
+			lcCredit.setMargin(margin);
+			lcCredit.setFtb3rdUsed(ftb3rdUsed);
+			lcCredit.setFtbRGLUsed(ftbrglUsed);
 
 			lcCreditRepository.save(lcCredit);
 		}

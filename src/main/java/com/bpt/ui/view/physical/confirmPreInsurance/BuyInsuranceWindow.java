@@ -221,7 +221,7 @@ public class BuyInsuranceWindow extends Window {
 		Label counterparty = new Label(StringConstants.COUNTER_PARTY);
 		counterpartyValue = new ErpComboBox();
 		BeanItemContainer<Company> counterpartyContainer = new BeanItemContainer<Company>(Company.class);
-		counterpartyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
+		counterpartyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		counterpartyValue.setContainerDataSource(counterpartyContainer);
 		counterpartyValue.setNullSelectionAllowed(false);
 

@@ -902,7 +902,7 @@ public class AddShipWindow extends Window {
 		shipTypeContainer.addAll(itemService.findByItemGroup(itemGroup));
 
 		shipOwnerContainer.removeAllItems();
-		shipOwnerContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getId()));
+		shipOwnerContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getId()));
 		
 		classSocietyContainer.removeAllItems();
 		itemGroup = itemGroupService.findByName(ItemGroupConst.Ship_Class_Society);

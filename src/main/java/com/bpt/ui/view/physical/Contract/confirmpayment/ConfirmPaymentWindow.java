@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -90,6 +91,8 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private ContractService contractService;
+	@Autowired
+	private ApplicationConfiguration applicationConfiguration;
 
 	public ConfirmPaymentWindow() {
 
@@ -306,10 +309,14 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect {
 				return;
 			}
 			Item statusd = new Item();
-			for (ContractPaymentDetail tmp : contractPaymentDetails) {
-				if(tmp.getContractInvoice().getInvoiceStatusId().getId().intValue()!= ItemConstants.ITEM_INVOICE_COMPLETED){
-					NotificationUtil.error("All Inovice must completed before confirm payment");
-					return;
+			
+			//非BP公司发票必须先Completed
+			if(!applicationConfiguration.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("BP")) {
+				for (ContractPaymentDetail tmp : contractPaymentDetails) {
+					if(tmp.getContractInvoice().getInvoiceStatusId().getId().intValue()!= ItemConstants.ITEM_INVOICE_COMPLETED){
+						NotificationUtil.error("All Inovice must completed before confirm payment");
+						return;
+					}
 				}
 			}
 			statusd.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);

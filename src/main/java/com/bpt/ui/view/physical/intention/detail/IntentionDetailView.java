@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,6 +25,7 @@ import org.activiti.engine.RuntimeService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
+import org.apache.commons.lang3.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,6 +90,7 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
+import com.vaadin.v7.client.ui.calendar.schedule.DateUtil;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -738,7 +741,7 @@ public class IntentionDetailView extends CustomComponent {
 		counterpartyBox.setRequired(true);
 		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		List<Company> CounterpartyValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
@@ -829,7 +832,7 @@ public class IntentionDetailView extends CustomComponent {
 		brokerBox = new ErpComboBox();
 		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId());
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
@@ -1575,6 +1578,9 @@ public class IntentionDetailView extends CustomComponent {
 	public void CommodityInfo() {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents();
+		
+		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM");
+		
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
@@ -1679,7 +1685,14 @@ public class IntentionDetailView extends CustomComponent {
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
 				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0, 4);
-				commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
+				commodityInfo.addComponent(priceshortformValue, 1, 4);
+				
+				Label qpMonth = new Label(StringConstants.QP_Month);
+				qpMonth.addStyleName("erp-control-label");
+				Label qpMonthValue = new Label(resourceItem.getQpMonth() == null ? "" : df.format(resourceItem.getQpMonth()));
+				priceshortformValue.addStyleName("erp-form-control");
+				commodityInfo.addComponent(qpMonth, 2, 4);
+				commodityInfo.addComponent(qpMonthValue, 3, 4);
 
 				// ************ Line 5 ******************
 				Label priceformula = new Label(StringConstants.Price_Detail);

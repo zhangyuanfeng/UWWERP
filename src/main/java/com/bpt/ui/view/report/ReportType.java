@@ -20,6 +20,7 @@ import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingTTPaymentView;
 import com.bpt.ui.view.report.Position.PositionView;
 import com.bpt.ui.view.report.Resource.AllResourceView;
+import com.bpt.ui.view.report.Resource.AllResourceRMBView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
 import com.bpt.ui.view.report.Resource.ResourceParameterView;
 import com.bpt.ui.view.report.Resource.ResourceQPView;
@@ -89,7 +90,8 @@ public enum ReportType {
 	RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
 	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,""),
 	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,""),
-	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,"");
+	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,""),
+	All_RESOURCE_RMB_VIEW("All Resource include RMB", AllResourceRMBView.AllRESOURCE_VIEW, "All Resource include RMB Report");
 	/**
 	 * 模块
 	 */

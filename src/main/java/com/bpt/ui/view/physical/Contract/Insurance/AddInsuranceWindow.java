@@ -130,7 +130,7 @@ public class AddInsuranceWindow extends Window {
 		companyValue = new ErpComboBox();
 		companyValue.setRequired(true);
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
+		companyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
 //		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());

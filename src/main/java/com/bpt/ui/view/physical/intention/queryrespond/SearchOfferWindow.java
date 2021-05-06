@@ -186,7 +186,7 @@ public class SearchOfferWindow extends Window {
 		grid.addComponent(offerCounteryPartyLabel, 2, 1);
 		offerCounteryPartyValue = new ErpComboBox();
 		List<Company> companyList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounteryPartyValue.setContainerDataSource(offerCounterpartyValueContainer);

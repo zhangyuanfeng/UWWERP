@@ -241,6 +241,8 @@ public class ItemConstants {
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
+	
+	public static final int ITEM_2ndProvisional_Price_Cost = 680;
 
 	public static final int ITEM_Advance_Price_Cost = 252;
 
@@ -464,7 +466,7 @@ public class ItemConstants {
 	public static final int ITEM_COSTSTAGE_Provisional = 308;
 	public static final int ITEM_COSTSTAGE_Adjustment = 309;
 	public static final int ITEM_COSTSTAGE_Final = 310;
-
+	public static final int ITEM_COSTSTAGE_2ndProvisional = 681;
 	public static final int ITEM_COSTSTAGE_Other = 311;
 	
 	// Price_Index

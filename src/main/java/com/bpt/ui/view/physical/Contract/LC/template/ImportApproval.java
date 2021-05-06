@@ -196,7 +196,11 @@ public class ImportApproval {
 				sb_lcPrice.append(df.format(lcResource.getProvisionalPrice()));
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
 				
-				sb_lcPrice.append(" ").append(getProPrice(resource));
+				try {
+					sb_lcPrice.append(" ").append(getProPrice(resource));
+				}catch(Exception e) {
+					System.out.println("Exception:"+e.getMessage());
+				}
 			} else {
 				sb_lcPrice.append(0);
 				sb_lcPrice.append(currency).append("/").append(uintSettlement);
@@ -440,27 +444,31 @@ public class ImportApproval {
 				SimpleDateFormat  formate = new SimpleDateFormat("MM/dd");
 				
 				if (mainQP.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range) {
-					if(mainQP.getStartDay().compareTo(mainQP.getEndDay())==0) {
-						result = result + formate.format(mainQP.getEndDay());
-					}else {
-						result = result + formate.format(mainQP.getStartDay())+"-"+formate.format(mainQP.getEndDay());
-					}
-					
-					List<MarketElement> elements = new Vector();
-					
-					for(PriceIndex index :indexList) {
-						elements.addAll(marketElementService.findListByElementAndPeriod(index,mainQP.getQpstartDay(), mainQP.getEndDay()));
-					}
-					
-					BigDecimal sum = new BigDecimal("0");
-					for (MarketElement b : elements) {
-						sum = sum.add(b.getValue());
-					}
-
-					if (elements.size() == 0) {
-						result = result + "没有数据";
-					} else {
-						result = result + ":"+sum.divide(new BigDecimal(elements.size()),2, RoundingMode.HALF_UP).toString();
+						if(mainQP.getStartDay()!=null&&mainQP.getEndDay()!=null) {
+						
+						
+						if(mainQP.getStartDay().compareTo(mainQP.getEndDay())==0) {
+							result = result + formate.format(mainQP.getEndDay());
+						}else {
+							result = result + formate.format(mainQP.getStartDay())+"-"+formate.format(mainQP.getEndDay());
+						}
+						
+						List<MarketElement> elements = new Vector();
+						
+						for(PriceIndex index :indexList) {
+							elements.addAll(marketElementService.findListByElementAndPeriod(index,mainQP.getQpstartDay(), mainQP.getEndDay()));
+						}
+						
+						BigDecimal sum = new BigDecimal("0");
+						for (MarketElement b : elements) {
+							sum = sum.add(b.getValue());
+						}
+	
+						if (elements.size() == 0) {
+							result = result + "没有数据";
+						} else {
+							result = result + ":"+sum.divide(new BigDecimal(elements.size()),2, RoundingMode.HALF_UP).toString();
+						}
 					}
 					
 				} else {

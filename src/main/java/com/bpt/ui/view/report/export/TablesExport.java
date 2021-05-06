@@ -29,6 +29,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.server.StreamResource.StreamSource;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.TextField;
 import com.vaadin.v7.data.Property;
 import com.vaadin.v7.data.util.IndexedContainer;
@@ -186,6 +187,10 @@ public class TablesExport implements StreamSource {
 								TextField data = (TextField)item.getItemProperty(property).getValue();
 								cell.setCellStyle(cellColoumnStyle);
 								cell.setCellValue(data.getValue());
+							}else if(item.getItemProperty(property).getValue().getClass() == Button.class){
+								Button data = (Button)item.getItemProperty(property).getValue();
+								cell.setCellStyle(cellColoumnStyle);
+								cell.setCellValue(data.getCaption());
 							}else {
 								String value = item.getItemProperty(property).getValue().toString();
 								Pattern pattern = Pattern.compile("^[+-]?(\\d+[,，\\s]?)*\\d+(\\.\\d*)?$");

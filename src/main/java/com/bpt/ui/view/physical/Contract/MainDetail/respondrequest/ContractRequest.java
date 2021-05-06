@@ -19,37 +19,39 @@ public class ContractRequest {
 	public List<ContractRespond> queryContract(ContractRespond contractRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		String sql = "select c.id as contractId, c.counterparty_ref as counterPartyRef ,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,  "+
-				"u.userid as operationUser,group_concat(case c.role_id when 1 THEN cor.resource_ref  else cont.resource_ref END separator '/') as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,  "+  
-				"co.company_name as counterparty, group_concat(cor.rmb_sales separator '/') rmbSales, group_concat(m.`name` separator '/') AS commodity, "+
-				"group_concat(m.cn_name SEPARATOR '/') commodityNameCn, SUM(cor.quantity) as  quantity,	group_concat(cor.price_short_form separator '/') as price, "+
-				 "c.offer_date as offerDate, c.create_time as createDate, cu.name  as origin, c.payment_due_date as paymentDueDate, 	 ctp.team_name as profitCenter, "+
-				 "ct.team_name as teamName,  group_concat(case WHEN ship.NAME is NOT null "+
-				"then CONCAT_WS('#', ship.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) "+
-				"else null end SEPARATOR '/') as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate, "+
-				"group_concat(CONCAT(DATE_FORMAT(cor.laycan_start_date,'%m%d'),'-',DATE_FORMAT(cor.laycan_end_date,'%m%d') ) separator '/') laycan, "+
-				"group_concat(port.shortname separator '/') disport, group_concat(ac.company_name_cn separator '/') agent "+	 
-				"from contract c "+
-				"left join contract_status cs on cs.id=c.status_id "+  
-				"left join item itm on itm.id = c.role_id "+
-				"left join `user` u on u.id=c.operation_user_id	"+ 
-				"left join company  co on co.id=c.counterparty_id "+ 
-				"left join company  bc on bc.id=c.broker_id	 "+
-				"left join company  rc on rc.id=c.regard_counterparty_id "+	 
-				"left join company_team ct on ct.id =c.cost_center "+ 
-				"left join company_team ctp on ctp.id =c.profit_center_id "+	 
-				"LEFT JOIN contractresource cor on cor.contract_id = c.id "+
-				"left join ship on  ship.`name` = cor.ship "+
-				"LEFT JOIN company sc ON sc.id = ship.owner_id "+
-				"left join item ie on ie.id=c.contract_type_id "+
-				"LEFT JOIN contractresource cont on cont.id= cor.counterparty_resource "+
-				"LEFT JOIN contractresource scont on cor.id= scont.counterparty_resource "+
-				"LEFT JOIN commodity m on m.id= cor.commodity_id "+
-				"left join country cu on cu.id= m.country_id "+
-				"left join item pt on pt.id=c.payment_term_id "+
-				"LEFT JOIN disport_declaration dd on dd.resource_id = case when scont.id is null then cor.id else scont.id end "+
-				"LEFT JOIN port on `port`.id = dd.port_id "+
-				"LEFT JOIN company ac on ac.id = dd.disport_agent ";
+		String sql = "select c.id as contractId, c.counterparty_ref as counterPartyRef ,  c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,  \r\n"
+				+ "				u.userid as operationUser,group_concat(case c.role_id when 1 THEN cor.resource_ref  else cont.resource_ref END separator '/') as contractResourceRef, bc.company_name as broker,rc.company_name as regardAs,    \r\n"
+				+ "				co.company_name as counterparty, group_concat(cor.rmb_sales separator '/') rmbSales, group_concat(m.`name` separator '/') AS commodity, \r\n"
+				+ "				group_concat(m.cn_name SEPARATOR '/') commodityNameCn, SUM(cor.quantity) as  quantity,	group_concat(cor.price_short_form separator '/') as price, \r\n"
+				+ "				 c.offer_date as offerDate, c.create_time as createDate, cu.name  as origin, c.payment_due_date as paymentDueDate, 	 ctp.team_name as profitCenter, \r\n"
+				+ "				 ct.team_name as teamName,  group_concat(case WHEN ship.NAME is NOT null \r\n"
+				+ "				then CONCAT_WS('#', ship.NAME, CASE WHEN sc.company_code='OLDENDORFF' THEN TRUE ELSE FALSE END) \r\n"
+				+ "				else null end SEPARATOR '/') as shipName, ie.`name` as contractType, c.contract_date as contractDate,c.update_time as updateDate, \r\n"
+				+ "				group_concat(CONCAT(DATE_FORMAT(cor.laycan_start_date,'%m%d'),'-',DATE_FORMAT(cor.laycan_end_date,'%m%d') ) separator '/') laycan, \r\n"
+				+ "				dd.disport,dd.agent\r\n"
+				+ "				from contract c \r\n"
+				+ "				left join contract_status cs on cs.id=c.status_id   \r\n"
+				+ "				left join item itm on itm.id = c.role_id \r\n"
+				+ "				left join `user` u on u.id=c.operation_user_id	 \r\n"
+				+ "				left join company  co on co.id=c.counterparty_id  \r\n"
+				+ "				left join company  bc on bc.id=c.broker_id	 \r\n"
+				+ "				left join company  rc on rc.id=c.regard_counterparty_id 	 \r\n"
+				+ "				left join company_team ct on ct.id =c.cost_center  \r\n"
+				+ "				left join company_team ctp on ctp.id =c.profit_center_id 	 \r\n"
+				+ "				LEFT JOIN contractresource cor on cor.contract_id = c.id\r\n"
+				+ "				LEFT JOIN contractresource cont on cont.id= cor.counterparty_resource  \r\n"
+				+ "				left join ship on  ship.`name` = cor.ship \r\n"
+				+ "				LEFT JOIN company sc ON sc.id = ship.owner_id \r\n"
+				+ "				left join item ie on ie.id=c.contract_type_id \r\n"
+				+ "				LEFT JOIN commodity m on m.id= cor.commodity_id \r\n"
+				+ "				left join country cu on cu.id= m.country_id \r\n"
+				+ "				left join item pt on pt.id=c.payment_term_id \r\n"
+				+ "				left join (select cr.id,group_concat(port.shortname separator '/') disport, group_concat(ac.company_name_cn separator '/') agent from contractresource cr\r\n"
+				+ "				LEFT JOIN contractresource scont on cr.id= scont.counterparty_resource \r\n"
+				+ "				LEFT JOIN contractresource cont on cont.id= cr.counterparty_resource \r\n"
+				+ "				LEFT JOIN disport_declaration dd on dd.resource_id = case when scont.id is null then cr.id else scont.id end\r\n"
+				+ "				LEFT JOIN port on `port`.id = dd.port_id \r\n"
+				+ "				LEFT JOIN company ac on ac.id = dd.disport_agent GROUP BY cr.id) dd on dd.id = cor.id";
 
 		sql += " WHERE (cs.status_name like 'Contract%') ";
 		

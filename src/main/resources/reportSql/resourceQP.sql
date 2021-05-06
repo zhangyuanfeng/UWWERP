@@ -3,7 +3,7 @@ case when c.role_id = 1 then 'Buy' else 'Sell' end role, cr.ship ,cp.company_nam
 cr.price_short_form,crf.qp_event_date,crf.qp_start_time,crf.qp_end_time,
 case when crf.qp_event_date is null then 'NO' ELSE
 case when crf.qp_event_date <= NOW() then 'NO' else 'YES' end END est,bls.issue_date,IFNULL(bls.issue_weight,cr.quantity) weight,shipevent.eventTime nor,
-DATE_FORMAT(crf.qp_start_time, '%Y-%m') qpMonth
+CASE WHEN crf.qp_start_time IS NOT NULL THEN DATE_FORMAT(crf.qp_start_time, '%Y-%m') ELSE DATE_FORMAT(cr.qp_month, '%Y-%m') END qpMonth
 from contractresource cr 
 LEFT JOIN contractresource ccr on ccr.id = cr.counterparty_resource
 LEFT JOIN contract c on c.id = cr.contract_id
@@ -50,4 +50,4 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) shipevent ON cr.id = shipevent.contractresource_id
-where c.status_id in (1,2,3,4,5,6,7,14,15,17,18)
+where c.status_id in (1,2,3,4,5,6,7,11,14,15,17,18)

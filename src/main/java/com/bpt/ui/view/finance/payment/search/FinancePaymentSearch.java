@@ -135,7 +135,7 @@ public class FinancePaymentSearch extends CustomComponent {
 			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount","bankCharge", "operationUserName", "paymentTermsName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
 					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
 					"action");
 		}

@@ -38,6 +38,7 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.HorizontalLayout;
@@ -91,15 +92,38 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		mainLayout.setMargin(new MarginInfo(true, false, false, false));
 		mainLayout.setSizeFull();
 
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+		
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.setSpacing(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 		mainLayout.addComponent(buildActionLayout());
+	
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
+	}
+	
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			updateData();
+			pagedFilterTable.refreshRowCache();
+			pagedFilterTable.refreshFilter();
+		});
+		mainLayout.addComponent(refreshBtn);
+
+		return mainLayout;
 	}
 
 	/**
@@ -233,6 +257,13 @@ public class FinalCostView extends CustomComponent implements BaseView {
 		});
 		container.addAll(datas);
 		return filterTable;
+	}
+	
+
+	public void updateData() {
+		datas = reportService.findMapObj(StringConstants.FinalCostREport);
+		container.removeAllItems();
+		container.addAll(datas);
 	}
 
 	@Override

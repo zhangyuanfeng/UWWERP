@@ -382,7 +382,7 @@ public class AddLCWindow extends Window implements AddLC {
 		AdvisingBankValue.setRequired(true);
 		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
 		List<Company> AdvisingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
@@ -414,7 +414,7 @@ public class AddLCWindow extends Window implements AddLC {
 		NegotiatingBankValue = new ErpComboBox();
 		NegotiatingBankValue.addStyleName("erp-form-control");
 		List<Company> NegotiatingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
 		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
@@ -1013,7 +1013,7 @@ public class AddLCWindow extends Window implements AddLC {
 		IssuingBankValue.setEnabled(false);
 		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
@@ -1082,7 +1082,7 @@ public class AddLCWindow extends Window implements AddLC {
 
 				Company intLe = appConfig.getDefaultIntLE();
 				List<Company> companyList = companyService
-						.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+						.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 				companyList.remove(intLe);
 
 				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
@@ -2205,8 +2205,11 @@ public class AddLCWindow extends Window implements AddLC {
 						deleteFile(contractEventFile);
 					}
 				});
-				operationLayout.addComponents(downloadButton, deleteBtn);
-
+				
+				if(contract.getRoleId()!=null&&contract.getRoleId().getId().intValue()==ItemConstants.ITEM_ROLE_BUYER) {
+					operationLayout.addComponents(downloadButton, deleteBtn);
+				}
+				
 				if (contractEventFile.getFileName().endsWith(".eml")) {
 					Button filePreviewBtn = new Button(FontAwesome.SEARCH);
 					operationLayout.addComponent(filePreviewBtn);

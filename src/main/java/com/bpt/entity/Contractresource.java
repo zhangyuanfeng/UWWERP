@@ -204,6 +204,9 @@ public class Contractresource implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "ni_type")
 	private Item niType;
+	
+	@Column(name = "qp_month")
+	private Date qpMonth;
 
 	public String getRmbSales() {
 		return rmbSales;
@@ -662,6 +665,16 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	public void setBuyback(String buyback) {
 		this.buyback = buyback;
+	}
+	
+	
+
+	public Date getQpMonth() {
+		return qpMonth;
+	}
+
+	public void setQpMonth(Date qpMonth) {
+		this.qpMonth = qpMonth;
 	}
 
 	@Override

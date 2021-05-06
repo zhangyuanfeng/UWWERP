@@ -119,6 +119,7 @@ public class FMGRebateReportView extends CustomComponent implements BaseView {
 		tabsMap.put("finalPrice", BigDecimal.class.getName());
 		tabsMap.put("dwt", BigDecimal.class.getName());
 		tabsMap.put("rebet", BigDecimal.class.getName());
+		tabsMap.put("rebet1", BigDecimal.class.getName());
 
 		headerEndatas.put("contractType", "Contract Type");
 		headerEndatas.put("commodity", "Commodity");
@@ -131,7 +132,8 @@ public class FMGRebateReportView extends CustomComponent implements BaseView {
 		headerEndatas.put("dwt", "Qty(DMT)");
 		headerEndatas.put("dischargePort", "Discharge Port");
 		headerEndatas.put("finalPrice", "Final Price");
-		headerEndatas.put("rebet", "Rebate Amt");
+		headerEndatas.put("rebet", "USD1 Rebate Amt");
+		headerEndatas.put("rebet1", "1% Rebate Amt");
 	}
 
 	/**

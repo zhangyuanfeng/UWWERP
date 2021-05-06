@@ -74,6 +74,21 @@ public class LcCredit implements Serializable, BaseEntity{
 	
 	@Column(name = "pending_issue")
 	private BigDecimal pendingIssue;
+	
+	@Column(name = "margin")
+	private BigDecimal margin;
+	
+	@Column(name = "ftb_rgl_credit")
+	private BigDecimal ftbRGLCredit;
+	
+	@Column(name = "ftb_rgl_used")
+	private BigDecimal ftbRGLUsed;
+	
+	@Column(name = "ftb_3rd_credit")
+	private BigDecimal ftb3rdCredit;
+	
+	@Column(name = "ftb_3rd_used")
+	private BigDecimal ftb3rdUsed;
 
 	@Override
 	public boolean entityEqual(Object obj) {
@@ -226,6 +241,46 @@ public class LcCredit implements Serializable, BaseEntity{
 
 	public void setPendingIssue(BigDecimal pendingIssue) {
 		this.pendingIssue = pendingIssue;
+	}
+
+	public BigDecimal getMargin() {
+		return margin;
+	}
+
+	public void setMargin(BigDecimal margin) {
+		this.margin = margin;
+	}
+
+	public BigDecimal getFtbRGLCredit() {
+		return ftbRGLCredit;
+	}
+
+	public void setFtbRGLCredit(BigDecimal ftbRGLCredit) {
+		this.ftbRGLCredit = ftbRGLCredit;
+	}
+
+	public BigDecimal getFtbRGLUsed() {
+		return ftbRGLUsed;
+	}
+
+	public void setFtbRGLUsed(BigDecimal ftbRGLUsed) {
+		this.ftbRGLUsed = ftbRGLUsed;
+	}
+
+	public BigDecimal getFtb3rdCredit() {
+		return ftb3rdCredit;
+	}
+
+	public void setFtb3rdCredit(BigDecimal ftb3rdCredit) {
+		this.ftb3rdCredit = ftb3rdCredit;
+	}
+
+	public BigDecimal getFtb3rdUsed() {
+		return ftb3rdUsed;
+	}
+
+	public void setFtb3rdUsed(BigDecimal ftb3rdUsed) {
+		this.ftb3rdUsed = ftb3rdUsed;
 	}
 
 

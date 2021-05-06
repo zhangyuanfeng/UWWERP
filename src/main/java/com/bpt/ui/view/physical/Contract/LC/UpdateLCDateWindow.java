@@ -243,7 +243,7 @@ public class UpdateLCDateWindow extends Window {
 		AdvisingBankValue.addStyleName("erp-form-control");
 		AdvisingBankValue.setRequired(true);
 		List<Company> AdvisingBankValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_BANK.getId());
 		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);

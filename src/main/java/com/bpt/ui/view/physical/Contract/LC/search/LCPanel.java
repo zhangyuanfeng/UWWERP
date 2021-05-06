@@ -2,7 +2,11 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,9 +190,9 @@ public class LCPanel extends CustomComponent {
 
 		table.setFilterDecorator(new LCDecorator());
 		LCFilterGenerator lcFilterGenerator = new LCFilterGenerator();
-		lcFilterGenerator.setSelectFilterColumns("commodity");
+		lcFilterGenerator.setSelectFilterColumns("commodity", "lxStatus", "regardAs", "issuingBank" );
 		table.setFilterGenerator(lcFilterGenerator);
-
+		
 		table.addGeneratedColumn("latestLCIssueDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -420,6 +424,7 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("importProvInvPmtDueDate", StringConstants.IMPORT_PROV_INV_PMT_DUE_DATE);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCEE);
+		table.setColumnHeader("regardAs", StringConstants.Regard_as_Counterpart);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
 		table.setColumnHeader("vesselMovement", StringConstants.Vessel_Movement);
 		table.setColumnHeader("latestLCIssueDate", StringConstants.LATEST_LC_ISSUE_DATE);
@@ -437,18 +442,17 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("tolerance", StringConstants.LC_Tolerance);
 		table.setColumnHeader("maxamount", StringConstants.MAX_VALUE);
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-			table.setColumnHeader("bl_weight", "Blwmt");
+			table.setColumnHeader("bl_weight", "BL WMT");
+			table.setColumnHeader("blDate", "BL Date");
 			table.setColumnHeader("payment_amount", "Total settled value under LC");
 		}
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
 		table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
 		
 		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
-		table.setColumnHeader("dueDate", StringConstants.Due_Date);
-		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
+		table.setColumnHeader("dueDate", StringConstants.Documents_presentation__due_date);
+		table.setColumnHeader("documentsPresentationDate", StringConstants.Arrival_Notice_date);
 		table.setColumnHeader("presentedDocsActionDate", StringConstants.Documents_presentation_date);
-		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
-		table.setColumnHeader("group", StringConstants.Group);
 		table.setColumnHeader("keyinDate", StringConstants.Keyin_Date);
 		table.setColumnHeader("updateDate", StringConstants.Update_Date);
 		table.setColumnHeader("creater", StringConstants.Creat_By);
@@ -456,15 +460,15 @@ public class LCPanel extends CustomComponent {
 		
 
 		if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
-			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate", "contractRef","vessel", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
-					"price", "quantity", "amount","tolerance","maxamount", "bl_weight", "payment_amount", "issuingBank","advisingBank",  "expiryDate", "dueDate", "documentsPresentationDate",
-					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
+			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate", "contractRef","regardAs","vessel", "vesselMovement", "latestLCIssueDate",
+					"lcNo", "lcDate", "beneficiary", "applicant",  "commodity", "settlementTimes",
+					"price", "quantity", "amount","tolerance","maxamount", "bl_weight","blDate", "payment_amount", "issuingBank","advisingBank",  "expiryDate", "dueDate", "documentsPresentationDate",
+					"creater", "keyinDate", "updateDate", "action");
 		} else {
-			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef","vessel", "vesselMovement", "latestLCIssueDate",
-					"lcNo", "lcDate", "beneficiary", "applicant", "counterCompanyCode", "commodity", "settlementTimes",
+			table.setVisibleColumns("lxStatus", "resourceRef","importProvInvPmtDueDate" ,"contractRef","regardAs","vessel", "vesselMovement", "latestLCIssueDate",
+					"lcNo", "lcDate", "beneficiary", "applicant", "commodity", "settlementTimes",
 					"price", "quantity", "amount","tolerance","maxamount","issuingBank",  "advisingBank", "expiryDate", "dueDate", "presentedDocsActionDate",
-					"finaceOperater", "group","creater", "keyinDate", "updateDate", "action");
+					"creater", "keyinDate", "updateDate", "action");
 		}
 
 		return table;

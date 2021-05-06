@@ -147,12 +147,12 @@ public class SelectLaingbillWindow extends Window {
 					return;
 				}
 				
-				if (!isMoManager) {
-					if (entry.getKey().getWeight().compareTo(entry.getValue()) != 0) {
-						NotificationUtil.error("只有MO Manager可以分拆提单!");
-						return;
-					}
-				}
+//				if (!isMoManager) {
+//					if (entry.getKey().getWeight().compareTo(entry.getValue()) != 0) {
+//						NotificationUtil.error("只有MO Manager可以分拆提单!");
+//						return;
+//					}
+//				}
 			}
 			// 回传选择的值
 			select.setLading(tempMap);
@@ -320,12 +320,12 @@ public class SelectLaingbillWindow extends Window {
 					tempMap.put(ladingbill, value);
 					
 					// 不是MO Manager, 不可以分拆提单
-					if (!isMoManager) {
-						if (value.compareTo(new BigDecimal("0")) != 0
-								&& ladingbill.getWeight().compareTo(value) != 0) {
-							NotificationUtil.error("只有MO Manager可以分拆提单!");
-						}
-					}
+//					if (!isMoManager) {
+//						if (value.compareTo(new BigDecimal("0")) != 0
+//								&& ladingbill.getWeight().compareTo(value) != 0) {
+//							NotificationUtil.error("只有MO Manager可以分拆提单!");
+//						}
+//					}
 				});
 				
 				return weightValue;

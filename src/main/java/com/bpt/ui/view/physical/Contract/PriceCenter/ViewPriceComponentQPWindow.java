@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.PriceCenter;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -36,6 +38,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.constant.SysConst;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -378,6 +381,8 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPcontainer.removeAllItems();
 		
 		QPcontainer.addBean(resourcePriceQp);
+		
+		BigDecimal dataValue = new BigDecimal("0");
 
 		if(resourcePriceQp.getPeriodTypeId()==null){
 			return;
@@ -397,6 +402,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -411,6 +417,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -425,6 +432,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -439,6 +447,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -453,6 +462,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -471,12 +481,21 @@ public class ViewPriceComponentQPWindow extends Window {
 	        	elementList.remove(marketElementService.findByDateAndAlement(sdf.format(eventDate),priceIndex));
 	        }
 	        QPValuecontainer.addAll(elementList);
+	        
+			BigDecimal sum = new BigDecimal("0");
+			for (MarketElement b : elementList) {
+				if(b.getValue()!=null)
+					sum = sum.add(b.getValue());
+			}
+			dataValue = sum.divide(new BigDecimal(elementList.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_UP);
+			
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
 			if(resourcePriceQp.getStartDay()!=null)
 				startDay = resourcePriceQp.getStartDay() ;
 			if(resourcePriceQp.getEndDay()!=null)
 				endDay = resourcePriceQp.getEndDay() ;
 			 QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+		     dataValue = marketElementService.findByElementAndPeriod(priceIndex, startDay, endDay);
 		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index||resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
 			Date eventDate = getEventDate(resourcePriceQp);
 			if(eventDate == null){
@@ -494,6 +513,14 @@ public class ViewPriceComponentQPWindow extends Window {
 				elementLists.add(marketElementService.findByDateAndAlement(sdf.format(eventDate),priceIndex));
 			}
 			QPValuecontainer.addAll(elementLists);		
+			
+			BigDecimal sum = new BigDecimal("0");
+			for (MarketElement b : elementLists) {
+				if(b.getValue()!=null)
+					sum = sum.add(b.getValue());
+			}
+			dataValue = sum.divide(new BigDecimal(elementLists.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_UP);
+			
 		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
 			Date eventDate = resourcePriceQp.getContractResourcePrice().getContractResource().getLaycanStartDate();
 			if(eventDate == null){
@@ -509,11 +536,17 @@ public class ViewPriceComponentQPWindow extends Window {
 					sdf.format(gcLast.getTime()), 1));			
 			QPValuecontainer.addAll(elementLists);
 			
+			BigDecimal sum = new BigDecimal("0");
+			for (MarketElement b : elementLists) {
+				if(b.getValue()!=null)
+					sum = sum.add(b.getValue());
+			}
+			dataValue = sum.divide(new BigDecimal(elementLists.size()), SysConst.DEFAULT_SCALE, RoundingMode.HALF_UP);
 		}
 		
 		QPtable.setPageLength(QPtable.getItemIds().size());
 		QPValuetable.setPageLength(QPValuetable.getItemIds().size());
-		value.setValue("Index Avg Value: "+Value);
+		value.setValue("Index Avg Value: "+ dataValue );
 	}
 	
 	private Date getEventDate(ResourcePriceQp elementData){

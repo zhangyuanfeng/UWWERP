@@ -3,6 +3,7 @@ package com.bpt.ui.view.finance.blpool;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -15,6 +16,7 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import com.bpt.entity.BLPool;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BLPoolService;
 import com.bpt.ui.component.ConfirmButton;
@@ -143,6 +145,7 @@ public class AddBLWindow extends Window {
 
 		table.setColumnHeader("select", StringConstants.Select);
 		table.setColumnHeader("bLRef", StringConstants.BL_REF);
+		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
 		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodity", StringConstants.COMMODITY);
@@ -168,7 +171,7 @@ public class AddBLWindow extends Window {
 		container = new BeanItemContainer<>(BLPoolResponse.class);
 		table.setContainerDataSource(container);
 
-		table.setVisibleColumns("select", "bLRef", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
+		table.setVisibleColumns("select", "bLRef", "lcRef", "contractRef", "resourceRef", "commodity", "vessel", "issueDate",
 				"weight", "loadingPort", "dischargePort");
 
 		return table;
@@ -184,14 +187,28 @@ public class AddBLWindow extends Window {
 			
 			Item status = ItemEnum.getInstance().BL_READY_FOR_COLLECTION.getItem();
 			
+			List blList = new Vector();
+			
 			List<BLPool> bLPools = new ArrayList<>();			
 			for (BLPoolResponse bLPoolResponse : bLPoolResponses) {
 				if (bLPoolResponse.isSelected()) {
+					
+					if(blList.contains(bLPoolResponse.getbLId())) {
+						NotificationUtil.error("You select same BL with different LC");
+						return;
+					}
+					
 					BLPool bLPool = new BLPool();
 					Ladingbill ladingbill = new Ladingbill();
 					ladingbill.setId(bLPoolResponse.getbLId());
+					
+					if(bLPoolResponse.getLcId()!=null) {
+						Letterofcredit lc = new Letterofcredit();
+						lc.setId(bLPoolResponse.getLcId());
+						bLPool.setLc(lc);
+					}
+					
 					bLPool.setLadingbill(ladingbill);
-
 					bLPool.setStatus(status);
 					bLPool.setCreateDate(new Date());
 					bLPool.setOperator(getCurrentUser());
@@ -201,8 +218,10 @@ public class AddBLWindow extends Window {
 					
 					bLPools.add(bLPool);
 					
+					blList.add(bLPoolResponse.getbLId());
 				}
 			}
+			
 			if (bLPools.size() == 0) {
 				NotificationUtil.error("Please select a bl.");
 				return;

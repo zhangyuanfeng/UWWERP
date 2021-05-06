@@ -29,14 +29,20 @@ import com.bpt.service.BLTransferService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.ui.view.physical.Contract.LC.UpdateLCPresent;
+import com.bpt.ui.view.physical.Contract.LandBilling.template.BLConfirmationReceipt;
+import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
 import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
+import com.bpt.util.DownloaderUtil;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.downloader.StreamSourceAsWordTemplate;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.HorizontalLayout;
@@ -69,8 +75,12 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
+	
 	private BeanItemContainer<Ladingbill> container;
+	
 	private Table table;
+	
+	private Button downloadBtn;
 
 	public ContractDetailLandBillingView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -106,7 +116,14 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		panel.addBodyContent(table);
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
-
+		
+		// 下载按钮
+		downloadBtn = new Button("Download : Generate Letter");
+		downloadBtn.addStyleName("erp-btn erp-primary");
+		downloadBtn.setIcon(FontAwesome.DOWNLOAD);
+		mainLayout.addComponents(downloadBtn);
+		mainLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
+		
 		container = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(container);
 
@@ -394,6 +411,15 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
 		container.addAll(blResourceMappingService.findBLByContract(contract));
+		
+		StreamSourceAsWordTemplate wordTemplate = context.getBean(StreamSourceAsWordTemplate.class);
+		BLConfirmationReceipt confirmationReceipt = context.getBean(BLConfirmationReceipt.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		wordTemplate.initData(confirmationReceipt.getConfig(contract), "Confirmation_Receipt.docx");
+		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
+				contract.getContractId() + "_Confirmation_Receipt.docx");
+		confirmationReceiptDownloader.extend(downloadBtn);
 	}
 	
 	public Contract getContract() {

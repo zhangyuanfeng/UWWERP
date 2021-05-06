@@ -585,9 +585,16 @@ public class AllResourceView extends ResourceView implements BaseView {
 		//对于为销售完资源，增加一行空白销售的资源记录，记录剩余量
 		
 		List<Map<String, Object>> newdatas = new Vector();
+		List newDataRef = new Vector();
 		
 		for (Map<String, Object> dMap : datas) {
+			
 			BigDecimal balance = importQtyMap.get(dMap.get("ID").toString());
+			
+			if(newDataRef.contains(dMap.get("SCTRREF").toString())) {
+				continue;
+			}
+				
 			if(balance!=null&&balance.compareTo(new BigDecimal("0"))>0){
 				Map<String, Object> newMap = new LinkedHashMap<String, Object>();
 				newMap.putAll(dMap);
@@ -602,6 +609,7 @@ public class AllResourceView extends ResourceView implements BaseView {
 				newMap.put("ExpCrt_Status", null);
 				newMap.put("EXPORT_LC", null);
 				newMap.put("export_MTD", null);
+				
 				if(dMap.get("IMPORT_QTY")==null||dMap.get("import_amount")==null){
 					newMap.put("import_final_amount", new BigDecimal("0"));	
 				}else{
@@ -616,6 +624,8 @@ public class AllResourceView extends ResourceView implements BaseView {
 				}
 				importQtyMap.remove(dMap.get("ID"));
 				newdatas.add(newMap);
+				
+				newDataRef.add(dMap.get("SCTRREF").toString());
 			}
 		}
 		

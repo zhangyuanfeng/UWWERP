@@ -45,6 +45,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.v7.client.ui.calendar.schedule.DateUtil;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -608,6 +609,9 @@ public class IntentionApproveView extends CustomComponent {
 	public void CommodityInfo() {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents();
+		
+		SimpleDateFormat dfd = new SimpleDateFormat("yyyy-MM");
+		
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
@@ -696,7 +700,7 @@ public class IntentionApproveView extends CustomComponent {
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
 				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0, 3);
-				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
+				commodityInfo.addComponent(priceshortformValue, 1, 3);
 
 				// ************ Line 5 ******************
 				Label priceformula = new Label(StringConstants.Price_Detail);
@@ -706,6 +710,13 @@ public class IntentionApproveView extends CustomComponent {
 				priceformulaValue.setWidth("100%");
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4);
+				
+				Label qpMonth = new Label(StringConstants.QP_Month);
+				qpMonth.addStyleName("erp-control-label");
+				Label qpMonthValue = new Label(resourceItem.getQpMonth() == null ? "" :dfd.format(resourceItem.getQpMonth()));
+				priceshortformValue.addStyleName("erp-form-control");
+				commodityInfo.addComponent(qpMonth, 2, 3);
+				commodityInfo.addComponent(qpMonthValue, 3, 3);
 
 				// ************ Line 6 ******************
 				// Load Port

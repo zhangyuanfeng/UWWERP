@@ -166,11 +166,11 @@ public class MarketElementEditView extends Window {
 				return;
 			}
 			
-			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
-				NotificationUtil.error("Value is not equal to 0.");
-				save.setEnabled(true);
-				return;
-			}
+//			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
+//				NotificationUtil.error("Value is not equal to 0.");
+//				save.setEnabled(true);
+//				return;
+//			}
 			
 			marketElement.setDate(dateValue.getValue());
 			marketElement.setElement((PriceIndex) priceIndexValue.getValue());
@@ -204,11 +204,11 @@ public class MarketElementEditView extends Window {
 				return;
 			}
 			
-			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
-				NotificationUtil.error("Value is not equal to 0.");
-				submit.setEnabled(true);
-				return;
-			}
+//			if (valueValue.getBigDecimalValue().compareTo(new BigDecimal(0)) == 0) {
+//				NotificationUtil.error("Value is not equal to 0.");
+//				submit.setEnabled(true);
+//				return;
+//			}
 			
 			marketElement.setValue(valueValue.getBigDecimalValue());
 			

@@ -21,6 +21,9 @@ public interface ContractResourcePriceForcastRepository extends CrudRepository<C
 	@Query(value = "select crp from ContractResourcePriceForcast crp where crp.qpStart < CURRENT_DATE AND crp.qpEnd > CURRENT_DATE ")
 	public List<ContractResourcePriceForcast> findByQPTime();
 	
+	@Query(value = "select crp from ContractResourcePriceForcast crp where crp.qpEnd > CURRENT_DATE")
+	public List<ContractResourcePriceForcast> findByQPNotEnd();
+	
 	@Transactional
 	public void deleteByContractresource(Contractresource contractresource);
 }

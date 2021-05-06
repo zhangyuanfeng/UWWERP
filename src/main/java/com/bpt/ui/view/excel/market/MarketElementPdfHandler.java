@@ -65,7 +65,7 @@ public class MarketElementPdfHandler {
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 		// 全部转化为大写再比较
 		
-		System.out.print("Text:"+text);
+		//System.out.print("Text:"+text);
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(
@@ -146,8 +146,11 @@ public class MarketElementPdfHandler {
 		} else {
 			BigDecimal defaultValue = new BigDecimal("-1.0");
 			// 根据路径描述到文本内容中找到所有匹配的参数
+			
 			for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
+				
 				PriceIndex element = pdfPathDescription.getPriceIndex();
+				
 				try {
 					// 声明临时变量
 					String temp = text;
@@ -169,7 +172,6 @@ public class MarketElementPdfHandler {
 
 							// 取出不包括节点到换行符之间的内容
 							temp = temp.substring(node.length(), eol).trim();
-
 							String[] sp = temp.split("\\s+");
 
 							// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
@@ -177,13 +179,20 @@ public class MarketElementPdfHandler {
 							String sub = sp[pdfPathDescription.getSpaceCount() - 1];
 							Matcher m = p.matcher(sub);// skip spaces
 							m.find();
-							BigDecimal d = new BigDecimal(m.group(1));
-
+							String data = m.group(1);
+							data = data.replaceAll("/mt", "");
+							data = data.replaceAll("\\$", "");// 去掉多余的$
+							data = data.replaceAll(",", "");// 去掉多余的,
+								
+							BigDecimal d = new BigDecimal(data);
+							
 							// check for negative
 							boolean negative = false;
 							String value = String.valueOf(d);
 							value = value.replaceAll("0+?$", "");// 去掉多余的0
 							value = value.replaceAll("[.]$", "");// 如最后一位是.则去掉
+
+							
 							int index = sub.indexOf(value);
 							if (index == 0) {
 

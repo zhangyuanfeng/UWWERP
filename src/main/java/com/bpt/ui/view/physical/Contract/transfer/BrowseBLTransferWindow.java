@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -26,10 +27,12 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.CommodityService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.view.physical.Contract.transfer.template.ConfirmationReceipt;
 import com.bpt.util.DownloaderUtil;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -40,6 +43,7 @@ import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -47,7 +51,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.v7.ui.Table;
+import com.vaadin.v7.ui.Upload;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
+import com.vaadin.v7.ui.Upload.SucceededEvent;
+import com.vaadin.v7.ui.Upload.SucceededListener;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -69,6 +76,8 @@ public class BrowseBLTransferWindow extends Window {
 	private FtpService ftpService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	
 	private Label transferRefValue;
 	private Label contractRefValue;
@@ -85,6 +94,11 @@ public class BrowseBLTransferWindow extends Window {
 	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
 
 	private Button downloadBtn;
+	
+	// 上传
+	private Upload upload;
+	// 接收器
+	private FtpFileReceiver receiver;
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
@@ -135,6 +149,51 @@ public class BrowseBLTransferWindow extends Window {
 		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 				bLTransfer.getTransferRef() + "_Confirmation_Receipt.docx");
 		confirmationReceiptDownloader.extend(downloadBtn);
+		
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("BLTransfer");
+				contractEventFile.setEventLinkId(bLTransfer.getId());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setAttachmentType(ItemEnum.getInstance().ATTACHMENT_TYPE_BL_CONFIRM.getItem());
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+
+					try {
+						ftpService.storeFile("EventFile", receiver.getNewName(),
+								new ByteArrayInputStream(receiver.getFos().toByteArray()));
+						
+						contractEventFileService.save(contractEventFile);
+						
+						BLTransferDetail blTransferDetail = new BLTransferDetail();
+						blTransferDetail.setbLTransfer(bLTransfer);
+						blTransferDetail.setContractEventFile(contractEventFile);
+						
+						bLTransferDetailService.save(blTransferDetail);
+						
+						container.addBean(blTransferDetail);
+						
+					} catch (Exception e) {
+						NotificationUtil.error(e.getMessage());
+					}
+
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+
+			}
+
+			private User getCurrentUser() {
+				return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+			}
+		});
 	}
 
 	@PostConstruct
@@ -159,7 +218,7 @@ public class BrowseBLTransferWindow extends Window {
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponent(gridLayout);
-
+		
 		Table laindTable = buildLaindTable();
 		mainLayout.addComponents(laindTable);
 
@@ -170,8 +229,28 @@ public class BrowseBLTransferWindow extends Window {
 		mainLayout.addComponents(downloadBtn);
 		mainLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
 
+		//上传附件
+		mainLayout.addComponent(buildUploadLayout());
+		
 		Table table = buildTable();
 		mainLayout.addComponents(table);
+	}
+	
+	private VerticalLayout buildUploadLayout() {
+		VerticalLayout uploadlayout = new VerticalLayout();
+		uploadlayout.setSpacing(true);
+		
+		Label name = new Label("Upload BL Transfer Confirm File");
+
+		receiver = new FtpFileReceiver();
+
+		// 点击上传
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+			
+		uploadlayout.addComponents(name, upload);
+		
+		return uploadlayout;
 	}
 
 	private GridLayout buildGridLayout() {
@@ -272,6 +351,7 @@ public class BrowseBLTransferWindow extends Window {
 
 		container = new BeanItemContainer<>(BLTransferDetail.class);
 		table.setContainerDataSource(container);
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
@@ -300,11 +380,13 @@ public class BrowseBLTransferWindow extends Window {
 						}						
 					}
 				};
+				
 				FileDownloader fileDownloader = new FileDownloader(new StreamResource(streamSource, oldname));
 				fileDownloader.extend(download);
 				return download;
 			}
 		});
+		
 		table.addGeneratedColumn("fileName", new ColumnGenerator() {
 
 			@Override
@@ -315,6 +397,18 @@ public class BrowseBLTransferWindow extends Window {
 				return new Label(bLTransferDetail.getContractEventFile().getFileName());
 			}
 		});
+		
+		table.addGeneratedColumn("fileType", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
+				if (bLTransferDetail.getContractEventFile().getAttachmentType() == null)
+					return null;
+				return new Label(bLTransferDetail.getContractEventFile().getAttachmentType().getName());
+			}
+		});
+		
 		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
 
 			@Override
@@ -341,7 +435,7 @@ public class BrowseBLTransferWindow extends Window {
 		table.setColumnHeader("uploadTime", StringConstants.DATE);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
-		table.setVisibleColumns("fileName", "fileDescription", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "fileType","fileDescription", "uploadTime", "action");
 		return table;
 	}
 

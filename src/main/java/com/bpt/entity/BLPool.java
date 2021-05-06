@@ -54,6 +54,9 @@ public class BLPool implements Serializable, BaseEntity {
 	@JoinColumn(name = "update_by")
 	private User updateBy;
 	
+	@OneToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "lc_id")
+	private Letterofcredit lc;
 	
 	public Integer getId() {
 		return id;
@@ -129,6 +132,16 @@ public class BLPool implements Serializable, BaseEntity {
 
 	public void setUpdateBy(User updateBy) {
 		this.updateBy = updateBy;
+	}
+
+	
+	
+	public Letterofcredit getLc() {
+		return lc;
+	}
+
+	public void setLc(Letterofcredit lc) {
+		this.lc = lc;
 	}
 
 	@Override

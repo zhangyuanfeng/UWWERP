@@ -38,13 +38,16 @@ import com.bpt.entity.ContractResourcePriceForcast;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Country;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.MarketElement;
+import com.bpt.entity.Pair;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceAuditData;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
@@ -69,6 +72,7 @@ import com.constant.ItemEnum;
 
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.factory.NumberFactory;
+
 
 @Service
 public class ContractresourceService {
@@ -102,6 +106,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	
+	@Autowired
+	private ContractresourceAmendService contractresourceAmendService;
 	
 	@Autowired
 	private ContractresourcePriceForecastService contractresourcePriceForecastService;
@@ -141,6 +148,9 @@ public class ContractresourceService {
 	
 	@Autowired
 	private InsuranceService insuranceService;
+
+	@Autowired
+	private PreInsuranceService PreInsuranceService;
 	
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
@@ -177,6 +187,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private CommodityMarketValueService commodityMarketValueService;
+	
+	@Autowired
+	private ResourceAuditDataService resourceAuditDataService;
 
 	private BigDecimal totalValue;
 	private BigDecimal priceValue;
@@ -389,6 +402,13 @@ public class ContractresourceService {
 			billLadingService.delete(ladingbill);
 		}
 		
+		List<ContractresourceAmend> resourceAmendList = contractresourceAmendService.findByCounterpartyResource(resourceItem);
+		
+		for(ContractresourceAmend resourceAmend:resourceAmendList) {
+			resourceAmend.setCounterpartyResource(null);
+			contractresourceAmendService.save(resourceAmend);
+		}
+			
 		// Cancel所有发票
 		List<ContractInvoice> inviceList = contractInvoiceService.findByContractresouce(resourceItem);
 		for(ContractInvoice invoice:inviceList){
@@ -405,6 +425,8 @@ public class ContractresourceService {
 		lcRequestService.deleteByResource(resourceItem);
 		
 		insuranceService.deleteByResource(resourceItem);
+		
+		PreInsuranceService.deleteByResource(resourceItem);
 		
 		contractresourceRepository.delete(resourceItem);
 	}
@@ -802,11 +824,12 @@ public class ContractresourceService {
 		
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(8699);
+//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(10239);
 		
 		for (Contractresource resource : contractResourceList) {
 			
 		try{
+			
 			ContractResourcePriceForcast priceForcast = contractResourcePriceForcastRepository
 					.findByContractresource(resource);
 			
@@ -829,7 +852,7 @@ public class ContractresourceService {
 			String paymentDueDatevalue = resource.getContract().getPaymentDueDate();
 			
 			//检查LC Due Date
-			if(priceForcast.getLcDueDate()==null&&paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
+			if((priceForcast.getLcDueDate()==null || priceForcast.getLcDueDate().after(new Date())) && paymentDueDatevalue!=null&&paymentDueDatevalue.length()>2){
 				String preName = paymentDueDatevalue.substring(0, 2);
 				String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
 				if (preName.startsWith("DD")) {
@@ -2442,5 +2465,188 @@ public class ContractresourceService {
 			}
 			
 			return priceValue;
+	}
+	
+	public void auditData() {
+		List<ContractResourcePriceForcast> priceForcastList = contractResourcePriceForcastRepository.findByQPNotEnd();
+		
+		for(ContractResourcePriceForcast priceForcast:priceForcastList) {
+			
+			Contractresource  resource = priceForcast.getContractresource();
+			
+			String period = "";
+	          
+	        List<Ladingbill> blList = this.blResourceMappingService.findBLByResource(resource);
+	        if (blList.size() == 0){
+	            period = "Contract Value";
+	        }else{
+	        	boolean flag = true;
+		        for(Ladingbill bl:blList) {
+		        	 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
+		        	 if (resultlist.size() >= 3){
+				             period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+				             flag = false;
+				             break;
+				     }
+		        }
+		               	
+	        	if(flag||(resource.getFeSettlement()!=null&&resource.getFeSettlement().getId().intValue()==ItemEnum.getInstance().FE_SETTLEMENT_TYPE_LP.getId())) {
+		        	for(Ladingbill bl:blList) {
+		        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
+		        		 if (resultlist.size() >= 3){
+				              period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
+				              flag = false;
+				              break;
+				         }
+		        	}
+	        	}
+
+	        	if(flag) {
+	                 period = "Contract Value";
+	            }
+	        }
+			
+			BigDecimal WMTamount = new BigDecimal(0);
+			BigDecimal DMTamount = new BigDecimal(0);
+
+			PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+			ResourceComponent resourceComponent = null;
+			if (priceIndex != null)
+				resourceComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(resource, period, priceIndex);
+
+			PriceIndex priceIndexDMT = priceComponentService.findByComponentCode("DMT");
+			ResourceComponent resourceComponentDMT = null;
+			if (priceIndex != null)
+				resourceComponentDMT = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
+						resource, period, priceIndexDMT);
+
+			if (resourceComponent != null) {
+
+				WMTamount = resourceComponent.getValue();
+				if (resourceComponentDMT != null && resourceComponentDMT.getValue() != null) {
+					DMTamount = resourceComponentDMT.getValue();
+				} else {
+					PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+					ResourceComponent unitComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(resource, period,
+									unitIndex);
+					if (unitComponent != null && unitComponent.getValue() != null) {
+						BigDecimal moisture = new BigDecimal(100).subtract(unitComponent.getValue());
+						DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+					}
+				}
+			}
+			
+			List<ContractResourcePrice> provisionaltypicalValueList = contractResourcePriceRepository
+					.findByContractResourceAndPriceType(resource, ItemEnum.getInstance().FINAL_PRICE.getItem());	
+	        
+	        for(ContractResourcePrice finalPrice:provisionaltypicalValueList) {
+	        	ResourceAuditData auditData = new ResourceAuditData();
+	        	
+	        	auditData.setContractresource(resource);
+	        	
+	        	auditData.setPriceShort(finalPrice.getComponentDetail());
+	        	
+	        	Pair priceValuePair = expressionCalculateService.getMktPrice(finalPrice, period);
+	        	
+	        	auditData.setPriceCal(priceValuePair.getKey());
+	        	
+	        	String uomType = finalPrice.getUomType() == null ? "" : finalPrice.getUomType().getName();
+				Integer precision = finalPrice.getPrecision() == null ? 0 : finalPrice.getPrecision();
+
+				BigDecimal price = new BigDecimal(0);
+				if (priceValuePair.getValue() != null)
+					price = priceValuePair.getValue().setScale(precision, BigDecimal.ROUND_HALF_UP);
+
+				BigDecimal amount = new BigDecimal(0);
+				BigDecimal totalamount = new BigDecimal(0);
+				BigDecimal unit = new BigDecimal(1);
+
+				
+				if (StringUtils.equals(uomType, "Total")) {
+					amount = new BigDecimal(1);
+				} else {
+					// Get Amount
+					if (uomType.startsWith("WMT")) {
+						if (resourceComponent != null && resourceComponent.getValue() != null)
+							amount = WMTamount;
+					} else if (uomType.startsWith("BL WMT")) {
+						if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+								&& resourceComponent.getBl() != null) {
+							BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+									resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+							if (blDD != null) {
+								amount = amount.add(blDD.getAmount());
+							} else {
+								amount = amount.add(resourceComponent.getBl().getWeight());
+							}
+						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+							amount = resourceComponent.getBl().getWeight();
+						} else {
+							ResourceComponent resourceContractComponent = resourceComponentService
+									.findByContractresourceAndComponentNameAndPriceComponent(resource,
+											"Contract Value", priceIndex);
+							amount = resourceContractComponent.getValue();
+
+						}
+
+					} else if (uomType.startsWith("BL DMT")) {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+						
+						if (resourceComponent != null && resourceComponent.getDisportDeclaration() != null
+								&& resourceComponent.getBl() != null) {
+							BLDDMapping blDD = blDDMappingService.findByBlAndDisportDeclaration(
+									resourceComponent.getBl(), resourceComponent.getDisportDeclaration());
+							
+							ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent
+									(resource, resourceComponent.getBl() , null , unitIndex, null);
+							if (blDD != null) {
+								amount = (new BigDecimal("100").subtract(unitComponent.getValue())).multiply(blDD.getAmount()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+							} else {
+								amount = (new BigDecimal("100").subtract(unitComponent.getValue())).multiply(resourceComponent.getBl().getWeight()).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+							}
+						} else if (resourceComponent != null && resourceComponent.getBl() != null) {
+							amount = resourceComponent.getBl().getWeight();
+						} else {
+							ResourceComponent resourceContractComponent = resourceComponentService
+									.findByContractresourceAndComponentNameAndPriceComponent(resource,
+											"Contract Value", priceIndexDMT);
+							amount = resourceContractComponent.getValue();
+
+						}
+
+					}else {
+						amount = DMTamount;
+					}
+
+					// DMTU or WMTU
+					if (uomType.length() == 4) {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+						ResourceComponent unitComponent = null;
+						if (unitIndex != null)
+							unitComponent = resourceComponentService
+									.findByContractresourceAndComponentNameAndPriceComponent(
+											finalPrice.getContractResource(), period, unitIndex);
+
+						if (unitComponent != null && unitComponent.getValue() != null) {
+							unit = unitComponent.getValue();
+						}
+						
+						auditData.setPriceShort(auditData.getPriceShort()+"*Fe");
+						auditData.setPriceCal(auditData.getPriceCal()+"*"+unit);
+					}
+				
+				}
+				
+				totalamount = price.multiply(amount).multiply(unit).setScale(2, BigDecimal.ROUND_HALF_UP);
+				
+				auditData.setPriceUnit(price.multiply(unit));
+				auditData.setPriceTotal(totalamount);
+				
+				resourceAuditDataService.save(auditData);
+	        }
+			 
+		}
 	}
 }

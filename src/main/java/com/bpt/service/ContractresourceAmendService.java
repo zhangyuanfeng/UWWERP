@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ContractAmend;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.repository.ContractresourceAmendRepository;
 
@@ -25,6 +26,10 @@ public class ContractresourceAmendService {
 	
 	public ContractresourceAmend findByContractAmendAndResourceRef(ContractAmend contractAmend,String resourceRef){
 		return contractresourceAmendRepository.findByContractAmendAndResourceRef(contractAmend,resourceRef);
+	}
+	
+	public List<ContractresourceAmend> findByCounterpartyResource(Contractresource resource){
+		return contractresourceAmendRepository.findByCounterpartyResource(resource);
 	}
 	
 	public void delete(int id){

@@ -5,6 +5,7 @@ import com.bpt.ui.view.finance.payment.PaymentSearchView;
 import com.bpt.ui.view.finance.receivepayment.ReceivePayMent;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
 import com.bpt.ui.view.finance.blpool.BLPoolView;
+import com.bpt.ui.view.finance.creditusage.BankCreditNewView;
 import com.bpt.ui.view.finance.creditusage.BankCreditView;
 import com.bpt.ui.view.finance.creditusage.CreditUsageView;
 import com.bpt.ui.view.finance.noticeofarrival.NoticeLCArrivalView;
@@ -24,6 +25,7 @@ public enum FinanceType {
 	BL_POOL("BL Pool",BLPoolView.BL_POOL_VIEW,"BL Pool"),
 	TR_DUE("TR Due Date Report",TRReportView.TRReportView,"TR Due Date Report"),
 	BANK_CREDIT("Bank Credit Report",BankCreditView.BANKCREDIT_VIEW,"Bank Credit Report"),
+	BANK_NEW_CREDIT("New Bank Credit Report",BankCreditNewView.BANKCREDIT_VIEW,"New Bank Credit Report"),
 	TRRATTE_CREDIT("TR Rate Report",TrRateView.TR_RATE_VIEW,"TR Rate Report");
 	
 	/**

@@ -29,7 +29,7 @@ crf.final_price AS 'ImportAmount_Forcast',
 crf.market_price 'Market_Price',
 crf.market_amount 'Market_Amount',
 crf.pricecenter_final 'BuyFinal',
-crf.freight_unit_price 'BuyFreight',
+crf.freight_unit_price+crf.commission_unit_price 'BuyFreight',
 sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
@@ -39,7 +39,7 @@ WHEN  t2.`value` is not NULL
 THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
-sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price 'SellForcast',sell.pricecenter_mtd 'SellMTD',
+sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price + sell.commission_unit_price 'SellForcast',sell.pricecenter_mtd + sell.commission_unit_price 'SellMTD',
 sell.final_price 'ExportAmount_Forcast',sell.pricecenter_final 'SellFinal',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
@@ -151,7 +151,7 @@ LEFT JOIN (
 		cr.price_short_form AS 'Sell_Price',
 		bls.issue_weight AS 'Sell_Weight',
 		IFNULL(final.amount, 0) AS 'ExportAmount',
-		crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.pricecenter_mtd,crf.final_price,crf.pricecenter_final
+		crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.commission_unit_price,crf.pricecenter_mtd,crf.final_price,crf.pricecenter_final
 	FROM
 	(
 			SELECT

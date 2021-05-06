@@ -170,6 +170,11 @@ public class StringConstants {
 	public static final String IMPORT_PROV_INV_PMT_DUE_DATE = "Import Prov Due";
 
 	public static final String PAYMENT_PARTY = "Payment Party";
+	
+	public static final String FX_AMOUNT = "FX Amount";
+	public static final String FX_TYPE = "FX Type";
+	public static final String FX_RATE = "FX Rate";
+	
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -1106,6 +1111,9 @@ public class StringConstants {
 	public static final String CHINESE_BP = "BP";
 	public static final String CHINESE_PSU = "PSU";
 	public static final String CHINESE_EMTAL = "东铭";
+	public static final String CHINESE_RGL_FUJIAN = "RGL_Fujian";
+	public static final String CHINESE_XDL = "新东联";
+	public static final String CHINESE_DIANGANG = "点钢科技";
 	public static final String Select_Bill = "Select Bill";
 	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
 	public static final String CHINESE_BPREGARDS = "BP(Regards)";
@@ -1263,7 +1271,9 @@ public class StringConstants {
 	public static final String Expiry_Date = "Expiry Date";
 	public static final String Expiry_Date_Type = "Expiry Date Type";
 	public static final String Due_Date = "Due Date";
-	public static final String Documents_presentation_date = "Documents presentation date";
+	public static final String Documents_presentation__due_date = "Presentation Due Date";
+	public static final String Documents_presentation_date = "Documents Presentation Date";
+	public static final String Arrival_Notice_date = "Arrival Notice Date";
 	public static final String FinanceOperater = "FinanceOperater";
 	public static final String Group = "Group";
 	public static final String New_LC = "New L/C";
@@ -1307,6 +1317,7 @@ public class StringConstants {
 	public static final String Commodity_CN = "Commodity(CN)";
 	public static final String BuyBack = "Non-Count Purchase";
 	public static final String Price_Short_Form = "Price Short Form";
+	public static final String QP_Month = "QP Month";
 	public static final String Price_Details = "Price Details";
 	public static final String Incoterms = "Incoterms";
 	public static final String Weight_Settlement = "Weight Settlement";

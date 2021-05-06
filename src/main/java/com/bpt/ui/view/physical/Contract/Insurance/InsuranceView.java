@@ -56,15 +56,15 @@ public class InsuranceView extends CustomComponent {
 		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
 		// 按钮
-		Button addContract = new Button(StringConstants.New_Insurance);
-		panel.addHeaderBtns(addContract);
-		addContract.addStyleName("erp-btn erp-primary");
-		addContract.addClickListener(e -> {
-			AddInsuranceWindow addInsuranceWindow = new AddInsuranceWindow(context);
-			addInsuranceWindow.initNewInsurance(contract);
-			addInsuranceWindow.setWidth("500px");
-			UI.getCurrent().addWindow(addInsuranceWindow);
-		});
+//		Button addContract = new Button(StringConstants.New_Insurance);
+//		panel.addHeaderBtns(addContract);
+//		addContract.addStyleName("erp-btn erp-primary");
+//		addContract.addClickListener(e -> {
+//			AddInsuranceWindow addInsuranceWindow = new AddInsuranceWindow(context);
+//			addInsuranceWindow.initNewInsurance(contract);
+//			addInsuranceWindow.setWidth("500px");
+//			UI.getCurrent().addWindow(addInsuranceWindow);
+//		});
 
 		// 表格
 		table = new Table();

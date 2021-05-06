@@ -124,6 +124,10 @@ public class UpdatePayMentWindow extends Window {
 	private Date expireEventDate;
 	
 	private TrustReceipt tr;
+	
+	private ComboBox fxTypeBox;
+	private TextField fxAmount;
+	private TextField fxRate;
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -334,7 +338,7 @@ public class UpdatePayMentWindow extends Window {
 	}
 
 	public GridLayout buildEdit() {
-		GridLayout grid = new GridLayout(6, 3);
+		GridLayout grid = new GridLayout(6, 4);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
@@ -377,6 +381,8 @@ public class UpdatePayMentWindow extends Window {
 		grid.addComponent(Amount, 4, 0);
 		accountBox = new ComboBox();
 		accountBox.addStyleName("erp-form-control");
+		accountBox.setRequired(true);
+		accountBox.setNullSelectionAllowed(false);
 		grid.addComponent(accountBox, 5, 0);
 
 		Label PaymentDate = new Label(StringConstants.Receive_Date);
@@ -440,6 +446,39 @@ public class UpdatePayMentWindow extends Window {
 		norDateValue.setVisible(false);
 		grid.addComponent(norDateValue, 5, 2);
 
+		Label fxTypeLabel = new Label(StringConstants.FX_TYPE);
+		fxTypeLabel.addStyleName("erp-form-label");
+		grid.addComponent(fxTypeLabel, 0, 3);
+		fxTypeBox = new ComboBox();
+		List<Item> fxTypeList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+		BeanItemContainer<Item> fxTypeContainer = new BeanItemContainer<Item>(Item.class);
+		List<Item> currencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+		fxTypeContainer.addAll(currencyList);
+		fxTypeBox.setContainerDataSource(fxTypeContainer);
+		fxTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fxTypeBox.setItemCaptionPropertyId("name");
+		fxTypeBox.setNullSelectionAllowed(true);
+		fxTypeBox.addStyleName("erp-form-control");
+		grid.addComponent(fxTypeBox, 1, 3);
+		
+		Label fxAmountLabel = new Label(StringConstants.FX_AMOUNT);
+		fxAmountLabel.addStyleName("erp-form-label");
+		grid.addComponent(fxAmountLabel, 2, 3);
+		fxAmount = new TextField();
+		fxAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$",
+				"The Amount is a BigDecimal and has 1-2 decimal places."));
+		fxAmount.addStyleName("erp-form-control");
+		grid.addComponent(fxAmount, 3, 3);
+		
+		Label fxRateLabel = new Label(StringConstants.FX_RATE);
+		fxRateLabel.addStyleName("erp-form-label");
+		grid.addComponent(fxRateLabel, 4, 3);
+		fxRate = new TextField();
+		fxRate.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
+		fxRate.addStyleName("erp-form-control");
+		grid.addComponent(fxRate, 5, 3);
+		
 		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The TR Mix is a BigDecimal and has 1-3 decimal places."));
 
@@ -681,6 +720,11 @@ public class UpdatePayMentWindow extends Window {
 				NotificationUtil.error("TR Expired can not be null");
 				return;
 			}
+			
+			if(accountBox.getValue()==null) {
+				NotificationUtil.error("Payment Account can not be null");
+				return;
+			}
 
 			contractPayment = getContractPayment();
 			contractPayment.setFinacePaymentTerm((Item) paymentTermsBox.getValue());
@@ -692,6 +736,15 @@ public class UpdatePayMentWindow extends Window {
 				contractPayment.setPaymentStatus(status);
 			}
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
+			
+			if(fxTypeBox.getValue()!=null)
+				contractPayment.setFxType((Item) fxTypeBox.getValue());
+			if(!fxAmount.getValue().equals(""))
+				contractPayment.setFxAmount(new BigDecimal(fxAmount.getValue()));
+			if(!fxRate.getValue().equals(""))
+				contractPayment.setFxRate(new BigDecimal(fxRate.getValue()));
+			
+			
 			contractPaymentService.save(contractPayment);
 			
 
@@ -942,6 +995,10 @@ public class UpdatePayMentWindow extends Window {
 			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_EUR.getItem();
 		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_SGD.getId()) {
 			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_SGD.getItem();
+		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_CNY.getId()) {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_CNY.getItem();
+		}else {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_USD.getItem();
 		}
 
 		// if the payment term is mixed then have to choose account manually. However, the mix payment term is not properly designed.
@@ -1027,6 +1084,15 @@ public class UpdatePayMentWindow extends Window {
 		}
 		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
+		
+		if(contractPayment.getFxType()!=null)
+			fxTypeBox.setValue(contractPayment.getFxType());
+		
+		if(contractPayment.getFxRate()!=null)
+			fxRate.setValue(contractPayment.getFxRate().toString());
+		
+		if(contractPayment.getFxAmount()!=null)
+			fxAmount.setValue(contractPayment.getFxAmount().toString());
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

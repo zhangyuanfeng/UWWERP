@@ -2,6 +2,28 @@ SELECT distinct  contractresource.id,
 	contractall.role_id,
 	contractresource.resource_ref,
 	contractresource.ship 'ship_name',
+CASE WHEN contractresource.laycan_start_date IS NOT NULL THEN
+	TRIM(
+		CONCAT(
+			DATE_FORMAT(
+				contractresource.laycan_start_date,
+				'%y%m%d'
+			),
+			'-',
+			DATE_FORMAT(
+				contractresource.laycan_end_date,
+				'%y%m%d'
+			)
+		)
+	)
+ELSE
+	TRIM(
+		DATE_FORMAT(
+			contractresource.latest_shipment_date,
+			'%y%m%d'
+		)
+	)
+END AS 'laycan',
 	contractall.company_code AS 'Regard_As',
 	contractall.cost_center_name AS 'COST_CONTER',
 	bls.issue_weight AS 'BL_Weight',
@@ -30,6 +52,7 @@ crf.market_price 'Market_Price',
 crf.market_amount 'Market_Amount',
 crf.pricecenter_final 'BuyFinal',
 crf.freight_unit_price+crf.commission_unit_price 'BuyFreight',
+ROUND(CASE WHEN crf.pricecenter_mtd > 30 THEN crf.pricecenter_mtd ELSE crf.final_unit_price END +IFNULL(crf.freight_unit_price,0),2)*usd.rate*1.13/100 as 'RMB',
 sell.Sell_To,
 sell.Sell_Price,
 sell.Sell_Weight,
@@ -47,6 +70,7 @@ lm.`value` 'LoadMoisture'
 FROM
 	contractresource /*上家、船名*/
 LEFT JOIN commodity cm ON cm.id = contractresource.commodity_id
+LEFT JOIN (select max(middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
 LEFT JOIN (
 	SELECT
 		contract.*,

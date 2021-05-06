@@ -3,26 +3,22 @@ SELECT distinct
 	case when cr.resource_ref is not null then cr.resource_ref else contractresource.resource_ref end AS 'Res_No.',
 	contractall.Regard_As,contractall.Contract_Type,
 	contractall.team_name 'Profit_Center',
-CASE when final.userid is not null THEN final.userid else pa.userid end AS 'PIC',
-	CASE
-WHEN final.counterparty IS NOT NULL THEN
+CASE WHEN final.userid is not null THEN final.userid else pa.userid end AS 'PIC',
+CASE WHEN final.counterparty IS NOT NULL THEN
 	final.counterparty
-ELSE
-	CASE
-WHEN pa.counterparty IS NOT NULL THEN
+ELSE CASE WHEN pa.counterparty IS NOT NULL THEN
 	pa.counterparty
-WHEN fd.counterparty IS NOT NULL THEN
+ELSE CASE WHEN fd.counterparty IS NOT NULL THEN
 	fd.counterparty
-WHEN laytime.counterparty IS NOT NULL THEN
+ELSE CASE WHEN laytime.counterparty IS NOT NULL THEN
 	laytime.counterparty
-ELSE
+ELSE 
 	contractall.coutnerparty
-END
-END AS 'Invoice_Party',
+END END END END AS 'Invoice_Party',
  contractresource.ship AS 'Vesl',
  bls.issue_date AS 'BL_Date',
  contractresource.price_short_form AS 'Price',
-CASE WHEN final.`status` IS NOT NULL THEN 0 else
+CASE WHEN final.`status` IS NOT NULL AND pa.`status` IS NULL THEN 0 else
 ROUND(case when pa.`status` is not null then IFNULL(pa.amount,0) else 
 ((case when crf.pricecenter_mtd > 15 then crf.pricecenter_mtd else crf.final_unit_price end) * (crf.pro_price/crf.pricecenter_pro) -
 (case when pro.amount > 20000 then pro.amount else crf.pro_price end )) *(contractall.role_id*2-3) END - IFNULL(pa.paymentAmount,0),2) END  AS 'pa_Inv',
@@ -55,11 +51,13 @@ LEFT JOIN (
 		rc.company_name AS 'Regard_As',
 		c.company_name AS 'coutnerparty',
 		company_team.team_name,
-		item.name AS 'Contract_Type'
+		item.name AS 'Contract_Type',
+		contract.invoice_counterparty_id,
+		contract.ship_counterparty_id
 	FROM
 		contract
 	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
-	LEFT JOIN company c ON c.id = contract.counterparty_id
+	LEFT JOIN company c ON c.id = contract.invoice_counterparty_id
 	LEFT JOIN item  ON contract_type_id = item.id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 ) contractall ON contractresource.contract_id = contractall.id
@@ -175,7 +173,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id = 155 AND invoice_status_id IN (62, 63, 64, 152, 153)
+			invoice_type_id IN (155,681) AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) pa1 ON pa1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
@@ -297,6 +295,7 @@ LEFT JOIN (
 		) AS 'status',
 		fd2.update_time,
 		fd2.counterparty,
+		fd2.counterparty_id,
 		fd2.contract_id
 	FROM
 		(
@@ -320,6 +319,7 @@ LEFT JOIN (
 			END AS 'status',
 			fd1.update_time,
 			fd1.counterparty,
+			fd1.counterparty_id,
 			contract_cost.contract_id
 		FROM
 		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
@@ -349,7 +349,8 @@ LEFT JOIN (
 				'未出票'
 			END END 
 			END AS 'status',
-			company.company_name AS 'counterparty'
+			company.company_name AS 'counterparty',
+			contract_invoice.counterparty_id
 		FROM
 			contract_invoice
 		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
@@ -372,7 +373,7 @@ LEFT JOIN (
 		fd2.contractresource_id,fd2.counterparty
 	ORDER BY
 		fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty = contractall.coutnerparty AND final.counterparty IS NULL AND pa.counterparty IS NULL ))/*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty = contractall.coutnerparty OR fd.counterparty_id = contractall.ship_counterparty_id OR fd.counterparty_id = contractall.invoice_counterparty_id  ))/*LAYTIME*/
 LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
@@ -385,6 +386,7 @@ LEFT JOIN (
 		) AS 'status',
 		laytime2.update_time,
 		laytime2.counterparty,
+		laytime2.counterparty_id,
 		laytime2.contract_id
 	FROM
 		(
@@ -408,6 +410,7 @@ LEFT JOIN (
 			END AS 'status',
 			laytime1.update_time,
 			laytime1.counterparty,
+			laytime1.counterparty_id,
 			contract_cost.contract_id
 		FROM
 		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
@@ -418,6 +421,7 @@ LEFT JOIN (
 		LEFT JOIN (
 			SELECT
 				contract_invoice.id,
+				contract_invoice.counterparty_id,
 				contract_invoice.amount,
 				contract_invoice.invoice_status_id,
 				contract_invoice.invoice_type_id,
@@ -460,7 +464,7 @@ LEFT JOIN (
 		laytime2.contractresource_id,laytime2.counterparty
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty = contractall.coutnerparty AND final.counterparty IS NULL AND pa.counterparty IS NULL ))
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty = contractall.coutnerparty OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
 /*OTHER*/
 LEFT JOIN (
 	SELECT
@@ -474,6 +478,7 @@ LEFT JOIN (
 		) AS 'status',
 		other2.update_time,
 		other2.counterparty,
+		other2.counterparty_id,
 		other2.contract_id
 	FROM
 		(
@@ -481,10 +486,10 @@ LEFT JOIN (
 				contract_cost.contractresource_id,
 				CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END AS 'amount',
-				CASE WHEN other1.invoice_type_id IN (140,141,155,156) THEN 0
+				CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
 				ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
 				ELSE contract_cost.amount END END AS 'invoiceamount',
-			CASE WHEN other1.invoice_type_id IN (140,141,155,156) THEN 0
+			CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
 			ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*other1.paymentAmount/other1.amount)
 			ELSE contract_invoice_detail.amount*other1.paymentAmount/other1.amount END END AS 'paymentamount',
 				CASE
@@ -503,11 +508,12 @@ LEFT JOIN (
 			END AS 'status',
 			other1.update_time,
 			other1.counterparty,
+			other1.counterparty_id,
 			contract_cost.contract_id
 		FROM
 		(select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
 		AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id  ) AND contract_cost.contractresource_id IS NOT NULL
-		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31) )	contract_cost
+		AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31,680) )	contract_cost
 		LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
 		LEFT JOIN (
@@ -517,6 +523,7 @@ LEFT JOIN (
 				contract_invoice.update_time,
 				contract_invoice.invoice_status_id,
 				contract_invoice.invoice_type_id,
+				contract_invoice.counterparty_id,
 				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
 				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
 				CASE
@@ -555,7 +562,7 @@ LEFT JOIN (
 		other2.contractresource_id,other2.counterparty
 	ORDER BY
 		other2.contractresource_id
-) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty = contractall.coutnerparty)
+) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty_id = contractall.coutnerparty_id OR other.counterparty_id = contractall.ship_counterparty_id OR other.counterparty_id = contractall.invoice_counterparty_id)
 LEFT JOIN (
 	SELECT
 		issue_date,
@@ -627,7 +634,7 @@ left join (
 				AND contract_cost.cost_status IN (129,374) 
 				AND contract_cost.cost_type = 288
 				
-				AND contract_invoice.invoice_type_id IN (155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
+				AND contract_invoice.invoice_type_id IN (155,156,681) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
 			GROUP BY contract_invoice.id
 		) AF
 	GROUP BY
@@ -660,7 +667,7 @@ left join (
 				AND contract_cost.cost_status IN (129,374) 
 				AND contract_cost.cost_type IN (251, 290)
 		
-				AND contract_invoice.invoice_type_id IN (155,156) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
+				AND contract_invoice.invoice_type_id IN (155,156,681) AND contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) 
 			GROUP BY contract_invoice.id
 		) AF
 	GROUP BY

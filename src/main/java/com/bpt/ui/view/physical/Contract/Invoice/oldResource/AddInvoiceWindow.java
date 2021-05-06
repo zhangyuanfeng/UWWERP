@@ -486,7 +486,7 @@ public class AddInvoiceWindow extends Window {
 		regardCounterpartyValue.setRequired(true);
 		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
 		List<Company> regardCounterpartyValueList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);

@@ -117,7 +117,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		this.DDRefresh = DDRefresh;
 		
 		// 代理AgentNominator
-		List<Company> agencys = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_PORT_AGENCY.getId());
+		List<Company> agencys = companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_PORT_AGENCY.getId());
 		
 		DisportAgentContainer.removeAllItems();
 		DisportAgentContainer.addAll(agencys);		

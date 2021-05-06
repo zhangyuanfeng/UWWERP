@@ -22,4 +22,7 @@ public interface PreInsuranceRepository extends CrudRepository<PreInsurance, Int
 	public List<PreInsurance> findByResourceContract(Contract contract);
 	
 	public List<PreInsurance> findByVessel(Ship vessel);
+	
+	public void deleteByResource(Contractresource resource);
+	
 }

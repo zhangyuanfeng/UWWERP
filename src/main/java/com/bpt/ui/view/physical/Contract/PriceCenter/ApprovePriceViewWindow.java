@@ -570,6 +570,9 @@ public class ApprovePriceViewWindow extends Window {
 			if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Provisional) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 				contractCost.setCostType(costType);
+			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_2ndProvisional) {
+				Item costType = itemService.findById(ItemConstants.ITEM_2ndProvisional_Price_Cost);
+				contractCost.setCostType(costType);
 			} else if (costStage.getId().intValue() == ItemConstants.ITEM_COSTSTAGE_Advance) {
 				Item costType = itemService.findById(ItemConstants.ITEM_Advance_Price_Cost);
 				contractCost.setCostType(costType);

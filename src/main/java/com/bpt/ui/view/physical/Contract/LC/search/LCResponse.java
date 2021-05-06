@@ -22,6 +22,8 @@ public class LCResponse {
 	// 资源号
 	private String resourceRef;
 	
+	private String regardAs;
+	
 	private Date importProvInvPmtDueDate;
 	// 合同号
 	@EntityKey(entityType = EntityType.CONTRACT, keyType = KeyType.CODE, viewType = ViewType.VIEW, viewName = ContractDetail.CONTRACT_DETAIL)
@@ -34,6 +36,9 @@ public class LCResponse {
 	// 受益人
 	private String beneficiary;
 	private String applicant;
+	
+	private Date blDate;
+	
 	public String getApplicant() {
 		return applicant;
 	}
@@ -62,10 +67,11 @@ public class LCResponse {
 	private Date expiryDate;
 	// 到单日期
 	private Date documentsPresentationDate;
-	// 最迟付款日
+	// 最迟交单日
 	private Date dueDate;
-	// 最迟付款日
+
 	private Date keyinDate;
+	
 	private Date updateDate;
 	// 财务经办
 	private String finaceOperater;
@@ -86,12 +92,23 @@ public class LCResponse {
 	private Date presentedDocsActionDate;
 	
 	private BigDecimal payment_amount;
+	
 	private BigDecimal bl_weight;
 
 	private String tolerance;
 	
+	private Integer presentDate;
 	
+	private Integer presentBais;
 	
+	public Date getBlDate() {
+		return blDate;
+	}
+
+	public void setBlDate(Date blDate) {
+		this.blDate = blDate;
+	}
+
 	public String getVessel() {
 		return vessel;
 	}
@@ -354,6 +371,30 @@ public class LCResponse {
 
 	public void setCreater(String creater) {
 		this.creater = creater;
+	}
+
+	public String getRegardAs() {
+		return regardAs;
+	}
+
+	public void setRegardAs(String regardAs) {
+		this.regardAs = regardAs;
+	}
+
+	public Integer getPresentDate() {
+		return presentDate;
+	}
+
+	public void setPresentDate(Integer presentDate) {
+		this.presentDate = presentDate;
+	}
+
+	public Integer getPresentBais() {
+		return presentBais;
+	}
+
+	public void setPresentBais(Integer presentBais) {
+		this.presentBais = presentBais;
 	}
 
 	

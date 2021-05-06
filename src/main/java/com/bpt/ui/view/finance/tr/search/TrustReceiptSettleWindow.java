@@ -223,6 +223,7 @@ public class TrustReceiptSettleWindow extends Window {
 					bLPool.setStatus(blstatus);
 					bLPool.setCreateDate(new Date());
 					bLPool.setOperator(getCurrentUser());
+					bLPool.setLc(tr.getLetterOfCredit());
 					bLPools.add(bLPool);
 				}
 				bLPoolService.save(bLPools);

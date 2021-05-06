@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Vector;
 
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.history.HistoricProcessInstance;
@@ -319,9 +320,34 @@ public class PaymentContact {
             		
             		if (letterofcredit.getIssueBank() != null) {
             			bankName.append(letterofcredit.getIssueBank().getCompanyName()).append("/");
-            	}
+            		}
         	}
         	
+			
+			if(letterofcredit==null) {
+				List<LcResourceMapping> mapList = new Vector();
+				if(contractresource.getCounterpartyResource() !=null) {
+					mapList = lcResourceService.findByResource(contractresource.getCounterpartyResource());
+				}else {
+					mapList = lcResourceService.findByResource(contractresource);
+				}
+				
+				for (LcResourceMapping map : mapList) {
+            		if (map.getLetterofcredit() == null) 
+            			continue;
+            		
+            		Letterofcredit resourceletterofcredit = map.getLetterofcredit();
+            		
+	        		if (!StringUtils.isTrimEmpty(resourceletterofcredit.getLcReference())) {
+	        			lcNO.append(resourceletterofcredit.getLcReference()).append("/");
+	        		}
+	        		
+	        		if (resourceletterofcredit.getIssueBank() != null) {
+	        			bankName.append(resourceletterofcredit.getIssueBank().getCompanyName()).append("/");
+        		}
+				}
+			}
+			
             for (Contractresource resource : cpresourceList) {
             	if (resource != null) {
             		StringBuffer regardAs = new StringBuffer();
@@ -357,14 +383,14 @@ public class PaymentContact {
                     		if (map.getLetterofcredit() == null) 
                     			continue;
                     		
-                    		letterofcredit = map.getLetterofcredit();
-                    		if (letterofcredit.getStatus() != null
-                    				&& (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT
-                    				|| letterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_EXPRIED)) {
+                    		Letterofcredit resourceletterofcredit = map.getLetterofcredit();
+                    		if (resourceletterofcredit.getStatus() != null
+                    				&& (resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued
+                    				|| resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND
+                    				|| resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_SUBMIT
+                    				|| resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_Submited
+                    				|| resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_AMEND_REJECT
+                    				|| resourceletterofcredit.getStatus().getId() == ItemConstants.ITEM_LC_EXPRIED)) {
                     			issuing = true;
                     			break;
                     		}
@@ -374,6 +400,8 @@ public class PaymentContact {
             			
             			regardAsList.add(regardAs.toString());
             		}
+            		
+            		
             	}
             }
             

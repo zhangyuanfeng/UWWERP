@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
@@ -15,19 +16,32 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.LCMerginAdj;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.User;
+import com.bpt.service.LCMerginAdjService;
+import com.bpt.service.LCService;
 import com.bpt.service.LcCreditService;
+import com.bpt.ui.view.physical.Contract.MainDetail.UpdateFinalInvoiceWindow;
 import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.ui.view.report.remindtask.RemindTaskResponse;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.v7.ui.HorizontalLayout;
 import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
@@ -41,6 +55,13 @@ public class BankCreditUsedWindows extends Window{
 	
 	@Autowired
 	private LcCreditService lcCreditService;
+	
+	@Autowired
+	private LCService lcService;
+	
+	@Autowired
+	private LCMerginAdjService lcMerginAdjService;
+	
 	@Autowired
 	private ApplicationContext context;
 	
@@ -110,6 +131,8 @@ public class BankCreditUsedWindows extends Window{
 		table.setColumnHeader("lcBalance", "LC Balance");
 		table.setColumnHeader("trUsage", "TR Usage");
 		table.setColumnHeader("totalUsage", "Total Usage");
+		table.setColumnHeader("dp95",  "DP 95%");
+		table.setColumnHeader("margin",  "Margin");
 		table.setColumnHeader("lcExpriedDate", "LC Expired Date");
 		table.setColumnHeader("settlementTime", "Settlement Time");
 
@@ -121,10 +144,12 @@ public class BankCreditUsedWindows extends Window{
 		table.addContainerProperty("lcBalance", String.class, null);
 		table.addContainerProperty("trUsage",  String.class, null);
 		table.addContainerProperty("totalUsage",  String.class, null);
+		table.addContainerProperty("dp95",  String.class, null);
+		table.addContainerProperty("margin",  Button.class, null);
 		table.addContainerProperty("lcExpriedDate",  String.class, null);
 		table.addContainerProperty("settlementTime",  String.class, null);
 		
-		table.setVisibleColumns("lcNo","lcType","resourceNo","vessel", "lcAmount", "lcBalance", "trUsage", "totalUsage","lcExpriedDate","settlementTime");
+		table.setVisibleColumns("lcNo","lcType","resourceNo","vessel", "lcAmount", "lcBalance", "trUsage", "totalUsage","dp95","margin", "lcExpriedDate","settlementTime");
 		
 		List<BankCreditUsedResponse> datas = new Vector();
 		
@@ -134,26 +159,83 @@ public class BankCreditUsedWindows extends Window{
 			datas = lcCreditService.getBankCreditUsage(bank, lcType);
 		}
 		
-		Object[] lines= new Object[10];
+		Object[] lines= new Object[12];
 		
 		table.removeAllItems();
 		
 		for(BankCreditUsedResponse data:datas) {
+			
+			Button button = new Button("");
+			button.addStyleName("link erp-txt-blue");
+			
+			if(data.getMargin()!=null) {
+				button.setCaption(decimalFormat.format(data.getMargin()));
+				button.addClickListener(e -> {
+					
+					if(data.getLcNo()!=null) {
+						Letterofcredit lc = lcService.findByLcReference(data.getLcNo());
+						
+						LCMerginAdj lcMergin = lcMerginAdjService.findByLC(lc);
+						
+						if(lcMergin==null) {
+							lcMergin = new LCMerginAdj();
+							lcMergin.setLc(lc);
+							lcMergin.setMargin(data.getMargin());
+							
+							lcMergin.setUpdateBy(getCurrentUser());
+							lcMergin.setUpdateTime(new Date());
+						}
+					
+						Window window = context.getBean(UpdateLCMarginWindow.class, lcMergin , button);
+						
+						UI.getCurrent().addWindow(window);
+					}else if(data.getTotalUsage()!=null) {
+						//WC Margin
+						LCMerginAdj lcMergin = lcMerginAdjService.findByWcBank(bank);
+						
+						if(lcMergin==null) {
+							lcMergin = new LCMerginAdj();
+							lcMergin.setWcBank(bank);
+							lcMergin.setMargin(data.getMargin());
+							
+							lcMergin.setUpdateBy(getCurrentUser());
+							lcMergin.setUpdateTime(new Date());
+						}
+					
+						Window window = context.getBean(UpdateLCMarginWindow.class, lcMergin , button);
+						
+						UI.getCurrent().addWindow(window);
+					}
+	
+				});
+			}
+			
 			lines[0] = data.getLcNo();
 			lines[1] = data.getLcType();
 			lines[2] = data.getResourceRef();
 			lines[3] = data.getVesselName();
-			lines[4] = decimalFormat.format(data.getLcAmount());
-			lines[5] = decimalFormat.format(data.getLcBalance());
-			lines[6] = decimalFormat.format(data.getTrUsage());
+			
+			if(data.getLcAmount()!=null) {
+				lines[4] = decimalFormat.format(data.getLcAmount());
+				lines[5] = decimalFormat.format(data.getLcBalance());
+				lines[6] = decimalFormat.format(data.getTrUsage());
+			}
+			
 			lines[7] = decimalFormat.format(data.getTotalUsage());
-			lines[8] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
-			lines[9] = data.getSettlementTime();
+			
+			if(data.getLcType()!=null&&data.getLcType().equalsIgnoreCase("DP")&&(bank.getCompanyCode().equalsIgnoreCase("ING")||bank.getCompanyCode().equalsIgnoreCase("BOC"))) {
+				lines[8] = decimalFormat.format(data.getTotalUsage().multiply(new BigDecimal("0.95").setScale(2,BigDecimal.ROUND_HALF_UP)));
+			}
+			
+			lines[9] = button;
+			lines[10] = data.getLcExpriedDate()==null?"":dateFormat.format(data.getLcExpriedDate());
+			lines[11] = data.getSettlementTime();
 			j++;
 			table.addItem(lines, new Integer(j));
 		}
 	}
 		
+	
 	/**
 	 * 导出按钮
 	 * 
@@ -178,4 +260,10 @@ public class BankCreditUsedWindows extends Window{
 
 		return ActionLayout;
 	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 }
+

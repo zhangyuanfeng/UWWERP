@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.creditusage;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 
 import javax.annotation.PostConstruct;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
 
 import com.bpt.entity.LcCredit;
 import com.bpt.service.LcCreditService;
@@ -15,14 +17,20 @@ import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.action.DerivativeActionView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.ui.view.physical.Contract.ContractFilterGenerator;
 import com.bpt.ui.view.physical.Contract.Cost.ComodityCostWindows;
 import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -30,6 +38,9 @@ import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.UI;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.v7.shared.ui.label.ContentMode;
+import com.vaadin.v7.ui.HorizontalLayout;
+import com.vaadin.v7.ui.Label;
 import com.vaadin.v7.ui.Table;
 import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
@@ -48,9 +59,10 @@ public class BankCreditView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 
 	
-	private BeanItemContainer<LcCredit> container;
+	private BeanItemContainer<BnakCreditResponse> container;
 	
-
+	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
+	
 	@PostConstruct
 	private void init() {
 		initUI();
@@ -71,9 +83,15 @@ public class BankCreditView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(menuBar);
 		
 		// 表格
-		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
+		pagedFilterTable = buildPagedFilterTable();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
+		
+		
+		mainLayout.addComponent(buildActionLayout());
 
 	}
 	
@@ -96,48 +114,57 @@ public class BankCreditView extends CustomComponent implements BaseView {
 	
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class, "34632693-896b-11e7-8868-005056be5fdf");
+		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class, "34315193-831b-11e7-8868-005056be5fdf");
 		table.setSizeFull();
+		table.setWidth("100%");
 		table.setFilterBarVisible(true);
 		
+		ContractFilterGenerator contractFilterGenerator = new ContractFilterGenerator();
+		contractFilterGenerator.setSelectFilterColumns("bankName");
+		table.setFilterGenerator(contractFilterGenerator);
 		
-		container = new BeanItemContainer<>(LcCredit.class);
+		container = new BeanItemContainer<>(BnakCreditResponse.class);
 		table.setContainerDataSource(container);
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 		
 		// 控制标题
-		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("bankName", StringConstants.Bank);
 		table.setColumnHeader("totalCredit", "Total Credit");
 		table.setColumnHeader("totalUsed", "Total Used Credit");
+		table.setColumnHeader("totalAva", "Total Available Credit");
 		table.setColumnHeader("ftbCredit", "FTB Credit");
 		table.setColumnHeader("ftbUsed", "FTB Used Credit");
+		table.setColumnHeader("ftbAva", "FTB Available Credit");
+		table.setColumnHeader("ftb3rdCredit", "FTB 3rd Credit");
+		table.setColumnHeader("ftb3rdUsed", "FTB 3rd Used Credit");
+		table.setColumnHeader("ftb3rdAva", "FTB 3rd Available Credit");
+		table.setColumnHeader("ftbRGLCredit", "FTB RGL Credit");
+		table.setColumnHeader("ftbRGLUsed", "FTB RGL Used Credit");
+		table.setColumnHeader("ftbRGLAva", "FTB RGL Available Credit");
 		table.setColumnHeader("btbCredit","BTB Credit");
 		table.setColumnHeader("btbUsed", "BTB Used Credit");
+		table.setColumnHeader("btbAva", "BTB Available Credit");
 		table.setColumnHeader("daCredit", "DA Credit");
 		table.setColumnHeader("daUsed", "DA Used Credit");
+		table.setColumnHeader("daAva", "DA Available Credit");
 		table.setColumnHeader("dpCredit", "DP Credit");
 		table.setColumnHeader("dpUsed", "DP Used Credit");
-		table.setColumnHeader("wcCredit", "Work Captial Credit");
-		table.setColumnHeader("wcUsed", "Work Captial Used Credit");
+		table.setColumnHeader("dpAva", "DP Available Credit");
+		table.setColumnHeader("wcCredit", "Work Captial");
 		table.setColumnHeader("usCredit", "Unsold Credit");
 		table.setColumnHeader("usUsed", "Unsold Used Credit");
+		table.setColumnHeader("usAva", "Unsold Available Credit");
 		table.setColumnHeader("pendingIssue","Pending Issue LC");
-		
-		table.addGeneratedColumn("bank", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;				
-				return item.getBank().getCompanyCode();
-			}
-		});
+		table.setColumnHeader("margin","Margin");
+	
 		
 		table.addGeneratedColumn("totalUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getTotalUsed()));
+				Button button = new Button(item.getTotalUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -151,12 +178,32 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("totalAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;	
+				
+				if(item.getTotalAva()==null) {
+					return null;
+				}
+	
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getTotalAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+
+		
 		table.addGeneratedColumn("ftbUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;				
 				
-				Button button = new Button(decimalFormat.format(item.getFtbUsed()));
+				Button button = new Button(item.getFtbUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -170,12 +217,107 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("ftbAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+				
+				if(item.getFtbAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getFtbAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		table.addGeneratedColumn("ftbRGLUsed", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
+				
+				Button button = new Button(item.getFtbRGLUsed());
+				button.addStyleName("link erp-txt-blue");
+				
+				button.addClickListener(e->{
+					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
+					browseCreditUsedWindow.setWidth("1400");
+					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getItem());
+					UI.getCurrent().addWindow(browseCreditUsedWindow);
+				});
+				
+				return button;
+			}
+		});
+		
+		table.addGeneratedColumn("ftb3rdAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+				
+				if(item.getFtb3rdAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getFtb3rdAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
+		table.addGeneratedColumn("ftb3rdUsed", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
+				
+				Button button = new Button(item.getFtb3rdUsed());
+				button.addStyleName("link erp-txt-blue");
+				
+				button.addClickListener(e->{
+					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
+					browseCreditUsedWindow.setWidth("1400");
+					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getItem());
+					UI.getCurrent().addWindow(browseCreditUsedWindow);
+				});
+				
+				return button;
+			}
+		});
+		
+		table.addGeneratedColumn("ftbRGLAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+				
+				if(item.getFtbRGLAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getFtbRGLAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		table.addGeneratedColumn("btbUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getBtbUsed()));
+				Button button = new Button(item.getBtbUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -189,12 +331,31 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("btbAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+				
+				if(item.getBtbAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getBtbAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		table.addGeneratedColumn("daUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getDaUsed()));
+				Button button = new Button(item.getDaUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -208,12 +369,31 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("daAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+
+				if(item.getDaAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getDaAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		table.addGeneratedColumn("dpUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getDpUsed()));
+				Button button = new Button(item.getDpUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -227,31 +407,32 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		table.addGeneratedColumn("wcUsed", new ColumnGenerator() {
+		table.addGeneratedColumn("dpAva", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
 				
-				Button button = new Button(decimalFormat.format(item.getWcUsed()));
-				button.addStyleName("link erp-txt-blue");
 				
-				button.addClickListener(e->{
-					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1400");
-					browseCreditUsedWindow.initData(item.getBank(),ItemEnum.getInstance().LC_CREDITTYPE_WC.getItem());
-					UI.getCurrent().addWindow(browseCreditUsedWindow);
-				});
+				if(item.getDpAva()==null) {
+					return null;
+				}
 				
-				return button;
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getDpAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
 			}
 		});
 		
 		table.addGeneratedColumn("usUsed", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getUsUsed()));
+				Button button = new Button(item.getUsUsed());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -265,12 +446,32 @@ public class BankCreditView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		table.addGeneratedColumn("usAva", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BnakCreditResponse item = (BnakCreditResponse) itemId;		
+				
+				
+				if(item.getUsAva()==null) {
+					return null;
+				}
+				
+				StringBuffer buffer = new StringBuffer();
+
+				buffer.append("<font style=\"color:red;\">");
+				buffer.append(item.getUsAva());
+				buffer.append("</font>");
+
+				return new Label(buffer.toString(), ContentMode.HTML);
+			}
+		});
+		
 		table.addGeneratedColumn("pendingIssue", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				LcCredit item = (LcCredit) itemId;			
+				BnakCreditResponse item = (BnakCreditResponse) itemId;			
 				
-				Button button = new Button(decimalFormat.format(item.getPendingIssue()));
+				Button button = new Button(item.getPendingIssue());
 				button.addStyleName("link erp-txt-blue");
 				
 				button.addClickListener(e->{
@@ -285,15 +486,50 @@ public class BankCreditView extends CustomComponent implements BaseView {
 		});
 
 		// 控制排序和字段
-		table.setVisibleColumns("bank", "totalCredit", "totalUsed", "ftbCredit", "ftbUsed", "btbCredit","btbUsed",
-				"daCredit","daUsed","dpCredit","dpUsed","wcCredit","wcUsed","usCredit","usUsed","pendingIssue");
+		table.setVisibleColumns("bankName", "totalCredit", "totalUsed", "totalAva","ftbCredit", "ftbUsed", "ftbAva","ftb3rdCredit", "ftb3rdUsed", "ftb3rdAva","ftbRGLCredit", "ftbRGLUsed", "ftbRGLAva", "btbCredit","btbUsed","btbAva",
+				"daCredit","daUsed","daAva","dpCredit","dpUsed","dpAva","wcCredit","usCredit","usUsed","usAva","pendingIssue","margin");
 
 		return table;
 	}
 	
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		TableExport tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Market Element", pagedFilterTable );
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Bank_Credit.xlsx"));
+		xlsxDownloader.extend(export);
+
+		pagedFilterTable.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Bank Credit", pagedFilterTable);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Bank_Credit.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
+
+	
 	public void updateData() {
 		container.removeAllItems();
-		container.addAll(lcCreditService.findAll());
+		container.addAll(lcCreditService.findBankCreditResponse());
 	}
 
 	@Override
@@ -311,6 +547,7 @@ public class BankCreditView extends CustomComponent implements BaseView {
 	public String getViewName() {
 		return BANKCREDIT_VIEW;
 	}
+	
 
 	@Override
 	public String getParentViewName() {

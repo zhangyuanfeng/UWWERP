@@ -194,7 +194,8 @@ public class ItemEnum {
 	public Content LC_CREDITTYPE_WC = new Content("Working Capitcal","Bank Credit Type");
 	public Content LC_CREDITTYPE_US = new Content("Unsold","Bank Credit Type");
 	public Content LC_CREDITTYPE_All = new Content("All","Bank Credit Type");
-	
+	public Content LC_CREDITTYPE_FTBRGL = new Content("FTB-RGL","Bank Credit Type");
+	public Content LC_CREDITTYPE_FTB3RD = new Content("FTB-3RD PARTY","Bank Credit Type");
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content("Draft", "LOI Status");
@@ -302,7 +303,8 @@ public class ItemEnum {
 	public Content ATTACHMENT_TYPE_LAYTIME = new Content("Laytime", "Attachment Type");
 	public Content ATTACHMENT_TYPE_FRTDIFF = new Content("FrtDiff", "Attachment Type");
 	public Content ATTACHMENT_TYPE_OTHERS = new Content("Others", "Attachment Type");
-
+	public Content ATTACHMENT_TYPE_BL_CONFIRM = new Content("BL Transfer Confirm", "Attachment Type");
+	
 	// Currency Type
 	public Content CURRENCY_TYPE_USD = new Content("USD", "Currency Type");
 	public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
@@ -320,6 +322,7 @@ public class ItemEnum {
 	public Content ACCOUNT_TYPE_USD = new Content("USD Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_SGD = new Content("SGD Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_EUR = new Content("EUR Account", "Bank Account Type");
+	public Content ACCOUNT_TYPE_CNY = new Content("CNY Account", "Bank Account Type");
 	
 	//TR STATUS
 	public Content TR_STATUS_ACTIVE = new Content("Active", "TR Status");

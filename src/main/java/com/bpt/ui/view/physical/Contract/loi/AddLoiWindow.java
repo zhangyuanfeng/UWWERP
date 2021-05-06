@@ -914,7 +914,7 @@ public class AddLoiWindow extends Window {
 		deliverContainer.removeAllItems();
 
 		List<Company> advisingTradeList = companyService
-				.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
 		issuerContainer.addAll(advisingTradeList);
 		deliverContainer.addAll(advisingTradeList);
 

@@ -36,6 +36,7 @@ import com.bpt.fin.integration.exception.FinIntegrationVesselNotDefinedException
 import com.bpt.repository.PayRecPostingEntryRepo;
 import com.bpt.repository.history.TrustReceiptHistoryRepository;
 import com.bpt.util.FinIntegrationUtil;
+import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.ItemStrConst;
 import com.constant.PostFlagConst;
@@ -218,7 +219,7 @@ public class PayRecPostingEntryService {
 		
 		List<PayRecPostingEntry> result = new ArrayList<PayRecPostingEntry>();
 
-		List<ContractPayment> cps = ctrPymtSvc.findByPaymentDateRangeStatus(startDate, endDate, ItemEnum.getInstance().PAYMENT_STATUS_RECEIVED.getItem(),ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
+		List<ContractPayment> cps = ctrPymtSvc.findByPaymentDateRangeStatus(startDate, endDate, ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
 		
 		//find a list of invoices under each
 		for(ContractPayment cp : cps){
@@ -384,6 +385,22 @@ public class PayRecPostingEntryService {
 						| FinIntegrationDescriptionNotDefinedException | FinIntegrationExceptionNoPaymentTerm e ) {
 					data.setPostFlag(e.getErrorCode());
 				} 
+				
+				if(cp.getCurrency().getId()!= ItemConstants.ITEM_USD) {
+					if(cp.getFxType()!=null && cp.getFxAmount()!=null) {
+						data.setCcy(cp.getFxType().getName());
+						data.setXRate(cp.getFxRate());
+						data.setOriginalAMT(cp.getAmount());
+						data.setLocalAMT(cp.getFxAmount());
+					}
+				}else {
+					if(cp.getFxType()!=null && cp.getFxAmount()!=null) {
+						data.setCcy(cp.getFxType().getName());
+						data.setXRate(cp.getFxRate());
+						data.setOriginalAMT(cp.getFxAmount());
+					}
+				}
+				
 				try{
 					save(data);
 				}catch(DataIntegrityViolationException de){

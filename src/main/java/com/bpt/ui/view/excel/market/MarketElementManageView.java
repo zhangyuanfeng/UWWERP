@@ -74,6 +74,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private BeanItemContainer<PriceIndex> priceIndexContainer;
 
 	private Button addMarketElement;
+	
+	private Button addMSMarketElement;
 
 	@Autowired
 	private MarketElementService marketElementService;
@@ -193,6 +195,11 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		addMarketElement.addStyleName("erp-btn erp-primary erp-pull-right");
 		barlayout.addComponent(addMarketElement);
 
+		addMSMarketElement = new Button("Add MS Market Element");
+		addMSMarketElement.setIcon(FontAwesome.PLUS);
+		addMSMarketElement.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addMSMarketElement);
+		
 		return barlayout;
 	}
 
@@ -241,6 +248,12 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		addMarketElement.addClickListener(e -> {
 			MarketElementEditView editView = new MarketElementEditView(context);
 			editView.initData(new MarketElement());
+			editView.setWidth("400px");
+			UI.getCurrent().addWindow(editView);
+		});
+		
+		addMSMarketElement.addClickListener(e -> {
+			MSMarketElementEditView editView = new MSMarketElementEditView(context);
 			editView.setWidth("400px");
 			UI.getCurrent().addWindow(editView);
 		});

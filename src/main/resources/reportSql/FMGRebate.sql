@@ -1,6 +1,7 @@
 select DISTINCT ct.`name` contractType,com.short_name commodity,cr.resource_ref resourceRef,cp.company_name ctrParty ,cpr.company_name regardAs,cr.ship vesl,
 dd.blDate ,dd.blQty,dd.shortname dischargePort,cc.unit_price finalPrice,ROUND(dd.blQty*(100-rc.`value`)/100,3) dwt, 
-ROUND(ROUND(dd.blQty*(100-rc.`value`)/100,3)*case when cc.unit_price is not null AND cc.unit_price > 100 then 100 else cc.unit_price end *0.01,2) AS rebet 
+ROUND(dd.blQty*(100-rc.`value`)/100,2) AS rebet,
+ROUND(ROUND(dd.blQty*(100-rc.`value`)/100,3)*cc.unit_price*0.01,2) AS rebet1
 from 
 contractresource cr 
 LEFT JOIN contract c on cr.contract_id = c.id

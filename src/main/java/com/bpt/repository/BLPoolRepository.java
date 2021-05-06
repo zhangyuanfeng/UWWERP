@@ -28,7 +28,7 @@ public interface BLPoolRepository extends CrudRepository<BLPool, Integer> {
 	@Query("SELECT p.ladingbill FROM BLPool p, BLResourceMapping m, Contract c WHERE m.bl= p.ladingbill AND m.contractResource.contract = c AND c.counterpartyId = ?1 AND p.status = ?2")
 	public List<Ladingbill> findBLFromBLPoolByCounterpartyAndStatus(Company counterparty, Item status);
 
-	public BLPool findByLadingbill(Ladingbill bl);
+	public List<BLPool> findByLadingbill(Ladingbill bl);
 
 	@Transactional
 	public void deleteByLadingbill(Ladingbill bl);

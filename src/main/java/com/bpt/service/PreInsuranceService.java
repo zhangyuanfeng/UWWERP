@@ -86,4 +86,8 @@ public class PreInsuranceService {
 	public void delete(PreInsurance preInsurance) {
 		preInsuranceRepository.delete(preInsurance);
 	}
+	
+	public void deleteByResource(Contractresource resource) {
+		preInsuranceRepository.deleteByResource(resource);
+	}
 }

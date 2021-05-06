@@ -33,6 +33,7 @@ import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.v7.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -101,6 +102,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private DateField laycanEndDateValue;
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
+	private DateField qpMonthValue;
 	private TextArea memoValue;
 	private Label buyback;
 	
@@ -362,7 +364,17 @@ public class AddIntentionCommodityWindow extends Window {
 		PriceShortFormValue.setRequiredError("Price Short Form can not be null.");
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-500 characters.", 0, 500, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 5, 3, 5);
+		gridLayout.addComponent(PriceShortFormValue, 1, 5);
+		
+		Label qpMonthLabel = new Label(StringConstants.QP_Month);
+		qpMonthLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(qpMonthLabel, 2, 5);
+		gridLayout.setComponentAlignment(qpMonthLabel, Alignment.MIDDLE_CENTER);
+		qpMonthValue = new DateField();
+		qpMonthValue.setResolution(Resolution.MONTH);
+		qpMonthValue.addStyleName("erp-form-control");
+		qpMonthValue.setDateFormat("yyyy-MM");
+		gridLayout.addComponent(qpMonthValue, 3, 5);
 
 		// ******************** Line 6 ****************
 		// Price Details
@@ -706,6 +718,7 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
+		qpMonthValue.setValue(resourceItem.getQpMonth());
 
 		if(resourceItem.getBuyback()!=null&&resourceItem.getBuyback().equalsIgnoreCase("true")){
 			buybackValue.setValue(true);
@@ -991,6 +1004,7 @@ public class AddIntentionCommodityWindow extends Window {
 		else
 			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
 
+		resourceItem.setQpMonth(qpMonthValue.getValue());
 		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
 		resourceItem.setLatestShipmentDate(latestShipmentDateValue.getValue());

@@ -152,7 +152,8 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		manufactoryComboBox.setContainerDataSource(manufactoryContainer);
 		manufactoryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		manufactoryComboBox.setItemCaptionPropertyId("companyName");
-		manufactoryComboBox.setNullSelectionItemId("");
+		manufactoryComboBox.setNullSelectionAllowed(true);
+		manufactoryComboBox.setNullSelectionItemId(null);
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
 		description.addStyleName("erp-form-control");
@@ -313,6 +314,8 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 			commodity.setDischargingPort((Port) dischargePortComboBox.getValue());
 
 			presenter.save();
+			
+			this.close();
 
 		});
 

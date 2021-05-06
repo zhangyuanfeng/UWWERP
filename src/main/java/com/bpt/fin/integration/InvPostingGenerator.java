@@ -41,7 +41,7 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 		// starting a log
 		FinPostingLog log = finPostingLogSvc.startNewLog("INVOICE", startDate, endDate);
 		Date da = new Date();
-		SimpleDateFormat sdf = new SimpleDateFormat("YYYYMMddHHmmss");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
 		String subDateFolder = sdf.format(startDate);
 		
 		//process the confirmed

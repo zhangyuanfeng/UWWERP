@@ -297,7 +297,7 @@ public class SearchInsuranceWindow extends Window{
 		grid.addComponent(counteryPartyLabel, 0, 2);
 		counterPartyValue = new ErpComboBox();
 		List<Company> companyList = 
-				companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId());
+				companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId());
 		counterpartValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartValueContainer.addAll(companyList);
 		counterPartyValue.setContainerDataSource(counterpartValueContainer);

@@ -152,7 +152,7 @@ public class AddInsuranceMainWindow extends Window {
 		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyValue = new ErpComboBox();
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyContainer.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
+		companyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
 		companyValue.setValue(companyService.findByCode("AJG"));

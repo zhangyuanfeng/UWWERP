@@ -65,6 +65,10 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	private Letterofcredit lc;
 	private TextField LCIdValueLabel = new TextField();
 	private TextField paymentParty;
+	
+	private ComboBox fxTypeBox;
+	private TextField fxAmount;
+	private TextField fxRate;
 
 	private BeanItemContainer<Contract> contractContainer;
 	@Autowired
@@ -126,7 +130,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 	}
 
 	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 4);
+		GridLayout editGrid = new GridLayout(6, 5);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -258,6 +262,38 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 		paymentParty = new TextField();
 		paymentParty.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentParty, 3, 3);
+		
+		Label fxTypeLabel = new Label(StringConstants.FX_TYPE);
+		fxTypeLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(fxTypeLabel, 0, 4);
+		fxTypeBox = new ComboBox();
+		List<Item> fxTypeList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+		BeanItemContainer<Item> fxTypeContainer = new BeanItemContainer<Item>(Item.class);
+		fxTypeContainer.addAll(currencyList);
+		fxTypeBox.setContainerDataSource(fxTypeContainer);
+		fxTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fxTypeBox.setItemCaptionPropertyId("name");
+		fxTypeBox.setNullSelectionAllowed(true);
+		fxTypeBox.addStyleName("erp-form-control");
+		editGrid.addComponent(fxTypeBox, 1, 4);
+		
+		Label fxAmountLabel = new Label(StringConstants.FX_AMOUNT);
+		fxAmountLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(fxAmountLabel, 2, 4);
+		fxAmount = new TextField();
+		fxAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$",
+				"The Amount is a BigDecimal and has 1-2 decimal places."));
+		fxAmount.addStyleName("erp-form-control");
+		editGrid.addComponent(fxAmount, 3, 4);
+		
+		Label fxRateLabel = new Label(StringConstants.FX_RATE);
+		fxRateLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(fxRateLabel, 4, 4);
+		fxRate = new TextField();
+		fxRate.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Amount is a BigDecimal and has 1-4 decimal places."));
+		fxRate.addStyleName("erp-form-control");
+		editGrid.addComponent(fxRate, 5, 4);
 
 		return editGrid;
 
@@ -411,6 +447,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 				modeBox.validate();
 				contractIdBox.validate();
 				LCIdValueLabel.validate();
+				fxRate.validate();
+				fxAmount.validate();
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
 				paymentRef.setValidationVisible(true);
@@ -423,7 +461,9 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 				modeBox.setValidationVisible(true);
 				contractIdBox.setValidationVisible(true);
 				LCIdValueLabel.setValidationVisible(true);
-
+				fxRate.setValidationVisible(true);
+				fxAmount.setValidationVisible(true);
+				
 				submitBtn.setEnabled(true);
 
 				return;
@@ -455,10 +495,18 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			contractPayment.setFinacePaymentTerm((Item) modeBox.getValue());
 
 			contractPayment.setPaymentParty(paymentParty.getValue());
+			
+			if(fxTypeBox.getValue()!=null)
+				contractPayment.setFxType((Item) fxTypeBox.getValue());
+			if(!fxAmount.getValue().equals(""))
+				contractPayment.setFxAmount(new BigDecimal(fxAmount.getValue()));
+			if(!fxRate.getValue().equals(""))
+				contractPayment.setFxRate(new BigDecimal(fxRate.getValue()));
+			
 			contractPaymentService.save(contractPayment);
 
 			contractPaymentService.autoLinkLCPayment(contractPayment);
-
+		
 			submitAfter();
 		});
 
@@ -503,6 +551,15 @@ public class EditReceivePayMent extends Window implements SelectContractAfter {
 			LCIdValueLabel.setValue(contractPayment.getLc().getLcReference());
 			lc = contractPayment.getLc();
 		}
+		
+		if(contractPayment.getFxType()!=null)
+			fxTypeBox.setValue(contractPayment.getFxType());
+		
+		if(contractPayment.getFxRate()!=null)
+			fxRate.setValue(contractPayment.getFxRate().toString());
+		
+		if(contractPayment.getFxAmount()!=null)
+			fxAmount.setValue(contractPayment.getFxAmount().toString());
 
 	}
 

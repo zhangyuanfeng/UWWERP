@@ -302,6 +302,12 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			lcCreditService.updateLCCredit();
 		});
 		
+		Button auditDataValue = new Button("Update auditData");
+		contentLayout.addComponent(auditDataValue);
+		auditDataValue.addClickListener(e->{
+			contractresourceService.auditData();
+		});
+		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}

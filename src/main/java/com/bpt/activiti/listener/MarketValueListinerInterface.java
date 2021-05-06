@@ -63,7 +63,7 @@ public class MarketValueListinerInterface{
     	ms62Element.setId(ItemConstants.MS_62);
     	PriceIndex FOB_NB_DMTUElement = new PriceIndex();
     	FOB_NB_DMTUElement.setId(ItemConstants.FOB_NB_DMTU);
-    	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.Platts_62, month);
+    	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.Platts_62, month+"-01");
     	List<MarketCalendar> curCalendarList = marketCalendarService.findByMonth(month);
     	MarketElement lastMarketElement = marketElementService.findByElementAndBeforeIndex(ItemConstants.Platts_62, day, 1).get(0);
     	TSISwap tsi = tsiSwapService.findByMonth(month);
@@ -130,6 +130,7 @@ public class MarketValueListinerInterface{
     	}
     	logger.info("Total Date:"+totalDate);
     	logger.info("Total Data:"+totalData);
+    	
 		BigDecimal stepValue = new BigDecimal(0);
 		BigDecimal tsiValue = tsi.getValue();
 		logger.info("Platts Value:"+tsi.getValue().toString());
@@ -144,55 +145,101 @@ public class MarketValueListinerInterface{
     			MarketFutureElement element = new  MarketFutureElement();
     			element.setDate(curCalendar.getDate());
     			element.setElement(platts62Element);
-    			boolean hasData = false;
-    			for(MarketElement curElement:curElementList){
-    				if(sdfDay.format(curCalendar.getDate()).equals(sdfDay.format(curElement.getDate()))){
-    					element.setValue(curElement.getValue());
-    					curElementList.remove(curElement);
-    					hasData = true;
-    					break;
-    				}
-    			}
-    			if(!hasData){
+    			
+    			String date = sdfDay.format(curCalendar.getDate());
+    			
+    			MarketElement elementP62M =  marketElementService.findByDateAndAlement(date, platts62Element);
+    			
+    			if(elementP62M!=null) {
+    				element.setValue(elementP62M.getValue());
+    			}else {
     				element.setValue(lastValue.add(stepValue).setScale(4, BigDecimal.ROUND_HALF_UP));
     				lastValue = element.getValue();
     			}
+    			
     			futureElementList.add(element);
     			
+    					
     			MarketFutureElement elementP65 = new  MarketFutureElement();
     			elementP65.setDate(curCalendar.getDate());
     			elementP65.setElement(platts65Element);
-    			elementP65.setValue(element.getValue().add(Platts65ValueDif));
+    			
+    			MarketElement elementP65M =  marketElementService.findByDateAndAlement(date, platts65Element);
+    			
+    			if(elementP65M!=null) {
+    				elementP65.setValue(elementP65M.getValue());
+    			}else {
+    				elementP65.setValue(element.getValue().add(Platts65ValueDif));
+    			}
+    			
     			futureElementList.add(elementP65);
     			
     			MarketFutureElement elementP58 = new  MarketFutureElement();
     			elementP58.setDate(curCalendar.getDate());
     			elementP58.setElement(platts58Element);
-    			elementP58.setValue(element.getValue().add(Platts58ValueDif));
+    			
+    			MarketElement elementP58M =  marketElementService.findByDateAndAlement(date, platts58Element);
+    			
+    			if(elementP58M!=null) {
+    				elementP58.setValue(elementP58M.getValue());
+    			}else {
+    				elementP58.setValue(element.getValue().add(Platts58ValueDif));
+    			}
+    			
     			futureElementList.add(elementP58);
     			
     			MarketFutureElement elementM62 = new  MarketFutureElement();
     			elementM62.setDate(curCalendar.getDate());
     			elementM62.setElement(mb62Element);
-    			elementM62.setValue(element.getValue().add(MB62ValueDif));
+    			MarketElement elementmb62 =  marketElementService.findByDateAndAlement(date, mb62Element);
+    			
+    			if(elementmb62!=null) {
+    				elementM62.setValue(elementmb62.getValue());
+    			}else {
+    				elementM62.setValue(element.getValue().add(MB62ValueDif));
+    			}
     			futureElementList.add(elementM62);
     			
     			MarketFutureElement elementM65 = new  MarketFutureElement();
     			elementM65.setDate(curCalendar.getDate());
     			elementM65.setElement(mb65Element);
-    			elementM65.setValue(element.getValue().add(MB65ValueDif));
+    			
+    			MarketElement elementmb65 =  marketElementService.findByDateAndAlement(date, mb65Element);
+    			
+    			if(elementmb65!=null) {
+    				elementM65.setValue(elementmb65.getValue());
+    			}else {
+    				elementM65.setValue(element.getValue().add(MB65ValueDif));
+    			}
+    			
     			futureElementList.add(elementM65);
     			
     			MarketFutureElement elementM58 = new  MarketFutureElement();
     			elementM58.setDate(curCalendar.getDate());
-    			elementM58.setElement(mb58Element);
-    			elementM58.setValue(element.getValue().add(MB58ValueDif));
+    			elementM58.setElement(mb58Element);    			
+    			
+    			MarketElement elementmb58 =  marketElementService.findByDateAndAlement(date, mb58Element);
+    			
+    			if(elementmb58!=null) {
+    				elementM58.setValue(elementmb58.getValue());
+    			}else {
+    				elementM58.setValue(element.getValue().add(MB58ValueDif));
+    			}
+    			
     			futureElementList.add(elementM58);
     			
     			MarketFutureElement elementMS62 = new  MarketFutureElement();
     			elementMS62.setDate(curCalendar.getDate());
     			elementMS62.setElement(ms62Element);
-    			elementMS62.setValue(element.getValue().add(MS62ValueDif));
+
+    			MarketElement elementms62 =  marketElementService.findByDateAndAlement(date, ms62Element);
+    			
+    			if(elementms62!=null) {
+    				elementMS62.setValue(elementms62.getValue());
+    			}else {
+    				elementMS62.setValue(element.getValue().add(MS62ValueDif));
+    			}
+    			
     			futureElementList.add(elementMS62);
     			
     			BigDecimal FOB_NB_DMTU = element.getValue().subtract(value.divide(new BigDecimal(0.9197),4)).divide(new BigDecimal(62),4);

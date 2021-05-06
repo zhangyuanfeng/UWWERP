@@ -1277,10 +1277,12 @@ public class LCCard extends CustomComponent {
 								.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
 						if (events.size() != 0) {
 							ContractShipmentEvent event = events.get(0);
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(event.getEventTime());
-							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-							txt = sdf.format(lastTime.getTime());
+							if(event.getEventTime()!=null) {
+								Calendar lastTime = Calendar.getInstance();
+								lastTime.setTime(event.getEventTime());
+								lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
+								txt = sdf.format(lastTime.getTime());
+							}
 						}
 					}
 				} else {
