@@ -392,12 +392,12 @@ public class LoiDetailCard extends CustomComponent {
 
 		this.loiDetail = loiDetail;
 
-		issuerValue.select(loiDetail.getIssuer());
+		issuerValue.setValue(loiDetail.getIssuer());
 
 		if (loiDetail.getDeliver() != null) {
-			deliverValue.select(loiDetail.getDeliver());
+			deliverValue.setValue(loiDetail.getDeliver());
 		} else {
-			deliverValue.select(applicationConfiguration.getDefaultIntLE());
+			deliverValue.setValue(applicationConfiguration.getDefaultIntLE());
 		}
 
 		if (loiDetail.getLoiStatus() != null
