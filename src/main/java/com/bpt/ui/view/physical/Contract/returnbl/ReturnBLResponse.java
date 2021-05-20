@@ -11,6 +11,8 @@ public class ReturnBLResponse {
 	
 	private String resourceRef;
 	
+	private String operator;
+	
 	private String profitTeam;
 	
 	private String profitCenter;
@@ -69,6 +71,16 @@ public class ReturnBLResponse {
 
 	public void setResourceRef(String resourceRef) {
 		this.resourceRef = resourceRef;
+	}
+
+	
+	
+	public String getOperator() {
+		return operator;
+	}
+
+	public void setOperator(String operator) {
+		this.operator = operator;
 	}
 
 	public String getOblStatus() {

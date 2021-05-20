@@ -15,6 +15,14 @@ public class ConfirmBLTransferResponse {
 	private String dhl;
 	
 	private Date uploadTime;
+	
+	private Date sendTime;
+	
+	private String sendTo;
+	
+	private String submitBy;
+	
+	private Integer blId;
 
 	public String getResourceRef() {
 		return resourceRef;
@@ -62,6 +70,38 @@ public class ConfirmBLTransferResponse {
 
 	public void setDhl(String dhl) {
 		this.dhl = dhl;
+	}
+
+	public Date getSendTime() {
+		return sendTime;
+	}
+
+	public void setSendTime(Date sendTime) {
+		this.sendTime = sendTime;
+	}
+
+	public String getSendTo() {
+		return sendTo;
+	}
+
+	public void setSendTo(String sendTo) {
+		this.sendTo = sendTo;
+	}
+
+	public String getSubmitBy() {
+		return submitBy;
+	}
+
+	public void setSubmitBy(String submitBy) {
+		this.submitBy = submitBy;
+	}
+
+	public Integer getBlId() {
+		return blId;
+	}
+
+	public void setBlId(Integer blId) {
+		this.blId = blId;
 	}
 	
 	
