@@ -268,11 +268,11 @@ public class ContractInvoiceService {
 
 		DecimalFormat df = new DecimalFormat("00");
 		int number = 0;
-		if (contractTmp.getRoleId() != null && contractTmp.getRoleId().getId() != null) {
-			number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
-		}
-
-		if ((resource == null || resource.getId() == null) && (contract == null || contract.getId() == null)) {
+		
+		if (contractTmp.getRoleId() != null && contractTmp.getRoleId().getId() != null && resource != null) {
+			number = countByInvoiceRef(prefix + resourceRef + "-", contractInvoice);
+		}else if ((resource == null || resource.getId() == null) && (contract == null || contract.getId() == null)) {
+			
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 
 			number += 1;
@@ -283,6 +283,20 @@ public class ContractInvoiceService {
 		number += 1;
 
 		return prefix + resourceRef + "-" + invoiceType + df.format(number);
+	}
+	
+	public Integer countByInvoiceRef(String invoiceRef,ContractInvoice contractInvoice) {
+		String sql = "select count(distinct ci.id) " + "from contract_invoice ci where ci.invoice_ref like '"+invoiceRef+"%'";
+		
+		// 添加搜索条件
+		if (contractInvoice != null) {
+
+			if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null)
+				sql += " and ci.invoice_type_id=" + contractInvoice.getInvoiceType().getId() + " ";
+		}
+		
+		logger.debug("SQL:" + sql);
+		return jdbcTemplate.queryForObject(sql, Integer.class);
 	}
 
 	public Integer countByContractresourceAndInvoiceType(Contractresource resource, Contract contract,
@@ -453,7 +467,7 @@ public class ContractInvoiceService {
 	
 	
 	public List<Map<String, Object>> findNeedCompleteInvoice(){
-		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id = 11 "
+		String sql = "SELECT id,invoice_ref,create_by FROM contract_invoice WHERE payment_mode_id in (11,354)  "
 				+" AND invoice_status_id = 63 AND TO_DAYS(update_time) + 6 < TO_DAYS(NOW()) "
 				+" AND id NOT IN (	SELECT notice_data_id	FROM notice	WHERE	notice_type_id = 1 AND STATUS = 1)";
 		

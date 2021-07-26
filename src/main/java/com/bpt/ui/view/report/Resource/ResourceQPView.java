@@ -196,6 +196,9 @@ public class ResourceQPView extends CustomComponent implements BaseView {
 		tabsMap.put("qp_end_time", Date.class.getName());
 		tabsMap.put("qpMonth", String.class.getName());
 		tabsMap.put("est", String.class.getName());
+		tabsMap.put("sellcp", String.class.getName());
+		tabsMap.put("sellPrice", String.class.getName());
+		tabsMap.put("sellAmt", BigDecimal.class.getName());
 
 		headerEndatas.put("profit_center", "团队");
 		headerEndatas.put("resource_ref", "资源号");
@@ -213,7 +216,9 @@ public class ResourceQPView extends CustomComponent implements BaseView {
 		headerEndatas.put("qp_end_time", "QP End");
 		headerEndatas.put("qpMonth", "QP月");
 		headerEndatas.put("est", "预估");
-
+		headerEndatas.put("sellcp", "下家");
+		headerEndatas.put("sellPrice", "销售价格");
+		headerEndatas.put("sellAmt", "销售数量");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

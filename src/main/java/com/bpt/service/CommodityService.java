@@ -42,7 +42,7 @@ public class CommodityService {
 	public List<String> findAllCommodityGroup(){
 		return commodityRepository.findAllCommodityGroup();
 	}
-
+	
 	public Commodity findByName(String name) {
 		if (StringUtils.isEmpty(name)) {
 			return null;

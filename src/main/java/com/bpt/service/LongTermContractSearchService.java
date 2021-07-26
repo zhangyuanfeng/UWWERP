@@ -31,7 +31,7 @@ public class LongTermContractSearchService {
 				+ "t.userid traderUser, o.userid operatorUser, b.company_code brokerCompany, "
 				+ "ltc.contract_create_date contractCreateDate,  ltc.contract_date contractDate, "
 				+ "ltc.contract_expired_date contractExpiredDate, ltc.quantity quantity, q.name quantityUnit, "
-				+ "r.company_code regardAsCompany, ltc.counterparty_ref counterpartyRef, ltc. additional_remarks additionalRemarks "
+				+ "r.company_code regardAsCompany, ltc.counterparty_ref counterpartyRef, ltc. additional_remarks additionalRemarks, role.name role "
 				+ "FROM long_term_contract ltc " 
 				+ "LEFT JOIN company_team ib ON ltc.int_bu = ib.id "
 				+ "LEFT JOIN company cp ON ltc.counterparty = cp.id " 
@@ -40,6 +40,7 @@ public class LongTermContractSearchService {
 				+ "LEFT JOIN user o ON ltc.operator_id = o.id " 
 				+ "LEFT JOIN company b ON ltc.broker_id = b.id "
 				+ "LEFT JOIN item q ON ltc.quantity_unit = q.id "
+				+ "LEFT JOIN item role ON ltc.role_id = role.id "
 				+ "LEFT JOIN company r ON ltc.regard_as_id = r.id "
 				+ "LEFT JOIN company s ON ltc.counterparty = s.id "				
 				+ "WHERE 1 = 1 ";

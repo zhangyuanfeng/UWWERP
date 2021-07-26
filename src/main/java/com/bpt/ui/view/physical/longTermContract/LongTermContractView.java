@@ -146,7 +146,7 @@ public class LongTermContractView extends ExtendedBaseView {
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("ltContractRef", StringConstants.LongTermContract_ref);
-
+		table.setColumnHeader("role", StringConstants.Contract_Role);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("counterparty", StringConstants.LongTermContract_Counterparty);
 		table.setColumnHeader("brokerCompany", StringConstants.LongTermContract_broker);
@@ -181,7 +181,7 @@ public class LongTermContractView extends ExtendedBaseView {
 			}
 		});
 
-		table.setVisibleColumns("ltContractRef", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
+		table.setVisibleColumns("ltContractRef","role", "statusName", "counterparty", "brokerCompany", "regardAsCompany",
 				"counterpartyRef", "traderUser", "intBu", "quantity", "quantityUnit", "contractDate",
 				"contractExpiredDate", "operatorUser", "contractCreateDate", "additionalRemarks");
 

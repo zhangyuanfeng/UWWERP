@@ -93,6 +93,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 	private ErpComboBox regardAsBox;
 	private TextField counterpartyRefTxt;
 	private TextArea additionalRemarksTxt;
+	private ComboBox roleBox;
 
 	private Button submitBtn;
 	private ConfirmButton cancelBtn = new ConfirmButton();
@@ -456,6 +457,22 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				submitBtn.setEnabled(false);
 			}
 		});
+		
+		Label roleLabel = new Label(StringConstants.Contract_Role);
+		roleLabel.addStyleName("erp-control-label");
+		roleBox = new ComboBox();
+		roleBox.addStyleName("erp-form-control");
+		roleBox.setRequired(true);
+		roleBox.setRequiredError("Contract Role can not be null.");
+		ItemGroup roleValueGroup = new ItemGroup();
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
+		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
+		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
+		roleValueContainer.addAll(roleValueList);
+		roleBox.setContainerDataSource(roleValueContainer);
+		roleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleBox.setItemCaptionPropertyId("name");
+		roleBox.setNullSelectionAllowed(false);
 
 		Label additionalRemarksLabel = new Label("Additional Remarks");
 		additionalRemarksLabel.addStyleName("erp-form-label");
@@ -506,7 +523,9 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 		infoGrid.addComponent(quantityTxt, 1, 4);
 		infoGrid.addComponent(quantityUnitLabel, 2, 4);
 		infoGrid.addComponent(quantityUnitBox, 3, 4);
-
+		infoGrid.addComponent(roleLabel, 4, 4);
+		infoGrid.addComponent(roleBox, 5, 4);
+		
 		infoGrid.addComponent(additionalRemarksLabel, 0, 5);
 		infoGrid.addComponent(additionalRemarksTxt, 1, 5, 5, 5);
 
@@ -600,6 +619,9 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 
 			if (regardAsBox.getValue() != null)
 				longTermContract.setRegardAs((Company) regardAsBox.getValue());
+			
+			if(longTermContract.getRole()!=null)
+				roleBox.setValue(longTermContract.getRole());
 
 			longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
 

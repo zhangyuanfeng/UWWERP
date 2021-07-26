@@ -30,6 +30,8 @@ import com.bpt.service.DerivativeBalanceService;
 import com.bpt.service.DerivativeMatrixVarService;
 import com.bpt.service.DerivativeStockBalanceService;
 import com.bpt.service.FinAuditFileService;
+import com.bpt.service.IMOSFinaceDataService;
+import com.bpt.service.IowfService;
 import com.bpt.service.LcCreditService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
@@ -103,7 +105,11 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private MarketElementService marketElementService;
 	@Autowired
 	private LcCreditService lcCreditService;
-
+	@Autowired
+	private IowfService iowfService;
+	@Autowired
+	private IMOSFinaceDataService iMOSFinaceDataService;
+	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
 	@PostConstruct
@@ -306,6 +312,24 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(auditDataValue);
 		auditDataValue.addClickListener(e->{
 			contractresourceService.auditData();
+		});
+		
+		Button iowfEmailValue = new Button("IOWF Email");
+		contentLayout.addComponent(iowfEmailValue);
+		iowfEmailValue.addClickListener(e->{
+			iowfService.sendIOWFEmail();
+		});
+		
+		Button imsoData = new Button("IMOS Data");
+		contentLayout.addComponent(imsoData);
+		imsoData.addClickListener(e->{
+			iMOSFinaceDataService.exportIMOSData(new Date(),new Date());
+		});
+		
+		Button noticeData = new Button("Inovice Notice");
+		contentLayout.addComponent(noticeData);
+		noticeData.addClickListener(e->{
+			ScheduleServoce.invoiceNotice();
 		});
 		
 		setSizeFull();

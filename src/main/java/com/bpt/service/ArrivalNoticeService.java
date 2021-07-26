@@ -13,6 +13,7 @@ import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -54,6 +55,10 @@ public class ArrivalNoticeService {
 		return arrivalNoticeRepository.findById(id);
 
 	}
+	
+	public List<ArrivalNotice> findByPayment(ContractPayment payment){
+		return arrivalNoticeRepository.findByPayment(payment);
+	}
 
 	public List<ArrivalNotice> findAll() {
 		return (List<ArrivalNotice>) arrivalNoticeRepository.findAll();
@@ -72,7 +77,7 @@ public class ArrivalNoticeService {
 	public List<NoticeArrivalResponse> findAllResponse(NoticeArrivalRequest request) {
 		List<Item> itemList = new Vector<>();
 		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
-		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
+//		itemList.add(ItemEnum.getInstance().PAYMENT_STATUS_CANCEL.getItem());
 
 		List<ArrivalNotice> list = new ArrayList<>();
 
@@ -96,10 +101,7 @@ public class ArrivalNoticeService {
 		for (ArrivalNotice item : list) {
 			NoticeArrivalResponse response = new NoticeArrivalResponse();
 
-			if (item.getPayment() != null && (item.getPayment().getPaymentStatus()
-					.getId() == ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId()
-					|| item.getPayment().getPaymentStatus().getId() == ItemEnum.getInstance().PAYMENT_STATUS_CANCEL
-							.getItem().getId())) {
+			if (item.getPayment() != null && item.getPayment().getPaymentStatus().getId() == ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem().getId()) {
 				continue;
 			}
 

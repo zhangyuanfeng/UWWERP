@@ -47,6 +47,7 @@ import com.vaadin.v7.data.Validator.InvalidValueException;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.validator.RegexpValidator;
 import com.vaadin.v7.data.validator.StringLengthValidator;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -131,6 +132,7 @@ public class LongTermContractApproveView extends CustomComponent {
 	private Label regardAsLabel;
 	private Label counterpartyRefLabel;
 	private Label additionalRemarksLabel;
+	private Label roleLabel;
 
 	private VerticalLayout fileLayout;
 	private HorizontalLayout commodityLayout;
@@ -644,6 +646,12 @@ public class LongTermContractApproveView extends CustomComponent {
 		quantityUnit.addStyleName("erp-control-label");
 		quantityUnitLabel = new Label();
 		quantityUnitLabel.addStyleName("erp-form-control");
+		
+		Label role = new Label(StringConstants.Contract_Role);
+		role.addStyleName("erp-control-label");
+		roleLabel = new Label();
+		roleLabel.addStyleName("erp-form-control");
+		roleLabel.setContentMode(ContentMode.HTML);
 
 		Label additionalRemarks = new Label("Additional Remarks");
 		additionalRemarks.addStyleName("erp-control-label");
@@ -679,8 +687,10 @@ public class LongTermContractApproveView extends CustomComponent {
 		infoGrid.addComponent(quantity, 0, 4);
 		infoGrid.addComponent(quantityLabel, 1, 4);
 		infoGrid.addComponent(quantityUnit, 2, 4);
-		infoGrid.addComponent(quantityUnitLabel, 3, 4, 5, 4);
-
+		infoGrid.addComponent(quantityUnitLabel, 3, 4);
+		infoGrid.addComponent(role, 4, 4);
+		infoGrid.addComponent(roleLabel, 5, 4);
+		
 		infoGrid.addComponent(additionalRemarks, 0, 5);
 		infoGrid.addComponent(additionalRemarksLabel, 1, 5, 5, 5);
 
@@ -729,6 +739,8 @@ public class LongTermContractApproveView extends CustomComponent {
 			quantityUnitLabel.setValue(longTermContract.getQuantityUnit().getName());
 		if (longTermContract.getRegardAs() != null)
 			regardAsLabel.setValue(longTermContract.getRegardAs().getCompanyCode());
+		if(longTermContract.getRole()!=null)
+			roleLabel.setValue(longTermContract.getRole().getName());
 		counterpartyRefLabel.setValue(StringUtils.ObjectToString(longTermContract.getCounterpartyRef()));
 		additionalRemarksLabel.setValue(StringUtils.ObjectToString(longTermContract.getAdditionalRemarks()));
 	}

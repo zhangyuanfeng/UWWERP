@@ -27,7 +27,7 @@ public class PreInsuranceSearchService {
 
 		String sql = "select p.id preInsuranceId, cr.resource_ref resourceRef, s.name vesselName, "
 				+ "c.name insuranceCover, p.insured_amount insuredAmount, p.pre_insuranced preInsuranced, "
-		         +  " ie.name AS traderTerms, "
+		         +  " ie.name AS incoterms, "
 		         +  " sell.sellterm AS sellTerms, "
 				+ " p.create_date createDate "
 				+ "from pre_insurance p "

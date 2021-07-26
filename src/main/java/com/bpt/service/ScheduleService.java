@@ -320,7 +320,7 @@ public class ScheduleService {
 	private NoticeService noticeService;
 
 	// 发票通知
-	@Scheduled(cron = "0 0 0 * * ?")
+	@Scheduled(cron = "0 0 1 * * ?")
 	public void invoiceNotice() {
 		List<Notice> notices = new ArrayList<>();
 		Date date = new Date();

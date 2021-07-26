@@ -18,6 +18,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -253,18 +254,17 @@ public class ContractCostService {
 	private void loadContractCostList(List<ContractCost> ccList) {
 		rsList.clear();
 		for (ContractCost contractCost : ccList) {
-			List<ContractInvoice> cidList = contractInvoiceDetailRepository
-					.findContractInvoiceByContractCost(contractCost);
+			List<ContractInvoiceDetail> cidList = contractInvoiceDetailRepository.findByContractCost(contractCost);
 			if (cidList == null || cidList.size() == 0) {
 				rsList.add(contractCost);
 			} else {
-				boolean flag = true;
-				for (ContractInvoice contractInvoice : cidList) {
-					if (contractInvoice.getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL) {
-						flag = false;
-					}
+				BigDecimal totalUsed = new BigDecimal(0);
+				for (ContractInvoiceDetail contractInvoiceDetail : cidList) {
+					if (contractInvoiceDetail.getContractInvoice().getInvoiceStatusId().getId() != ItemConstants.ITEM_INVOICE_CANCEL) {
+						totalUsed = totalUsed.add(contractInvoiceDetail.getAmount());
+					}	
 				}
-				if (flag) {
+				if (totalUsed.compareTo(contractCost.getAmount()) < 0) {
 					rsList.add(contractCost);
 				}
 			}

@@ -55,7 +55,7 @@ public interface FinGenerator extends JavaDelegate {
 		for(Object data:datas){
 		
 			Element baseElement = doc.createElement(baseElementName);
-			
+							
 			Field[] fields = constClass.getClass().getDeclaredFields();
 			for(Field field:fields){
 				String fieldName = field.getName();
@@ -76,6 +76,26 @@ public interface FinGenerator extends JavaDelegate {
 				}
 				baseElement.appendChild(element);
 			}
+			
+			if(isGenPayRec){
+				PayRecPostingEntry d = (PayRecPostingEntry)data;
+				
+				if(!d.getCcy().equalsIgnoreCase("USD")) {
+	
+					Element elOA = ((Element)baseElement.getElementsByTagName("OriginalAMT").item(0));
+					Text oldOANode = (Text)elOA.getFirstChild();
+					oldOANode.setNodeValue(d.getLocalAMT().toString());
+					
+					Element elCcy = ((Element)baseElement.getElementsByTagName("Currency").item(0));
+					Text oldCcyNode = (Text)elCcy.getFirstChild();
+					oldCcyNode.setNodeValue("USD");
+					
+					Element elxRate = ((Element)baseElement.getElementsByTagName("ExchangeRate").item(0));
+					Text oldxRateNode = (Text)elxRate.getFirstChild();
+					oldxRateNode.setNodeValue("1.0");
+				}
+			}
+			
 			parent.appendChild(baseElement);
 			
 			
@@ -113,6 +133,7 @@ public interface FinGenerator extends JavaDelegate {
 					
 					totalOAmt = totalOAmt.add(oAmt);					
 					totalLAmt = totalLAmt.add(lAmt);
+					
 				}
 				
 				String oppositeDC = "";
@@ -137,6 +158,14 @@ public interface FinGenerator extends JavaDelegate {
 				if(oldLANode!=null)
 					oldLANode.setNodeValue(totalLAmt==null||totalLAmt.abs()==null?"":totalLAmt.abs().toString());
 				
+				Element elCcy = ((Element)baseElement2.getElementsByTagName("Currency").item(0));
+				Text oldCcyNode = (Text)elCcy.getFirstChild();
+				oldCcyNode.setNodeValue(da.getCcy());
+				
+				Element elxRate = ((Element)baseElement2.getElementsByTagName("ExchangeRate").item(0));
+				Text oldxRateNode = (Text)elxRate.getFirstChild();
+				oldxRateNode.setNodeValue(da.getXRate().toString());
+				
 				parent.appendChild(baseElement2);
 			}else {
 					
@@ -147,6 +176,14 @@ public interface FinGenerator extends JavaDelegate {
 				Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
 				Text oldLANode = (Text)elLA.getFirstChild();
 				oldLANode.setNodeValue(da.getTrAmount().toString());
+				
+				Element elCcy = ((Element)baseElement2.getElementsByTagName("Currency").item(0));
+				Text oldCcyNode = (Text)elCcy.getFirstChild();
+				oldCcyNode.setNodeValue(da.getCcy());
+				
+				Element elxRate = ((Element)baseElement2.getElementsByTagName("ExchangeRate").item(0));
+				Text oldxRateNode = (Text)elxRate.getFirstChild();
+				oldxRateNode.setNodeValue(da.getXRate().toString());
 				
 				parent.appendChild(baseElement2);
 				
@@ -165,6 +202,14 @@ public interface FinGenerator extends JavaDelegate {
 				Element elAc2 = ((Element)baseElement3.getElementsByTagName("Account").item(0));
 				Text oldAcNode2 = (Text)elAc2.getFirstChild();
 				oldAcNode2.setNodeValue(da.getTtAccount());
+				
+				Element elCcy2 = ((Element)baseElement3.getElementsByTagName("Currency").item(0));
+				Text oldCcyNode2 = (Text)elCcy2.getFirstChild();
+				oldCcyNode2.setNodeValue(da.getCcy());
+				
+				Element elxRate2 = ((Element)baseElement2.getElementsByTagName("ExchangeRate").item(0));
+				Text oldxRateNode2 = (Text)elxRate2.getFirstChild();
+				oldxRateNode2.setNodeValue(da.getXRate().toString());
 				
 				parent.appendChild(baseElement3);
 				

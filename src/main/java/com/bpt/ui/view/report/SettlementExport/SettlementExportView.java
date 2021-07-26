@@ -161,6 +161,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("qp_start_time", Date.class.getName());
 		tabsMap.put("qp_end_time", Date.class.getName());
 		tabsMap.put("nor_date", Date.class.getName());
+		tabsMap.put("Inovice", String.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Crt_Type", "Crt Type");
@@ -189,6 +190,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("qp_start_time", "QP Start Date");
 		headerEndatas.put("qp_end_time", "QP End Date");
 		headerEndatas.put("nor_date", "Nor Date");
+		headerEndatas.put("Inovice", "Inovice");
 	}
 
 	/**
@@ -261,7 +263,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 
 		SettlementExportFilterGenerator settlementExportFilterGenerator = new SettlementExportFilterGenerator();
-		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.","Commodity_CN", "Commodity","Profit_Center");
+		settlementExportFilterGenerator.setSelectFilterColumns("Crt_No.","Commodity_CN", "Commodity","Profit_Center","regardAs","Invoice_Party");
 		filterTable.setFilterGenerator(settlementExportFilterGenerator);
 		filterTable.setFilterBarVisible(true);
 

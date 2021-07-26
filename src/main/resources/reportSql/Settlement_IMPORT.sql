@@ -80,7 +80,11 @@ CASE WHEN lc_amount.lc_up_amount is not null THEN
 	) - lc_amount.lc_up_amount,2),0)
 ELSE NULL END AS 'LC_OutSide_Amount',
  crf.qp_start_time,
- crf.qp_end_time,nor.nor_date
+ crf.qp_end_time,nor.nor_date,
+CASE WHEN final.Invoice_Party is not null THEN 'Final' ELSE
+CASE WHEN adj.Invoice_Party is not null THEN 'Price Adj' ELSE
+CASE WHEN pro.Invoice_Party is not null THEN 'Prov' ELSE
+'' END END END AS 'Inovice'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id

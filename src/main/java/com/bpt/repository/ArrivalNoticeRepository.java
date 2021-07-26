@@ -7,6 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 
@@ -21,6 +22,8 @@ public interface ArrivalNoticeRepository extends CrudRepository<ArrivalNotice, I
 	public List<ArrivalNotice> findAllByOrderByPaymentDueDateDesc();
 	
 	public List<ArrivalNotice> findByLcid(Integer lc);
+	
+	public List<ArrivalNotice> findByPayment(ContractPayment payment);
 	
 	@Query("select t from ArrivalNotice t where t.payment IS NULL Order By paymentDueDate Desc")
 	public List<ArrivalNotice> findByPaymentIsNullOrderByPaymentDueDateDesc();
