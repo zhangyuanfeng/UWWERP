@@ -61,6 +61,7 @@ LEFT JOIN (
 	LEFT JOIN company c ON c.id = contract.invoice_counterparty_id
 	LEFT JOIN item  ON contract_type_id = item.id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
+WHERE contract.status_id IN (3,4,5,6,14,15,17,18,25) AND contract.profit_center_id != 41
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
 	SELECT
@@ -567,7 +568,6 @@ LEFT JOIN (
 LEFT JOIN (
 	SELECT
 		issue_date,
-		SUM(weight) AS issue_weight,
 		bl_resource_mapping.resource_id
 	FROM
 		ladingbill
@@ -577,40 +577,6 @@ LEFT JOIN (
 	ORDER BY
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id /*H2O*/
-LEFT JOIN (
-	SELECT
-		t.contractresource_id,
-		t.`value` AS 'h2o'
-	FROM
-		(
-			SELECT
-				rc.contractresource_id,
-				rc.`value`
-			FROM
-				resource_component rc
-			WHERE
-				rc.component_id = 9 AND (rc.component_value_stage like '%|Load|%')
-		) t
-	GROUP BY
-		t.contractresource_id
-) h2o ON h2o.contractresource_id = contractresource.id
-LEFT JOIN (
-	SELECT
-		t.contractresource_id,
-		t.`value` AS 'h2o'
-	FROM
-		(
-			SELECT
-				rc.contractresource_id,
-				rc.`value`
-			FROM
-				resource_component rc
-			WHERE
-				rc.component_id = 9 AND (rc.component_value_stage like 'Contract Value')
-		) t
-	GROUP BY
-		t.contractresource_id
-) h2oL ON h2oL.contractresource_id = contractresource.id
 left join (
 	SELECT
 		AF.contractresource_id,
@@ -619,9 +585,7 @@ left join (
 	FROM
 		(
 			SELECT	contract_invoice.id,
-				contract_cost.contractresource_id,
-				
-				
+				contract_cost.contractresource_id,	
 			contract_cost.contract_id
 			FROM contract_invoice
 			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
@@ -652,9 +616,7 @@ left join (
 	FROM
 		(
 			SELECT	contract_invoice.id,
-				contract_cost.contractresource_id,
-				
-				
+				contract_cost.contractresource_id,		
 			contract_cost.contract_id
 			FROM contract_invoice
 			LEFT JOIN contract_invoice_detail ON contract_invoice_detail.invoice_id = contract_invoice.id		
@@ -678,6 +640,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-contractall.status_id IN (3,4,5,6,7,14,15,17,18,25) AND contractall.profit_center_id != 41
+contractall.status_id IN (3,4,5,6,14,15,17,18,25) AND contractall.profit_center_id != 41
 ORDER BY
 	contractall.contract_id DESC

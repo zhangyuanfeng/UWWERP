@@ -53,7 +53,8 @@ LEFT JOIN (
 		company_team.team_name,
 		item.name AS 'Contract_Type',
 		contract.invoice_counterparty_id,
-		contract.ship_counterparty_id
+		contract.ship_counterparty_id,
+		contract.counterparty_id
 	FROM
 		contract
 	LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
@@ -373,7 +374,7 @@ LEFT JOIN (
 		fd2.contractresource_id,fd2.counterparty
 	ORDER BY
 		fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty = contractall.coutnerparty OR fd.counterparty_id = contractall.ship_counterparty_id OR fd.counterparty_id = contractall.invoice_counterparty_id  ))/*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty_id = contractall.counterparty_id OR fd.counterparty_id = contractall.ship_counterparty_id OR fd.counterparty_id = contractall.invoice_counterparty_id  ))/*LAYTIME*/
 LEFT JOIN (
 	SELECT
 		laytime2.contractresource_id,
@@ -464,7 +465,7 @@ LEFT JOIN (
 		laytime2.contractresource_id,laytime2.counterparty
 	ORDER BY
 		laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty = contractall.coutnerparty OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty_id = contractall.counterparty_id OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
 /*OTHER*/
 LEFT JOIN (
 	SELECT
@@ -562,7 +563,7 @@ LEFT JOIN (
 		other2.contractresource_id,other2.counterparty
 	ORDER BY
 		other2.contractresource_id
-) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty_id = contractall.coutnerparty_id OR other.counterparty_id = contractall.ship_counterparty_id OR other.counterparty_id = contractall.invoice_counterparty_id)
+) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty_id = contractall.counterparty_id OR other.counterparty_id = contractall.ship_counterparty_id OR other.counterparty_id = contractall.invoice_counterparty_id)
 LEFT JOIN (
 	SELECT
 		issue_date,

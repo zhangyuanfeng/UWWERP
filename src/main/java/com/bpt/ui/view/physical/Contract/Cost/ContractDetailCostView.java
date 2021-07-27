@@ -1143,6 +1143,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				contractInvoiceDetail.setContractInvoice(invoice);
 				contractInvoiceDetail.setContractCost(cost);
 				contractInvoiceDetail.setCurrency(cost.getCurrency());
+				contractInvoiceDetail.setAmount(cost.getAmount());
 				newInvoiceDetailList.add(contractInvoiceDetail);
 				
 				contractInvoiceDetailService.save(contractInvoiceDetail);
