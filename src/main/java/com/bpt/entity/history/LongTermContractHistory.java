@@ -5,12 +5,16 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.Item;
 import com.bpt.entity.LongTermContract;
 
 @Entity
@@ -78,6 +82,9 @@ public class LongTermContractHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	@Column(name = "role_id")
+	private Integer role_id;
 
 	public Integer getId() {
 		return id;
@@ -246,6 +253,16 @@ public class LongTermContractHistory implements BaseEntityHistory {
 	public void setOperationType(Integer operationType) {
 		this.operationType = operationType;
 	}
+	
+	
+
+	public Integer getRole_id() {
+		return role_id;
+	}
+
+	public void setRole_id(Integer role_id) {
+		this.role_id = role_id;
+	}
 
 	@Override
 	public void paste(Object obj) {
@@ -274,6 +291,8 @@ public class LongTermContractHistory implements BaseEntityHistory {
 		this.counterpartyRef = longTermContract.getCounterpartyRef();
 		this.additionalRemarks = longTermContract.getAdditionalRemarks();
 		this.longTermContractId = longTermContract.getId();
+		if(longTermContract.getRole()!=null)
+			this.role_id = longTermContract.getRole().getId();
 	}
 
 }

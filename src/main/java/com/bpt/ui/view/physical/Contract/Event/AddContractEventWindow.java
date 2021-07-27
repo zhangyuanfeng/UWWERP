@@ -346,7 +346,8 @@ public class AddContractEventWindow extends Window {
 		ftzportComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ftzportComboBox.setItemCaptionPropertyId("name");
 		ftzportComboBox.setNullSelectionAllowed(false);
-
+		ftzportComboBox.setRequired(true);
+		
 		ftzportLayout.addComponent(ftzportComboBox);
 
 		return leftlayout;
@@ -1105,6 +1106,29 @@ public class AddContractEventWindow extends Window {
 							contractShipmentEventService.save(oblReturnEvent, buildNewCollection(contractEventFileList,
 									counterpartyResource.getContract().getId()));
 
+						} else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem())) {
+							Contractresource counterpartyResource = contractresource.getCounterpartyResource();
+							ContractShipmentEvent ftzoblReturnEvent = new ContractShipmentEvent();
+							ftzoblReturnEvent.setContract(counterpartyResource.getContract());
+							ftzoblReturnEvent.setContractresource(counterpartyResource);
+							ftzoblReturnEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem());
+							ftzoblReturnEvent.setEventTime(eventDateValue.getValue());
+							ftzoblReturnEvent.setCreateBy(getCurrentUser());
+
+							if (ftzportComboBox.getValue() != null) {
+								ftzoblReturnEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+							}else {
+								NotificationUtil.error(contractresource.getResourceRef()
+										+ " unload port can not be empty.");
+								submit.setEnabled(true);
+								return;
+							}
+
+							ftzoblReturnEvent
+									.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem().getName());
+
+							contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
+									counterpartyResource.getContract().getId()));
 						}
 
 					} else {
@@ -1179,6 +1203,14 @@ public class AddContractEventWindow extends Window {
 							submit.setEnabled(true);
 							return;
 						}
+					}
+				}else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem())) {
+					if (ftzportComboBox.getValue() == null) {
+						NotificationUtil.error("Unload port can not be empty.");
+						submit.setEnabled(true);
+						return;
+					}else {
+						contractShipmentEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
 					}
 				}
 				contractShipmentEvent.setDhl(dhlField.getValue());
@@ -1388,6 +1420,10 @@ public class AddContractEventWindow extends Window {
 				Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
 				eventTypeContainer.removeItem(it);
 			}
+		}
+		
+		if(contractShipmentEvent.getUnloadingPort()!=null) {
+			ftzportComboBox.setValue(contractShipmentEvent.getUnloadingPort());
 		}
 
 		// 内部转让事件不支持修改

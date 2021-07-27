@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.ArrivalNotice;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -41,6 +42,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ActivityControlService;
+import com.bpt.service.ArrivalNoticeService;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -136,6 +138,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ContractEventFileService contractEventFileService;
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	
+	private ArrivalNoticeService arrivalNoticeService;
 
 	private ContractService contractService;
 
@@ -206,7 +210,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		taskService = context.getBean(TaskService.class);
 
 		contractService = context.getBean(ContractService.class);
-
+		
+		arrivalNoticeService = context.getBean(ArrivalNoticeService.class);
+		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
@@ -1422,6 +1428,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		payRoleBox.setValue(contractPayment.getPayRole());
 		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
+		
+		if(checkArriveNoticeCase()) {
+			estimatePaymentDateValue.setEnabled(false);
+		}else {
+			estimatePaymentDateValue.setEnabled(true);
+		}
+		
 		new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
@@ -1616,15 +1629,28 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		
 		calculateAmount();
 		
-		estimatePaymentDateValue.setValue(paymentDueDate);
+		if(!checkArriveNoticeCase()) {
+			estimatePaymentDateValue.setValue(paymentDueDate);
+		}
+		
 		table.setPageLength(PaymentDetailList.size());
+	}
+	
+	private boolean checkArriveNoticeCase() {
+		Boolean flag = false;
+		if(contractPayment.getId()!=null) {
+			List<ArrivalNotice> anList = arrivalNoticeService.findByPayment(contractPayment);
+			if(anList.size()>0) {
+				flag = true;
+			}
+		}
+			
+		return flag;
 	}
 
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
 		if (!ObjectUtils.isEmpty(PaymentDetailList)) {
 			CurrencyValue.clear();
-			// CounterpartyValue.clear();
-			// estimatePaymentDateValue.clear();
 		}
 
 		Date paymentDueDate = estimatePaymentDateValue.getValue();
@@ -1776,8 +1802,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		}
 	
-		estimatePaymentDateValue.setValue(paymentDueDate);
-
+		if(!checkArriveNoticeCase()) {
+			estimatePaymentDateValue.setValue(paymentDueDate);
+		}
+		
 		// table.setPageLength(table.getItemIds().size());
 		table.setPageLength(3);
 		this.PaymentDetailList.addAll(dtailList);

@@ -37,14 +37,15 @@ public class BLTransferDetailService {
 	}
 	
 	public List<ConfirmBLTransferResponse> getConfirmBLTransfer(){
-		String sql = "select cr.resource_ref as resourceRef,cr.ship as vesslName,cef.file_name as fileName,cef.upload_time as uploadTime,bt.dhl_no as dhl from bl_transfer bt "
+		String sql = "select DISTINCT brm.bl_id blId, cr.resource_ref as resourceRef,cr.ship as vesslName,cef.file_name as fileName,IFNULL(bt.send_date,bt.create_time) sendTime, ur.userid submitBy, cef.upload_time as uploadTime,bt.dhl_no as dhl from bl_transfer bt "
 				+ "LEFT JOIN bl_transfer_detail btd on btd.bl_transfer_id = bt.id "
 				+ "LEFT JOIN contract_event_file cef on btd.file_id = cef.id "
 				+ "LEFT JOIN bl_transfer_mapping btm on btm.bl_transfer_id = bt.id "
 				+ "LEFT JOIN bl_resource_mapping brm on brm.bl_id = btm.lading_bill_id "
 				+ "LEFT JOIN contractresource cr on cr.id = brm.resource_id "
 				+ "LEFT JOIN contract c on c.id = cr.contract_id "
-				+ "where send_date > STR_TO_DATE('01/05/21','%d/%m/%y') and c.profit_center_id = 14 " ;
+				+ "LEFT JOIN `user` ur on ur.id = bt.create_by "
+				+ "where bt.create_time > STR_TO_DATE('01/05/21','%d/%m/%y') and c.profit_center_id = 14 and bt.status IN (267,268)" ;
 		
 		RowMapper<ConfirmBLTransferResponse> rowMapper = new BeanPropertyRowMapper<>(ConfirmBLTransferResponse.class);
 

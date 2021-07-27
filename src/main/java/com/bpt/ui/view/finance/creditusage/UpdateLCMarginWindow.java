@@ -51,7 +51,7 @@ public class UpdateLCMarginWindow extends Window {
 			rmbSalesValue.setCaption("Update Bank "+lcMerginAdj.getWcBank().getCompanyCode()+" WC Margin");
 		}
 		
-		rmbSalesValue.setValue(lcMerginAdj.getMargin().toString());
+		rmbSalesValue.setValue(decimalFormat.format(lcMerginAdj.getMargin()));
 		rmbSalesValue.setWidth("100%");
 		layout.addComponent(rmbSalesValue);
 

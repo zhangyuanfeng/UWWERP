@@ -79,6 +79,10 @@ public class LongTermContract implements Serializable, BaseEntity {
 
 	@Column(name = "additional_remarks")
 	private String additionalRemarks;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "role_id")
+	private Item role;
 
 	public Integer getId() {
 		return id;
@@ -206,6 +210,16 @@ public class LongTermContract implements Serializable, BaseEntity {
 
 	public void setAdditionalRemarks(String additionalRemarks) {
 		this.additionalRemarks = additionalRemarks;
+	}
+	
+	
+
+	public Item getRole() {
+		return role;
+	}
+
+	public void setRole(Item role) {
+		this.role = role;
 	}
 
 	@Override

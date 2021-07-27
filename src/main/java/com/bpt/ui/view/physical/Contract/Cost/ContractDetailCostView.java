@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Cost;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,6 +35,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractresourcePriceForecastService;
 import com.bpt.service.ContractresourceService;
@@ -85,6 +87,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private Button addOtherCost;
 	private Button addInvoice;
 	private Button addOtherInvoice;
+	private Button addBatchInvoice;
 	private TabSheet tabSheet;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
@@ -100,6 +103,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private BillLadingService billLadingService;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	
 	
 	private TaskService taskService;
 	private RuntimeService runtimeService;
@@ -164,6 +170,16 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			addInvoiceByCost(commodityCostList);
 		});
 
+		
+		//出口
+		addBatchInvoice = new Button("Batch Create Pro Inv");
+		panel.addHeaderBtns(addBatchInvoice);
+		addBatchInvoice.addStyleName("erp-btn erp-primary");
+		addBatchInvoice.addClickListener(e -> {
+			addBatchInvoiceByCost(commodityCostList);
+		});
+		
+		
 		// Commodity Cost
 		Label commodityCost = new Label(StringConstants.Commodity_Cost);
 		panel.addBodyContent(commodityCost);
@@ -1035,6 +1051,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherContainer.removeAllItems();
 		otherContainer.addAll(filterCost(contractCostService.findByContractAndCostTypeItemGroup(contract, group)));
 		otherTable.setPageLength(otherContainer.size());
+		
+		if(contract.getRoleId().getId().intValue()==ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
+			addBatchInvoice.setVisible(true);
+		}else {
+			addBatchInvoice.setVisible(false);
+		}
 	}
 	
 	
@@ -1075,6 +1097,65 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		UI.getCurrent().addWindow(addContractInvoiceWindow);
 	}
 
+	private void addBatchInvoiceByCost(List<ContractCost> costs) {
+		if (costs.size() == 0) {
+			NotificationUtil.error("Please select a cost!");
+			return;
+		}
+
+		int created = 0;
+		List<ContractInvoiceDetail> newInvoiceDetailList = new ArrayList<>();
+		for (ContractCost cost : costs) {
+			
+			//only for Prov Cost
+			if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()) {
+				ContractInvoice invoice = new ContractInvoice();
+				
+				invoice.setAmount(cost.getAmount());
+				invoice.setContract(cost.getContract());
+				invoice.setCounterpartyId(cost.getCompany());
+				invoice.setCreateBy(cost.getCreateBy());
+				invoice.setCreateDate(new Date());
+				invoice.setCurrency(cost.getCurrency());
+				invoice.setDetail("System Batch Generate Inovice");
+				
+				invoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
+				invoice.setInvoiceType(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem());
+				
+				invoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(cost.getContractresource(), cost.getContract(), invoice));
+				
+				Calendar calendar = Calendar.getInstance();
+			    calendar.setTime(new Date());
+			    calendar.add(Calendar.MONTH, 2);
+			    
+				invoice.setPaymentDueDate(calendar.getTime());
+				invoice.setPaymentRole(cost.getPaymentRole());
+				invoice.setPaymentMode(ItemEnum.getInstance().EXPORT_PAYMENT_TYPE_TT.getItem());
+				invoice.setPercentage(new BigDecimal("100"));
+				invoice.setUpdateBy(cost.getCreateBy());
+				invoice.setUpdateTime(new Date());
+				
+				invoice.setNoNeedFd(0);
+				
+				invoice = contractInvoiceService.save(invoice);
+				
+				ContractInvoiceDetail contractInvoiceDetail = new ContractInvoiceDetail();
+				contractInvoiceDetail.setContractInvoice(invoice);
+				contractInvoiceDetail.setContractCost(cost);
+				contractInvoiceDetail.setCurrency(cost.getCurrency());
+				newInvoiceDetailList.add(contractInvoiceDetail);
+				
+				contractInvoiceDetailService.save(contractInvoiceDetail);
+
+				created ++;
+			}
+		}
+
+		NotificationUtil.show(created+" Pro Invs Created Successful!");
+		
+		initDate(contract, true);
+	}
+	
 	public Contract getContract() {
 		return contract;
 	}

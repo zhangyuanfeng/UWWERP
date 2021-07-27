@@ -15,6 +15,8 @@ public class LongTermContractResponse {
 	private String ltContractRef;
 	// 业务部门
 	private String intBu;
+	
+	private String role;
 	// 对手方
 	private String counterparty;
 	// 合同状态
@@ -170,6 +172,15 @@ public class LongTermContractResponse {
 		this.additionalRemarks = additionalRemarks;
 	}
 
+	
+	public String getRole() {
+		return role;
+	}
+
+	public void setRole(String role) {
+		this.role = role;
+	}
+
 	public void clear() {
 		this.longTermContractId = null;
 		this.ltContractRef = null;
@@ -187,5 +198,6 @@ public class LongTermContractResponse {
 		this.regardAsCompany = null;
 		this.counterpartyRef = null;
 		this.additionalRemarks = null;
+		this.role = null;
 	}
 }

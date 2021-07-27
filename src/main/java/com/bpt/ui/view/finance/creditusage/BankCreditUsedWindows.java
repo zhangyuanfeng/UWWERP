@@ -190,7 +190,7 @@ public class BankCreditUsedWindows extends Window{
 						
 						UI.getCurrent().addWindow(window);
 					}else if(data.getTotalUsage()!=null) {
-						//WC Margin
+						//Bank Over Margin
 						LCMerginAdj lcMergin = lcMerginAdjService.findByWcBank(bank);
 						
 						if(lcMergin==null) {

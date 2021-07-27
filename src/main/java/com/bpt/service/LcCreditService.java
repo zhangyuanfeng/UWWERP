@@ -167,7 +167,7 @@ public class LcCreditService {
 
 				total.setBank(bank);
 				total.setBankName(bank.getCompanyCode());
-				total.setCreditType("Total Creidt");
+				total.setCreditType("Total Credit");
 				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_All.getItem());
 				total.setTotalCredit(lcCredit.getTotalCredit().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
 				total.setTotalUtilized(lcCredit.getTotalUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
@@ -474,7 +474,7 @@ public class LcCreditService {
 					
 					//CITIBANK ING LC过期14天不算USEAGE
 					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
-						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 						totalBalance = new BigDecimal("0");
 						lcBalance = new BigDecimal("0");
@@ -509,7 +509,7 @@ public class LcCreditService {
 						
 						if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
 							lcmargin = lcMerginAdj.getMargin();
-						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
 							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
 						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
 							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
@@ -738,7 +738,7 @@ public class LcCreditService {
 					
 					//CITIBANK ING LC过期14天不算USEAGE
 					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
-						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 						totalBalance = new BigDecimal("0");
 						lcBalance = new BigDecimal("0");
@@ -774,7 +774,7 @@ public class LcCreditService {
 						
 						if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
 							lcmargin = lcMerginAdj.getMargin();
-						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
 							lcmargin = totalBalance.multiply(new BigDecimal(0.05));
 						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
 							if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
@@ -879,18 +879,18 @@ public class LcCreditService {
 			
 
 			//增加WC的Margin记录
-			if(lcCredit.getWcCredit()!=null && lcCredit.getWcCredit().compareTo(new BigDecimal(0))>0) {
+			//if(lcCredit.getWcCredit()!=null && lcCredit.getWcCredit().compareTo(new BigDecimal(0))>0) {
 				
 				LCMerginAdj lcMerginAdj = lcMerginAdjService.findByWcBank(bank);
 				
 				BankCreditUsedResponse response = new BankCreditUsedResponse();
-				response.setLcType("Work Capital");
-				response.setTotalUsage(lcCredit.getWcCredit());
+				response.setLcType("Over Margin");
+				response.setTotalUsage(new BigDecimal("0"));
 				response.setTrUsage(new BigDecimal("0"));
 				response.setMargin(lcMerginAdj!=null?lcMerginAdj.getMargin():new BigDecimal("0"));
 				
 				result.add(response);
-			}
+			//}
 			
 		return result;
 	}
@@ -1018,7 +1018,7 @@ public class LcCreditService {
 					
 					//CITIBANK ING LC过期14天不算USEAGE
 					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
-						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 						totalBalance = new BigDecimal("0");
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
@@ -1044,7 +1044,7 @@ public class LcCreditService {
 					
 					if(lcMerginAdj!=null&&lcMerginAdj.getMargin()!=null) {
 						lcmargin = lcMerginAdj.getMargin();
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOC")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
 						lcmargin = totalBalance.multiply(new BigDecimal(0.05));
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) {
 						if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && !trSetted) {
@@ -1167,8 +1167,10 @@ public class LcCreditService {
 			
 			List<Letterofcredit> pdlcList = lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_APPROVED.getItem(), bank);
 			
-			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_Amend.getItem(), bank));
+			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_SUBMITTED.getItem(), bank));
 			 
+			pdlcList.addAll(lcService.findByStatusAndIssueBank(ItemEnum.getInstance().LC_BANK_Amend.getItem(), bank));
+			
 			//待开证额度
 			for(Letterofcredit lc:pdlcList) {
 				piUsed = piUsed.add(lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP));

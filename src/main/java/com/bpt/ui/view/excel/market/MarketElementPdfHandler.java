@@ -32,7 +32,7 @@ public class MarketElementPdfHandler {
 
 	// 文件中特定字符串，以此来区分不同日报文件
 	// Metal
-	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "FASTMARKETS MB IRON ORE INDICES";
+	private static final String METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT = "FASTMARKETS";
 	// SBB
 	private static final String SBB_STEEL_MARKETS_DAILY = "SBB STEEL MARKETS DAILY";
 	// Fixture
@@ -65,12 +65,12 @@ public class MarketElementPdfHandler {
 		List<PriceIndex> priceIndexs = new ArrayList<>();
 		// 全部转化为大写再比较
 		
-		//System.out.print("Text:"+text);
+		System.out.print("Text:"+text);
 		if (text.contains(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(
-					priceComponentService.findByPdfFileName(METAL_BULLETIN_IRON_ORE_INDICES_DAILY_MARKET_REPORT));
-			System.out.println("PI:"+priceIndexs.size());
+					priceComponentService.findByComponentDesc("Metal Bulletin"));
+			System.out.println("MB:"+priceIndexs.size());
 		} else if (text.contains(SBB_STEEL_MARKETS_DAILY)) {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByPdfFileName(SBB_STEEL_MARKETS_DAILY));
@@ -106,6 +106,8 @@ public class MarketElementPdfHandler {
 			date = getMysteelDate(text);
 			priceIndexs
 			.addAll(priceComponentService.findByPdfFileName(MYSTEEL_RAW_MATERALS_DAIY));
+		}else {
+			System.out.println("None:"+priceIndexs.size());
 		}
 
 		// 获取路径描述
@@ -296,10 +298,13 @@ public class MarketElementPdfHandler {
 	}
 
 	private Date getMetalBulletinDate(String text) {
-		System.out.println(text);
-		int index = text.indexOf("MARKET COMMENTARY");
+//		System.out.println(text);
+		int index = text.indexOf("MARKET COMMENTARY");
 		if(index < 0){
 			index = text.indexOf("REPORTED BY METAL BULLETIN EDITORIAL");
+		}
+		if(index < 0){
+			index = text.indexOf("MARKET COMMENTAR");
 		}
 		if(index < 0){
 			index = text.indexOf("METAL BULLETIN WEEKLY IRON ORE INDICES");
@@ -312,8 +317,10 @@ public class MarketElementPdfHandler {
 		index = text2.lastIndexOf("\n");
 		text2 = text2.substring(index, text2.length());
 		text2 = text2.replace(" ", "");
+		text2 = text2.replace("\u00a0", "");
 		text2 = text2.trim();
 
+		System.out.println("Date:"+text2);
 		
 		SimpleDateFormat formater = new SimpleDateFormat("ddMMMyyyy", Locale.US);
 		SimpleDateFormat formater2 = new SimpleDateFormat("MMMMyyyy", Locale.US);

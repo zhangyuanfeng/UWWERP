@@ -487,7 +487,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				}
 				blRefValue.addValueChangeListener(e -> {
 					if (!blRefValue.getValue().equals(""))
-						ladingbill.setBlRef(blRefValue.getValue().replace("#",""));
+						ladingbill.setBlRef(blRefValue.getValue().replace("#","").trim());
 					else
 						ladingbill.setBlRef(null);
 				});

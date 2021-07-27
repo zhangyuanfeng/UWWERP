@@ -85,7 +85,10 @@ public class LongTermContractAmend implements Serializable {
 	
 	@Column(name = "version")
 	private Integer version;
-
+	@ManyToOne(fetch = FetchType.EAGER)
+	
+	@JoinColumn(name = "role_id")
+	private Item role;
 	public Integer getId() {
 		return id;
 	}
@@ -230,6 +233,16 @@ public class LongTermContractAmend implements Serializable {
 		this.version = version;
 	}
 	
+	
+	
+	public Item getRole() {
+		return role;
+	}
+
+	public void setRole(Item role) {
+		this.role = role;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;

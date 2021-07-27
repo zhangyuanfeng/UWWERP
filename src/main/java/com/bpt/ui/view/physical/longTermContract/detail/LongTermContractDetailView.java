@@ -153,6 +153,7 @@ public class LongTermContractDetailView extends CustomComponent {
 	private ErpComboBox regardAsBox;
 	private TextField counterpartyRefTxt;
 	private TextArea additionalRemarksTxt;
+	private ComboBox roleBox;
 
 	private Label ltContractRefLabel;
 	private Label intBuLabel;
@@ -168,6 +169,7 @@ public class LongTermContractDetailView extends CustomComponent {
 	private Label regardAsLabel;
 	private Label counterpartyRefLabel;
 	private Label additionalRemarksLabel;
+	private Label roleLabel;
 
 	private Button submit = new Button();
 	private Button cancel = new Button();
@@ -898,7 +900,25 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityUnitBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		quantityUnitBox.setItemCaptionPropertyId("name");
 		quantityUnitBox.setNullSelectionAllowed(false);
-
+		
+		
+		Label roleLabel = new Label(StringConstants.Contract_Role);
+		roleLabel.addStyleName("erp-control-label");
+		roleBox = new ComboBox();
+		roleBox.addStyleName("erp-form-control");
+		roleBox.setRequired(true);
+		roleBox.setRequiredError("Contract Role can not be null.");
+		ItemGroup roleValueGroup = new ItemGroup();
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
+		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
+		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
+		roleValueContainer.addAll(roleValueList);
+		roleBox.setContainerDataSource(roleValueContainer);
+		roleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleBox.setItemCaptionPropertyId("name");
+		roleBox.setNullSelectionAllowed(false);
+		
+		
 		quantityUnitBox.addValueChangeListener(e -> {
 			try {
 				quantityUnitBox.validate();
@@ -959,6 +979,8 @@ public class LongTermContractDetailView extends CustomComponent {
 		infoGrid.addComponent(quantityTxt, 1, 4);
 		infoGrid.addComponent(quantityUnitLabel, 2, 4);
 		infoGrid.addComponent(quantityUnitBox, 3, 4);
+		infoGrid.addComponent(roleLabel, 4, 4);
+		infoGrid.addComponent(roleBox, 5, 4);
 
 		infoGrid.addComponent(additionalRemarksLabel, 0, 5);
 		infoGrid.addComponent(additionalRemarksTxt, 1, 5, 5, 5);
@@ -1067,6 +1089,12 @@ public class LongTermContractDetailView extends CustomComponent {
 		quantityUnitLabel = new Label();
 		quantityUnitLabel.addStyleName("erp-form-control");
 		quantityUnitLabel.setContentMode(ContentMode.HTML);
+		
+		Label role = new Label(StringConstants.Contract_Role);
+		role.addStyleName("erp-control-label");
+		roleLabel = new Label();
+		roleLabel.addStyleName("erp-form-control");
+		roleLabel.setContentMode(ContentMode.HTML);
 
 		Label additionalRemarks = new Label("Additional Remarks");
 		additionalRemarks.addStyleName("erp-control-label");
@@ -1103,7 +1131,10 @@ public class LongTermContractDetailView extends CustomComponent {
 		infoGrid.addComponent(quantity, 0, 4);
 		infoGrid.addComponent(quantityLabel, 1, 4);
 		infoGrid.addComponent(quantityUnit, 2, 4);
-		infoGrid.addComponent(quantityUnitLabel, 3, 4, 5, 4);
+		infoGrid.addComponent(quantityUnitLabel, 3, 4);
+		infoGrid.addComponent(role, 4, 4);
+		infoGrid.addComponent(roleLabel, 5, 4);
+		
 
 		infoGrid.addComponent(additionalRemarks, 0, 5);
 		infoGrid.addComponent(additionalRemarksLabel, 1, 5, 5, 5);
@@ -1271,7 +1302,16 @@ public class LongTermContractDetailView extends CustomComponent {
 			amendTxt = amendContract.getQuantityUnit() == null ? " " : amendContract.getQuantityUnit().getName();
 
 		quantityUnitLabel.setValue(getAmend(txt, amendTxt));
+		
+		txt = "";
+		if (longTermContract.getRole()!= null)
+			txt = longTermContract.getRole().getName();
+		amendTxt = "";
+		if (amendContract != null)
+			amendTxt = amendContract.getRole() == null ? " " : amendContract.getRole().getName();
 
+		roleLabel.setValue(getAmend(txt, amendTxt));
+		
 		txt = "";
 		if (longTermContract.getRegardAs() != null)
 			txt = longTermContract.getRegardAs().getCompanyCode();
@@ -1331,6 +1371,8 @@ public class LongTermContractDetailView extends CustomComponent {
 			quantityUnitBox.setValue(longTermContract.getQuantityUnit());
 		if (longTermContract.getRegardAs() != null)
 			regardAsBox.setValue(longTermContract.getRegardAs());
+		if(longTermContract.getRole()!=null)
+			roleBox.setValue(longTermContract.getRole());
 		counterpartyRefTxt.setValue(StringUtils.ObjectToString(longTermContract.getCounterpartyRef()));
 		additionalRemarksTxt.setValue(StringUtils.ObjectToString(longTermContract.getAdditionalRemarks()));
 	}
@@ -1368,6 +1410,9 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
+		
+		if (roleBox.getValue() != null)
+			longTermContract.setRole((Item) roleBox.getValue());
 
 		if (regardAsBox.getValue() != null)
 			longTermContract.setRegardAs((Company) regardAsBox.getValue());
@@ -1406,6 +1451,9 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		if (regardAsBox.getValue() != null)
 			longTermContract.setRegardAs((Company) regardAsBox.getValue());
+		
+		if (roleBox.getValue() != null)
+			longTermContract.setRole((Item) roleBox.getValue());
 
 		longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
 

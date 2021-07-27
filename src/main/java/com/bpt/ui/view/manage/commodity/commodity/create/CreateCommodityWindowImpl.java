@@ -46,6 +46,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	private ComboBox manufactoryComboBox;
 	private BeanItemContainer<Company> manufactoryContainer;
 	private TextField grade;
+	private ComboBox descComboBox;
+	private BeanItemContainer<String> descContainer;
 	private TextField description;
 	
 	private ComboBox loadPortComboBox;
@@ -111,13 +113,13 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			}
 		});
 
-		description.addValueChangeListener(e -> {
+		descComboBox.addValueChangeListener(e -> {
 			try {
-				description.validate();
+				descComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
-				description.setValidationVisible(true);
+				descComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
 		});
@@ -137,7 +139,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			commodity.setCountry((Country) countryComboBox.getValue());
 			commodity.setManufactory((Company) manufactoryComboBox.getValue());
 			commodity.setGrade(grade.getValue());
-			commodity.setDescription(description.getValue());
+			commodity.setDescription((String) descComboBox.getValue());
 			
 			commodity.setLoadPort((Port) loadPortComboBox.getValue());
 			commodity.setDischargingPort((Port) dischargePortComboBox.getValue());
@@ -271,10 +273,15 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		manufactoryComboBox.setNullSelectionAllowed(true);
 		manufactoryComboBox.setNullSelectionItemId(null);
 
-		description = new TextField(StringConstants.COMMODITY_DESC);
-		description.addValidator(
-				new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
-		
+
+		descComboBox = new ComboBox(StringConstants.COMMODITY_DESC);
+		descContainer = new BeanItemContainer<String>(String.class);
+		descComboBox.setContainerDataSource(descContainer);
+		descComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		descComboBox.setNullSelectionItemId("");
+		descComboBox.setRequired(true);
+		descComboBox.setRequiredError("资源类别不能为空");
+			
 		loadPortComboBox = new ComboBox(StringConstants.Load_Port);
 		loadPortContainer = new BeanItemContainer<Port>(Port.class);
 		loadPortComboBox.setContainerDataSource(loadPortContainer);
@@ -296,7 +303,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		grid.addComponent(grade, 0, 3, 1, 3);
 		grid.addComponent(countryComboBox, 0, 4);
 		grid.addComponent(manufactoryComboBox, 1, 4);
-		grid.addComponent(description, 0, 5, 1, 5);
+		grid.addComponent(descComboBox, 0, 5, 1, 5);
 		grid.addComponent(loadPortComboBox, 0, 6);
 		grid.addComponent(dischargePortComboBox, 1, 6);
 
@@ -316,6 +323,11 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	public void initManufactoryComboBox(List<Company> manufactoryList) {
 		manufactoryContainer.removeAllItems();
 		manufactoryContainer.addAll(manufactoryList);
+	}
+	
+	public void initDescComboBox(List<String> descList) {
+		descContainer.removeAllItems();
+		descContainer.addAll(descList);
 	}
 
 	@Override
@@ -342,7 +354,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			grade.setValue(commodity.getGrade());
 
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
-			description.setValue(commodity.getDescription());
+			descComboBox.setValue(commodity.getDescription());
 		
 		if(commodity.getLoadPort()!=null)
 			loadPortComboBox.setValue(commodity.getLoadPort());
