@@ -143,7 +143,7 @@ public class InvPostingEntryService {
 			"case when contract.role_id = 1 then cr.resource_ref else cr.counterparty_resource end as resource_ref, "+ 
 			"contract.role_id "+
 			",ship.name as vessel "+
-			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
+			", sum(case when cc.cost_type in ("+ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()+","+ItemEnum.getInstance().COST_TYPE_2nd_PROVISIONAL.getId()+","+ItemEnum.getInstance().COST_TYPE_FINAL.getId()+") then cc.quantity else 0 end) as blqty "+
 			", abs(sum(case when cc.payment_role = "+ItemEnum.getInstance().PAYMENT_ROLE_AP.getId()+" then cid.amount*-1 else cid.amount end)) as inv_amount "+
 			"from contract_invoice ci "+ 
 			"join contract_invoice_detail cid on ci.id = cid.invoice_id "+

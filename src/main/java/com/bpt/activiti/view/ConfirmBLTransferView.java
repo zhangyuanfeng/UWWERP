@@ -167,6 +167,7 @@ public class ConfirmBLTransferView extends CustomComponent {
 		StringJoiner resourceJoiner = new StringJoiner("/");
 		resourceNoSet.forEach(resourceJoiner::add);
 		contractRefValue.setValue(resourceJoiner.toString());
+		container.removeAllItems();
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
 	}
 

@@ -120,7 +120,7 @@ LEFT JOIN (
 		ladingbill.issue_date
 ) bls ON bls.resource_id = contractresource.id /*H2O*/
 LEFT JOIN (SELECT resource_id, SUM(lc_up) AS lc_up_amount,actual_lc_expiry_date from
-(select CASE WHEN letterofcredit.settlement_times = 281 THEN 0 ELSE ROUND(lc_resource_mapping.amount*(100+positive_tolerance)/100,2) END AS lc_up,lc_resource_mapping.resource_id, actual_lc_expiry_date from letterofcredit
+(select CASE WHEN letterofcredit.settlement_times = 281 THEN 0 ELSE ROUND(letterofcredit.lc_amount*(100+positive_tolerance)/100,2) END AS lc_up,lc_resource_mapping.resource_id, actual_lc_expiry_date from letterofcredit
 LEFT JOIN lc_resource_mapping on lc_resource_mapping.lc_id = letterofcredit.id
 WHERE letterofcredit.status_id IN (121,122,148,150,254,378)) lc GROUP BY resource_id) lc_amount ON lc_amount.resource_id = contractresource.id 
 LEFT JOIN (

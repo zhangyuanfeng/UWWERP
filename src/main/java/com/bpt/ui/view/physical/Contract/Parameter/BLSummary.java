@@ -159,6 +159,22 @@ public class BLSummary extends CustomComponent {
 			ciqDmtSum = resourceComponentTemplete.getTotalQuantity("|Disport|", dmt);
 			actualWmtSum = resourceComponentTemplete.getTotalQuantity("|Actual Results|", wmt);
 			actualDmtSum = resourceComponentTemplete.getTotalQuantity("|Actual Results|", dmt);
+			
+			if(ciqWmtSum==null||ciqWmtSum.compareTo(new BigDecimal("0.01"))<0) {
+				ciqWmtSum = resourceComponentTemplete.getTotalQuantity("|FTZPort|", wmt);
+			}
+			
+			if(ciqDmtSum==null||ciqDmtSum.compareTo(new BigDecimal("0.01"))<0) {
+				ciqDmtSum = resourceComponentTemplete.getTotalQuantity("|FTZPort|", dmt);
+			}
+			
+			if(actualWmtSum==null||actualWmtSum.compareTo(new BigDecimal("0.01"))<0) {
+				actualWmtSum = resourceComponentTemplete.getTotalQuantity("|FTZActual Results|", wmt);
+			}
+			
+			if(actualDmtSum==null||actualDmtSum.compareTo(new BigDecimal("0.01"))<0) {
+				actualDmtSum = resourceComponentTemplete.getTotalQuantity("|FTZActual Results|", dmt);
+			}
 		}
 		
 		if(wmtSum.compareTo(new BigDecimal("0"))>0)

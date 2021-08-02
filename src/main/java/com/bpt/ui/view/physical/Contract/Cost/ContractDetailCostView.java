@@ -1116,6 +1116,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				invoice.setCounterpartyId(cost.getCompany());
 				invoice.setCreateBy(cost.getCreateBy());
 				invoice.setCreateDate(new Date());
+				invoice.setCreateTime(new Date());
 				invoice.setCurrency(cost.getCurrency());
 				invoice.setDetail("System Batch Generate Inovice");
 				

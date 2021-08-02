@@ -1109,8 +1109,13 @@ public class AddContractEventWindow extends Window {
 						} else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem())) {
 							Contractresource counterpartyResource = contractresource.getCounterpartyResource();
 							ContractShipmentEvent ftzoblReturnEvent = new ContractShipmentEvent();
-							ftzoblReturnEvent.setContract(counterpartyResource.getContract());
-							ftzoblReturnEvent.setContractresource(counterpartyResource);
+							if(counterpartyResource!=null) {
+								ftzoblReturnEvent.setContract(counterpartyResource.getContract());
+								ftzoblReturnEvent.setContractresource(counterpartyResource);
+							}else {
+								ftzoblReturnEvent.setContract(contractresource.getContract());
+								ftzoblReturnEvent.setContractresource(contractresource);
+							}
 							ftzoblReturnEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem());
 							ftzoblReturnEvent.setEventTime(eventDateValue.getValue());
 							ftzoblReturnEvent.setCreateBy(getCurrentUser());

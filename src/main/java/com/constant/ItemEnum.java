@@ -73,7 +73,8 @@ public class ItemEnum {
 	public Content COST_TYPE_NI_ADJUSTMENT = new Content("Ni Adjustment", "Commodity Cost Type");
 	public Content COST_TYPE_SIZE_ADJUSTMENT = new Content("Size Adjustment", "Commodity Cost Type");
 	public Content COST_TYPE_FE_ADJUSTMENT = new Content("Fe Adjustment", "Commodity Cost Type");
-
+	public Content COST_TYPE_2nd_PROVISIONAL = new Content("2nd Provisional Price Cost", "Commodity Cost Type");
+	
 	// Inv Status
 	public Content INV_STATUS_DRAFT = new Content("Draft", "Invoice Status");
 	public Content INV_STATUS_Completed = new Content("Completed", "Invoice Status");

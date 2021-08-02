@@ -420,6 +420,12 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 				contract.getContractId() + "_Confirmation_Receipt.docx");
 		confirmationReceiptDownloader.extend(downloadBtn);
+		
+		if(contract.getRoleId().getId().intValue()==ItemEnum.getInstance().CONTRACT_ROLE_BUYER.getId()) {
+			downloadBtn.setVisible(false);
+		}else {
+			downloadBtn.setVisible(true);
+		}
 	}
 	
 	public Contract getContract() {

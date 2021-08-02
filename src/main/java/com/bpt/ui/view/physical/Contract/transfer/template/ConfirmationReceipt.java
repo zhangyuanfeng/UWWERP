@@ -20,6 +20,8 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.CommodityService;
@@ -36,6 +38,8 @@ public class ConfirmationReceipt {
 	private BLTransferMappingService blTransferMappingService;
 	@Autowired	
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired	
+	private BLMappingService blMappingService;
 	@Autowired
     private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
@@ -52,11 +56,11 @@ public class ConfirmationReceipt {
 		else
 			main.put("${createDate}", "");
 		
-		Contract contract = bLTransfer.getContract();
-		if (contract != null && contract.getCounterpartyId() != null)
-			main.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
-		else
-			main.put("${counterparty}", "");
+//		Contract contract = bLTransfer.getContract();
+//		if (contract != null && contract.getCounterpartyId() != null)
+//			main.put("${counterparty}", contract.getCounterpartyId().getCompanyName());
+//		else
+//			main.put("${counterparty}", "");
 		
 		if (bLTransfer.getSendDate() != null)
 			main.put("${sendDate}", dateFormat.format(bLTransfer.getSendDate()));
@@ -121,6 +125,14 @@ public class ConfirmationReceipt {
 			
 			BLResourceMapping blResourceMapping = blResourceMappingService.findByLadingbill(mapping.getLadingBillId());
 			Contractresource contractResource = blResourceMapping.getContractResource();
+			
+			List<Ladingbill> blmapList = blMappingService.findByParentBL(blResourceMapping.getBl());
+			
+			if(blmapList.size()>0) {
+				Ladingbill sellBL = blmapList.get(0);
+				BLResourceMapping sellblResourceMapping = blResourceMappingService.findByLadingbill(sellBL);
+				main.put("${counterparty}", sellblResourceMapping.getContractResource().getContract().getCounterpartyId().getCompanyName());
+			}
 			
 			if (contractResource == null) {
 				arr[1] = "";

@@ -228,6 +228,7 @@ public class BrowseBLTransferWindow extends Window {
 		downloadBtn.setIcon(FontAwesome.DOWNLOAD);
 		mainLayout.addComponents(downloadBtn);
 		mainLayout.setComponentAlignment(downloadBtn, Alignment.MIDDLE_RIGHT);
+		//downloadBtn.setVisible(false);
 
 		//上传附件
 		mainLayout.addComponent(buildUploadLayout());

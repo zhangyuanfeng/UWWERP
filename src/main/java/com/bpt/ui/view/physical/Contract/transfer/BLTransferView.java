@@ -66,6 +66,8 @@ public class BLTransferView extends CustomComponent {
 			window.initData(bLTransfer);
 			UI.getCurrent().addWindow(window);
 		});
+		
+		addBLTransfer.setVisible(false);
 	}
 
 	private void initUI() {
