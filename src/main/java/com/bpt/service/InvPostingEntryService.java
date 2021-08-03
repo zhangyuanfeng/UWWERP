@@ -261,6 +261,8 @@ public class InvPostingEntryService {
 						}
 						if(chk){
 							rmInvs.add(offsetInv);
+						}else if(offsetInv.getLinkContractInvoice().getContract().getId().intValue()!=offsetInv.getContractInvoice().getContract().getId().intValue()) {
+							rmInvs.add(offsetInv);
 						}
 						
 					}
