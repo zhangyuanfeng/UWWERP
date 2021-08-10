@@ -1,20 +1,20 @@
-SELECT DISTINCT
+SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
 	contractall.Crt_Type,
-	cr_ref.resource_ref AS 'Res_No.',
+	contractresource.resource_ref AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
 	contractall.Profit_Center AS 'Profit_Center',
 	lc_amount.lc_up_amount AS 'MAX_LC',lc_amount.actual_lc_expiry_date AS 'LC_Expired',
 	CASE
-WHEN pro.Invoice_Party IS NOT NULL THEN
-	pro.Invoice_Party
+WHEN pro.counterparty IS NOT NULL THEN
+	pro.counterparty
 ELSE
 	CASE
-WHEN adj.Invoice_Party IS NOT NULL THEN
-	adj.Invoice_Party
+WHEN pa.counterparty IS NOT NULL THEN
+	pa.counterparty
 ELSE
-	final.Invoice_Party
+	final.counterparty
 END
 END AS 'Invoice_Party',
  commodity.cn_name AS 'Commodity_CN',
@@ -27,13 +27,13 @@ WHEN h2o.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
 	ROUND(bls.issue_weight * (1 - h2o.h2o / 100),3)
 ELSE  CASE
-WHEN h2oL.h2o IS NOT NULL THEN
-	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oL.h2o / 100),3)
+WHEN h2oc.h2o IS NOT NULL THEN
+	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oc.h2o / 100),3)
 END END AS 'Qty(DMT)',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
- CASE WHEN crf.pricecenter_mtd IS NOT NULL AND crf.pricecenter_mtd > 10  THEN
-	crf.pricecenter_mtd ELSE crf.current_mtd 
+ CASE WHEN crf.pricecenter_mtd IS NOT NULL AND crf.pricecenter_mtd > 10 THEN
+	crf.pricecenter_mtd ELSE crf.final_unit_price 
 END AS 'MTD_Price',
  crf.pricecenter_final AS 'Final_Price',
  ROUND(settled.amount,2) AS 'Settled_Value',
@@ -48,8 +48,8 @@ END AS 'MTD_Price',
 			crf.final_unit_price
 		END
 	) * (
-		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oL.h2o) / 100)
-	) - IFNULL(settled.amount, 0)
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)
+	) - (IFNULL(settled.amount, 0))
 ),2) AS 'Est_Outstanding',
 	CASE WHEN crf.pricecenter_pro > 10 THEN
   ROUND((
@@ -60,11 +60,11 @@ END AS 'MTD_Price',
 			crf.final_unit_price
 		END
 	) * (
-		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oL.h2o)/ 100)
-	) - (IFNULL(pro.amount,crf.pricecenter_pro*IFNULL(bls.issue_weight,contractresource.quantity)*(1 - IFNULL(h2o.h2o,h2oL.h2o) / 100)))
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o)/ 100)
+	) - (IFNULL(pro.amount,crf.pricecenter_pro*IFNULL(bls.issue_weight,contractresource.quantity)*(1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)))
 ),2) ELSE null end AS 'Est_PA',pro.amount 'PA_IV',
  crf.final_unit_price 'Est_Price',
- CASE WHEN lc_amount.lc_up_amount is not null THEN
+CASE WHEN lc_amount.lc_up_amount is not null THEN
  GREATEST(ROUND(
 	(
 		CASE
@@ -76,17 +76,19 @@ END AS 'MTD_Price',
 			crf.pricecenter_pro
 		END
 	) * (
-		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oL.h2o) / 100)
+		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)
 	) - lc_amount.lc_up_amount,2),0)
 ELSE NULL END AS 'LC_OutSide_Amount',
  crf.qp_start_time,
  crf.qp_end_time,nor.nor_date,
- crf.qp_start_time,
- crf.qp_end_time,nor.nor_date,
-CASE WHEN final.Invoice_Party is not null THEN 'Final' ELSE
-CASE WHEN adj.Invoice_Party is not null THEN 'Price Adj' ELSE
-CASE WHEN pro.Invoice_Party is not null THEN 'Prov' ELSE
-'' END END END AS 'Inovice'
+CASE WHEN final.counterparty is not null THEN 'Final' ELSE
+CASE WHEN pa.counterparty is not null THEN 'Price Adj' ELSE
+CASE WHEN pro.counterparty is not null THEN 'Prov' ELSE
+'' END END END AS 'Inovice', 
+CASE WHEN final.counterparty is not null THEN final.`status` ELSE
+CASE WHEN pa.counterparty is not null THEN pa.`status` ELSE
+CASE WHEN pro.counterparty is not null THEN pro.`status` ELSE
+'' END END END AS 'InoviceStatus'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
@@ -94,8 +96,8 @@ LEFT JOIN (
 	SELECT
 		contract.id,
 		contract.contract_id,
-		contract.status_id,
 		contract.role_id,
+		contract.status_id,
 		company_team.team_name AS 'Profit_Center',
 		company.company_name AS 'counterparty_name',
 		regardCompany.company_name AS 'regardAs',
@@ -158,141 +160,275 @@ LEFT JOIN (
 		) t
 	GROUP BY
 		t.contractresource_id
-) h2oL ON h2oL.contractresource_id = contractresource.id
+) h2oc ON h2oc.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
-		pro.contractresource_id,
-		pro.Invoice_Party, pro.amount
+		pro2.contractresource_id,
+		SUM(pro2.amount) AS 'amount',
+		SUM(pro2.paymentamount) AS 'paymentAmount',
+		GROUP_CONCAT(pro2.`status` SEPARATOR '\\') AS 'status',
+		pro2.update_time,
+		pro2.counterparty,
+		pro2.contract_id,
+		pro2.userid
 	FROM
 		(
 			SELECT
-				cid.contractresource_id,
-				ci.Invoice_Party,
-				SUM(ci.amount) AS amount
-			FROM
-				(
-					SELECT
-						DISTINCT ci.id,cc.contractresource_id
-					FROM
-						contract_invoice_detail
-					LEFT JOIN contract_invoice ci ON ci.id = contract_invoice_detail.invoice_id
-					LEFT JOIN contract_cost cc ON cc.id = contract_invoice_detail.cost_id
-				) cid
-			LEFT JOIN (
-				SELECT
-					contract_invoice.invoice_status_id,
-					contract_invoice.id,
-					contract_invoice.update_time,
-					contract_invoice.invoice_type_id,
-					contract_invoice.amount,
-					ti.description AS 'tid',
-					company.company_code AS 'Invoice_Party'
-				FROM
+				contract_cost.contractresource_id,
+				CASE WHEN pro1.payment_role=191 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
+				CASE WHEN pro1.payment_role=191 THEN 0-pro1.paymentAmount
+				ELSE pro1.paymentAmount END AS 'paymentamount',
+				CASE
+			WHEN contract_cost.cost_status = 129 THEN
+				CONCAT('已确认', pro1.`status`)
+			WHEN contract_cost.cost_status = 374 THEN
+				CONCAT('未确认', pro1.`status`)
+			ELSE
+				pro1.`status`
+			END AS 'status',
+			pro1.update_time,
+			pro1.counterparty,
+			pro1.userid,
+			contract_cost.contract_id
+		FROM
 					contract_invoice
-				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-			) ci ON ci.id = cid.id
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+		RIGHT JOIN (
+			SELECT
+				contract_invoice.id,
+				contract_invoice.amount,
+				contract_invoice.update_time,
+				contract_invoice.payment_role,
+				`user`.userid,
+				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
+				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
+				CASE
+			WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount >= contract_invoice.amount THEN
+				'已结算'
+			ELSE
+			CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
+        '部分结算'
+			ELSE CASE
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
+				'已出票'
+			ELSE
+				'未出票'
+			END END 
+			END AS 'status',
+			company.company_name AS 'counterparty'
+		FROM
+			contract_invoice
+		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+		LEFT JOIN `user` ON contract_invoice.create_by = user.id
+		LEFT JOIN (
+			SELECT
+				contract_payment_detail.contract_invoice_id,
+				SUM(contract_payment_detail.amount) paymentAmount
+			FROM
+				contract_payment_detail
+			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
 			WHERE
-				ci.invoice_type_id IN (141,674) 
-			AND ci.invoice_status_id IN (63, 64, 152, 153)
+				contract_payment.payment_status IN (38, 246)
 			GROUP BY
-				cid.contractresource_id
-		) pro
+				contract_payment_detail.contract_invoice_id
+		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE
+			invoice_type_id IN (141) AND invoice_status_id IN (62, 63, 64, 152, 153)
+		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		WHERE
+			contract_cost.contractresource_id IS NOT NULL 
+			GROUP BY contract_invoice.id
+		) pro2
 	GROUP BY
-		pro.contractresource_id
+		pro2.contractresource_id
+	ORDER BY
+		pro2.contractresource_id
 ) pro ON pro.contractresource_id = contractresource.id
 LEFT JOIN (
-	/*二次发票*/
 	SELECT
-		adj.contractresource_id,
-		adj.Invoice_Party
+		pa2.contractresource_id,
+		SUM(pa2.amount) AS 'amount',
+		SUM(pa2.paymentamount) AS 'paymentAmount',
+		GROUP_CONCAT(pa2.`status` SEPARATOR '\\') AS 'status',
+		pa2.update_time,
+		pa2.counterparty,
+		pa2.contract_id,
+		pa2.userid
 	FROM
 		(
 			SELECT
-				cid.cost_id,
-				cc.contractresource_id,
-				ci.Invoice_Party
-			FROM
-				(
-					SELECT
-						contract_invoice_detail.*, contract_invoice.update_time
-					FROM
-						contract_invoice_detail
-					LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
-					ORDER BY
-						contract_invoice.update_time DESC
-				) cid
-			LEFT JOIN (
-				SELECT
-					contract_invoice.invoice_status_id,
-					contract_invoice.id,
-					contract_invoice.update_time,
-					contract_invoice.invoice_type_id,
-					ti.description AS 'tid',
-					company.company_code AS 'Invoice_Party'
-				FROM
+				contract_cost.contractresource_id,
+				CASE WHEN pa1.payment_role=191 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
+				CASE WHEN pa1.payment_role=191 THEN 0-pa1.paymentAmount
+				ELSE pa1.paymentAmount END AS 'paymentamount',
+				CASE
+			WHEN contract_cost.cost_status = 129 THEN
+				CONCAT('已确认', pa1.`status`)
+			WHEN contract_cost.cost_status = 374 THEN
+				CONCAT('未确认', pa1.`status`)
+			ELSE
+				pa1.`status`
+			END AS 'status',
+			pa1.update_time,
+			pa1.counterparty,
+			pa1.userid,
+			contract_cost.contract_id
+		FROM
 					contract_invoice
-				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-			) ci ON ci.id = cid.invoice_id
-			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+		RIGHT JOIN (
+			SELECT
+				contract_invoice.id,
+				contract_invoice.amount,
+				contract_invoice.update_time,
+				contract_invoice.payment_role,
+				`user`.userid,
+				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
+				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
+				CASE
+			WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount >= contract_invoice.amount THEN
+				'已结算'
+			ELSE
+			CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
+        '部分结算'
+			ELSE CASE
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
+				'已出票'
+			ELSE
+				'未出票'
+			END END 
+			END AS 'status',
+			company.company_name AS 'counterparty'
+		FROM
+			contract_invoice
+		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+		LEFT JOIN `user` ON contract_invoice.create_by = user.id
+		LEFT JOIN (
+			SELECT
+				contract_payment_detail.contract_invoice_id,
+				SUM(contract_payment_detail.amount) paymentAmount
+			FROM
+				contract_payment_detail
+			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
 			WHERE
-				ci.invoice_type_id = 155
-			AND ci.invoice_status_id IN (63, 64, 152, 153)
+				contract_payment.payment_status IN (38, 246)
 			GROUP BY
-				cid.cost_id
-			ORDER BY
-				cid.update_time DESC
-		) adj
+				contract_payment_detail.contract_invoice_id
+		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE
+			invoice_type_id IN (155,681) AND invoice_status_id IN (62, 63, 64, 152, 153)
+		) pa1 ON pa1.id = contract_invoice_detail.invoice_id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		WHERE
+			contract_cost.contractresource_id IS NOT NULL 
+			GROUP BY contract_invoice.id
+		) pa2
 	GROUP BY
-		adj.contractresource_id
-) adj ON adj.contractresource_id = contractresource.id
+		pa2.contractresource_id
+	ORDER BY
+		pa2.contractresource_id
+) pa ON pa.contractresource_id = contractresource.id /*β�Ʊ*/
 LEFT JOIN (
-	/*尾款发票*/
 	SELECT
-		final.contractresource_id,
-		final.Invoice_Party
+		final2.contractresource_id,
+		SUM(final2.amount) AS 'amount',
+		SUM(final2.paymentamount) AS 'paymentAmount',
+		GROUP_CONCAT(
+			final2.`status` SEPARATOR '\\'
+		) AS 'status',
+		final2.update_time,
+		final2.counterparty,
+		final2.contract_id,
+		final2.userid,
+final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
 	FROM
 		(
 			SELECT
-				cid.cost_id,
-				cc.contractresource_id,
-				ci.Invoice_Party
-			FROM
-				(
-					SELECT
-						contract_invoice_detail.*, contract_invoice.update_time
-					FROM
-						contract_invoice_detail
-					LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
-					ORDER BY
-						contract_invoice.update_time DESC
-				) cid
-			LEFT JOIN (
-				SELECT
-					contract_invoice.invoice_status_id,
-					contract_invoice.id,
-					contract_invoice.update_time,
-					contract_invoice.invoice_type_id,
-					ti.description AS 'tid',
-					company.company_code AS 'Invoice_Party'
-				FROM
+				contract_cost.contractresource_id,
+				CASE WHEN final1.payment_role=191 THEN 0-contract_invoice.amount
+				ELSE contract_invoice.amount END AS 'amount',
+				CASE WHEN final1.payment_role=191 THEN 0-final1.paymentAmount
+				ELSE final1.paymentAmount END AS 'paymentamount',
+				CASE
+			WHEN contract_cost.cost_status = 129 THEN
+				CONCAT(
+					'已确认',
+					final1.`status`
+				)
+			WHEN contract_cost.cost_status = 374 THEN
+				CONCAT(
+					'未确认',
+					final1.`status`
+				)
+			ELSE
+				CONCAT(final1.`status`)
+			END AS 'status',
+			final1.update_time,
+			final1.counterparty,
+			final1.userid,
+			contract_cost.contract_id,
+			MAX(final1.payment_due_date) payment_due_date,paymentDate,
+			MAX(final1.pendingDate) pendingDate
+		FROM
 					contract_invoice
-				LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
-				LEFT JOIN company ON company.id = contract_invoice.counterparty_id
-			) ci ON ci.id = cid.invoice_id
-			LEFT JOIN contract_cost cc ON cc.id = cid.cost_id
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+		RIGHT JOIN (
+			SELECT
+				contract_invoice.id,
+				contract_invoice.amount,
+				contract_invoice.update_time,
+				`user`.userid,
+				contract_invoice.payment_role,
+				CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
+				IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
+				CASE
+			WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount >= contract_invoice.amount THEN
+				'已结算'
+			ELSE
+			CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
+        '部分结算'
+			ELSE CASE
+			WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
+				'已出票'
+			ELSE
+				'未出票'
+			END END 
+			END AS 'status',
+			company.company_name AS 'counterparty',
+			contract_invoice.payment_due_date,payment.paymentDate, DATEDIFF(IFNULL(payment.paymentDate,CURDATE()),payment_due_date) pendingDate
+		FROM
+			contract_invoice
+		LEFT JOIN company ON company.id = contract_invoice.counterparty_id
+		LEFT JOIN `user` ON `user`.id = contract_invoice.create_by
+		LEFT JOIN (
+			SELECT
+				contract_payment_detail.contract_invoice_id,
+				SUM(contract_payment_detail.amount) paymentAmount,
+				MAX(contract_payment.payment_date) paymentDate
+			FROM
+				contract_payment_detail
+			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
 			WHERE
-				ci.invoice_type_id = 156
-			AND ci.invoice_status_id IN (63, 64, 152, 153)
+				contract_payment.payment_status IN (38, 246)
 			GROUP BY
-				cid.cost_id
-			ORDER BY
-				cid.update_time DESC
-		) final
+				contract_payment_detail.contract_invoice_id
+		) payment ON payment.contract_invoice_id = contract_invoice.id
+		WHERE
+			invoice_type_id = 156 AND invoice_status_id IN (62, 63, 64, 152, 153)
+		) final1 ON final1.id = contract_invoice_detail.invoice_id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		WHERE
+			contract_cost.contractresource_id IS NOT NULL 
+			GROUP BY contract_invoice.id
+		) final2
 	GROUP BY
-		final.contractresource_id
-) final ON final.contractresource_id = contractresource.id
+		final2.contractresource_id
+	ORDER BY
+		final2.contractresource_id
+) final ON final.contractresource_id = contractresource.id 
 LEFT JOIN (
 	SELECT
 		contractresource_id,
@@ -341,4 +477,4 @@ select contractresource_id,event_time AS nor_date from contract_shipment_event
 where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
 ) nor ON nor.contractresource_id = contractresource.id
 WHERE
-	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11
+	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 

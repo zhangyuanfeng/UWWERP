@@ -85,7 +85,9 @@ public class ScheduleService {
 	private LCService lcService;
 	@Autowired
 	private MarketElementService marketElementService;
-
+	@Autowired
+	private IMOSFinaceDataService iMOSFinaceDataService;
+	
 	private final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 
 	public void initDate() {
@@ -408,6 +410,30 @@ public class ScheduleService {
 			}catch(Exception e){
 				e.printStackTrace();
 				logger.info("------------------ Activit Timer Task Failed ------------------------");
+			}
+		}else {
+			logger.info("cronJob turnoff");
+		}
+	}
+	
+	@Scheduled(cron = "0 30 22 * * ?")
+	public void imosGenerator() {
+		Date date = new Date(System.currentTimeMillis());
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+
+		Date endDate = cal.getTime();
+		
+		cal.add(Calendar.DATE, -1);
+		Date startDate = cal.getTime();
+		if (bptSettings.getCronJob() != null && bptSettings.getCronJob().equals("true")) {
+			try{
+				logger.info("------------------IMOS Data Output ------------------------");
+				iMOSFinaceDataService.exportIMOSData(startDate, endDate);
+				logger.info("------------------ IMOS Data Output Succeed ------------------------");
+			}catch(Exception e){
+				e.printStackTrace();
+				logger.info("------------------IMOS Data Output Failed ------------------------");
 			}
 		}else {
 			logger.info("cronJob turnoff");

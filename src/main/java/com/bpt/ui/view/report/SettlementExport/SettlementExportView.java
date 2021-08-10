@@ -162,6 +162,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		tabsMap.put("qp_end_time", Date.class.getName());
 		tabsMap.put("nor_date", Date.class.getName());
 		tabsMap.put("Inovice", String.class.getName());
+		tabsMap.put("InoviceStatus", String.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Crt_Type", "Crt Type");
@@ -191,6 +192,7 @@ public class SettlementExportView extends CustomComponent implements BaseView {
 		headerEndatas.put("qp_end_time", "QP End Date");
 		headerEndatas.put("nor_date", "Nor Date");
 		headerEndatas.put("Inovice", "Inovice");
+		headerEndatas.put("InoviceStatus", "Inovice Status");
 	}
 
 	/**

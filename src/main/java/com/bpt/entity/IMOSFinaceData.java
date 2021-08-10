@@ -32,6 +32,18 @@ public class IMOSFinaceData {
 	private String blank0;
 	
 	private String reference;
+	
+	private String tranNo;
+	
+	
+
+	public String getTranNo() {
+		return tranNo;
+	}
+
+	public void setTranNo(String tranNo) {
+		this.tranNo = tranNo;
+	}
 
 	public String getCoName() {
 		return coName;

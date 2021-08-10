@@ -16,28 +16,43 @@ import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 
+import org.jfree.util.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.IMOSAccCodeMap;
+import com.bpt.entity.IMOSDataLog;
 import com.bpt.entity.IMOSFinaceData;
 import com.bpt.entity.InvPostingEntry;
+import com.bpt.repository.IMOSAccCodeMapRepository;
+import com.bpt.repository.IMOSDataLogRepository;
 
 @Service
 public class IMOSFinaceDataService {
+	
+	@Autowired
+	private IMOSAccCodeMapRepository iMOSAccCodeMapRepository;
+	
+	@Autowired
+	private IMOSDataLogRepository iMOSDataLogRepository;
+	
+	private static final Logger logger = LoggerFactory.getLogger(IMOSFinaceDataService.class);
 
 	public void exportIMOSData(Date startDate, Date endDate) {
 		
 		Date da = new Date();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
-		String subDateFolder = sdf.format(startDate);
+		String subDateFolder = sdf.format(da);
 		
-		SimpleDateFormat sdfMSDate = new SimpleDateFormat("mm/dd/yyyy");
-//		String startDateString = sdfMSDate.format(startDate);
-//		String endDateString = sdfMSDate.format(endDate);
+		SimpleDateFormat sdfMSDate = new SimpleDateFormat("MM/dd/yyyy");
+		String startDateString = sdfMSDate.format(startDate);
+		String endDateString = sdfMSDate.format(endDate);
 		
-		String startDateString = "07/01/2021";
-		String endDateString = "07/31/2021";
+//		String startDateString = "07/01/2021";
+//		String endDateString = "07/31/2021";
 		
         String connectionUrl =
                 "jdbc:sqlserver://172.16.128.25:1433;database=PSUPROD;";
@@ -56,20 +71,27 @@ public class IMOSFinaceDataService {
         		"  left join dbo.frtinv on frtinv.transNo = bill.transNo " + 
         		"  WHERE invoice.entry_date >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND invoice.status in ('1','0') AND invoice.vtype = 2;";
 
+    	logger.info("queryAPSqlSQL:"+queryAPSql);
+    	
         ResultSet resultSet = null;
 
         List<IMOSFinaceData> imosARDataList = new Vector();
         
         List<IMOSFinaceData> imosAPDataList = new Vector();
         
+        List<IMOSDataLog> logList = new Vector();
+        
         try (
         
         	Connection connection = DriverManager.getConnection(connectionUrl,"imos","imos3k");
+        	
             PreparedStatement prepsInsertProduct = connection.prepareStatement(queryAPSql, Statement.RETURN_GENERATED_KEYS);) {
 
             prepsInsertProduct.execute();
             // Retrieve the generated key from the insert.
             resultSet = prepsInsertProduct.getResultSet();
+            
+            logger.info("ResultSetSize:"+resultSet.toString());
             
             // Print the ID of the inserted row.
             while (resultSet.next()) {
@@ -88,13 +110,43 @@ public class IMOSFinaceDataService {
             	data.setvType(resultSet.getInt("vType"));
             	data.setxRate(resultSet.getBigDecimal("xcRate"));
             	data.setAccount(resultSet.getString("credit_acct"));
-            	imosAPDataList.add(data);
+            	data.setTranNo(resultSet.getString("trans_no"));
+            	
+            	IMOSDataLog log = new IMOSDataLog();
+            	log.setAmount(data.getAmout().toString());
+            	log.setCompanyCode(data.getCompanyCode());
+            	log.setInvoiceDate(data.getvDate());
+            	log.setInvoiceReference(data.getReference());
+            	log.setInvoiceType(data.getvType().toString());
+            	log.setPostDate(new Date());
+            	log.setTransNo(data.getTranNo());
+            	log.setVendorName(data.getCoName());
+            	log.setAccountAode(data.getAccount());
+            	
+            	if(data.getCompanyCode()!=null&&data.getAccount()!=null) {
+            		IMOSAccCodeMap accMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getAccount());
+            		if(accMap!=null) {
+            			data.setAccount(accMap.getMyobAcc());
+            			log.setAccountAode(accMap.getMyobAcc());
+            			log.setPostStatus("Y");
+            			imosAPDataList.add(data);
+            			logList.add(log);
+            		}else {
+            			log.setPostStatus("N");
+            			log.setMsg("Myob Acc Not found");
+            			logList.add(log);
+            		}
+            	}else {
+            		log.setPostStatus("N");
+        			log.setMsg("CompanyCode or Account Missing");
+        			logList.add(log);
+            	}
             }
-  
         }
         // Handle any errors that may have occurred.
         catch (Exception e) {
             e.printStackTrace();
+            logger.info("Excpetion:"+e.getMessage());
         }
         
         try (
@@ -105,7 +157,8 @@ public class IMOSFinaceDataService {
                 prepsInsertProduct.execute();
                 // Retrieve the generated key from the insert.
                 resultSet = prepsInsertProduct.getResultSet();
-                
+            	logger.info("ResultSetSize2:"+resultSet.toString());
+            	
                 // Print the ID of the inserted row.
                 while (resultSet.next()) {
                 	IMOSFinaceData data = new IMOSFinaceData();
@@ -123,15 +176,47 @@ public class IMOSFinaceDataService {
                 	data.setvType(resultSet.getInt("vType"));
                 	data.setxRate(resultSet.getBigDecimal("xcRate"));
                 	data.setAccount(resultSet.getString("credit_acct"));
-                	imosARDataList.add(data);
+                	data.setTranNo(resultSet.getString("trans_no"));
+                	
+                	IMOSDataLog log = new IMOSDataLog();
+                	log.setAmount(data.getAmout().toString());
+                	log.setCompanyCode(data.getCompanyCode());
+                	log.setInvoiceDate(data.getvDate());
+                	log.setInvoiceReference(data.getReference());
+                	log.setInvoiceType(data.getvType().toString());
+                	log.setPostDate(new Date());
+                	log.setTransNo(data.getTranNo());
+                	log.setVendorName(data.getCoName());
+                	log.setAccountAode(data.getAccount());
+                	
+                	if(data.getCompanyCode()!=null&&data.getAccount()!=null) {
+                		IMOSAccCodeMap accMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getAccount());
+                		if(accMap!=null) {
+                			data.setAccount(accMap.getMyobAcc());
+                			log.setPostStatus("Y");
+                			log.setAccountAode(accMap.getMyobAcc());
+                    		imosARDataList.add(data);
+                			logList.add(log);
+                		}else {
+                			log.setPostStatus("N");
+                			log.setMsg("Myob Acc Not found");
+                			logList.add(log);
+                		}
+                	}else {
+                		log.setPostStatus("N");
+            			log.setMsg("CompanyCode or Account Missing");
+            			logList.add(log);
+                	}
                 }
             }
             // Handle any errors that may have occurred.
             catch (Exception e) {
+
+            	logger.info("Excpetion:"+e.getMessage());
                 e.printStackTrace();
             }
         
-        System.out.println("DataLines:"+imosAPDataList.size());
+        logger.info("APDataLines:"+imosAPDataList.size());
         
     	List<String> APCompCodeList = new Vector();
     	
@@ -140,8 +225,8 @@ public class IMOSFinaceDataService {
     			APCompCodeList.add(apdata.getCompanyCode());
     		}
     	}
-    	
-    	 System.out.println("APCompCodeList:"+APCompCodeList.size());
+
+    	logger.info("APCompCodeList:"+APCompCodeList.size());
     	
     	for(String apcompCode:APCompCodeList) {
     		List<IMOSFinaceData> apFileDates = new Vector();
@@ -175,12 +260,12 @@ public class IMOSFinaceDataService {
         		}
         	}
         	
-        	System.out.println("apFileDates:"+arFileDates.size());
-        	
         	genernateARInoivceFile(subDateFolder,arcompCode,arFileDates);
         	
         	genernateReciveFile(subDateFolder,arcompCode,arFileDates);
     	}
+    	
+    	iMOSDataLogRepository.save(logList);
 	}
 	
 	private void genernateAPInoivceFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
