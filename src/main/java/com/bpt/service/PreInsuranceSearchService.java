@@ -38,7 +38,7 @@ public class PreInsuranceSearchService {
 				+  "LEFT JOIN item ie on ie.id=cr.incoterms_id "
 			  	+ " LEFT JOIN (select cr.counterparty_resource, GROUP_CONCAT(item.`name` SEPARATOR '/') sellterm from contractresource cr " 
 			  	+ " LEFT JOIN item on cr.incoterms_id = item.id where counterparty_resource is not null group by cr.counterparty_resource) sell on sell.counterparty_resource = cr.id " 
-				+ "where 1=1 and c.`name`!='No Insurance' ";
+				+ "where 1=1 and cr.resource_ref like 'P2%'  and c.`name`!='No Insurance' ";
 		
 		//团队
 		if(request.getCompanyTeamId()!=null) {

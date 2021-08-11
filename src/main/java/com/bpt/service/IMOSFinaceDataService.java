@@ -352,7 +352,7 @@ public class IMOSFinaceDataService {
 	}
 	
 	private void genernateARInoivceFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
-		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/APInvoice.txt";
+		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/ARInvoice.txt";
 		
         try{
         	

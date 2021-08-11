@@ -66,7 +66,7 @@ public class InsuranceService {
 				+ " LEFT JOIN ship v ON v.id = ve.vessel_id LEFT JOIN item ic ON ic.id = ve.insurance_cover_id"
 				+ " LEFT JOIN insurance ins ON ins.resource_id = r.id LEFT JOIN item s ON s.id = ins.insurance_status"
 				+ " LEFT JOIN (SELECT e.link_id	FROM email_log e where e.link_type = 'Insurance' GROUP BY e.link_id) e ON e.link_id = r.id"
-				+ " WHERE c.role_id = 1 AND ( r.resource_ref  like 'P18%' OR r.resource_ref like 'P19%' OR r.resource_ref like 'P2%') ";
+				+ " WHERE c.role_id = 1 AND r.resource_ref like 'P2%' ";
 
 		//团队
 		if(request.getCompanyTeamId()!=null) {

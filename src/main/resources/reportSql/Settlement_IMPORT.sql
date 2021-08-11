@@ -457,7 +457,7 @@ LEFT JOIN (
 		LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract c ON c.id = contract_invoice.contract_id
 		WHERE (contract_invoice.counterparty_id = c.counterparty_id OR contract_invoice.counterparty_id = c.invoice_counterparty_id )
-			AND contract_invoice.invoice_type_id in (140,141,155,156)
+			AND contract_invoice.invoice_type_id in (140,141,155,156,674)
 	) invoiceResource ON invoiceResource.invoice_id = contract_payment_detail.contract_invoice_id
 	WHERE
 		contract_payment.payment_status = 38
