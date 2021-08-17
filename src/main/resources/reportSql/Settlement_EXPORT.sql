@@ -1,7 +1,7 @@
 SELECT DISTINCT 
 	contractall.contract_id AS 'Crt_No.',
 	contractall.Crt_Type,
-	contractresource.resource_ref AS 'Res_No.',
+	IFNULL(ccr.resource_ref,contractresource.resource_ref) AS 'Res_No.',
 	contractall.counterparty_name AS 'Crt_Party',
 	contractall.regardAs AS 'RegardAs',
 	contractall.Profit_Center AS 'Profit_Center',
@@ -91,6 +91,7 @@ CASE WHEN pro.counterparty is not null THEN pro.`status` ELSE
 '' END END END AS 'InoviceStatus'
 FROM
 	contractresource
+LEFT JOIN contractresource ccr ON ccr.id = contractresource.counterparty_resource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id
 LEFT JOIN (
 	SELECT

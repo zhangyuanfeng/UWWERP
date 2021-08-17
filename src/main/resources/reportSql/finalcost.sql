@@ -489,8 +489,8 @@ LEFT JOIN (
                 CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
                 ELSE contract_cost.amount END AS 'amount',
                 CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
-                ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
-                ELSE contract_cost.amount END END AS 'invoiceamount',
+                ELSE CASE WHEN other1.payment_role=191 THEN 0-other1.amount
+                ELSE other1.amount END END AS 'invoiceamount',
             CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
             ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*other1.paymentAmount/other1.amount)
             ELSE contract_invoice_detail.amount*other1.paymentAmount/other1.amount END END AS 'paymentamount',
@@ -526,6 +526,7 @@ LEFT JOIN (
                 contract_invoice.invoice_status_id,
                 contract_invoice.invoice_type_id,
                 contract_invoice.counterparty_id,
+	contract_invoice.payment_role,
                 CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
                 IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
                 CASE

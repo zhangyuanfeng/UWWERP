@@ -1131,9 +1131,13 @@ public class AddContractEventWindow extends Window {
 
 							ftzoblReturnEvent
 									.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem().getName());
-
-							contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
+							if(counterpartyResource!=null) {
+								contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
 									counterpartyResource.getContract().getId()));
+							}else {
+								contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
+									contractresource.getContract().getId()));
+							}
 						}
 
 					} else {
