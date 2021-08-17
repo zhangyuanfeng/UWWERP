@@ -416,7 +416,7 @@ public class ScheduleService {
 		}
 	}
 	
-	@Scheduled(cron = "0 30 22 * * ?")
+	@Scheduled(cron = "0 30 2 * * ?")
 	public void imosGenerator() {
 		Date date = new Date(System.currentTimeMillis());
 		Calendar cal = Calendar.getInstance();
