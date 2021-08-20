@@ -503,10 +503,10 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 			fxTypeValue.setValue(contractPayment.getFxType().getName());
 		
 		if(contractPayment.getFxRate()!=null)
-			fxRateValue.setValue(sdf.format(contractPayment.getFxRate()));
+			fxRateValue.setValue(decimalFormat.format(contractPayment.getFxRate()));
 		
 		if(contractPayment.getFxAmount()!=null)
-			fxAmountValue.setValue(sdf.format(contractPayment.getFxAmount()));
+			fxAmountValue.setValue(decimalFormat.format(contractPayment.getFxAmount()));
 		
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

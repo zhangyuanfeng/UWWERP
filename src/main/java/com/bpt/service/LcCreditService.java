@@ -885,6 +885,8 @@ public class LcCreditService {
 				
 				BankCreditUsedResponse response = new BankCreditUsedResponse();
 				response.setLcType("Over Margin");
+				response.setLcBalance(new BigDecimal("0"));
+				response.setLcAmount(new BigDecimal("0"));
 				response.setTotalUsage(new BigDecimal("0"));
 				response.setTrUsage(new BigDecimal("0"));
 				response.setMargin(lcMerginAdj!=null?lcMerginAdj.getMargin():new BigDecimal("0"));

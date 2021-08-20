@@ -22,11 +22,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
 import com.bpt.entity.ContractCostIndexDetail;
 import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -40,6 +42,7 @@ import com.bpt.service.ContractCostDetailService;
 import com.bpt.service.ContractCostIndexDetailService;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
@@ -103,6 +106,8 @@ public class ApprovePriceViewWindow extends Window {
 	private PriceIndexService priceComponentService;
 
 	private ContractCostService contractCostService;
+	
+	private ContractService contractService;
 
 	private ContractCostDetailService contractCostDetailService;
 
@@ -141,7 +146,9 @@ public class ApprovePriceViewWindow extends Window {
 		center();
 
 		priceComponentService = context.getBean(PriceIndexService.class);
-
+		
+		contractService = context.getBean(ContractService.class);
+		
 		contractCostService = context.getBean(ContractCostService.class);
 
 		contractCostDetailService = context.getBean(ContractCostDetailService.class);
@@ -686,6 +693,19 @@ public class ApprovePriceViewWindow extends Window {
 			}
 
 			contractCostDetailService.save(detailList);
+			
+			//Reopen Close Contract
+			if(contractResource.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractClose) {
+				Contract contract = contractResource.getContract();
+				ContractStatus deliverstatus = new ContractStatus();
+				deliverstatus.setId(ItemConstants.CONTRACT_STATUS_ContractFulfill);
+				contract.setStatusId(deliverstatus);
+				
+				contract.setUpdateTime(new Date());
+				contract.setUpdateBy(getCurrentUser());
+				
+				contractService.save(contract);
+			}
 
 //			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 //					.processDefinitionKey("ComodityCostConfirm").latestVersion().singleResult();

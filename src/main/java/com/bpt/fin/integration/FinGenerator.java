@@ -137,7 +137,7 @@ public interface FinGenerator extends JavaDelegate {
 				}
 				
 				String oppositeDC = "";
-				if(totalOAmt.compareTo(new BigDecimal("0"))<=0){
+				if(totalLAmt.compareTo(new BigDecimal("0"))<=0){
 					oppositeDC = "C";
 				}else {
 					oppositeDC = "D";

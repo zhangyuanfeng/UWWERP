@@ -869,7 +869,7 @@ public class EditLCWindow extends Window {
 		if (lc.getApplicationRule() != null)
 			ApplicationRuleLabel.setValue(lc.getApplicationRule().getName());
 		if (lc.getApplicant() != null)
-			ApplicantLabel.setValue(lc.getApplicant().getCompanyCode());
+			ApplicantLabel.setValue(lc.getApplicant().getCompanyName());
 		if (lc.getCounterparty() != null)
 			BeneficiaryLabel.setValue(lc.getCounterparty().getCompanyCode());
 		ReImbursementLabel.setValue(lc.getReImbursement());
