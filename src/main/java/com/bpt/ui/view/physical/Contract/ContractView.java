@@ -464,7 +464,7 @@ public class ContractView extends ExtendedBaseView {
 				}
 				
 				if(contractRespond.getProfitCenter()!=null  
-						&& !contractRespond.getProfitCenter().equalsIgnoreCase("Biz PSU RMB")) {
+						&& !contractRespond.getProfitCenter().equalsIgnoreCase("Biz PSU RMB")&& !contractRespond.getProfitCenter().equalsIgnoreCase("Biz WuAiPing RMB")) {
 					/*LC Agency 合同移去PSU RMB*/
 					ConfirmButton rmbBtn = new ConfirmButton("TO RMB","Do you want to transfer this Contract to PSU RMB ProfitCenter");
 					horLayout.addComponent(rmbBtn);
@@ -472,7 +472,11 @@ public class ContractView extends ExtendedBaseView {
 					rmbBtn.addClickListener(e -> {
 						Contract contract = contractService.findById(contractRespond.getContractId());
 						CompanyTeam psuRMB = new CompanyTeam();
-						psuRMB.setId(ItemConstants.COMPANY_TEAM_PSURMB);
+						if(contractRespond.getProfitCenter().equalsIgnoreCase("Biz WuAiping")) {
+							psuRMB.setId(ItemConstants.COMPANY_TEAM_WAPRMB);
+						}else {
+							psuRMB.setId(ItemConstants.COMPANY_TEAM_PSURMB);
+						}
 						contract.setProfitCenter(psuRMB);
 						contract.setContractTypeId(ItemEnum.getInstance().ITEM_CONTRACTTYPE_LC_Agency.getItem());
 						contractService.save(contract);

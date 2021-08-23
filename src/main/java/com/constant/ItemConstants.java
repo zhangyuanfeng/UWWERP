@@ -527,4 +527,6 @@ public class ItemConstants {
 	public static final int ITEM_TRADEMETHOD_OPENBID =491 ;
 	
 	public static final int COMPANY_TEAM_PSURMB = 41 ;
+	
+	public static final int COMPANY_TEAM_WAPRMB = 42 ;
 }
