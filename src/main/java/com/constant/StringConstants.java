@@ -1262,6 +1262,9 @@ public class StringConstants {
 	public static final String Issuing_Bank = "Issuing Bank";
 	public static final String Date_of_Issue = "Date of Issue";
 	public static final String Ni_Type = "Ni Type";
+	public static final String Settle_Invoice = "Settle";
+	public static final String CONFIRM_Settle_Invoice = "Are you sure settle this invoice?";
+	
 	// LCPanel
 	public static final String Amend = "Amend";
 	public static final String Present = "Present";

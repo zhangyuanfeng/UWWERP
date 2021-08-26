@@ -23,6 +23,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -31,6 +32,7 @@ import com.bpt.entity.Ship;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.repository.ContractPaymentDetailRepository;
+import com.bpt.repository.ContractPaymentRepository;
 import com.bpt.repository.LCResourceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -48,6 +50,9 @@ public class ContractInvoiceService {
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
 
+	@Autowired
+	private ContractPaymentRepository contractPaymentRepository;
+	
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
@@ -118,6 +123,36 @@ public class ContractInvoiceService {
 		return uncancelinvoiceList;
 	}
 	
+	public void settleIvoice(ContractInvoice invoice) {
+		if(invoice.getInvoiceStatusId().getId().intValue()!=ItemConstants.ITEM_INVOICE_COMPLETED) {
+			return;
+		}
+		
+		ContractPayment payment = new ContractPayment();
+		payment.setContractId(invoice.getContract().getId());
+		payment.setCounterparty(invoice.getCounterpartyId());
+		payment.setAmount(invoice.getAmount());
+		payment.setCreateBy(invoice.getCreateBy());
+		payment.setCreateTime(new Date());
+		payment.setCurrency(invoice.getCurrency());
+		payment.setDetail("System Auto Settle Inovice");
+		payment.setPaymentDate(new Date());
+		payment.setPaymentRef(invoice.getInvoiceRef());
+		payment.setPayRole(invoice.getPaymentRole());
+		payment.setUpdateBy(invoice.getCreateBy());
+		payment.setUpdateTime(new Date());
+		payment.setPaymentStatus(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem());
+		
+		payment = contractPaymentRepository.save(payment);
+		
+		ContractPaymentDetail paymentDetail = new ContractPaymentDetail();
+		paymentDetail.setAmount(invoice.getAmount());
+		paymentDetail.setContractInvoice(invoice);
+		paymentDetail.setCurrency(invoice.getCurrency().getId());
+		paymentDetail.setPaymentId(payment.getId());
+		
+		contractPaymentDetailRepository.save(paymentDetail);
+	}
 	public List<ContractInvoice> findByContractresouce(Contractresource contractresouce)  {
 		return contractInvoiceDetailRepository
 				.findContractInvoiceByContractresource(contractresouce);

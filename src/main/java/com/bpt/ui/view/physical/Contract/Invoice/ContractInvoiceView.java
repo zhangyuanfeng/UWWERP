@@ -475,6 +475,28 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 					});
 					operationLayout.addComponents(cancelButton);
 				}
+				
+				//RMB Contract Settle Invoice
+				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED&&
+						elementData.getContract().getProfitCenter().getName().contains("RMB")) {
+					
+					ContractInvoice contractInvoice = (ContractInvoice) itemId;
+					List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
+							.findActiveByContractInvoice(contractInvoice);
+					
+					if (contractPaymentDetails.size() == 0) {
+					
+						ConfirmButton settleButton = new ConfirmButton(StringConstants.Settle_Invoice,
+								StringConstants.CONFIRM_Settle_Invoice); 
+						operationLayout.addComponents(settleButton);
+						settleButton.addClickListener(e -> {
+							contractInvoiceService.settleIvoice(contractInvoice);
+							
+							refresh();
+						});
+						operationLayout.addComponents(settleButton);
+					}
+				}
 				return operationLayout;
 			}
 		});

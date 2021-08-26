@@ -626,12 +626,6 @@ public class AddContractEventWindow extends Window {
 					submit.setEnabled(true);
 					return;
 				}
-
-//				if (contractEventFileList.size() == 0) {
-//					NotificationUtil.error("The OBL Return Event need a attachment!");
-//					submit.setEnabled(true);
-//					return;
-//				}
 			}
 
 			if (eventType.getId() == ItemEnum.getInstance().CONTRACT_EVENT_CONFIRM_LC_BANK.getId()) {
@@ -699,6 +693,7 @@ public class AddContractEventWindow extends Window {
 				}
 
 				String eventName = eventNameValue.getValue();
+				
 				for (Contractresource contractresource : contractresources) {
 					// Vessel Nomination, load quantity, load quality, Disport
 					// declaration
@@ -807,6 +802,13 @@ public class AddContractEventWindow extends Window {
 							return;
 						}
 					}
+					
+					if (ftzportComboBox.getValue() == null && eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem())) {
+						NotificationUtil.error(contractresource.getResourceRef()
+								+ " unload port can not be empty.");
+						submit.setEnabled(true);
+						return;
+					}
 				}
 
 				/*
@@ -907,9 +909,7 @@ public class AddContractEventWindow extends Window {
 								}
 							}
 						}
-
-						contractShipmentEvents.add(contractShipmentEvent);
-
+						
 						// ERP-229
 						if (movementSet.contains(eventType.getId()) && vesselMovementCard != null) {
 							vesselMovementCard.submit(contractShipmentEvent);
@@ -1107,39 +1107,38 @@ public class AddContractEventWindow extends Window {
 									counterpartyResource.getContract().getId()));
 
 						} else if(eventType.equals(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem())) {
+													
 							Contractresource counterpartyResource = contractresource.getCounterpartyResource();
 							ContractShipmentEvent ftzoblReturnEvent = new ContractShipmentEvent();
 							if(counterpartyResource!=null) {
 								ftzoblReturnEvent.setContract(counterpartyResource.getContract());
 								ftzoblReturnEvent.setContractresource(counterpartyResource);
-							}else {
-								ftzoblReturnEvent.setContract(contractresource.getContract());
-								ftzoblReturnEvent.setContractresource(contractresource);
-							}
-							ftzoblReturnEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem());
-							ftzoblReturnEvent.setEventTime(eventDateValue.getValue());
-							ftzoblReturnEvent.setCreateBy(getCurrentUser());
+							
+								ftzoblReturnEvent.setEventId(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem());
+								ftzoblReturnEvent.setEventTime(eventDateValue.getValue());
+								ftzoblReturnEvent.setCreateBy(getCurrentUser());
+								
+								if (ftzportComboBox.getValue() != null) {
+									ftzoblReturnEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
+								}else {
+									NotificationUtil.error(contractresource.getResourceRef()
+											+ " unload port can not be empty.");
+									submit.setEnabled(true);
+									return;
+								}
 
-							if (ftzportComboBox.getValue() != null) {
-								ftzoblReturnEvent.setUnloadingPort((Port) ftzportComboBox.getValue());
-							}else {
-								NotificationUtil.error(contractresource.getResourceRef()
-										+ " unload port can not be empty.");
-								submit.setEnabled(true);
-								return;
-							}
-
-							ftzoblReturnEvent
+								ftzoblReturnEvent
 									.setEventName(ItemEnum.getInstance().CONTRACT_EVENT_FTZ_PORT.getItem().getName());
-							if(counterpartyResource!=null) {
+							
+
 								contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
 									counterpartyResource.getContract().getId()));
-							}else {
-								contractShipmentEventService.save(ftzoblReturnEvent, buildNewCollection(contractEventFileList,
-									contractresource.getContract().getId()));
 							}
+							
 						}
-
+						
+						contractShipmentEvents.add(contractShipmentEvent);
+						
 					} else {
 						List<DisportDeclaration> ddports;
 						if (contractresource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {

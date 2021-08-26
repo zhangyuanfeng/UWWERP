@@ -340,7 +340,7 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {

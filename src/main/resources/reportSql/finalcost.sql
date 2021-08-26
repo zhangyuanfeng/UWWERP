@@ -110,6 +110,7 @@ LEFT JOIN (
         GROUP_CONCAT(pa2.`status` SEPARATOR '\\') AS 'status',
         pa2.update_time,
         pa2.counterparty,
+				pa2.counterparty_id,
         pa2.contract_id,
         pa2.userid
     FROM
@@ -130,6 +131,7 @@ LEFT JOIN (
             END AS 'status',
             pa1.update_time,
             pa1.counterparty,
+						pa1.counterparty_id,
             pa1.userid,
             contract_cost.contract_id
         FROM
@@ -157,7 +159,8 @@ LEFT JOIN (
                 '未出票'
             END END 
             END AS 'status',
-            company.company_name AS 'counterparty'
+            company.company_name AS 'counterparty',
+						contract_invoice.counterparty_id
         FROM
             contract_invoice
         LEFT JOIN company ON company.id = contract_invoice.counterparty_id
@@ -197,6 +200,7 @@ LEFT JOIN (
         ) AS 'status',
         final2.update_time,
         final2.counterparty,
+				final2.counterparty_id,
         final2.contract_id,
         final2.userid,
 final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
@@ -224,6 +228,7 @@ final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
             END AS 'status',
             final1.update_time,
             final1.counterparty,
+						final1.counterparty_id,
             final1.userid,
             contract_cost.contract_id,
             MAX(final1.payment_due_date) payment_due_date,paymentDate,
@@ -254,6 +259,7 @@ final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
             END END 
             END AS 'status',
             company.company_name AS 'counterparty',
+						contract_invoice.counterparty_id,
             contract_invoice.payment_due_date,payment.paymentDate, DATEDIFF(IFNULL(payment.paymentDate,CURDATE()),payment_due_date) pendingDate
         FROM
             contract_invoice
@@ -321,7 +327,7 @@ LEFT JOIN (
             END AS 'status',
             fd1.update_time,
             fd1.counterparty,
-            fd1.counterparty_id,
+            IFNULL(fd1.counterparty_id,contract_cost.counterparty_id) counterparty_id,
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
@@ -412,7 +418,7 @@ LEFT JOIN (
             END AS 'status',
             laytime1.update_time,
             laytime1.counterparty,
-            laytime1.counterparty_id,
+            IFNULL(laytime1.counterparty_id,contract_cost.counterparty_id) counterparty_id,
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
@@ -466,7 +472,7 @@ LEFT JOIN (
         laytime2.contractresource_id,laytime2.counterparty
     ORDER BY
         laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty = final.counterparty OR (laytime.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (laytime.counterparty_id = contractall.counterparty_id OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
+) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty_id = final.counterparty_id OR (laytime.counterparty_id = pa.counterparty_id AND final.counterparty_id IS NULL) OR (laytime.counterparty_id = contractall.counterparty_id OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
 /*OTHER*/
 LEFT JOIN (
     SELECT
@@ -510,7 +516,7 @@ LEFT JOIN (
             END AS 'status',
             other1.update_time,
             other1.counterparty,
-            other1.counterparty_id,
+            IFNULL(other1.counterparty_id,contract_cost.counterparty_id) counterparty_id,
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
@@ -526,7 +532,7 @@ LEFT JOIN (
                 contract_invoice.invoice_status_id,
                 contract_invoice.invoice_type_id,
                 contract_invoice.counterparty_id,
-	contract_invoice.payment_role,
+								contract_invoice.payment_role,
                 CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
                 IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
                 CASE
