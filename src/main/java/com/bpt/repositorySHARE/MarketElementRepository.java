@@ -23,7 +23,7 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	@Query("SELECT value FROM MarketElement p where element = ?1 AND date >= ?2 AND date <= ?3")
 	public List<BigDecimal> findByElementAndPeriod(PriceIndex element, Date Start, Date End);
 
-	@Query("SELECT value FROM MarketElement p where element = ?1 AND ((date >= ?2 AND date < ?4 ) OR (date >= ?5  AND date < ?3))")
+	@Query("SELECT value FROM MarketElement p where element = ?1 AND ((date >= ?2 AND date < ?4 ) OR (date >= ?5  AND date <= ?3))")
 	public List<BigDecimal> findValueByElementAndUnContinuePeriod(PriceIndex element, Date Start1, Date End1,
 			Date eventDay, Date eventNextDay);
 
@@ -36,7 +36,7 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	@Query("SELECT AVG(value) FROM MarketElement p where element = ?1 AND date >= ?2 AND date <= ?3")
 	public BigDecimal findByElementAndLEPeriod(PriceIndex element, Date Start, Date End);
 
-	@Query("SELECT AVG(value) FROM MarketElement p where element = ?1 AND ((date >= ?2 AND date < ?4 ) OR (date >= ?5  AND date < ?3))")
+	@Query("SELECT AVG(value) FROM MarketElement p where element = ?1 AND ((date >= ?2 AND date < ?4 ) OR (date >= ?5  AND date <= ?3))")
 	public BigDecimal findByElementAndUnContinuePeriod(PriceIndex element, Date Start1, Date End1, Date eventDay,
 			Date eventNextDay);
 

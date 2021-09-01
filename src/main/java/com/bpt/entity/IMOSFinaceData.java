@@ -27,6 +27,8 @@ public class IMOSFinaceData {
 	
 	private String account;
 	
+	private String payaccount;
+	
 	private String companyCode;
 	
 	private String blank0;
@@ -155,6 +157,15 @@ public class IMOSFinaceData {
 
 	public void setReference(String reference) {
 		this.reference = reference;
+	}
+
+	
+	public String getPayaccount() {
+		return payaccount;
+	}
+
+	public void setPayaccount(String payaccount) {
+		this.payaccount = payaccount;
 	}
 
 	@Override

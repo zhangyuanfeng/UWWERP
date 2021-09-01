@@ -303,6 +303,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("ExpCrt_Status", String.class.getName());
 		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
+		tabsMap.put("OFFER_DATE", Date.class.getName());
 		tabsMap.put("IMPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_LC", String.class.getName());
 		tabsMap.put("EXPORT_QTY", BigDecimal.class.getName());
@@ -352,6 +353,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("DISPORT", "卸港");
 		headerEndatas.put("ISSUE_DATE", "提单日");
 		headerEndatas.put("ImpCrt_Status", "进口合同状态");
+		headerEndatas.put("OFFER_DATE", "进口报盘确认日");
 		headerEndatas.put("ExpCrt_Status", "出口合同状态");
 		headerEndatas.put("IMPORT_LC", "进口信用证");
 		headerEndatas.put("EXPORT_LC", "出口信用证");
@@ -391,7 +393,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		pagedFilterTable.setContainerDataSource(container);
-		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","OFFER_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
 

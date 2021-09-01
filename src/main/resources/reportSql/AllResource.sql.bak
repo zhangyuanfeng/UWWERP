@@ -53,7 +53,7 @@ AND cpidTocsid.payment_term_id IN ('12', '277') THEN
 	'UnIssue'
 WHEN export_pay.id IS NOT NULL
 AND cpidTocsid.payment_term_id IN ('11') THEN
-	'Payed'
+	'Paid'
 WHEN export_pay.id IS NULL
 AND cpidTocsid.payment_term_id IN ('11') THEN
 	'UnPay'

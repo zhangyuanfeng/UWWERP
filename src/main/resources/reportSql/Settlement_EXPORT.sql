@@ -466,16 +466,8 @@ LEFT JOIN (
 		invoiceResource.contractresource_id
 ) settled ON settled.contractresource_id = contractresource.id
 LEFT JOIN (
-	SELECT
-		cr.id,
-		contractresource.resource_ref
-	FROM
-		contractresource
-	INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
-) cr_ref ON cr_ref.id = contractresource.id
-LEFT JOIN (
 select contractresource_id,event_time AS nor_date from contract_shipment_event 
 where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
-) nor ON nor.contractresource_id = contractresource.id
+) nor ON nor.contractresource_id = contractresource.counterparty_resource
 WHERE
 	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 

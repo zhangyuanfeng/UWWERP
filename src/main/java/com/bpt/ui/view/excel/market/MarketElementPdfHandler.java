@@ -272,24 +272,27 @@ public class MarketElementPdfHandler {
 	
 	private Date getMysteelDate(String text) {
 
-		int index = text.indexOf("ISSUE");
+		int index = text.indexOf("MYSTEEL IRON ORE DAILY");
+		text = text.substring(0, index);
+		index = text.lastIndexOf("\n");
 		text = text.substring(0, index);
 		index = text.lastIndexOf("\n");
 		text = text.substring(index, text.length());
 		text = text.trim();
-		text = text.replace(" ", "/");
+		text = text.replace(" ", "");
+		text = text.replace(",", "");
 		text = text.trim();
 		
-		SimpleDateFormat formater = new SimpleDateFormat("EEE/MMM/dd/,/yyyy", Locale.US);
+		SimpleDateFormat formater = new SimpleDateFormat("MMMMMddyyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);
 		} catch (ParseException e) {
-			SimpleDateFormat formater2 = new SimpleDateFormat("EEEEEEEE/MMMMMMMM/dd/yyyy", Locale.US);
+			SimpleDateFormat formater2 = new SimpleDateFormat("MMMddyyyy", Locale.US);
 			try {
 				date = formater2.parse(text);
 			} catch (ParseException e1) {
-				System.out.println("Error");
+				System.out.println("Error for "+text);
 				date = new Date();
 			}
 		}

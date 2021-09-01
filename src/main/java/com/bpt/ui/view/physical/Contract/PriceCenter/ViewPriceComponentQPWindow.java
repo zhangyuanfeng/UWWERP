@@ -473,7 +473,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
 	        startDay = gcLast.getTime();
 	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() +1);  
+	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter());  
 	        endDay = gcLast.getTime();
 	        List<MarketElement> elementList = marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay);
 	        if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){

@@ -295,6 +295,7 @@ public class AllResourceRMBView extends ResourceView implements BaseView {
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("ImpCrt_Status", String.class.getName());
+		tabsMap.put("OFFER_DATE", Date.class.getName());
 		tabsMap.put("ExpCrt_Status", String.class.getName());
 		tabsMap.put("IMPORT_QTY", BigDecimal.class.getName());
 		tabsMap.put("BUYER", String.class.getName());
@@ -347,6 +348,7 @@ public class AllResourceRMBView extends ResourceView implements BaseView {
 		headerEndatas.put("DISPORT", "卸港");
 		headerEndatas.put("ISSUE_DATE", "提单日");
 		headerEndatas.put("ImpCrt_Status", "进口合同状态");
+		headerEndatas.put("OFFER_DATE", "进口报盘确认日");
 		headerEndatas.put("ExpCrt_Status", "出口合同状态");
 		headerEndatas.put("IMPORT_LC", "进口信用证");
 		headerEndatas.put("EXPORT_LC", "出口信用证");
@@ -388,7 +390,7 @@ public class AllResourceRMBView extends ResourceView implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
-		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
+		filterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","OFFER_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","CCS","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","ciq_ccs","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","changeRate", "export_ops","buyback","export_amount","trader");
 
