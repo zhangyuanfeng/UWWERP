@@ -280,15 +280,14 @@ public class MarketElementPdfHandler {
 		text = text.substring(index, text.length());
 		text = text.trim();
 		text = text.replace(" ", "");
-		text = text.replace(",", "");
 		text = text.trim();
 		
-		SimpleDateFormat formater = new SimpleDateFormat("MMMMMddyyyy", Locale.US);
+		SimpleDateFormat formater = new SimpleDateFormat("MMMMMdd,yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);
 		} catch (ParseException e) {
-			SimpleDateFormat formater2 = new SimpleDateFormat("MMMddyyyy", Locale.US);
+			SimpleDateFormat formater2 = new SimpleDateFormat("MMMdd,yyyy", Locale.US);
 			try {
 				date = formater2.parse(text);
 			} catch (ParseException e1) {

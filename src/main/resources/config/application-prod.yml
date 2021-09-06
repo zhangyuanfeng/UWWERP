@@ -2,9 +2,9 @@ spring:
   datasource:
     type: org.apache.commons.dbcp.BasicDataSource
     primary:
-      url: jdbc:mysql://172.16.128.26:3306/erp?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
+      url: jdbc:mysql://localhost:3306/erp_psu?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
-      password: psuadmin
+      password: root
       driver-class-name: com.mysql.jdbc.Driver
       sql-script-encoding: UTF-8
       testWhileIdle: true
@@ -13,7 +13,7 @@ spring:
     activity:
       url: jdbc:mysql://localhost:3306/activiti?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false
       username: root
-      password: psuadmin
+      password: root
       driver-class-name: com.mysql.jdbc.Driver
       sql-script-encoding: UTF-8
       testWhileIdle: true
