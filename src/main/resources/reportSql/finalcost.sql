@@ -1,4 +1,4 @@
-SELECT distinct 
+SELECT distinct contractresource.id,
     case when contractall.role_id = 1 then 'Buy' else 'Sell' end AS 'BU_SE',
     case when cr.resource_ref is not null then cr.resource_ref else contractresource.resource_ref end AS 'Res_No.',
     contractall.Regard_As,contractall.Contract_Type,
@@ -647,6 +647,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-contractall.status_id IN (3,4,5,6,14,15,17,18,25) AND contractall.profit_center_id != 41
+(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR contractresource.resource_ref LIKE 'P21%' ) AND contractall.profit_center_id != 41
 ORDER BY
     contractall.contract_id DESC

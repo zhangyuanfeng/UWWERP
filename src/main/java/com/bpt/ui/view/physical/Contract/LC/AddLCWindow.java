@@ -2201,7 +2201,6 @@ public class AddLCWindow extends Window implements AddLC {
 					deleteFile(contractEventFile);
 				});
 				
-
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				
 				

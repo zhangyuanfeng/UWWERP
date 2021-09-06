@@ -207,6 +207,18 @@ public class ExpressionCalculateService {
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
 
+			// 按照字符串长度倒序排序
+			Collections.sort(elements, new Comparator<String>() {
+				public int compare(String a, String b) {
+					a.compareTo(b);
+					if (a.length() >= b.length()) {
+						return -1;
+					} else {
+						return 1;
+					}
+				}
+			});
+					
 			for (int i = 0; i < elements.size(); i++) {
 				if (i == 0) {
 					expreessionString = expreessionString + elements.get(i).replaceAll("<", "less");
@@ -221,14 +233,14 @@ public class ExpressionCalculateService {
 					elementValue = NumberFactory.createReal(elementCostValue.doubleValue());
 				} else {
 					elementValue = getMKTValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
-					System.out.println("MktElement"+elements.get(i).toString()+"Value"+elementValue);
 				}
-				parameters.addParameter((String) elements.get(i).replace("<", "less"), elementValue);
-
+				parameters.addParameter((String) elements.get(i).replaceAll("<", "less"), elementValue);
 			}
 
+			userexpression = userexpression.replaceAll(",-", ",0-");
+			
 			expreessionString = expreessionString + ")=" + userexpression.replaceAll("<", "less");
-
+			
 			Expression expression2 = ExpressionFactory.createExpression(expreessionString,
 					ExpressionFactory.getCatalog(), customOperatorExpressionModel);
 
