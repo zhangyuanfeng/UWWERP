@@ -839,9 +839,7 @@ public class ContractresourceService {
 		System.out.println("ResourceSize:"+contractResourceList.size());
 		
 		for (Contractresource resource : contractResourceList) {
-			if(resource.getContract().getStatusId().getId().intValue() < 7) {
-				resourceValueForcast(resource);
-			}
+			resourceValueForcast(resource);
 		}
 
 	}
@@ -2728,12 +2726,11 @@ public class ContractresourceService {
 
 		      }
 		       
-			  if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && (priceForcast.getQpStart().before(new Date())))){
+			  if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && priceForcast.getQpEventDate()!=null && (priceForcast.getQpStart().before(new Date())))){
 				   //进入QP
 			       mtdValue = countPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
 			  } else {
 				   //未进入QP
-				   priceForcast.setPricecenterMTD(mtdValue);
 				   currentMTD = countCurrentPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
 				   priceForcast.setCurrentMTD(currentMTD);
 				   
@@ -2762,7 +2759,7 @@ public class ContractresourceService {
 				   }
 			  }	
 		       
-		      if (priceForcast.getHasQP().intValue() == 0 || (priceForcast.getQpStart() != null  && (priceForcast.getQpEnd().after(new Date())))){
+		      if (priceForcast.getHasQP().intValue() == 0 || (priceForcast.getHasQP().intValue() == 1 && priceForcast.getQpEventDate() == null) || (priceForcast.getQpStart() != null && (priceForcast.getQpEnd().after(new Date())))){
 		    	   //掉期预估价格
 		           this.totalValue = new BigDecimal("0");
 		           this.priceValue = new BigDecimal("0");
