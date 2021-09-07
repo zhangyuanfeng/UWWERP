@@ -57,17 +57,19 @@ public class IMOSFinaceDataService {
         String connectionUrl =
                 "jdbc:sqlserver://172.16.128.25:1433;database=PSUPROD;";
         
-        String queryAPSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invoice.credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,invdet.ledge payaccount " + 
+        String queryAPSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
+        		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
         		"  left join bill on invoice.trans_no = bill.inv_trans " + 
         		"  left join dbo.cabv on cabv.company_no = invoice.vendor_no " + 
         		"  left join dbo.frtinv on frtinv.transNo = bill.transNo " + 
         		"  WHERE invoice.entry_date >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND invoice.status in ('1','0') AND invoice.vtype = 1;";
         
-        String queryARSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invoice.credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,invdet.ledge payaccount " + 
+        String queryARSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
+        		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
         		"  left join bill on invoice.trans_no = bill.inv_trans " + 
         		"  left join dbo.cabv on cabv.company_no = invoice.vendor_no " + 
         		"  left join dbo.frtinv on frtinv.transNo = bill.transNo " + 
@@ -351,6 +353,7 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
                 	 writer.println();
+                	 writer.println();
                 }
                 
                 writer.flush(); // 把缓存区内容压入文件
@@ -437,6 +440,7 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
                 	 writer.println();
+                	 writer.println();
                 }
                 
                 writer.flush(); // 把缓存区内容压入文件
@@ -503,6 +507,7 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
                 	 writer.println();
+                	 writer.println();
                 }
                 
                 writer.flush(); // 把缓存区内容压入文件
@@ -560,6 +565,7 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getAmout()+"\t"+"\t");
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
+                	 writer.println();
                 	 writer.println();
                 }
                 
