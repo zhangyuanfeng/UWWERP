@@ -37,7 +37,27 @@ public class IMOSFinaceData {
 	
 	private String tranNo;
 	
+	private String vessel;
 	
+	private String voyNo;
+	
+	
+
+	public String getVessel() {
+		return vessel;
+	}
+
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
+	}
+
+	public String getVoyNo() {
+		return voyNo;
+	}
+
+	public void setVoyNo(String voyNo) {
+		this.voyNo = voyNo;
+	}
 
 	public String getTranNo() {
 		return tranNo;
