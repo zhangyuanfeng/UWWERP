@@ -57,7 +57,7 @@ public class IMOSFinaceDataService {
         String connectionUrl =
                 "jdbc:sqlserver://172.16.128.25:1433;database=PSUPROD;";
         
-        String queryAPSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount " + 
+        String queryAPSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount,invoice.no " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
         		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
@@ -66,7 +66,7 @@ public class IMOSFinaceDataService {
         		"  left join dbo.frtinv on frtinv.transNo = bill.transNo " + 
         		"  WHERE invoice.entry_date >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND invoice.status in ('1','0') AND invoice.vtype = 1;";
         
-        String queryARSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount " + 
+        String queryARSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.amount,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,frtinv.refName,paydet.bank_code payaccount,invoice.no " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
         		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
@@ -116,6 +116,7 @@ public class IMOSFinaceDataService {
             	data.setAccount(resultSet.getString("credit_acct"));
             	data.setTranNo(resultSet.getString("trans_no"));
             	data.setPayaccount(resultSet.getString("payaccount"));
+            	data.setInvNo(resultSet.getString("no"));
             	
             	IMOSDataLog log = new IMOSDataLog();
             	log.setAmount(data.getAmout().toString());
@@ -184,6 +185,7 @@ public class IMOSFinaceDataService {
                 	data.setxRate(resultSet.getBigDecimal("xcRate"));
                 	data.setAccount(resultSet.getString("credit_acct"));
                 	data.setTranNo(resultSet.getString("trans_no"));
+                	data.setInvNo(resultSet.getString("no"));
                 	
                 	IMOSDataLog log = new IMOSDataLog();
                 	log.setAmount(data.getAmout().toString());
@@ -338,6 +340,9 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getAddrLine1()+"\t");
                 	 writer.printf(apData.getAddrLine2()+"\t");
                 	 writer.printf(apData.getAddrLine3()+"\t"+"\t"+"\t");
+                	 writer.print(apData.getInvNo()+"\t");
+
+                	 writer.printf(apData.getvDate()+"\t"+"\t"+"\t"+"\t");
                 	 if(apData.getReference()!=null) {
                 		 writer.printf(apData.getReference()+"\t");
                 	 }else if(apData.getBlank0()!=null){
@@ -345,8 +350,6 @@ public class IMOSFinaceDataService {
                 	 }else {
                 		 writer.printf("NULL"+"\t");
                 	 }
-                	 writer.printf(apData.getvDate()+"\t"+"\t"+"\t"+"\t"+"\t");
-
                 	 writer.printf(apData.getAccount()+"\t");
                 	 writer.printf(apData.getAmout()+"\t");
                 	 writer.printf(apData.getAmout()+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t"+"\t");
@@ -427,12 +430,14 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getAddrLine3()+"\t"+"\t");
                 	 writer.printf(apData.getCountry()+"\t"+"\t"+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t");
+                	 writer.print(apData.getInvNo()+"\t"+"\t"+"\t");
+                	 
                 	 if(apData.getReference()!=null) {
-                		 writer.printf(apData.getReference()+"\t"+"\t"+"\t"+"\t");
+                		 writer.printf(apData.getReference()+"\t");
                 	 }else if(apData.getBlank0()!=null){
-                		 writer.printf(apData.getBlank0()+"\t"+"\t"+"\t"+"\t");
+                		 writer.printf(apData.getBlank0()+"\t");
                 	 }else {
-                		 writer.printf("NULL"+"\t"+"\t"+"\t"+"\t");
+                		 writer.printf("NULL"+"\t");
                 	 }
                 	 writer.printf(apData.getAccount()+"\t");
                 	 writer.printf(apData.getAmout()+"\t");
@@ -495,15 +500,16 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getAddrLine3()+"\t"+"\t");
                 	 writer.printf(apData.getPayaccount()+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t");
+                	 writer.print(apData.getInvNo()+"\t"+"\t");
+                	 writer.printf(apData.getvDate()+"\t");
+                	 writer.printf(apData.getAmout()+"\t");
                 	 if(apData.getReference()!=null) {
-                		 writer.printf(apData.getReference()+"\t"+"\t"+"\t");
+                		 writer.printf(apData.getReference()+"\t"+"\t");
                 	 }else if(apData.getBlank0()!=null){
-                		 writer.printf(apData.getBlank0()+"\t"+"\t"+"\t");
+                		 writer.printf(apData.getBlank0()+"\t"+"\t");
                 	 }else {
-                		 writer.printf("NULL"+"\t"+"\t"+"\t");
+                		 writer.printf("NULL"+"\t"+"\t");
                 	 }
-
-                	 writer.printf(apData.getAmout()+"\t"+"\t"+"\t");
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
                 	 writer.println();
@@ -554,15 +560,17 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getCoName()+"\t"+"\t");
                 	 writer.printf(apData.getPayaccount()+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t"+"\t");
-                	 if(apData.getReference()!=null) {
-                		 writer.printf(apData.getReference()+"\t"+"\t");
-                	 }else if(apData.getBlank0()!=null){
-                		 writer.printf(apData.getBlank0()+"\t"+"\t");
-                	 }else {
-                		 writer.printf("NULL"+"\t"+"\t");
-                	 }
+                	 writer.print(apData.getInvNo()+"\t");
+                	 writer.printf(apData.getvDate()+"\t");
 
-                	 writer.printf(apData.getAmout()+"\t"+"\t");
+                	 writer.printf(apData.getAmout()+"\t");
+                	 if(apData.getReference()!=null) {
+                		 writer.printf(apData.getReference()+"\t");
+                	 }else if(apData.getBlank0()!=null){
+                		 writer.printf(apData.getBlank0()+"\t");
+                	 }else {
+                		 writer.printf("NULL"+"\t");
+                	 }
                 	 writer.printf(apData.getCurrCode()+"\t");
                 	 writer.printf(apData.getxRate()+"\t");
                 	 writer.println();

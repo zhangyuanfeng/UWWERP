@@ -37,6 +37,8 @@ public class IMOSFinaceData {
 	
 	private String tranNo;
 	
+	private String invNo;
+	
 	
 
 	public String getTranNo() {
@@ -166,6 +168,15 @@ public class IMOSFinaceData {
 
 	public void setPayaccount(String payaccount) {
 		this.payaccount = payaccount;
+	}
+
+	
+	public String getInvNo() {
+		return invNo;
+	}
+
+	public void setInvNo(String invNo) {
+		this.invNo = invNo;
 	}
 
 	@Override
