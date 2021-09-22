@@ -12,6 +12,7 @@ import org.activiti.engine.IdentityService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.task.IdentityLink;
 import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
 import org.slf4j.Logger;
@@ -361,7 +362,14 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					.processDefinitionId(processId).singleResult();
 			taskRespond.setProcessName(processDefinition.getName());
 			// taskName
-			taskRespond.setTaskName(task.getName());
+			if(task.getName().equalsIgnoreCase("Trader Approve")){
+				List<IdentityLink> idLink = taskService.getIdentityLinksForTask(task.getId());
+				if(idLink.size() > 0) {
+					taskRespond.setTaskName("Trader "+idLink.get(0).getUserId()+" Approve");
+				}
+			}else {
+				taskRespond.setTaskName(task.getName());
+			}
 
 			/*-------task Reference-----------------------------------------------*/
 			String refNo = "";
