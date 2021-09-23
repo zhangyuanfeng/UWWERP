@@ -88,7 +88,11 @@ CASE WHEN pro.counterparty is not null THEN 'Prov' ELSE
 CASE WHEN final.counterparty is not null THEN final.`status` ELSE
 CASE WHEN pa.counterparty is not null THEN pa.`status` ELSE
 CASE WHEN pro.counterparty is not null THEN pro.`status` ELSE
-'' END END END AS 'InoviceStatus'
+'' END END END AS 'InoviceStatus',
+CASE WHEN final.counterparty is not null THEN ROUND(final.amount,2) ELSE
+CASE WHEN pa.counterparty is not null THEN ROUND(pa.amount,2) ELSE
+CASE WHEN pro.counterparty is not null THEN ROUND(pro.amount,2) ELSE
+'' END END END AS 'InoviceAmount'
 FROM
 	contractresource
 LEFT JOIN contract_resource_forcast crf ON crf.contract_resource_id = contractresource.id

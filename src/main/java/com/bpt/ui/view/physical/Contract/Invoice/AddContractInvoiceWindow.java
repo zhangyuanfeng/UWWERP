@@ -669,6 +669,44 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				needVessel = false;
 			}
 			
+			//货款发票必须有对应的Cost
+			Boolean costCheck = true;
+			
+			if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADVANCE.getId())){
+				costCheck = false;
+				for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+					if(tmp.getContractCost().getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_ADVANCE_PAYMENT.getId()) {
+						costCheck = true;
+					}
+				}
+			}else if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId())){
+				costCheck = false;
+				for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+					if(tmp.getContractCost().getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId()) {
+						costCheck = true;
+					}
+				}
+			}else if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId())){
+				costCheck = false;
+				for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+					if(tmp.getContractCost().getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId()) {
+						costCheck = true;
+					}
+				}
+			}else if(newInvoiceType!=null&&(newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId())){
+				costCheck = false;
+				for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+					if(tmp.getContractCost().getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId()) {
+						costCheck = true;
+					}
+				}
+			}
+			
+			if(!costCheck) {
+				NotificationUtil.error("The cost tpye must match with inv type!");
+				return;
+			}
+			
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 判断是否有Vessel Nomination事件，没有的话不允许提交
 				int cseNum = 0;

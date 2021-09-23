@@ -165,6 +165,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		tabsMap.put("nor_date", Date.class.getName());
 		tabsMap.put("Inovice", String.class.getName());
 		tabsMap.put("InoviceStatus", String.class.getName());
+		tabsMap.put("InoviceAmount", String.class.getName());
 
 		headerEndatas.put("Crt_No.", "Crt No.");
 		headerEndatas.put("Crt_Type", "Crt Type");
@@ -195,6 +196,7 @@ public class SettlementImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("nor_date", "Nor Date");
 		headerEndatas.put("Inovice", "Inovice");
 		headerEndatas.put("InoviceStatus", "Inovice Status");
+		headerEndatas.put("InoviceAmount", "Inovice Amount");
 	}
 
 	/**

@@ -259,7 +259,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				
 				Set<Integer> set = new HashSet<>();
 				set.add(ItemEnum.getInstance().LC_BANK_DRAFT.getId());
-				set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
+				//set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECTED.getId());
 				set.add(ItemEnum.getInstance().LC_BANK_REJECT.getId());
 				

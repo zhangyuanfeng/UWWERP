@@ -378,7 +378,7 @@ LEFT JOIN (
         ) fd1 ON fd1.id = contract_invoice_detail.invoice_id
     ) fd2
     GROUP BY
-        fd2.contractresource_id,fd2.counterparty
+        fd2.contractresource_id
     ORDER BY
         fd2.contractresource_id
 ) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty_id = contractall.counterparty_id OR fd.counterparty_id = contractall.ship_counterparty_id OR fd.counterparty_id = contractall.invoice_counterparty_id  ))/*LAYTIME*/
@@ -469,7 +469,7 @@ LEFT JOIN (
         ) laytime1 ON laytime1.id = contract_invoice_detail.invoice_id
         ) laytime2
     GROUP BY
-        laytime2.contractresource_id,laytime2.counterparty
+        laytime2.contractresource_id
     ORDER BY
         laytime2.contractresource_id
 ) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty_id = final.counterparty_id OR (laytime.counterparty_id = pa.counterparty_id AND final.counterparty_id IS NULL) OR (laytime.counterparty_id = contractall.counterparty_id OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
@@ -568,7 +568,7 @@ LEFT JOIN (
         ) other1 ON other1.id = contract_invoice_detail.invoice_id
         ) other2
     GROUP BY
-        other2.contractresource_id,other2.counterparty
+        other2.contractresource_id
     ORDER BY
         other2.contractresource_id
 ) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty_id = contractall.counterparty_id OR other.counterparty_id = contractall.ship_counterparty_id OR other.counterparty_id = contractall.invoice_counterparty_id)
