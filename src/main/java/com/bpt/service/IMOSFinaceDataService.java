@@ -192,8 +192,11 @@ public class IMOSFinaceDataService {
                 	data.setxRate(resultSet.getBigDecimal("xcRate"));
                 	data.setAccount(resultSet.getString("credit_acct"));
                 	data.setTranNo(resultSet.getString("trans_no"));
-                	data.setInvNo(resultSet.getString("no"));
                 	data.setPayaccount(resultSet.getString("payaccount"));
+                	data.setInvNo(resultSet.getString("no"));
+    				data.setVessel(resultSet.getString("vessel"));
+                	data.setVoyNo(resultSet.getString("voyNo"));
+                	data.setReference(resultSet.getString("externalRef"));
                 	
                 	IMOSDataLog log = new IMOSDataLog();
                 	log.setAmount(data.getAmout().toString());
@@ -239,6 +242,7 @@ public class IMOSFinaceDataService {
             }
         
         logger.info("APDataLines:"+imosAPDataList.size());
+        logger.info("ARDataLines:"+imosARDataList.size());
         
     	List<String> APCompCodeList = new Vector();
     	
@@ -273,6 +277,7 @@ public class IMOSFinaceDataService {
     		}
     	}
     	
+    	logger.info("ARCompCodeList:"+ARCompCodeList.size());
     	
     	for(String arcompCode:ARCompCodeList) {
     		List<IMOSFinaceData> arFileDates = new Vector();
@@ -281,6 +286,8 @@ public class IMOSFinaceDataService {
         			arFileDates.add(ardata);
         		}
         	}
+        	
+        	System.out.println("arFileDates:"+arFileDates.size());
         	
         	genernateARInoivceFile(subDateFolder,arcompCode,arFileDates);
         	

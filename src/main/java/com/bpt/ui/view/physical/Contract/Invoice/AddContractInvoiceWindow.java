@@ -2566,6 +2566,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// 调用结算
 		calculateAmount();
 
+		updateTypeByCost();
+		
 		// initLC();
 
 		lcContainer.addAll(lcList);
@@ -2968,17 +2970,23 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_FINAL.getItem())) {
 				invoiceType = ItemEnum.getInstance().INV_TYPE_FINAL.getItem();
 				break;
+			} else if (costType.equals(ItemEnum.getInstance().COST_TYPE_2nd_PROVISIONAL.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_2ND_PROV.getItem();
+				break;
+			}else if (costType.equals(ItemEnum.getInstance().COST_TYPE_ADVANCE_PAYMENT.getItem())) {
+				invoiceType = ItemEnum.getInstance().INV_TYPE_ADVANCE.getItem();
+				break;
 			}
 		}
 
-		if (invoiceType == null) {
-			Item paymentRole = (Item) paymentRoleValue.getValue();
-			if (paymentRole.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
-				invoiceType = ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getItem();
-			} else {
-				invoiceType = ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getItem();
-			}
-		}
+//		if (invoiceType == null) {
+//			Item paymentRole = (Item) paymentRoleValue.getValue();
+//			if (paymentRole.equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+//				invoiceType = ItemEnum.getInstance().INV_TYPE_CREDIT_NOTE.getItem();
+//			} else {
+//				invoiceType = ItemEnum.getInstance().INV_TYPE_DEBIT_NOTE.getItem();
+//			}
+//		}
 
 		InvoiceTypeValue.setValue(invoiceType);
 	}
