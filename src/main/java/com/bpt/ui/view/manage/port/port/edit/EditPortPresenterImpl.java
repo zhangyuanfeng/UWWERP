@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Port;
+import com.bpt.service.CountryService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PortService;
 import com.constant.StringConstants;
@@ -19,7 +20,7 @@ public class EditPortPresenterImpl implements EditPortPresenter {
 	@Autowired
 	private PortService portService;
 	@Autowired
-	private PlaceService placeService;
+	private CountryService placeService;
 
 	public EditPortPresenterImpl(EditPortView editPortView) {
 		this.editPortView = editPortView;

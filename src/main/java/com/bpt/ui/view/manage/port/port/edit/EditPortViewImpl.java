@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Country;
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.component.ERPPanel;
@@ -37,7 +38,7 @@ import com.vaadin.v7.ui.VerticalLayout;
 public class EditPortViewImpl extends CustomComponent implements BaseView, EditPortView {
 	public final static String EDITPORT_VIEW = "editPortIdView";
 	private EditPortPresenter presenter;
-	private BeanItemContainer<Place> placeContainer;
+	private BeanItemContainer<Country> placeContainer;
 	private ComboBox placeComboBox;
 	private TextField portName;
 	private TextField shortname;
@@ -88,13 +89,13 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		HorizontalLayout placeLayout = new HorizontalLayout();
 		placeLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(placeLayout);
-		Label placeLabel = new Label(StringConstants.PORT_PLACE);
+		Label placeLabel = new Label(StringConstants.COUNTRY);
 		placeLabel.addStyleName("erp-form-label");
 		placeLabel.setWidth("160px");
 		placeLayout.addComponent(placeLabel);
 		placeComboBox = new ComboBox();
 		placeComboBox.addStyleName("erp-form-control");
-		placeContainer = new BeanItemContainer<Place>(Place.class);
+		placeContainer = new BeanItemContainer<Country>(Country.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		placeComboBox.setItemCaptionPropertyId("name");
@@ -202,12 +203,11 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 			Port port = presenter.getPort();
 
 			if (placeComboBox.getValue() != null) {
-				Place place = (Place) placeComboBox.getValue();
-				place.setId(place.getId());
+				Country place = (Country) placeComboBox.getValue();
 
-				port.setPlace(place);
+				port.setCountry(place);
 			} else {
-				port.setPlace(null);
+				port.setCountry(null);
 			}
 
 			port.setName(portName.getValue());
@@ -232,10 +232,10 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 
 	// 灏嗗崱鐗囦笂鐨勪俊鎭甫杩囨潵
 	public void initPort(Port port) {
-		if (port.getPlace()==null)
+		if (port.getCountry()==null)
 			placeComboBox.clear();
 		else
-			placeComboBox.setValue(port.getPlace());
+			placeComboBox.setValue(port.getCountry());
 		
 		if (port.getName()==null)
 			portName.clear();
@@ -254,7 +254,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 	}
 
 	// 鍒濆鍖栧浗瀹朵笅鎷夋
-	public void initPlaceCombox(List<Place> placeList) {
+	public void initPlaceCombox(List<Country> placeList) {
 		placeContainer.removeAllItems();
 		placeContainer.addAll(placeList);
 	}

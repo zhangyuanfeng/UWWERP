@@ -8,6 +8,7 @@ import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 
@@ -37,6 +38,10 @@ public class Port implements Serializable, BaseEntity, FilteringCaption {
 	// bi-directional many-to-one association to Place
 	@ManyToOne(fetch = FetchType.EAGER)
 	private Place place;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "country_id")
+	private Country country;
 
 	public Port() {
 	}
@@ -81,6 +86,16 @@ public class Port implements Serializable, BaseEntity, FilteringCaption {
 		this.shortname = shortname;
 	}
 	
+	
+	
+	public Country getCountry() {
+		return country;
+	}
+
+	public void setCountry(Country country) {
+		this.country = country;
+	}
+
 	@Override
 	public String toString(){
 		return name;

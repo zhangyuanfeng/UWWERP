@@ -28,7 +28,7 @@ public class PortCard extends CustomComponent{
 		Label name=new Label(port.getName());
 		name.addStyleName("erp-manage-card-name");
 		
-		String str = port.getPlace() == null ? "" : port.getPlace().getName();
+		String str = port.getCountry() == null ? "" : port.getCountry().getName();
 		
 		Label desc=new Label(StringUtils.isTrimEmpty(str) ? port.getDesc() : str);
 		desc.addStyleName("erp-manage-card-desc");

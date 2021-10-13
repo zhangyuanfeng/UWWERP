@@ -941,6 +941,7 @@ public class StringConstants {
 	public static final String RESOURCE_PORT_Report_Query = "reportSql" + File.separator + "resource_port.sql";
 	public static final String RESOURCE_CIQ_Report_Query = "reportSql" + File.separator + "Resource_ciq.sql";
 	public static final String RESOURCE_QP_Report_Query = "reportSql" + File.separator + "resourceQP.sql";
+	public static final String ATLAS_RESOURCE_Report_Query = "reportSql" + File.separator + "atlasResource.sql";
 	public static final String RESOURCE_QP_Balance_Query = "reportSql" + File.separator + "resourcebalance.sql";
 	
 	public static final String RESOURCE_IRONPARAMETER_Report_Query = "reportSql" + File.separator + "ironParameter.sql";

@@ -830,11 +830,7 @@ public class ContractresourceService {
 		List<Contractresource> contractResourceList = contractresourceRepository.findActiveResource(activeStatusList);
 		
 //		List<Contractresource> contractResourceList = contractresourceRepository.findByContractId(12012);
-//		
-//		Company altas = new Company();
-//		altas.setId(2176);
-//		
-//		List<Contractresource> contractResourceList = contractresourceRepository.findByContractCounterpartyId(altas);
+
 		
 		System.out.println("ResourceSize:"+contractResourceList.size());
 		
@@ -1362,7 +1358,7 @@ public class ContractresourceService {
 			}
 		}
 		
-//		System.out.println("proValue"+priceValue);
+		System.out.println("proValue"+priceValue);
 		return priceValue;
 	}
 
@@ -1703,7 +1699,7 @@ public class ContractresourceService {
 				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 
-				BigDecimal unitValue = expressionCalculateService.getPrice(crPrice, parameterPeriod).getValue();
+				BigDecimal unitValue = expressionCalculateService.getCurrentPrice(crPrice, parameterPeriod);
 
 				BigDecimal price = new BigDecimal(0);
 				if (unitValue != null)
@@ -2643,16 +2639,7 @@ public class ContractresourceService {
 		            parameterPeriod = "Contract Value";
 		        }else{
 		        	boolean flag = true;
-//			        for(Ladingbill bl:blList) {
-//			        	 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Disport|");
-//			        	 if (resultlist.size() >= 3){
-//					             period = ((ResourceComponent)resultlist.get(0)).getComponentValueStage();
-//					              parameterPeriod = "|Disport|";
-//					              flag = false;
-//					              break;
-//					     }
-//			        }
-			               	
+  	
 		        	if(flag||(resource.getFeSettlement()!=null&&resource.getFeSettlement().getId().intValue()==ItemEnum.getInstance().FE_SETTLEMENT_TYPE_LP.getId())) {
 			        	for(Ladingbill bl:blList) {
 			        		 List<ResourceComponent> resultlist = this.resourceComponentService.findPriceCountByContractresourceAndStage(resource, bl.getBlRef()+"|Load|");
@@ -2726,7 +2713,8 @@ public class ContractresourceService {
 
 		      }
 		       
-			  if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && priceForcast.getQpEventDate()!=null && (priceForcast.getQpStart().before(new Date())))){
+			  if ((priceForcast.getHasQP().intValue() == 0) || ((priceForcast.getQpStart() != null) && priceForcast.getQpEventDate()!=null && 
+					  (priceForcast.getQpStart().before(new Date())))){
 				   //进入QP
 			       mtdValue = countPrice(resource, period, ItemConstants.ITEM_FINAL_PRICE);
 			  } else {
@@ -2791,7 +2779,7 @@ public class ContractresourceService {
 		                }
 		              }
 		              
-		              priceForcast.setFinalPrice(finalAmount);
+		                priceForcast.setFinalPrice(finalAmount);
 		            }else {
 		            	priceForcast.setFinalUnitPrice(mtdValue);
 		            }

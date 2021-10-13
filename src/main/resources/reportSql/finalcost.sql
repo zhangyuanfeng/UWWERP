@@ -381,7 +381,7 @@ LEFT JOIN (
         fd2.contractresource_id
     ORDER BY
         fd2.contractresource_id
-) fd ON fd.contractresource_id = contractresource.id AND (fd.counterparty = final.counterparty OR (fd.counterparty = pa.counterparty AND final.counterparty IS NULL) OR (fd.counterparty_id = contractall.counterparty_id OR fd.counterparty_id = contractall.ship_counterparty_id OR fd.counterparty_id = contractall.invoice_counterparty_id  ))/*LAYTIME*/
+) fd ON fd.contractresource_id = contractresource.id 
 LEFT JOIN (
     SELECT
         laytime2.contractresource_id,
@@ -472,7 +472,7 @@ LEFT JOIN (
         laytime2.contractresource_id
     ORDER BY
         laytime2.contractresource_id
-) laytime ON laytime.contractresource_id = contractresource.id AND (laytime.counterparty_id = final.counterparty_id OR (laytime.counterparty_id = pa.counterparty_id AND final.counterparty_id IS NULL) OR (laytime.counterparty_id = contractall.counterparty_id OR laytime.counterparty_id =  contractall.ship_counterparty_id OR laytime.counterparty_id = contractall.invoice_counterparty_id))
+) laytime ON laytime.contractresource_id = contractresource.id 
 /*OTHER*/
 LEFT JOIN (
     SELECT
@@ -571,7 +571,7 @@ LEFT JOIN (
         other2.contractresource_id
     ORDER BY
         other2.contractresource_id
-) other ON other.contractresource_id = contractresource.id  AND (other.counterparty = final.counterparty OR other.counterparty = pa.counterparty OR other.counterparty_id = contractall.counterparty_id OR other.counterparty_id = contractall.ship_counterparty_id OR other.counterparty_id = contractall.invoice_counterparty_id)
+) other ON other.contractresource_id = contractresource.id  
 LEFT JOIN (
     SELECT
         issue_date,
@@ -647,6 +647,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR contractresource.resource_ref LIKE 'P21%' ) AND contractall.profit_center_id != 41
+(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR contractresource.resource_ref LIKE 'P21%' ) AND contractall.profit_center_id != 41 
 ORDER BY
     contractall.contract_id DESC

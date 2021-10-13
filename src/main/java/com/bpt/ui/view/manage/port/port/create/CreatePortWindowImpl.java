@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Country;
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortManageView;
@@ -37,7 +38,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	private TextField desc;
 	private CreatePortPresenter presenter;
 	private ComboBox placeComboBox;
-	private BeanItemContainer<Place> placeContainer;
+	private BeanItemContainer<Country> placeContainer;
 	private Button submit;
 
 	public CreatePortWindowImpl(@Autowired ApplicationContext context) {
@@ -100,10 +101,8 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 			Port port = presenter.getPort();
 			
 			if (placeComboBox.getValue() != null) {
-				Place place = (Place) placeComboBox.getValue();
-				place.setId(place.getId());
-				
-				port.setPlace(place);
+				Country place = (Country) placeComboBox.getValue();
+				port.setCountry(place);
 			}
 			
 			port.setName(name.getValue());
@@ -131,13 +130,13 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		HorizontalLayout dataTypeLayout = new HorizontalLayout();
 		dataTypeLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(dataTypeLayout);
-		Label placeNameLabel = new Label(StringConstants.PORT_PLACE);
+		Label placeNameLabel = new Label(StringConstants.COUNTRY);
 		placeNameLabel.setWidth("130px");
 		placeNameLabel.addStyleName("erp-form-label");
 		dataTypeLayout.addComponent(placeNameLabel);
 		placeComboBox = new ComboBox();
 		placeComboBox.addStyleName("erp-form-control");
-		placeContainer = new BeanItemContainer<Place>(Place.class);
+		placeContainer = new BeanItemContainer<Country>(Country.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		placeComboBox.setItemCaptionPropertyId("name");
@@ -194,7 +193,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	}
 
 	@Override
-	public void setPlaceList(List<Place> placeList) {
+	public void setPlaceList(List<Country> placeList) {
 		placeContainer.removeAllItems();
 		
 		placeContainer.addAll(placeList);
@@ -207,8 +206,8 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 
 	@Override
 	public void setPort(Port port) {
-		if (port.getPlace() != null)
-			placeComboBox.setValue(port.getPlace());
+		if (port.getCountry() != null)
+			placeComboBox.setValue(port.getCountry());
 		
 		if (port.getName() != null)
 			name.setValue(port.getName());

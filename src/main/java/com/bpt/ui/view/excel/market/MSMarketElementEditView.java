@@ -43,9 +43,7 @@ public class MSMarketElementEditView extends Window {
 	
 	private BigDecimalField MS62Value;
 	private BigDecimalField MS62LAValue;
-	private BigDecimalField MSVIUValue;
-	private BigDecimalField MSVIUALValue;
-	private BigDecimalField MSVIUSIValue;
+	private BigDecimalField MS65Value;
 	
 	private ConfirmButton submit;
 	private Button cancel;
@@ -80,24 +78,10 @@ public class MSMarketElementEditView extends Window {
 		MS62LAValue.setRequired(true);
 		MS62LAValue.setRequiredError("MS_62_LA Value can not be null.");
 		
-		Label MSVIUelementLabel = new Label("MS_VIU Value");
+		Label MS65elementLabel = new Label("MS_65 Value");
 		
-		MSVIUValue = new BigDecimalField(5);
-		MSVIUValue.setRequired(true);
-		MSVIUValue.setRequiredError("MS_VIU Value can not be null.");
+		MS65Value = new BigDecimalField(5);
 		
-		Label MSVISIUelementLabel = new Label("MS_VIU_SI Value");
-		
-		MSVIUSIValue = new BigDecimalField(5);
-		MSVIUSIValue.setRequired(true);
-		MSVIUSIValue.setRequiredError("MS_VIU_SI Value can not be null.");
-		
-		
-		Label MSVIUALelementLabel = new Label("MS_VIU_AL Value");
-		
-		MSVIUALValue = new BigDecimalField(5);
-		MSVIUALValue.setRequired(true);
-		MSVIUALValue.setRequiredError("MS_VIU_AL Value can not be null.");
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -117,12 +101,8 @@ public class MSMarketElementEditView extends Window {
 		gridLayout.addComponent(MS62Value, 1, 1);
 		gridLayout.addComponent(MS62LAelementLabel, 0, 2);
 		gridLayout.addComponent(MS62LAValue, 1, 2);
-		gridLayout.addComponent(MSVIUelementLabel, 0, 3);
-		gridLayout.addComponent(MSVIUValue, 1, 3);
-		gridLayout.addComponent(MSVISIUelementLabel, 0, 4);
-		gridLayout.addComponent(MSVIUSIValue, 1, 4);
-		gridLayout.addComponent(MSVIUALelementLabel, 0, 5);
-		gridLayout.addComponent(MSVIUALValue, 1, 5);
+		gridLayout.addComponent(MS65elementLabel, 0, 3);
+		gridLayout.addComponent(MS65Value, 1, 3);
 		
 		
 		HorizontalLayout operationLayout = new HorizontalLayout();
@@ -155,15 +135,11 @@ public class MSMarketElementEditView extends Window {
 			
 			MS62Value.validate();
 			MS62LAValue.validate();
-			MSVIUValue.validate();
-			MSVIUALValue.validate();
-			MSVIUSIValue.validate();
+			MS65Value.validate();
 
 			MarketElement ms62 = new MarketElement();
 			MarketElement ms62LA = new MarketElement();
-			MarketElement msVIU = new MarketElement();
-			MarketElement msVIUAL = new MarketElement();
-			MarketElement msVIUSI = new MarketElement();
+			MarketElement ms65 = new MarketElement();
 			
 			ms62.setDate(dateValue.getValue());
 			ms62.setElement(priceComponentService.findByComponentCode("MS_62"));
@@ -175,20 +151,12 @@ public class MSMarketElementEditView extends Window {
 			ms62LA.setValue(MS62LAValue.getBigDecimalValue());
 			marketElementService.save(ms62LA);
 			
-			msVIU.setDate(dateValue.getValue());
-			msVIU.setElement(priceComponentService.findByComponentCode("MS_VIU"));
-			msVIU.setValue(MSVIUValue.getBigDecimalValue());
-			marketElementService.save(msVIU);
-			
-			msVIUSI.setDate(dateValue.getValue());
-			msVIUSI.setElement(priceComponentService.findByComponentCode("MS_VIU_SI45_65"));
-			msVIUSI.setValue(MSVIUSIValue.getBigDecimalValue());
-			marketElementService.save(msVIUSI);
-			
-			msVIUAL.setDate(dateValue.getValue());
-			msVIUAL.setElement(priceComponentService.findByComponentCode("MS_VIU_AL1_2"));
-			msVIUAL.setValue(MSVIUALValue.getBigDecimalValue());
-			marketElementService.save(msVIUAL);
+			if(MS65Value.getBigDecimalValue()!=null) {
+				ms65.setDate(dateValue.getValue());
+				ms65.setElement(priceComponentService.findByComponentCode("MS_65"));
+				ms65.setValue(MS65Value.getBigDecimalValue());
+				marketElementService.save(ms65);
+			}
 			
 			
 			commitAfter();
