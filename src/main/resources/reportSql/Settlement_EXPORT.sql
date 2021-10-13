@@ -30,6 +30,7 @@ ELSE  CASE
 WHEN h2oc.h2o IS NOT NULL THEN
 	ROUND(IFNULL(bls.issue_weight,contractresource.quantity) * (1 - h2oc.h2o / 100),3)
 END END AS 'Qty(DMT)',
+h2o.h2o AS 'H2O',fe.h2o AS 'Fe',
  contractresource.price_short_form AS 'Price',
  crf.pricecenter_pro AS 'Pro_Price',
  CASE WHEN crf.pricecenter_mtd IS NOT NULL AND crf.pricecenter_mtd > 10 THEN
@@ -166,6 +167,23 @@ LEFT JOIN (
 	GROUP BY
 		t.contractresource_id
 ) h2oc ON h2oc.contractresource_id = contractresource.id
+LEFT JOIN (
+	SELECT
+		t.contractresource_id,
+		AVG(t.`value`) AS 'h2o'
+	FROM
+		(
+			SELECT
+				rc.contractresource_id,
+				rc.`value`
+			FROM
+				resource_component rc
+			WHERE
+				rc.component_id = 2 AND (rc.component_value_stage like '%|Load|%')
+		) t
+	GROUP BY
+		t.contractresource_id
+) fe ON fe.contractresource_id = contractresource.id
 LEFT JOIN (
 	SELECT
 		pro2.contractresource_id,
@@ -474,4 +492,4 @@ select contractresource_id,event_time AS nor_date from contract_shipment_event
 where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
 ) nor ON nor.contractresource_id = contractresource.counterparty_resource
 WHERE
-	contractall.role_id = 2 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 
+	contractall.role_id = 2 AND contractall.status_id != 7 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 
