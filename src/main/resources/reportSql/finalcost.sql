@@ -61,7 +61,7 @@ LEFT JOIN (
     LEFT JOIN company c ON c.id = contract.invoice_counterparty_id
     LEFT JOIN item  ON contract_type_id = item.id
     LEFT JOIN company_team ON company_team.id = contract.profit_center_id
-WHERE contract.status_id IN (3,4,5,6,14,15,17,18,25) AND contract.profit_center_id != 41
+WHERE contract.profit_center_id != 41
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
     SELECT
