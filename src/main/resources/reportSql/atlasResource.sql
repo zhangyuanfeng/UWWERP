@@ -1,7 +1,7 @@
 select DISTINCT ct.team_name as profit_center, cr.resource_ref,
 cr.ship ,cp.company_name,
 IFNULL(bls.issue_weight,cr.quantity) weight,
-are.`month`,are.est_price price
+are.`month`,are.est_price price, cr.price_short_form price_short_form
 from 
 atlas_resource_est are
 LEFT JOIN contractresource cr on are.resource_id = cr.id

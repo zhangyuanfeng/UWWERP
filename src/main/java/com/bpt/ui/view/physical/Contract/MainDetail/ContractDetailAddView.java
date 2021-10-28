@@ -569,6 +569,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_RGL_FUJIAN,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -681,6 +682,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_RGL_FUJIAN,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+
+				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				
 				offerCounterpartyValueContainer.removeAllItems();
 				offerCounterpartyValueContainer.addAll(companyList);

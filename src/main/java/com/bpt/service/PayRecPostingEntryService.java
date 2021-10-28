@@ -228,6 +228,11 @@ public class PayRecPostingEntryService {
 				continue; //payment not linked with any invoice
 			}
 			
+			if(cp.getPaymentTerm()==null) {
+				//System Generate Payment
+				continue;
+			}
+			
 			List<PayRecPostingEntry> postList = payRecPostingEntryRepo.findByPayRecNoAndPostFlag(cp.getPaymentRef(),1);
 			
 			Boolean flag = false;

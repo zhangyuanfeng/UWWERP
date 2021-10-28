@@ -61,7 +61,7 @@ LEFT JOIN (
     LEFT JOIN company c ON c.id = contract.invoice_counterparty_id
     LEFT JOIN item  ON contract_type_id = item.id
     LEFT JOIN company_team ON company_team.id = contract.profit_center_id
-WHERE contract.profit_center_id != 41
+WHERE contract.profit_center_id != 41 AND contract.status_id IN (3,4,5,6,7,14,15,17,18,25) 
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
     SELECT
@@ -479,7 +479,7 @@ LEFT JOIN (
         other2.contractresource_id,
         SUM(other2.amount) AS 'amount',
         SUM(other2.invoiceamount) AS 'invoiceamount',
-        SUM(CASE WHEN ABS(other2.invoiceamount) >= ABS(IFNULL(other2.paymentamount,0)) THEN other2.paymentamount
+        SUM(CASE WHEN ABS(other2.invoiceamount) > ABS(IFNULL(other2.paymentamount,0)) THEN other2.paymentamount
         ELSE other2.invoiceamount END) AS 'paymentamount',
         GROUP_CONCAT(
             other2.`status` SEPARATOR '\\'
@@ -494,10 +494,10 @@ LEFT JOIN (
                 contract_cost.contractresource_id,
                 CASE WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
                 ELSE contract_cost.amount END AS 'amount',
-                CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
+                CASE WHEN other1.invoice_type_id IN (140,141,155,156,674) THEN 0
                 ELSE CASE WHEN other1.payment_role=191 THEN 0- contract_invoice_detail.amount
                 ELSE contract_invoice_detail.amount END END AS 'invoiceamount',
-            CASE WHEN other1.invoice_type_id IN (140,141,155,156,681) THEN 0
+            CASE WHEN other1.invoice_type_id IN (140,141,155,156,674) THEN 0
             ELSE CASE WHEN contract_cost.payment_role=191 THEN 0-(contract_invoice_detail.amount*other1.paymentAmount/other1.amount)
             ELSE contract_invoice_detail.amount*other1.paymentAmount/other1.amount END END AS 'paymentamount',
                 CASE
@@ -647,6 +647,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR contractresource.resource_ref LIKE 'P21%' ) AND contractall.profit_center_id != 41 
+(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR (contractresource.resource_ref LIKE 'P21%' AND contractall.status_id = 7 ) ) AND contractall.profit_center_id != 41 
 ORDER BY
     contractall.contract_id DESC

@@ -2,6 +2,8 @@ package com.bpt.ui.view.report.Position;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -176,6 +178,15 @@ public class PositionSearch extends CustomComponent {
 		// 选项
 		CssLayout menuBar = buildMenuBar();
 		mainLayout.addComponent(menuBar);
+		
+		if(positionRequest.getQpMonthStart()==null) {
+			Calendar cal = Calendar.getInstance();
+		    Date cdate = cal.getTime();
+		    cal.add(Calendar.YEAR, -1); 
+		    Date lyear = cal.getTime();
+		    
+		    positionRequest.setQpMonthStart(lyear);
+		}
 
 		// 处理数据
 		processData(positionRequest);

@@ -2673,9 +2673,24 @@ public class ContractresourceService {
 	           
 	           List<ContractCost> costProList = this.contractcostRepository.findByContractresourceAndCostType(
 		  	              resource, ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getItem());
-		           
+		          
+	           List<ContractCost> costPro2ndList = this.contractcostRepository.findByContractresourceAndCostType(
+		  	              resource, ItemEnum.getInstance().COST_TYPE_2nd_PROVISIONAL.getItem());
 	           
-	  	       if (costProList.size() > 0){
+	           if (costPro2ndList.size() > 0){
+	  	        	BigDecimal totalPro = new BigDecimal(0);
+	  	            for (ContractCost procost : costPro2ndList) {
+	  	            	if (procost.getStatus().getId().intValue() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
+		  	               proValue = procost.getUnit_price();
+		  	               totalPro = totalPro.add(procost.getAmount());
+				           priceForcast.setProUnitPrice(proValue);
+				           priceForcast.setPricecenterPro(proValue);
+				           
+				           getPro = true;
+	  	            	}
+	  	            }
+			        priceForcast.setProPrice(totalPro);
+	  	       }else if (costProList.size() > 0){
 	  	        	BigDecimal totalPro = new BigDecimal(0);
 	  	            for (ContractCost procost : costProList) {
 	  	            	if (procost.getStatus().getId().intValue() != ItemEnum.getInstance().COST_STATUS_CANCEL.getId()) {
