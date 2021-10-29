@@ -739,8 +739,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		BigDecimal insuredAmount = contractShipmentEvent.getInsuredAmount();
 
 		if ((insuranceCover != null && insuranceCover.getId() != null) || insuredAmount != null) {
-			PreInsurance preInsurance = preInsuranceService.findByResourceAndVessel(resource,
-					contractShipmentEvent.getVessel());
+			PreInsurance preInsurance = preInsuranceService.findByResource(resource);
 
 			if (preInsurance == null) {
 				preInsurance = new PreInsurance();
@@ -751,6 +750,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 				preInsurance.setCreateDate(new Date());
 			}
 
+			preInsurance.setVessel(contractShipmentEvent.getVessel());
 			preInsurance.setInsuranceCover(insuranceCover);
 			preInsurance.setInsuredAmount(insuredAmount);
 			preInsurance.setUpdateBy(getCurrentUser());

@@ -1116,7 +1116,7 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition;
 
-				if (companyList.contains(contract.getCounterpartyId())) {
+				if (companyList.contains(contract.getCounterpartyId()) && contract.getRoleId().getId().intValue() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {
 					processDefintition = repositoryService.createProcessDefinitionQuery()
 							.processDefinitionKey(RGLContractConfirm).latestVersion().singleResult();
 				} else {

@@ -47,13 +47,18 @@ crf.final_unit_price AS 'BuyForcast',
 crf.qp_start_time AS 'BuyQPStart',
 crf.qp_end_time AS 'BuyQPEnd',
 crf.final_unit_price AS 'Buy_Price_Final', 
-crf.final_price AS 'ImportAmount_Forcast',
-crf.market_price 'Market_Price',
-crf.market_amount 'Market_Amount',
+ROUND(crf.final_unit_price * CASE
+WHEN dmt.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - dmt.h2o / 100)
+WHEN dmt_contract.h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	bls.issue_weight * (1 - dmt_contract.h2o / 100)
+ELSE	bls.issue_weight END,2)  AS 'ImportAmount_Forcast',
 crf.pricecenter_final 'BuyFinal',
 crf.freight_unit_price+crf.commission_unit_price 'BuyFreight',
 ROUND(CASE WHEN crf.pricecenter_mtd > 30 THEN crf.pricecenter_mtd ELSE crf.final_unit_price END +IFNULL(crf.freight_unit_price,0),2)*usd.rate*1.13/100 as 'RMB',
-sell.Sell_To,
+sell.Sell_To,sell.has_qp,
 sell.Sell_Price,
 sell.Sell_Weight,
 sell.ExportAmount,
@@ -63,7 +68,15 @@ THEN t2.`value`
 ELSE t1.`value`
 END  AS 'FE',
 sell.qp_start_time 'SellQPStart',sell.qp_end_time 'SellQPEnd',sell.final_unit_price + sell.commission_unit_price 'SellForcast',sell.pricecenter_mtd + sell.commission_unit_price 'SellMTD',
-sell.final_price 'ExportAmount_Forcast',sell.pricecenter_final 'SellFinal',
+ROUND(sell.final_unit_price * CASE
+WHEN dmt.h2o IS NOT NULL
+AND sell.Sell_Weight IS NOT NULL THEN
+	sell.Sell_Weight * (1 - dmt.h2o / 100)
+WHEN dmt_contract.h2o IS NOT NULL
+AND sell.Sell_Weight IS NOT NULL THEN
+	sell.Sell_Weight * (1 - dmt_contract.h2o / 100)
+ELSE	sell.Sell_Weight END,2) 'ExportAmount_Forcast',
+sell.pricecenter_final 'SellFinal',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
 lm.`value` 'LoadMoisture'
@@ -163,7 +176,7 @@ LEFT JOIN (
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			invoice_status_id IN (62, 63, 64, 152, 153)
+			invoice_status_id IN (62, 63, 64, 152, 153) 
 		) final1
 		WHERE final1.contractresource_id IS NOT NULL )final2
 		GROUP BY 		final2.contractresource_id
@@ -174,7 +187,7 @@ LEFT JOIN (
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
 		bls.issue_weight AS 'Sell_Weight',
-		IFNULL(final.amount, 0) AS 'ExportAmount',
+		IFNULL(final.amount, 0) AS 'ExportAmount',crf.has_qp,contractall.contract_date Sell_Date,
 		crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.commission_unit_price,crf.pricecenter_mtd,crf.final_price,crf.pricecenter_final
 	FROM
 	(
@@ -192,6 +205,7 @@ LEFT JOIN (
 		SELECT
 			contract.id,
 			contract.role_id,
+			contract.contract_date,
 			contract.status_id,
 			company.company_code
 		FROM
@@ -215,7 +229,7 @@ LEFT JOIN (
 		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE
-			invoice_status_id IN (62, 63, 64, 152, 153)
+			invoice_status_id IN (62, 63, 64, 152, 153) 
 		) final1
 		WHERE
 			final1.contractresource_id IS NOT NULL 

@@ -34,6 +34,20 @@ public class PreInsuranceService {
 		return preInsuranceRepository.findByResourceAndVessel(resource, vessel);
 	}
 	
+	public PreInsurance findByResource(Contractresource resource) {
+		if (resource == null || resource == null) {
+			return null;
+		}
+		
+		List<PreInsurance> preInsurances = preInsuranceRepository.findByResource(resource);
+		
+		if(preInsurances.size() > 0) {
+			return preInsurances.get(0);
+		}else {
+			return null;
+		}
+	}
+	
 	public List<PreInsurance> findByContractAndVessel(Contract contract, Ship vessel) {
 		if (contract == null || contract == null) {
 			return null;

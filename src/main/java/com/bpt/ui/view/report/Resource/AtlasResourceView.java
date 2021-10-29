@@ -196,7 +196,7 @@ public class AtlasResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("company_name", "对手方");
 		headerEndatas.put("price_short_form", "价格");
 		headerEndatas.put("month", "时间");
-		headerEndatas.put("price", "价格");
+		headerEndatas.put("price", "金额");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
