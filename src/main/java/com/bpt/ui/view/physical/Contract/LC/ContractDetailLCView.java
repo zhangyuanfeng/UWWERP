@@ -226,25 +226,13 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				
-				if(contract.getRoleId() != null && contract.getRoleId().getId() == ItemEnum.getInstance().CONTRACT_ROLE_SELLER.getId()) {		
-					// 编辑按钮
-					Button UpdateBtn = new Button(StringConstants.UPDATE);
-					horLayout.addComponents(UpdateBtn);
-					UpdateBtn.addStyleName("link");
-					UpdateBtn.addClickListener(e -> {
-						UpdateLCDateWindow editLCWindow = new UpdateLCDateWindow(context);
-						editLCWindow.initEditLCData(elementData);
-						editLCWindow.setWidth("1200");
-						UI.getCurrent().addWindow(editLCWindow);
-					});
-				}else {
-					Set<Integer> set = new HashSet<>();
-					set = new HashSet<>();
-					set.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
-					set.add(ItemEnum.getInstance().LC_BANK_ISSUED.getId());
-					set.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
+			  Set<Integer> updateset = new HashSet<>();
+			  updateset = new HashSet<>();
+			  updateset.add(ItemEnum.getInstance().LC_BANK_APPROVED.getId());
+			  updateset.add(ItemEnum.getInstance().LC_BANK_ISSUED.getId());
+			  updateset.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
 					
-					if(elementData.getStatus()==null || set.contains(elementData.getStatus().getId())){
+			   if(elementData.getStatus()==null || updateset.contains(elementData.getStatus().getId())){
 						Button updateBtn = new Button(StringConstants.UPDATE);
 						horLayout.addComponents(updateBtn);
 						updateBtn.addStyleName("link erp-txt-blue");
@@ -254,8 +242,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 							updateLCWindow.setWidth("1200");
 							UI.getCurrent().addWindow(updateLCWindow);
 						});
-					}
-				}
+			    }
+				
 				
 				Set<Integer> set = new HashSet<>();
 				set.add(ItemEnum.getInstance().LC_BANK_DRAFT.getId());
