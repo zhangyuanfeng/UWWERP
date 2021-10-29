@@ -39,6 +39,9 @@ AND contractall.payment_term_id IN ('12', '277') THEN
 WHEN import_pay.id IS NOT NULL
 AND contractall.payment_term_id IN ('11') THEN
 	'Paid'
+WHEN import_pay.id IS NOT NULL
+AND contractall.payment_term_id IN ('529') THEN
+	'DA/DP'
 WHEN import_pay.id IS NULL
 AND contractall.payment_term_id IN ('11') THEN
 	'UnPay'
