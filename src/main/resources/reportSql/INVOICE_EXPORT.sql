@@ -13,6 +13,7 @@ FROM
 		CASE
 	WHEN ABS(ci.Outstanding) < 0.01 THEN
 		'Settled'
+	ELSE CASE WHEN ci.Settled_Value > 0 THEN 'Partial Settled'
 	ELSE
 		(
 			CASE
@@ -21,12 +22,12 @@ FROM
 			WHEN ci.invoice_status_id = 63 THEN
 				'Approved'
 			WHEN ci.invoice_status_id in (64,152,153,154) THEN
-				'PendingSettle'
+				'Complete'
 			END
 		)
-	END AS 'Status',
+	END END AS 'Status',
 			CASE
-			WHEN ci.payment_role = 192 THEN
+			WHEN ci.payment_role = 191 THEN
 				0 - ci.amount
 			ELSE
 				ci.amount END AS 'Inv_Value',
@@ -34,7 +35,7 @@ FROM
 	GROUP_CONCAT(
 		DISTINCT (ci.create_date) SEPARATOR '/'
 	) AS 'Settled_Date',
-	 CASE WHEN ci.payment_role = 192 THEN ROUND(0 - ci.Outstanding,2)
+	 CASE WHEN ci.payment_role = 191 THEN ROUND(0 - ci.Outstanding,2)
 		ELSE ROUND(ci.Outstanding,2) 
 		END AS 'Outstanding' ,cid.fd_amount,cid.laytime_amount,
 	CASE cid.payment_due_date WHEN NULL THEN NULL 

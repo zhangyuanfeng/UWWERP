@@ -1039,7 +1039,6 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 			saveData();
 
-			if (lc.getImported().equals("Import")) {
 				String flowName = activityControlService.findByTeamIdAndProcessName(contract.getProfitCenter(), "LCUpdateConfirm");
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey(flowName).latestVersion().singleResult();
@@ -1053,13 +1052,6 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
-			} else {
-				// 出口LC不需要审批，直接由财务通知
-				Item approved = new Item();
-				approved.setId(eu.getId(LCStatus.Submit));
-				lc.setStatus(approved);
-				lc = lcService.save(lc);
-			}
 
 			commitAfter();
 		});

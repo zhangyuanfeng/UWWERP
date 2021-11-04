@@ -155,6 +155,11 @@ public class EditPriceComponentWindow extends Window {
 				submitButton.setEnabled(false);
 			}
 
+			if(PriceFormulaValue.getValue().contains("%")) {
+				NotificationUtil.show("Price Formula Cannot contain %!");
+				submitButton.setEnabled(false);
+			}
+			
 			if (PriceFormulaValue.getValue() != null) {
 				// 1.解析价格公式。
 				rebuildQPtable();

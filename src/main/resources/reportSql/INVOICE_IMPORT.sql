@@ -13,6 +13,7 @@ FROM
 			CASE
 		WHEN ABS(ci.Outstanding) < 0.01 THEN
 		'Settled'
+		ELSE CASE WHEN ci.Settled_Value > 0 THEN 'Partial Settled'
 		ELSE
 			(
 			CASE
@@ -21,10 +22,10 @@ FROM
 			WHEN ci.invoice_status_id = 63 THEN
 				'Approved'
 			WHEN ci.invoice_status_id in (64,152,153,154) THEN
-				'PendingSettle'
+				'Complete'
 			END
 			)
-		END AS 'Status',
+		END END AS 'Status',
 		CASE
 		WHEN ci.payment_role = 192 THEN 0 - ci.amount
 		ELSE ci.amount
@@ -46,14 +47,14 @@ FROM
 				contract_invoice_detail.*, contract_cost.contractresource_id,contract_invoice.update_time,contract_invoice.payment_due_date,
 				CASE WHEN contract_cost.cost_type=288 THEN (
 					CASE
-					WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
-					WHEN contract_cost.payment_role=192 THEN contract_cost.amount
+					WHEN contract_cost.payment_role=192 THEN 0-contract_cost.amount
+					WHEN contract_cost.payment_role=191 THEN contract_cost.amount
 					END
 				) END AS 'fd_amount',
 				CASE WHEN contract_cost.cost_type IN (251,290) THEN (
 					CASE
-					WHEN contract_cost.payment_role=191 THEN 0-contract_cost.amount
-					WHEN contract_cost.payment_role=192 THEN contract_cost.amount
+					WHEN contract_cost.payment_role=192 THEN 0-contract_cost.amount
+					WHEN contract_cost.payment_role=191 THEN contract_cost.amount
 					END
 				) END AS 'laytime_amount'
 			FROM
