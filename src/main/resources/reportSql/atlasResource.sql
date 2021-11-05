@@ -1,7 +1,21 @@
 select DISTINCT ct.team_name as profit_center, cr.resource_ref,
 cr.ship ,cp.company_name,
 IFNULL(bls.issue_weight,cr.quantity) weight,
-are.`month`,are.est_price price, cr.price_short_form price_short_form
+ CASE
+WHEN load_para.load_h2o IS NOT NULL
+AND bls.issue_weight IS NOT NULL THEN
+	ROUND(bls.issue_weight * (1 - load_para.load_h2o / 100),3)
+ELSE  CASE
+WHEN contract_para.h2o IS NOT NULL THEN
+	ROUND(IFNULL(bls.issue_weight,cr.quantity) * (1 - contract_para.h2o / 100),3)
+END END AS 'Qty(DMT)',
+are.`month`,are.est_price price, cr.price_short_form price_short_form,
+ crf.pricecenter_pro AS 'Pro_Price',
+	CASE WHEN crf.pricecenter_pro > 10 THEN
+  ROUND(( are.est_price * (
+		IFNULL(bls.issue_weight,cr.quantity) * (1 - IFNULL(load_para.load_h2o,contract_para.h2o)/ 100)
+	) - (crf.pricecenter_pro*IFNULL(bls.issue_weight,cr.quantity)*(1 - IFNULL(load_para.load_h2o,contract_para.h2o) / 100))
+),2) ELSE null end AS 'Est_PA'
 from 
 atlas_resource_est are
 LEFT JOIN contractresource cr on are.resource_id = cr.id
@@ -21,4 +35,7 @@ LEFT JOIN (
 	ORDER BY
 		ladingbill.issue_date
 ) bls ON bls.resource_id = cr.id
-where DATE_ADD(CONCAT(are.`month`,"-01"),INTERVAL 1 MONTH) > now()
+LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id
+LEFT JOIN load_para on load_para.counterparty_resource = cr.id
+LEFT JOIN contract_para ON contract_para.counterparty_resource = cr.id
+where DATE_ADD(CONCAT(are.`month`,"-01"),INTERVAL 2 MONTH) > now()

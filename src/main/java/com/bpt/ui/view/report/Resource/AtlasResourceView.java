@@ -184,19 +184,25 @@ public class AtlasResourceView extends CustomComponent implements BaseView {
 		tabsMap.put("resource_ref", String.class.getName());
 		tabsMap.put("ship", String.class.getName());
 		tabsMap.put("company_name", String.class.getName());
-		tabsMap.put("weight", BigDecimal.class.getName());	
+		tabsMap.put("weight", BigDecimal.class.getName());
+		tabsMap.put("Qty(DMT)", BigDecimal.class.getName());	
 		tabsMap.put("price_short_form", String.class.getName());
 		tabsMap.put("month", String.class.getName());
 		tabsMap.put("price", BigDecimal.class.getName());
+		tabsMap.put("Pro_Price", BigDecimal.class.getName());
+		tabsMap.put("Est_PA", BigDecimal.class.getName());
 
 		headerEndatas.put("profit_center", "团队");
 		headerEndatas.put("resource_ref", "资源号");
 		headerEndatas.put("ship", "船名");
 		headerEndatas.put("weight", "数量");
+		headerEndatas.put("Qty(DMT)", "干吨");
 		headerEndatas.put("company_name", "对手方");
 		headerEndatas.put("price_short_form", "价格");
 		headerEndatas.put("month", "时间");
-		headerEndatas.put("price", "金额");
+		headerEndatas.put("Pro_Price", "首款价格");
+		headerEndatas.put("price", "预估二次价格");
+		headerEndatas.put("Est_PA", "预估二次金额");
 
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);

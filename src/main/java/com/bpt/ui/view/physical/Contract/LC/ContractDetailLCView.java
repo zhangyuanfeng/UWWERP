@@ -233,6 +233,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			  updateset.add(ItemEnum.getInstance().LC_BANK_SUBMITTED.getId());
 					
 			   if(elementData.getStatus()==null || updateset.contains(elementData.getStatus().getId())){
+				
 						Button updateBtn = new Button(StringConstants.UPDATE);
 						horLayout.addComponents(updateBtn);
 						updateBtn.addStyleName("link erp-txt-blue");

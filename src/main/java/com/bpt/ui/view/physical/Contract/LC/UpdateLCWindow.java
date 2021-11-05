@@ -1052,9 +1052,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
-			
-
-			commitAfter();
+				commitAfter();
 		});
 
 		cancel.addClickListener(e -> {
