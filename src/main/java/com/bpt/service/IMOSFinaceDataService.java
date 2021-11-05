@@ -87,7 +87,11 @@ public class IMOSFinaceDataService {
 
         List<IMOSFinaceData> imosARDataList = new Vector();
         
+        List<IMOSFinaceData> imosReciveDataList = new Vector();
+        
         List<IMOSFinaceData> imosAPDataList = new Vector();
+        
+        List<IMOSFinaceData> imosPaymentDataList = new Vector();
         
         List<IMOSDataLog> logList = new Vector();
         
@@ -144,7 +148,14 @@ public class IMOSFinaceDataService {
             			data.setPayaccount(payaccMap.getMyobAcc());
             			log.setAccountAode(accMap.getMyobAcc());
             			log.setPostStatus("Y");
-            			imosAPDataList.add(data);
+            			
+            			if(data.getAmout().compareTo(new BigDecimal(0))>=0) {
+            				imosAPDataList.add(data);
+            			}else {
+            				data.setAmout(data.getAmout().abs());
+            				imosARDataList.add(data);
+            			}
+            			
             			logList.add(log);
             		}else {
             			log.setPostStatus("N");
@@ -219,6 +230,15 @@ public class IMOSFinaceDataService {
                 			log.setPostStatus("Y");
                 			log.setAccountAode(accMap.getMyobAcc());
                     		imosARDataList.add(data);
+                    		
+                			if(data.getAmout().compareTo(new BigDecimal(0)) >= 0) {
+                				imosARDataList.add(data);
+                			}else {
+                				data.setAmout(data.getAmout().abs());
+                				imosAPDataList.add(data);
+                			}
+                			
+                			
                 			logList.add(log);
                 		}else {
                 			log.setPostStatus("N");
@@ -241,9 +261,6 @@ public class IMOSFinaceDataService {
                 e.printStackTrace();
             }
         
-        logger.info("APDataLines:"+imosAPDataList.size());
-        logger.info("ARDataLines:"+imosARDataList.size());
-        
     	List<String> APCompCodeList = new Vector();
     	
     	for(IMOSFinaceData apdata:imosAPDataList) {
@@ -251,44 +268,36 @@ public class IMOSFinaceDataService {
     			APCompCodeList.add(apdata.getCompanyCode());
     		}
     	}
-
-    	logger.info("APCompCodeList:"+APCompCodeList.size());
     	
+    	for(IMOSFinaceData apdata:imosARDataList) {
+    		if(!APCompCodeList.contains(apdata.getCompanyCode())) {
+    			APCompCodeList.add(apdata.getCompanyCode());
+    		}
+    	}
+	
     	for(String apcompCode:APCompCodeList) {
     		List<IMOSFinaceData> apFileDates = new Vector();
+    		
         	for(IMOSFinaceData apdata:imosAPDataList) {
         		if(apdata.getCompanyCode().equalsIgnoreCase(apcompCode)) {
         			apFileDates.add(apdata);
         		}
         	}
-        	
-        	System.out.println("apFileDates:"+apFileDates.size());
-        	
+        	        		
         	genernateAPInoivceFile(subDateFolder,apcompCode,apFileDates);
         	
         	genernatePayFile(subDateFolder,apcompCode,apFileDates);
     	}
     	
-    	List<String> ARCompCodeList = new Vector();
-    	
-    	for(IMOSFinaceData ardata:imosARDataList) {
-    		if(!ARCompCodeList.contains(ardata.getCompanyCode())) {
-    			ARCompCodeList.add(ardata.getCompanyCode());
-    		}
-    	}
-    	
-    	logger.info("ARCompCodeList:"+ARCompCodeList.size());
-    	
-    	for(String arcompCode:ARCompCodeList) {
+    
+    	for(String arcompCode:APCompCodeList) {
     		List<IMOSFinaceData> arFileDates = new Vector();
         	for(IMOSFinaceData ardata:imosARDataList) {
         		if(ardata.getCompanyCode().equalsIgnoreCase(arcompCode)) {
         			arFileDates.add(ardata);
         		}
         	}
-        	
-        	System.out.println("arFileDates:"+arFileDates.size());
-        	
+              	
         	genernateARInoivceFile(subDateFolder,arcompCode,arFileDates);
         	
         	genernateReciveFile(subDateFolder,arcompCode,arFileDates);
@@ -299,6 +308,10 @@ public class IMOSFinaceDataService {
 	
 	private void genernateAPInoivceFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
 		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/APInvoice.txt";
+		
+		if(apFileDates==null || apFileDates.size() == 0) {
+			return;
+		}
 		
         try{
         	
@@ -425,6 +438,10 @@ public class IMOSFinaceDataService {
 	
 	private void genernateARInoivceFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
 		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/ARInvoice.txt";
+		
+		if(apFileDates==null || apFileDates.size() == 0) {
+			return;
+		}
 		
         try{
         	
@@ -557,6 +574,10 @@ public class IMOSFinaceDataService {
 	private void genernatePayFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
 		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/Payment.txt";
 		
+		if(apFileDates==null || apFileDates.size() == 0) {
+			return;
+		}
+		
         try{
         	
         	File file =new File(filePath);
@@ -623,6 +644,12 @@ public class IMOSFinaceDataService {
 	
 	private void genernateReciveFile(String subDateFolder,String apcompCode,List<IMOSFinaceData> apFileDates) {
 		String filePath = "c:/IMOS_MYOB_DATA/"+subDateFolder+"/"+apcompCode+"/Recive.txt";
+		
+		if(apFileDates==null || apFileDates.size() == 0) {
+			return;
+		}
+			
+			 
 		
         try{
         	
