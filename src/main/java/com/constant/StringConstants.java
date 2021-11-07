@@ -916,6 +916,7 @@ public class StringConstants {
 	public static final String BALANCE_PAYMENT_Query = "reportSql" + File.separator + "BALANCE_PAYMENT.sql";
 	public static final String OUTIMPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_import.sql";
 	public static final String OUTSTANDING_TTPAYMENT_Query = "reportSql" + File.separator + "InvoiceTTUnpay.sql";
+	public static final String DADPINVOICE_Query = "reportSql" + File.separator + "dadpInvoice.sql";
 	public static final String OUTEXPORT_PAYMENT_Query = "reportSql" + File.separator + "outstanding_lc_export.sql";
 	public static final String IMPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_import.sql";
 	public static final String EXPORTLC_FORCAST_Query = "reportSql" + File.separator + "forecast_lc_export.sql";
@@ -1537,6 +1538,7 @@ public class StringConstants {
 	public static final String OUTEXPORTPAYMENT_REPORT = "Outstanding_Export Report";
 	public static final String OUTIMPORTPAYMENT_REPORT = "Outstanding_Import Report";
 	public static final String OUTTTPAYMENT_REPORT = "Outstanding TT Report";
+	public static final String DADPINVOICE_REPORT = "DADP Invoice Report";
 	public static final String Clear = "Clear";
 	public static final String Reset = "Reset";
 	public static final String Filter_lazily = "Filter lazily";

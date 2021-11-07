@@ -15,6 +15,7 @@ import com.bpt.ui.view.report.LCforcast.ExportLCPresentView;
 import com.bpt.ui.view.report.LCforcast.ImportLCForecastView;
 import com.bpt.ui.view.report.MonthIndex.MonthIndexView;
 import com.bpt.ui.view.report.Offer.OfferView;
+import com.bpt.ui.view.report.OutstandingPayment.DADPInvoiceView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingExportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingImportPaymentView;
 import com.bpt.ui.view.report.OutstandingPayment.OutstandingTTPaymentView;
@@ -60,6 +61,7 @@ public enum ReportType {
 	Settlement_Export_VIEW("Settlement_Export", SettlementExportView.Settlement_Export_VIEW, "Settlement Report-Export"),
 	Invoice_Import_VIEW("Invoice_Import", InvoiceImportView.InvoiceImport_VIEW, "Invoice Report-Import"),
 	Invoice_Export_VIEW("Invoice_Export", InvoiceExportView.InvoiceExport_VIEW, "Invoice Report-Export"),
+	Invoice_DADP_VIEW("Invoice_DADP", DADPInvoiceView.DADPINVOICE_VIEW, "DADP Invoice Report"),
 	Outstanding_Import_VIEW("Outstanding_Import", OutstandingImportPaymentView.OUTIMPORTPAYMENT_VIEW, "Outstadning Payment Report-Import"),
 	Outstanding_Export_VIEW("Outstanding_Export", OutstandingExportPaymentView.OUTEXPORTPAYMENT_VIEW, "Outstadning Payment Report-Export"),
 	//ImportLCForecast_VIEW("LCForecast_Import", ImportLCForecastView.ImportLCForecastView_VIEW, "LC Forecast Report-Import"),

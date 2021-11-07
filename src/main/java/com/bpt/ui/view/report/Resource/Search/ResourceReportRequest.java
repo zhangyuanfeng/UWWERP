@@ -35,7 +35,7 @@ public class ResourceReportRequest {
 		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
 				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
 
-		sql += " and contractall.profit_center_id != 41 and ( " + getCurrentUser().getId()
+		sql += " and contractall.profit_center_id != 41 and contractall.profit_center_id != 42 and ( " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 
@@ -143,7 +143,7 @@ public class ResourceReportRequest {
 		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
 				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
 
-		sql += " and contractall.profit_center_id != 41 and ( " + getCurrentUser().getId() 
+		sql += " and contractall.profit_center_id != 41 and contractall.profit_center_id != 42 and ( " + getCurrentUser().getId() 
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 

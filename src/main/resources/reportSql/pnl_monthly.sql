@@ -47,6 +47,7 @@ LEFT JOIN (
 		contract
 	LEFT JOIN company ON company.id = contract.regard_counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
+WHERE contract.profit_center_id != 41 and contract.profit_center_id != 42
 ) contractall ON contractall.id = contractresource.contract_id 
 LEFT JOIN (
 	SELECT
