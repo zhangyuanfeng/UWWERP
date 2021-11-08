@@ -48,7 +48,7 @@ public enum ReportType {
 	//INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
 	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report"),
 	All_RESOURCE_VIEW("All Resource", AllResourceView.AllRESOURCE_VIEW, "All Resource Report"),
-	//RMB_RESOURCE_VIEW("RMB Balance Resource", RMBBalanceView.RMB_BALANCE_VIEW, "RMB Balance Resource Report"),
+	RMB_RESOURCE_VIEW("RMB Balance Resource", RMBBalanceView.RMB_BALANCE_VIEW, "RMB Balance Resource Report"),
 	//WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report"),
 	//BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
 	//BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),
@@ -90,11 +90,11 @@ public enum ReportType {
 	INVOICEOVERDUE_VIEW("Invoice Over Due Report",InvoiceOverDueView.InvoiceOverDueView,""),
 	UNPAYTTINVOICE_VIEW("Outstanding TT Invoice Report",OutstandingTTPaymentView.OutstandingTTPayment_VIEW,""),
 	RESOURCE_QP_VIEW("Resource QP Report",ResourceQPView.RESOURCEQP_VIEW,""),
-	//RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
+	RESOURCE_BALANCE_VIEW("Resource Balance Report",ResourceBalanceView.RESOURCEBALANCE_VIEW,""),
 	RESOURCE_PARAMETER_VIEW("Iron Resource Parameter Report",ResourceParameterView.RESOURCEPARAMETER_VIEW,""),
 	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,""),
 	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,""),
-	//All_RESOURCE_RMB_VIEW("All Resource include RMB", AllResourceRMBView.AllRESOURCE_VIEW, "All Resource include RMB Report"),
+	All_RESOURCE_RMB_VIEW("All Resource include RMB", AllResourceRMBView.AllRESOURCE_VIEW, "All Resource include RMB Report"),
 	ATLAS_RESOURCE_VIEW("Atlas Resource Price Forcast", AtlasResourceView.ATLASRESOURCE_VIEW, "Atlas Resource Price Forcast");
 	/**
 	 * 模块

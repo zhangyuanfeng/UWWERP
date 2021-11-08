@@ -94,7 +94,7 @@ WHERE cp.payment_status in (38,246)
 group by ci.id
 ) cp on cp.id = cc.id
 WHERE
-ci.invoice_type_id = 155 AND ci.invoice_status_id IN (63, 64, 152, 153) ) pa on pa.contractresource_id = cr.id 
+ci.invoice_type_id = 155 AND ci.invoice_status_id IN (63, 64, 152, 153) group by contractresource_id ) pa on pa.contractresource_id = cr.id 
 LEFT JOIN (SELECT ci.id, cc.contractresource_id,ci.amount*case when ci.payment_role = 192 then 1 else -1 end amount,cp.pamount*case when ci.payment_role = 192 then 1 else -1 end pamount
 FROM
 contract_invoice ci 
@@ -110,7 +110,7 @@ WHERE cp.payment_status in (38,246)
 group by ci.id
 ) cp on cp.id = cc.id
 WHERE
-ci.invoice_type_id = 156 AND ci.invoice_status_id IN (63, 64, 152, 153) ) fa on fa.contractresource_id = cr.id 
+ci.invoice_type_id = 156 AND ci.invoice_status_id IN (63, 64, 152, 153) group by contractresource_id ) fa on fa.contractresource_id = cr.id 
 where c.status_id in (1,2,3,4,5,6,14,15,17,18) and crf.qp_start_time >= STR_TO_DATE('20190801','%Y%m%d') 
 and c.profit_center_id not in (27,39) and c.counterparty_id not in (2,409,2332,2202,2257)
 ) resource where Outstanding != 0 or Outstanding is null
