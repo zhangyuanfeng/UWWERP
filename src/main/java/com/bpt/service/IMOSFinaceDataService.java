@@ -47,7 +47,7 @@ public class IMOSFinaceDataService {
 			
 	private String queryInoviceSql = "SELECT cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invdet.dol_equ,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,"
 	        		+ "invdet.ledger,invoice.entry_date,invdet.comp,invoice.externalRef,"
-	        		+ "invoice.no, invdet.vdesc,invdet.vessel,invdet.voyNo,billdet.rate "
+	        		+ "invoice.no, invdet.vdesc,invdet.vessel,invdet.voyNo,billdet.rate, billdet.billcode "
 	        		+ "FROM dbo.invoice "
 	        		+ "left join invdet on invdet.trans_no = invoice.trans_no "
 	        		+ "left join dbo.cabv on cabv.company_no = invoice.vendor_no  "
@@ -400,9 +400,10 @@ public class IMOSFinaceDataService {
 	                   	 writer.printf(apData.getAccount()+"\t");
 	                   	 
 	                   	 int rate = resultSet3.getInt("rate");
+	                   	 String billCode = resultSet3.getString("billcode");
 	                   	 BigDecimal amount = resultSet3.getBigDecimal("dol_equ");
 	                   	 
-	                   	 if(rate> 50) {
+	                   	 if(rate> 70 && rate < 100) {
 	                   		amount = amount.multiply(new BigDecimal("100")).divide(new BigDecimal(rate), 2 ,BigDecimal.ROUND_HALF_UP);
 	                   	 }
 	                   	 	                   		 
@@ -535,8 +536,9 @@ public class IMOSFinaceDataService {
 
 	                   	 int rate = resultSet3.getInt("rate");
 	                   	 BigDecimal amount = resultSet3.getBigDecimal("dol_equ");
+	                   	 String billCode = resultSet3.getString("billcode");
 	                   	 
-	                   	 if(rate> 50) {
+	                   	 if(rate> 70 && rate < 100) {
 	                   		amount = amount.multiply(new BigDecimal("100")).divide(new BigDecimal(rate), 2 ,BigDecimal.ROUND_HALF_UP);
 	                   	 }
 	                   	 
