@@ -34,5 +34,11 @@ public interface TrustReceiptRepository extends CrudRepository<TrustReceipt, Int
 	
 	public List<TrustReceipt> findByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcType(Item status,Company bank,Item lcType);
 	
+	@Query("select distinct tr.letterOfCredit from TrustReceipt tr where tr.status = ?1 and tr.letterOfCredit.issueBank = ?2 and tr.letterOfCredit.status = ?3 ")
+	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatus(Item status,Company bank,Item lcStatus);
+	
+	@Query("select distinct tr.letterOfCredit from TrustReceipt tr where tr.status = ?1 and tr.letterOfCredit.issueBank = ?2 and tr.letterOfCredit.status = ?3 and tr.letterOfCredit.lcType = ?4 ")
+	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatusAndLetterOfCreditLcType(Item status,Company bank,Item lcStatus,Item lcType);
+	
 	public List<TrustReceipt> findByStatusAndLetterOfCreditAndBankAccountBank(Item status,Letterofcredit lc,Company bank);
 }

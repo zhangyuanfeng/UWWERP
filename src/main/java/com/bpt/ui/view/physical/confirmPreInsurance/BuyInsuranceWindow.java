@@ -466,6 +466,7 @@ public class BuyInsuranceWindow extends Window {
 
 			insurance.setInsuranceRef(insuranceRefValue.getValue());
 			insurance.setResource((Contractresource) resourceValue.getValue());
+			insurance.setCompany((Company) counterpartyValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());
 			insurance.setRatio(new BigDecimal(ratioValue.getValue()));
 			insurance.setFee(new BigDecimal(feeValue.getValue()));

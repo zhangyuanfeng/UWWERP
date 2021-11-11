@@ -178,7 +178,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		filterTable.setSizeFull();
 
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
-		erpFilterGenerator.setSelectFilterColumns("team_name", "resource_ref","company_name","company_name_cn");
+		erpFilterGenerator.setSelectFilterColumns("team_name", "resource_ref","Crt_Type", "company_name","company_name_cn");
 		erpFilterGenerator.setCalFilterColumns("amount");
 		filterTable.setFilterGenerator(erpFilterGenerator);
 		filterTable.setFilterBarVisible(true);

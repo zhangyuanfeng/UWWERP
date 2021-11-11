@@ -29,13 +29,13 @@ public interface LetterofcreditRepository extends CrudRepository<Letterofcredit,
 	
 	public Letterofcredit findByLcReference(String lcReference);
 	
-	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and actual_lc_expiry_date > DATE_ADD(NOW(), INTERVAL -30 DAY) and imported = 'Import' and issue_bank_id = ?1", nativeQuery = true)
+	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and imported = 'Import' and issue_bank_id = ?1", nativeQuery = true)
 	public List<Letterofcredit> findActiveLCByIssueBank(Integer bankid);
 	
-	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and actual_lc_expiry_date > DATE_ADD(NOW(), INTERVAL -30 DAY) and imported = 'Import' and issue_bank_id = ?1 and lc_type_id = ?2 ", nativeQuery = true)
+	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and imported = 'Import' and issue_bank_id = ?1 and lc_type_id = ?2 ", nativeQuery = true)
 	public List<Letterofcredit> findActiveLCByIssueBankAndLCType(Integer bankid,Integer lcTypeid);
 	
-	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and actual_lc_expiry_date > DATE_ADD(NOW(), INTERVAL -30 DAY) and imported = 'Import' and issue_bank_id = ?1 order by lc_type_id", nativeQuery = true)
+	@Query(value = "select * from letterofcredit where status_id in  (121,122,254,378,540) and imported = 'Import' and issue_bank_id = ?1 order by lc_type_id", nativeQuery = true)
 	public List<Letterofcredit> findActiveLCByIssueBankOrderByLCType(Integer bankid);
 	
 	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank);

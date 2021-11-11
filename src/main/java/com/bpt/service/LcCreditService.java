@@ -376,97 +376,87 @@ public class LcCreditService {
 			//拿到该银行所有使用的LC
 			List<Letterofcredit> lcList = lcService.findActiveLCByIssueBankAndLCType(bank.getId(),lcType.getId());
 			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),lcType));
+			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),lcType));
+			
+			
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				BigDecimal totalBalance = new BigDecimal(0);
+				BigDecimal orgBalance = new BigDecimal(0);
+				BigDecimal lcBalance= new BigDecimal(0);
 				
-				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
-					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-				}else {
-					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
-					
-					if(UnAmendLC==null) {
+				if(lc.getStatus().getId().intValue()!=  ItemEnum.getInstance().LC_BANK_COMPLETED.getItem().getId()) {
+				
+					if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
 						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 					}else {
-						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-					}
-				}
-				
-				BigDecimal orgBalance = totalBalance;
-				
-				System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
-				
-				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
-				
-				Item setTimes = lc.getSettlementTimes();
-				
-				//最大到单次数
-				int settlementTime = 1;
-				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
-					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
-					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
-					settlementTime = 3;
-				}
-				
-				int anCount = 0;
-				
-				for(ContractPayment an:anList) {
-					
-					if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
-						continue;
-					}
-					
-					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
-						continue;
-					}
-					
-					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
-					
-					for(ContractPaymentDetail paymentDetail:paymentDetails) {
-						ContractInvoice invoice = paymentDetail.getContractInvoice();
+						LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
 						
-						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
-							anCount = 3;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
-							anCount = 2;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
-							anCount = 1;
+						if(UnAmendLC==null) {
+							totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+						}else {
+							totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 						}
 					}
 					
-					totalBalance = totalBalance.subtract(an.getAmount());
-				}
-				
-				
-				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
-				
-				Boolean trSetted = false;
-				BigDecimal trAmount = new BigDecimal("0");
-				Boolean trRemain = false;
-				
-				BigDecimal lcBalance = totalBalance;
-				
-				for(TrustReceipt tr:trList) {
-					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
-						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
-						trAmount = trAmount.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
-						trRemain = true;
+					orgBalance = totalBalance;
+					
+					System.out.println("LCReferece:"+lc.getLcReference()+"|TotalBalance:"+totalBalance);
+					
+					List<ContractPayment> anList = contractPaymentService.findByLc(lc);
+					
+					Item setTimes = lc.getSettlementTimes();
+					
+					//最大到单次数
+					int settlementTime = 1;
+					
+					if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
+						settlementTime = 1;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
+						settlementTime = 2;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+							setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+							setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
+						settlementTime = 3;
 					}
 					
-					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
-						trSetted = true;
+					int anCount = 0;
+					
+					for(ContractPayment an:anList) {
+						
+						if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
+							continue;
+						}
+						
+						if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
+							continue;
+						}
+						
+						List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+						
+						for(ContractPaymentDetail paymentDetail:paymentDetails) {
+							ContractInvoice invoice = paymentDetail.getContractInvoice();
+							
+							if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+								anCount = 3;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+								anCount = 2;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+								anCount = 1;
+							}
+						}
+						
+						totalBalance = totalBalance.subtract(an.getAmount());
 					}
-				}
-				
-				if(!trRemain) {
+					
+					lcBalance = totalBalance;
+					
+
 					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
 						totalBalance = new BigDecimal("0");
 						lcBalance = new BigDecimal("0");
@@ -493,10 +483,28 @@ public class LcCreditService {
 							totalBalance = new BigDecimal("0");
 							lcBalance = new BigDecimal("0");
 					}
-				}
-											
-				BigDecimal lcmargin = new BigDecimal("0");
 
+				}
+				
+				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
+				
+				Boolean trSetted = false;
+				BigDecimal trAmount = new BigDecimal("0");
+				Boolean trRemain = false;
+							
+				BigDecimal lcmargin = new BigDecimal("0");
+				for(TrustReceipt tr:trList) {
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
+						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trAmount = trAmount.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+						trRemain = true;
+					}
+					
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
+						trSetted = true;
+					}
+				}
+				
 				
 				if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC")) {
 					lcmargin = new BigDecimal("0");
@@ -642,72 +650,111 @@ public class LcCreditService {
 		
 		LcCredit lcCredit = lcCreditRepository.findByBank(bank);
 		
+		lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
+		
+		lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
+		
+		
 		//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				
 				BigDecimal totalBalance = new BigDecimal(0);
+				BigDecimal orgBalance = new BigDecimal(0);
+				BigDecimal lcBalance= new BigDecimal(0);
 				
-				//Issue LC 按照当前金额，Amend LC 确认前按照原金额
-				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
-					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-				}else {
-					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);					
-					if(UnAmendLC==null) {
+				if(lc.getStatus().getId().intValue()!=  ItemEnum.getInstance().LC_BANK_COMPLETED.getItem().getId()) {
+					
+					//Issue LC 按照当前金额，Amend LC 确认前按照原金额
+					if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
 						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 					}else {
-						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-					}
-				}
-				
-				BigDecimal orgBalance = totalBalance;
-							
-				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
-				
-				Item setTimes = lc.getSettlementTimes();
-				
-				//最大到单次数
-				int settlementTime = 1;
-				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
-					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
-					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
-					setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
-					setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
-					settlementTime = 3;
-				}
-								
-				int anCount = 0;
-				
-				for(ContractPayment an:anList) {
-					
-					if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
-						continue;
-					}
-					
-					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
-							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
-									an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
-									an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
-						continue;
-					}
-					
-					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
-					
-					for(ContractPaymentDetail paymentDetail:paymentDetails) {
-						ContractInvoice invoice = paymentDetail.getContractInvoice();
-						
-						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
-							anCount = 3;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
-							anCount = 2;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
-							anCount = 1;
+						LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);					
+						if(UnAmendLC==null) {
+							totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+						}else {
+							totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 						}
 					}
 					
-					totalBalance = totalBalance.subtract(an.getAmount());
+					orgBalance = totalBalance;
+								
+					List<ContractPayment> anList = contractPaymentService.findByLc(lc);
+					
+					Item setTimes = lc.getSettlementTimes();
+					
+					//最大到单次数
+					int settlementTime = 1;
+					
+					if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
+						settlementTime = 1;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
+						settlementTime = 2;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
+						settlementTime = 3;
+					}
+									
+					int anCount = 0;
+					
+					for(ContractPayment an:anList) {
+						
+						if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
+							continue;
+						}
+						
+						if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+								an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+										an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+										an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
+							continue;
+						}
+						
+						List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+						
+						for(ContractPaymentDetail paymentDetail:paymentDetails) {
+							ContractInvoice invoice = paymentDetail.getContractInvoice();
+							
+							if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+								anCount = 3;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+								anCount = 2;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+								anCount = 1;
+							}
+						}
+						
+						totalBalance = totalBalance.subtract(an.getAmount());
+						
+						lcBalance = totalBalance;
+						
+						if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")&& !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+						}
+						
+						//CITIBANK ING LC过期14天不算USEAGE
+						if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
+							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
+							totalBalance = new BigDecimal("0");
+							lcBalance = new BigDecimal("0");
+						}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITIC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC") 
+								||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
+								&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
+								totalBalance = new BigDecimal("0");
+								lcBalance = new BigDecimal("0");
+						}
+					}
 				}
 				
 				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
@@ -715,8 +762,6 @@ public class LcCreditService {
 				Boolean trSetted = false;
 				BigDecimal trAmount = new BigDecimal("0");
 				Boolean trRemain = false;
-				
-				BigDecimal lcBalance = totalBalance;
 				
 				for(TrustReceipt tr:trList) {
 					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
@@ -729,36 +774,7 @@ public class LcCreditService {
 						trSetted = true;
 					}
 				}
-				
-				if(!trRemain) {
-					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")&& !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
-						totalBalance = new BigDecimal("0");
-						lcBalance = new BigDecimal("0");
-					}
-					
-					//CITIBANK ING LC过期14天不算USEAGE
-					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
-						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
-						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
-						totalBalance = new BigDecimal("0");
-						lcBalance = new BigDecimal("0");
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
-						totalBalance = new BigDecimal("0");
-						lcBalance = new BigDecimal("0");
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
-						totalBalance = new BigDecimal("0");
-						lcBalance = new BigDecimal("0");
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
-						totalBalance = new BigDecimal("0");
-						lcBalance = new BigDecimal("0");
-					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITIC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ICBC") 
-							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
-							&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
-							totalBalance = new BigDecimal("0");
-							lcBalance = new BigDecimal("0");
-					}
-				}
-								
+						
 				BigDecimal lcmargin = new BigDecimal("0");
 				
 				Item lcType = lc.getLcType();
@@ -921,101 +937,93 @@ public class LcCreditService {
 			//拿到该银行所有使用的LC
 			List<Letterofcredit> lcList = lcService.findActiveLCByIssueBank(bank.getId());
 			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
+			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
+			
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				
 				BigDecimal totalBalance = new BigDecimal(0);
 				
-				//Issue LC 按照当前金额，Amend LC 确认前按照原金额
-				if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
-					totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-				}else {
-					LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
-					
-					if(UnAmendLC==null) {
-						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-					}else {
-						totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
-					}
-				}
-				
-				BigDecimal orgBalance = totalBalance;
-				
-				if(lc.getLcType()==null) {
-					lc.setLcType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
-					lcService.save(lc);
-				}
+				BigDecimal orgBalance = new BigDecimal(0);
 				
 				Item lcType = lc.getLcType();
 				
-				List<ContractPayment> anList = contractPaymentService.findByLc(lc);
+				//Issue LC 按照当前金额，Amend LC 确认前按照原金额
+				if(lc.getStatus().getId().intValue()!=  ItemEnum.getInstance().LC_BANK_COMPLETED.getItem().getId()) {
 				
-				Item setTimes = lc.getSettlementTimes();
-				
-				//最大到单次数
-				int settlementTime = 1;
-				
-				if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
-					settlementTime = 1;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
-					settlementTime = 2;
-				}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
-						setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
-					settlementTime = 3;
-				}
-				
-				int anCount = 0;
-				
-				for(ContractPayment an:anList) {
-					
-					if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
-						continue;
-					}
-					
-					if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
-						an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
-						continue;
-					}
-					
-					List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
-					
-					for(ContractPaymentDetail paymentDetail:paymentDetails) {
-						ContractInvoice invoice = paymentDetail.getContractInvoice();
+					if(lc.getStatus().getId().intValue()== 121 || lc.getStatus().getId().intValue()== 122 ) {
+						totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+					}else {
+						LetterofcreditHist UnAmendLC = lcAmendService.findByLcAndMaxVersion(lc);
 						
-						if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
-							anCount = 3;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
-							anCount = 2;
-						}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
-							anCount = 1;
+						if(UnAmendLC==null) {
+							totalBalance = lc.getLcAmount().multiply(lc.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
+						}else {
+							totalBalance = UnAmendLC.getLcAmount().multiply(UnAmendLC.getPositiveTolerance().add(new BigDecimal("100"))).divide(new BigDecimal("100"), 2,BigDecimal.ROUND_HALF_UP);
 						}
 					}
-
-					totalBalance = totalBalance.subtract(an.getAmount());
-				}
-				
-				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
-				
-				Boolean trSetted = false;
-				Boolean trRemain = false;			
-				
-				for(TrustReceipt tr:trList) {
-					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
-						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
-						trRemain = true;
+					
+					orgBalance = totalBalance;
+					
+					if(lc.getLcType()==null) {
+						lc.setLcType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
+						lcService.save(lc);
+					}
+							
+					List<ContractPayment> anList = contractPaymentService.findByLc(lc);
+					
+					Item setTimes = lc.getSettlementTimes();
+					
+					//最大到单次数
+					int settlementTime = 1;
+					
+					if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PRO.getId() ) {
+						settlementTime = 1;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPA.getId()) {
+						settlementTime = 2;
+					}else if(setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROPAFA.getId()||
+							setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_PROFA.getId()|| 
+							setTimes.getId().intValue()==ItemEnum.getInstance().LC_SETTIME_FA.getId()) {
+						settlementTime = 3;
 					}
 					
-					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
-						trSetted = true;
+					int anCount = 0;
+					
+					for(ContractPayment an:anList) {
+						
+						if(an.getPaymentStatus().getId().intValue()!=ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getId()) {
+							continue;
+						}
+						
+						if(an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_TT.getId() ||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().PAYMENT_TERM_CHEQUE.getId()||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_TT.getId()||
+							an.getPaymentTerm().getId().intValue()==ItemEnum.getInstance().CONTRACT_PAYMENT_TERM_CHEQUE.getId()) {
+							continue;
+						}
+						
+						List<ContractPaymentDetail> paymentDetails = contractPaymentDetailService.findByPayment(an);
+						
+						for(ContractPaymentDetail paymentDetail:paymentDetails) {
+							ContractInvoice invoice = paymentDetail.getContractInvoice();
+							
+							if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()&&anCount<3) {
+								anCount = 3;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getId()&&anCount<2) {
+								anCount = 2;
+							}else if(invoice.getInvoiceType().getId().intValue() == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()&&anCount<1) {
+								anCount = 1;
+							}
+						}
+	
+						totalBalance = totalBalance.subtract(an.getAmount());
 					}
-				}
-				
-				if(!trRemain) {
+					
 					if(anCount >= settlementTime && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("UOB") && !lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") &&!lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG")) {
 						totalBalance = new BigDecimal("0");
+						orgBalance = totalBalance;
 					}
 					
 					//CITIBANK ING LC过期14天不算USEAGE
@@ -1033,6 +1041,23 @@ public class LcCreditService {
 							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("MAYBANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SUMITOMO MITSUI"))
 							&& (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("2592000000")))>0) {
 							totalBalance = new BigDecimal("0");
+					}
+				
+				}else {
+					totalBalance = new BigDecimal(0);
+				}
+				
+				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
+				
+				Boolean trSetted = false;	
+				
+				for(TrustReceipt tr:trList) {
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_ACTIVE.getId()||tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getId()) {
+						totalBalance = totalBalance.add(tr.getAmount().subtract(tr.getSettledAmt()==null?new BigDecimal("0"):tr.getSettledAmt()));
+					}
+					
+					if(tr.getStatus().getId().intValue()==ItemEnum.getInstance().TR_STATUS_SETTLED.getId()) {
+						trSetted = true;
 					}
 				}
 				

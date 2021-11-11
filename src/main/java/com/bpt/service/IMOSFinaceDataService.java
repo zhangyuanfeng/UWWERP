@@ -229,7 +229,6 @@ public class IMOSFinaceDataService {
                 			data.setPayaccount(payaccMap.getMyobAcc());
                 			log.setPostStatus("Y");
                 			log.setAccountAode(accMap.getMyobAcc());
-                    		imosARDataList.add(data);
                     		
                 			if(data.getAmout().compareTo(new BigDecimal(0)) >= 0) {
                 				imosARDataList.add(data);
