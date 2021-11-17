@@ -197,6 +197,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		tabsMap.put("amount", BigDecimal.class.getName());
 		tabsMap.put("payment_status", String.class.getName());
 		tabsMap.put("name", String.class.getName());
+		tabsMap.put("invoice_date", Date.class.getName());
 		tabsMap.put("payment_due_date", Date.class.getName());
 		tabsMap.put("qp_start_time", Date.class.getName());
 		tabsMap.put("qp_end_time", Date.class.getName());
@@ -217,6 +218,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		headerEndatas.put("amount", "Invoice Amount");
 		headerEndatas.put("payment_status", "Payment Status");
 		headerEndatas.put("name", "Invoice Type");
+		headerEndatas.put("invoice_date","Invoice Date");
 		headerEndatas.put("payment_due_date", "Payment Due Date");
 		headerEndatas.put("qp_start_time", "QP Start");
 		headerEndatas.put("qp_end_time", "QP End");

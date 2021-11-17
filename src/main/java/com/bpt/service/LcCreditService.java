@@ -354,7 +354,8 @@ public class LcCreditService {
 				
 				result.add(total);
 			}else if(lcCredit.getUsUsed()!=null && lcCredit.getUsUsed().compareTo(new BigDecimal(0))>0) {
-				LCCreditResponse total = new LCCreditResponse();		
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
 				total.setBankName(bank.getCompanyCode());
 				total.setCreditType("UnSold");
 				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_US.getItem());
@@ -453,6 +454,7 @@ public class LcCreditService {
 						
 						totalBalance = totalBalance.subtract(an.getAmount());
 					}
+					
 					
 					lcBalance = totalBalance;
 					
@@ -725,6 +727,7 @@ public class LcCreditService {
 						}
 						
 						totalBalance = totalBalance.subtract(an.getAmount());
+					}
 						
 						lcBalance = totalBalance;
 						
@@ -755,7 +758,7 @@ public class LcCreditService {
 								lcBalance = new BigDecimal("0");
 						}
 					}
-				}
+				
 				
 				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
 				

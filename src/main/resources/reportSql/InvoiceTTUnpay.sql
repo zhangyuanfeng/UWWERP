@@ -1,7 +1,7 @@
 select ci.id,ct.team_name,case when c.role_id = 1 then 'Buy' else 'Sell' end role,cr.resource_ref, cti.name AS 'Crt_Type',
 case when c.counterparty_id = ci.counterparty_id or c.ship_counterparty_id = ci.counterparty_id or 
 c.invoice_counterparty_id = ci.counterparty_id or c.offer_counterparty_id = ci.counterparty_id then cp.company_name_cn else '' end company_name_cn,cipa.payment_status,
-icp.company_name,cr.ship,cr.issue_date,`user`.userid,crf.qp_start_time,crf.qp_end_time,
+icp.company_name,cr.ship,cr.issue_date,`user`.userid,crf.qp_start_time,crf.qp_end_time, ci.create_date invoice_date,
 ci.invoice_ref,case when ci.payment_role = 191 THEN ROUND((ci.amount - IFNULL(cibal.payamount , 0 ))*-1,2) else ROUND(ci.amount -IFNULL(cibal.payamount , 0),2) end amount,item.`name`,ci.payment_due_date,ci.update_time,com.description,rc.key_comment comments
 from contract_invoice ci
 LEFT JOIN contract c on ci.contract_id = c.id
