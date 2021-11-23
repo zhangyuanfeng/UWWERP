@@ -1,6 +1,6 @@
 SELECT
 	contractresource.id AS 'ID',
-	t0.index_code AS 'CODE',
+	IFNULL(t0.index_code,t1.index_code) AS 'CODE',
  CASE
 WHEN  t2.`value` is not NULL
 THEN t2.`value`
@@ -28,7 +28,7 @@ LEFT JOIN ( SELECT
                 resource_component rc
 						LEFT JOIN price_index pi ON rc.component_id = pi.id
             WHERE rc.component_id IN (2,3,10,11,12,9,243) and rc.component_value_stage like '%Contract%'
-            GROUP BY rc.contractresource_id, rc.component_id ) t1 on t1.contractresource_id = contractresource.id and t1.index_code = t0.index_code
+            GROUP BY rc.contractresource_id, rc.component_id ) t1 on t1.contractresource_id = contractresource.id and (t1.index_code = t0.index_code or t0.index_code is null )
 LEFT JOIN (SELECT
                 rc.contractresource_id,
                 pi.index_code,
