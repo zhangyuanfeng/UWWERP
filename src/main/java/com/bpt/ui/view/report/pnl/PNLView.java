@@ -157,6 +157,14 @@ public class PNLView extends CustomComponent implements BaseView {
 				}
 			}
 
+			if(data.get("RMB")!=null && data.get("Moisture")!=null) {
+				
+				BigDecimal RMB = new BigDecimal(data.get("RMB").toString());
+				BigDecimal water = new BigDecimal(data.get("Moisture").toString());
+				BigDecimal RMBIMPORT = RMB.multiply(new BigDecimal(100).subtract(water)).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).add(new BigDecimal(30));
+				data.put("RMB",RMBIMPORT);
+			}
+			
 			if (data.get("ImportAmount") != null && data.get("ExportAmount") != null){
 				data.put("PNL", (new BigDecimal(data.get("ExportAmount").toString())).subtract(new BigDecimal(data.get("ImportAmount").toString())));
 			}else{

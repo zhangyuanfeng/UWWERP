@@ -29,6 +29,7 @@ END AS 'laycan',
 	bls.issue_weight AS 'BL_Weight',
 	bls.issue_date AS 'BL_DATE',
 	contractresource.price_unit AS 'UNIT',
+IFNULL(dmt.h2o,dmt_contract.h2o) 'Moisture',
 CASE
 WHEN dmt.h2o IS NOT NULL
 AND bls.issue_weight IS NOT NULL THEN
