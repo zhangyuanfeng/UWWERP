@@ -64,23 +64,36 @@ public class IMOSFinaceDataService {
 		String startDateString = sdfMSDate.format(startDate);
 		String endDateString = sdfMSDate.format(endDate);
 		  
-        String queryAPSql = "SELECT invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.dol_equ,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,paydet.bank_code payaccount,invdet.vessel,invdet.voyNo,invoice.externalRef " + 
+        String queryAPSql = "SELECT invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.dol_equ,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,invdet.vessel,invdet.voyNo,invoice.externalRef " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger,MIN(vessel) vessel,MIN(voyNo) voyNo from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
-        		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
         		"  left join bill on invoice.trans_no = bill.inv_trans " + 
         		"  left join dbo.cabv on cabv.company_no = invoice.vendor_no " + 
         		"  WHERE invoice.entry_date >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND invoice.status in ('1','0') AND invoice.vtype = 1;";
         
-        String queryARSql = "SELECT invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.dol_equ,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,paydet.bank_code payaccount,invdet.vessel,invdet.voyNo,invoice.externalRef " + 
+        String queryARSql = "SELECT invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,cabv.country,invoice.vtype,convert(varchar, invoice.vDate, 103) vDate,invoice.dol_equ,invoice.curr,invoice.xcRate,invoice.status,invoice.trans_no,invdet.ledger as credit_acct,invoice.entry_date,bill.companyCode,bill.blank0,invdet.vessel,invdet.voyNo,invoice.externalRef " + 
         		"  FROM dbo.invoice " + 
         		"  left join (select trans_no,MIN(ledger) ledger,MIN(vessel) vessel,MIN(voyNo) voyNo from invdet group by trans_no ) invdet on invdet.trans_no = invoice.trans_no " +
-        		"  left join (select trans_no,MIN(bank_code) bank_code from paydet group by trans_no ) paydet on paydet.trans_no = invoice.trans_no " +
         		"  left join bill on invoice.trans_no = bill.inv_trans " + 
         		"  left join dbo.cabv on cabv.company_no = invoice.vendor_no " + 
         		"  WHERE invoice.entry_date >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND invoice.status in ('1','0') AND invoice.vtype = 2;";
         
-
+        String queryPaymentSql = "SELECT paydet.bank_code payaccount,SUM(paydet.dol_equ) amount, paydet.trans_no ,invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,paydet.entry_date,invoice.curr,invoice.xcRate,bill.companyCode "
+        		+ "  FROM paydet "
+        		+ "  LEFT JOIN invoice ON invoice.trans_no = paydet.trans_no "
+        		+ "  left join dbo.cabv on cabv.company_no = invoice.vendor_no "
+        		+ "  left join bill on invoice.trans_no = bill.inv_trans " 
+        		+ " WHERE paydet.entry_date  >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND paydet.vtype = 1"
+        		+ " GROUP BY paydet.trans_no,paydet.bank_code,invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,paydet.entry_date,invoice.curr,invoice.xcRate,bill.companyCode";
+        
+        String queryReciveSql = "SELECT paydet.bank_code payaccount,SUM(paydet.dol_equ) amount, paydet.trans_no ,invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,paydet.entry_date,invoice.curr,invoice.xcRate,bill.companyCode "
+        		+ "  FROM paydet "
+        		+ "  LEFT JOIN invoice ON invoice.trans_no = paydet.trans_no "
+        		+ "  left join dbo.cabv on cabv.company_no = invoice.vendor_no "
+        		+ "  left join bill on invoice.trans_no = bill.inv_trans "  
+        		+ " WHERE paydet.entry_date  >= '"+startDateString+"' AND invoice.entry_date < '"+endDateString+"' AND paydet.vtype = 2"
+        		+ " GROUP BY paydet.trans_no,paydet.bank_code,invoice.no,cabv.full_name,cabv.address1,cabv.address2,cabv.address3,paydet.entry_date,invoice.curr,invoice.xcRate,bill.companyCode";
+        
     	logger.info("queryAPSqlSQL:"+queryAPSql);
     	
         ResultSet resultSet = null;
@@ -94,6 +107,122 @@ public class IMOSFinaceDataService {
         List<IMOSFinaceData> imosPaymentDataList = new Vector();
         
         List<IMOSDataLog> logList = new Vector();
+        
+        try(Connection connection = DriverManager.getConnection(connectionUrl,"imos","imos3k");
+            	
+                PreparedStatement prepsInsertProduct = connection.prepareStatement(queryPaymentSql, Statement.RETURN_GENERATED_KEYS);){
+            prepsInsertProduct.execute();
+            // Retrieve the generated key from the insert.
+            resultSet = prepsInsertProduct.getResultSet();
+            while (resultSet.next()) {
+            	IMOSFinaceData data = new IMOSFinaceData();
+            	data.setCoName(resultSet.getString("full_name"));
+            	data.setAddrLine1(resultSet.getString("address1"));
+            	data.setAddrLine2(resultSet.getString("address2"));
+            	data.setAddrLine3(resultSet.getString("address3"));
+            	data.setAmout(resultSet.getBigDecimal("amount"));
+            	data.setCompanyCode(resultSet.getString("companyCode"));
+            	data.setCurrCode("USD");
+            	data.setvDate(resultSet.getString("entry_date"));
+            	data.setxRate(new BigDecimal(1));
+            	data.setPayaccount(resultSet.getString("payaccount"));
+            	data.setTranNo(resultSet.getString("trans_no"));
+            	data.setInvNo(resultSet.getString("no"));
+            	
+            	IMOSDataLog log = new IMOSDataLog();
+            	log.setAmount(data.getAmout().toString());
+            	log.setCompanyCode(data.getCompanyCode());
+            	log.setInvoiceDate(data.getvDate());
+            	log.setPostDate(new Date());
+            	log.setTransNo(data.getTranNo());
+            	log.setVendorName(data.getCoName());
+            	log.setAccountAode(data.getAccount());
+            	
+            	if(data.getCompanyCode()!=null&&data.getPayaccount()!=null) {
+            		IMOSAccCodeMap payaccMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getPayaccount());
+            		if(payaccMap!=null) {
+            			data.setPayaccount(payaccMap.getMyobAcc());
+            			log.setPostStatus("Y");
+
+            			imosPaymentDataList.add(data);
+            			logList.add(log);
+            		}else {
+            			log.setPostStatus("N");
+            			log.setMsg("Myob Acc Not found");
+            			logList.add(log);
+            		}
+            	}else {
+            		log.setPostStatus("N");
+        			log.setMsg("CompanyCode or Account Missing");
+        			logList.add(log);
+            	}
+            }
+            
+            connection.close();
+         }
+         // Handle any errors that may have occurred.
+         catch (Exception e) {
+             e.printStackTrace();
+             logger.info("Excpetion:"+e.getMessage());
+         }
+        
+        try(Connection connection = DriverManager.getConnection(connectionUrl,"imos","imos3k");
+            	
+                PreparedStatement prepsInsertProduct = connection.prepareStatement(queryReciveSql, Statement.RETURN_GENERATED_KEYS);){
+            prepsInsertProduct.execute();
+            // Retrieve the generated key from the insert.
+            resultSet = prepsInsertProduct.getResultSet();
+            while (resultSet.next()) {
+            	IMOSFinaceData data = new IMOSFinaceData();
+            	data.setCoName(resultSet.getString("full_name"));
+            	data.setAddrLine1(resultSet.getString("address1"));
+            	data.setAddrLine2(resultSet.getString("address2"));
+            	data.setAddrLine3(resultSet.getString("address3"));
+            	data.setAmout(resultSet.getBigDecimal("amount"));
+            	data.setCompanyCode(resultSet.getString("companyCode"));
+            	data.setCurrCode("USD");
+            	data.setvDate(resultSet.getString("entry_date"));
+            	data.setxRate(new BigDecimal(1));
+            	data.setPayaccount(resultSet.getString("payaccount"));
+            	data.setTranNo(resultSet.getString("trans_no"));
+            	data.setInvNo(resultSet.getString("no"));
+            	
+            	IMOSDataLog log = new IMOSDataLog();
+            	log.setAmount(data.getAmout().toString());
+            	log.setCompanyCode(data.getCompanyCode());
+            	log.setInvoiceDate(data.getvDate());
+            	log.setPostDate(new Date());
+            	log.setTransNo(data.getTranNo());
+            	log.setVendorName(data.getCoName());
+            	log.setAccountAode(data.getAccount());
+            	
+            	if(data.getCompanyCode()!=null&&data.getPayaccount()!=null) {
+            		IMOSAccCodeMap payaccMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getPayaccount());
+            		if(payaccMap!=null) {
+            			data.setPayaccount(payaccMap.getMyobAcc());
+            			log.setPostStatus("Y");
+
+            			imosReciveDataList.add(data);
+            			logList.add(log);
+            		}else {
+            			log.setPostStatus("N");
+            			log.setMsg("Myob Acc Not found");
+            			logList.add(log);
+            		}
+            	}else {
+            		log.setPostStatus("N");
+        			log.setMsg("CompanyCode or Account Missing");
+        			logList.add(log);
+            	}
+            }
+            
+            connection.close();
+         }
+         // Handle any errors that may have occurred.
+         catch (Exception e) {
+             e.printStackTrace();
+             logger.info("Excpetion:"+e.getMessage());
+         }
         
         try (
         
@@ -123,7 +252,6 @@ public class IMOSFinaceDataService {
             	data.setxRate(new BigDecimal(1));
             	data.setAccount(resultSet.getString("credit_acct"));
             	data.setTranNo(resultSet.getString("trans_no"));
-            	data.setPayaccount(resultSet.getString("payaccount"));
             	data.setInvNo(resultSet.getString("no"));
 				data.setVessel(resultSet.getString("vessel"));
             	data.setVoyNo(resultSet.getString("voyNo"));
@@ -142,19 +270,11 @@ public class IMOSFinaceDataService {
             	
             	if(data.getCompanyCode()!=null&&data.getAccount()!=null&&(data.getCompanyCode().equalsIgnoreCase("PSUG")||data.getReference().length()>9)) {
             		IMOSAccCodeMap accMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getAccount());
-            		IMOSAccCodeMap payaccMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getPayaccount());
-            		if(accMap!=null && payaccMap!=null) {
+            		if(accMap!=null) {
             			data.setAccount(accMap.getMyobAcc());
-            			data.setPayaccount(payaccMap.getMyobAcc());
             			log.setAccountAode(accMap.getMyobAcc());
             			log.setPostStatus("Y");
-            			
-            			if(data.getAmout().compareTo(new BigDecimal(0))>=0) {
-            				imosAPDataList.add(data);
-            			}else {
-            				data.setAmout(data.getAmout().abs());
-            				imosARDataList.add(data);
-            			}
+            			imosAPDataList.add(data);
             			
             			logList.add(log);
             		}else {
@@ -203,7 +323,6 @@ public class IMOSFinaceDataService {
                 	data.setxRate(resultSet.getBigDecimal("xcRate"));
                 	data.setAccount(resultSet.getString("credit_acct"));
                 	data.setTranNo(resultSet.getString("trans_no"));
-                	data.setPayaccount(resultSet.getString("payaccount"));
                 	data.setInvNo(resultSet.getString("no"));
     				data.setVessel(resultSet.getString("vessel"));
                 	data.setVoyNo(resultSet.getString("voyNo"));
@@ -223,21 +342,12 @@ public class IMOSFinaceDataService {
                 	
                 	if(data.getCompanyCode()!=null&&data.getAccount()!=null&&(data.getCompanyCode().equalsIgnoreCase("PSUG")||data.getReference().length()>9)) {
                 		IMOSAccCodeMap accMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getAccount());
-                		IMOSAccCodeMap payaccMap = iMOSAccCodeMapRepository.findByCompanyCodeAndImosAcc(data.getCompanyCode(), data.getPayaccount());
-                		if(accMap!=null && payaccMap!=null) {
+                		if(accMap!=null) {
                 			data.setAccount(accMap.getMyobAcc());
-                			data.setPayaccount(payaccMap.getMyobAcc());
                 			log.setPostStatus("Y");
-                			log.setAccountAode(accMap.getMyobAcc());
-                    		
-                			if(data.getAmout().compareTo(new BigDecimal(0)) >= 0) {
-                				imosARDataList.add(data);
-                			}else {
-                				data.setAmout(data.getAmout().abs());
-                				imosAPDataList.add(data);
-                			}
-                			
-                			
+                			log.setAccountAode(accMap.getMyobAcc());                 	
+                			imosARDataList.add(data);
+
                 			logList.add(log);
                 		}else {
                 			log.setPostStatus("N");
@@ -273,33 +383,62 @@ public class IMOSFinaceDataService {
     			APCompCodeList.add(apdata.getCompanyCode());
     		}
     	}
+    	
+    	for(IMOSFinaceData apdata:imosPaymentDataList) {
+    		if(!APCompCodeList.contains(apdata.getCompanyCode())) {
+    			APCompCodeList.add(apdata.getCompanyCode());
+    		}
+    	}
+    	
+    	for(IMOSFinaceData apdata:imosReciveDataList) {
+    		if(!APCompCodeList.contains(apdata.getCompanyCode())) {
+    			APCompCodeList.add(apdata.getCompanyCode());
+    		}
+    	}
 	
     	for(String apcompCode:APCompCodeList) {
     		List<IMOSFinaceData> apFileDates = new Vector();
+    		
+    		List<IMOSFinaceData> paymentFileDates = new Vector();
     		
         	for(IMOSFinaceData apdata:imosAPDataList) {
         		if(apdata.getCompanyCode().equalsIgnoreCase(apcompCode)) {
         			apFileDates.add(apdata);
         		}
         	}
-        	        		
+        	   
+        	for(IMOSFinaceData apdata:imosPaymentDataList) {
+        		if(apdata.getCompanyCode().equalsIgnoreCase(apcompCode)) {
+        			paymentFileDates.add(apdata);
+        		}
+        	}
+        	
         	genernateAPInoivceFile(subDateFolder,apcompCode,apFileDates);
         	
-        	genernatePayFile(subDateFolder,apcompCode,apFileDates);
+        	genernatePayFile(subDateFolder,apcompCode,paymentFileDates);
     	}
     	
     
     	for(String arcompCode:APCompCodeList) {
     		List<IMOSFinaceData> arFileDates = new Vector();
+    		
+    		List<IMOSFinaceData> reciveFileDates = new Vector();
+    		
         	for(IMOSFinaceData ardata:imosARDataList) {
         		if(ardata.getCompanyCode().equalsIgnoreCase(arcompCode)) {
         			arFileDates.add(ardata);
         		}
         	}
+        	
+        	for(IMOSFinaceData ardata:imosReciveDataList) {
+        		if(ardata.getCompanyCode().equalsIgnoreCase(arcompCode)) {
+        			reciveFileDates.add(ardata);
+        		}
+        	}
               	
         	genernateARInoivceFile(subDateFolder,arcompCode,arFileDates);
         	
-        	genernateReciveFile(subDateFolder,arcompCode,arFileDates);
+        	genernateReciveFile(subDateFolder,arcompCode,reciveFileDates);
     	}
     	
     	iMOSDataLogRepository.save(logList);
@@ -622,12 +761,8 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getAddrLine3()+"\t"+"\t");
                 	 writer.printf(apData.getPayaccount()+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t");
-
-                   	 if(!apData.getCompanyCode().equalsIgnoreCase("PSUG")) {
-                   		 writer.printf(apData.getInvNo()+"\t"+"\t"+"\t");
-                   	 }else {
-                   		 writer.printf(apData.getInvNo()+"\t"+"\t"+"\t");
-                   	 }
+                   	 writer.printf(apData.getInvNo()+"\t"+"\t"+"\t");
+                   	 
                    	 
 
                 	 writer.printf(apData.getAmout()+"\t"+"\t"+"\t");
@@ -688,11 +823,8 @@ public class IMOSFinaceDataService {
                 	 writer.printf(apData.getCoName()+"\t"+"\t");
                 	 writer.printf(apData.getPayaccount()+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t"+"\t");
-                   	 if(!apData.getCompanyCode().equalsIgnoreCase("PSUG")){
-                   		 writer.printf(apData.getInvNo()+"\t"+"\t");
-                   	 }else {
-                   		 writer.printf(apData.getInvNo()+"\t"+"\t");
-                   	 }
+                   	 writer.printf(apData.getInvNo()+"\t"+"\t");
+                   	 
 
                 	 writer.printf(apData.getAmout()+"\t"+"\t");
                 	 writer.printf(apData.getCurrCode()+"\t");
