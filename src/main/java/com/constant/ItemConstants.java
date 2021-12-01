@@ -459,6 +459,8 @@ public class ItemConstants {
 
 	public static final int ITEM_INCOTERMS_CFR = 7;
 
+	public static final int ITEM_INCOTERMS_CIF = 9;
+	
 	// BL TRANSFER
 	public static final int ITEM_BL_TRANSFER = 183;
 

@@ -4479,7 +4479,7 @@ public class ContractDetailMainView extends CustomComponent {
 		commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
 		
 		Item incoterms = resourceItem.getIncoterms();
-		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId()) {
+		if (NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CFR.getId() || NumberUtils.parseInt(incoterms.getId()) == ItemEnum.getInstance().INCORTERM_TYPE_CIF.getId() ) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5);
 			commodityInfo.addComponent(basisPortLabel, 2, 5);

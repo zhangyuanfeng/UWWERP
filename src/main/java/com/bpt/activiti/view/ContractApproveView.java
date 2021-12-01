@@ -1802,7 +1802,7 @@ public class ContractApproveView extends CustomComponent {
 		commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
 		
 		Item incoterms = resourceItem.getIncoterms();
-		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+		if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR ||incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CIF) {
 			commodityInfo.addComponent(incotermsLabel, 0, 5);
 			commodityInfo.addComponent(incotermsValue, 1, 5);
 			commodityInfo.addComponent(basisPortLabel, 2, 5);

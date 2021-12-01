@@ -776,7 +776,7 @@ public class AddCommodityWindow extends Window {
 				return;
 			}
 			Item item = (Item) incotermsValue.getValue();
-			if (item.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+			if (item.getId() == ItemConstants.ITEM_INCOTERMS_CFR || item.getId() == ItemConstants.ITEM_INCOTERMS_CIF) {
 				basisPortLabel.setVisible(true);
 				basisPortValue.setVisible(true);
 			} else {
@@ -1741,7 +1741,7 @@ public class AddCommodityWindow extends Window {
 			}
 			
 			Item incoterms = (Item) incotermsValue.getValue();
-			if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR) {
+			if (incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CFR || incoterms.getId() == ItemConstants.ITEM_INCOTERMS_CIF) {
 				if (basisPortValue.getValue() == null) {
 					NotificationUtil.show("Basis Port can not be null.");
 					return;
