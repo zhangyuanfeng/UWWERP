@@ -511,41 +511,43 @@ public class ApprovePriceViewWindow extends Window {
 					
 					indexValue =  expressionCalculateService.getValue(typicalValue, ParameterPeriod, element);
 					
-					costIndex.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+					BigDecimal calValue = expressionCalculateService.getCostPriceDetailValue(typicalValue, element);
 					
-					costIndexList.add(costIndex);
+					if(calValue!=null&&indexValue!=null&& indexValue.getRealValue()!= 0
+							&&calValue.compareTo(new BigDecimal(indexValue.getRealValue())) !=0 ) {
+						if(element.equalsIgnoreCase("C5")){
+								costIndex.setPriceIndexValue(calValue);
+						}else {
+							apply.setEnabled(false);
+							NotificationUtil.errorRedCenter("Cannot Change Index Value Except C5!!");
+						}
+						
+					}else {
+						costIndex.setPriceIndexValue(new BigDecimal(indexValue.getRealValue()));
+						calValue = new BigDecimal(indexValue.getRealValue());
+						continue;
+					}
+									
+					costIndexList.add(costIndex);		
 					
 					if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
 							|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 						continue;
 					}
 
-					ContractCostPriceDetail contractCostPriceDetail = contractCostPriceDetailService
-							.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
-
-					if (contractCostPriceDetail == null) {
-						continue;
-					}
-
-					BigDecimal calValue = contractCostPriceDetail.getPriceIndexCalValue();
-
-					BigDecimal actualValue = contractCostPriceDetail.getPriceIndexValue();
-
-					if (calValue.equals(actualValue)) {
-						continue;
-					}
 
 					Object[] linesTypical = new Object[4];
 
 					linesTypical[0] = new Label(typicalValue.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 					linesTypical[2] = new Label(calValue.toString());
-					linesTypical[3] = new Label(actualValue.toString());
+					linesTypical[3] = new Label((new BigDecimal(indexValue.getRealValue())).toString());
 
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;
 				}
 			}
+			
 			amount = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
 			TotalPrice.setValue("Total Price :" + FormatUtil.formatBigDecimal(amount));
 

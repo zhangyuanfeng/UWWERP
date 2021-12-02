@@ -104,6 +104,7 @@ public class IntentionApproveView extends CustomComponent {
 	private Label intentionRefLabel;
 	private Label roleLLabel;
 	private Label counterpartyLLabel;
+	private Label regardCounterpartyLabel;
 	private Label traderLLabel;
 	private Label operationUserLLabel;
 	private Label brokerLLabel;
@@ -391,29 +392,29 @@ public class IntentionApproveView extends CustomComponent {
 		offerDateLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(offerDateLLabel, 1, 2);
 
-		// Operation User
-		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
-		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 2, 2);
-		operationUserLLabel = new Label();
-		operationUserLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(operationUserLLabel, 3, 2);
-
 		// Payment Type
 		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
 		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 4, 2);
+		infoGrid.addComponent(paymentTermLabel, 2, 2);
 		paymentTermLLabel = new Label();
 		paymentTermLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(paymentTermLLabel, 5, 2);
+		infoGrid.addComponent(paymentTermLLabel, 3, 2);
 
 		// Broker
 		Label brokerLabel = new Label(StringConstants.Broker);
 		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 0, 3);
+		infoGrid.addComponent(brokerLabel, 4, 2);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 1, 3);
+		infoGrid.addComponent(brokerLLabel, 5, 2);
+		
+		// Regard As
+		Label regardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
+		regardCounterparty.addStyleName("erp-control-label");
+		infoGrid.addComponent(regardCounterparty, 0, 3);
+		regardCounterpartyLabel = new Label();
+		regardCounterpartyLabel.addStyleName("erp-form-control");
+		infoGrid.addComponent(regardCounterpartyLabel, 1, 3);
 		
 		//commissionRate
 		Label commissionRateLabel = new Label(StringConstants.commission_rate);
@@ -479,7 +480,12 @@ public class IntentionApproveView extends CustomComponent {
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
 		else
 			traderLLabel.setValue("");
-
+		
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyLabel.setValue(contract.getRegardCounterpartyId().getCompanyCode());
+		else
+			regardCounterpartyLabel.setValue("");
+		
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		else
@@ -494,11 +500,11 @@ public class IntentionApproveView extends CustomComponent {
 			offerDateLLabel.setValue("");
 		}
 
-		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(
-					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
-		else
-			operationUserLLabel.setValue("");
+//		if (contract.getOperationUserId() != null)
+//			operationUserLLabel.setValue(
+//					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
+//		else
+//			operationUserLLabel.setValue("");
 
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
