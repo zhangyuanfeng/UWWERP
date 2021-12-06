@@ -5,6 +5,7 @@ import com.bpt.ui.view.report.BalancePayment.ResourcePaymentReportView;
 import com.bpt.ui.view.report.CombineCost.CombineCostView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
 import com.bpt.ui.view.report.CostExport.FinalCostView;
+import com.bpt.ui.view.report.CostExport.RGLUnsettleView;
 import com.bpt.ui.view.report.CostImport.CostImportView;
 import com.bpt.ui.view.report.FMGRebate.FMGRebateReportView;
 import com.bpt.ui.view.report.Index.IndexView;
@@ -95,7 +96,8 @@ public enum ReportType {
 	COMMODITY_INDEX_VIEW("Commodity Index Report",CommodityIndexView.COMMODITYINDEX_VIEW,""),
 	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,""),
 	All_RESOURCE_RMB_VIEW("All Resource include RMB", AllResourceRMBView.AllRESOURCE_VIEW, "All Resource include RMB Report"),
-	ATLAS_RESOURCE_VIEW("Atlas Resource Price Forcast", AtlasResourceView.ATLASRESOURCE_VIEW, "Atlas Resource Price Forcast");
+	ATLAS_RESOURCE_VIEW("Atlas Resource Price Forcast", AtlasResourceView.ATLASRESOURCE_VIEW, "Atlas Resource Price Forcast"),
+	RGL_UNSETTLE_VIEW("RGL UnSettle Report", RGLUnsettleView.RGLUnsettleVIEW, "RGL UnSettle Report");
 	/**
 	 * 模块
 	 */

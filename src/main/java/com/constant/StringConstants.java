@@ -959,6 +959,7 @@ public class StringConstants {
 	public static final String Cost_IMPORT = "reportSql" + File.separator + "cost_import.sql";
 	public static final String Cost_EXPORT = "reportSql" + File.separator + "cost_export.sql";
 	public static final String FinalCostREport= "reportSql" + File.separator + "finalcost.sql";
+	public static final String RGLUnsettleREport= "reportSql" + File.separator + "RGLUnsettle.sql";
 	public static final String COMBINE_COST = "reportSql" + File.separator + "combine_cost.sql";
 	public static final String FinalCost_IMPORT = "reportSql" + File.separator + "final_cost_import.sql";
 	public static final String FinalCost_EXPORT = "reportSql" + File.separator + "final_cost_export.sql";
