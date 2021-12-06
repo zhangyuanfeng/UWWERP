@@ -513,8 +513,12 @@ public class ApprovePriceViewWindow extends Window {
 					
 					BigDecimal calValue = expressionCalculateService.getCostPriceDetailValue(typicalValue, element);
 					
+					if(priceIndex.getPrecision() == null) {
+						priceIndex.setPrecision(0);
+					}
+					
 					if(calValue!=null&&indexValue!=null&& indexValue.getRealValue()!= 0
-							&&calValue.compareTo(new BigDecimal(indexValue.getRealValue())) !=0 ) {
+							&&calValue.setScale(priceIndex.getPrecision(), BigDecimal.ROUND_HALF_UP).compareTo(new BigDecimal(indexValue.getRealValue()).setScale(priceIndex.getPrecision(), BigDecimal.ROUND_HALF_UP)) !=0 ) {
 						if(element.equalsIgnoreCase("C5")){
 								costIndex.setPriceIndexValue(calValue);
 						}else {
@@ -541,7 +545,7 @@ public class ApprovePriceViewWindow extends Window {
 					linesTypical[0] = new Label(typicalValue.getComponentName());
 					linesTypical[1] = new Label(priceIndex.getComponentCode());
 					linesTypical[2] = new Label(calValue.toString());
-					linesTypical[3] = new Label((new BigDecimal(indexValue.getRealValue())).toString());
+					linesTypical[3] = new Label((new BigDecimal(indexValue.getRealValue())).setScale(priceIndex.getPrecision(), BigDecimal.ROUND_HALF_UP).toString());
 
 					changedValueTable.addItem(linesTypical, new Integer(j));
 					j++;

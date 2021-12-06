@@ -36,7 +36,7 @@ ROUND(case when pa.`status` is not null then IFNULL(pa.amount,0) else
  concat((case when laytime_AF.`invoice_count` is null then '' else '含 ' end),laytime.`status`) AS 'laytime_Inv_Status',
  case when other.`status` is null then null else
  ROUND(IFNULL(other.invoiceamount,0) - IFNULL(other.paymentAmount,0),2) end AS 'OTHERCOST',
- other.`status` AS 'other_Inv_Status'
+ other.`status` AS 'other_Inv_Status',crf.qp_start_time,crf.qp_end_time,pro.paymentMode proMode,pa.paymentMode paMode,final.paymentMode finalMode
 FROM
     contractresource
 LEFT JOIN  contractresource cr ON contractresource.counterparty_resource = cr.id
@@ -65,12 +65,12 @@ WHERE contract.profit_center_id != 41 AND contract.status_id IN (3,4,5,6,7,14,15
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
     SELECT
-        pro.contractresource_id,pro.amount
+        pro.contractresource_id,pro.amount,pro.paymentMode
     FROM
         (
             SELECT
                 cid.contractresource_id, SUM(CASE WHEN ci.payment_role=192 THEN 0-ci.amount
-                ELSE ci.amount END) AS amount
+                ELSE ci.amount END) AS amount , GROUP_CONCAT(DISTINCT paymentMode ORDER BY paymentMode ASC SEPARATOR '/') AS paymentMode
             FROM
                 (
                     SELECT
@@ -89,10 +89,12 @@ LEFT JOIN (
                     contract_invoice.amount,
 										contract_invoice.payment_role,
                     ti.description AS 'tid',
+										pm.`name` AS 'paymentMode',
                     company.company_code AS 'Invoice_Party'
                 FROM
                     contract_invoice
                 LEFT JOIN item ti ON ti.id = contract_invoice.invoice_type_id
+								LEFT JOIN item pm ON pm.id = contract_invoice.payment_mode_id
                 LEFT JOIN company ON company.id = contract_invoice.counterparty_id
             ) ci ON ci.id = cid.id
             WHERE
@@ -114,7 +116,7 @@ LEFT JOIN (
         pa2.counterparty,
 				pa2.counterparty_id,
         pa2.contract_id,
-        pa2.userid
+        pa2.userid, GROUP_CONCAT(DISTINCT paymentMode ORDER BY paymentMode ASC SEPARATOR '/') AS paymentMode
     FROM
         (
             SELECT
@@ -135,7 +137,7 @@ LEFT JOIN (
             pa1.counterparty,
 						pa1.counterparty_id,
             pa1.userid,
-            contract_cost.contract_id
+            contract_cost.contract_id,pm.name AS 'paymentMode'
         FROM
                     contract_invoice
         LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
@@ -183,6 +185,7 @@ LEFT JOIN (
             invoice_type_id IN (155,681) AND invoice_status_id IN (62, 63, 64, 152, 153)
         ) pa1 ON pa1.id = contract_invoice_detail.invoice_id
         LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+				LEFT JOIN item pm ON pm.id = contract_invoice.payment_mode_id
         WHERE
             contract_cost.contractresource_id IS NOT NULL 
             GROUP BY contract_invoice.id
@@ -205,7 +208,7 @@ LEFT JOIN (
 				final2.counterparty_id,
         final2.contract_id,
         final2.userid,
-final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
+final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate, GROUP_CONCAT(DISTINCT paymentMode ORDER BY paymentMode ASC SEPARATOR '/') AS paymentMode
     FROM
         (
             SELECT
@@ -234,10 +237,11 @@ final2.payment_due_date,GREATEST(final2.pendingDate,0) pendingDate
             final1.userid,
             contract_cost.contract_id,
             MAX(final1.payment_due_date) payment_due_date,paymentDate,
-            MAX(final1.pendingDate) pendingDate
+            MAX(final1.pendingDate) pendingDate, pm.name AS 'paymentMode'
         FROM
                     contract_invoice
         LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+				LEFT JOIN item pm ON pm.id = contract_invoice.payment_mode_id
         RIGHT JOIN (
             SELECT
                 contract_invoice.id,

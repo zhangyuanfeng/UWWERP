@@ -63,7 +63,7 @@ END AS 'MTD_Price',
 	) * (
 		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o)/ 100)
 	) - (IFNULL(pro.amount,crf.pricecenter_pro*IFNULL(bls.issue_weight,contractresource.quantity)*(1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)))
-),2) ELSE null end AS 'Est_PA',pro.amount 'PA_IV',
+),2) ELSE null end  - pa.amount AS 'Est_PA',pro.amount 'PA_IV',
  crf.final_unit_price 'Est_Price',
 CASE WHEN lc_amount.lc_up_amount is not null THEN
  GREATEST(ROUND(
@@ -257,7 +257,7 @@ LEFT JOIN (
 				contract_payment_detail.contract_invoice_id
 		) payment ON payment.contract_invoice_id = contract_invoice.id
 		WHERE
-			invoice_type_id IN (140,141) AND invoice_status_id IN (62, 63, 64, 152, 153)
+			invoice_type_id IN (140,141,674) AND invoice_status_id IN (62, 63, 64, 152, 153)
 		) pro1 ON pro1.id = contract_invoice_detail.invoice_id
 		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
 		WHERE

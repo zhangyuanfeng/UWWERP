@@ -45,6 +45,18 @@ public class LCPendingUpdateResponse {
 	
 	private BigDecimal lcMaxAmount;
 
+	private String advisingBank;
+	
+	
+	
+	public String getAdvisingBank() {
+		return advisingBank;
+	}
+
+	public void setAdvisingBank(String advisingBank) {
+		this.advisingBank = advisingBank;
+	}
+
 	public Date getCreateTime() {
 		return createTime;
 	}

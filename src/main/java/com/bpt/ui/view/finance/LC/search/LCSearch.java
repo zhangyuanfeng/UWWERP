@@ -152,6 +152,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 		// table.setColumnHeader("imported", StringConstants.Import_Export);
 		table.setColumnHeader("statusName", StringConstants.STATUS);
 		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("advisingBank", StringConstants.Advising_Bank);
 		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
 		table.setColumnHeader("lcTol", StringConstants.LC_Tolerance);
 		table.setColumnHeader("lcMaxAmount", StringConstants.LC_Amount_Tolerance);
@@ -211,7 +212,7 @@ public class LCSearch extends CustomComponent implements LCFinanceRefresh {
 
 		});
 
-		table.setVisibleColumns("lcRef", "resourceRef","vesselName",  "lcDate", "beneficiary", "statusName", "issuingBank",
+		table.setVisibleColumns("lcRef", "resourceRef","vesselName",  "lcDate", "beneficiary", "statusName", "issuingBank","advisingBank",
 				"lcAmount","lcTol","lcMaxAmount", "lcSettled", "lcCurrency", "lcType", "expiryDate", "operator", "createTime", "action");
 
 		return table;

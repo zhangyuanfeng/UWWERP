@@ -26,7 +26,7 @@ public class LCSearchService {
 				+ " lc.imported ,st.`name` AS statusName,st.id AS statusId,ib.company_code AS issuingBank,"
 				+ " CONCAT(lc.positive_tolerance,'%') lcTol, ROUND(lc_amount*(100+lc.positive_tolerance)/100,2) lcMaxAmount,"
 				+ " lc.lc_amount AS lcAmount,lc.settled_amt AS lcSettled,cy.`name` AS lcCurrency,"
-				+ "ty.`name` AS lcType,lc.actual_lc_expiry_date AS expiryDate,us.userid  AS operator FROM letterofcredit lc"
+				+ "ty.`name` AS lcType,lc.actual_lc_expiry_date AS expiryDate,us.userid  AS operator, ab.company_code AS advisingBank FROM letterofcredit lc"
 				+ " LEFT JOIN (SELECT lrm.lc_id,cr.ship,GROUP_CONCAT("
 				+ "case ctr.role_id when 1 THEN cr.resource_ref  else cont.resource_ref END separator '/')  AS resource_ref"
 				+ " FROM lc_resource_mapping lrm " + " LEFT JOIN contractresource cr  ON lrm.resource_id = cr.id "
@@ -36,6 +36,7 @@ public class LCSearchService {
 				+ " ON lc.id = lcrm.lc_id LEFT JOIN company cp ON lc.counterparty_id = cp.id "
 				+ " LEFT JOIN company cpa ON lc.applicant = cpa.id " + " LEFT JOIN item st ON lc.status_id = st.id"
 				+ " LEFT JOIN company ib ON lc.issue_bank_id = ib.id"
+				+ " LEFT JOIN company ab ON lc.advising_bank = ab.id"
 				+ " LEFT JOIN item cy ON lc.lc_currency_id = cy.id" + " LEFT JOIN item ty ON lc.lc_type_id = ty.id"
 				+ " LEFT JOIN `user` us ON lc.create_by = us.id where 1=1";
 
