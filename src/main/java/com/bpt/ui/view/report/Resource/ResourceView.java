@@ -41,6 +41,8 @@ import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.BrowserWindowOpener;
+import com.vaadin.server.ExternalResource;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -218,31 +220,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		FileDownloader xlsxDownloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
 		xlsxDownloader2.extend(bossexport);
-
-		pagedFilterTable.addItemClickListener(new ItemClickListener() {
-
-			@Override
-			public void itemClick(ItemClickEvent event) {
-				User user = getCurrentUser();
-				if (event.isDoubleClick() && (user.getRoleId()==null || user.getRoleId().intValue() > 0 )) {
-					com.vaadin.v7.data.Item item = event.getItem();
-					String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
-					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
-					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
-						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
-					} else {
-						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
-					}
-				}
-
-			}
-		});
-
-		
+	
 		container.addItemSetChangeListener(e->{
 			ActionLayout.removeAllComponents();
 
@@ -286,7 +264,30 @@ public class ResourceView extends CustomComponent implements BaseView {
 		pagedFilterTable.setFilterGenerator(rfg);
 
 		pagedFilterTable.setFilterBarVisible(true);
-	
+		
+		pagedFilterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				User user = getCurrentUser();
+				if (event.isDoubleClick() && (user.getRoleId()==null || user.getRoleId().intValue() > 0 )) {
+					com.vaadin.v7.data.Item item = event.getItem();
+					String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
+					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
+					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
+						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					} else {
+						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(contractresouce.getContract());
+					}
+				}
+
+			}
+		});
+
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
 		tabsMap.put("CCTRREF", String.class.getName());
@@ -392,6 +393,11 @@ public class ResourceView extends CustomComponent implements BaseView {
 		headerEndatas.put("changeRate", "汇率");
 		
 		container = new ErpIndexedContainer(tabsMap);
+		
+		for (Entry<String, String> entry : headerEndatas.entrySet()) {
+			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
+		}
+		
 		pagedFilterTable.setContainerDataSource(container);
 		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","OFFER_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
@@ -552,35 +558,36 @@ public class ResourceView extends CustomComponent implements BaseView {
 		pagedFilterTable.addGeneratedColumn("BUYER", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-
+				
+				HorizontalLayout horLayout = new HorizontalLayout();
+				
 				Item obj = (Item) source.getItem(itemId);
 				String buyerValue = (String) obj.getItemProperty("BUYER").getValue();
 				
-				Button sellButton = new Button(buyerValue);
-				sellButton.addStyleName("link erp-txt-blue");
+				Button buyButton = new Button(buyerValue);
+				buyButton.addStyleName("link erp-txt-blue");
 				
-				sellButton.addClickListener(e->{
+				buyButton.addClickListener(e->{
 					Integer keyName = (Integer) obj.getItemProperty("SELLID").getValue();
 					Contractresource contractresouce = contractresourceService.findById(keyName);
 					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
 						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contractresouce.getContract());
+					
+						
 					} else {
 						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(contractresouce.getContract());
 					}
 				});
-							
-				return sellButton;
+									
+				horLayout.addComponent(buyButton);
+				return horLayout;
 			}
 		});
 		
-		for (Entry<String, String> entry : headerEndatas.entrySet()) {
-			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
-		}
-
 	//	container.addAll(datas);
 		return pagedFilterTable;
 	}
