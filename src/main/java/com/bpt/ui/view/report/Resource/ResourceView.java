@@ -27,6 +27,7 @@ import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.Resource.Search.ResourceReportRequest;
@@ -36,6 +37,7 @@ import com.bpt.ui.view.report.export.ResourceTableExport;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.Item;
+import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.event.ItemClickEvent;
 import com.vaadin.v7.event.ItemClickEvent.ItemClickListener;
@@ -84,6 +86,9 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * 列名
 	 */
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
+	
+
+	private BeanItemContainer<resourceResponse> containerNew;
 
 	/**
 	 * 英文标题集合
@@ -394,11 +399,14 @@ public class ResourceView extends CustomComponent implements BaseView {
 		
 		container = new ErpIndexedContainer(tabsMap);
 		
+		containerNew = new BeanItemContainer<resourceResponse>(resourceResponse.class);
+		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		
 		pagedFilterTable.setContainerDataSource(container);
+		//pagedFilterTable.setContainerDataSource(containerNew);
 		pagedFilterTable.setVisibleColumns("COST_CONTER","BUYER","SCTRREF","CCTRREF","GRADE","COMGROUP","COMMISSION_RATE", "IMPORT_QTY","VESSEL_NAME","VESSELMOV","DISPORT","ISSUE_DATE","OFFER_DATE","ImpCrt_Status","ExpCrt_Status","IMPORT_LC","EXPORT_LC","vessel_diff",
 				"BUY_PRICE_SHORT_FORM","SELLER","EXPORT_QTY","SELL_Laycan_Date","SELL_PRICE_SHORT_FORM","FE","SI","AL","P","S","Moisture","ELEMENT_STAGE","ciq_fe","RMBSell",
 			"ciq_si","ciq_al","ciq_p","ciq_s","ciq_h2o","import_MTD","import_MTD_RMB","export_MTD","resouce_month","import_final_amount","import_ops","export_ops","export_amount","buyback","changeRate","trader");
@@ -595,12 +603,98 @@ public class ResourceView extends CustomComponent implements BaseView {
 	public void updateData() {
 		// 获取所需数据
 		datas = resourceReportRequest.queryContract(resourceReportRespond);
+		
+		//List<resourceResponse> dataResponds = resourceReportRequest.queryResponseContract(resourceReportRespond);
+		
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
 		portDatas = reportService.findMapObj(StringConstants.RESOURCE_PORT_Report_Query);
 		
 		List<Object> tempMap = new ArrayList<Object>();
 		Map<String,BigDecimal> importQtyMap = new LinkedHashMap<String,BigDecimal>();
+		
+//		for(resourceResponse data:dataResponds) {
+//			// 遍历元素数据
+//			for (Map<String, Object> eMap : elementDatas) {
+//					if (data.getID().equals(eMap.get("ID"))) {
+//						if (eMap.get("CODE") != null && eMap.get("VALUE")!=null) {
+//							data.setELEMENT_STAGE((String) eMap.get("STAGE"));
+//							if(eMap.get("CODE").toString().equals("Moisture")){
+//								BigDecimal water = new BigDecimal(eMap.get("VALUE").toString());
+//								if(data.getRmb_import()!=null){
+//									BigDecimal rmb_import = data.getRmb_import();
+//									BigDecimal import_MTD_RMB = rmb_import.multiply(new BigDecimal(100).subtract(water)).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).add(new BigDecimal(30));
+//									data.setImport_MTD_RMB(import_MTD_RMB);
+//								}
+//								data.setMoisture(water);
+//							}else if(eMap.get("CODE").toString().equals("Fe")) {
+//								data.setFE(new BigDecimal(eMap.get("VALUE").toString()));
+//							}else if(eMap.get("CODE").toString().equals("P")) {
+//								data.setP(new BigDecimal(eMap.get("VALUE").toString()));
+//							}else if(eMap.get("CODE").toString().equals("Si")) {
+//								data.setSI(new BigDecimal(eMap.get("VALUE").toString()));
+//							}else if(eMap.get("CODE").toString().equals("S")) {
+//								data.setS(new BigDecimal(eMap.get("VALUE").toString()));
+//							}else if(eMap.get("CODE").toString().equals("Al")) {
+//								data.setAL(new BigDecimal(eMap.get("VALUE").toString()));
+//							}
+//						}
+//					}
+//			}
+//			
+//			BigDecimal importQtyOrg = data.getIMPORT_QTY();
+//			BigDecimal importAmount = data.getImport_amount();
+//			data.setImport_final_amount(importQtyOrg);
+//			
+//			if (data.getSELLID() != null) {
+//				// 遍历BUYTOSELL数据
+//				if(!importQtyMap.containsKey(data.getID().toString())){
+//					importQtyMap.put(data.getID().toString(), data.getIMPORT_QTY());
+//				}
+//				
+//				for (Map<String, Object> eMap : sellDatas) {
+//					if (data.getSELLID().equals(eMap.get("s_cpidTocsid"))) {
+//						if (tempMap.contains(data.getID())) {
+//							data.setIMPORT_QTY(null);
+//						}
+//						
+//						BigDecimal sellQty = new BigDecimal(eMap.get("EXPORT_QTY").toString());
+//						BigDecimal balance = importQtyMap.get(data.getID()).subtract(sellQty);
+//						if(eMap.get("TOLER")!=null&&balance.compareTo(sellQty.multiply(new BigDecimal(eMap.get("TOLER").toString())).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP))<=0){
+//							balance = new BigDecimal(0);
+//						};
+//						if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
+//							BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
+//							data.setImport_final_amount(importfinalAmount);
+//						}else {
+//							data.setImport_final_amount(new BigDecimal(0));		
+//						}	
+//						importQtyMap.put(data.getID().toString(), balance);
+//						
+//						data.setBUYER((String) eMap.get("BUYER"));
+//						data.setEXPORT_QTY(new BigDecimal(eMap.get("EXPORT_QTY").toString()));
+//						data.setSELL_PRICE_SHORT_FORM(eMap.get("SELL_PRICE_SHORT_FORM").toString());
+//						data.setExport_MTD(new BigDecimal(eMap.get("Export_MTD").toString()));
+//						data.setExport_amount(new BigDecimal(eMap.get("Export_amount").toString()));
+//						data.setExport_ops(eMap.get("Export_ops").toString());
+//						
+//						removeList(sellDatas, eMap);
+//						tempMap.add(data.getID());
+//						break;
+//					}
+//				}
+//				
+//			}
+//			
+//			// 遍历PORT数据
+//			for (Map<String, Object> eMap : portDatas) {
+//				if (data.getID().equals(eMap.get("PORT_ID"))) {
+//					data.setDISPORT(eMap.get("DISPORT").toString());
+//					removeList(portDatas, eMap);
+//					break;
+//				}
+//			}
+//		}
 		
 		for (Map<String, Object> dMap : datas) {		
 			// 遍历元素数据
@@ -718,6 +812,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 		container.removeAllItems();
 		container.removeAllContainerFilters();
 		container.addAll(datas);
+		//containerNew.addAll(dataResponds);
 	}
 
 	@Override
