@@ -35,12 +35,12 @@ public class TrustReceiptService {
 		return trustReceiptRepository.findByStatusAndLetterOfCreditAndBankAccountBank(status, lc, bank);
 	}
 	
-	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(Item status,Company bank,Item lcStatus){
-		return trustReceiptRepository.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatus(status, bank, lcStatus);
+	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(Company bank,Item lcStatus, Item... status){
+		return trustReceiptRepository.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatus(bank, lcStatus, status);
 	}
 	
-	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(Item status,Company bank,Item lcStatus,Item lcType){
-		return trustReceiptRepository.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatusAndLetterOfCreditLcType(status, bank, lcStatus, lcType);
+	public List<Letterofcredit> findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(Company bank,Item lcStatus,Item lcType, Item... status){
+		return trustReceiptRepository.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditStatusAndLetterOfCreditLcType(bank, lcStatus, lcType,status);
 	}
 	
 	

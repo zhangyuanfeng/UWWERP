@@ -377,11 +377,8 @@ public class LcCreditService {
 			//拿到该银行所有使用的LC
 			List<Letterofcredit> lcList = lcService.findActiveLCByIssueBankAndLCType(bank.getId(),lcType.getId());
 			
-			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),lcType));
-			
-			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),lcType));
-			
-			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatusAndLetterOfCreditLcType( bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),lcType,ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(),ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem()));
+						
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				BigDecimal totalBalance = new BigDecimal(0);
@@ -652,11 +649,8 @@ public class LcCreditService {
 		
 		LcCredit lcCredit = lcCreditRepository.findByBank(bank);
 		
-		lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
-		
-		lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
-		
-		
+		lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(bank,ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(),ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem()));
+
 		//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				
@@ -940,10 +934,8 @@ public class LcCreditService {
 			//拿到该银行所有使用的LC
 			List<Letterofcredit> lcList = lcService.findActiveLCByIssueBank(bank.getId());
 			
-			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
-			
-			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus(ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem(), bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem()));
-			
+			lcList.addAll(trustReceiptService.findLetterofcreditByStatusAndLetterOfCreditIssueBankAndLetterOfCreditLcStatus( bank , ItemEnum.getInstance().LC_BANK_COMPLETED.getItem(),ItemEnum.getInstance().TR_STATUS_ACTIVE.getItem(),ItemEnum.getInstance().TR_STATUS_PARTIAL_SETTLED.getItem()));
+
 			//计算单个LC的未到单额度使用量
 			for(Letterofcredit lc:lcList) {
 				
