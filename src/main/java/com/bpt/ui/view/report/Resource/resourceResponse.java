@@ -4,358 +4,342 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 public class resourceResponse {
-	private Integer ID;
-	private String COST_CONTER;
-	private String SCTRREF;
-	private String CCTRREF;
-	private String GRADE;
-	private String COMGROUP;
-	private String VESSEL_NAME;
-	private String IS_OLDENDORFF_SHIP;
-	private String VESSELMOV;
-	private Date ISSUE_DATE;
-	private String SELL_Laycan_Date;
-	private String DISPORT;
-	private String SELLER;
-	private String ImpCrt_Status;
-	private String ExpCrt_Status;
-	private BigDecimal IMPORT_QTY;
-	private String BUYER;
-	private Date OFFER_DATE;
-	private String IMPORT_LC;
-	private String EXPORT_LC;
-	private BigDecimal EXPORT_QTY;
-	private String SELL_PRICE_SHORT_FORM;
-	private String BUY_PRICE_SHORT_FORM;
-	private BigDecimal FE;
-	private BigDecimal SI;
-	private BigDecimal AL;
-	private BigDecimal P;
-	private BigDecimal S;
-	private BigDecimal Moisture;
-	private String ELEMENT_STAGE;
-	private String COMMISSION_RATE;
-	private BigDecimal ciq_fe;
-	private BigDecimal ciq_si;
-	private BigDecimal ciq_al;
-	private BigDecimal ciq_p;
-	private BigDecimal ciq_s;
-	private BigDecimal ciq_h2o;
-	private BigDecimal import_MTD;
-	private String market_data;
-	private String sell_market_data;
-	private BigDecimal import_MTD_RMB;
-	private BigDecimal export_MTD;
-	private String resouce_month;
-	private BigDecimal import_final_amount;
-	private BigDecimal export_amount;
-	private String import_ops;
-	private String export_ops;
+	private Integer id;
+	private String costCenter;
+	private String  sctrRef;
+	private String  cctrRef;
+	private String  grade;
+	private String  comGroup;
+	private String  vessel;
+	private String isOldenDorff;
+	private String vesselMov;
+	private Date issueDate;
+	private String sellLaycan;
+	private String disport;
+	private String seller;
+	private String impCrtStatus;
+	private String expCrtStatus;
+	private BigDecimal importQty;
+	private String buyer;
+	private Date offerDate;
+	private String importLC;
+	private String exportLC;
+	private BigDecimal exportQty;
+	private String sellPriceShortForm;
+	private String buyPriceShortForm;
+	private BigDecimal fe;
+	private BigDecimal si;
+	private BigDecimal al;
+	private BigDecimal p;
+	private BigDecimal s;
+	private BigDecimal moisture;
+	private String elementStage;
+	private String commissionRate;
+	private BigDecimal ciqFe;
+	private BigDecimal ciqSi;
+	private BigDecimal ciqAl;
+	private BigDecimal ciqP;
+	private BigDecimal ciqS;
+	private BigDecimal ciqH2o;
+	private BigDecimal importMTD;
+	private String marketData;
+	private String sellMarketData;
+	private BigDecimal importMTDRMB;
+	private BigDecimal exportMTD;
+	private String resouceMonth;
+	private BigDecimal importFinalAmount;
+	private BigDecimal exportAmount;
+	private String importOps;
+	private String exportOps;
 	private String trader;
 	private String buyback;
-	private BigDecimal vessel_diff;
+	private BigDecimal vesselDiff;
 	private BigDecimal changeRate;
-	private String RMBSell;
-	private Integer SELLID;
-	private BigDecimal rmb_import;
-	private BigDecimal import_amount;
-	
-
-	
-	
-	public BigDecimal getImport_amount() {
-		return import_amount;
+	private String rmbSell;
+	private Integer sellID;
+	private BigDecimal rmbImport;
+	private BigDecimal importAmount;
+	public Integer getId() {
+		return id;
 	}
-	public void setImport_amount(BigDecimal import_amount) {
-		this.import_amount = import_amount;
+	public void setId(Integer id) {
+		this.id = id;
 	}
-	public BigDecimal getRmb_import() {
-		return rmb_import;
+	public String getCostCenter() {
+		return costCenter;
 	}
-	public void setRmb_import(BigDecimal rmb_import) {
-		this.rmb_import = rmb_import;
+	public void setCostCenter(String costCenter) {
+		this.costCenter = costCenter;
 	}
-	public Integer getID() {
-		return ID;
+	public String getSctrRef() {
+		return sctrRef;
 	}
-	public void setID(Integer iD) {
-		ID = iD;
+	public void setSctrRef(String sctrRef) {
+		this.sctrRef = sctrRef;
 	}
-	public String getCOST_CONTER() {
-		return COST_CONTER;
+	public String getCctrRef() {
+		return cctrRef;
 	}
-	public void setCOST_CONTER(String cOST_CONTER) {
-		COST_CONTER = cOST_CONTER;
+	public void setCctrRef(String cctrRef) {
+		this.cctrRef = cctrRef;
 	}
-	public String getSCTRREF() {
-		return SCTRREF;
+	public String getGrade() {
+		return grade;
 	}
-	public void setSCTRREF(String sCTRREF) {
-		SCTRREF = sCTRREF;
+	public void setGrade(String grade) {
+		this.grade = grade;
 	}
-	public String getCCTRREF() {
-		return CCTRREF;
+	public String getComGroup() {
+		return comGroup;
 	}
-	public void setCCTRREF(String cCTRREF) {
-		CCTRREF = cCTRREF;
+	public void setComGroup(String comGroup) {
+		this.comGroup = comGroup;
 	}
-	public String getGRADE() {
-		return GRADE;
+	public String getVessel() {
+		return vessel;
 	}
-	public void setGRADE(String gRADE) {
-		GRADE = gRADE;
+	public void setVessel(String vessel) {
+		this.vessel = vessel;
 	}
-	public String getCOMGROUP() {
-		return COMGROUP;
+	public String getIsOldenDorff() {
+		return isOldenDorff;
 	}
-	public void setCOMGROUP(String cOMGROUP) {
-		COMGROUP = cOMGROUP;
+	public void setIsOldenDorff(String isOldenDorff) {
+		this.isOldenDorff = isOldenDorff;
 	}
-	public String getVESSEL_NAME() {
-		return VESSEL_NAME;
+	public String getVesselMov() {
+		return vesselMov;
 	}
-	public void setVESSEL_NAME(String vESSEL_NAME) {
-		VESSEL_NAME = vESSEL_NAME;
+	public void setVesselMov(String vesselMov) {
+		this.vesselMov = vesselMov;
 	}
-	public String getIS_OLDENDORFF_SHIP() {
-		return IS_OLDENDORFF_SHIP;
+	public Date getIssueDate() {
+		return issueDate;
 	}
-	public void setIS_OLDENDORFF_SHIP(String iS_OLDENDORFF_SHIP) {
-		IS_OLDENDORFF_SHIP = iS_OLDENDORFF_SHIP;
+	public void setIssueDate(Date issueDate) {
+		this.issueDate = issueDate;
 	}
-	public String getVESSELMOV() {
-		return VESSELMOV;
+	public String getSellLaycan() {
+		return sellLaycan;
 	}
-	public void setVESSELMOV(String vESSELMOV) {
-		VESSELMOV = vESSELMOV;
+	public void setSellLaycan(String sellLaycan) {
+		this.sellLaycan = sellLaycan;
 	}
-	public Date getISSUE_DATE() {
-		return ISSUE_DATE;
+	public String getDisport() {
+		return disport;
 	}
-	public void setISSUE_DATE(Date iSSUE_DATE) {
-		ISSUE_DATE = iSSUE_DATE;
+	public void setDisport(String disport) {
+		this.disport = disport;
 	}
-	public String getSELL_Laycan_Date() {
-		return SELL_Laycan_Date;
+	public String getSeller() {
+		return seller;
 	}
-	public void setSELL_Laycan_Date(String sELL_Laycan_Date) {
-		SELL_Laycan_Date = sELL_Laycan_Date;
+	public void setSeller(String seller) {
+		this.seller = seller;
 	}
-	public String getDISPORT() {
-		return DISPORT;
+	public String getImpCrtStatus() {
+		return impCrtStatus;
 	}
-	public void setDISPORT(String dISPORT) {
-		DISPORT = dISPORT;
+	public void setImpCrtStatus(String impCrtStatus) {
+		this.impCrtStatus = impCrtStatus;
 	}
-	public String getSELLER() {
-		return SELLER;
+	public String getExpCrtStatus() {
+		return expCrtStatus;
 	}
-	public void setSELLER(String sELLER) {
-		SELLER = sELLER;
+	public void setExpCrtStatus(String expCrtStatus) {
+		this.expCrtStatus = expCrtStatus;
 	}
-	public String getImpCrt_Status() {
-		return ImpCrt_Status;
+	public BigDecimal getImportQty() {
+		return importQty;
 	}
-	public void setImpCrt_Status(String impCrt_Status) {
-		ImpCrt_Status = impCrt_Status;
+	public void setImportQty(BigDecimal importQty) {
+		this.importQty = importQty;
 	}
-	public String getExpCrt_Status() {
-		return ExpCrt_Status;
+	public String getBuyer() {
+		return buyer;
 	}
-	public void setExpCrt_Status(String expCrt_Status) {
-		ExpCrt_Status = expCrt_Status;
+	public void setBuyer(String buyer) {
+		this.buyer = buyer;
 	}
-	public BigDecimal getIMPORT_QTY() {
-		return IMPORT_QTY;
+	public Date getOfferDate() {
+		return offerDate;
 	}
-	public void setIMPORT_QTY(BigDecimal iMPORT_QTY) {
-		IMPORT_QTY = iMPORT_QTY;
+	public void setOfferDate(Date offerDate) {
+		this.offerDate = offerDate;
 	}
-	public String getBUYER() {
-		return BUYER;
+	public String getImportLC() {
+		return importLC;
 	}
-	public void setBUYER(String bUYER) {
-		BUYER = bUYER;
+	public void setImportLC(String importLC) {
+		this.importLC = importLC;
 	}
-	public Date getOFFER_DATE() {
-		return OFFER_DATE;
+	public String getExportLC() {
+		return exportLC;
 	}
-	public void setOFFER_DATE(Date oFFER_DATE) {
-		OFFER_DATE = oFFER_DATE;
+	public void setExportLC(String exportLC) {
+		this.exportLC = exportLC;
 	}
-	public String getIMPORT_LC() {
-		return IMPORT_LC;
+	public BigDecimal getExportQty() {
+		return exportQty;
 	}
-	public void setIMPORT_LC(String iMPORT_LC) {
-		IMPORT_LC = iMPORT_LC;
+	public void setExportQty(BigDecimal exportQty) {
+		this.exportQty = exportQty;
 	}
-	public String getEXPORT_LC() {
-		return EXPORT_LC;
+	public String getSellPriceShortForm() {
+		return sellPriceShortForm;
 	}
-	public void setEXPORT_LC(String eXPORT_LC) {
-		EXPORT_LC = eXPORT_LC;
+	public void setSellPriceShortForm(String sellPriceShortForm) {
+		this.sellPriceShortForm = sellPriceShortForm;
 	}
-	public BigDecimal getEXPORT_QTY() {
-		return EXPORT_QTY;
+	public String getBuyPriceShortForm() {
+		return buyPriceShortForm;
 	}
-	public void setEXPORT_QTY(BigDecimal eXPORT_QTY) {
-		EXPORT_QTY = eXPORT_QTY;
+	public void setBuyPriceShortForm(String buyPriceShortForm) {
+		this.buyPriceShortForm = buyPriceShortForm;
 	}
-	public String getSELL_PRICE_SHORT_FORM() {
-		return SELL_PRICE_SHORT_FORM;
+	public BigDecimal getFe() {
+		return fe;
 	}
-	public void setSELL_PRICE_SHORT_FORM(String sELL_PRICE_SHORT_FORM) {
-		SELL_PRICE_SHORT_FORM = sELL_PRICE_SHORT_FORM;
+	public void setFe(BigDecimal fe) {
+		this.fe = fe;
 	}
-	public String getBUY_PRICE_SHORT_FORM() {
-		return BUY_PRICE_SHORT_FORM;
+	public BigDecimal getSi() {
+		return si;
 	}
-	public void setBUY_PRICE_SHORT_FORM(String bUY_PRICE_SHORT_FORM) {
-		BUY_PRICE_SHORT_FORM = bUY_PRICE_SHORT_FORM;
+	public void setSi(BigDecimal si) {
+		this.si = si;
 	}
-	public BigDecimal getFE() {
-		return FE;
+	public BigDecimal getAl() {
+		return al;
 	}
-	public void setFE(BigDecimal fE) {
-		FE = fE;
-	}
-	public BigDecimal getSI() {
-		return SI;
-	}
-	public void setSI(BigDecimal sI) {
-		SI = sI;
-	}
-	public BigDecimal getAL() {
-		return AL;
-	}
-	public void setAL(BigDecimal aL) {
-		AL = aL;
+	public void setAl(BigDecimal al) {
+		this.al = al;
 	}
 	public BigDecimal getP() {
-		return P;
+		return p;
 	}
 	public void setP(BigDecimal p) {
-		P = p;
+		this.p = p;
 	}
 	public BigDecimal getS() {
-		return S;
+		return s;
 	}
 	public void setS(BigDecimal s) {
-		S = s;
+		this.s = s;
 	}
 	public BigDecimal getMoisture() {
-		return Moisture;
+		return moisture;
 	}
 	public void setMoisture(BigDecimal moisture) {
-		Moisture = moisture;
+		this.moisture = moisture;
 	}
-	public String getELEMENT_STAGE() {
-		return ELEMENT_STAGE;
+	public String getElementStage() {
+		return elementStage;
 	}
-	public void setELEMENT_STAGE(String eLEMENT_STAGE) {
-		ELEMENT_STAGE = eLEMENT_STAGE;
+	public void setElementStage(String elementStage) {
+		this.elementStage = elementStage;
 	}
-	public String getCOMMISSION_RATE() {
-		return COMMISSION_RATE;
+	public String getCommissionRate() {
+		return commissionRate;
 	}
-	public void setCOMMISSION_RATE(String cOMMISSION_RATE) {
-		COMMISSION_RATE = cOMMISSION_RATE;
+	public void setCommissionRate(String commissionRate) {
+		this.commissionRate = commissionRate;
 	}
-	public BigDecimal getCiq_fe() {
-		return ciq_fe;
+	public BigDecimal getCiqFe() {
+		return ciqFe;
 	}
-	public void setCiq_fe(BigDecimal ciq_fe) {
-		this.ciq_fe = ciq_fe;
+	public void setCiqFe(BigDecimal ciqFe) {
+		this.ciqFe = ciqFe;
 	}
-	public BigDecimal getCiq_si() {
-		return ciq_si;
+	public BigDecimal getCiqSi() {
+		return ciqSi;
 	}
-	public void setCiq_si(BigDecimal ciq_si) {
-		this.ciq_si = ciq_si;
+	public void setCiqSi(BigDecimal ciqSi) {
+		this.ciqSi = ciqSi;
 	}
-	public BigDecimal getCiq_al() {
-		return ciq_al;
+	public BigDecimal getCiqAl() {
+		return ciqAl;
 	}
-	public void setCiq_al(BigDecimal ciq_al) {
-		this.ciq_al = ciq_al;
+	public void setCiqAl(BigDecimal ciqAl) {
+		this.ciqAl = ciqAl;
 	}
-	public BigDecimal getCiq_p() {
-		return ciq_p;
+	public BigDecimal getCiqP() {
+		return ciqP;
 	}
-	public void setCiq_p(BigDecimal ciq_p) {
-		this.ciq_p = ciq_p;
+	public void setCiqP(BigDecimal ciqP) {
+		this.ciqP = ciqP;
 	}
-	public BigDecimal getCiq_s() {
-		return ciq_s;
+	public BigDecimal getCiqS() {
+		return ciqS;
 	}
-	public void setCiq_s(BigDecimal ciq_s) {
-		this.ciq_s = ciq_s;
+	public void setCiqS(BigDecimal ciqS) {
+		this.ciqS = ciqS;
 	}
-	public BigDecimal getCiq_h2o() {
-		return ciq_h2o;
+	public BigDecimal getCiqH2o() {
+		return ciqH2o;
 	}
-	public void setCiq_h2o(BigDecimal ciq_h2o) {
-		this.ciq_h2o = ciq_h2o;
+	public void setCiqH2o(BigDecimal ciqH2o) {
+		this.ciqH2o = ciqH2o;
 	}
-	public BigDecimal getImport_MTD() {
-		return import_MTD;
+	public BigDecimal getImportMTD() {
+		return importMTD;
 	}
-	public void setImport_MTD(BigDecimal import_MTD) {
-		this.import_MTD = import_MTD;
+	public void setImportMTD(BigDecimal importMTD) {
+		this.importMTD = importMTD;
 	}
-	public String getMarket_data() {
-		return market_data;
+	public String getMarketData() {
+		return marketData;
 	}
-	public void setMarket_data(String market_data) {
-		this.market_data = market_data;
+	public void setMarketData(String marketData) {
+		this.marketData = marketData;
 	}
-	public String getSell_market_data() {
-		return sell_market_data;
+	public String getSellMarketData() {
+		return sellMarketData;
 	}
-	public void setSell_market_data(String sell_market_data) {
-		this.sell_market_data = sell_market_data;
+	public void setSellMarketData(String sellMarketData) {
+		this.sellMarketData = sellMarketData;
 	}
-	public BigDecimal getImport_MTD_RMB() {
-		return import_MTD_RMB;
+	public BigDecimal getImportMTDRMB() {
+		return importMTDRMB;
 	}
-	public void setImport_MTD_RMB(BigDecimal import_MTD_RMB) {
-		this.import_MTD_RMB = import_MTD_RMB;
+	public void setImportMTDRMB(BigDecimal importMTDRMB) {
+		this.importMTDRMB = importMTDRMB;
 	}
-	public BigDecimal getExport_MTD() {
-		return export_MTD;
+	public BigDecimal getExportMTD() {
+		return exportMTD;
 	}
-	public void setExport_MTD(BigDecimal export_MTD) {
-		this.export_MTD = export_MTD;
+	public void setExportMTD(BigDecimal exportMTD) {
+		this.exportMTD = exportMTD;
 	}
-	public String getResouce_month() {
-		return resouce_month;
+	public String getResouceMonth() {
+		return resouceMonth;
 	}
-	public void setResouce_month(String resouce_month) {
-		this.resouce_month = resouce_month;
+	public void setResouceMonth(String resouceMonth) {
+		this.resouceMonth = resouceMonth;
 	}
-	public BigDecimal getImport_final_amount() {
-		return import_final_amount;
+	public BigDecimal getImportFinalAmount() {
+		return importFinalAmount;
 	}
-	public void setImport_final_amount(BigDecimal import_final_amount) {
-		this.import_final_amount = import_final_amount;
+	public void setImportFinalAmount(BigDecimal importFinalAmount) {
+		this.importFinalAmount = importFinalAmount;
 	}
-	public BigDecimal getExport_amount() {
-		return export_amount;
+	public BigDecimal getExportAmount() {
+		return exportAmount;
 	}
-	public void setExport_amount(BigDecimal export_amount) {
-		this.export_amount = export_amount;
+	public void setExportAmount(BigDecimal exportAmount) {
+		this.exportAmount = exportAmount;
 	}
-	public String getImport_ops() {
-		return import_ops;
+	public String getImportOps() {
+		return importOps;
 	}
-	public void setImport_ops(String import_ops) {
-		this.import_ops = import_ops;
+	public void setImportOps(String importOps) {
+		this.importOps = importOps;
 	}
-	public String getExport_ops() {
-		return export_ops;
+	public String getExportOps() {
+		return exportOps;
 	}
-	public void setExport_ops(String export_ops) {
-		this.export_ops = export_ops;
+	public void setExportOps(String exportOps) {
+		this.exportOps = exportOps;
 	}
 	public String getTrader() {
 		return trader;
@@ -369,11 +353,11 @@ public class resourceResponse {
 	public void setBuyback(String buyback) {
 		this.buyback = buyback;
 	}
-	public BigDecimal getVessel_diff() {
-		return vessel_diff;
+	public BigDecimal getVesselDiff() {
+		return vesselDiff;
 	}
-	public void setVessel_diff(BigDecimal vessel_diff) {
-		this.vessel_diff = vessel_diff;
+	public void setVesselDiff(BigDecimal vesselDiff) {
+		this.vesselDiff = vesselDiff;
 	}
 	public BigDecimal getChangeRate() {
 		return changeRate;
@@ -381,17 +365,29 @@ public class resourceResponse {
 	public void setChangeRate(BigDecimal changeRate) {
 		this.changeRate = changeRate;
 	}
-	public String getRMBSell() {
-		return RMBSell;
+	public String getRmbSell() {
+		return rmbSell;
 	}
-	public void setRMBSell(String rMBSell) {
-		RMBSell = rMBSell;
+	public void setRmbSell(String rmbSell) {
+		this.rmbSell = rmbSell;
 	}
-	public Integer getSELLID() {
-		return SELLID;
+	public Integer getSellID() {
+		return sellID;
 	}
-	public void setSELLID(Integer sELLID) {
-		SELLID = sELLID;
+	public void setSellID(Integer sellID) {
+		this.sellID = sellID;
+	}
+	public BigDecimal getRmbImport() {
+		return rmbImport;
+	}
+	public void setRmbImport(BigDecimal rmbImport) {
+		this.rmbImport = rmbImport;
+	}
+	public BigDecimal getImportAmount() {
+		return importAmount;
+	}
+	public void setImportAmount(BigDecimal importAmount) {
+		this.importAmount = importAmount;
 	}
 	
 	

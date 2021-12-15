@@ -533,6 +533,7 @@ public class PaymentContact {
 							contractPaymentMap.put("${" + taskName + "Result}", value);
 							break;
 						}else {
+							contractPaymentMap.clear();
 							break;
 						}
                     case "memo":

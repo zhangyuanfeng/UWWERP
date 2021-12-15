@@ -319,4 +319,8 @@ public class LCService {
 	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank){
 		return lcRepository.findByStatusAndIssueBank(status, bank);
 	}
+	
+	public List<Letterofcredit> findByStatusAndIssueBankAndLCType(Item status,Company bank,Item lcType){
+		return lcRepository.findByStatusAndIssueBankAndLcType(status, bank, lcType);
+	}
 }

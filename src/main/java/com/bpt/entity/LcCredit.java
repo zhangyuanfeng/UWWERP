@@ -89,6 +89,27 @@ public class LcCredit implements Serializable, BaseEntity{
 	
 	@Column(name = "ftb_3rd_used")
 	private BigDecimal ftb3rdUsed;
+	
+	@Column(name = "ftb_pending")
+	private BigDecimal ftbPending;
+	
+	@Column(name = "btb_pending")
+	private BigDecimal btbPending;
+	
+	@Column(name = "da_pending")
+	private BigDecimal daPending;
+	
+	@Column(name = "dp_pending")
+	private BigDecimal dpPending;
+	
+	@Column(name = "us_pending")
+	private BigDecimal usPending;
+	
+	@Column(name = "ftb_rgl_pending")
+	private BigDecimal ftbRGLPending;
+	
+	@Column(name = "ftb_3rd_pending")
+	private BigDecimal ftb3rdPending;
 
 	@Override
 	public boolean entityEqual(Object obj) {
@@ -281,6 +302,62 @@ public class LcCredit implements Serializable, BaseEntity{
 
 	public void setFtb3rdUsed(BigDecimal ftb3rdUsed) {
 		this.ftb3rdUsed = ftb3rdUsed;
+	}
+
+	public BigDecimal getFtbPending() {
+		return ftbPending;
+	}
+
+	public void setFtbPending(BigDecimal ftbPending) {
+		this.ftbPending = ftbPending;
+	}
+
+	public BigDecimal getBtbPending() {
+		return btbPending;
+	}
+
+	public void setBtbPending(BigDecimal btbPending) {
+		this.btbPending = btbPending;
+	}
+
+	public BigDecimal getDaPending() {
+		return daPending;
+	}
+
+	public void setDaPending(BigDecimal daPending) {
+		this.daPending = daPending;
+	}
+
+	public BigDecimal getDpPending() {
+		return dpPending;
+	}
+
+	public void setDpPending(BigDecimal dpPending) {
+		this.dpPending = dpPending;
+	}
+
+	public BigDecimal getUsPending() {
+		return usPending;
+	}
+
+	public void setUsPending(BigDecimal usPending) {
+		this.usPending = usPending;
+	}
+
+	public BigDecimal getFtbRGLPending() {
+		return ftbRGLPending;
+	}
+
+	public void setFtbRGLPending(BigDecimal ftbRGLPending) {
+		this.ftbRGLPending = ftbRGLPending;
+	}
+
+	public BigDecimal getFtb3rdPending() {
+		return ftb3rdPending;
+	}
+
+	public void setFtb3rdPending(BigDecimal ftb3rdPending) {
+		this.ftb3rdPending = ftb3rdPending;
 	}
 
 

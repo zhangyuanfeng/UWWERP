@@ -36,6 +36,7 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Window;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
 import com.vaadin.v7.shared.ui.label.ContentMode;
@@ -136,23 +137,58 @@ public class BankCreditNewView extends CustomComponent implements BaseView {
 		table.setColumnHeader("pendingIssue", "Pending Issue (million)");
 		table.setColumnHeader("finalAvaLimit", "Final Ava Limit(million)");
 		table.setColumnHeader("margin", "Margin");
+		
+		table.addGeneratedColumn("totalCredit", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				LCCreditResponse item = (LCCreditResponse) itemId;			
+				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+					return new Label(item.getTotalCredit());
+				}else if(item.getTotalCredit()!=null) {
+				
+					Button button = new Button(item.getTotalCredit());
+					button.addStyleName("link erp-txt-blue");
+					
+
+					LcCredit lcCredit = lcCreditService.findByBank(item.getBank());
+									
+					button.addClickListener(e->{
+						Window window = context.getBean(UpdateLCCreditLimitWindow.class, lcCredit, item.getCreditType() , button);
+						UI.getCurrent().addWindow(window);
+						
+						window.addCloseListener(e2->{
+							updateData();
+						});
+					});
+				
+					return button;
+				}else {
+					return null;
+				}
+			}
+		});
+		
 	
 		table.addGeneratedColumn("totalUtilized", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCCreditResponse item = (LCCreditResponse) itemId;			
 				
-				Button button = new Button(item.getTotalUtilized());
-				button.addStyleName("link erp-txt-blue");
+				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+					return new Label(item.getTotalUtilized());
+				}else {
+					Button button = new Button(item.getTotalUtilized());
+					button.addStyleName("link erp-txt-blue");
 				
-				button.addClickListener(e->{
-					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1400");
-					browseCreditUsedWindow.initData(item.getBank(),item.getType());
-					UI.getCurrent().addWindow(browseCreditUsedWindow);
-				});
+					button.addClickListener(e->{
+						BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
+						browseCreditUsedWindow.setWidth("1400");
+						browseCreditUsedWindow.initData(item.getBank(),item.getType());
+						UI.getCurrent().addWindow(browseCreditUsedWindow);
+					});
 				
-				return button;
+					return button;
+				}
 			}
 		});
 		
@@ -161,17 +197,21 @@ public class BankCreditNewView extends CustomComponent implements BaseView {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCCreditResponse item = (LCCreditResponse) itemId;			
 				
-				Button button = new Button(item.getPendingIssue());
-				button.addStyleName("link erp-txt-blue");
-				
-				button.addClickListener(e->{
-					BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
-					browseCreditUsedWindow.setWidth("1400");
-					browseCreditUsedWindow.initData(item.getBank(),null);
-					UI.getCurrent().addWindow(browseCreditUsedWindow);
-				});
-				
-				return button;
+				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+					return new Label(item.getTotalUtilized());
+				}else {
+					Button button = new Button(item.getPendingIssue());
+					button.addStyleName("link erp-txt-blue");
+					
+					button.addClickListener(e->{
+						BankCreditUsedWindows browseCreditUsedWindow = context.getBean(BankCreditUsedWindows.class);
+						browseCreditUsedWindow.setWidth("1400");
+						browseCreditUsedWindow.initData(item.getBank(),null);
+						UI.getCurrent().addWindow(browseCreditUsedWindow);
+					});
+					
+					return button;
+				}
 			}
 		});
 		

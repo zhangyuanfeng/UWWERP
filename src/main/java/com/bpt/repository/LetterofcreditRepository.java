@@ -40,4 +40,6 @@ public interface LetterofcreditRepository extends CrudRepository<Letterofcredit,
 	
 	public List<Letterofcredit> findByStatusAndIssueBank(Item status,Company bank);
 	
+	public List<Letterofcredit> findByStatusAndIssueBankAndLcType(Item status,Company bank,Item lcType);
 }
+
