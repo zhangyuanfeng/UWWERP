@@ -25,6 +25,7 @@ import com.bpt.ui.view.report.Resource.AllResourceView;
 import com.bpt.ui.view.report.Resource.AtlasResourceView;
 import com.bpt.ui.view.report.Resource.AllResourceRMBView;
 import com.bpt.ui.view.report.Resource.ResourceCIQView;
+import com.bpt.ui.view.report.Resource.ResourceDebugView;
 import com.bpt.ui.view.report.Resource.ResourceParameterView;
 import com.bpt.ui.view.report.Resource.ResourceQPView;
 import com.bpt.ui.view.report.Resource.ResourceView;

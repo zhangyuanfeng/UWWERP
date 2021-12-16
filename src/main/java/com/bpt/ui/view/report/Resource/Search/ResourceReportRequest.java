@@ -34,7 +34,7 @@ public class ResourceReportRequest {
 	public List<resourceResponse> queryResponseContract(ResourceReportRespond resourceReportRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		SimpleDateFormat sdfYYMM = new SimpleDateFormat("yyMM");
-		String fileName = StringConstants.Resource_Report_Query;
+		String fileName = StringConstants.ResourceDebug_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
 		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "

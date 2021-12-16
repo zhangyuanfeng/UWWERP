@@ -14,6 +14,7 @@ import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -26,6 +27,7 @@ import com.bpt.service.ReportService;
 import com.bpt.ui.component.ErpIndexedContainer;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.ExtendedBaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
@@ -64,9 +66,10 @@ import com.vaadin.v7.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.ui.Table.ColumnGenerator;
 
+@SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ResourceDebugView.RESOURCE_VIEW)
-public class ResourceDebugView extends CustomComponent implements BaseView {
+public class ResourceDebugView extends ExtendedBaseView {
 
 	/**
 	 * 
@@ -96,10 +99,6 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 	private Map<String, String> headerEndatas = new LinkedHashMap<String, String>();
 
 	/**
-	 * 数据集合
-	 */
-	private List<Map<String, Object>> datas = null;
-	/**
 	 * 元素集合
 	 */
 	private List<Map<String, Object>> elementDatas = null;
@@ -111,27 +110,25 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 	 * BUY对应PORT集合
 	 */
 	private List<Map<String, Object>> portDatas = null;
+	
+	private List<resourceResponse> dataResponds  = new Vector();
 
 	private TableExport tableExport;
 	
 	private ResourceTableExport tableBossExport; 
+	
 	private Button setCondition;
 
 	private ResourceReportRespond resourceReportRespond;
-
-	private ErpIndexedContainer container;
 
 	@Autowired
 	private ResourceReportRequest resourceReportRequest;
 	
 	@Autowired
 	private ReportCommentService reportCommentService;
-	
-	private String group = "";
-	private String duration = "";
 
 	@PostConstruct
-	public void OperationView() {
+	public void initView() {
 		resourceReportRespond = new ResourceReportRespond();
 
 		// setLocale(new Locale("ENGLISH"));
@@ -226,7 +223,7 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 		FileDownloader xlsxDownloader2 = new FileDownloader(new StreamResource(tableBossExport, "Resource_Report.xlsx"));
 		xlsxDownloader2.extend(bossexport);
 	
-		container.addItemSetChangeListener(e->{
+		containerNew.addItemSetChangeListener(e->{
 			ActionLayout.removeAllComponents();
 
 			Button exportBT = new Button(StringConstants.Export);
@@ -256,40 +253,33 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 		return ActionLayout;
 	}
 
-	@SuppressWarnings({ "serial", "unchecked" })
+	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		pagedFilterTable = context.getBean(ErpPagedFilterTable.class,
+		ErpPagedFilterTable<IndexedContainer> pagedFilterTable = context.getBean(ErpPagedFilterTable.class,
 				"ef55934d-8978-22e7-8868-005056be5fdf");
 
+		pagedFilterTable.setWidth("100%");
 		pagedFilterTable.setSizeFull();
-		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
+		pagedFilterTable.setFilterBarVisible(true);
+		
+
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
 		rfg.setSelectFilterColumns("exportLC","comGroup", "importLC", "buyer", "seller", "costCenter","grade","buyback");
-		// rfg.setFilterItems(filterItems);
 		pagedFilterTable.setFilterGenerator(rfg);
 
-		pagedFilterTable.setFilterBarVisible(true);
 		
 		pagedFilterTable.addItemClickListener(new ItemClickListener() {
 
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				User user = getCurrentUser();
-				if (event.isDoubleClick() && (user.getRoleId()==null || user.getRoleId().intValue() > 0 )) {
-					com.vaadin.v7.data.Item item = event.getItem();
-					String resourceId = (String) item.getItemProperty("SCTRREF").getValue();
+				if (event.isDoubleClick()) {
+					resourceResponse item = (resourceResponse)event.getItemId();
+					String resourceId = item.getSctrRef();
 					Contractresource contractresouce = contractresourceService.findByResourceRef(resourceId);
-					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
-						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
-					} else {
-						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
-					}
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractresouce.getContract());
 				}
-
 			}
 		});
 
@@ -394,26 +384,24 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 		headerEndatas.put("buyback", "回购");
 		headerEndatas.put("changeRate", "汇率");
 		
-		container = new ErpIndexedContainer(tabsMap);
-		
 		containerNew = new BeanItemContainer<resourceResponse>(resourceResponse.class);
 		
 		for (Entry<String, String> entry : headerEndatas.entrySet()) {
 			pagedFilterTable.setColumnHeader(entry.getKey(), entry.getValue());
 		}
 		
-		pagedFilterTable.setContainerDataSource(container);
-		//pagedFilterTable.setContainerDataSource(containerNew);
+		pagedFilterTable.setContainerDataSource(containerNew);
+		
 		pagedFilterTable.setVisibleColumns("costCenter","buyer","sctrRef","cctrRef","grade","comGroup","commissionRate", "importQty","vessel","vesselMov","disport","issueDate","offerDate","impCrtStatus","expCrtStatus","importLC","exportLC","vesselDiff",
-				"buyPriceShortForm","seller","exportQty","sellLaycan","sellPriceShortForm","fe","si","al","p","s","moisture","elementStage","ciq_fe","rmbSell",
+				"buyPriceShortForm","seller","exportQty","sellLaycan","sellPriceShortForm","fe","si","al","p","s","moisture","elementStage","ciqFe","rmbSell",
 			"ciqSi","ciqAl","ciqP","ciqS","ciqH2o","importMTD","importMTDRMB","exportMTD","resouceMonth","importFinalAmount","importOps","exportOps","exportAmount","buyback","changeRate","trader");
 
 		pagedFilterTable.addGeneratedColumn("sctrRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
-				Item obj = (Item) source.getItem(itemId);
-				String resourceRef = (String) obj.getItemProperty("SCTRREF").getValue();
+				resourceResponse obj = (resourceResponse) itemId;
+				String resourceRef = obj.getSctrRef();
 				
 				if (resourceRef == null) {
 					return null;
@@ -432,9 +420,9 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
-				Item obj = (Item) source.getItem(itemId);
-				Object vesselName = obj.getItemProperty("VESSEL_NAME").getValue();
-				Object isOldendorffShip = obj.getItemProperty("IS_OLDENDORFF_SHIP").getValue();
+				resourceResponse obj = (resourceResponse) itemId;
+				Object vesselName = obj.getVessel();
+				Object isOldendorffShip = obj.getIsOldenDorff();
 				if (vesselName == null) {
 					return null;
 				}
@@ -451,95 +439,21 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 				return new Label(buffer.toString(), ContentMode.HTML);
 			}
 		});
-
-		pagedFilterTable.addGeneratedColumn("importMTDRMB", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-
-				Item obj = (Item) source.getItem(itemId);
-				Object importMTDRMB = obj.getItemProperty("import_MTD_RMB").getValue();
-				Object marketData = obj.getItemProperty("market_data").getValue();
-				if (importMTDRMB == null) {
-					return null;
-				}
-
-				StringBuffer buffer = new StringBuffer();
-				if (marketData.equals("0")) {
-					buffer.append("<font style=\"color:blue;\">");
-					buffer.append(importMTDRMB);
-					buffer.append("</font>");
-				} else {
-					buffer.append(importMTDRMB);
-				}
-
-				return new Label(buffer.toString(), ContentMode.HTML);
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("exportMTD", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-
-				Item obj = (Item) source.getItem(itemId);
-				Object exportMTD = obj.getItemProperty("export_MTD").getValue();
-				Object marketData = obj.getItemProperty("sell_market_data").getValue();
-				if (exportMTD == null) {
-					return null;
-				}
-
-				StringBuffer buffer = new StringBuffer();
-				if (marketData.equals("0")) {
-					buffer.append("<font style=\"color:blue;\">");
-					buffer.append(exportMTD);
-					buffer.append("</font>");
-				} else {
-					buffer.append(exportMTD);
-				}
-
-				return new Label(buffer.toString(), ContentMode.HTML);
-			}
-		});
-		
-		pagedFilterTable.addGeneratedColumn("importMTD", new ColumnGenerator() {
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-
-				Item obj = (Item) source.getItem(itemId);
-				Object importMTD = obj.getItemProperty("import_MTD").getValue();
-				Object marketData = obj.getItemProperty("market_data").getValue();
-				if (importMTD == null) {
-					return null;
-				}
-
-				StringBuffer buffer = new StringBuffer();
-				if (marketData.equals("0")) {
-					buffer.append("<font style=\"color:blue;\">");
-					buffer.append(importMTD);
-					buffer.append("</font>");
-				} else {
-					buffer.append(importMTD);
-				}
-
-				return new Label(buffer.toString(), ContentMode.HTML);
-			}
-		});
-		
+	
 		pagedFilterTable.addGeneratedColumn("rmbSell", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
-				Item obj = (Item) source.getItem(itemId);
-				String sellValue = (String) obj.getItemProperty("RMBSell").getValue();
+				resourceResponse obj = (resourceResponse) itemId;
+				String sellValue = (String) obj.getRmbSell();
 				
-
-				
-				if(obj.getItemProperty("SELLID")==null || obj.getItemProperty("SELLID").getValue()==null){
+				if(obj.getSellID() == null){
 					return null;
 				}
 				
-				BigDecimal blQty = (BigDecimal) obj.getItemProperty("EXPORT_QTY").getValue();
+				BigDecimal blQty = obj.getExportQty();
 				
-				String keyName = obj.getItemProperty("SELLID").getValue().toString();
+				String keyName = obj.getSellID().toString();
 
 				Button sellButton = new Button(sellValue);
 				sellButton.addStyleName("link erp-txt-blue");
@@ -552,7 +466,7 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 					window.addCloseListener(e2->{
 						String value = reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", keyName).toString();
 						sellButton.setCaption(value);
-						obj.getItemProperty("RMBSell").setValue(value);
+						obj.setRmbSell(value);
 					});
 				});
 							
@@ -566,42 +480,33 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 				
 				HorizontalLayout horLayout = new HorizontalLayout();
 				
-				Item obj = (Item) source.getItem(itemId);
-				String buyerValue = (String) obj.getItemProperty("BUYER").getValue();
+				resourceResponse obj = (resourceResponse) itemId;
+				String buyerValue = obj.getBuyer();
 				
 				Button buyButton = new Button(buyerValue);
 				buyButton.addStyleName("link erp-txt-blue");
 				
 				buyButton.addClickListener(e->{
-					Integer keyName = (Integer) obj.getItemProperty("SELLID").getValue();
+					Integer keyName = obj.getSellID();
 					Contractresource contractresouce = contractresourceService.findById(keyName);
-					if (contractresouce.getContract().getStatusId().getStatusName().startsWith("Offer")) {
-						UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-						IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractresouce.getContract());
 					
-						
-					} else {
-						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-						view.initData(contractresouce.getContract());
-					}
 				});
 									
 				horLayout.addComponent(buyButton);
+				
 				return horLayout;
 			}
 		});
 		
-	//	container.addAll(datas);
 		return pagedFilterTable;
 	}
 
 	public void updateData() {
 		// 获取所需数据
-		datas = resourceReportRequest.queryContract(resourceReportRespond);
-		
-		//List<resourceResponse> dataResponds = resourceReportRequest.queryResponseContract(resourceReportRespond);
+		dataResponds = resourceReportRequest.queryResponseContract(resourceReportRespond);
 		
 		elementDatas = reportService.findMapObj(StringConstants.ELEMENT_Report_Query);
 		sellDatas = reportService.findMapObj(StringConstants.RESOURCE_BUYTOSELL_Report_Query);
@@ -610,211 +515,128 @@ public class ResourceDebugView extends CustomComponent implements BaseView {
 		List<Object> tempMap = new ArrayList<Object>();
 		Map<String,BigDecimal> importQtyMap = new LinkedHashMap<String,BigDecimal>();
 		
-//		for(resourceResponse data:dataResponds) {
-//			// 遍历元素数据
-//			for (Map<String, Object> eMap : elementDatas) {
-//					if (data.getID().equals(eMap.get("ID"))) {
-//						if (eMap.get("CODE") != null && eMap.get("VALUE")!=null) {
-//							data.setELEMENT_STAGE((String) eMap.get("STAGE"));
-//							if(eMap.get("CODE").toString().equals("Moisture")){
-//								BigDecimal water = new BigDecimal(eMap.get("VALUE").toString());
-//								if(data.getRmb_import()!=null){
-//									BigDecimal rmb_import = data.getRmb_import();
-//									BigDecimal import_MTD_RMB = rmb_import.multiply(new BigDecimal(100).subtract(water)).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).add(new BigDecimal(30));
-//									data.setImport_MTD_RMB(import_MTD_RMB);
-//								}
-//								data.setMoisture(water);
-//							}else if(eMap.get("CODE").toString().equals("Fe")) {
-//								data.setFE(new BigDecimal(eMap.get("VALUE").toString()));
-//							}else if(eMap.get("CODE").toString().equals("P")) {
-//								data.setP(new BigDecimal(eMap.get("VALUE").toString()));
-//							}else if(eMap.get("CODE").toString().equals("Si")) {
-//								data.setSI(new BigDecimal(eMap.get("VALUE").toString()));
-//							}else if(eMap.get("CODE").toString().equals("S")) {
-//								data.setS(new BigDecimal(eMap.get("VALUE").toString()));
-//							}else if(eMap.get("CODE").toString().equals("Al")) {
-//								data.setAL(new BigDecimal(eMap.get("VALUE").toString()));
-//							}
-//						}
-//					}
-//			}
-//			
-//			BigDecimal importQtyOrg = data.getIMPORT_QTY();
-//			BigDecimal importAmount = data.getImport_amount();
-//			data.setImport_final_amount(importQtyOrg);
-//			
-//			if (data.getSELLID() != null) {
-//				// 遍历BUYTOSELL数据
-//				if(!importQtyMap.containsKey(data.getID().toString())){
-//					importQtyMap.put(data.getID().toString(), data.getIMPORT_QTY());
-//				}
-//				
-//				for (Map<String, Object> eMap : sellDatas) {
-//					if (data.getSELLID().equals(eMap.get("s_cpidTocsid"))) {
-//						if (tempMap.contains(data.getID())) {
-//							data.setIMPORT_QTY(null);
-//						}
-//						
-//						BigDecimal sellQty = new BigDecimal(eMap.get("EXPORT_QTY").toString());
-//						BigDecimal balance = importQtyMap.get(data.getID()).subtract(sellQty);
-//						if(eMap.get("TOLER")!=null&&balance.compareTo(sellQty.multiply(new BigDecimal(eMap.get("TOLER").toString())).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP))<=0){
-//							balance = new BigDecimal(0);
-//						};
-//						if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
-//							BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-//							data.setImport_final_amount(importfinalAmount);
-//						}else {
-//							data.setImport_final_amount(new BigDecimal(0));		
-//						}	
-//						importQtyMap.put(data.getID().toString(), balance);
-//						
-//						data.setBUYER((String) eMap.get("BUYER"));
-//						data.setEXPORT_QTY(new BigDecimal(eMap.get("EXPORT_QTY").toString()));
-//						data.setSELL_PRICE_SHORT_FORM(eMap.get("SELL_PRICE_SHORT_FORM").toString());
-//						data.setExport_MTD(new BigDecimal(eMap.get("Export_MTD").toString()));
-//						data.setExport_amount(new BigDecimal(eMap.get("Export_amount").toString()));
-//						data.setExport_ops(eMap.get("Export_ops").toString());
-//						
-//						removeList(sellDatas, eMap);
-//						tempMap.add(data.getID());
-//						break;
-//					}
-//				}
-//				
-//			}
-//			
-//			// 遍历PORT数据
-//			for (Map<String, Object> eMap : portDatas) {
-//				if (data.getID().equals(eMap.get("PORT_ID"))) {
-//					data.setDISPORT(eMap.get("DISPORT").toString());
-//					removeList(portDatas, eMap);
-//					break;
-//				}
-//			}
-//		}
-		
-		for (Map<String, Object> dMap : datas) {		
+		for(resourceResponse data:dataResponds) {
 			// 遍历元素数据
 			for (Map<String, Object> eMap : elementDatas) {
-					if (dMap.get("ID").equals(eMap.get("ID"))) {
+					if (data.getId().toString().equalsIgnoreCase(eMap.get("ID").toString())) {
 						if (eMap.get("CODE") != null && eMap.get("VALUE")!=null) {
-							dMap.put(eMap.get("CODE").toString(), new BigDecimal(eMap.get("VALUE").toString()));
-							dMap.put("ELEMENT_STAGE", eMap.get("STAGE"));
+							data.setElementStage((String) eMap.get("STAGE"));
 							if(eMap.get("CODE").toString().equals("Moisture")){
 								BigDecimal water = new BigDecimal(eMap.get("VALUE").toString());
-								if(dMap.get("rmb_import")!=null){
-									BigDecimal rmb_import = new BigDecimal(dMap.get("rmb_import").toString());
+								if(data.getRmbImport()!=null){
+									BigDecimal rmb_import = data.getRmbImport();
 									BigDecimal import_MTD_RMB = rmb_import.multiply(new BigDecimal(100).subtract(water)).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP).add(new BigDecimal(30));
-									dMap.put("import_MTD_RMB",import_MTD_RMB);
+									data.setImportMTDRMB(import_MTD_RMB);
 								}
+								data.setMoisture(water);
+							}else if(eMap.get("CODE").toString().equals("Fe")) {
+								data.setFe(new BigDecimal(eMap.get("VALUE").toString()));
+							}else if(eMap.get("CODE").toString().equals("P")) {
+								data.setP(new BigDecimal(eMap.get("VALUE").toString()));
+							}else if(eMap.get("CODE").toString().equals("Si")) {
+								data.setSi(new BigDecimal(eMap.get("VALUE").toString()));
+							}else if(eMap.get("CODE").toString().equals("S")) {
+								data.setS(new BigDecimal(eMap.get("VALUE").toString()));
+							}else if(eMap.get("CODE").toString().equals("Al")) {
+								data.setAl(new BigDecimal(eMap.get("VALUE").toString()));
 							}
 						}
 					}
 			}
 			
-			BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY").toString());
-			BigDecimal importAmount = new BigDecimal(dMap.get("import_amount").toString());
-			dMap.put("import_final_amount", importQtyOrg);
+			BigDecimal importQtyOrg = data.getImportQty();
+			BigDecimal importAmount = data.getImportAmount();
+			data.setImportFinalAmount(importQtyOrg);
 			
-			if (dMap.get("SELLID") != null) {
+			if (data.getSellID() != null) {
 				// 遍历BUYTOSELL数据
-				if(!importQtyMap.containsKey(dMap.get("ID").toString())){
-					BigDecimal importQty = new BigDecimal(dMap.get("IMPORT_QTY").toString());
-					importQtyMap.put(dMap.get("ID").toString(), importQty);
+				if(!importQtyMap.containsKey(data.getId().toString())){
+					importQtyMap.put(data.getId().toString(), data.getImportQty());
 				}
+				
 				for (Map<String, Object> eMap : sellDatas) {
-					if (dMap.get("SELLID").equals(eMap.get("s_cpidTocsid"))) {
-						if (tempMap.contains(dMap.get("ID"))) {
-							dMap.put("IMPORT_QTY", null);
+					if (data.getSellID().toString().equalsIgnoreCase(eMap.get("s_cpidTocsid").toString())) {
+						if (tempMap.contains(data.getId())) {
+							data.setImportQty(null);
 						}
+						
 						BigDecimal sellQty = new BigDecimal(eMap.get("EXPORT_QTY").toString());
-						BigDecimal balance = importQtyMap.get(dMap.get("ID").toString()).subtract(sellQty);
+						BigDecimal balance = importQtyMap.get(data.getId().toString()).subtract(sellQty);
 						if(eMap.get("TOLER")!=null&&balance.compareTo(sellQty.multiply(new BigDecimal(eMap.get("TOLER").toString())).divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP))<=0){
 							balance = new BigDecimal(0);
 						};
 						if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
 							BigDecimal importfinalAmount = importAmount.multiply(sellQty).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-							dMap.put("import_final_amount", importfinalAmount);		
+							data.setImportFinalAmount(importfinalAmount);
 						}else {
-							dMap.put("import_final_amount", new BigDecimal(0));		
+							data.setImportFinalAmount(new BigDecimal(0));		
 						}	
-						importQtyMap.put(dMap.get("ID").toString(), balance);
-						dMap.putAll(eMap);
+						importQtyMap.put(data.getId().toString(), balance);
+						
+						data.setBuyer((String) eMap.get("BUYER"));
+						data.setExportQty(new BigDecimal(eMap.get("EXPORT_QTY").toString()));
+						if(eMap.get("SELL_PRICE_SHORT_FORM")!=null)
+							data.setSellPriceShortForm(eMap.get("SELL_PRICE_SHORT_FORM").toString());
+						if(eMap.get("Export_MTD")!=null)
+							data.setExportMTD(new BigDecimal(eMap.get("Export_MTD").toString()));
+						if(eMap.get("Export_amount")!=null)
+							data.setExportAmount(new BigDecimal(eMap.get("Export_amount").toString()));
+						data.setExportOps(eMap.get("Export_ops").toString());
+						
 						removeList(sellDatas, eMap);
-						tempMap.add(dMap.get("ID"));
+						tempMap.add(data.getId());
 						break;
 					}
 				}
 				
-//				dMap.put("RMBSell", reportCommentService.findAvgValueByReportNameAndKeyName("Resource Report", dMap.get("SELLID").toString()).toString());
 			}
+			
 			// 遍历PORT数据
 			for (Map<String, Object> eMap : portDatas) {
-				if (dMap.get("ID").equals(eMap.get("PORT_ID"))) {
-					dMap.putAll(eMap);
+				if (data.getId().equals(eMap.get("PORT_ID"))) {
+					data.setDisport(eMap.get("DISPORT").toString());
 					removeList(portDatas, eMap);
 					break;
 				}
 			}
-			
-			
 		}
 		
 		//对于为销售完资源，增加一行空白销售的资源记录，记录剩余量
 		
-		List<Map<String, Object>> newdatas = new Vector();
+		List<resourceResponse> newdatas = new Vector();
 		
-		for (Map<String, Object> dMap : datas) {
-			BigDecimal balance = importQtyMap.get(dMap.get("ID").toString());
+		for (resourceResponse data:dataResponds) {
+			BigDecimal balance = importQtyMap.get(data.getId().toString());
 			if(balance!=null&&balance.compareTo(new BigDecimal("0"))>0){
-				Map<String, Object> newMap = new LinkedHashMap<String, Object>();
-				newMap.putAll(dMap);
-				newMap.put("IMPORT_QTY", null);
-				newMap.put("BUYER", null);
-				newMap.put("EXPORT_QTY", balance);
-				newMap.put("SELL_PRICE_SHORT_FORM", null);
-				newMap.put("S_Adjustment_Unit_Price", null);
-				newMap.put("S_Adjustment_Amount_Cost", null);
-				newMap.put("S_Adjustment_Term", null);
-				newMap.put("S_Adjustment_Status", null);
-				newMap.put("ExpCrt_Status", null);
-				newMap.put("EXPORT_LC", null);
-				newMap.put("export_MTD", null);
-				if(dMap.get("IMPORT_QTY")==null||dMap.get("import_amount")==null){
-					newMap.put("import_final_amount", new BigDecimal("0"));	
+				resourceResponse newMap = new resourceResponse();
+				BeanUtils.copyProperties(data, newMap);
+				if(data.getImportQty() == null||data.getImportAmount() ==null){
+					newMap.setImportFinalAmount(new BigDecimal("0"));	
 				}else{
-					BigDecimal importQtyOrg = new BigDecimal(dMap.get("IMPORT_QTY")==null?"0":dMap.get("IMPORT_QTY").toString());
-					BigDecimal importAmount = new BigDecimal(dMap.get("import_amount")==null?"0":dMap.get("import_amount").toString());
+					BigDecimal importQtyOrg = data.getImportQty();
+					BigDecimal importAmount = data.getImportAmount();
 					if( importQtyOrg.compareTo(new BigDecimal(0))>0) {
 						BigDecimal importfinalAmount = importAmount.multiply(balance).divide(importQtyOrg,2 ,BigDecimal.ROUND_HALF_UP);
-						dMap.put("import_final_amount", importfinalAmount);		
+						newMap.setImportFinalAmount(importfinalAmount);		
 					}else {
-						dMap.put("import_final_amount", new BigDecimal(0));		
+						newMap.setImportFinalAmount(new BigDecimal(0));		
 					}	
 				}
-				importQtyMap.remove(dMap.get("ID"));
+				importQtyMap.remove(data.getId().toString());
 				newdatas.add(newMap);
 			}
 		}
 		
-		Comparator<Map<String, Object>> comp = (Map<String, Object> a, Map<String, Object> b) -> {
-			String aRef = a.get("ID").toString();
-			String bRef = b.get("ID").toString();
-		    return bRef.compareTo(aRef);
-		};
 		
-		datas.addAll(newdatas);
-		datas.sort(comp);
+		dataResponds.addAll(newdatas);
 
-		container.removeAllItems();
-		container.removeAllContainerFilters();
-		container.addAll(datas);
-		//containerNew.addAll(dataResponds);
+		containerNew.addAll(dataResponds);
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		containerNew.removeAllItems();
+		containerNew.addAll(dataResponds);
 	}
 
 	@Override

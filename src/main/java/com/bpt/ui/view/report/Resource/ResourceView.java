@@ -817,7 +817,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		container.removeAllItems();
+		container.addAll(datas);
 	}
 
 	@Override

@@ -907,6 +907,7 @@ public class StringConstants {
 	// report所用sql
 	public static final String Inventory_Report_Query = "reportSql" + File.separator + "Inventory.sql";
 	public static final String Resource_Report_Query = "reportSql" + File.separator + "Resource.sql";
+	public static final String ResourceDebug_Report_Query = "reportSql" + File.separator + "ResourceDebug.sql";
 	public static final String AllResource_Report_Query = "reportSql" + File.separator + "AllResource.sql";
 	public static final String Operation_Report_Query = "reportSql" + File.separator + "Operation.sql";
 	public static final String Offer_Report_Query = "reportSql" + File.separator + "Offer.sql";
