@@ -122,7 +122,7 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		// 获取所需数据
 		String sql = reportService.getSQL(fileName);
 		
-		datas = reportService.findMapObjBySQL(sql);
+		datas = reportService.findMapObjByTTOutstanding(sql);
 		// 处理数据 获得所有列名
 
 		
@@ -269,96 +269,13 @@ public class OutstandingTTPaymentView extends CustomComponent implements BaseVie
 		
 		// 添加自定义列，为了给字段设置颜色，哎哟我去。
 		filterTable.addGeneratedColumn("update_time", new ColumnGenerator() {
-
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 
 				Item obj = (Item) source.getItem(itemId);
 				Date updateTime = (Date) obj.getItemProperty("update_time").getValue();
-				String description = (String) obj.getItemProperty("description").getValue();
-				String invoiceType = (String) obj.getItemProperty("name").getValue();
-				if (updateTime == null) {
-					return null;
-				}
-				
-				int dayadd = 0;
-				
-				if(description == null) {
-					dayadd = 0 ; 
-				}else if(description.equalsIgnoreCase("VALE巴西")||
-						description.equalsIgnoreCase("BHP澳洲")) {
-					dayadd = 30 ; 
-				}else if(description.equalsIgnoreCase("ATLAS澳洲")||
-						description.equalsIgnoreCase("CSN巴西")||
-						description.equalsIgnoreCase("印尼铁矿")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 0 ; 
-					}else {
-						dayadd = 30 ; 
-					}
-				}else if(description.equalsIgnoreCase("力拓澳洲")) {
-					dayadd = 7 ; 
-				}else if(description.equalsIgnoreCase("南非KBH")||
-						description.equalsIgnoreCase("卡拉拉澳洲")||
-						description.equalsIgnoreCase("印度球团")||
-						description.equalsIgnoreCase("铬矿")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 0 ; 
-					}else {
-						dayadd = 7 ; 
-					}
-				}else if(description.equalsIgnoreCase("PMI澳洲")||
-						description.equalsIgnoreCase("磁铁矿")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 0 ; 
-					}else {
-						dayadd = 9 ; 
-					}
-				}else if(description.equalsIgnoreCase("英美资源")||
-						description.equalsIgnoreCase("煤炭")||
-						description.equalsIgnoreCase("印度粉块")||
-						description.equalsIgnoreCase("乌克兰铁矿")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 0 ; 
-					}else {
-						dayadd = 10 ; 
-					}
-				}else if(description.equalsIgnoreCase("智利铁矿")||
-						description.equalsIgnoreCase("PMC南非")||
-						description.equalsIgnoreCase("锰矿")||
-						description.equalsIgnoreCase("sedibeng南非")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 0 ; 
-					}else {
-						dayadd = 14 ; 
-					}
-				}else if(description.equalsIgnoreCase("托克巴西")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 7 ; 
-					}else {
-						dayadd = 5 ; 
-					}
-				}else if(description.equalsIgnoreCase("加拿大铁矿")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 14 ; 
-					}else {
-						dayadd = 9 ; 
-					}
-				}else if(description.equalsIgnoreCase("FMG澳洲")) {
-					if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
-						dayadd = 20 ; 
-					}else {
-						dayadd = 14 ; 
-					}
-				}else if(description.equalsIgnoreCase("ROY澳洲")) {
-					dayadd = 20 ; 
-				}
-				
-				Calendar c = Calendar.getInstance();
-				c.setTime(updateTime);
-				c.add(Calendar.DATE, dayadd);  // number of days to add
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				return sdf.format(c.getTime());
+				return sdf.format(updateTime);
 			}
 		});
 

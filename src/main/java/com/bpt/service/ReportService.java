@@ -331,4 +331,99 @@ public class ReportService {
 		
 		return reportRepository.findMapObj(sql);
 	}
+	
+	public List<Map<String, Object>>  findMapObjByTTOutstanding(String SQL){
+		List<Map<String, Object>> datas = reportRepository.findMapObj(SQL);
+		
+		for(Map<String, Object> obj:datas) {
+			Date updateTime = (Date) obj.get("update_time");
+			String description = (String) obj.get("description");
+			String invoiceType = (String) obj.get("name");
+			if (updateTime == null) {
+				continue;
+			}
+			
+			int dayadd = 0;
+			
+			if(description == null) {
+				dayadd = 0 ; 
+			}else if(description.equalsIgnoreCase("VALE巴西")||
+					description.equalsIgnoreCase("BHP澳洲")) {
+				dayadd = 30 ; 
+			}else if(description.equalsIgnoreCase("ATLAS澳洲")||
+					description.equalsIgnoreCase("CSN巴西")||
+					description.equalsIgnoreCase("印尼铁矿")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 0 ; 
+				}else {
+					dayadd = 30 ; 
+				}
+			}else if(description.equalsIgnoreCase("力拓澳洲")) {
+				dayadd = 7 ; 
+			}else if(description.equalsIgnoreCase("南非KBH")||
+					description.equalsIgnoreCase("卡拉拉澳洲")||
+					description.equalsIgnoreCase("印度球团")||
+					description.equalsIgnoreCase("铬矿")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 0 ; 
+				}else {
+					dayadd = 7 ; 
+				}
+			}else if(description.equalsIgnoreCase("PMI澳洲")||
+					description.equalsIgnoreCase("磁铁矿")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 0 ; 
+				}else {
+					dayadd = 9 ; 
+				}
+			}else if(description.equalsIgnoreCase("英美资源")||
+					description.equalsIgnoreCase("煤炭")||
+					description.equalsIgnoreCase("印度粉块")||
+					description.equalsIgnoreCase("乌克兰铁矿")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 0 ; 
+				}else {
+					dayadd = 10 ; 
+				}
+			}else if(description.equalsIgnoreCase("智利铁矿")||
+					description.equalsIgnoreCase("PMC南非")||
+					description.equalsIgnoreCase("锰矿")||
+					description.equalsIgnoreCase("sedibeng南非")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 0 ; 
+				}else {
+					dayadd = 14 ; 
+				}
+			}else if(description.equalsIgnoreCase("托克巴西")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 7 ; 
+				}else {
+					dayadd = 5 ; 
+				}
+			}else if(description.equalsIgnoreCase("加拿大铁矿")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 14 ; 
+				}else {
+					dayadd = 9 ; 
+				}
+			}else if(description.equalsIgnoreCase("FMG澳洲")) {
+				if(invoiceType.equalsIgnoreCase("Adjustment Invoice")) {
+					dayadd = 20 ; 
+				}else {
+					dayadd = 14 ; 
+				}
+			}else if(description.equalsIgnoreCase("ROY澳洲")) {
+				dayadd = 20 ; 
+			}
+			
+			Calendar c = Calendar.getInstance();
+			c.setTime(updateTime);
+			c.add(Calendar.DATE, dayadd);  // number of days to add
+			obj.put("update_time",c.getTime());
+		}
+		
+		return datas;
+	}
+	
+	
 }
