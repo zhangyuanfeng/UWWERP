@@ -103,7 +103,7 @@ public class PaymentContact {
         StringBuffer lcNO = new StringBuffer();
         // 开证行
         StringBuffer bankName = new StringBuffer();
-
+        
         // 设置船信息
         Item eventType = new Item();
         eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
@@ -111,6 +111,142 @@ public class PaymentContact {
         DecimalFormat df = new DecimalFormat("###,###,###,###,###,##0.00####");
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         
+        
+        List<HistoricProcessInstance> historicProcessInstances;
+        historicProcessInstances = historyService
+                .createHistoricProcessInstanceQuery()
+                // 数据类型
+                .variableValueEquals("eventType", "Payment")
+                // 数据主键
+                .variableValueEquals("eventId", contractPayment.getId().toString()).list();
+        
+        for (HistoricProcessInstance hpi : historicProcessInstances) {
+            String userName = (String) historyService.createHistoricVariableInstanceQuery()
+					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
+					.getValue();
+            
+            contractPaymentMap.put("${SubmitOperator}", userName);
+            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
+            
+            List<HistoricTaskInstance> tasks = 
+                    historyService
+                    .createHistoricTaskInstanceQuery()
+                    .processInstanceId(hpi.getId()).orderByHistoricTaskInstanceEndTime().asc()
+                    .list();
+ 
+            for (HistoricTaskInstance task : tasks) {
+                String taskName = task.getName().replaceAll("\\s+", "");
+                
+                if(task.getEndTime()!=null){
+                    contractPaymentMap.put("${"+ taskName +"Operator}", task.getAssignee());
+                	contractPaymentMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
+                }else{
+                	continue;
+                }
+                
+                List<HistoricVariableInstance> variables = 
+                        historyService
+                        .createHistoricVariableInstanceQuery()
+                        .taskId(task.getId())
+                        .list();
+                
+                for (HistoricVariableInstance historicVariableInstance : variables) {
+                    String value = historicVariableInstance.getValue().toString();
+ 
+                    switch (historicVariableInstance.getVariableName()) {
+                    case "result":
+						if(!value.contains("Reject")) {
+							contractPaymentMap.put("${" + taskName + "Result}", value);
+							break;
+						}else {
+							contractPaymentMap.clear();
+							break;
+						}
+                    case "memo":
+                        contractPaymentMap.put("${"+ taskName +"Comment}", value);
+                        break;
+                    default:
+                        break;
+                    }
+                }
+            }
+        
+        }
+        
+        if (contractPaymentMap.get("${SubmitOperator}") == null) {
+            contractPaymentMap.put("${SubmitOperator}", "");
+             contractPaymentMap.put("${SubmitTime}", "");
+        }
+            
+        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${ContractOperatorApproveOperator}") != null){
+            contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${ContractOperatorApproveOperator}"));
+            contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${ContractOperatorApproveTime}"));
+            contractPaymentMap.put("${TeamLeaderApproveResult}",contractPaymentMap.get("${ContractOperatorApproveResult}"));
+            contractPaymentMap.put("${TeamLeaderApproveComment}",contractPaymentMap.get("${ContractOperatorApproveComment}"));
+        }else if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
+            contractPaymentMap.put("${TeamLeaderApproveOperator}","");
+            contractPaymentMap.put("${TeamLeaderApproveTime}","");
+            contractPaymentMap.put("${TeamLeaderApproveResult}","");
+            contractPaymentMap.put("${TeamLeaderApproveComment}","");
+        }
+        
+        if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {
+             contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${RiskDeptMgrApproveOperator}"));
+             contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
+             
+             contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
+             contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${RiskDeptMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOAssistantApproveOperator}") != null) {
+          contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOAssistantApproveOperator}"));
+         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOAssistantApproveTime}"));
+         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOAssistantApproveResult}"));
+         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOAssistantApproveComment}"));
+        }else if (contractPaymentMap.get("${BizMgrApproveOperator}") != null) {
+            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${BizMgrApproveOperator}"));
+         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${BizMgrApproveTime}"));
+         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${BizMgrApproveResult}"));
+         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${BizMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOBillManagerApproveOperator}") != null) {
+            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOBillManagerApproveOperator}"));
+            contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOBillManagerApproveTime}"));
+            contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOBillManagerApproveResult}"));
+            contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOBillManagerApproveComment}"));
+        }else if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
+            contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
+            contractPaymentMap.put("${MOBillMgrApproveTime}", "");
+            contractPaymentMap.put("${MOBillMgrApproveResult}", "");
+            contractPaymentMap.put("${MOBillMgrApproveComment}", "");
+        }
+        
+        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") != null) {
+             contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${BizDeptMgrApproveOperator}"));
+             contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
+             contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
+             contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${BizDeptMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOContractMgrApproveOperator}") != null) {
+            contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOContractMgrApproveOperator}"));
+            contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOContractMgrApproveTime}"));
+            contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOContractMgrApproveResult}"));
+            contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOContractMgrApproveComment}"));
+        }else if (contractPaymentMap.get("${MOManagerApproveOperator}") != null) {
+            contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOManagerApproveOperator}"));
+            contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOManagerApproveTime}"));
+            contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOManagerApproveResult}"));
+            contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOManagerApproveComment}"));
+        }else if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
+            contractPaymentMap.put("${MOMgrApproveOperator}", "");
+            contractPaymentMap.put("${MOMgrApproveTime}", "");
+            contractPaymentMap.put("${MOMgrApproveResult}", "");
+            contractPaymentMap.put("${MOMgrApproveComment}", "");
+        }
+        
+        if (contractPaymentMap.get("${FinDeptMgrApproveOperator}") == null) {
+            contractPaymentMap.put("${FinDeptMgrApproveOperator}", "");
+            contractPaymentMap.put("${FinDeptMgrApproveTime}", "");
+            contractPaymentMap.put("${FinDeptMgrApproveResult}", "");
+            contractPaymentMap.put("${FinDeptMgrApproveComment}", "");
+        }
+
         Set<String> quantityPeriod = new HashSet<String>();
         quantityPeriod.add(StringConstants.Contract_Value);
         quantityPeriod.add(StringConstants.ALL_ACTUAL);
@@ -485,144 +621,9 @@ public class PaymentContact {
         }else{
         	contractPaymentMap.put("${detail}","");
         }
+        
+        System.out.println("Data:"+contractPaymentMap.toString());
          
-        List<HistoricProcessInstance> historicProcessInstances;
-        historicProcessInstances = historyService
-                .createHistoricProcessInstanceQuery()
-                // 数据类型
-                .variableValueEquals("eventType", "Payment")
-                // 数据主键
-                .variableValueEquals("eventId", contractPayment.getId().toString()).list();
-        
-        for (HistoricProcessInstance hpi : historicProcessInstances) {
-            String userName = (String) historyService.createHistoricVariableInstanceQuery()
-					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
-					.getValue();
-            
-            contractPaymentMap.put("${SubmitOperator}", userName);
-            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
-            
-            List<HistoricTaskInstance> tasks = 
-                    historyService
-                    .createHistoricTaskInstanceQuery()
-                    .processInstanceId(hpi.getId()).orderByHistoricTaskInstanceEndTime().asc()
-                    .list();
- 
-            for (HistoricTaskInstance task : tasks) {
-                String taskName = task.getName().replaceAll("\\s+", "");
-                
-                if(task.getEndTime()!=null){
-                    contractPaymentMap.put("${"+ taskName +"Operator}", task.getAssignee());
-                	contractPaymentMap.put("${"+ taskName +"Time}", sdf.format(task.getEndTime()));
-                }else{
-                	continue;
-                }
-                
-                List<HistoricVariableInstance> variables = 
-                        historyService
-                        .createHistoricVariableInstanceQuery()
-                        .taskId(task.getId())
-                        .list();
-                
-                for (HistoricVariableInstance historicVariableInstance : variables) {
-                    String value = historicVariableInstance.getValue().toString();
- 
-                    switch (historicVariableInstance.getVariableName()) {
-                    case "result":
-						if(!value.contains("Reject")) {
-							contractPaymentMap.put("${" + taskName + "Result}", value);
-							break;
-						}else {
-							contractPaymentMap.clear();
-							break;
-						}
-                    case "memo":
-                        contractPaymentMap.put("${"+ taskName +"Comment}", value);
-                        break;
-                    default:
-                        break;
-                    }
-                }
-            }
-        
-        }
-        
-        if (contractPaymentMap.get("${SubmitOperator}") == null) {
-            contractPaymentMap.put("${SubmitOperator}", "");
-             contractPaymentMap.put("${SubmitTime}", "");
-        }
-        
-        System.out.println("${MOBillManagerApproveOperator}"+ contractPaymentMap.get("${MOBillManagerApproveOperator}"));
-        
-        if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null && contractPaymentMap.get("${ContractOperatorApproveOperator}") != null){
-            contractPaymentMap.put("${TeamLeaderApproveOperator}",contractPaymentMap.get("${ContractOperatorApproveOperator}"));
-            contractPaymentMap.put("${TeamLeaderApproveTime}",contractPaymentMap.get("${ContractOperatorApproveTime}"));
-            contractPaymentMap.put("${TeamLeaderApproveResult}",contractPaymentMap.get("${ContractOperatorApproveResult}"));
-            contractPaymentMap.put("${TeamLeaderApproveComment}",contractPaymentMap.get("${ContractOperatorApproveComment}"));
-        }else if (contractPaymentMap.get("${TeamLeaderApproveOperator}") == null) {
-            contractPaymentMap.put("${TeamLeaderApproveOperator}","");
-            contractPaymentMap.put("${TeamLeaderApproveTime}","");
-            contractPaymentMap.put("${TeamLeaderApproveResult}","");
-            contractPaymentMap.put("${TeamLeaderApproveComment}","");
-        }
-        
-        if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {
-             contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${RiskDeptMgrApproveOperator}"));
-             contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
-             
-             contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
-             contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${RiskDeptMgrApproveComment}"));
-        }else if (contractPaymentMap.get("${MOAssistantApproveOperator}") != null) {
-          contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOAssistantApproveOperator}"));
-         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOAssistantApproveTime}"));
-         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOAssistantApproveResult}"));
-         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOAssistantApproveComment}"));
-        }else if (contractPaymentMap.get("${BizMgrApproveOperator}") != null) {
-            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${BizMgrApproveOperator}"));
-         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${BizMgrApproveTime}"));
-         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${BizMgrApproveResult}"));
-         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${BizMgrApproveComment}"));
-        }else if (contractPaymentMap.get("${MOBillManagerApproveOperator}") != null) {
-            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOBillManagerApproveOperator}"));
-            contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOBillManagerApproveTime}"));
-            contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOBillManagerApproveResult}"));
-            contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOBillManagerApproveComment}"));
-        }else if (contractPaymentMap.get("${MOBillMgrApproveOperator}") == null) {
-            contractPaymentMap.put("${MOBillMgrApproveOperator}", "");
-            contractPaymentMap.put("${MOBillMgrApproveTime}", "");
-            contractPaymentMap.put("${MOBillMgrApproveResult}", "");
-            contractPaymentMap.put("${MOBillMgrApproveComment}", "");
-        }
-        
-        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") != null) {
-             contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${BizDeptMgrApproveOperator}"));
-             contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
-             contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
-             contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${BizDeptMgrApproveComment}"));
-        }else if (contractPaymentMap.get("${MOContractMgrApproveOperator}") != null) {
-            contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOContractMgrApproveOperator}"));
-            contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOContractMgrApproveTime}"));
-            contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOContractMgrApproveResult}"));
-            contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOContractMgrApproveComment}"));
-        }else if (contractPaymentMap.get("${MOManagerApproveOperator}") != null) {
-            contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOManagerApproveOperator}"));
-            contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOManagerApproveTime}"));
-            contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOManagerApproveResult}"));
-            contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${MOManagerApproveComment}"));
-        }else if (contractPaymentMap.get("${MOMgrApproveOperator}") == null) {
-            contractPaymentMap.put("${MOMgrApproveOperator}", "");
-            contractPaymentMap.put("${MOMgrApproveTime}", "");
-            contractPaymentMap.put("${MOMgrApproveResult}", "");
-            contractPaymentMap.put("${MOMgrApproveComment}", "");
-        }
-        
-        if (contractPaymentMap.get("${FinDeptMgrApproveOperator}") == null) {
-            contractPaymentMap.put("${FinDeptMgrApproveOperator}", "");
-            contractPaymentMap.put("${FinDeptMgrApproveTime}", "");
-            contractPaymentMap.put("${FinDeptMgrApproveResult}", "");
-            contractPaymentMap.put("${FinDeptMgrApproveComment}", "");
-        }
-        
         return contractPaymentMap;
     }
 	
