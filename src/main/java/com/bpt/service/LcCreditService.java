@@ -1229,11 +1229,13 @@ public class LcCreditService {
 						ftb3rdUsed = ftb3rdUsed.add(totalBalance);
 					}
 				}
+				
+				System.out.println("Bank:"+bank.getCompanyCode()+"LC:"+lc.getLcReference()+"Margin:"+lcmargin);
 			}
 			
 			LCMerginAdj lcMerginAdj = lcMerginAdjService.findByWcBank(bank);
 			
-			if(lcMerginAdj!=null &&lcMerginAdj.getMargin()!=null) {
+			if(lcMerginAdj!=null && lcMerginAdj.getMargin()!=null) {
 				margin = margin.add(lcMerginAdj.getMargin());	
 			}
 			
