@@ -12,6 +12,8 @@ public class LCPendingUpdateResponse {
 	private String resourceRef;
 	
 	private String vesselName;
+	
+	private BigDecimal blQty;
 
 	private Date lcDate;
 
@@ -217,6 +219,14 @@ public class LCPendingUpdateResponse {
 
 	public void setLcMaxAmount(BigDecimal lcMaxAmount) {
 		this.lcMaxAmount = lcMaxAmount;
+	}
+
+	public BigDecimal getBlQty() {
+		return blQty;
+	}
+
+	public void setBlQty(BigDecimal blQty) {
+		this.blQty = blQty;
 	}
 	
 	

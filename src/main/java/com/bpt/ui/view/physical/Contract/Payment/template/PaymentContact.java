@@ -121,13 +121,7 @@ public class PaymentContact {
                 .variableValueEquals("eventId", contractPayment.getId().toString()).list();
         
         for (HistoricProcessInstance hpi : historicProcessInstances) {
-            String userName = (String) historyService.createHistoricVariableInstanceQuery()
-					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
-					.getValue();
-            
-            contractPaymentMap.put("${SubmitOperator}", userName);
-            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
-            
+          
             List<HistoricTaskInstance> tasks = 
                     historyService
                     .createHistoricTaskInstanceQuery()
@@ -171,6 +165,12 @@ public class PaymentContact {
                 }
             }
         
+            String userName = (String) historyService.createHistoricVariableInstanceQuery()
+					.processInstanceId(hpi.getId()).variableName("eventUser").singleResult()
+					.getValue();
+            
+            contractPaymentMap.put("${SubmitOperator}", userName);
+            contractPaymentMap.put("${SubmitTime}", sdf.format(hpi.getStartTime()));
         }
         
         if (contractPaymentMap.get("${SubmitOperator}") == null) {
