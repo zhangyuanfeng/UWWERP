@@ -492,4 +492,4 @@ select contractresource_id,event_time AS nor_date from contract_shipment_event
 where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
 ) nor ON nor.contractresource_id = contractresource.counterparty_resource
 WHERE
-	contractall.role_id = 2 AND contractall.status_id != 7 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 
+	contractall.role_id = 2 AND contractall.status_id != 7 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 12 

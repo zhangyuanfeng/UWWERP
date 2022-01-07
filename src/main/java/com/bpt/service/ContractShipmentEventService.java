@@ -131,6 +131,7 @@ public class ContractShipmentEventService {
 				NewcontractEventFileLis.add(contractEventFile);
 			}
 
+			contractShipmentEvent.setUpdatedTime(new Date());
 			contractShipmentEvent.setContractEventFileList(NewcontractEventFileLis);
 		}
 

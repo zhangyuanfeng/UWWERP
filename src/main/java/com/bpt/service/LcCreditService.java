@@ -1167,7 +1167,7 @@ public class LcCreditService {
 							lcmargin = new BigDecimal("0");
 						}if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_BTB.getId() && trSetted) {
 							lcmargin = totalBalance;
-						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()||lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()){
+						}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTBRGL.getId()||lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_DP.getId()){
 							lcmargin = orgBalance.multiply(new BigDecimal(0.1));
 						}else {
 							lcmargin = orgBalance.multiply(new BigDecimal(0.05));

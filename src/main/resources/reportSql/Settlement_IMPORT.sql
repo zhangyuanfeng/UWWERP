@@ -500,4 +500,4 @@ where event_id = 224 and subevent_type = 211 GROUP BY contractresource_id
 ) nor ON nor.contractresource_id = contractresource.id
 
 WHERE
-	contractall.role_id = 1 AND contractall.status_id != 7 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 11 
+	contractall.role_id = 1 AND contractall.status_id != 7 AND contractall.status_id != 8 AND contractall.status_id != 24 AND contractall.status_id != 25 AND contractall.status_id != 12 

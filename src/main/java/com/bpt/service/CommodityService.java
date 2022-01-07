@@ -28,8 +28,8 @@ public class CommodityService {
 	@Autowired
 	private CommodityRepository commodityRepository;
 	
-	@Autowired
-	private CommodityShareRepository commodityShareRepository;
+//	@Autowired
+//	private CommodityShareRepository commodityShareRepository;
 	
 	private Logger logger = LoggerFactory.getLogger(CommodityService.class);
 
@@ -81,14 +81,14 @@ public class CommodityService {
 		bptComm.setName(c.getName());
 		bptComm.setShortName(c.getShortName());
 		
-		commodityShareRepository.save(bptComm);
+//		commodityShareRepository.save(bptComm);
 		
 		return commodityRepository.save(c);
 	}
 
 	public void delete(Commodity c) {
 		
-		commodityShareRepository.delete(c);
+//		commodityShareRepository.delete(c);
 		
 		commodityRepository.delete(c);
 	}

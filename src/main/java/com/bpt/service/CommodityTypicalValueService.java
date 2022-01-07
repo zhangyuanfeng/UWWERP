@@ -28,8 +28,8 @@ public class CommodityTypicalValueService {
 	@Autowired
 	private CommodityTypicalValueRepository commodityTypicalValueRepository;
 	
-	@Autowired
-	private CommodityTypicalValueShareRepository commodityTypicalValueShareRepository;
+//	@Autowired
+//	private CommodityTypicalValueShareRepository commodityTypicalValueShareRepository;
 
 	public CommodityTypicalValue findById(int id) {
 		return commodityTypicalValueRepository.findById(id);
@@ -66,14 +66,14 @@ public class CommodityTypicalValueService {
 
 	public CommodityTypicalValue save(CommodityTypicalValue typicalValue) {
 		
-		commodityTypicalValueShareRepository.save(typicalValue);
+//		commodityTypicalValueShareRepository.save(typicalValue);
 		
 		return commodityTypicalValueRepository.save(typicalValue);
 	}
 
 	public void delete(CommodityTypicalValue typicalValue) {
 		
-		commodityTypicalValueShareRepository.delete(typicalValue);
+//		commodityTypicalValueShareRepository.delete(typicalValue);
 		
 		commodityTypicalValueRepository.delete(typicalValue);
 	}
