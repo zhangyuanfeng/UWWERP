@@ -197,6 +197,7 @@ public class ItemEnum {
 	public Content LC_CREDITTYPE_All = new Content("All","Bank Credit Type");
 	public Content LC_CREDITTYPE_FTBRGL = new Content("FTB-RGL","Bank Credit Type");
 	public Content LC_CREDITTYPE_FTB3RD = new Content("FTB-3RD PARTY","Bank Credit Type");
+	public Content LC_CREDITTYPE_CLEANLINE = new Content("Clean Line","Bank Credit Type");
 	// LOI Status
 	public Content LOI_STATUS_CONFIRM = new Content("Confirm", "LOI Status");
 	public Content LOI_STATUS_DRAFT = new Content("Draft", "LOI Status");

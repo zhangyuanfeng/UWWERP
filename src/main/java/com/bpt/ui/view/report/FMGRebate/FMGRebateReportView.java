@@ -185,10 +185,16 @@ public class FMGRebateReportView extends CustomComponent implements BaseView {
 		ErpFilterGenerator settlementImportFilterGenerator = new ErpFilterGenerator();
 		settlementImportFilterGenerator.setSelectFilterColumns("contractType", "commodity");
 		filterTable.setFilterGenerator(settlementImportFilterGenerator);
-
+		
 		filterTable.setFilterBarVisible(true);
 		filterTable.setFooterVisible(true);
 
+		// 为所有BigDecimal类型的列添加平均值
+		for (Entry<String, Object> entry : tabsMap.entrySet()) {
+			if (entry.getKey().equalsIgnoreCase("finalPrice"))
+				filterTable.addColumnOperation(entry.getKey(), false, false, true, false);
+		}
+		
 		container = new ErpIndexedContainer(tabsMap);
 		filterTable.setContainerDataSource(container);
 

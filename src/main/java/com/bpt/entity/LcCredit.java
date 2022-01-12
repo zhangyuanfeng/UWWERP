@@ -110,6 +110,12 @@ public class LcCredit implements Serializable, BaseEntity{
 	
 	@Column(name = "ftb_3rd_pending")
 	private BigDecimal ftb3rdPending;
+	
+	@Column(name = "clean_used")
+	private BigDecimal cleanUsed;
+	
+	@Column(name = "clean_pending")
+	private BigDecimal cleanPending;
 
 	@Override
 	public boolean entityEqual(Object obj) {
@@ -358,6 +364,22 @@ public class LcCredit implements Serializable, BaseEntity{
 
 	public void setFtb3rdPending(BigDecimal ftb3rdPending) {
 		this.ftb3rdPending = ftb3rdPending;
+	}
+
+	public BigDecimal getCleanUsed() {
+		return cleanUsed;
+	}
+
+	public void setCleanUsed(BigDecimal cleanUsed) {
+		this.cleanUsed = cleanUsed;
+	}
+
+	public BigDecimal getCleanPending() {
+		return cleanPending;
+	}
+
+	public void setCleanPending(BigDecimal cleanPending) {
+		this.cleanPending = cleanPending;
 	}
 
 

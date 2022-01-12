@@ -277,10 +277,12 @@ public class AllResourceView extends ResourceView implements BaseView {
 		// filterTable.setFilterDecorator(new ResourceFilterDecorator());
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
 		rfg.setSelectFilterColumns("EXPORT_LC","COMGROUP", "IMPORT_LC", "BUYER", "SELLER", "COST_CONTER", "SCTRREF", "GRADE","buyback");
+		rfg.setCalFilterColumns("IMPORT_QTY");
 		// rfg.setFilterItems(filterItems);
 		filterTable.setFilterGenerator(rfg);
 
 		filterTable.setFilterBarVisible(true);
+		filterTable.setFooterVisible(true);
 	
 		tabsMap.put("COST_CONTER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());

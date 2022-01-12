@@ -760,9 +760,9 @@ public class IMOSFinaceDataService {
                 //Data
                 for(IMOSFinaceData apData:apFileDates) {
                 	 writer.printf(apData.getCoName()+"\t"+"\t");
-                	 writer.printf(apData.getAddrLine1()+"\t");
-                	 writer.printf(apData.getAddrLine2()+"\t");
-                	 writer.printf(apData.getAddrLine3()+"\t"+"\t");
+                	 writer.printf(apData.getCoName()+"\t");
+                	 writer.printf("\t");
+                	 writer.printf("\t"+"\t");
                 	 writer.printf(apData.getPayaccount()+"\t"+"\t");
                 	 writer.printf(apData.getvDate()+"\t");
                    	 writer.printf(apData.getInvNo()+"\t"+"\t"+"\t");

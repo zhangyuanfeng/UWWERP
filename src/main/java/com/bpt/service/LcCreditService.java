@@ -389,6 +389,19 @@ public class LcCreditService {
 				result.add(total);
 			}
 			
+			//Clean Line
+			if(lcCredit.getCleanUsed()!=null && lcCredit.getCleanUsed().add(lcCredit.getCleanPending()).compareTo(new BigDecimal(0))>0) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("Clean line");
+				total.setType(ItemEnum.getInstance().LC_CREDITTYPE_CLEANLINE.getItem());
+
+				total.setPendingIssue(lcCredit.getCleanPending().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getCleanUsed().divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				result.add(total);
+			}
+			
 			if(bank.getCompanyCode().equalsIgnoreCase("OCBC")) {
 				LCCreditResponse total = new LCCreditResponse();
 				total.setBank(bank);
@@ -410,6 +423,19 @@ public class LcCreditService {
 				total.setTotalCredit("85");
 				total.setPendingIssue(lcCredit.getUsPending().add(lcCredit.getDpPending()).divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
 				total.setTotalUtilized(lcCredit.getUsUsed().add(lcCredit.getDpUsed()).divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
+				total.setFinalAvaLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).subtract(new BigDecimal(total.getPendingIssue())).toString());
+				result.add(total);
+			}
+			
+			if(bank.getCompanyCode().equalsIgnoreCase("BNP")) {
+				LCCreditResponse total = new LCCreditResponse();
+				total.setBank(bank);
+				total.setBankName(bank.getCompanyCode());
+				total.setCreditType("DA+DP+CLEAN+FTB RGL");
+				total.setTotalCredit("100");
+				total.setPendingIssue(lcCredit.getDaPending().add(lcCredit.getDpPending()).add(lcCredit.getCleanPending()).add(lcCredit.getFtb3rdPending()).divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
+				total.setTotalUtilized(lcCredit.getDaUsed().add(lcCredit.getDpUsed()).add(lcCredit.getCleanUsed()).add(lcCredit.getFtb3rdUsed()).divide(new BigDecimal("1000000"), 1, BigDecimal.ROUND_HALF_UP).toString());
 				total.setAvailLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).toString());
 				total.setFinalAvaLimit(new BigDecimal(total.getTotalCredit()).subtract(new BigDecimal(total.getTotalUtilized())).subtract(new BigDecimal(total.getPendingIssue())).toString());
 				result.add(total);
@@ -980,6 +1006,7 @@ public class LcCreditService {
 			BigDecimal piUsed = new BigDecimal("0");
 			BigDecimal ftbrglUsed = new BigDecimal("0");
 			BigDecimal ftb3rdUsed = new BigDecimal("0");
+			BigDecimal cleanLineUsed = new BigDecimal("0");
 			
 			BigDecimal margin = new BigDecimal("0");
 			
@@ -1227,6 +1254,8 @@ public class LcCreditService {
 						ftbrglUsed = ftbrglUsed.add(totalBalance);
 					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()) {
 						ftb3rdUsed = ftb3rdUsed.add(totalBalance);
+					}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_CLEANLINE.getId()) {
+						cleanLineUsed = cleanLineUsed.add(totalBalance);
 					}
 				}
 				
@@ -1252,6 +1281,7 @@ public class LcCreditService {
 			BigDecimal usPending = new BigDecimal("0");
 			BigDecimal ftbrglPending = new BigDecimal("0");
 			BigDecimal ftb3rdPending = new BigDecimal("0");
+			BigDecimal cleanLinePending = new BigDecimal("0");
 			
 			//待开证额度
 			for(Letterofcredit lc:pdlcList) {
@@ -1277,6 +1307,8 @@ public class LcCreditService {
 					ftbrglPending = btbPending.add(piAmount);
 				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_FTB3RD.getId()) {
 					ftb3rdPending = btbPending.add(piAmount);
+				}else if(lcType.getId().intValue() == ItemEnum.getInstance().LC_CREDITTYPE_CLEANLINE.getId()) {
+					cleanLinePending = cleanLinePending.add(piAmount);
 				}
 			}
 			
@@ -1301,6 +1333,8 @@ public class LcCreditService {
 			lcCredit.setUsPending(usPending);
 			lcCredit.setFtb3rdPending(ftb3rdPending);
 			lcCredit.setFtbRGLPending(ftbrglPending);
+			lcCredit.setCleanUsed(cleanLineUsed);
+			lcCredit.setCleanPending(cleanLinePending);
 
 			lcCreditRepository.save(lcCredit);
 		}

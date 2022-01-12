@@ -142,7 +142,7 @@ public class BankCreditNewView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCCreditResponse item = (LCCreditResponse) itemId;			
-				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+				if(item.getCreditType().contains("+")) {
 					return new Label(item.getTotalCredit());
 				}else if(item.getTotalCredit()!=null) {
 				
@@ -174,7 +174,7 @@ public class BankCreditNewView extends CustomComponent implements BaseView {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCCreditResponse item = (LCCreditResponse) itemId;			
 				
-				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+				if(item.getCreditType().contains("+")) {
 					return new Label(item.getTotalUtilized());
 				}else {
 					Button button = new Button(item.getTotalUtilized());
@@ -197,7 +197,7 @@ public class BankCreditNewView extends CustomComponent implements BaseView {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				LCCreditResponse item = (LCCreditResponse) itemId;			
 				
-				if(item.getCreditType().equalsIgnoreCase("FTB+DP")||item.getCreditType().equalsIgnoreCase("DP+UnSold")) {
+				if(item.getCreditType().contains("+")) {
 					return new Label(item.getTotalUtilized());
 				}else {
 					Button button = new Button(item.getPendingIssue());
