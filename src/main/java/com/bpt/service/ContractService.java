@@ -293,7 +293,16 @@ public class ContractService {
 					number = "0" + number;
 				}
 				contract_ref = contract_ref + number;
-			} else {
+			} else if (contract_ref.contains("E")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('E'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else {
 				String number = jdbcTemplate.queryForObject("select nextval4('C'," + sdf.format(current) + ")",
 						String.class);
 				if (number.length() == 1) {
@@ -352,6 +361,15 @@ public class ContractService {
 				contract_ref = contract_ref + number;
 			}else if (contract_ref.contains("SU")) {
 				String number = jdbcTemplate.queryForObject("select nextval4('SU'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			} else if (contract_ref.contains("E")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('E'," + sdf.format(current) + ")",
 						String.class);
 				if (number.length() == 1) {
 					number = "00" + number;
