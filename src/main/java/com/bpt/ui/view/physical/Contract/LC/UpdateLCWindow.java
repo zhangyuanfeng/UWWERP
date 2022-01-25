@@ -122,6 +122,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
 	private ComboBox availableByBankValue;
+	private TextField LCCommentValue;
 
 	private ApplicationContext context;
 	/* 文件上传 */
@@ -225,7 +226,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 5);
+		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -482,6 +483,12 @@ public class UpdateLCWindow extends Window implements AddLC {
 			}
 		});
 
+		Label LCComment = new Label(StringConstants.Comment);
+		LCComment.addStyleName("erp-form-label");
+		LCCommentValue = new TextField();
+		LCCommentValue.addStyleName("erp-form-control");
+		
+		
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
 		detailsLayout.setWidth("100%");
@@ -795,6 +802,9 @@ public class UpdateLCWindow extends Window implements AddLC {
 		gridLayout.addComponent(ExpiryDateLayout, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
+		
+		gridLayout.addComponent(LCComment,0,5);
+		gridLayout.addComponent(LCCommentValue,1,5,5,5);
 
 		GridLayout gridUnderLayout = new GridLayout(6, 6);
 		gridUnderLayout.addStyleName("erp-form");
@@ -1094,6 +1104,8 @@ public class UpdateLCWindow extends Window implements AddLC {
 		lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
 		// lc.setAvailableBy((Item) AvailableByValue.getValue());
 		lc.setLcDate(LCDateValue.getValue());
+		lc.setComments(LCCommentValue.getValue());
+		
 		// lc.setExpiryDate(ExpiryDateValue.getValue());
 		if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
 			lc.setExpiryDateDesc(null);
@@ -1342,6 +1354,8 @@ public class UpdateLCWindow extends Window implements AddLC {
 		NegotiatingBankValue.setValue(lc.getNegotiatingBank());
 		// AvailableByValue.setValue(lc.getAvailableBy());
 		LCDateValue.setValue(lc.getLcDate());
+		LCCommentValue.setValue(lc.getComments());
+		
 		// ExpiryDateValue.setValue(lc.getExpiryDate());
 		String expiryDateDesc = lc.getExpiryDateDesc();
 		if (!StringUtils.isTrimEmpty(expiryDateDesc)) {
@@ -1463,6 +1477,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		LCDescValue.setEnabled(true);
 		LatestShipmentDateValue.setEnabled(true);
 		availableByBankValue.setEnabled(true);
+		LCCommentValue.setEnabled(true);
 	}
 
 	// 提交后关闭

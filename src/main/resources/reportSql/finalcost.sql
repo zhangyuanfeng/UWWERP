@@ -337,7 +337,7 @@ LEFT JOIN (
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
-        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374)  ) AND contract_cost.contractresource_id IS NOT NULL
+        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) AND contract_cost.cost_stage_id > 311  ) AND contract_cost.cost_stage_id < 312  AND contract_cost.contractresource_id IS NOT NULL
         AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type = 288)    contract_cost
         LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
@@ -428,7 +428,7 @@ LEFT JOIN (
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
-        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374)  ) AND contract_cost.contractresource_id IS NOT NULL
+        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) AND cost.cost_status IN (129,374) AND contract_cost.cost_stage_id > 311  ) AND contract_cost.cost_stage_id < 312  AND contract_cost.contractresource_id IS NOT NULL
         AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type IN (251, 290) )    contract_cost
         LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
