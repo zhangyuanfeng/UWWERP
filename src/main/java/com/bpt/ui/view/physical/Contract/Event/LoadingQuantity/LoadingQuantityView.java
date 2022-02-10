@@ -88,6 +88,10 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 			card.update(map);
 		}
 	}
+	
+	public List<LoadingQuantityCard> getCards(){
+		return cards;
+	}
 
 	public void init(List<ContractShipmentEvent> contractShipmentEvents) {
 		cardLayout.removeAllComponents();

@@ -47,6 +47,7 @@ import com.bpt.entity.ContractresourceAmend;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LCRequest;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LongTermContract;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -74,6 +75,8 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.FtpService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCRequestService;
+import com.bpt.service.LCResourceService;
+import com.bpt.service.LCService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentPenaltyService;
@@ -200,7 +203,11 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private LCRequestService lcRequestService;
+	
+	private LCResourceService lcResourceService;
 
+	private LCService lcService;
+	
 	private VerticalLayout commodityLayout;
 
 	private TabSheet resourceTabSheet;
@@ -415,6 +422,8 @@ public class ContractDetailMainView extends CustomComponent {
 		applicationConfiguration = context.getBean(ApplicationConfiguration.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 		commodityService = context.getBean(CommodityService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
+		lcService = context.getBean(LCService.class);
 		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
@@ -1309,6 +1318,13 @@ public class ContractDetailMainView extends CustomComponent {
 			//refresh ui			
 			buildMainInfo();
 			initDate(contract);
+		}else if(contract.getRoleId().getId().intValue() == 2 && contractEventFile.getAttachmentType()!=null&&contractEventFile.getAttachmentType().equals(ItemEnum.getInstance().ATTACHMENT_TYPE_PRESENTED_DOCS.getItem())
+				&& !ObjectUtils.isEmpty(contractEventFile.getActionDate())) {
+			List<Letterofcredit>  lcList = lcResourceService.findLCByContract(contract);
+			for(Letterofcredit lc:lcList) {
+				lc.setDocReciveDate(contractEventFile.getActionDate());
+				lcService.save(lc);
+			}
 		}
 	}
 	

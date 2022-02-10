@@ -170,10 +170,13 @@ public class MarketElementPdfHandler {
 						// 如果是末级节点，则进行取值操作
 						if (i == nodes.length - 1) {
 							// 找出第一个换行
-							int eol = temp.indexOf("\n");
+							int eol = temp.indexOf("\n",temp.indexOf("\n")+1);
 
 							// 取出不包括节点到换行符之间的内容
 							temp = temp.substring(node.length(), eol).trim();
+							
+							//System.out.println(element.getComponentCode()+" "+temp);
+							
 							String[] sp = temp.split("\\s+");
 
 							// Pattern p = Pattern.compile("(\\d+(?:\\.\\d+))");
@@ -201,8 +204,11 @@ public class MarketElementPdfHandler {
 							} else {
 								if (sub.substring(index - 1, index).equalsIgnoreCase("-")) {
 									negative = true;
+								}else if (sub.substring(index - 1, index).equalsIgnoreCase("(")) {
+									negative = true;
 								}
 							}
+							
 							if (negative) {
 								d = defaultValue.multiply(d);
 							}
@@ -248,14 +254,10 @@ public class MarketElementPdfHandler {
 
 	private Date getPlattsTsiDate(String text) {
 
-		int index = text.indexOf("/");
-		text = text.substring(index + 1);
-		index = text.indexOf("/");
-//		text = text.substring(index + 1);
-//		index = text.indexOf("/");
-		text = text.substring(index + 1);
+		int index = text.indexOf("SBB STEEL MARKETS DAILY ");
+		text = text.substring(index+23,text.length());
 		index = text.indexOf("\n");
-		text = text.substring(1, index);
+		text = text.substring(0,index);
 		text = text.replace(" ", "");
 		text = text.trim();
 		System.out.print("Text3:"+text);
@@ -301,23 +303,16 @@ public class MarketElementPdfHandler {
 
 	private Date getMetalBulletinDate(String text) {
 //		System.out.println(text);
-		int index = text.indexOf("MARKET COMMENTARY");
-		if(index < 0){
-			index = text.indexOf("REPORTED BY METAL BULLETIN EDITORIAL");
-		}
-		if(index < 0){
-			index = text.indexOf("MARKET COMMENTAR");
-		}
-		if(index < 0){
-			index = text.indexOf("METAL BULLETIN WEEKLY IRON ORE INDICES");
-		}
-		String text2 = text.substring(0, index);
-//		int index = 0;
-		index = text2.lastIndexOf("\n");
-		text2 = text2.substring(0, index);
+		int index = text.indexOf("QINGDAO, $/TONNE");
+		
+		String text2 = text.substring(index, text.length());
 
-		index = text2.lastIndexOf("\n");
-		text2 = text2.substring(index, text2.length());
+//		index = text2.indexOf("\n");
+		text2 = text2.substring(16, 28);
+
+//		index = text2.lastIndexOf("\n");
+//		text2 = text2.substring(index, text2.length());
+		
 		text2 = text2.replace(" ", "");
 		text2 = text2.replace("\u00a0", "");
 		text2 = text2.trim();
