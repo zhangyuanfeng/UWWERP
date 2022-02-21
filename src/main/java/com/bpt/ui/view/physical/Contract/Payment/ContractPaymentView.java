@@ -155,7 +155,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPayRole() == null ? "" : elementData.getPayRole().getName());
+				return new Label(getRoleAboutContractByPayment(elementData));
 
 			}
 		});
@@ -344,6 +344,41 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		amount = amount.abs();
 
 		return decimalFormater.format(amount);
+	}
+	
+	protected String getRoleAboutContractByPayment(ContractPayment contractPayment) {
+		DecimalFormat decimalFormater = new DecimalFormat(",##0.00");
+
+		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
+				.findByPayment(contractPayment);
+		// 如果当前Payment没有发票明细，则使用Payment的金额
+		if (contractPaymentDetails.size() == 0) {
+			return decimalFormater
+					.format(contractPayment.getAmount() == null ? new BigDecimal("0") : contractPayment.getAmount());
+		}
+
+
+		// 遍历当前Payment的Invoice，找出其中属于当前合同的发票。
+		// 根据发票的类型来计算金额
+		BigDecimal amount = new BigDecimal("0");
+		
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+			if (contractInvoices.contains(contractInvoice)) {
+				if (contractInvoice.getPaymentRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())) {
+					amount = amount.add(contractPaymentDetail.getAmount());
+				} else {
+					amount = amount.subtract(contractPaymentDetail.getAmount());
+				}
+			}
+		}
+
+		// 取绝对值
+		if(amount.compareTo(new BigDecimal(0))>=0) {
+			return "AP";
+		}else {
+			return "AR";
+		}
 	}
 
 	public void initDate(Contract contract) {

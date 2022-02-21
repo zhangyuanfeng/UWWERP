@@ -539,7 +539,7 @@ public class LcCreditService {
 					}
 					
 					//CITIBANK ING LC过期14天不算USEAGE
-					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") 
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 						totalBalance = new BigDecimal("0");
@@ -547,7 +547,7 @@ public class LcCreditService {
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
 						totalBalance = new BigDecimal("0");
 						lcBalance = new BigDecimal("0");
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG")|| lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
 						totalBalance = new BigDecimal("0");
 						lcBalance = new BigDecimal("0");
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
@@ -560,6 +560,10 @@ public class LcCreditService {
 							lcBalance = new BigDecimal("0");
 					}
 
+				}
+				
+				if(totalBalance.compareTo(new BigDecimal(0))<0) {
+					totalBalance = new BigDecimal(0);
 				}
 				
 				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
@@ -809,7 +813,7 @@ public class LcCreditService {
 						}
 						
 						//CITIBANK ING LC过期14天不算USEAGE
-						if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+						if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")
 							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 							||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 							totalBalance = new BigDecimal("0");
@@ -817,7 +821,7 @@ public class LcCreditService {
 						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
 							totalBalance = new BigDecimal("0");
 							lcBalance = new BigDecimal("0");
-						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+						}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS") ) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
 							totalBalance = new BigDecimal("0");
 							lcBalance = new BigDecimal("0");
 						}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
@@ -831,6 +835,9 @@ public class LcCreditService {
 						}
 					}
 				
+				if(totalBalance.compareTo(new BigDecimal(0))<0) {
+					totalBalance = new BigDecimal(0);
+				}
 				
 				List<TrustReceipt> trList = trustReceiptService.findByLetterOfCredit(lc);
 				
@@ -1099,13 +1106,13 @@ public class LcCreditService {
 					}
 					
 					//CITIBANK ING LC过期14天不算USEAGE
-					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")
+					if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CITI BANK (SG)")
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BOCSG") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("CREDIT AGRICOLE") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("ING")	
 						||lc.getIssueBank().getCompanyCode().equalsIgnoreCase("OCBC") || lc.getIssueBank().getCompanyCode().equalsIgnoreCase("RABO")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1209600000")))>0) {
 						totalBalance = new BigDecimal("0");
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("SPDBSGSG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("864000000")))>0) {
 						totalBalance = new BigDecimal("0");
-					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
+					}else if((lc.getIssueBank().getCompanyCode().equalsIgnoreCase("HSBC SG")|| lc.getIssueBank().getCompanyCode().equalsIgnoreCase("DBS")) && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("1814400000")))>0) {
 						totalBalance = new BigDecimal("0");
 					}else if(lc.getIssueBank().getCompanyCode().equalsIgnoreCase("BNP") && (new BigDecimal((new Date()).getTime()-lc.getActualLCExpiryDate().getTime()).compareTo(new BigDecimal("604800000")))>0) {
 						totalBalance = new BigDecimal("0");
@@ -1116,6 +1123,10 @@ public class LcCreditService {
 					}
 				
 				}else {
+					totalBalance = new BigDecimal(0);
+				}
+				
+				if(totalBalance.compareTo(new BigDecimal(0))<0) {
 					totalBalance = new BigDecimal(0);
 				}
 				
