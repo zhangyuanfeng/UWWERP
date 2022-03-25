@@ -35,11 +35,13 @@ import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.constant.SysConst;
 import com.vaadin.v7.data.util.BeanItemContainer;
+import com.vaadin.v7.shared.ui.label.ContentMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.v7.ui.CheckBox;
@@ -348,6 +350,19 @@ public class ViewPriceComponentQPWindow extends Window {
 		
 		QPValuetable.setColumnHeader("date","date");
 		QPValuetable.setColumnHeader("value","value");
+		
+
+		QPValuetable.addGeneratedColumn("value", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				MarketElement element = (MarketElement) itemId;
+				
+				if(element.getElement().getPrecision()!=null)
+					return element.getValue().setScale(element.getElement().getPrecision());
+				else
+					return element.getValue();
+			}
+		});
 		
 		QPValuetable.setVisibleColumns("date","value");
 		QPValuetable.setPageLength(QPValuetable.getItemIds().size());

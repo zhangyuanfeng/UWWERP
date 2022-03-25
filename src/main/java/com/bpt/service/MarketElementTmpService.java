@@ -137,6 +137,8 @@ public class MarketElementTmpService {
 	public void saveMarketElementTmp(List<MarketElementTmp> marketElementList) {
 		PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
 		PriceIndex priceDMTAC = priceComponentService.findByCode("NB_AU_PMI");
+		PriceIndex priceMB62DMTU = priceComponentService.findByCode("MB_62_DMTU");
+		PriceIndex priceMB65DMTU = priceComponentService.findByCode("MB_65_DMTU");
 		Calendar c = Calendar.getInstance();
 		List<MarketElementTmp> marketElementTmps = new ArrayList<MarketElementTmp>();
 		for (MarketElementTmp marketElementTmp : marketElementList) {
@@ -179,6 +181,30 @@ public class MarketElementTmpService {
 							priceValue.divide(new BigDecimal(0.9197), 2, BigDecimal.ROUND_HALF_UP));
 
 					marketElementTmps.add(DMTAC);
+				}
+			} else if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("MB_62")) {
+				BigDecimal priceValue = marketElementTmp.getValue();
+				if (priceMB62DMTU != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
+					MarketElementTmp MB62DMTU = new MarketElementTmp();
+
+					MB62DMTU.setDate(marketElementTmp.getDate());
+					MB62DMTU.setElement(priceMB62DMTU);
+					MB62DMTU.setValue(
+							priceValue.divide(new BigDecimal(62), priceMB62DMTU.getPrecision(), BigDecimal.ROUND_HALF_UP));
+
+					marketElementTmps.add(MB62DMTU);
+				}
+			} else if (marketElementTmp.getElement().getComponentCode().toUpperCase().equals("MB_65")) {
+				BigDecimal priceValue = marketElementTmp.getValue();
+				if (priceMB65DMTU != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
+					MarketElementTmp MB65DMTU = new MarketElementTmp();
+
+					MB65DMTU.setDate(marketElementTmp.getDate());
+					MB65DMTU.setElement(priceDMTAC);
+					MB65DMTU.setValue(
+							priceValue.divide(new BigDecimal(65), priceMB65DMTU.getPrecision(), BigDecimal.ROUND_HALF_UP));
+
+					marketElementTmps.add(MB65DMTU);
 				}
 			}
 		}
