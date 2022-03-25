@@ -28,8 +28,8 @@ public class CommodityService {
 	@Autowired
 	private CommodityRepository commodityRepository;
 	
-//	@Autowired
-//	private CommodityShareRepository commodityShareRepository;
+	@Autowired
+	private CommodityShareRepository commodityShareRepository;
 	
 	private Logger logger = LoggerFactory.getLogger(CommodityService.class);
 
@@ -69,26 +69,33 @@ public class CommodityService {
 
 	public Commodity save(Commodity c) {
 		
-		Commodity bptComm = new Commodity();
+		if(c.getId()!=null) {
+			Commodity bptComm = commodityShareRepository.findById(c.getId());
 		
-		bptComm.setCnName(c.getCnName());
-		bptComm.setCountry(c.getCountry());
-		bptComm.setDescription(c.getDescription());
-		bptComm.setDischargingPort(c.getDischargingPort());
-		bptComm.setGrade(c.getGrade());
-		bptComm.setGroup(c.getGroup());
-		bptComm.setManufactory(c.getManufactory());
-		bptComm.setName(c.getName());
-		bptComm.setShortName(c.getShortName());
+			if(bptComm == null) {
+				bptComm = new Commodity();
+			}
 		
-//		commodityShareRepository.save(bptComm);
+			bptComm.setCnName(c.getCnName());
+			bptComm.setCountry(c.getCountry());
+			bptComm.setDescription(c.getDescription());
+			bptComm.setDischargingPort(c.getDischargingPort());
+			bptComm.setGrade(c.getGrade());
+			bptComm.setGroup(c.getGroup());
+			bptComm.setManufactory(c.getManufactory());
+			bptComm.setName(c.getName());
+			bptComm.setShortName(c.getShortName());
+			commodityShareRepository.save(bptComm);
+		}else {
+			commodityShareRepository.save(c);
+		}
 		
 		return commodityRepository.save(c);
 	}
 
 	public void delete(Commodity c) {
 		
-//		commodityShareRepository.delete(c);
+		commodityShareRepository.delete(c);
 		
 		commodityRepository.delete(c);
 	}

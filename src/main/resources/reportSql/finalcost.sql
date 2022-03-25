@@ -337,7 +337,7 @@ LEFT JOIN (
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
-        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374)  ) AND contract_cost.contractresource_id IS NOT NULL
+        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) AND contract_cost.cost_stage_id > 311  ) AND contract_cost.cost_stage_id < 312  AND contract_cost.contractresource_id IS NOT NULL
         AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type = 288)    contract_cost
         LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
@@ -428,7 +428,7 @@ LEFT JOIN (
             contract_cost.contract_id
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
-        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374)  ) AND contract_cost.contractresource_id IS NOT NULL
+        AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id AND cost.cost_status IN (129,374) AND cost.cost_status IN (129,374) AND contract_cost.cost_stage_id > 311  ) AND contract_cost.cost_stage_id < 312  AND contract_cost.contractresource_id IS NOT NULL
         AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type IN (251, 290) )    contract_cost
         LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
@@ -527,7 +527,7 @@ LEFT JOIN (
         FROM
         (select contract_cost.* from contract_cost where not exists (select 1 from contract_cost cost where contract_cost.contractresource_id = cost.contractresource_id
         AND contract_cost.cost_type = cost.cost_type AND cost.cost_stage_id > contract_cost.cost_stage_id  ) AND contract_cost.contractresource_id IS NOT NULL
-        AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31,680) )    contract_cost
+        AND contract_cost.cost_status IN (129,374) AND contract_cost.cost_type NOT IN (288,251,290,29,142,144,252,31,680,305) )    contract_cost
         LEFT JOIN (select contract_invoice_detail.cost_id,contract_invoice_detail.amount,contract_invoice_detail.invoice_id from contract_invoice_detail LEFT JOIN contract_invoice ON contract_invoice_detail.invoice_id = contract_invoice.id
     WHERE contract_invoice.invoice_status_id NOT IN (67)) contract_invoice_detail ON contract_cost.id = contract_invoice_detail.cost_id
         LEFT JOIN (
@@ -539,13 +539,13 @@ LEFT JOIN (
                 contract_invoice.invoice_type_id,
                 contract_invoice.counterparty_id,
 								contract_invoice.payment_role,
-                CASE when IFNULL(payment.paymentAmount,0) <= contract_invoice.amount then
-                IFNULL(payment.paymentAmount,0) else contract_invoice.amount end  paymentAmount,
+                CASE when IFNULL(payment.paymentAmount+offsetinv.offsetAmount,0) <= contract_invoice.amount then
+                IFNULL(payment.paymentAmount+offsetinv.offsetAmount,0) else contract_invoice.amount end  paymentAmount,
                 CASE
-            WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount >= contract_invoice.amount THEN
+            WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+offsetinv.offsetAmount >= contract_invoice.amount THEN
                 '已结算'
             ELSE
-            CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
+            CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+offsetinv.offsetAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
                 '部分结算'
             ELSE CASE
             WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN
@@ -570,6 +570,17 @@ LEFT JOIN (
             GROUP BY
                 contract_payment_detail.contract_invoice_id
         ) payment ON payment.contract_invoice_id = contract_invoice.id
+        LEFT JOIN (
+            SELECT
+                contract_invoice_offset.invoice_id,
+                SUM(contract_invoice_offset.amount) offsetAmount
+            FROM
+                contract_invoice_offset
+            LEFT JOIN contract_invoice ON contract_invoice.id = contract_invoice_offset.invoice_id
+						LEFT JOIN contract_invoice offinv ON offinv.id = contract_invoice_offset.link_invoice_id
+            GROUP BY
+                contract_invoice_offset.invoice_id
+        ) offsetinv ON offsetinv.invoice_id = contract_invoice.id
         WHERE contract_invoice.invoice_status_id NOT IN (67)
         ) other1 ON other1.id = contract_invoice_detail.invoice_id
         ) other2

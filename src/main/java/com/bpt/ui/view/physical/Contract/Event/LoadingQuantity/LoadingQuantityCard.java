@@ -204,15 +204,39 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					mapping.setContractResource(resource);
 					bLResourceMappings.add(mapping);
 
-				} else { // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+				}else if(view.getCards().size()>1){ //取同合同下其他资源提单
+					
+					LoadingQuantityCard card = view.getCards().get(0);
+					
+					if(card.getbLResourceMappings().size()>0) {
+						BLResourceMapping bm = card.getbLResourceMappings().get(0);
+	
+						BLResourceMapping mapping = new BLResourceMapping();
+						Ladingbill ladingbill = new Ladingbill();
+						ladingbill.setIssueDate(bm.getBl().getIssueDate());
+						ladingbill.setIssuedPlace(StringUtils.ObjectToString(bm.getBl().getIssuedPlace()));
+						ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+						mapping.setBl(ladingbill);
+						mapping.setContractResource(resource);
+						bLResourceMappings.add(mapping);
+					}else {
+						BLResourceMapping mapping = new BLResourceMapping();
+						Ladingbill ladingbill = new Ladingbill();
+						ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+						mapping.setBl(ladingbill);
+						mapping.setContractResource(resource);
+						bLResourceMappings.add(mapping);
+					}
+				}else { // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+				
 					BLResourceMapping mapping = new BLResourceMapping();
 					Ladingbill ladingbill = new Ladingbill();
-					ladingbill.setIssueDate(new Date());
 					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 					mapping.setBl(ladingbill);
 					mapping.setContractResource(resource);
 					bLResourceMappings.add(mapping);
 				}
+				
 				mappingContainer.removeAllItems();
 				mappingContainer.addAll(bLResourceMappings);
 			}
@@ -1195,4 +1219,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+
+	public List<BLResourceMapping> getbLResourceMappings() {
+		return bLResourceMappings;
+	}
+
+	public void setbLResourceMappings(List<BLResourceMapping> bLResourceMappings) {
+		this.bLResourceMappings = bLResourceMappings;
+	}
+	
+	
 }
