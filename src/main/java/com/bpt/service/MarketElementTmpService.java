@@ -200,7 +200,7 @@ public class MarketElementTmpService {
 					MarketElementTmp MB65DMTU = new MarketElementTmp();
 
 					MB65DMTU.setDate(marketElementTmp.getDate());
-					MB65DMTU.setElement(priceDMTAC);
+					MB65DMTU.setElement(priceMB65DMTU);
 					MB65DMTU.setValue(
 							priceValue.divide(new BigDecimal(65), priceMB65DMTU.getPrecision(), BigDecimal.ROUND_HALF_UP));
 
