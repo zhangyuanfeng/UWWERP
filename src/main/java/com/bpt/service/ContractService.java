@@ -634,8 +634,8 @@ public class ContractService {
 		// 获取所有Delivered状态的合同
 		List<Contract> contracts = contractRepository
 				.findByStatusId(ContractStatusEnum.getInstance().Contract_Delivered.getStatus());
-//		contracts.addAll(contractRepository
-//				.findByStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus()));
+		contracts.addAll(contractRepository
+				.findByStatusId(ContractStatusEnum.getInstance().Contract_Signed.getStatus()));
 //		contracts.addAll(contractRepository
 //				.findByStatusId(ContractStatusEnum.getInstance().Contract_Confirmed.getStatus()));
 		for (Contract contract : contracts) {
