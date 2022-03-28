@@ -539,13 +539,13 @@ LEFT JOIN (
                 contract_invoice.invoice_type_id,
                 contract_invoice.counterparty_id,
 								contract_invoice.payment_role,
-                CASE when IFNULL(payment.paymentAmount+offsetinv.offsetAmount,0) <= contract_invoice.amount then
-                IFNULL(payment.paymentAmount+offsetinv.offsetAmount,0) else contract_invoice.amount end  paymentAmount,
+                CASE when IFNULL(payment.paymentAmount+IFNULL(offsetinv.offsetAmount,0),0) <= contract_invoice.amount then
+                IFNULL(payment.paymentAmount+IFNULL(offsetinv.offsetAmount,0),0) else contract_invoice.amount end  paymentAmount,
                 CASE
-            WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+offsetinv.offsetAmount >= contract_invoice.amount THEN
+            WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+IFNULL(offsetinv.offsetAmount,0) >= contract_invoice.amount THEN
                 '已结算'
             ELSE
-            CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+offsetinv.offsetAmount < contract_invoice.amount and payment.paymentAmount > 0 THEN
+            CASE WHEN payment.paymentAmount IS NOT NULL and payment.paymentAmount+IFNULL(offsetinv.offsetAmount,0) < contract_invoice.amount and payment.paymentAmount > 0 THEN
                 '部分结算'
             ELSE CASE
             WHEN contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) THEN

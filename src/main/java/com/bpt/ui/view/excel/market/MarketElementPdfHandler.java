@@ -254,8 +254,8 @@ public class MarketElementPdfHandler {
 
 	private Date getPlattsTsiDate(String text) {
 
-		int index = text.indexOf("SBB STEEL MARKETS DAILY ");
-		text = text.substring(index+23,text.length());
+		int index = text.indexOf("TSI DAILY IRON ORE INDICES");
+		text = text.substring(index+27,text.length());
 		index = text.indexOf("\n");
 		text = text.substring(0,index);
 		text = text.replace(" ", "");

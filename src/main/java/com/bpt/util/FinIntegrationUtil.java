@@ -319,6 +319,8 @@ public class FinIntegrationUtil {
 				appendixB = "Bal Freight Inv";
 			}else if (costType.getId() == ItemEnum.getInstance().OTHER_COST_TYPE_FREIGHT_INITIAL_REVISED.getId()){
 				appendixB = "Rev Ini Freight Inv";
+			}else if(d.getInvType().equalsIgnoreCase("")) {
+				appendixB = "Freight Final Inv";
 			}
 			return  resourceRef+"-"+vessel+": "+appendixA+(appendixA.isEmpty()?"":" ")+appendixB;
 		}

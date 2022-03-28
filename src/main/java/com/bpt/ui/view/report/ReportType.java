@@ -3,6 +3,7 @@ package com.bpt.ui.view.report;
 import com.bpt.ui.view.physical.Contract.needingLC.NeedingLCContractView;
 import com.bpt.ui.view.report.BalancePayment.ResourcePaymentReportView;
 import com.bpt.ui.view.report.CombineCost.CombineCostView;
+import com.bpt.ui.view.report.CostExport.AllCostView;
 import com.bpt.ui.view.report.CostExport.CostExportView;
 import com.bpt.ui.view.report.CostExport.FinalCostView;
 import com.bpt.ui.view.report.CostExport.RGLUnsettleView;
@@ -98,7 +99,8 @@ public enum ReportType {
 	WORKLOAD_VIEW("Work Load Report",WorkLoadReportView.WORKLOAD_REPORT_VIEW,""),
 	All_RESOURCE_RMB_VIEW("All Resource include RMB", AllResourceRMBView.AllRESOURCE_VIEW, "All Resource include RMB Report"),
 	ATLAS_RESOURCE_VIEW("Atlas Resource Price Forcast", AtlasResourceView.ATLASRESOURCE_VIEW, "Atlas Resource Price Forcast"),
-	RGL_UNSETTLE_VIEW("RGL UnSettle Report", RGLUnsettleView.RGLUnsettleVIEW, "RGL UnSettle Report");
+	RGL_UNSETTLE_VIEW("RGL UnSettle Report", RGLUnsettleView.RGLUnsettleVIEW, "RGL UnSettle Report"),
+	ALLCOST_VIEW("All Cost Report", AllCostView.All_Cost_VIEW, "All Cost Report");
 	/**
 	 * 模块
 	 */
