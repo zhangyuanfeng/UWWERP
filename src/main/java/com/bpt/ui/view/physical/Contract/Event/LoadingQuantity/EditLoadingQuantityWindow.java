@@ -448,7 +448,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		mappingContainer = new BeanItemContainer<BLResourceMapping>(BLResourceMapping.class);
 		table.setContainerDataSource(mappingContainer);
 
-		DecimalFormat df = new DecimalFormat("######################.###");
+		DecimalFormat df = new DecimalFormat("######################.#####");
 
 		// 在表格中的序列号，从1开始
 		table.addGeneratedColumn("lotNo", new ColumnGenerator() {
@@ -561,8 +561,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
-				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a BigDecimal and has 1-4 decimal places."));
+				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$",
+						"The weight is a BigDecimal and has 1-5 decimal places."));
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(df.format(ladingbill.getWeight()));
@@ -1083,7 +1083,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				if (moistureComponent != null && moistureComponent.getValue()!=null) 
 					moisture = moistureComponent.getValue();
 	
-				BigDecimal dmt = wmt.multiply(new BigDecimal("100").subtract(moisture)).divide(new BigDecimal(100), 3,
+				BigDecimal dmt = wmt.multiply(new BigDecimal("100").subtract(moisture)).divide(new BigDecimal(100), 5,
 						BigDecimal.ROUND_HALF_UP);
 	
 				// 处理干吨指标
@@ -1246,18 +1246,18 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			return false;
 		}
 		
-		if(resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
-			//销售合同
-			BigDecimal oldAmount = billLadingService.getLoadTotalQty(resource);
-			
-			if(oldAmount.compareTo(new BigDecimal("0"))>0 && oldAmount.compareTo(quantityTotal)!=0){
-				//Total BL Qty Change,check all invoice have payment
-				if(!contractService.invoiceWithSettleByResource(resource)) {
-					NotificationUtil.error("The total Qty cannot be changed until all unpayment invoice be canceled!");
-					return false;
-				}
-			}
-		}
+//		if(resource.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+//			//销售合同
+//			BigDecimal oldAmount = billLadingService.getLoadTotalQty(resource);
+//			
+//			if(oldAmount.compareTo(new BigDecimal("0"))>0 && oldAmount.compareTo(quantityTotal)!=0){
+//				//Total BL Qty Change,check all invoice have payment
+//				if(!contractService.invoiceWithSettleByResource(resource)) {
+//					NotificationUtil.error("The total Qty cannot be changed until all unpayment invoice be canceled!");
+//					return false;
+//				}
+//			}
+//		}
 
 		return true;
 	}

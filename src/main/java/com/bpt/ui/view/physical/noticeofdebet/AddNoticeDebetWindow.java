@@ -181,6 +181,12 @@ public class AddNoticeDebetWindow extends Window {
 			if (noticeDebetDetailList == null) {
 				return;
 			}
+			
+			NoticeDebetDetail fristInvoiceDetail = noticeDebetDetailList.get(0);
+			ContractInvoice invoice = fristInvoiceDetail.getContractInvoice();
+			String companyCode = invoice.getInvoiceRef().substring(2,4);
+			
+			noticeDebet.setDebetNoticeRef(companyCode+noticeDebetService.getNoticeDebetRef());
 
 			noticeDebet.setAmount(new BigDecimal(amountValue.getValue()));
 			noticeDebet = noticeDebetService.save(noticeDebet);

@@ -565,6 +565,7 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				regardAsBox.validate();
 				counterpartyRefTxt.validate();
 				additionalRemarksTxt.validate();
+				roleBox.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				intBuBox.setValidationVisible(true);
@@ -577,11 +578,16 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 				regardAsBox.setValidationVisible(true);
 				counterpartyRefTxt.setValidationVisible(true);
 				additionalRemarksTxt.setValidationVisible(true);
-
+				roleBox.setValidationVisible(true);
 				submitBtn.setEnabled(true);
 				return;
 			}
 
+			if (roleBox.getValue() == null) {
+				NotificationUtil.error("Contract Role can not be null");
+				return;
+			}
+			
 			longTermContract = new LongTermContract();
 
 			longTermContract.setLtContractRef(longTermContractService.findLongTermContractSequeue());
@@ -620,8 +626,9 @@ public class LongTermContractAddView extends CustomComponent implements BaseView
 			if (regardAsBox.getValue() != null)
 				longTermContract.setRegardAs((Company) regardAsBox.getValue());
 			
-			if(longTermContract.getRole()!=null)
-				roleBox.setValue(longTermContract.getRole());
+			if(roleBox.getValue()!=null) {
+				longTermContract.setRole((Item) roleBox.getValue());
+			}
 
 			longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
 

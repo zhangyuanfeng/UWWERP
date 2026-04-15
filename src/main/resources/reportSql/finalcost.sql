@@ -48,7 +48,7 @@ LEFT JOIN (
         contract.role_id,
         contract.status_id,
         contract.profit_center_id,
-        rc.company_name AS 'Regard_As',
+        rc.company_name_cn AS 'Regard_As',
         c.company_name AS 'coutnerparty',
         company_team.team_name,
         item.name AS 'Contract_Type',
@@ -57,11 +57,11 @@ LEFT JOIN (
         contract.counterparty_id
     FROM
         contract
-    LEFT JOIN company rc ON rc.id = contract.regard_counterparty_id
+    LEFT JOIN company rc ON rc.id = IFNULL(contract.regard_counterparty_id,contract.counterparty_id)
     LEFT JOIN company c ON c.id = contract.invoice_counterparty_id
     LEFT JOIN item  ON contract_type_id = item.id
     LEFT JOIN company_team ON company_team.id = contract.profit_center_id
-WHERE contract.profit_center_id != 41 AND contract.status_id IN (3,4,5,6,7,14,15,17,18,25) 
+WHERE contract.status_id IN (3,4,5,6,7,14,15,17,18,25) 
 ) contractall ON contractresource.contract_id = contractall.id
 LEFT JOIN (
     SELECT
@@ -664,6 +664,6 @@ left join (
 )laytime_AF ON laytime_AF.contractresource_id = contractresource.id
 -- ERP-518
 WHERE
-(contractall.status_id IN (3,4,5,6,14,15,17,18,25) OR (contractresource.resource_ref LIKE 'P21%' AND contractall.status_id = 7 ) ) AND contractall.profit_center_id != 41 
+contractall.status_id IN (3,4,5,6,14,15,17,18,25)
 ORDER BY
     contractall.contract_id DESC

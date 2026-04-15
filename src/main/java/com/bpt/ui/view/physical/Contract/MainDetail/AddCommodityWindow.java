@@ -57,7 +57,6 @@ import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -102,9 +101,6 @@ public class AddCommodityWindow extends Window {
 	private ErpComboBox dischargingPortValue;
 	private ErpComboBox basisPortValue;
 	private ComboBox incotermsValue;
-	private ComboBox settlementValue;
-	private ComboBox priceUintValue;
-	private ComboBox feSettlementValue;
 	private ComboBox chemicalSettlementValue;
 	private DateField laycanStartDateValue;
 	private DateField laycanEndDateValue;
@@ -117,15 +113,11 @@ public class AddCommodityWindow extends Window {
 	private ComboBox currencyValue;
 	private Label CounterpartyBal;
 	private CheckBox isFloorPriceValue;
-	private TextField turntimeValue;
 	private TextField demurrageRateValue;
 	private TextArea latestLcDateDescValue;
 	private TextArea latestCiqDateDescValue;
-	private BigDecimalField disportRateValue;
+	private TextField disportRateValue;
 	
-	private Label niTypeLabel;
-	private ComboBox niTypeValue;
-
 	private Button EdidCounterparty;
 	private Button CloneCounterparty;
 	private Button cancelCounterparty;
@@ -264,17 +256,6 @@ public class AddCommodityWindow extends Window {
 		CommodityValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CommodityValue.setItemCaptionPropertyId("name");
 		CommodityValue.setNullSelectionAllowed(false);
-		
-		CommodityValue.addValueChangeListener(e->{
-			Item commoditygroup = (Item) CommodityValue.getValue();
-			if(commoditygroup!=null&&commoditygroup.getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()) {
-				niTypeLabel.setVisible(true);
-				niTypeValue.setVisible(true);
-			}else {
-				niTypeLabel.setVisible(false);
-				niTypeValue.setVisible(false);
-			}
-		});
 
 		// å•†å“
 		Label Brand = new Label(StringConstants.Brand);
@@ -341,8 +322,6 @@ public class AddCommodityWindow extends Window {
 					latestShipmentDateValue.setValue(counterResource.getLatestShipmentDate());
 					latestArrivalPeriodDateValue.setValue(counterResource.getLatestArrivalPeriodDate());
 					
-					settlementValue.setValue(counterResource.getSettlement());
-					feSettlementValue.setValue(counterResource.getFeSettlement());
 					chemicalSettlementValue.setValue(counterResource.getChemicalSettlement());
 					
 					//销售PSU的镍矿同步所有数据
@@ -350,22 +329,16 @@ public class AddCommodityWindow extends Window {
 						((Item)CommodityValue.getValue()).getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()){
 						incotermsValue.setValue(counterResource.getIncoterms());
 						basisPortValue.setValue(counterResource.getBasisPort());
-						priceUintValue.setValue(counterResource.getPriceUint());
 						dischargingPortValue.setValue(counterResource.getDischargingPort());
 						isFloorPriceValue.setValue(counterResource.getIsFloorPrice());
 						if (counterResource.getFloorPriceDetails() != null && !counterResource.getFloorPriceDetails().equals(""))
 							floorPriceDetailsValue.setValue(counterResource.getFloorPriceDetails());
 
-						if (counterResource.getTurntime() != null)
-							turntimeValue.setValue(counterResource.getTurntime());
-
 						if (counterResource.getDemurrageRate() != null)
 							demurrageRateValue.setValue(counterResource.getDemurrageRate().toString());
 						
 						if (counterResource.getDisportRate() != null)
-							disportRateValue.setBigDecimalValue(counterResource.getDisportRate());
-				
-						niTypeValue.setValue(counterResource.getNiType());
+							disportRateValue.setValue(counterResource.getDisportRate());				
 
 						// 2017-02-12 BE-63
 						if (counterResource.getProvisionalQPRemarks() != null && !counterResource.getProvisionalQPRemarks().equals(""))
@@ -790,83 +763,6 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 
-		// Settlement
-		Label settlementLabel = new Label(StringConstants.Weight_Settlement);
-		settlementValue = new ComboBox();
-		settlementValue.setRequired(true);
-		settlementValue.setRequiredError("Weight Settlement can not be null.");
-		ItemGroup settlementValueGroup = new ItemGroup();
-		settlementValueGroup.setId(ItemConstants.GROUP_WEIGHTP_SETTLEMENT);
-		List<Item> settlementValueList = itemService.findByItemGroup(settlementValueGroup);
-		BeanItemContainer<Item> settlementContainer = new BeanItemContainer<Item>(Item.class);
-		settlementContainer.addAll(settlementValueList);
-		settlementValue.setContainerDataSource(settlementContainer);
-		settlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		settlementValue.setItemCaptionPropertyId("name");
-		settlementValue.setNullSelectionAllowed(false);
-
-		settlementValue.addValueChangeListener(e -> {
-			try {
-				settlementValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				settlementValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
-		// Unit Settlement
-		Label priceUintLabel = new Label(StringConstants.Unit_Settlement);
-		priceUintValue = new ComboBox();
-		priceUintValue.setRequired(true);
-		priceUintValue.setRequiredError("Unit Settlement can not be null.");
-		ItemGroup priceUintValueGroup = new ItemGroup();
-		priceUintValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
-		List<Item> priceUintValueList = itemService.findByItemGroup(priceUintValueGroup);
-		BeanItemContainer<Item> priceUintValueContainer = new BeanItemContainer<Item>(Item.class);
-		priceUintValueContainer.addAll(priceUintValueList);
-		priceUintValue.setContainerDataSource(priceUintValueContainer);
-		priceUintValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		priceUintValue.setItemCaptionPropertyId("name");
-		priceUintValue.setNullSelectionAllowed(false);
-		Item dmtUnit = itemService.findById(ItemConstants.ITEM_DMT);
-		priceUintValue.setValue(dmtUnit);
-		priceUintValue.addValueChangeListener(e -> {
-			try {
-				priceUintValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				priceUintValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement);
-		feSettlementValue = new ComboBox();
-		feSettlementValue.setRequired(true);
-		feSettlementValue.setRequiredError("Fe Settlement can not be null.");
-		ItemGroup feSettlementValueGroup = new ItemGroup();
-		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
-		List<Item> feSettlementValueList = itemService.findByItemGroup(feSettlementValueGroup);
-		BeanItemContainer<Item> feSettlementValueContainer = new BeanItemContainer<Item>(Item.class);
-		feSettlementValueContainer.addAll(feSettlementValueList);
-		feSettlementValue.setContainerDataSource(feSettlementValueContainer);
-		feSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		feSettlementValue.setItemCaptionPropertyId("name");
-		feSettlementValue.setNullSelectionAllowed(false);
-		feSettlementValue.addValueChangeListener(e -> {
-			try {
-				feSettlementValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				feSettlementValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
 		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement);
 		chemicalSettlementValue = new ComboBox();
 		chemicalSettlementValue.setRequired(true);
@@ -944,24 +840,6 @@ public class AddCommodityWindow extends Window {
 		memoValue = new TextArea();
 		memoValue.setWidth("100%");
 		memoValue.setHeight("60px");
-
-		Label turntimeLabel = new Label(StringConstants.Turntime);
-		turntimeLabel.addStyleName("erp-form-label");
-		turntimeValue = new TextField();
-		turntimeValue.setRequired(true);
-		turntimeValue.setRequiredError("Turntime can not be null.");
-		turntimeValue.addStyleName("erp-form-control");
-		turntimeValue.addValidator(new StringLengthValidator("The turntime must be 1-250 characters.", 1, 250, false));
-		turntimeValue.addValueChangeListener(e -> {
-			try {
-				turntimeValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				turntimeValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
@@ -1081,7 +959,7 @@ public class AddCommodityWindow extends Window {
 		// Disport Rate
 		Label disportRateLabel = new Label(StringConstants.Disport_Rate);
 		disportRateLabel.addStyleName("erp-form-label");
-		disportRateValue = new BigDecimalField();
+		disportRateValue = new TextField();
 		disportRateValue.setRequired(true);
 		disportRateValue.setRequiredError("Discharge Rate can not be null.");
 		disportRateValue.addStyleName("erp-form-control");
@@ -1096,20 +974,6 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 		
-		niTypeLabel = new Label(StringConstants.Ni_Type);
-		niTypeLabel.addStyleName("erp-form-label");
-		niTypeValue = new ComboBox();
-		niTypeValue.setRequired(true);
-		ItemGroup niTypeValueGroup = new ItemGroup();
-		niTypeValueGroup.setId(ItemConstants.Group_NiType);
-		List<Item> niTypeValueList = itemService.findByItemGroup(niTypeValueGroup);
-		BeanItemContainer<Item> niTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-		niTypeValueContainer.addAll(niTypeValueList);
-		niTypeValue.setContainerDataSource(niTypeValueContainer);
-		niTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		niTypeValue.setItemCaptionPropertyId("name");;
-
-
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.addComponent(CommodityValue, 1, 0);
 		gridLayout.addComponent(Brand, 2, 0);
@@ -1156,29 +1020,18 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 10);
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 10);
 
-		gridLayout.addComponent(priceUintLabel, 2, 11);
-		gridLayout.addComponent(priceUintValue, 3, 11);
-		gridLayout.addComponent(feSettlementLabel, 0, 11);
-		gridLayout.addComponent(feSettlementValue, 1, 11);
 
-		gridLayout.addComponent(chemicalSettlementLabel, 0, 12);
-		gridLayout.addComponent(chemicalSettlementValue, 1, 12);
-		gridLayout.addComponent(turntimeLabel, 2, 12);
-		gridLayout.addComponent(turntimeValue, 3, 12);
+		gridLayout.addComponent(chemicalSettlementLabel, 0, 11);
+		gridLayout.addComponent(chemicalSettlementValue, 1, 11);
 		
-		gridLayout.addComponent(settlementLabel, 0, 13);
-		gridLayout.addComponent(settlementValue, 1, 13);
-		gridLayout.addComponent(demurrageRateLabel, 2, 13);
-		gridLayout.addComponent(demurrageRateValue, 3, 13);
+		gridLayout.addComponent(demurrageRateLabel, 2, 12);
+		gridLayout.addComponent(demurrageRateValue, 3, 12);
 		
-		gridLayout.addComponent(disportRateLabel, 0, 14);
-		gridLayout.addComponent(disportRateValue, 1, 14);
+		gridLayout.addComponent(disportRateLabel, 0, 12);
+		gridLayout.addComponent(disportRateValue, 1, 12);
 		
-		gridLayout.addComponent(niTypeLabel, 2, 14);
-		gridLayout.addComponent(niTypeValue, 3, 14);
-		
-		gridLayout.addComponent(memoLabel, 0, 16);
-		gridLayout.addComponent(memoValue, 1, 16, 3, 16);
+		gridLayout.addComponent(memoLabel, 0, 13);
+		gridLayout.addComponent(memoValue, 1, 13, 3, 13);
 		
 		// 首款价
 		provisionalPriceTable = new Table();
@@ -1978,15 +1831,6 @@ public class AddCommodityWindow extends Window {
 			NotificationUtil.error("Discharging Port cannot be null");
 			return;
 		}
-		if (settlementValue.getValue() == null) {
-			NotificationUtil.error("Settlement cannot be null");
-			return;
-		}
-
-		if (priceUintValue.getValue() == null) {
-			NotificationUtil.error("Uint Settlement cannot be null");
-			return;
-		}
 
 		if (demurrageRateValue.getValue().equals("")) {
 			NotificationUtil.error("Demurrage Rate cannot be null");
@@ -1998,12 +1842,6 @@ public class AddCommodityWindow extends Window {
 			return;
 		}
 		
-		if(((Item)CommodityValue.getValue()).getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId()&&
-				niTypeValue.getValue()==null) {
-			NotificationUtil.error("Ni Type cannot be null");
-			return;
-		}
-
 		Integer commodityId = resourceItem.getCommodityId();
 
 		resourceItem.setCommodityId(((Commodity) BrandValue.getValue()).getId());
@@ -2049,10 +1887,10 @@ public class AddCommodityWindow extends Window {
 		else
 			resourceItem.setLoadPort((Port) loadPortValue.getValue());
 
-		if (priceUintValue.getValue() == null)
+		if (unitValue.getValue() == null)
 			resourceItem.setPriceUint(null);
 		else
-			resourceItem.setPriceUint((Item) priceUintValue.getValue());
+			resourceItem.setPriceUint((Item) unitValue.getValue());
 
 		if (dischargingPortValue.getValue() == null)
 			resourceItem.setDischargingPort(null);
@@ -2068,16 +1906,6 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setMemo(null);
 		else
 			resourceItem.setMemo(memoValue.getValue());
-
-		if (settlementValue.getValue() == null)
-			resourceItem.setSettlement(null);
-		else
-			resourceItem.setSettlement((Item) settlementValue.getValue());
-
-		if (feSettlementValue.getValue() == null)
-			resourceItem.setFeSettlement(null);
-		else
-			resourceItem.setFeSettlement((Item) feSettlementValue.getValue());
 
 		if (chemicalSettlementValue.getValue() == null)
 			resourceItem.setChemicalSettlement(null);
@@ -2101,8 +1929,6 @@ public class AddCommodityWindow extends Window {
 		else
 			resourceItem.setFinalQPRemarks(FinalQPRemarksValue.getValue());
 
-		resourceItem.setTurntime(turntimeValue.getValue());
-
 		resourceItem.setLatestLcDateDesc(latestLcDateDescValue.getValue());
 		resourceItem.setLatestCiqDateDesc(latestCiqDateDescValue.getValue());
 
@@ -2110,14 +1936,12 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
 		
 		if (!StringUtils.isTrimEmpty(disportRateValue.getValue()))
-			resourceItem.setDisportRate(disportRateValue.getBigDecimalValue());
+			resourceItem.setDisportRate(disportRateValue.getValue());
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			resourceItem.setShipName(resourceItem.getCounterpartyResource().getShipName());
 		}
-		
-		resourceItem.setNiType((Item) niTypeValue.getValue());
-		
+			
 		resourceItem = contractresourceService.save(resourceItem);
 		
 		clearBeforeUpdate(oldCounterpartyResource);
@@ -2396,41 +2220,29 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
 		incotermsValue.setValue(resourceItem.getIncoterms());
-		// basisPortValue需要在incotermsValue之后设置
 		basisPortValue.setValue(resourceItem.getBasisPort());
 		loadPortValue.setValue(resourceItem.getLoadPort());
-		priceUintValue.setValue(resourceItem.getPriceUint());
-		// loadStartDateValue.setValue(resourceItem.getLoadDateStart());
-		// loadEndDateValue.setValue(resourceItem.getLoadDateEnd());
 		dischargingPortValue.setValue(resourceItem.getDischargingPort());
-		// dischargeEndDateValue.setValue(resourceItem.getUnloadDateEnd());
 		laycanStartDateValue.setValue(resourceItem.getLaycanStartDate());
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
-		settlementValue.setValue(resourceItem.getSettlement());
-		feSettlementValue.setValue(resourceItem.getFeSettlement());
 		chemicalSettlementValue.setValue(resourceItem.getChemicalSettlement());
 		isFloorPriceValue.setValue(resourceItem.getIsFloorPrice());
 		if (resourceItem.getFloorPriceDetails() != null && !resourceItem.getFloorPriceDetails().equals(""))
 			floorPriceDetailsValue.setValue(resourceItem.getFloorPriceDetails());
 
-		if (resourceItem.getTurntime() != null)
-			turntimeValue.setValue(resourceItem.getTurntime());
-
 		if (resourceItem.getDemurrageRate() != null)
 			demurrageRateValue.setValue(resourceItem.getDemurrageRate().toString());
 		
 		if (resourceItem.getDisportRate() != null)
-			disportRateValue.setBigDecimalValue(resourceItem.getDisportRate());
+			disportRateValue.setValue(resourceItem.getDisportRate());
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 		}
 		counterpartyResource = resourceItem.getCounterpartyResource();
 		
-		niTypeValue.setValue(resourceItem.getNiType());
-
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
 				Commodity commodity = (Commodity) BrandValue.getValue();

@@ -178,10 +178,10 @@ public class BLSummary extends CustomComponent {
 		}
 		
 		if(wmtSum.compareTo(new BigDecimal("0"))>0)
-			ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 4, BigDecimal.ROUND_HALF_UP)
+			ciqWmtPercentage = ciqWmtSum.subtract(wmtSum).divide(wmtSum, 5, BigDecimal.ROUND_HALF_UP)
 				.multiply(new BigDecimal("100"));
 		if(dmtSum.compareTo(new BigDecimal("0"))>0)
-			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 4, BigDecimal.ROUND_HALF_UP)
+			ciqDmtPercentage = ciqDmtSum.subtract(dmtSum).divide(dmtSum, 5, BigDecimal.ROUND_HALF_UP)
 				.multiply(new BigDecimal("100"));
 		
 		wmtValueLabel.setValue(FormatUtil.formatBigDecimalForNumber(wmtSum));

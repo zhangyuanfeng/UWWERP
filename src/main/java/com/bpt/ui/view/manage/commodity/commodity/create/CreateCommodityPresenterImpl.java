@@ -65,7 +65,6 @@ public class CreateCommodityPresenterImpl implements CreateCommodityPresenter {
 		view.initCountryComboBox(countryService.findAll());
 		view.initManufactoryComboBox(companyService.findActiveAll());
 		view.initPortComboxBox(portService.findAll());
-		view.initDescComboBox(commodityService.findAllCommodityGroup());
 	}
 	
 	@Override

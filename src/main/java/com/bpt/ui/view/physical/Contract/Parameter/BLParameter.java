@@ -201,7 +201,7 @@ public class BLParameter extends CustomComponent {
 								ResourceComponent oldDMT = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
 										importCIQ.getContractresource(),importCIQ.getBl(),importCIQ.getDisportDeclaration(), dmt, importCIQ.getEvent());
 								if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+									BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 									oldDMT.setValue(dmtValue);
 									resourceComponentService.save(oldDMT);
 								}
@@ -241,7 +241,7 @@ public class BLParameter extends CustomComponent {
 									importLD.getContractresource(),importLD.getBl(),importLD.getDisportDeclaration(), dmt, importLD.getEvent());
 							
 							if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+								BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 								oldDMT.setValue(dmtValue);
 								resourceComponentService.save(oldDMT);
 							}
@@ -280,7 +280,7 @@ public class BLParameter extends CustomComponent {
 											exportLD.getContractresource(),exportLD.getBl(),exportLD.getDisportDeclaration(), dmt, exportLD.getEvent());
 									
 									if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 										oldDMT.setValue(dmtValue);
 										resourceComponentService.save(oldDMT);
 									}
@@ -319,7 +319,7 @@ public class BLParameter extends CustomComponent {
 											exportCIQ.getContractresource(),exportCIQ.getBl(),exportCIQ.getDisportDeclaration(), dmt, exportCIQ.getEvent());
 									
 									if(oldWMT!=null&&oldDMT!=null&&oldWMT.getValue()!=null) {
-										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+										BigDecimal dmtValue = oldWMT.getValue().multiply(new BigDecimal(100).subtract(resourceComponent.getValue())).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 										oldDMT.setValue(dmtValue);
 										resourceComponentService.save(oldDMT);
 									}
@@ -1431,7 +1431,7 @@ public class BLParameter extends CustomComponent {
 				moistureValue = new BigDecimal(moistureTextField.getValue().replaceAll(",", ""));
 
 			dmtValue = new BigDecimal(100).subtract(moistureValue);
-			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 			
 			if(dmtValue!=null)
 				dmtTextField.setValue(dmtValue.toString());

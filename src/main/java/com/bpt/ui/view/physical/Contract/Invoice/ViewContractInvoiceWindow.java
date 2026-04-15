@@ -845,6 +845,8 @@ public class ViewContractInvoiceWindow extends Window {
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getId()) {		
 				approveFile = context.getBean(InvoicePApprove.class);
 				fileName = "Invoice_P_Approve.xlsx";
+				if(contract.getProfitCenter().getId().intValue()==40)
+					fileName = "Invoice_P_Approve_FC.xlsx";
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + fileName);
 				PApproveDownloader.extend(invoiceDownload);
@@ -857,6 +859,8 @@ public class ViewContractInvoiceWindow extends Window {
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_FINAL.getId()) {
 				approveFile = context.getBean(InvoiceFApprove.class);
 				fileName = "Invoice_F_Approve.xlsx";
+				if(contract.getProfitCenter().getId().intValue()==40)
+					fileName = "Invoice_P_Approve_FC.xlsx";
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + fileName);
 				PApproveDownloader.extend(invoiceDownload);
@@ -875,6 +879,8 @@ public class ViewContractInvoiceWindow extends Window {
 			} else if (invoiceType == ItemEnum.getInstance().INV_TYPE_COMMERCIAL_INVOICE.getId()) {
 				approveFile = context.getBean(InvoiceCIpprove.class);
 				fileName = "Invoice_CI_Approve.xlsx";
+				if(contract.getProfitCenter().getId().intValue()==40)
+					fileName = "Invoice_P_Approve_FC.xlsx";
 				DownloaderUtil PApproveDownloader = new DownloaderUtil(excelTemplate,
 						invoiceRef + fileName);
 				PApproveDownloader.extend(invoiceDownload);

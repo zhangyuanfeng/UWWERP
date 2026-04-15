@@ -97,9 +97,8 @@ public class BuyInsuranceWindow extends Window {
 	private BeanItemContainer<Contractresource> resourceContainer;
 	private DateField issueDateValue;
 	private ErpComboBox counterpartyValue;
-	private OptionGroup resourceInvoiceValue;
-	private BeanItemContainer<ContractInvoice> resourceInvoiceContainer;
 	private TextField ratioValue;
+	private TextField insuredValue;
 	private TextField feeValue;
 	private DateField paymentDateValue;
 	private ComboBox statusValue;
@@ -224,21 +223,16 @@ public class BuyInsuranceWindow extends Window {
 		counterpartyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		counterpartyValue.setContainerDataSource(counterpartyContainer);
 		counterpartyValue.setNullSelectionAllowed(false);
-
-		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
-		resourceInvoiceValue = new OptionGroup();
-		resourceInvoiceContainer = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
-		resourceInvoiceValue.setContainerDataSource(resourceInvoiceContainer);
-		resourceInvoiceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		resourceInvoiceValue.setItemCaptionPropertyId("invoiceRef");
-		resourceInvoiceValue.setNullSelectionAllowed(false);
-		resourceInvoiceValue.setMultiSelect(true);
-
+		
+		Label insured = new Label("SUM INSURED 110%");
+		insuredValue = new TextField();
+		insuredValue.setRequired(true);
+		
+		
 		Label ratio = new Label(StringConstants.Ratio);
 
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
-		ratioValue.setValue("0.0175");
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
@@ -247,7 +241,7 @@ public class BuyInsuranceWindow extends Window {
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
-
+		
 		Label fee = new Label(StringConstants.Fee);
 		feeValue = new TextField();
 
@@ -274,8 +268,8 @@ public class BuyInsuranceWindow extends Window {
 		gridLayout.addComponent(issueDateValue, 1, 2);
 		gridLayout.addComponent(counterparty,0,3);
 		gridLayout.addComponent(counterpartyValue, 1,3);
-		gridLayout.addComponent(resourceInvoice, 0, 4);
-		gridLayout.addComponent(resourceInvoiceValue, 1, 4);
+		gridLayout.addComponent(insured, 0,4);
+		gridLayout.addComponent(insuredValue,1,4);
 		gridLayout.addComponent(ratio, 0, 5);
 		gridLayout.addComponent(ratioLayout, 1, 5);
 		gridLayout.addComponent(fee, 0, 6);
@@ -398,13 +392,7 @@ public class BuyInsuranceWindow extends Window {
 			}
 		});
 
-		resourceInvoiceValue.addValueChangeListener(e -> {
-			if (StringUtils.isTrimEmpty(ratioValue.getValue()))
-				return ;
-			
-			feeValue.setValue(calculateFee());
-		});
-
+		
 		ratioValue.addValueChangeListener(e -> {
 			try {
 				String str = ratioValue.getValue();
@@ -428,26 +416,7 @@ public class BuyInsuranceWindow extends Window {
 				submit.setEnabled(false);
 			}
 			
-			if (resourceInvoiceValue.getValue() == null) {
-				submit.setEnabled(false);
-				
-				return;
-			}
-				
 			feeValue.setValue(calculateFee());
-		});
-
-		resourceValue.addValueChangeListener(e -> {
-			List<ContractInvoice> contractInvoiceList = contractInvoiceService.findUnCancelByContract(contract);
-
-			resourceInvoiceContainer.removeAllItems();
-			resourceInvoiceContainer.addAll(contractInvoiceList);
-
-			if (ObjectUtils.isEmpty(contractInvoiceList)) {
-				submit.setEnabled(false);
-			} else {
-				submit.setEnabled(true);
-			}
 		});
 
 		submit.addClickListener(e -> {
@@ -519,8 +488,8 @@ public class BuyInsuranceWindow extends Window {
 			}
 			// 新增确认状态的Cost
 			ContractCost contractCost = new ContractCost();
-			contractCost.setContract(insurance.getResource().getCounterpartyResource().getContract());
-			contractCost.setContractresource(insurance.getResource().getCounterpartyResource());
+			contractCost.setContract(insurance.getResource().getContract());
+			contractCost.setContractresource(insurance.getResource());
 
 			contractCost.setAmount(insurance.getFee());
 			contractCost.setPayedAmount(new BigDecimal("0"));
@@ -581,7 +550,7 @@ public class BuyInsuranceWindow extends Window {
 			contractInvoice.setSupplierInvoiceNumber(insuranceRefValue.getValue());
 			contractInvoice.setPaymentDueDate(paymentDateValue.getValue());
 			contractInvoice.setPaymentMode(ItemEnum.getInstance().PAYMENT_TERM_TT.getItem());
-			contractInvoice.setContract(insurance.getResource().getCounterpartyResource().getContract());
+			contractInvoice.setContract(insurance.getResource().getContract());
 			
 			contractInvoiceService.save(contractInvoice);
 
@@ -641,41 +610,27 @@ public class BuyInsuranceWindow extends Window {
 	private String calculateFee() {
 		String fee_s = "0.0";
 
-		if (resourceInvoiceValue.getValue() != null) {
-			List<ContractInvoice> invoiceList = new Vector();
-			invoiceList.addAll((Collection) resourceInvoiceValue.getValue());
-			BigDecimal amount_bd = new BigDecimal(0);
-			for(ContractInvoice invoice:invoiceList){
-				List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService.findByContractInvoice(invoice);
-				for(ContractInvoiceDetail invoiceDetail:invoiceDetailList){
-					ContractCost cost = invoiceDetail.getContractCost();
-					if(cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PROVISIONAL.getId() ||
-							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_PRICE_ADJUSTMENT.getId() ||
-							cost.getCostType().getId().intValue() == ItemEnum.getInstance().COST_TYPE_FINAL.getId() 
-							){
-						if(cost.getPaymentRole().getId().intValue() == ItemConstants.ITEM_COST_AR){
-							amount_bd = amount_bd.add(cost.getAmount());
-						}else{
-							amount_bd = amount_bd.subtract(cost.getAmount());
-						}
-					}
-				}
-			}
-
 			BigDecimal ratio_bd = new BigDecimal(0);
 			if (!StringUtils.isTrimEmpty(ratioValue.getValue())) {
 				ratio_bd = new BigDecimal(ratioValue.getValue());
 			} else {
 				return "0.0";
 			}
+			BigDecimal amount_bd = new BigDecimal(0);
 
+			if (!StringUtils.isTrimEmpty(insuredValue.getValue())) {
+				ratio_bd = new BigDecimal(insuredValue.getValue());
+			} else {
+				return "0.0";
+			}
+			
 			// Invoice Amount * ratio% * 1.1
-			BigDecimal fee = amount_bd.multiply(ratio_bd).multiply(new BigDecimal(1.1))
+		BigDecimal fee = amount_bd.multiply(ratio_bd).multiply(new BigDecimal(1.1))
 					.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 			
-			DecimalFormat df = new DecimalFormat("###############0.0####");
-			fee_s = df.format(fee);
-		}
+		DecimalFormat df = new DecimalFormat("###############0.0####");
+		fee_s = df.format(fee);
+		
 
 		return fee_s;
 	}
@@ -725,28 +680,18 @@ public class BuyInsuranceWindow extends Window {
 	}
 	
 	public void initData(ConfirmPreInsuranceResponse response) {
-		Contract sellContract = contractService.findById(response.getSellContractId());
-		if (sellContract == null) {
-			sellContract = new Contract();
-			sellContract.setId(0);
-		}
-		
-		resourceContainer.removeAllItems();
-		List<Contractresource> crList = contractresourceService.findByContract(sellContract);
-		for(Contractresource cr:crList){
-			if(insuranceService.findByResource(cr).size()==0){
-				resourceContainer.addItem(cr);
-			}
-		}
-		
-		this.contract = sellContract;
 
-		Item item = itemService.findById(ItemConstants.ITEM_INSURANCE_DRAFT);
+		resourceContainer.removeAllItems();
+		Contractresource resource = contractresourceService.findByResourceRef(response.getResourceRef());
+		resourceContainer.addBean(resource);
+		resourceValue.setValue(resource);
+		
+		Item item = itemService.findById(ItemConstants.ITEM_INSURANCE_CONFIRM);
 		statusValue.setValue(item);
 		statusValue.setEnabled(false);
 		
 		//issueDate default as BL issue Date
-		List<Ladingbill> blList = blService.findByContract(contract);
+		List<Ladingbill> blList = blService.findByResource(resource);
 		
 		for(Ladingbill bl:blList){		
 			if(bl.getIssueDate()!=null){
@@ -754,6 +699,13 @@ public class BuyInsuranceWindow extends Window {
 				break;
 			}
 		}
+		
+		if(response.getSumInsured110()!=null)
+			insuredValue.setValue(response.getSumInsured110().toString());
+		if(response.getRate()!=null)
+			ratioValue.setValue(response.getRate().toString());
+		if(response.getPremium()!=null)
+			feeValue.setValue(response.getPremium().toString());
 		
 		submit.setEnabled(false);
 	}

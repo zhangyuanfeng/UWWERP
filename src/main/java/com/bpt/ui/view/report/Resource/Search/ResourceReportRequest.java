@@ -37,10 +37,9 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.ResourceDebug_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
-				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
+		sql = sql + " where 1=1 ";
 
-		sql += " and contractall.profit_center_id != 41 and contractall.profit_center_id != 42 and ( " + getCurrentUser().getId()
+		sql += "  and ( " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 
@@ -147,10 +146,9 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.Resource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
-				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
+		sql = sql + " where 1=1 ";
 
-		sql += " and contractall.profit_center_id != 41 and contractall.profit_center_id != 42 and ( " + getCurrentUser().getId()
+		sql += "  and ( " + getCurrentUser().getId()
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 
@@ -255,10 +253,9 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.AllResource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
-				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
+		sql = sql + " where 1=1 ";
 
-		sql += " and contractall.profit_center_id != 41 and contractall.profit_center_id != 42 and ( " + getCurrentUser().getId() 
+		sql += "  and ( " + getCurrentUser().getId() 
 				+ " in (select um.user_id from user_memeber um WHERE "
 				+ " um.team_id = 1 or um.team_id = 3 or um.team_id = contractall.profit_center_id or team_id = contractall.cost_center ) ) ";
 
@@ -315,13 +312,13 @@ public class ResourceReportRequest {
 		// 以下有点特殊，如果输入了资源月份的起始或者截至日期，则只搜索进口资源，因为出口资源没有月份标识。
 		if (resourceReportRespond.getResourceMonthStart() != null) {
 			String resourceMonthStart = sdfYYMM.format(resourceReportRespond.getResourceMonthStart());
-			sql = sql + " and contractall.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 2 FOR 4) >= '"
+			sql = sql + " and contractall.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 3 FOR 4) >= '"
 					+ resourceMonthStart + "'";
 		}
 
 		if (resourceReportRespond.getResourceMonthEnd() != null) {
 			String resourceMonthEnd = sdfYYMM.format(resourceReportRespond.getResourceMonthEnd());
-			sql = sql + " and contractall.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 2 FOR 4) <= '"
+			sql = sql + " and contractall.role_id = 1 and SUBSTR(contractresource.resource_ref FROM 3 FOR 4) <= '"
 					+ resourceMonthEnd + "'";
 		}
 
@@ -363,8 +360,7 @@ public class ResourceReportRequest {
 		String fileName = StringConstants.AllResource_Report_Query;
 		String sql = StringUtils.file2String(new File(PATH + fileName), "UTF-8");
 
-		sql = sql + " where 1=1 AND (contractresource.resource_ref  LIKE 'P1%' OR contractresource.resource_ref  LIKE 'P2%' "
-				+ "OR contractresource.resource_ref  LIKE 'BP1%' OR contractresource.resource_ref  LIKE 'BP2%' )";
+		sql = sql + " where 1=1 ";
 
 		sql += " and ( " + getCurrentUser().getId() 
 				+ " in (select um.user_id from user_memeber um WHERE "

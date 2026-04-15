@@ -32,8 +32,8 @@ public class NoticeDebetService {
 	}
 
 	// 规则：PSU(取Default Company的Code)年月日+流水-DN ， 如PSU17121501/DN
-	private String getNoticeDebetRef() {
-		String companyCode = applicationConfiguration.getDefaultIntLE().getCompanyCode();
+	public String getNoticeDebetRef() {
+		//String companyCode = applicationConfiguration.getDefaultIntLE().getCompanyCode();
 
 		SimpleDateFormat dateFormater = new SimpleDateFormat("yyMMdd");
 		String dateCode = dateFormater.format(new Date());
@@ -44,7 +44,7 @@ public class NoticeDebetService {
 
 		String suffixCode = "/DN";
 
-		return companyCode + dateCode + streamCode + suffixCode;
+		return dateCode + streamCode + suffixCode;
 	}
 
 	public List<NoticeDebet> findAll() {

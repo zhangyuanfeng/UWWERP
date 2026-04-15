@@ -176,7 +176,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 	private Label additionalRemarksLabel;
 	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
-	private Label ciqDueDateLabel;
 	private HorizontalLayout layoutConfirmationDate;
 	private Label offerConfirmationDate;
 	private Label createDate;
@@ -224,7 +223,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 	private DateField offerConfirmationDateValue;
 	private DateField createDateValue;
 	private DateField paymentDueDateDte;
-	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
@@ -859,20 +857,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRef, 2, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 3, 4);
 
-		// CIQ Due Date
-		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
-		ciqDueDateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
-
-		HorizontalLayout ciqLayout = new HorizontalLayout();
-		ciqDueDateValue = new TextField();
-		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
-			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
-		ciqDueDateValue.addStyleName("erp-form-control");
-		Label daysLabel = new Label("days");
-		daysLabel.addStyleName("erp-form-label");
-		ciqLayout.addComponents(ciqDueDateValue, daysLabel);
-		mainInfo.addComponent(ciqLayout, 5, 4);
 
 		// ****************************** Line 6 *****************************
 		// Trader
@@ -1437,17 +1421,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 		else
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		/*
-		 * if (offerConfirmationDateValue.getValue() == null)
-		 * contract.setOfferConfirmationDate(null); else
-		 * contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue
-		 * ());
-		 */
-
-		if (ciqDueDateValue.getValue() != null && !ciqDueDateValue.getValue().equals(""))
-			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
-		else
-			contract.setCiqDueDate(null);
 
 		if (paymentTermsRemarksValue.getValue() != null || !paymentTermsRemarksValue.getValue().equals(""))
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
@@ -1626,20 +1599,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRef, 2, 4);
 		mainInfo.addComponent(counterpartyRef, 3, 4);
 
-		// CIQ Due Date
-		Label CiqDueDateLabel = new Label("CIQ Due Date(After NOR):");
-		CiqDueDateLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(CiqDueDateLabel, 4, 4);
-
-		/* 水平布局 */
-		HorizontalLayout horizonLayout = new HorizontalLayout();
-		ciqDueDateLabel = new Label();
-		ciqDueDateLabel.addStyleName("erp-form-control");
-		Label ciqDaysLabel = new Label("days");
-		ciqDueDateLabel.addStyleName("erp-form-control");
-		horizonLayout.addComponents(ciqDueDateLabel, ciqDaysLabel);
-		mainInfo.addComponent(horizonLayout, 5, 4);
-
+		
 		// *********************** Line 6 **************************************
 		// Trader
 		Label Trader = new Label("Trader:");
@@ -1864,19 +1824,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 			}
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());
-
-		ciqDueDateLabel.setContentMode(ContentMode.HTML);
-		ciqDueDateLabel.setValue(null);
-
-		if (contract.getCiqDueDate() != null) {
-			txt = contract.getCiqDueDate().toString();
-			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
-		}
-
-		if (amendContract != null && amendContract.getCiqDueDate() != null) {
-			amendTxt = amendContract.getCiqDueDate().toString();
-		}
-		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt));
 
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);
@@ -2476,21 +2423,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
-				// Turntime
-				Label turntimeLabel = new Label("Turntime:");
-				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label();
-				turntimeValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
-				amendTxt = "";
-
-				if (amendResource != null) {
-					amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
-				}
-				turntimeValue.setValue(this.getAmend(txt, amendTxt));
-
-				turntimeLabel.addStyleName("erp-form-control");
-
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label("Demurrage Rate:");
 				demurrageRateLabel.addStyleName("erp-control-label");
@@ -2706,8 +2638,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 				commodityInfo.addComponent(memoLabel, 0, 14);
 				commodityInfo.addComponent(memoValue, 1, 14, 3, 14);
 				
-				commodityInfo.addComponent(turntimeLabel, 0, 15);
-				commodityInfo.addComponent(turntimeValue, 1, 15);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
 				commodityInfo.addComponent(demurrageRateValue, 3, 15);
 
@@ -3364,11 +3294,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
-				// Turntime
-				Label turntimeLabel = new Label("Turntime:");
-				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
-				turntimeLabel.addStyleName("erp-form-control");
 
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label("Demurrage Rate:");
@@ -3497,8 +3422,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 				commodityInfo.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
 				commodityInfo.addComponent(memoLabel, 0, 13);
 				commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
-				commodityInfo.addComponent(turntimeLabel, 0, 14);
-				commodityInfo.addComponent(turntimeValue, 1, 14);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
 				commodityInfo.addComponent(demurrageRateValue, 3, 14);
 				/*

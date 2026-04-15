@@ -20,9 +20,13 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
@@ -49,13 +53,19 @@ public class LongTermContractResourceView extends CustomComponent {
 	@Autowired
 	private ContractresourceService contractresourceService;
 	
+	@Autowired
+	private ApplicationContext context;
+	
 	private ERPPanel panel;
 	
 	private Table table;
 	
 	private BeanItemContainer<Contract> container;
 	
+	private TableExport tableExport;
+	
 	public LongTermContractResourceView (@Autowired ApplicationContext context) {
+		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		setCaption("SubContracts");
 	}
@@ -93,6 +103,8 @@ public class LongTermContractResourceView extends CustomComponent {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		panel.addBodyContent(table);
+		
+		mainLayout.addComponent(buildActionLayout());
 		
 		//
 		container = new BeanItemContainer<Contract>(Contract.class);
@@ -213,5 +225,43 @@ public class LongTermContractResourceView extends CustomComponent {
 		table.setVisibleColumns("contractRef", "profitCenter", "statusName", "contractResourceRef", "regardAs","qty","shipName", "counterParty","laycan");
 	}
 	
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("LTC Subcontract Report", table);
+
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "LTC_Subcontract_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		table.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("LTC Subcontract Report", table);
+
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "LTC_Subcontract_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
 	
 }

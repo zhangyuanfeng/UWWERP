@@ -146,8 +146,77 @@ public interface FinGenerator extends JavaDelegate {
 				CDATASection oldDCNode = (CDATASection)elDC.getFirstChild();
 				oldDCNode.setNodeValue(oppositeDC);	
 				
-			if(da.getTrAmount() ==null || da.getTrAmount().compareTo(new BigDecimal(0))>0){		
+			if(da.getTrAmount()!=null && da.getTtAmount()!=null && da.getTtAmount().compareTo(new BigDecimal(0))>0 && da.getTrAmount().compareTo(new BigDecimal(0))>0){
+				Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
+				Text oldOANode = (Text)elOA.getFirstChild();
+				oldOANode.setNodeValue(da.getTrAmount().toString());
 				
+				Element elLA = ((Element)baseElement2.getElementsByTagName("LocalAMT").item(0));
+				Text oldLANode = (Text)elLA.getFirstChild();
+				oldLANode.setNodeValue(da.getTrAmount().toString());
+				
+				Element elCcy = ((Element)baseElement2.getElementsByTagName("Currency").item(0));
+				Text oldCcyNode = (Text)elCcy.getFirstChild();
+				oldCcyNode.setNodeValue(da.getCcy());
+				
+				Element elxRate = ((Element)baseElement2.getElementsByTagName("ExchangeRate").item(0));
+				Text oldxRateNode = (Text)elxRate.getFirstChild();
+				oldxRateNode.setNodeValue(da.getXRate().toString());
+				
+				Element elAc = ((Element)baseElement2.getElementsByTagName("Account").item(0));
+				Text oldAcNode = (Text)elAc.getFirstChild();
+				oldAcNode.setNodeValue(da.getAccount());
+				
+				Element eldesc = ((Element)baseElement2.getElementsByTagName("Description").item(0));
+				Text oldDesc = (Text)eldesc.getFirstChild();
+				
+				String desc = oldDesc.getNodeValue();
+				if(desc.indexOf(":")>0) {
+					desc = desc.substring(0,desc.indexOf(":")+1);
+					desc = desc + "TR";
+				}
+				oldDesc.setNodeValue(desc);
+				
+				parent.appendChild(baseElement2);
+				
+				Element elDC2 = ((Element)baseElement3.getElementsByTagName("DC").item(0));
+				CDATASection oldDCNode2 = (CDATASection)elDC2.getFirstChild();
+				oldDCNode2.setNodeValue(oppositeDC);
+				
+				Element elOA2 = ((Element)baseElement3.getElementsByTagName("OriginalAMT").item(0));
+				Text oldOANode2 = (Text)elOA2.getFirstChild();
+				oldOANode2.setNodeValue(da.getTtAmount().toString());
+				
+				Element elLA2 = ((Element)baseElement3.getElementsByTagName("LocalAMT").item(0));
+				Text oldLANode2 = (Text)elLA2.getFirstChild();
+				oldLANode2.setNodeValue(da.getTtAmount().toString());
+				
+				Element elAc2 = ((Element)baseElement3.getElementsByTagName("Account").item(0));
+				Text oldAcNode2 = (Text)elAc2.getFirstChild();
+				oldAcNode2.setNodeValue(da.getTtAccount());
+				
+				Element elCcy2 = ((Element)baseElement3.getElementsByTagName("Currency").item(0));
+				Text oldCcyNode2 = (Text)elCcy2.getFirstChild();
+				oldCcyNode2.setNodeValue(da.getCcy());
+				
+				Element elxRate2 = ((Element)baseElement2.getElementsByTagName("ExchangeRate").item(0));
+				Text oldxRateNode2 = (Text)elxRate2.getFirstChild();
+				oldxRateNode2.setNodeValue(da.getXRate().toString());
+				
+				Element eldesc2 = ((Element)baseElement3.getElementsByTagName("Description").item(0));
+				Text oldDesc2 = (Text)eldesc2.getFirstChild();
+				
+				String desc2 = oldDesc2.getNodeValue();
+				if(desc2.indexOf(":")>0) {
+					desc2 = desc2.substring(0,desc2.indexOf(":")+1);
+					desc2 = desc2 + "TT Pymt";
+					oldDesc.setNodeValue(desc2);
+				}
+				parent.appendChild(baseElement3);
+				
+				
+			} else if(da.getTrAmount() ==null || da.getTrAmount().compareTo(new BigDecimal(0))>0){		
+			
 				Element elOA = ((Element)baseElement2.getElementsByTagName("OriginalAMT").item(0));
 				Text oldOANode = (Text)elOA.getFirstChild();
 				if(oldOANode!=null)

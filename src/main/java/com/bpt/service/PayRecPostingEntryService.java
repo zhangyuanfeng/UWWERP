@@ -305,7 +305,7 @@ public class PayRecPostingEntryService {
 					
 					BankAccount account = baSvc.findByCompanyAndBankAndAccountTypeAndAccountCcyType(tr.getBankAccount().getCompany(), tr.getBankAccount().getBank(), 
 							ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem(), tr.getBankAccount().getAccountCcyType());
-					
+								
 					if(account!=null)
 						data.setTtAccount(account.getUfidaAccountCode());
 				}

@@ -118,7 +118,7 @@ public class BLPoolService {
 				+ " LEFT JOIN contract_shipment_event e ON e.contractresource_id = r.id LEFT JOIN ship s ON s.id = e.vessel_id "
 				+ "	LEFT JOIN item t ON t.id = e.event_id WHERE t.`name` = 'Vessel Nomination' GROUP BY	r.id ) ve ON ve.id = ccr.id"
 				+ " LEFT JOIN lc_resource_mapping lrm ON lrm.resource_id = ccr.id"
-				+ " LEFT JOIN letterofcredit lc ON lrm.lc_id = lc.id"
+				+ " LEFT JOIN letterofcredit lc ON lrm.lc_id = lc.id AND lc.status_id in (121,122) "
 				+ " WHERE cbl.id NOT in ( SELECT  p.bl_id FROM bl_pool p ) AND cc.role_id = 1";
 
 		if (bLPoolRequest.getResourceRef() != null && !bLPoolRequest.getResourceRef().isEmpty()) {

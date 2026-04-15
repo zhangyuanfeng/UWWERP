@@ -44,6 +44,7 @@ import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
@@ -100,6 +101,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	private Label needLOA;
 	private ERPPanel panel;
 	private Button addShip;
+	private ErpComboBox brokerValue;
+	private BeanItemContainer<Company> brokerContainer;
 
 	private ContractShipmentEvent contractShipmentEvent;
 	private Contractresource resource;
@@ -178,6 +181,16 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		}
 
 		insuranceCoverValue.setValue(contractShipmentEvent.getInsuranceCover());
+		
+		List<Company> CounterpartyValueList = companyService
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		CounterpartyValueList.addAll(companyService
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_TRADE_BROKER.getId()));
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		brokerContainer.addAll(CounterpartyValueList);
+		
+		if(contractShipmentEvent.getBroker() !=null )
+			brokerValue.setValue(contractShipmentEvent.getBroker());
 
 		if (contractShipmentEvent.getUponObl() != null)
 			uponOBLValue.setValue(contractShipmentEvent.getUponObl());
@@ -283,7 +296,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			contractShipmentEvent.setUponObl(null);
 		else
 			contractShipmentEvent.setUponObl(uponOBLValue.getValue());
-
+		
+		if(brokerValue.getValue()!=null)
+			contractShipmentEvent.setBroker((Company) brokerValue.getValue());
+		
 		return contractShipmentEvent;
 	}
 
@@ -409,7 +425,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 	private GridLayout buildInfoLayout() {
 
-		GridLayout mainInfo = new GridLayout(2, 6);
+		GridLayout mainInfo = new GridLayout(2, 7);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -457,21 +473,38 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		demurrageRateValue = new TextField();
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
+		
+		//broker
+		Label brokerLabel = new Label(StringConstants.BROKER);
+		brokerLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(brokerLabel, 0, 2);
+
+		// 封装船下拉框以及新增船按钮
+		brokerContainer = new BeanItemContainer<Company>(Company.class);
+		brokerValue = new ErpComboBox();
+		brokerValue.addStyleName("erp-form-control");
+		brokerValue.setContainerDataSource(brokerContainer);
+		brokerValue.setImmediate(true);
+		brokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		brokerValue.setNewItemsAllowed(true);
+		brokerValue.setRequired(true);
+		brokerValue.setRequiredError("Broker can not be null.");
+		mainInfo.addComponent(brokerValue, 1, 2);
 
 		// ****************************** Line 2 *****************************
 		// insured amount
 		Label insuredAmountLabel = new Label(StringConstants.Insured_Amount);
 		insuredAmountLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(insuredAmountLabel, 0, 2);
+		mainInfo.addComponent(insuredAmountLabel, 0, 3);
 
 		insuredAmountValue = new TextField();
 		insuredAmountValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(insuredAmountValue, 1, 2);
+		mainInfo.addComponent(insuredAmountValue, 1, 3);
 
 		// insurance Cover
 		Label insuranceCoverLabel = new Label(StringConstants.Insurance_Cover);
 		insuranceCoverLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(insuranceCoverLabel, 0, 3);
+		mainInfo.addComponent(insuranceCoverLabel, 0, 4);
 
 		insuranceCoverContainer = new BeanItemContainer<Item>(Item.class);
 		insuranceCoverValue = new ComboBox();
@@ -481,21 +514,21 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		insuranceCoverValue.addStyleName("erp-form-control");
 		insuranceCoverValue.setRequired(true);
 		insuranceCoverValue.setRequiredError("Insurance Cover can not be null.");
-		mainInfo.addComponent(insuranceCoverValue, 1, 3);
+		mainInfo.addComponent(insuranceCoverValue, 1, 4);
 
 		// ****************************** Line 3 *****************************
 		// Upon OBL
 		Label uponOBLLabel = new Label(StringConstants.Upon_OBL);
 		uponOBLLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(uponOBLLabel, 0, 4);
+		mainInfo.addComponent(uponOBLLabel, 0, 5);
 
 		uponOBLValue = new TextField();
 		uponOBLValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(uponOBLValue, 1, 4);
+		mainInfo.addComponent(uponOBLValue, 1, 5);
 
 		needLOA = new Label();
 		needLOA.addStyleName("erp-form-label");
-		mainInfo.addComponent(needLOA, 0, 5);
+		mainInfo.addComponent(needLOA, 0, 6);
 		
 		return mainInfo;
 	}

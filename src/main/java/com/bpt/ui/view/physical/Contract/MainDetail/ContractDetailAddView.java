@@ -116,9 +116,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ComboBox OperationUserValue;
 	private Label LongTermContract;
 	private ComboBox longTermContractValue;
-	// private TextField demurrageRateValue;
-	private TextField ciqDueDateValue;
-	// private TextField turntimeValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea additionalRemarksValue;
 	private ComboBox PaymentTermsValue;
@@ -220,11 +217,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			}
 		}
 
-		if(ciqDueDateValue.getValue()==null){
-			NotificationUtil.error("CIQ Due Date can not be null");
-			return false;
-		}
-		
+
 		if(profitCenterBox.getValue()==null){
 			NotificationUtil.error("Profit Center can not be null");
 			return false;
@@ -397,10 +390,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		else
 			TraderValue.setValue(getCurrentUser());
 
-		ciqDueDateValue.clear();
-		if (contract.getCiqDueDate() != null)
-			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
-
 		CounterpartyRefValue.clear();
 		if (contract.getCounterpartyRef() != null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
@@ -571,6 +560,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_FMETAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -633,7 +623,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			Item it = (Item) roleValue.getValue();
 			if (roleValue.getValue() == null)
 				return;
-			if (it.getName().equals("Buy")) {
+			if (it.getName().equals("Buy") || appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("UWW")) {
 				resourceMonthLabel.setVisible(true);
 				resourceMonthDateField.setVisible(true);
 				
@@ -684,7 +674,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_RGL_FUJIAN,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
-
+				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_FMETAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				
 				offerCounterpartyValueContainer.removeAllItems();
@@ -729,7 +719,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				}
 			}
 			
-			if(((CompanyTeam)profitCenterBox.getValue()).getId().intValue() != 26 && appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("BP")) {
+			if(((CompanyTeam)profitCenterBox.getValue()).getId().intValue() != 26 && appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("UWW")) {
 				companyList.clear();
 				companyList.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
 				
@@ -773,6 +763,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_JINGDIAN));
 				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_BPT));
 				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_BP));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_PSU));
+				regardCompanys.add(companyService.findByCode(StringConstants.CHINESE_FMETAL));
 				
 				offerCounterpartyValueContainer.removeAllItems();
 				offerCounterpartyValueContainer.addAll(companyList);
@@ -864,17 +856,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyRefValue
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
-		// CIQ Due Date
-		Label ciqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
-		ciqDueDateLabel.addStyleName("erp-form-label");
-
-		HorizontalLayout ciqLayout = new HorizontalLayout();
-		ciqDueDateValue = new TextField();
-		ciqDueDateValue.addStyleName("erp-form-control");
-		ciqDueDateValue.setRequired(true);
-		Label daysLabel = new Label("days");
-		daysLabel.addStyleName("erp-form-label");
-		ciqLayout.addComponents(ciqDueDateValue, daysLabel);
 		// ****************************** Line 6 *****************************
 		// Trader
 		Label Trader = new Label(StringConstants.TRADER + ":");
@@ -1146,8 +1127,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(PaymentTermsValue, 1, 6);
 		mainInfo.addComponent(paymentDueDate, 2, 6);
 		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
-		mainInfo.addComponent(ciqDueDateLabel, 4, 6);
-		mainInfo.addComponent(ciqLayout, 5, 6);
 
 		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
 		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
@@ -1236,12 +1215,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
 		//
-		if (ciqDueDateValue.getValue() == null || ciqDueDateValue.getValue().equals(""))
-			contract.setCiqDueDate(null);
-		else
-			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
-
-		//
 		if (paymentTermsRemarksValue.getValue() == null || paymentTermsRemarksValue.getValue().equals(""))
 			contract.setPaymentTermsRemarks(null);
 		else
@@ -1275,7 +1248,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contract.setCostCenter(team);
 
 		Date rsMonth = resourceMonthDateField.getValue();
-		contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
+		contract.setContractId(contractService.findOfferSequeueWithProfitCenter(contract.getRoleId(), rsMonth, contract.getProfitCenter()));
 		// 保存
 		contract = contractService.save(contract);
 

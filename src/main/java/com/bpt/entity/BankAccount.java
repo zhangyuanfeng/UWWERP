@@ -48,6 +48,9 @@ public class BankAccount implements Serializable, BaseEntity {
 
 	@Column(name = "ufida_account_name")
 	private String ufidaAccountName;
+	
+	@Column(name = "transfer_bank")
+	private String transferBank;
 
 	public BankAccount() {
 	}
@@ -124,6 +127,30 @@ public class BankAccount implements Serializable, BaseEntity {
 		this.accountType = accountType;
 	}
 	
+	
+	public String getTransferBank() {
+		return transferBank;
+	}
+
+	public void setTransferBank(String transferBank) {
+		this.transferBank = transferBank;
+	}
+	
+	@Override
+	public String toString() {
+		String accountInfo = "";
+		
+		accountInfo += "Bank: "+ bank.getCompanyName()+ "; ";
+		if(swiftCode!=null)
+			accountInfo += "Swift: "+swiftCode+"; ";
+		accountInfo += "Account: "+accountNo+"; ";
+		if(transferBank!=null&&!transferBank.equalsIgnoreCase(""))
+			accountInfo += "中转行: "+transferBank+"; ";
+		accountInfo += "Currency: "+accountCcyType.getName();
+		
+		return accountInfo;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 32;

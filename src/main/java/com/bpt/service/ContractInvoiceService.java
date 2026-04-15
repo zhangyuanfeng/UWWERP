@@ -29,6 +29,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.repository.ContractInvoiceDetailRepository;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.repository.ContractPaymentDetailRepository;
@@ -37,6 +38,7 @@ import com.bpt.repository.LCResourceRepository;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.ItemEnum;
+import com.vaadin.server.VaadinSession;
 
 @Service
 public class ContractInvoiceService {
@@ -191,7 +193,7 @@ public class ContractInvoiceService {
 		if(invoice.getLc() !=null) {
 			invoice.setLcId(invoice.getLc().getId());
 		}
-		
+			
 		return contractInvoiceRepository.save(invoice);
 	}
 
@@ -262,13 +264,19 @@ public class ContractInvoiceService {
 			if (contractTmp.getRoleId() != null && contractTmp.getRoleId().getId() != null
 					&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 				prefix = "S/";
-				if (resource.getCounterpartyResource() != null)
+				
+				if(resource==null) {
+					resourceRef = contractTmp.getContractId();
+				}else if (resource.getCounterpartyResource() != null)
 					resourceRef = resource.getCounterpartyResource().getResourceRef();
 				else
 					resourceRef = resource.getResourceRef();
 			} else {
 				prefix = "P/";
-				resourceRef = resource.getResourceRef();
+				if(resource==null) {
+					resourceRef = contractTmp.getContractId();
+				}else
+					resourceRef = resource.getResourceRef();
 			}
 
 		}
@@ -523,5 +531,9 @@ public class ContractInvoiceService {
 				"LEFT JOIN contract_cost c ON c.id = d.cost_id "
 				+ "where i.id = "+ invoiceId+ " LIMIT 1 ";
 		return jdbcTemplate.queryForObject(sql, Integer.class);		
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

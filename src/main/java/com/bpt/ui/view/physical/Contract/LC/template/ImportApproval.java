@@ -386,6 +386,11 @@ public class ImportApproval {
 				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${MOContractMgrApproveTime}"));
 				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${MOContractMgrApproveResult}"));
 				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${MOContractMgrApproveComment}"));
+			}else if(lcMain.get("${NickelTeamMgrApproveOperator}")!=null){
+				lcMain.put("${BizDeptMgrApproveOperator}", lcMain.get("${NickelTeamMgrApproveOperator}"));
+				lcMain.put("${BizDeptMgrApproveTime}", lcMain.get("${NickelTeamMgrApproveTime}"));
+				lcMain.put("${BizDeptMgrApproveResult}", lcMain.get("${NickelTeamMgrApproveResult}"));
+				lcMain.put("${BizDeptMgrApproveComment}", lcMain.get("${NickelTeamMgrApproveComment}"));
 			}
 		}
 
@@ -400,6 +405,11 @@ public class ImportApproval {
 				lcMain.put("${RiskDeptMgrApproveTime}", lcMain.get("${MOBillMgrApproveTime}"));
 				lcMain.put("${RiskDeptMgrApproveResult}", lcMain.get("${MOBillMgrApproveResult}"));
 				lcMain.put("${RiskDeptMgrApproveComment}", lcMain.get("${MOBillMgrApproveComment}"));
+			}else if(lcMain.get("${MOBillApproveOperator}") != null) {
+				lcMain.put("${RiskDeptMgrApproveOperator}", lcMain.get("${MOBillApproveOperator}"));
+				lcMain.put("${RiskDeptMgrApproveTime}", lcMain.get("${MOBillApproveTime}"));
+				lcMain.put("${RiskDeptMgrApproveResult}", lcMain.get("${MOBillApproveResult}"));
+				lcMain.put("${RiskDeptMgrApproveComment}", lcMain.get("${MOBillApproveComment}"));
 			}
 		}
 

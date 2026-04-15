@@ -155,6 +155,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		// PSU
 		nominators.add(applicationConfiguration.getDefaultIntLE());
+		nominators.add(companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
 		
 		AgentNominatorContainer.removeAllItems();
 		AgentNominatorContainer.addAll(nominators);

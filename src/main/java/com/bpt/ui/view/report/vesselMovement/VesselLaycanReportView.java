@@ -203,7 +203,7 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 
 		filterTable.setSizeFull();
 		ResourceFilterGenerator rfg = new ResourceFilterGenerator();
-		rfg.setSelectFilterColumns( "seller", "buyer");
+		rfg.setSelectFilterColumns( "costCenter", "seller", "buyer");
 		filterTable.setFilterGenerator(rfg);
 		filterTable.setFilterBarVisible(true);
 		
@@ -218,6 +218,8 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 		filterTable.setColumnHeader("resouceMonth", "资源月份");
 		filterTable.setColumnHeader("sctrref", "资源号");
 		filterTable.setColumnHeader("vesselName", "船名");
+		filterTable.setColumnHeader("owner", "船东");
+		filterTable.setColumnHeader("broker", "broker");
 		filterTable.setColumnHeader("disport", "实际卸港");
 		filterTable.setColumnHeader("nor", "NOR");
 		filterTable.setColumnHeader("sellerlaytime", "下家Laytime");
@@ -298,8 +300,8 @@ public class VesselLaycanReportView extends CustomComponent implements BaseView 
 			}
 		});
 		
-		filterTable.setVisibleColumns("costCenter", "seller","priceTerm", "buyer", "resouceMonth", "sctrref","vesselName", 
-				"disport", "nor","sellerlaytime","sellerfd", "buyerlaytime", "buyerfd", "keyComment","action");
+		filterTable.setVisibleColumns("costCenter", "seller","priceTerm", "buyer", "resouceMonth", "sctrref","vesselName", "owner","broker",
+				"disport", "nor","sellerlaytime", "buyerlaytime", "keyComment","action");
 		
 		return filterTable;
 	}

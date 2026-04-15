@@ -150,7 +150,6 @@ public class LongTermContractDetailView extends CustomComponent {
 	private DateField contractExpiredDateField;
 	private TextField quantityTxt;
 	private ComboBox quantityUnitBox;
-	private ErpComboBox regardAsBox;
 	private TextField counterpartyRefTxt;
 	private TextArea additionalRemarksTxt;
 	private ComboBox roleBox;
@@ -245,8 +244,8 @@ public class LongTermContractDetailView extends CustomComponent {
 				contractDateField.validate();
 				contractExpiredDateField.validate();
 				quantityTxt.validate();
-				regardAsBox.validate();
 				additionalRemarksTxt.validate();
+				roleBox.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				intBuBox.setValidationVisible(true);
@@ -256,14 +255,20 @@ public class LongTermContractDetailView extends CustomComponent {
 				contractDateField.setValidationVisible(true);
 				contractExpiredDateField.setValidationVisible(true);
 				quantityTxt.setValidationVisible(true);
-				regardAsBox.setValidationVisible(true);
 				additionalRemarksTxt.setValidationVisible(true);
-
+				roleBox.setValidationVisible(true);
+				
 				submit.setEnabled(true);
+				return;
+			}
+			
+			if (roleBox.getValue() == null) {
+				NotificationUtil.error("Contract Role can not be null");
 				return;
 			}
 
 			submit();
+			
 			initDate(longTermContract);
 		});
 
@@ -275,6 +280,11 @@ public class LongTermContractDetailView extends CustomComponent {
 			// 先判断是否有资源
 			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
 				NotificationUtil.error("No commodity under current contract,not post");
+				return;
+			}
+			
+			if (roleBox!=null && roleBox.getValue() == null) {
+				NotificationUtil.error("Contract Role can not be null");
 				return;
 			}
 
@@ -656,30 +666,6 @@ public class LongTermContractDetailView extends CustomComponent {
 			}
 		});
 
-		// 实际买家/等同效力方
-		Label regardAsLabel = new Label(StringConstants.LongTermContract_regardAs);
-		regardAsLabel.addStyleName("erp-form-label");
-		regardAsBox = new ErpComboBox();
-		regardAsBox.setRequired(true);
-		regardAsBox.setRequiredError("Long Term Contract Regard As can not be null.");
-		regardAsBox.addStyleName("erp-form-control");
-		List<Company> regardAsList = companyService
-				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
-		BeanItemContainer<Company> regardAsContainer = new BeanItemContainer<Company>(Company.class);
-		regardAsContainer.addAll(regardAsList);
-		regardAsBox.setContainerDataSource(regardAsContainer);
-		
-
-		regardAsBox.addValueChangeListener(e -> {
-			try {
-				regardAsBox.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.show(invalidValueException.getMessage());
-				regardAsBox.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
 
 		// Counterparty Ref.
 		Label counterpartyRefLabel = new Label(StringConstants.COUNTERPARY_REF);
@@ -958,8 +944,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 		infoGrid.addComponent(brokerLabel, 2, 1);
 		infoGrid.addComponent(brokerBox, 3, 1);
-		infoGrid.addComponent(regardAsLabel, 4, 1);
-		infoGrid.addComponent(regardAsBox, 5, 1);
 
 		infoGrid.addComponent(counterpartyRefLabel, 0, 2);
 		infoGrid.addComponent(counterpartyRefTxt, 1, 2);
@@ -1369,10 +1353,9 @@ public class LongTermContractDetailView extends CustomComponent {
 			quantityTxt.setValue(longTermContract.getQuantity().toString());
 		if (longTermContract.getQuantityUnit() != null)
 			quantityUnitBox.setValue(longTermContract.getQuantityUnit());
-		if (longTermContract.getRegardAs() != null)
-			regardAsBox.setValue(longTermContract.getRegardAs());
 		if(longTermContract.getRole()!=null)
 			roleBox.setValue(longTermContract.getRole());
+		
 		counterpartyRefTxt.setValue(StringUtils.ObjectToString(longTermContract.getCounterpartyRef()));
 		additionalRemarksTxt.setValue(StringUtils.ObjectToString(longTermContract.getAdditionalRemarks()));
 	}
@@ -1414,8 +1397,6 @@ public class LongTermContractDetailView extends CustomComponent {
 		if (roleBox.getValue() != null)
 			longTermContract.setRole((Item) roleBox.getValue());
 
-		if (regardAsBox.getValue() != null)
-			longTermContract.setRegardAs((Company) regardAsBox.getValue());
 
 		longTermContract.setCounterpartyRef(counterpartyRefTxt.getValue());
 
@@ -1448,9 +1429,6 @@ public class LongTermContractDetailView extends CustomComponent {
 
 		if (quantityUnitBox.getValue() != null)
 			longTermContract.setQuantityUnit((Item) quantityUnitBox.getValue());
-
-		if (regardAsBox.getValue() != null)
-			longTermContract.setRegardAs((Company) regardAsBox.getValue());
 		
 		if (roleBox.getValue() != null)
 			longTermContract.setRole((Item) roleBox.getValue());

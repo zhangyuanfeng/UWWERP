@@ -93,6 +93,10 @@ public class PriceIndexService {
 		return priceIndexRepository.findByPdfFileName(pdfFileName);
 	}
 	
+	public PriceIndex findByPdfFileNameAndPdfPathDescription(String pdfFileName,String pdfPathDescription) {
+		return priceIndexRepository.findByPdfFileNameAndPdfPathDescription(pdfFileName, pdfPathDescription);
+	}
+	
 	public PriceIndex findByComponentNameAndComponentType(String componentName, Item componentType){
 		return priceIndexRepository.findByComponentNameAndComponentType(componentName, componentType);
 	}

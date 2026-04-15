@@ -55,6 +55,7 @@ public class BrowseVesselNominationView extends Window {
 	private Label uponOBLLabel;
 	private Label needLOA;
 	private Label operatorLabel;
+	private Label brokerLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
@@ -114,7 +115,7 @@ public class BrowseVesselNominationView extends Window {
 	}
 
 	public GridLayout buildGrid() {
-		GridLayout gridLayout = new GridLayout(2, 11);
+		GridLayout gridLayout = new GridLayout(2, 12);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
@@ -158,51 +159,59 @@ public class BrowseVesselNominationView extends Window {
 		shipLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(shipLabel, 1, 4);
 
+		Label broker = new Label(StringConstants.Broker);
+		broker.addStyleName("erp-control-label");
+		gridLayout.addComponent(broker, 0, 5);
+		gridLayout.setComponentAlignment(broker, Alignment.MIDDLE_CENTER);
+		brokerLabel = new Label();
+		brokerLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(brokerLabel, 1, 5);
+		
 		Label demurrageRate = new Label(StringConstants.Demurrage_Rate);
 		demurrageRate.addStyleName("erp-control-label");
-		gridLayout.addComponent(demurrageRate, 0, 5);
+		gridLayout.addComponent(demurrageRate, 0, 6);
 		gridLayout.setComponentAlignment(demurrageRate, Alignment.MIDDLE_CENTER);
 		demurrageRateLabel = new Label();
 		demurrageRateLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(demurrageRateLabel, 1, 5);
+		gridLayout.addComponent(demurrageRateLabel, 1, 6);
 
 		Label insuredAmoun = new Label(StringConstants.Insured_Amount);
 		insuredAmoun.addStyleName("erp-control-label");
-		gridLayout.addComponent(insuredAmoun, 0, 6);
+		gridLayout.addComponent(insuredAmoun, 0, 7);
 		gridLayout.setComponentAlignment(insuredAmoun, Alignment.MIDDLE_CENTER);
 		insuredAmountLabel = new Label();
 		insuredAmountLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(insuredAmountLabel, 1, 6);
+		gridLayout.addComponent(insuredAmountLabel, 1, 7);
 
 		Label insuredAmount = new Label(StringConstants.Insurance_Cover);
 		insuredAmount.addStyleName("erp-control-label");
-		gridLayout.addComponent(insuredAmount, 0, 7);
+		gridLayout.addComponent(insuredAmount, 0, 8);
 		gridLayout.setComponentAlignment(insuredAmount, Alignment.MIDDLE_CENTER);
 		insuranceCoverLabel = new Label();
 		insuranceCoverLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(insuranceCoverLabel, 1, 7);
+		gridLayout.addComponent(insuranceCoverLabel, 1, 8);
 
 		Label uponOBL = new Label(StringConstants.Upon_OBL);
 		uponOBL.addStyleName("erp-control-label");
-		gridLayout.addComponent(uponOBL, 0, 8);
+		gridLayout.addComponent(uponOBL, 0, 9);
 		gridLayout.setComponentAlignment(uponOBL, Alignment.MIDDLE_CENTER);
 		uponOBLLabel = new Label();
 		uponOBLLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(uponOBLLabel, 1, 8);
+		gridLayout.addComponent(uponOBLLabel, 1, 9);
 		
 		needLOA = new Label();
 		needLOA.addStyleName("erp-control-label");
-		gridLayout.addComponent(needLOA, 0, 9);
+		gridLayout.addComponent(needLOA, 0, 10);
 		gridLayout.setComponentAlignment(needLOA, Alignment.MIDDLE_CENTER);
 
 
 		Label operator = new Label(StringConstants.OPERATION_USER);
 		operator.addStyleName("erp-control-label");
-		gridLayout.addComponent(operator, 0, 10);
+		gridLayout.addComponent(operator, 0, 11);
 		gridLayout.setComponentAlignment(operator, Alignment.MIDDLE_CENTER);
 		operatorLabel = new Label();
 		operatorLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(operatorLabel, 1, 10);
+		gridLayout.addComponent(operatorLabel, 1, 11);
 
 		return gridLayout;
 
@@ -233,6 +242,9 @@ public class BrowseVesselNominationView extends Window {
 			insuranceCoverLabel.setValue(contractShipmentEvent.getInsuranceCover().getName());
 		if (contractShipmentEvent.getUponObl() != null && !contractShipmentEvent.getUponObl().equals(""))
 			uponOBLLabel.setValue(contractShipmentEvent.getUponObl());
+		if(contractShipmentEvent.getBroker()!=null) {
+			brokerLabel.setValue(contractShipmentEvent.getBroker().getCompanyName());
+		}
 		
 		Ship ship = contractShipmentEvent.getVessel();
 		Company oldendorff = companyService.findByCodeAndCompanyType("OLDENDORFF",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());

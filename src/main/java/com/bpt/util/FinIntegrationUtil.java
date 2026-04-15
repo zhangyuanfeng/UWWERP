@@ -401,6 +401,14 @@ public class FinIntegrationUtil {
 			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 				return resourceRef+"-"+vessel+":"+"TR";
 			}
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_OFFSET.getId()){
+				return resourceRef+"-"+vessel+":"+"Offset";
+			}
+			
+			if(cp.getFinacePaymentTerm().getId() == ItemEnum.getInstance().PAYMENT_TERM_MIX.getId()){
+				return resourceRef+"-"+vessel+":"+"Mix";
+			}
+			
 			return resourceRef+"-"+vessel+":"+cp.getPaymentTerm().getName();
 		}
 

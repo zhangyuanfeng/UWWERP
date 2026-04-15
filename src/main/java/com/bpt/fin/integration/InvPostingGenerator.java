@@ -132,7 +132,7 @@ public class InvPostingGenerator implements FinGenerator{// implements JavaDeleg
 	}
 	
 	private String getFilePath(String subDateFolder, InvPostingEntry data){
-		return "d:/ARAP_Inoivce/Invoice/"+subDateFolder+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
+		return "c:/ARAP_Inoivce/Invoice/"+subDateFolder+"/"+data.getInvNo().replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {

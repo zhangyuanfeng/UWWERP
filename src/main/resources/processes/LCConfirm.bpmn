@@ -138,7 +138,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow30" id="BPMNEdge_flow30">
         <omgdi:waypoint x="225.0" y="220.0"></omgdi:waypoint>
-        <omgdi:waypoint x="323.0" y="217.0"></omgdi:waypoint>
+        <omgdi:waypoint x="323.0" y="220.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="128.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="30.0" x="257.0" y="190.0"></omgdc:Bounds>

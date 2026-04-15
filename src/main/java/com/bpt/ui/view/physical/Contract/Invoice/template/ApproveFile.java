@@ -219,6 +219,7 @@ public class ApproveFile {
 						blList.addAll(blResourceMappingService.findBLByResource(contractresource));
 						for(Ladingbill bl:blList){
 							blRef.append(bl.getBlRef());
+							componentNameList.add(bl.getBlRef());
 							quantityLP = quantityLP.add(bl.getWeight());
 							ResourceComponent lpDry = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(contractresource, bl, null, priceIndexDMT, null);
 							if(lpDry!=null&&lpDry.getValue()!=null){
@@ -463,6 +464,11 @@ public class ApproveFile {
 			main.put("${lcRef}", StringUtils.ObjectToString(invoice.getLc().getLcReference()));
 			main.put("${lc}", "Letter of Credit Number:");
 		}
+		
+		if (invoice.getPaymentDueDate() != null) {
+			SimpleDateFormat d = new SimpleDateFormat("d MMM yyyy", Locale.ENGLISH);
+			main.put("${paymentDueDate}", d.format(invoice.getPaymentDueDate()).toUpperCase());
+		}
 
 		main.put("${blRef}", blRef.toString());
 
@@ -470,9 +476,7 @@ public class ApproveFile {
 			SimpleDateFormat d = new SimpleDateFormat("d MMM yyyy", Locale.ENGLISH);
 			main.put("${blDate}", d.format(BL.getIssueDate()).toUpperCase());
 		}
-
-		if (BL.getLoadingPort() != null)
-			main.put("${loadingPort}", StringUtils.ObjectToString(BL.getLoadingPort().getName()).toUpperCase());
+		
 
 		if (BL.getDischargePort() != null)
 			main.put("${dischargePort}", StringUtils.ObjectToString(BL.getDischargePort().getName()).toUpperCase());
@@ -486,7 +490,17 @@ public class ApproveFile {
 		if (commodity.getCountry() != null)
 			main.put("${origin}", StringUtils.ObjectToString(commodity.getCountry().getName()));
 		
+		if (BL.getLoadingPort() != null) {
+			main.put("${loadingPort}", StringUtils.ObjectToString(BL.getLoadingPort().getName()).toUpperCase());
+			if(BL.getLoadingPort().getCountry()!=null)
+				main.put("${origin}", StringUtils.ObjectToString(BL.getLoadingPort().getCountry().getName()).toUpperCase());
+		}
+		
 		System.out.println("BL:"+BL.getBlRef());
+		
+		if(parameterName==null) {
+			parameterName = "Contract Value";
+		}
 
 		// Chemical Analysis
 		setParameterList(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main, "blList",BL,parameterName);
@@ -743,7 +757,7 @@ public class ApproveFile {
 				if (link.getInvoiceType() != null && link.getInvoiceType().getName() != null)
 					type = "Less " + link.getInvoiceType().getName();
 
-				BigDecimal amountLess = link.getAmount() == null ? new BigDecimal("0") : link.getAmount();
+				BigDecimal amountLess = offset.getAmount() == null ? new BigDecimal("0") : offset.getAmount();
 
 				Map<String, Object> tmp = new HashMap<String, Object>();
 				offsetTmpList.add(tmp);

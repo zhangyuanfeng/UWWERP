@@ -12,7 +12,7 @@ SELECT DISTINCT
    CONCAT(ROUND(sell_fd.count,2))  'sellerfd',
    CONCAT(ROUND(sell_lt.count,2))  'sellerlaytime',
 	disport.portname 'disport', report_comment.key_comment 'keyComment', DATE_FORMAT(shipevent.eventTime,'%Y%m%d') AS 'nor',
-	report_completed.key_comment AS 'keyCompleted'
+	report_completed.key_comment AS 'keyCompleted' , owners.company_code owner, broker.company_code broker
  FROM
 	contractresource
 INNER JOIN (
@@ -58,7 +58,7 @@ LEFT JOIN (select disport_declaration.resource_id,GROUP_CONCAT(port.shortname SE
 LEFT JOIN port on `port`.id = disport_declaration.port_id GROUP BY disport_declaration.resource_id) disport ON disport.resource_id = cpidTocsid.ci
 LEFT JOIN (select contractresource_id, avg(unit_price) AS count from contract_cost
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) buy_fd ON buy_fd.contractresource_id = contractresource.id
-LEFT JOIN (select contractresource_id, sum(case when cost_type = 251 then amount else amount*-1 end)  AS count from contract_cost
+LEFT JOIN (select contractresource_id,counterparty_id, sum(case when cost_type = 251 then amount else amount*-1 end)  AS count from contract_cost
 where cost_type in (251,290) AND cost_status != 131 group by contractresource_id) buy_lt ON buy_lt.contractresource_id = contractresource.id
 LEFT JOIN (select contractresource_id, avg(unit_price) AS count from contract_cost
 where cost_type in (288) AND cost_status != 131 group by contractresource_id) sell_fd ON sell_fd.contractresource_id = cpidTocsid.ci
@@ -92,4 +92,7 @@ LEFT JOIN (
 	AND contract_shipment_event.subevent_type = 211
 	GROUP BY
 		t.contractresource_id
-) shipevent ON contractresource.id = shipevent.contractresource_id
+) shipevent ON contractresource.id = shipevent.contractresource_id 
+LEFT JOIN contract_shipment_event nomination ON nomination.contractresource_id = contractresource.id AND event_id = 170
+LEFT JOIN company broker ON broker.id = nomination.broker_id
+LEFT JOIN company owners ON owners.id = buy_lt.counterparty_id

@@ -789,12 +789,6 @@ public class ContractDetailView extends Window {
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
-				// Turntime
-				Label turntimeLabel = new Label(StringConstants.Turntime);
-				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
-				turntimeLabel.addStyleName("erp-form-control");
-
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
 				demurrageRateLabel.addStyleName("erp-control-label");
@@ -865,8 +859,6 @@ public class ContractDetailView extends Window {
 				commodityInfo.addComponent(floorPriceDetailsValue, 1, 14, 3, 14);
 				commodityInfo.addComponent(memoLabel, 0, 15);
 				commodityInfo.addComponent(memoValue, 1, 15, 3, 15);
-				commodityInfo.addComponent(turntimeLabel, 0, 16);
-				commodityInfo.addComponent(turntimeValue, 1, 16);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 16);
 				commodityInfo.addComponent(demurrageRateValue, 3, 16);
 				commodityInfo.addComponent(latestShipmentDateLabel, 0, 17);

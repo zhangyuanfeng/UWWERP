@@ -718,6 +718,7 @@ public class UpdateLCWindow extends Window implements AddLC {
 		PresentationValue.addStyleName("erp-radio");
 		PresentationValue.addItem("Before");
 		PresentationValue.addItem("After");
+		PresentationValue.addItem("Within");
 		PresentationValue.addStyleName("horizontal");
 
 		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);

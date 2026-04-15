@@ -41,7 +41,7 @@ ELSE	bls.issue_weight
 END AS 'BL_DMT',
  contractresource.price_short_form AS 'Buy_Price',
 CASE WHEN final.amount is not null THEN 
-IFNULL(final.amount, 0)
+IFNULL(final.amount, 0) + IFNULL(resetInv2.offsetamount,0)
  ELSE null END AS 'ImportAmount',
 crf.pricecenter_mtd AS 'BuyMTD',
 crf.final_unit_price AS 'BuyForcast',
@@ -80,10 +80,11 @@ ELSE	sell.Sell_Weight END,2) 'ExportAmount_Forcast',
 sell.pricecenter_final 'SellFinal',
 cm.cn_name 'CommodityName',
 cm.description 'CommodityDescription',
-lm.`value` 'LoadMoisture'
+lm.`value` 'LoadMoisture', cs.status_name 'Contract_Status', buyinco.`name` 'Buy_Incoterm', sell.Sell_Incoterm , crf.freight_unit_price
 FROM
 	contractresource /*上家、船名*/
 LEFT JOIN commodity cm ON cm.id = contractresource.commodity_id
+LEFT JOIN item buyinco ON buyinco.id = contractresource.incoterms_id
 LEFT JOIN (select max(middle_rate) as rate from rmb_usd where date in (select max(date) from rmb_usd)) usd ON 1 = 1
 LEFT JOIN (
 	SELECT
@@ -188,7 +189,7 @@ LEFT JOIN (
 		cr.buy_id AS 'buy_id',
 		contractall.company_code AS 'Sell_To',
 		cr.price_short_form AS 'Sell_Price',
-		bls.issue_weight AS 'Sell_Weight',
+		bls.issue_weight AS 'Sell_Weight', sellinco.name 'Sell_Incoterm',
 		IFNULL(final.amount, 0) AS 'ExportAmount',crf.has_qp,contractall.contract_date Sell_Date,
 		crf.qp_start_time,crf.qp_end_time,crf.final_unit_price,crf.commission_unit_price,crf.pricecenter_mtd,crf.final_price,crf.pricecenter_final
 	FROM
@@ -198,11 +199,12 @@ LEFT JOIN (
 				contractresource.id AS 'buy_id',
 				cr.price_short_form,
 				contractresource.resource_ref AS 'resource_ref',
-				cr.contract_id
+				cr.contract_id,cr.incoterms_id
 			FROM
 				contractresource
 			INNER JOIN contractresource cr ON cr.counterparty_resource = contractresource.id
 		) cr /*下家*/
+	LEFT JOIN item sellinco on sellinco.id = cr.incoterms_id
 	LEFT JOIN (
 		SELECT
 			contract.id,
@@ -286,6 +288,19 @@ LEFT JOIN (SELECT
             GROUP BY
                 contractresource.id
         ) s2 ) t2 on t2.contractresource_id = contractresource.id
+LEFT JOIN (select resetInv.contractresource_id, SUM(resetInv.offsetAmout) AS 'offsetamount' from (
+		select distinct contract_cost.contractresource_id, co.id, CASE WHEN co.payment_role=192 THEN 0-cio.amount
+		ELSE cio.amount END AS 'offsetAmout'
+		FROM contract_invoice
+		LEFT JOIN contract_invoice_detail on contract_invoice_detail.invoice_id = contract_invoice.id
+		LEFT JOIN contract_cost ON contract_cost.id = contract_invoice_detail.cost_id
+		LEFT JOIN contract_invoice_offset cio on cio.invoice_id = contract_invoice.id 
+		LEFT JOIN contract_invoice co on co.id = cio.link_invoice_id
+		WHERE
+		contract_invoice.invoice_status_id IN (62, 63, 64, 152, 153) AND co.contract_id != contract_invoice.contract_id GROUP BY contractresource_id,co.id) 
+resetInv group by resetInv.contractresource_id) 
+resetInv2 on resetInv2.contractresource_id = contractresource.id
+LEFT JOIN contract_status cs on cs.id =  contractall.status_id
 WHERE
 contractall.role_id = 1 AND
 contractall.status_id not in (8,9,10,11,12,13,24,25) 

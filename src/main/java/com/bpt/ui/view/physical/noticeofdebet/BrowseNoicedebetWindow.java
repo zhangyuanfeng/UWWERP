@@ -10,13 +10,21 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.entity.NoticeDebetDetail;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.noticeofdebet.template.NoticeDebetFile;
 import com.bpt.util.FormatUtil;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -53,6 +61,8 @@ public class BrowseNoicedebetWindow extends Window{
 	private BeanItemContainer<NoticeDebetDetail>   noticeDebetDetailContainer;
 	@Autowired
 	private NoticeDebetDetailService noticeDebetDetailService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
 	private ApplicationContext context;
 	
@@ -280,7 +290,32 @@ public class BrowseNoicedebetWindow extends Window{
 		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 		
 		// 根据合同数据以及模板文件，进行初始化
-		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebet.xlsx");
+		
+		List<NoticeDebetDetail> detailList = noticeDebetDetailService.findByNoticeDebet(noticeDebet);
+		
+		Contract contract = new Contract();
+		
+		for (NoticeDebetDetail datail : detailList) {
+			ContractInvoice invoice = datail.getContractInvoice();
+			if (invoice == null)
+					continue;
+			
+			List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
+					.findByContractInvoice(invoice);
+			if (!ObjectUtils.isEmpty(invoiceDetailList)) {
+				ContractCost contractCost = invoiceDetailList.get(0).getContractCost();
+	
+				contract = contractCost.getContract();
+				
+				break;
+			}
+		
+		}
+		
+		if(contract.getProfitCenter()!=null&&contract.getProfitCenter().getId().intValue()==40)
+			excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebet_FC.xlsx");
+		else
+			excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebet.xlsx");
 		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebet.xlsx");
 		FileDownloader fileDownloader = new FileDownloader(streamResource);
 		fileDownloader.extend(noticeDebetDownload);

@@ -205,4 +205,9 @@ public class UserService {
 		return userRepository.findByIsActived(isActive);
 
 	}
+	
+	public List<User> findByBackup(User backup){
+		return userRepository.findByBackup(backup.getId());
+	}
+	
 }

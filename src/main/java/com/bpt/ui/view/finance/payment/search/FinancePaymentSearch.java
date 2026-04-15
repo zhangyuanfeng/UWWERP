@@ -135,7 +135,7 @@ public class FinancePaymentSearch extends CustomComponent {
 			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
-					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "paymentDueDate", "operationUserName", "paymentTermsName",
 					"bankCompanyCode", "account", "paymentDate", "MT", "inputDate", "inputUserName", "updateTime",
 					"action");
 		}
@@ -345,34 +345,13 @@ public class FinancePaymentSearch extends CustomComponent {
 					cancelButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 				}
-
-//				// 目前只针对付款
-//				if (contractPayment.getPayRole().equals(ItemEnum.getInstance().PAYMENT_ROLE_AP.getItem())
-//						&& (contractPayment.getPaymentStatus()
-//								.equals(ItemEnum.getInstance().PAYMENT_STATUS_APPROVED.getItem())
-//								|| contractPayment.getPaymentStatus()
-//										.equals(ItemEnum.getInstance().PAYMENT_STATUS_COMPLETED.getItem()))) {
-//					
-//					PaymentResponse elementData = (PaymentResponse) itemId;
-//					HorizontalLayout horLayout = new HorizontalLayout();
-//					Button editBtn = new Button("Update");
-//					editBtn.addStyleName("link");
-//					editBtn.addClickListener(e -> {
-//						UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
-//						window.initData(contractPayment);
-//						window.setWidth("1200px");
-//						UI.getCurrent().addWindow(window);
-//
-//					});
-//
-//					operationLayout.addComponents(editBtn);
-//				}
 				return operationLayout;
 			}
 		});
 
 		PaymentFilterGenerator paymentFilterGenerator = new PaymentFilterGenerator();
 		paymentFilterGenerator.setSelectFilterColumns("paymentRef", "resourceRef");
+		paymentFilterGenerator.setCalFilterColumns("amount");
 		table.setFilterGenerator(paymentFilterGenerator);
 
 		container = new BeanItemContainer<>(PaymentResponse.class);
@@ -388,6 +367,7 @@ public class FinancePaymentSearch extends CustomComponent {
 		table.setColumnHeader("counterCompanyCode", StringConstants.PAYMENTCOUNTERPARTY);
 		table.setColumnHeader("settlementCompanyCode", StringConstants.CONTRACT_SETTLEMENT_COUNTERPARTY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("bankCharge", StringConstants.BANK_CHARGE);
 		
 		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);

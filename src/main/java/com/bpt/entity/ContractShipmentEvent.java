@@ -73,6 +73,10 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "vessel_id")
 	private Ship vessel;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "broker_id")
+	private Company broker;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "location_id")
@@ -261,6 +265,16 @@ public class ContractShipmentEvent implements Serializable, BaseEntity {
 
 	public Contractresource getContractresource() {
 		return contractresource;
+	}
+
+	
+	
+	public Company getBroker() {
+		return broker;
+	}
+
+	public void setBroker(Company broker) {
+		this.broker = broker;
 	}
 
 	public void setContractresource(Contractresource contractresource) {

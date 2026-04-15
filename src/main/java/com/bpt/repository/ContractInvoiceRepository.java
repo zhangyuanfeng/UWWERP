@@ -36,7 +36,7 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 
 	@Query(value = "select i.* from contract_invoice i left join company co on co.id = i.counterparty_id "
 			+ " left join contract c on c.id = i.contract_id "
-			+ "where c.contract_id like :contractId% and co.company_code = :companyCode group by i.id ", nativeQuery = true)
+			+ "where c.contract_id like CONCAT(:contractId, '%') and co.company_code = :companyCode group by i.id ", nativeQuery = true)
 	public List<ContractInvoice> findByInvoiceByCompanyAndContract(@Param("companyCode") String companyCode,
 			@Param("contractId") String contractId);
 	

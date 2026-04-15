@@ -1124,6 +1124,7 @@ public class StringConstants {
 	public static final String CHINESE_JINGDIAN = "JINGDIAN (Regards)";
 	public static final String CHINESE_BPREGARDS = "BP(Regards)";
 	public static final String CHINESE_WUBO = "山东物泊";
+	public static final String CHINESE_FMETAL = "FortuneMetals(R)";
 	// DisportDeclarationEventCard
 	public static final String New_Disport_Declaration = "New Disport Declaration";
 	public static final String Create_Template_File = "Create Template File";

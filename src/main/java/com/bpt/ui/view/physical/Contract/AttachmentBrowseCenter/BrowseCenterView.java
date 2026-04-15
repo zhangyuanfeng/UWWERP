@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FtpService;
 import com.bpt.ui.component.FilePreviewWindow;
@@ -42,6 +43,8 @@ public class BrowseCenterView extends CustomComponent {
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ContractEventFileService contractEventFileService;
 
 	private List<ContractEventFile> allContractEventFile = new ArrayList<ContractEventFile>();
 
@@ -53,6 +56,7 @@ public class BrowseCenterView extends CustomComponent {
 		this.context = context;
 		setCaption(StringConstants.Attachment_Center);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 		ftpService = context.getBean(FtpService.class);
 		setSizeFull();
 
@@ -167,6 +171,12 @@ public class BrowseCenterView extends CustomComponent {
 
 			}
 		}
+		
+		if(contract.getLongTermContract()!=null) {
+			allContractEventFile.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Long Term Contract", contract.getLongTermContract().getId()));
+		}
+		
+		
 		contractEventFileContainer.removeAllItems();
 
 		contractEventFileContainer.addAll(allContractEventFile);

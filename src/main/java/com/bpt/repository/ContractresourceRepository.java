@@ -70,6 +70,9 @@ public interface ContractresourceRepository
 	@Query("select max(c.resourceRef) from Contractresource c where c.commodityId = ?2 and c.contract = ?1 ")
 	public String findforResourceRef(Contract contract, Integer commodityId);
 
+	@Query("select max(c.resourceRef) from Contractresource c where c.resourceRef like ?2 and c.contract = ?1 ")
+	public String findforResourceRefLike(Contract contract, String resourceRef);
+	
 	@Query("select max(c.resourceRef) from Contractresource c where c.contract = ?1 ")
 	public String findforResourceRef(Contract contract);
 

@@ -25,6 +25,9 @@ public class CostResponse {
 
 	// 金额
 	private BigDecimal amount;
+	
+	// 金额
+	private BigDecimal qty;
 
 	// 资源号
 	private String resourceRef;
@@ -103,6 +106,16 @@ public class CostResponse {
 
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
+	}
+	
+	
+
+	public BigDecimal getQty() {
+		return qty;
+	}
+
+	public void setQty(BigDecimal qty) {
+		this.qty = qty;
 	}
 
 	public String getResourceRef() {

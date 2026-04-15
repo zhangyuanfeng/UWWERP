@@ -133,8 +133,7 @@ public class AddInsuranceWindow extends Window {
 		companyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
-//		Company swissRe = companyService.findByCodeAndCompanyType("SwissRe",ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getItem());
-		companyValue.setValue(companyService.findByCode("AJG"));
+		
 
 		Label resourceInvoice = new Label(StringConstants.Resource_Invoice);
 		resourceInvoiceValue = new OptionGroup();
@@ -152,7 +151,7 @@ public class AddInsuranceWindow extends Window {
 
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
-		ratioValue.setValue("0.019");
+		ratioValue.setValue("0.0175");
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
@@ -286,6 +285,7 @@ public class AddInsuranceWindow extends Window {
 			insurance.setUpdateBy(getCurrentUser());
 			insurance.setUpdateTime(new Date());
 
+			insurance.setCompany((Company) companyValue.getValue());
 			insurance.setInsuranceRef(insuranceRefValue.getValue());
 			insurance.setResource((Contractresource) resourceValue.getValue());
 			insurance.setIssueDate(issueDateValue.getValue());

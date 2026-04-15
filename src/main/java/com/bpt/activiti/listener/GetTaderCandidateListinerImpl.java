@@ -26,6 +26,7 @@ import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Loi;
 import com.bpt.entity.LongTermContract;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CompanyDepartmentService;
@@ -38,6 +39,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.LoiService;
 import com.bpt.service.LongTermContractService;
 import com.bpt.service.email.Email;
 import com.bpt.service.email.SystemEmailService;
@@ -63,7 +65,25 @@ public class GetTaderCandidateListinerImpl implements TaskListener {
 	public ContractPaymentService contractPaymentService;
 	
 	@Autowired
+	public ContractInvoiceService contractInvoicetService;
+	
+	@Autowired
+	public ContractService contractService;
+	
+	@Autowired
 	public ContractInvoiceDetailService contractInvoiceDetailService;
+	
+	@Autowired
+	public LCResourceService lcResourceService;
+	
+	@Autowired
+	public LongTermContractService longTermContractService;
+
+	@Autowired
+	public LCService lcService;
+	
+	@Autowired
+	public LoiService loiService;
 
 	@Autowired
 	private IdentityService identityService;
@@ -84,6 +104,10 @@ public class GetTaderCandidateListinerImpl implements TaskListener {
 
 
 		String traderPerson = "";
+		
+		logger.info("CostId:"+costId);
+		
+		logger.info("CostType:"+costType);
 
 		if (costType.equals("Payment") || costType.equals("PaymentCancel")) {
 			ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
@@ -101,6 +125,53 @@ public class GetTaderCandidateListinerImpl implements TaskListener {
 						traderPerson = cost.getContract().getTraderId().getUserid();
 					}
 				}
+			}
+		}
+		
+		if (costType.equals("Invoice")) {
+			ContractInvoice invoice = contractInvoicetService.findById(NumberUtils.parseInt(costId));
+			List<ContractInvoiceDetail> invoiceDetailLists = contractInvoiceDetailService
+					.findByContractInvoice(invoice);
+			if (invoiceDetailLists.size() > 0) {
+				ContractInvoiceDetail invoiceDetail = invoiceDetailLists.get(0);
+				ContractCost cost = invoiceDetail.getContractCost();
+				traderPerson = cost.getContract().getTraderId().getUserid();
+			}
+		}
+		
+		if (costType.equals("Contract")) {
+			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+			if (contract != null) {
+				traderPerson = contract.getTraderId().getUserid();
+			}
+		}
+		
+		if (costType.equals("LC")) {
+			Letterofcredit LC = lcService.findById(NumberUtils.parseInt(costId));
+			if (LC != null) {
+				List<LcResourceMapping> lcmappingList = lcResourceService.findByLetterofcredit(LC);
+				if (lcmappingList.size() > 0) {
+					LcResourceMapping lcmapping = lcmappingList.get(0);
+					Contract contract = lcmapping.getResource().getContract();
+					traderPerson = contract.getTraderId().getUserid();
+				}
+			}
+		}
+
+		if (costType.equals("LongTermContract")){
+			LongTermContract contract = longTermContractService.findById(NumberUtils.parseInt(costId));
+			
+			logger.info("LTContract:"+contract.getLtContractRef());
+			if(contract!=null) {
+				traderPerson = contract.getTrader().getUserid();
+			}
+		}
+		
+		if (costType.equals("LOI")){
+			Loi contract = loiService.findById(NumberUtils.parseInt(costId));
+			
+			if(contract!=null) {
+				traderPerson = contract.getContract().getTraderId().getUserid();
 			}
 		}
 		

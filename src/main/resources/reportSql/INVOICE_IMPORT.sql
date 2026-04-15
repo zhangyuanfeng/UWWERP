@@ -9,7 +9,7 @@ FROM
 			ci.invoice_ref,
 			ci.invoice_ref AS 'Inv_No.',
 			ci.tid AS 'Inv_Type',
-			ci.create_date AS 'Inv_Date',
+			ci.create_date AS 'Inv_Date',ci.Payment_Mode,
 			CASE
 		WHEN ABS(ci.Outstanding) < 0.01 THEN
 		'Settled'
@@ -145,6 +145,7 @@ FROM
 			contract_invoice.supplier_invoice_number,
 			ti.description AS 'tid',
 			si.description AS 'sid',
+			cpd.Payment_Mode,
 			company.company_name AS 'Invoice_Party',
 			cpd.amount AS 'Settled_Value',
 			cpd.Settled_Date AS 'Settled_Date',
@@ -170,10 +171,12 @@ FROM
 					DISTINCT (
 						contract_payment.payment_date
 					) SEPARATOR '/'
-				) AS 'Settled_Date'
+				) AS 'Settled_Date',
+			item.`name` 'Payment_Mode'
 			FROM
 				contract_payment_detail
 			LEFT JOIN contract_payment ON contract_payment.id = contract_payment_detail.payment_id
+			LEFT JOIN item ON contract_payment.payment_term = item.id
 			WHERE
 				contract_payment.payment_status = 38
 			GROUP BY

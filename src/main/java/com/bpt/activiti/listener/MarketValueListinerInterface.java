@@ -63,6 +63,8 @@ public class MarketValueListinerInterface{
     	ms62Element.setId(ItemConstants.MS_62);
     	PriceIndex FOB_NB_DMTUElement = new PriceIndex();
     	FOB_NB_DMTUElement.setId(ItemConstants.FOB_NB_DMTU);
+    	PriceIndex FOB_NB_62AUlement = new PriceIndex();
+    	FOB_NB_62AUlement.setId(ItemConstants.FOB_NB_62AU);
     	List<MarketElement> curElementList = marketElementService.findCurrnetMonthDataByElement(ItemConstants.Platts_62, month+"-01");
     	List<MarketCalendar> curCalendarList = marketCalendarService.findByMonth(month);
     	MarketElement lastMarketElement = marketElementService.findByElementAndBeforeIndex(ItemConstants.Platts_62, day, 1).get(0);
@@ -81,7 +83,7 @@ public class MarketValueListinerInterface{
 		BigDecimal MB65ValueDif = marketElementService.findByElementAndPeriod(mb65Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal MB58ValueDif = marketElementService.findByElementAndPeriod(mb58Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal MS62ValueDif = marketElementService.findByElementAndPeriod(ms62Element, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
-		
+		BigDecimal FOB_NB_62AUDif = marketElementService.findByElementAndPeriod(FOB_NB_62AUlement, startDay, new Date()).subtract(Platts62Value).setScale(4, BigDecimal.ROUND_HALF_UP);
 		BigDecimal value = marketElementService.findByElementAndBeforeIndex(ItemConstants.NB_AU, sdfDay.format(new Date()),1).get(0).getValue();
 		
     	marketFutureElementService.deleteAll();
@@ -104,6 +106,7 @@ public class MarketValueListinerInterface{
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(mb58Element, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(FOB_NB_DMTUElement, lastMonthStartDay, lastMonthEndDay));
 		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(ms62Element, lastMonthStartDay, lastMonthEndDay));
+		lastMonthElementList.addAll(marketElementService.findListByElementAndPeriod(FOB_NB_62AUlement, lastMonthStartDay, lastMonthEndDay));
 		
 		for(MarketElement mktElement:lastMonthElementList){
 			MarketFutureElement element = new  MarketFutureElement();
@@ -242,6 +245,20 @@ public class MarketValueListinerInterface{
     			
     			futureElementList.add(elementMS62);
     			
+    			MarketFutureElement elementFOBNB62AU = new  MarketFutureElement();
+    			elementFOBNB62AU.setDate(curCalendar.getDate());
+    			elementFOBNB62AU.setElement(FOB_NB_62AUlement);
+    			
+    			MarketElement elementfobnb62AU =  marketElementService.findByDateAndAlement(date, FOB_NB_62AUlement);
+    			
+    			if(elementfobnb62AU!=null) {
+    				elementFOBNB62AU.setValue(elementfobnb62AU.getValue());
+    			}else {
+    				elementFOBNB62AU.setValue(element.getValue().add(FOB_NB_62AUDif));
+    			}
+    			
+    			futureElementList.add(elementFOBNB62AU);
+    			
     			BigDecimal FOB_NB_DMTU = element.getValue().subtract(value.divide(new BigDecimal(0.9197),4)).divide(new BigDecimal(62),4);
     			MarketFutureElement elementFOB_NB_DMTU = new  MarketFutureElement();
     			elementFOB_NB_DMTU.setDate(curCalendar.getDate());
@@ -315,6 +332,13 @@ public class MarketValueListinerInterface{
 	    			elementMS62.setElement(ms62Element);
 	    			elementMS62.setValue(element.getValue().add(MS62ValueDif));
 	    			futureElementList.add(elementMS62);
+	    			
+	    			
+	    			MarketFutureElement elementFOBNB62AU = new  MarketFutureElement();
+	    			elementFOBNB62AU.setDate(futureCalendar.getDate());
+	    			elementFOBNB62AU.setElement(FOB_NB_62AUlement);
+	    			elementFOBNB62AU.setValue(element.getValue().add(FOB_NB_62AUDif));
+	    			futureElementList.add(elementFOBNB62AU);
 	    			
 	    			BigDecimal FOB_NB_DMTU = element.getValue().subtract(value.divide(new BigDecimal(0.9197),4)).divide(new BigDecimal(62),4);
 	    			MarketFutureElement elementFOB_NB_DMTU = new  MarketFutureElement();

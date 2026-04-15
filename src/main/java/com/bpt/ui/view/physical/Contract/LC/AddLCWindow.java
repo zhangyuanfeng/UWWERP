@@ -113,7 +113,7 @@ public class AddLCWindow extends Window implements AddLC {
 	private DateField LCDateValue;
 	// private DateField ExpiryDateValue;
 	private ComboBox ExpiryDatePre;
-	private Label lcDueDateLabel;
+	private DateField lcDueDateLabel;
 	private TextField ExpiryDateTxt;
 	private DateField ExpiryDateDte;
 	private ComboBox PlaceOfExpiryValue;
@@ -237,13 +237,7 @@ public class AddLCWindow extends Window implements AddLC {
 		ftpService = context.getBean(FtpService.class);
 		eu = context.getBean(EnumUtil.class);
 
-		// priceComponentService = context.getBean(PriceComponentService.class);
-		// resourceComponentService =
-		// context.getBean(ResourceComponentService.class);
-
-		// Panel panel = new Panel();
-		// panel.setContent(mainLayout);
-		// setContent(panel);
+		
 		setCaption(StringConstants.Browse_view);
 		setModal(true);
 		setWidth("1200px");
@@ -541,9 +535,8 @@ public class AddLCWindow extends Window implements AddLC {
 
 		Label lcDueDate = new Label(StringConstants.LC_DUE_DATE);
 		lcDueDate.addStyleName("erp-control-label");
-		lcDueDateLabel = new Label();
+		lcDueDateLabel = new DateField();
 		lcDueDateLabel.addStyleName("erp-form-control");
-		lcDueDateLabel.setContentMode(ContentMode.HTML);
 		
 		// LC Bank
 		Label lcBank = new Label(StringConstants.LC_BANK);
@@ -806,6 +799,7 @@ public class AddLCWindow extends Window implements AddLC {
 		PresentationValue.addStyleName("erp-radio");
 		PresentationValue.addItem("Before");
 		PresentationValue.addItem("After");
+		PresentationValue.addItem("Within");
 		PresentationValue.addStyleName("horizontal");
 
 		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
@@ -1089,11 +1083,14 @@ public class AddLCWindow extends Window implements AddLC {
 					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
 					ApplicantValueContainer.removeAllItems();
 					ApplicantValueContainer.addItem(intLe);
-					for (String x : appConfig.getEquivalentIntLe()) {
-						ApplicantValueContainer.addItem(companyService.findByCodeAndCompanyType(x,ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem()));
-					}
-
 					ApplicantValue.setValue(intLe);
+					
+					if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+						ApplicantValueContainer.removeAllItems();
+						Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+						ApplicantValueContainer.addItem(foxchem);
+						ApplicantValue.setValue(foxchem);
+					}
 
 					BeneficiaryValueContainer.removeAllItems();
 					BeneficiaryValueContainer.addAll(companyList);
@@ -1121,6 +1118,13 @@ public class AddLCWindow extends Window implements AddLC {
 					BeneficiaryValueContainer.removeAllItems();
 					BeneficiaryValueContainer.addItem(intLe);
 					BeneficiaryValue.setValue(intLe);
+					
+					if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+						Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+						BeneficiaryValueContainer.removeAllItems();
+						BeneficiaryValueContainer.addItem(foxchem);
+						BeneficiaryValue.setValue(foxchem);
+					}
 
 					// 进口不填，出口默认为advising bank，允许修改
 					NegotiatingBankValue.setEnabled(true);
@@ -1365,6 +1369,8 @@ public class AddLCWindow extends Window implements AddLC {
 				lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
 			}
 		}
+		if(lcDueDateLabel.getValue()!=null)
+			lc.setDueDate(lcDueDateLabel.getValue());
 		lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
 		if (LCAmountValue != null && !LCAmountValue.isEmpty())
 			lc.setLcAmount(new BigDecimal(LCAmountValue.getValue()));
@@ -1384,6 +1390,7 @@ public class AddLCWindow extends Window implements AddLC {
 
 		if (!AnnualInterestRateValue.getValue().isEmpty())
 			lc.setAnnualInterestRate(new BigDecimal(AnnualInterestRateValue.getValue().replace(",", "")));
+		
 		lc.setLcReference(LCReferenceValue.getValue());
 		lc.setLcShortDesc(LCDescValue.getValue());
 		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1593,10 +1600,37 @@ public class AddLCWindow extends Window implements AddLC {
 		saveApproved.setVisible(false);
 		// Buyer=>Import,Seller=>Export
 		if (contract != null) {
+			
+			Company intLe = appConfig.getDefaultIntLE();
+			List<Company> companyList = companyService
+					.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+			companyList.remove(intLe);
+			
 			if (contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
 				ImportedValue.setValue("Import");
+				ApplicantValueContainer.removeAllItems();
+				ApplicantValueContainer.addItem(intLe);
+				ApplicantValue.setValue(intLe);
+				
+				if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+					ApplicantValueContainer.removeAllItems();
+					Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+					ApplicantValueContainer.addItem(foxchem);
+					ApplicantValue.setValue(foxchem);
+				}
 			} else if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
 				ImportedValue.setValue("Export");
+				
+				BeneficiaryValueContainer.removeAllItems();
+				BeneficiaryValueContainer.addItem(intLe);
+				BeneficiaryValue.setValue(intLe);
+				
+				if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+					Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+					BeneficiaryValueContainer.removeAllItems();
+					BeneficiaryValueContainer.addItem(foxchem);
+					BeneficiaryValue.setValue(foxchem);
+				}
 			}
 		}
 
@@ -1713,215 +1747,45 @@ public class AddLCWindow extends Window implements AddLC {
 		contractEventFileContainer.addAll(contractEventFileListt);
 		
 		//Get LC Due Date From Contract to Display
-		String paymentDueDatevalue = "";
-		String txt = "";
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
-		Contractresource contractresource = new Contractresource() ;
-		if(lcResourceMappingList.size()>0){
-			LcResourceMapping lcresource = lcResourceMappingList.get(0);
-			contractresource = lcresource.getResource();
-			contract = contractresource.getContract();
-			paymentDueDatevalue = contract.getPaymentDueDate();
-		}
-		
-		if (paymentDueDatevalue == null || paymentDueDatevalue.equals(""))
-			txt = "Unfilled";
-		else {
-			String preName = paymentDueDatevalue.substring(0, 2);
-			String lastName = paymentDueDatevalue.substring(2, paymentDueDatevalue.length()).trim();
-
-			if (preName.startsWith("LD")) {
-				// after B/L Issue，取最早提单事件日期后几天
-
-				if (!lastName.equals("")) {
-					Integer lastDay = 0;
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0) {
-						Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
-						List<ContractShipmentEvent> events = contractShipmentEventService
-								.findByContractAndEventIdOrderByEventTime(contract, eventType);
-						if (events.size() != 0) {
-							ContractShipmentEvent event = events.get(0);
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(event.getEventTime());
-							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-							txt = sdf.format(lastTime.getTime());
-						}
-					}
-				} else {
-					Item eventType = new Item(ItemConstants.ITEM_LOADING_QUANTITY);
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractAndEventIdOrderByEventTime(contract, eventType);
-					if (events.size() != 0) {
-						ContractShipmentEvent event = events.get(0);
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(event.getEventTime());
-						lastTime.add(Calendar.DAY_OF_YEAR, 0);
-						txt = sdf.format(lastTime.getTime());
-					}
-				}
-			} else if (preName.startsWith("CD") && contract.getContractDate()!=null) {
-				// after Contract，取合同签订日期后几天
-				if (!lastName.equals("")) {
-					Integer lastDay = 0;
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0) {
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(contract.getContractDate());
-						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-						txt = sdf.format(lastTime.getTime());
-					}
-				} else {
-					Calendar lastTime = Calendar.getInstance();
-					lastTime.setTime(contract.getContractDate());
-					lastTime.add(Calendar.DAY_OF_YEAR, 0);
-					txt = sdf.format(lastTime.getTime());
-				}
-			} else if (preName.startsWith("CS") && contract.getSignedDate()!=null) {
-				// after Contract，取合同签订日期后几天
-				if (!lastName.equals("")) {
-					Integer lastDay = 0;
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0) {
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(contract.getSignedDate());
-						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-						txt = sdf.format(lastTime.getTime());
-					}
-				} else {
-					Calendar lastTime = Calendar.getInstance();
-					lastTime.setTime(contract.getSignedDate());
-					lastTime.add(Calendar.DAY_OF_YEAR, 0);
-					txt = sdf.format(lastTime.getTime());
-				}
-			}else if (preName.startsWith("DD")) {
-				// Determine the date，取准确日期
-				txt = lastName;
-
-			} else if (preName.startsWith("VN")) {
-				// after B/L Issue，取最早提单事件日期后几天
-				Integer lastDay = 0;
-				lastDay = Integer.valueOf(lastName);
-				if (lastDay >= 0) {
-					Item eventType = new Item(ItemConstants.ITEM_VESSEL_NOMINATION);
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractAndEventIdOrderByEventTime(contract, eventType);
-					if (events.size() != 0) {
-						ContractShipmentEvent event = events.get(0);
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(event.getEventTime());
-						lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-						txt = sdf.format(lastTime.getTime());
-					}
-				}
-			} else if (preName.startsWith("BD")) {
-				// days before Laycan Start
-				Integer lastDay = 0;
-				if (!lastName.equals("")) {
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0 && contractresource.getLaycanStartDate()!=null) {
-						Calendar date = Calendar.getInstance();
-						date.setTime(contractresource.getLaycanStartDate());
-						date.set(Calendar.DATE, date.get(Calendar.DATE) - lastDay);
-						txt = sdf.format(date.getTime());
-					}
-				} else  if(contractresource.getLaycanEndDate()!=null){
-					Calendar date = Calendar.getInstance();
-					date.setTime(contractresource.getLaycanEndDate());
-					date.set(Calendar.DATE, date.get(Calendar.DATE) - 0);
-					txt = sdf.format(date.getTime());
-				}
-			} else if (preName.startsWith("SD")) {
-				// after Vessel Pass SG，取经过新加坡的船移动事件后几天
-				if (!lastName.equals("")) {
-					Integer lastDay = 0;
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0) {
-						Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
-						List<ContractShipmentEvent> events = contractShipmentEventService
-								.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
-						if (events.size() != 0) {
-							ContractShipmentEvent event = events.get(0);
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(event.getEventTime());
-							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-							txt = sdf.format(lastTime.getTime());
-						}
-					}
-				} else {
-					Item vesselMovementType = new Item(ItemConstants.ITEM_SINGAPORE_ETA);
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractAndSubeventTypeOrderByEventTime(contract, vesselMovementType);
-					if (events.size() != 0) {
-						ContractShipmentEvent event = events.get(0);
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(event.getEventTime());
-						lastTime.add(Calendar.DAY_OF_YEAR, 0);
-						txt = sdf.format(lastTime.getTime());
-					}
-				}
-			} else if (preName.startsWith("DC")) {
-				// after Custom Declaration，取报关事件后几天
-				if (!lastName.equals("")) {
-					Integer lastDay = 0;
-					try {
-						lastDay = Integer.valueOf(lastName);
-					} catch (NumberFormatException e) {
-						e.printStackTrace();
-					}
-					if (lastDay >= 0) {
-						Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
-						List<ContractShipmentEvent> events = contractShipmentEventService
-								.findByContractAndEventIdOrderByEventTime(contract, eventType);
-						if (events.size() != 0) {
-							ContractShipmentEvent event = events.get(0);
-							Calendar lastTime = Calendar.getInstance();
-							lastTime.setTime(event.getEventTime());
-							lastTime.add(Calendar.DAY_OF_YEAR, lastDay);
-							txt = sdf.format(lastTime.getTime());
-						}
-					}
-				} else {
-
-					Item eventType = new Item(ItemConstants.CUSTOM_DECLARATION);
-					List<ContractShipmentEvent> events = contractShipmentEventService
-							.findByContractAndEventIdOrderByEventTime(contract, eventType);
-					if (events.size() != 0) {
-						ContractShipmentEvent event = events.get(0);
-						Calendar lastTime = Calendar.getInstance();
-						lastTime.setTime(event.getEventTime());
-						lastTime.add(Calendar.DAY_OF_YEAR, 0);
-						txt = sdf.format(lastTime.getTime());
-					}
-
-				}
-			}
-		}
-		lcDueDateLabel.setValue(txt);
+		lcDueDateLabel.setValue(lc.getDueDate());
 
 		// init lcBank
 		updateLcBankValue();
+		
+		if (contract != null) {
+			
+			Company intLe = appConfig.getDefaultIntLE();
+			List<Company> companyList = companyService
+					.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+			companyList.remove(intLe);
+			
+			if (contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
+				ImportedValue.setValue("Import");
+				ApplicantValueContainer.removeAllItems();
+				ApplicantValueContainer.addItem(intLe);
+				ApplicantValue.setValue(intLe);
+				
+				if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+					ApplicantValueContainer.removeAllItems();
+					Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+					ApplicantValueContainer.addItem(foxchem);
+					ApplicantValue.setValue(foxchem);
+				}
+			} else if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+				ImportedValue.setValue("Export");
+				
+				BeneficiaryValueContainer.removeAllItems();
+				BeneficiaryValueContainer.addItem(intLe);
+				BeneficiaryValue.setValue(intLe);
+				
+				if (contract != null && contract.getProfitCenter().getId().intValue() == 40) {
+					Company foxchem = companyService.findByCodeAndCompanyType("FOX-CHEM", ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getItem());
+					BeneficiaryValueContainer.removeAllItems();
+					BeneficiaryValueContainer.addItem(foxchem);
+					BeneficiaryValue.setValue(foxchem);
+				}
+			}
+		}
 
 		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT
 				|| lc.getStatus().getId() == ItemConstants.ITEM_Bank_Rejected) {

@@ -579,8 +579,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
-				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a BigDecimal and has 1-4 decimal places."));
+				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$",
+						"The weight is a BigDecimal and has 1-5 decimal places."));
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(df.format(ladingbill.getWeight()));

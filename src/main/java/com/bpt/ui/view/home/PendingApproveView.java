@@ -1,5 +1,6 @@
 package com.bpt.ui.view.home;
 
+import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -62,6 +63,7 @@ import com.bpt.service.LCService;
 import com.bpt.service.LoiDetailService;
 import com.bpt.service.LoiService;
 import com.bpt.service.LongTermContractService;
+import com.bpt.service.UserService;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
@@ -105,6 +107,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 	@Autowired
 	RepositoryService repositoryService;
+	
+	@Autowired
+	public UserService userService;
 
 	@Autowired
 	public ContractService contractService;
@@ -229,9 +234,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vessel", StringConstants.Vessel);
-//		table.setColumnHeader("commidity", StringConstants.COMMODITY);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("action", StringConstants.ACTION);
+		
 		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -280,6 +285,16 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		for(Task task:usertask.list()){
 			listApproveTask.add(new TaskPending(task,true));
 		}
+		
+		List<User> backupList =userService.findByBackup(user);
+		
+		for(User backup:backupList) {
+			TaskQuery backuptask = taskService.createTaskQuery().taskCandidateUser((String) backup.getUserid()).taskDefinitionKeyLike("Approve%");
+			for(Task task:backuptask.list()){
+				listApproveTask.add(new TaskPending(task,true));
+			}
+		}
+		
 		container.removeAllItems();
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
 				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
@@ -306,6 +321,16 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		for(Task task:usertask.list()){
 			listApproveTask.add(new TaskPending(task,true));
 		}
+		
+		List<User> backupList =userService.findByBackup(user);
+		
+		for(User backup:backupList) {
+			TaskQuery backuptask = taskService.createTaskQuery().taskCandidateUser((String) backup.getUserid()).taskDefinitionKeyLike("Approve%");
+			for(Task task:backuptask.list()){
+				listApproveTask.add(new TaskPending(task,true));
+			}
+		}
+		
 		container.removeAllItems();
 		TaskQuery userSubmittask = taskService.createTaskQuery().processVariableValueEquals("eventUser",
 				(String) user.getUserid()).taskDefinitionKeyLike("Approve%");
@@ -477,7 +502,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						}
 					}
 					String amount = "";
-					amount = contractPayment.getPayRole().getName()+": "+contractPayment.getAmount();
+					DecimalFormat df = new DecimalFormat("####,##0.00");
+					if (contractPayment.getAmount() != null) {
+						amount = contractPayment.getPayRole().getName()+": "+df.format(contractPayment.getAmount());
+					}
 					taskRespond.setAmount(amount);
 				}
 			} else if (costType.equals("Invoice")) {
@@ -504,7 +532,10 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					}
 					
 					String amount = "";
-					amount = contractInvoice.getPaymentRole().getName()+": "+contractInvoice.getAmount();
+					DecimalFormat df = new DecimalFormat("####,##0.00");
+					if (contractInvoice.getAmount() != null) {
+						amount = contractInvoice.getPaymentRole().getName()+": "+df.format(contractInvoice.getAmount());
+					}
 					taskRespond.setAmount(amount);
 				}
 			} else if (costType.equals("Event")) {

@@ -85,7 +85,7 @@ public class ReportService {
 				"		AND (crf.has_qp = 0 or (MONTH(crf.qp_end_time) <= "+Month+" AND YEAR(crf.qp_end_time) = "+Year+")"+
 				"		OR YEAR(crf.qp_end_time) < "+Year+")) "+
 				"	OR "+
-				"	(crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(bls.issue_date) = "+Month+" AND YEAR(bls.issue_date) = "+Year+")) "+
+				"	(crf.has_qp = 0 AND (sell.has_qp = 0 or sell.Sell_To is null ) AND (MONTH(IFNULL(bls.issue_date,contractresource.laycan_end_date)) = "+Month+" AND YEAR(IFNULL(bls.issue_date,contractresource.laycan_end_date)) = "+Year+")) "+
 				")";
 		System.out.println("SQL:"+sql);
 		return reportRepository.findMapObj(sql);

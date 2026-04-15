@@ -314,7 +314,14 @@ public class MarketElementExcelView extends ExtendedBaseView {
 	private void XLSX(FtpFileReceiver receiver) {
 		MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
 		try {
-			initTable(handler.decodeExcelFile(receiver));
+			
+			String fileName = receiver.getOldName();
+			System.out.println("fileName"+fileName);
+			if(fileName.contains("SK Daily Price")) {
+				initTable(handler.decodeSKExcelFile(receiver));
+			}else {
+				initTable(handler.decodeExcelFile(receiver));
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

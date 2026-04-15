@@ -101,7 +101,7 @@ public class ContractresourceModel {
 	
 	private String shipName;
 	
-	private BigDecimal disportRate;
+	private String disportRate;
 	
 	private String buyback;
 	
@@ -467,11 +467,11 @@ public class ContractresourceModel {
 		this.shipName = shipName;
 	}
 
-	public BigDecimal getDisportRate() {
+	public String getDisportRate() {
 		return disportRate;
 	}
 
-	public void setDisportRate(BigDecimal disportRate) {
+	public void setDisportRate(String disportRate) {
 		this.disportRate = disportRate;
 	}
 

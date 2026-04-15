@@ -226,7 +226,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label arbitrationPlaceLabel;
 	
 	private Label signedDateLabel;
-	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
 	private Label createDate;
 	private Label status;
@@ -302,7 +301,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private DateField offerConfirmationDateValue;
 	private DateField createDateValue;
 	private DateField paymentDueDateDte;
-	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private DateField signedDateValue;
 	// private TextArea strategyValue;
@@ -324,10 +322,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextField applicableLawValue;
 	private Label arbitrationPlace;
 	private TextField arbitrationPlaceValue;
-	
-	private Label oblReturnDateLabel;
-	private TextField oblReturnDateValue;
-	
 	private TextField commissionRateValue;
 
 	@Autowired
@@ -1101,7 +1095,6 @@ public class ContractDetailMainView extends CustomComponent {
 					event.setDemurrageRate(counterpartyEvent.getDemurrageRate());
 					event.setInsuredAmount(counterpartyEvent.getInsuredAmount());
 					event.setInsuranceCover(counterpartyEvent.getInsuranceCover());
-					event.setUponObl(counterpartyEvent.getUponObl());
 
 					contractShipmentEventService.save(event);
 
@@ -1239,7 +1232,6 @@ public class ContractDetailMainView extends CustomComponent {
 		boolean isUpdate = true;
 		
 		if(amendContract.getCounterpartyId().getId().intValue()!=contract.getCounterpartyId().getId().intValue()||
-		   amendContract.getShipCounterpartyId().getId().intValue()!=contract.getShipCounterpartyId().getId().intValue()||
 		   amendContract.getInvoiceCounterpartyId().getId().intValue()!=contract.getInvoiceCounterpartyId().getId().intValue()) {
 			isUpdate = false;
 			return isUpdate;
@@ -1801,8 +1793,6 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
-		regardCounterpartyValue.setRequired(true);
-		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
 		List<Company> regardCounterpartyValueList = companyService
 				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getId());
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -1982,19 +1972,6 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyRefValue
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
-		// CIQ Due Date
-		Label ciqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
-		ciqDueDateLabel.addStyleName("erp-form-label");
-
-		HorizontalLayout ciqLayout = new HorizontalLayout();
-		ciqDueDateValue = new TextField();
-		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
-			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
-		ciqDueDateValue.addStyleName("erp-form-control");
-		ciqDueDateValue.setRequired(true);
-		Label daysLabel = new Label("days");
-		daysLabel.addStyleName("erp-form-label");
-		ciqLayout.addComponents(ciqDueDateValue, daysLabel);
 
 		// ****************************** Line 6 *****************************
 		// Trader
@@ -2295,8 +2272,6 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(PaymentTermsValue, 1, 6);
 		mainInfo.addComponent(paymentDueDate, 2, 6);
 		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
-		mainInfo.addComponent(ciqDueDateLabel, 4, 6);
-		mainInfo.addComponent(ciqLayout, 5, 6);
 		
 		if(contract.getContractTypeId()!=null) {
 			if (contract.getContractTypeId().getName().startsWith("LTC")) {
@@ -2333,17 +2308,6 @@ public class ContractDetailMainView extends CustomComponent {
 		commissionRateValue.setValue(contract.getCommissionRate());
 		mainInfo.addComponent(commissionRateValue, 3, 7);
 		
-		Label oblReturnDate = new Label("OBL Return After NOR" + ":");
-		oblReturnDate.addStyleName("erp-form-label");
-		mainInfo.addComponent(oblReturnDate, 4, 7);
-		HorizontalLayout oblLayout = new HorizontalLayout();
-		oblReturnDateValue = new TextField();
-		oblReturnDateValue.addStyleName("erp-form-control");
-		oblReturnDateValue.setValue(contract.getOblReturnDate()==null?"30":contract.getOblReturnDate());
-		oblLayout.addComponent(oblReturnDateValue);
-		Label days = new Label(" days");
-		oblLayout.addComponent(days);
-		mainInfo.addComponent(oblLayout, 5, 7);
 		
 		// ****************************** Line 9 *****************************
 		// Payment Terms Remarks
@@ -2458,7 +2422,6 @@ public class ContractDetailMainView extends CustomComponent {
 			contractTypeValue.setEnabled(false);
 			longTermContractValue.setEnabled(false);
 			CounterpartyRefValue.setEnabled(true);
-			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
 			signedDateValue.setEnabled(false);
@@ -2471,7 +2434,6 @@ public class ContractDetailMainView extends CustomComponent {
 			applicableLawValue.setEnabled(false);
 			arbitrationPlaceValue.setEnabled(false);
 			commissionRateValue.setEnabled(false);
-			oblReturnDateValue.setEnabled(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_AMEND) {
 			signedDateValue.setEnabled(false);
 			signerValue.setEnabled(false);
@@ -2492,7 +2454,6 @@ public class ContractDetailMainView extends CustomComponent {
 			contractTypeValue.setEnabled(true);
 			longTermContractValue.setEnabled(true);
 			CounterpartyRefValue.setEnabled(true);
-			ciqDueDateValue.setEnabled(true);
 			TraderValue.setEnabled(true);
 			paymentDueDateLayout.setEnabled(true);
 			PaymentTermsValue.setEnabled(true);
@@ -2505,7 +2466,6 @@ public class ContractDetailMainView extends CustomComponent {
 			applicableLawValue.setEnabled(true);
 			arbitrationPlaceValue.setEnabled(true);
 			commissionRateValue.setEnabled(true);
-			oblReturnDateValue.setEnabled(true);
 		}
 
 		// 删除所有自定义容器头部组件
@@ -2618,10 +2578,7 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("Contract Counterparyt can not be null");
 			return false;
 		}
-		if (regardCounterpartyValue.getValue() == null || regardCounterpartyValue.getValue().equals("")) {
-			NotificationUtil.error("Regards Counterparyt can not be null");
-			return false;
-		}
+
 		if (contractTypeValue.getValue() == null || contractTypeValue.getValue().equals("")) {
 			NotificationUtil.error("Contract Type can not be null");
 			return false;
@@ -2633,11 +2590,6 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("Long Term Contract can not be null");
 				return false;
 			}
-		}
-
-		if(ciqDueDateValue.getValue()==null){
-			NotificationUtil.error("CIQ Due Date can not be null");
-			return false;
 		}
 		
 		if (TraderValue.getValue() == null || TraderValue.getValue().equals("")) {
@@ -2756,18 +2708,12 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setArbitrationPlace(arbitrationPlaceValue.getValue());
 		}
 		
-		contract.setOblReturnDate(oblReturnDateValue.getValue());
-		
 		//
 		if (offerCounterpartyValue.getValue() == null)
 			contract.setOfferCounterparty(null);
 		else
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		if (ciqDueDateValue.getValue() != null && !ciqDueDateValue.getValue().equals(""))
-			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
-		else
-			contract.setCiqDueDate(null);
 
 		if (paymentTermsRemarksValue.getValue() != null || !paymentTermsRemarksValue.getValue().equals(""))
 			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
@@ -2913,14 +2859,6 @@ public class ContractDetailMainView extends CustomComponent {
 		counterpartyRef = new Label();
 		counterpartyRef.addStyleName("erp-form-control");
 
-		// CIQ Due Date
-		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR + ":");
-		CiqDueDateLabel.addStyleName("erp-control-label");
-
-		/* 水平布局 */
-		ciqDueDateLabel = new Label();
-		ciqDueDateLabel.addStyleName("erp-form-control");
-
 		// *********************** Line 6 **************************************
 		// Trader
 		Label Trader = new Label(StringConstants.TRADER + ":");
@@ -2998,8 +2936,6 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(paymentTerm, 5, 0);
 		mainInfo.addComponent(PaymentDueDate, 2, 5);
 		mainInfo.addComponent(paymentDueDate, 3, 5);
-		mainInfo.addComponent(CiqDueDateLabel, 4, 5);
-		mainInfo.addComponent(ciqDueDateLabel, 5, 5);
 
 		// *********************** Line 8 **************************************
 		Label signedDate = new Label(StringConstants.SIGNED_DATE + ":");
@@ -3015,13 +2951,6 @@ public class ContractDetailMainView extends CustomComponent {
 		commissionRateLabel = new Label();
 		commissionRateLabel.addStyleName("erp-form-control");
 		mainInfo.addComponent(commissionRateLabel, 3, 6);
-		
-		Label oblReturnDate = new Label("OBL Return After NOR" + ":");
-		oblReturnDate.addStyleName("erp-control-label");
-		mainInfo.addComponent(oblReturnDate, 4, 6);
-		oblReturnDateLabel = new Label();
-		oblReturnDateLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(oblReturnDateLabel, 5, 6);
 
 		// *********************** Line 9 **************************************
 		// Payment Terms Remarks
@@ -3212,7 +3141,7 @@ public class ContractDetailMainView extends CustomComponent {
 		scounterparty.setValue(null);
 		if (contract.getShipCounterpartyId() != null) {
 			String txt = contract.getShipCounterpartyId().getCompanyName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getShipCounterpartyId()!=null) {
 				String amendTxt = amendContract.getShipCounterpartyId().getCompanyName();
 				scounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -3225,7 +3154,7 @@ public class ContractDetailMainView extends CustomComponent {
 		icounterparty.setValue(null);
 		if (contract.getInvoiceCounterpartyId() != null) {
 			String txt = contract.getInvoiceCounterpartyId().getCompanyName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getInvoiceCounterpartyId()!=null) {
 				String amendTxt = amendContract.getInvoiceCounterpartyId().getCompanyName();
 				icounterparty.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -3336,21 +3265,6 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		commissionRateLabel.setValue(getAmend(txt, amendTxt));
 		
-		txt = "";
-		amendTxt = "";
-
-		if(contract.getOblReturnDate()!=null){
-			txt = contract.getOblReturnDate();
-		}
-		
-		if (amendContract != null && amendContract.getOblReturnDate() != null) {
-			amendTxt = amendContract.getOblReturnDate();
-		} else {
-			amendTxt = "";
-		}
-		
-		oblReturnDateLabel.setValue(getAmend(txt, amendTxt) + " Days");
-
 		contractType.setContentMode(ContentMode.HTML);
 		contractType.setValue(null);
 		
@@ -3359,7 +3273,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getContractTypeId() != null) {
 
 			txt = contract.getContractTypeId().getName();
-			if (amendContract != null) {
+			if (amendContract != null && amendContract.getContractTypeId()!=null) {
 				amendTxt = amendContract.getContractTypeId().getName();
 				contractType.setValue(this.getAmend(txt, amendTxt));
 			} else {
@@ -3378,22 +3292,6 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		// contractType.setValue(contract.getContractTypeId().getName());
 
-		ciqDueDateLabel.setContentMode(ContentMode.HTML);
-		ciqDueDateLabel.setValue(null);
-
-		if (contract.getCiqDueDate() != null) {
-			txt = contract.getCiqDueDate().toString();
-			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
-		} else {
-			txt = "";
-		}
-
-		if (amendContract != null && amendContract.getCiqDueDate() != null) {
-			amendTxt = amendContract.getCiqDueDate().toString();
-		} else {
-			amendTxt = "";
-		}
-		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt) + " Days");
 
 		txt = "";
 		amendTxt = "";
@@ -4164,23 +4062,6 @@ public class ContractDetailMainView extends CustomComponent {
 		basisPortValue.addStyleName("erp-form-control");
 		basisPortValue.setWidth("100%");
 
-		// Settlement
-		Label settlementLabel = new Label(StringConstants.Weight_Settlement + ":");
-		settlementLabel.addStyleName("erp-control-label");
-		Label settlementValue = new Label();
-		settlementValue.setContentMode(ContentMode.HTML);
-
-		txt = resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName();
-		amendTxt = "";
-
-		if (amendResource != null) {
-			amendTxt = amendResource.getSettlement() == null ? " " : amendResource.getSettlement().getName();
-		}
-		settlementValue.setValue(this.getAmend(txt, amendTxt));
-
-		settlementValue.addStyleName("erp-form-control");
-		settlementValue.setWidth("100%");
-
 		Label priceUintLabel = new Label(StringConstants.Unit_Settlement + ":");
 		priceUintLabel.addStyleName("erp-control-label");
 		Label priceUintValue = new Label();
@@ -4283,20 +4164,6 @@ public class ContractDetailMainView extends CustomComponent {
 		rmbSalesValue.addStyleName("erp-form-control");
 		rmbSalesValue.setWidth("100%");
 
-		// Turntime
-		Label turntimeLabel = new Label(StringConstants.Turntime + ":");
-		turntimeLabel.addStyleName("erp-control-label");
-		Label turntimeValue = new Label();
-		turntimeValue.setContentMode(ContentMode.HTML);
-		txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
-		amendTxt = "";
-
-		if (amendResource != null) {
-			amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
-		}
-		turntimeValue.setValue(this.getAmend(txt, amendTxt));
-		turntimeValue.addStyleName("erp-form-control");
-		turntimeValue.setWidth("100%");
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate + ":");
 		demurrageRateLabel.addStyleName("erp-control-label");
@@ -4525,16 +4392,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		commodityInfo.addComponent(priceUintLabel, 2, 10);
 		commodityInfo.addComponent(priceUintValue, 3, 10);
-		commodityInfo.addComponent(feSettlementLabel, 0, 10);
-		commodityInfo.addComponent(feSettlementValue, 1, 10);
 		
 		commodityInfo.addComponent(chemicalSettlementLabel, 0, 11);
 		commodityInfo.addComponent(chemicalSettlementValue, 1, 11);
-		commodityInfo.addComponent(turntimeLabel, 2, 11);
-		commodityInfo.addComponent(turntimeValue, 3, 11);
 		
-		commodityInfo.addComponent(settlementLabel, 0, 12);
-		commodityInfo.addComponent(settlementValue, 1, 12);
 		commodityInfo.addComponent(demurrageRateLabel, 2, 12);
 		commodityInfo.addComponent(demurrageRateValue, 3, 12);
 		
@@ -5704,11 +5565,6 @@ public class ContractDetailMainView extends CustomComponent {
 							+ " can not be null");
 					return cheResource = false;
 				}
-				if (contractresource.getUint() == null) {
-					NotificationUtil.error(
-							"Unit of the resource  number " + contractresource.getResourceRef() + " can not be null");
-					return cheResource = false;
-				}
 				if (contractresource.getCurrency() == null) {
 					NotificationUtil.error("Currency of the resource  number " + contractresource.getResourceRef()
 							+ " can not be null");
@@ -5722,12 +5578,6 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contractresource.getDischargingPort() == null) {
 					NotificationUtil.error("Discharging Port  of the resource  number "
 							+ contractresource.getResourceRef() + " can not be null");
-					return cheResource = false;
-				}
-				if (contractresource.getSettlement() == null) {
-
-					NotificationUtil.error("Settlement of the resource  number " + contractresource.getResourceRef()
-							+ " can not be null");
 					return cheResource = false;
 				}
 			}

@@ -199,7 +199,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	private String shipName;
 	
 	@Column(name = "disport_rate")
-	private BigDecimal disportRate;
+	private String disportRate;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "ni_type")
@@ -643,11 +643,11 @@ public class Contractresource implements Serializable, BaseEntity {
 		this.finalInvoice = finalInvoice;
 	}
 
-	public BigDecimal getDisportRate() {
+	public String getDisportRate() {
 		return disportRate;
 	}
 
-	public void setDisportRate(BigDecimal disportRate) {
+	public void setDisportRate(String disportRate) {
 		this.disportRate = disportRate;
 	}
 	

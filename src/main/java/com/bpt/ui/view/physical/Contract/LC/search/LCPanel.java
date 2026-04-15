@@ -263,7 +263,6 @@ public class LCPanel extends CustomComponent {
 							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND_REJECT 
 							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND
 							&& elementData.getStatus().getId() != ItemConstants.ITEM_LC_AMEND_SUBMIT 
-							&& lcRole.getId() == ItemConstants.ITEM_LC_IMPORT
 							) {
 						Button queryBtn = new Button("Query");
 						horLayout.addComponent(queryBtn);

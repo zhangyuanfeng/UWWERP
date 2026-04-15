@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -14,13 +15,16 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.BankAccount;
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.EmailLog;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
@@ -33,9 +37,15 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.EmailLogService;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.service.email.Email;
+import com.bpt.service.email.EmailService;
 import com.bpt.ui.component.ErpComboBox;
+import com.bpt.ui.view.message.EmailDataSourceHelper;
+import com.bpt.ui.view.message.SendEmailWindow.EmailDataSource;
 import com.bpt.ui.view.physical.Contract.Payment.template.PaymentContact;
 import com.bpt.util.DownloaderUtil;
 import com.bpt.util.NotificationUtil;
@@ -123,11 +133,21 @@ public class UpdatePayMentWindow extends Window {
 	
 	private Date expireEventDate;
 	
+	private Label paymentAccountValueLabel;
+	
 	private TrustReceipt tr;
 	
 	private ComboBox fxTypeBox;
 	private TextField fxAmount;
 	private TextField fxRate;
+	
+	private EmailDataSourceHelper emailDataSourceHelper;
+	@Autowired
+	private EmailService emailService;
+	@Autowired
+	private EmailLogService emailLogService;
+	@Autowired
+	private ContractresourceService contractresourceService;
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -142,6 +162,9 @@ public class UpdatePayMentWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		appConfig = context.getBean(ApplicationConfiguration.class);
+		
+		emailDataSourceHelper = context.getBean(EmailDataSourceHelper.class);
+		
 		initUI();
 		initEvent();
 		setModal(true);
@@ -302,6 +325,14 @@ public class UpdatePayMentWindow extends Window {
 		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
+		
+		Label paymentAccountLabel = new Label("CP Bank Account:");
+		paymentAccountLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(paymentAccountLabel, 0, 5);
+		
+		paymentAccountValueLabel = new Label();
+		paymentAccountValueLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentAccountValueLabel, 1,5, 5, 5);	
 
 		return gridLayout;
 
@@ -871,6 +902,65 @@ public class UpdatePayMentWindow extends Window {
 				}
 			}
 
+			
+						EmailDataSource emailContent = emailDataSourceHelper.buildPaymentEmailDataSource(contractPayment);
+						try {
+							// 发送附件
+							Email email = new Email();
+							email.setSubject(emailContent.getSubjetct());
+							
+							StringBuffer contentBuffer = new StringBuffer();
+		
+							List<String> content = emailContent.getContent();
+							for (String line : content) {
+								contentBuffer.append(line);
+								contentBuffer.append("<br>");
+							}
+		
+							contentBuffer.append("------------------").append("<br>");
+							contentBuffer.append(getCurrentUser().getUserid()).append("<br>").append("<br>");
+		
+							if (emailContent.getLinkId() != null) {
+								List<EmailLog> emailLogs = emailLogService.findByLinkId(emailContent.getLinkId());
+								for (EmailLog emailLog : emailLogs) {
+									contentBuffer.append(emailLog.getContent());
+								}
+							}
+							List<String> addressesList ;
+							
+							if(contractPayment.getRequester().getEmail()!=null)
+								addressesList = Arrays.asList(contractPayment.getRequester().getEmail());
+							else
+								addressesList = Arrays.asList("peikai@skschem.sg");
+							List<String> addressesCCList = Arrays.asList("peikai@skschem.sg");
+							
+							email.setContent(contentBuffer.toString());
+							emailService.sendEmail(email, addressesList,addressesCCList);
+		
+							// 生成日志
+							Date sendDate = new Date();
+							User sendUser = getCurrentUser();
+							String linkType = emailContent.getLinkType();
+		
+							List<Integer> linkIds = new ArrayList<>();
+							linkIds.add(emailContent.getLinkId());
+							
+		
+							for (Integer linkId : linkIds) {
+								EmailLog emailLog = new EmailLog();
+								emailLog.setContent(contentBuffer.toString());
+								emailLog.setSubject(emailContent.getSubjetct());
+								emailLog.setSendTime(sendDate);
+								emailLog.setSendUser(sendUser);
+								emailLog.setLinkType(linkType);
+								emailLog.setLinkId(linkId);
+								emailLogService.save(emailLog);
+							}
+						} catch (Exception e2) {
+							e2.printStackTrace();
+						}
+				
+			
 			submitAfter();
 		});
 
@@ -979,9 +1069,7 @@ public class UpdatePayMentWindow extends Window {
 		Item atItem = new Item();
 		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TR.getId()){
 			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_TR.getItem();
-		}
-
-		if(ptSel.getId() == ItemEnum.getInstance().PAYMENT_TERM_TT.getId()){
+		}else {
 			atItem = ItemEnum.getInstance().ACCOUNT_TYPE_CURRENT.getItem();
 		}
 
@@ -997,6 +1085,8 @@ public class UpdatePayMentWindow extends Window {
 			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_SGD.getItem();
 		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_CNY.getId()) {
 			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_CNY.getItem();
+		}else if(contractPayment.getCurrency().getId().intValue() == ItemEnum.getInstance().CURRENCY_TYPE_IDR.getId()) {
+			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_IDR.getItem();
 		}else {
 			accountCcy = ItemEnum.getInstance().ACCOUNT_TYPE_USD.getItem();
 		}
@@ -1093,6 +1183,9 @@ public class UpdatePayMentWindow extends Window {
 		
 		if(contractPayment.getFxAmount()!=null)
 			fxAmount.setValue(contractPayment.getFxAmount().toString());
+		
+		if(contractPayment.getCpAccount()!=null)
+			paymentAccountValueLabel.setValue(contractPayment.getCpAccount().toString());
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

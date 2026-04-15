@@ -22,7 +22,7 @@ public class CostSearchService {
 
 	public List<CostResponse> findCostBySql(CostRequest request) {
 		RowMapper<CostResponse> rowMappernew = new BeanPropertyRowMapper<CostResponse>(CostResponse.class);
-		String sql = "SELECT cc.id AS costId,cc.date AS applyDate,cc.unit_price AS price,"
+		String sql = "SELECT cc.id AS costId,cc.date AS applyDate,cc.unit_price AS price, cc.quantity AS qty,"
 				+ " cc.amount AS amount,si.id AS statusId,si.`name` AS statusName,"
 				+ " ti.id AS costTypeId, ti.group_id as costTypeGroupId, ti.`name` AS costTypeName,pi.`name` AS paymentRoleName,r.resource_ref AS resourceRef,"
 				+ " c.contract_id AS contractRef,ri.id AS costRoleId,ri.`name` AS costRoleName,"

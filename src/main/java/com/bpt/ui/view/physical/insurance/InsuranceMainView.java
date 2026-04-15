@@ -31,14 +31,14 @@ public class InsuranceMainView extends ExtendedBaseView {
 
 	private InsuranceSearch insuranceSearch;
 	private ConfirmPreInsuranceView confirmPreInsuranceView;
-	private PreInsuranceSearch preInsuranceSearch;
-	private VesselInsuranceView vesselInsuranceView;
+//	private PreInsuranceSearch preInsuranceSearch;
+//	private VesselInsuranceView vesselInsuranceView;
 
 	private void initData() {
-		insuranceSearch.refresh();
+//		insuranceSearch.refresh();
 		confirmPreInsuranceView.refresh();
-		preInsuranceSearch.updateData();
-		vesselInsuranceView.refresh();
+//		preInsuranceSearch.updateData();
+//		vesselInsuranceView.refresh();
 	}
 
 	@Override
@@ -69,24 +69,24 @@ public class InsuranceMainView extends ExtendedBaseView {
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
-		insuranceSearch = context.getBean(InsuranceSearch.class);
-		tabSheet.addTab(insuranceSearch, StringConstants.INSURANCE_LIST);
+//		insuranceSearch = context.getBean(InsuranceSearch.class);
+//		tabSheet.addTab(insuranceSearch, StringConstants.INSURANCE_LIST);
 
 		confirmPreInsuranceView = context.getBean(ConfirmPreInsuranceView.class);
 		tabSheet.addTab(confirmPreInsuranceView, StringConstants.CONFIRM_PRE_INSURANCE_VIEW);
 
-		preInsuranceSearch = context.getBean(PreInsuranceSearch.class);
-		tabSheet.addTab(preInsuranceSearch, StringConstants.PRE_INSURANCE_LIST);
-
-		vesselInsuranceView = context.getBean(VesselInsuranceView.class);
-		tabSheet.addTab(vesselInsuranceView, StringConstants.VESSEL_INSURANCE_LIST);
+//		preInsuranceSearch = context.getBean(PreInsuranceSearch.class);
+//		tabSheet.addTab(preInsuranceSearch, StringConstants.PRE_INSURANCE_LIST);
+//
+//		vesselInsuranceView = context.getBean(VesselInsuranceView.class);
+//		tabSheet.addTab(vesselInsuranceView, StringConstants.VESSEL_INSURANCE_LIST);
 		
 		tabSheet.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 				insuranceSearch.refresh();
 				confirmPreInsuranceView.refresh();
-				preInsuranceSearch.updateData();
-				vesselInsuranceView.refresh();
+//				preInsuranceSearch.updateData();
+//				vesselInsuranceView.refresh();
 			}
 		});
 
@@ -110,21 +110,21 @@ public class InsuranceMainView extends ExtendedBaseView {
 		this.confirmPreInsuranceView = confirmPreInsuranceView;
 	}
 
-	public PreInsuranceSearch getPreInsuranceSearch() {
-		return preInsuranceSearch;
-	}
-
-	public void setPreInsuranceSearch(PreInsuranceSearch preInsuranceSearch) {
-		this.preInsuranceSearch = preInsuranceSearch;
-	}
-
-	public VesselInsuranceView getVesselInsuranceView() {
-		return vesselInsuranceView;
-	}
-
-	public void setVesselInsuranceView(VesselInsuranceView vesselInsuranceView) {
-		this.vesselInsuranceView = vesselInsuranceView;
-	}
+//	public PreInsuranceSearch getPreInsuranceSearch() {
+//		return preInsuranceSearch;
+//	}
+//
+//	public void setPreInsuranceSearch(PreInsuranceSearch preInsuranceSearch) {
+//		this.preInsuranceSearch = preInsuranceSearch;
+//	}
+//
+//	public VesselInsuranceView getVesselInsuranceView() {
+//		return vesselInsuranceView;
+//	}
+//
+//	public void setVesselInsuranceView(VesselInsuranceView vesselInsuranceView) {
+//		this.vesselInsuranceView = vesselInsuranceView;
+//	}
 
 	@Override
 	public String getPathName() {

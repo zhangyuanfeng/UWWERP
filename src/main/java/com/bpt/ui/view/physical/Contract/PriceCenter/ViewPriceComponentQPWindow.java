@@ -358,7 +358,7 @@ public class ViewPriceComponentQPWindow extends Window {
 				MarketElement element = (MarketElement) itemId;
 				
 				if(element.getElement().getPrecision()!=null)
-					return element.getValue().setScale(element.getElement().getPrecision());
+					return element.getValue().setScale(element.getElement().getPrecision(),BigDecimal.ROUND_HALF_UP);
 				else
 					return element.getValue();
 			}

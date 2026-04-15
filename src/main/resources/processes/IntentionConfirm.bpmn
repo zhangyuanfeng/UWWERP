@@ -28,34 +28,24 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Approve2" name="Biz Dept Mgr Approve">
+    <userTask id="Approve2" name="Trader Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Offer Posted]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
-        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="department">
-            <activiti:string><![CDATA[Business Department]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="role">
-            <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getTaderCandidateListinerImpl}"></activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve3" name="MO Contract Approve">
+    <userTask id="Approve3" name="Risk Manager Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[Middle Office]]></activiti:string>
+            <activiti:string><![CDATA[Risk Department]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="team">
-            <activiti:string><![CDATA[MO Contract Team]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

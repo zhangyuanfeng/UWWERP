@@ -515,6 +515,7 @@ public class ApplyBLTransferWindow extends Window {
 				} else {
 					counterpartyValue.setValue("");
 				}
+				transferRefValue.setValue(bl.getContractResource().getResourceRef());
 			}
 		}
 		

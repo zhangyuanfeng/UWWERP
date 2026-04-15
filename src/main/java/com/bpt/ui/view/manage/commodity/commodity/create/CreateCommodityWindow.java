@@ -17,8 +17,6 @@ public interface CreateCommodityWindow {
 	
 	public void initPortComboxBox(List<Port> portList);
 	
-	public void initDescComboBox(List<String> descList);
-	
 	public void setCommodity(Commodity commodity);
 
 	public void submitAfter();

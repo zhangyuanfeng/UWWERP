@@ -27,6 +27,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.ArrivalNotice;
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -115,6 +116,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Button submit;
 	private Button resubmit;
 	private ConfirmButton cancel;
+	
+	private ComboBox paymentAccount;
+
+	private BeanItemContainer<BankAccount> paymentAccountContainer;
+	
+	private Label paymentAccountValueLabel;
+	
 
 	private ItemService itemService;
 
@@ -223,7 +231,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 6);
+		GridLayout gridLayout = new GridLayout(6, 7);
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -267,6 +275,21 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
+		
+		CounterpartyValue.addValueChangeListener(e -> {
+			
+			List<BankAccount> accountList = bankAccountService.findByCompany((Company) CounterpartyValue.getValue());
+			paymentAccountContainer.removeAllItems();
+			paymentAccountContainer.addAll(accountList);
+			
+			// 设置标题
+			List<BankAccount> bankAccounts = paymentAccountContainer.getItemIds();
+			for (BankAccount bankAccount : bankAccounts) {
+				String caption = bankAccount.getBank().getCompanyCode()+" "+bankAccount.getAccountNo();
+				paymentAccount.setItemCaption(bankAccount, caption);
+			}
+			
+		});
 
 		Label Requestor = new Label(StringConstants.Requestor);
 		gridLayout.addComponent(Requestor, 4, 0);
@@ -413,13 +436,42 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 		});
+		
+		Label paymentAccountLabel = new Label("CP Bank Account:");
+		paymentAccountLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(paymentAccountLabel, 0, 5);
+		
+		paymentAccount =  new ComboBox();
+		paymentAccount.addStyleName("erp-form-control");
+		paymentAccount.setRequired(true);
+		paymentAccount.setNullSelectionAllowed(false);
+		gridLayout.addComponent(paymentAccount, 1, 5);
+		
+		paymentAccount.addValueChangeListener(e -> {
+			paymentAccountValueLabel.setValue(((BankAccount)paymentAccount.getValue()).toString());
+		});
+		
+		paymentAccountContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
+		paymentAccount.setContainerDataSource(paymentAccountContainer);
+		paymentAccount.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		
+		// 设置标题
+		List<BankAccount> bankAccounts = paymentAccountContainer.getItemIds();
+		for (BankAccount bankAccount : bankAccounts) {
+			String caption = bankAccount.getBank().getCompanyCode()+" "+bankAccount.getAccountNo();
+			paymentAccount.setItemCaption(bankAccount, caption);
+		}
+		
+		paymentAccountValueLabel = new Label();
+		paymentAccountValueLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentAccountValueLabel, 2,5, 5, 5);	
 
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
-		gridLayout.addComponent(invoiceDetail, 0, 5);
+		gridLayout.addComponent(invoiceDetail, 0, 6);
 
 		Button Add = new Button(StringConstants.ADD_INVOICE);
 		Add.addStyleName("erp-btn erp-primary");
-		gridLayout.addComponent(Add, 3, 5);
+		gridLayout.addComponent(Add, 3, 6);
 
 		Add.addClickListener(e -> {
 			// if(payRoleBox.getValue()==null){
@@ -706,6 +758,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
+			
+			contractPayment.setCpAccount((BankAccount) paymentAccount.getValue());
 
 			contractPayment.setDetail(detailValue.getValue());
 
@@ -771,11 +825,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				CurrencyValue.validate();
 				payRoleBox.validate();
 				PaymentTermsValue.validate();
+				paymentAccount.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.show(invalidValueException.getMessage());
 				CurrencyValue.setValidationVisible(true);
 				payRoleBox.setValidationVisible(true);
 				PaymentTermsValue.setValidationVisible(true);
+				paymentAccount.setValidationVisible(true);
 				save.setEnabled(true);
 
 				return;
@@ -897,6 +953,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPayRole(null);
 			else
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+			
+			contractPayment.setCpAccount((BankAccount) paymentAccount.getValue());
 
 			contractPayment.setDetail(detailValue.getValue());
 
@@ -1114,6 +1172,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setPayRole(null);
 			else
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
+			
+			contractPayment.setCpAccount((BankAccount) paymentAccount.getValue());
 
 			contractPayment.setDetail(detailValue.getValue());
 
@@ -1164,87 +1224,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
 					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
 			for (Task task : taskList) {
-				Boolean resubmit = true;
-				if (contractPayment.getPaymentTerm() != null
-						&& contractPayment.getPaymentTerm().getId().intValue() == ItemConstants.ITEM_PAYMENT_TT) {
-					if (task.getProcessDefinitionId().startsWith("TTPaymentConfirm")) {
-						resubmit = true;
-					} else {
-						resubmit = false;
-					}
-				} else {
-					if (task.getProcessDefinitionId().startsWith("TTPaymentConfirm")) {
-						resubmit = false;
-					} else {
-						resubmit = true;
-					}
-				}
 
-				if (resubmit) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
 					taskService.setVariables(task.getId(), processInsteanceVariables);
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
-				} else {
-					Map<String, String> processInsteanceVariables = new HashMap<>();
-					processInsteanceVariables.put("RejectedAction", "Delete");
-					taskService.setVariables(task.getId(), processInsteanceVariables);
-					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-					taskService.complete(task.getId());
-
-					ProcessDefinition processDefintition;
-
-					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
-					// 获取Team,如果contract为空取第一条发票中第一条费用中的合同
-					String costCenterCode = "";
-					CompanyTeam profitCenter = null;
-					if (contract == null || contract.getCostCenter() == null) {
-						// 取出第一条发票
-						ContractPaymentDetail contractPaymentDetail = contractPaymentDetails.get(0);
-						ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
-						// 取出第一条费用
-						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetailService
-								.findByContractInvoice(contractInvoice).get(0);
-						ContractCost contractCost = contractInvoiceDetail.getContractCost();
-						// 取出合同
-						contract = contractCost.getContract();
-						// 取出Team
-						costCenterCode = contract.getCostCenter().getCostCenterCode();
-						profitCenter = contract.getProfitCenter();
-					} else {
-						costCenterCode = contract.getCostCenter().getCostCenterCode();
-						profitCenter = contract.getProfitCenter();
-					}
-
-					String flowName = "";
-					if (contractPayment.getPaymentTerm() != null
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENT_TT
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_TT 
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_BANKLOAN
-							&& contractPayment.getPaymentTerm().getId() != ItemConstants.ITEM_PAYMENTTERM_CHEQUE) {
-						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "LCPaymentConfirm");
-					} else {
-						flowName = activityControlService.findByTeamIdAndProcessName(profitCenter, "TTPaymentConfirm");
-					}
-
-					contractPayment.setPaymentStatus(paymentStatus);
-					// 1.保存付款
-					contractPayment = contractPaymentService.save(contractPayment);
-					
-					processDefintition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(flowName)
-							.latestVersion().singleResult();
-
-					Map<String, String> variables = new HashMap<String, String>();
-					variables.put("costCenter", costCenterCode);
-					variables.put("contractOperator", contract.getOperationUserId().getUserid());
-					variables.put("eventType", "Payment");
-					variables.put("eventAction", "Submit");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("eventId", new Integer(contractPayment.getId()).toString());
-
-					formService.submitStartFormData(processDefintition.getId(), variables);
-				}
+				
 			}
 
 			commitAfter();
@@ -1438,6 +1424,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		new SimpleDateFormat("yyyy-MM-dd");
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
+		}
+		
+
+		List<BankAccount> accountList = bankAccountService.findByCompany((Company) CounterpartyValue.getValue());
+		paymentAccountContainer.removeAllItems();
+		paymentAccountContainer.addAll(accountList);
+		
+		if(contractPayment.getCpAccount()!=null) {
+        	paymentAccountValueLabel.setValue(contractPayment.getCpAccount().toString());
+        	paymentAccount.setValue(contractPayment.getCpAccount());
 		}
 
 		lcValueList = new ArrayList<>();

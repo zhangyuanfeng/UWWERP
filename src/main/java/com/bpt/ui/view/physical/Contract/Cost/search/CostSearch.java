@@ -136,7 +136,7 @@ public class CostSearch extends CustomComponent {
 	}
 
 	public void pageSort() {
-		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "resourceRef", "vesselName",
+		table.setVisibleColumns("statusName", "costTypeName", "price", "amount", "qty", "resourceRef", "vesselName",
 				"dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
 				"paymentRoleName", "action");
 	}
@@ -380,6 +380,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("costTypeName", StringConstants.Cost_Type);
 		table.setColumnHeader("price", StringConstants.PRICE);
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("qty", StringConstants.Qty);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
 		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);

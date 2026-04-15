@@ -148,7 +148,7 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	private String rmbSales;
 	
 	@Column(name = "disport_rate")
-	private BigDecimal disportRate;
+	private String disportRate;
 
 	public String getRmbSales() {
 		return rmbSales;
@@ -497,11 +497,11 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.isRequestLc = isRequestLc;
 	}
 
-	public BigDecimal getDisportRate() {
+	public String getDisportRate() {
 		return disportRate;
 	}
 
-	public void setDisportRate(BigDecimal disportRate) {
+	public void setDisportRate(String disportRate) {
 		this.disportRate = disportRate;
 	}
 

@@ -410,7 +410,7 @@ public class ApprovePriceViewWindow extends Window {
 
 	public void initData(Contractresource contractResource, String ParameterPeriod, String QuantityPeriod,
 			List<ContractResourcePrice> typicalValueList, BigDecimal unitPrice, BigDecimal unitAmount,
-			List<String> quantityPeriods) {
+			List<String> quantityPeriods,String type) {
 		counterPartyValue.setValue(contractResource.getContract().getInvoiceCounterpartyId());
 
 		this.QuantityPeriod = QuantityPeriod;
@@ -419,6 +419,11 @@ public class ApprovePriceViewWindow extends Window {
 		changedValueTable.getContainerDataSource().removeAllItems();
 		this.ParameterPeriod = ParameterPeriod;
 		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
+		
+		if(type.equalsIgnoreCase("freight")) {
+			costTypeValue.setValue(ItemEnum.getInstance().ITEM_COSTSTAGE_FRE.getItem());
+			costTypeValue.setEnabled(false);
+		}
 
 		this.unitPrice = unitPrice;
 		this.unitAmount = unitAmount;

@@ -72,7 +72,7 @@ public class BillLadingService {
 
 	public void delete(Ladingbill bl) {
 		
-		contractCostService.deleteByBl(bl);
+		//contractCostService.deleteByBl(bl);
 		
 		billLadingRepository.delete(bl);
 	}

@@ -44,6 +44,8 @@ public class PayRecPostingGenerator implements FinGenerator {
 		
 		List<String> paymentIds = list.stream().map(x->x.getPayRecNo()).distinct().collect(Collectors.toList());
 		
+		logger.info("PaymentListSize:"+list.size());
+		
 		//retry failed generation
 		for(String id : paymentIds){
 			
@@ -82,7 +84,7 @@ public class PayRecPostingGenerator implements FinGenerator {
 	}
 
 	private String getFilePath(String subDateFolder, String data){
-		return "d:/ARAP_Inoivce/Payrec/"+subDateFolder+"/"+data.replaceAll("/", "-")+".xml";
+		return "c:/ARAP_Inoivce/Payrec/"+subDateFolder+"/"+data.replaceAll("/", "-")+".xml";
 	}
 	
 	public void execute(DelegateExecution execution) throws Exception {

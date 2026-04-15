@@ -3,6 +3,7 @@ package com.bpt.ui.view.report.pnl;
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -154,6 +155,11 @@ public class PNLView extends CustomComponent implements BaseView {
 				if (data.get("BL_Weight") != null) {
 					BigDecimal BL_Amount = new BigDecimal(data.get("Sell_Weight").toString());
 					data.put("BL_Weight", BL_Amount);
+					if (data.get("freight_unit_price") != null) {
+						BigDecimal freight_unit_price = new BigDecimal(data.get("freight_unit_price").toString());
+						BigDecimal freight_rate = freight_unit_price.multiply(BL_Amount);
+						data.put("Freight_Rate", freight_rate);
+					}
 				}
 			}
 
@@ -187,13 +193,16 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("BL_DMT", BigDecimal.class.getName());
 		tabsMap.put("BL_DATE", Date.class.getName());
 		tabsMap.put("FE", BigDecimal.class.getName());
-		tabsMap.put("Buy_Price", String.class.getName());
 		tabsMap.put("Sell_To", String.class.getName());
 		tabsMap.put("Sell_Weight", BigDecimal.class.getName());
+		tabsMap.put("Buy_Price", String.class.getName());
+		tabsMap.put("Buy_Incoterm", String.class.getName());
 		tabsMap.put("Sell_Price", String.class.getName());
+		tabsMap.put("Sell_Incoterm", String.class.getName());
 		tabsMap.put("BuyMTD", BigDecimal.class.getName());
 		tabsMap.put("BuyForcast", BigDecimal.class.getName());
 		tabsMap.put("BuyFinal", BigDecimal.class.getName());
+		tabsMap.put("Freight_Rate", BigDecimal.class.getName());
 		tabsMap.put("RMB", BigDecimal.class.getName());
 		tabsMap.put("SellMTD", BigDecimal.class.getName());
 		tabsMap.put("SellForcast", BigDecimal.class.getName());
@@ -204,7 +213,6 @@ public class PNLView extends CustomComponent implements BaseView {
 		tabsMap.put("SellQPEnd", Date.class.getName());
 		tabsMap.put("ImportAmount", BigDecimal.class.getName());
 		tabsMap.put("ImportAmount_Forcast", BigDecimal.class.getName());
-//		tabsMap.put("Market_Amount", BigDecimal.class.getName());
 		tabsMap.put("ExportAmount", BigDecimal.class.getName());
 		tabsMap.put("ExportAmount_Forcast", BigDecimal.class.getName());
 		tabsMap.put("PNL", BigDecimal.class.getName());
@@ -223,9 +231,12 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("BL_Date", "BL Date");
 		headerEndatas.put("FE", "FE");
 		headerEndatas.put("Buy_Price", "Buy Price");
+		headerEndatas.put("Buy_Incoterm", "Buy Incoterm");
 		headerEndatas.put("Sell_To", "Sell To");
 		headerEndatas.put("Sell_Weight", "Sell Weight");
 		headerEndatas.put("Sell_Price", "Sell Price");
+		headerEndatas.put("Sell_Incoterm", "Sell Incoterm");
+		headerEndatas.put("Freight_Rate","Freight Rate");
 		headerEndatas.put("BuyMTD", "Buy Price-MTD");
 		headerEndatas.put("BuyForcast", "Buy Price-Est");
 		headerEndatas.put("BuyFinal", "Buy Price-Final");
@@ -239,7 +250,6 @@ public class PNLView extends CustomComponent implements BaseView {
 		headerEndatas.put("SellQPEnd", "QP End-Sell");
 		headerEndatas.put("ImportAmount", "ImportAmount");
 		headerEndatas.put("ImportAmount_Forcast", "ImportAmount_Forcast");
-//		headerEndatas.put("Market_Amount", "Market_Amount");
 		headerEndatas.put("ExportAmount", "ExportAmount");
 		headerEndatas.put("ExportAmount_Forcast", "ExportAmount_Forcast");
 		headerEndatas.put("PNL", "PNL Realized");

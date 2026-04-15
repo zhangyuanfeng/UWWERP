@@ -155,6 +155,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		tabsMap.put("Inv_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Value", BigDecimal.class.getName());
 		tabsMap.put("Settled_Date", String.class.getName());
+		tabsMap.put("Payment_Mode", String.class.getName());
 		tabsMap.put("Outstanding", BigDecimal.class.getName());
 		tabsMap.put("fd_amount", BigDecimal.class.getName());
 		tabsMap.put("laytime_amount", BigDecimal.class.getName());
@@ -179,6 +180,7 @@ public class InvoiceImportView extends CustomComponent implements BaseView {
 		headerEndatas.put("Inv_Value", "Inv Value");
 		headerEndatas.put("Settled_Value", "Settled Value");
 		headerEndatas.put("Settled_Date", "Settled Date");
+		headerEndatas.put("Payment_Mode", "Payment Mode");
 		headerEndatas.put("Outstanding", "Outstanding");
 		headerEndatas.put("fd_amount", "FD Value");
 		headerEndatas.put("laytime_amount", "LayTime Value");

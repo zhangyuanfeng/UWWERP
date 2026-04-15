@@ -17,7 +17,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Commodity;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
@@ -25,6 +27,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
@@ -88,6 +91,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private Label resourceRefVal;
 	private Label vesselVal;
 	private Label commidityVal;
+	private Label paymentAccountValueLabel;
 	private ContractPayment contractPayment;
 
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
@@ -107,6 +111,8 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 	private ContractCostService contractCostService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired
+	private BankAccountService bankAccountService;
 	
 	private StreamSourceAsWordTemplate wordTemplate;
 	
@@ -178,7 +184,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		mainLayout.addComponent(headgridLayout);
 		// -----------------------------------------------------------------
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 6);
+		GridLayout gridLayout = new GridLayout(6, 7);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		mainLayout.addComponents(gridLayout);
@@ -281,6 +287,14 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 1, 5, 5, 5);
+		
+		Label paymentAccountLabel = new Label("CP Bank Account:");
+		paymentAccountLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(paymentAccountLabel, 0, 6);
+		
+		paymentAccountValueLabel = new Label();
+		paymentAccountValueLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentAccountValueLabel, 1,6, 5, 6);	
 
 		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		mainLayout.addComponent(invoiceDetail);
@@ -297,6 +311,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.setColumnHeader("payRole", StringConstants.Payment_Role);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("oblStatus", StringConstants.OBL_STATUS);
+		table.setColumnHeader("contractStatus", StringConstants.CONTRACT_STATUS);
 
 		table.setPageLength(3);
 
@@ -310,10 +325,11 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		table.addContainerProperty("payRole", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("oblStatus", Label.class, null);
+		table.addContainerProperty("contractStatus", Label.class, null);
 
 		table.setWidth("100%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"payAmount","payRole", "currency", "oblStatus");
+				"payAmount","payRole", "currency", "oblStatus","contractStatus");
 		mainLayout.addComponent(table);
 
 		// Download File
@@ -560,11 +576,28 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 		else
 			LCValue.setValue("");
 		
+        if(contractPayment.getPaymentTerm().getId().intValue()== 11 || contractPayment.getPaymentTerm().getId().intValue()== 354 ) {
+			if(contractPayment.getCpAccount()!=null) {
+				paymentAccountValueLabel.setValue(contractPayment.getCpAccount().toString());
+			}else {
+	        	List<BankAccount> accountList = bankAccountService.findByCompany(contractPayment.getCounterparty());
+	        	if(accountList.size() > 0) {
+	        		paymentAccountValueLabel.setValue(accountList.get(0).toString());
+	        	}
+			}
+	    }else {
+	    	paymentAccountValueLabel.setValue("");
+	    }
+        Contract contract = new Contract();
+		
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 
 			Object invoiceRef = null;
 			ContractInvoice contractInvoice = paymentDetail.getContractInvoice();
+			
+			contract = contractInvoice.getContract();
+			
 			Button btn = new Button(contractInvoice.getInvoiceRef());
 			btn.addStyleName("link erp-txt-blue");
 			btn.addClickListener(e -> {
@@ -589,6 +622,12 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 			Label payRole = new Label(paymentDetail.getContractInvoice().getPaymentRole().getName());
 
+			Label contractStatus;
+			if(paymentDetail.getContractInvoice().getContract()!= null&&paymentDetail.getContractInvoice().getContract().getStatusId()!=null)
+				 contractStatus = new Label(paymentDetail.getContractInvoice().getContract().getStatusId().getStatusName());
+			else
+				contractStatus = new Label();
+			
 			// 发票-费用-资源，是否有OBL Return事件
 			Label oblStatus = new Label(StringConstants.OBL_PENDING);
 			if (contractShipmentEventService.findByContractresourceAndEventId(
@@ -597,7 +636,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 				oblStatus.setValue(StringConstants.OBL_RETURNED);
 			}
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = invoiceId;
 			linesTypical[1] = invoiceRef;
 			linesTypical[2] = invoiceType;
@@ -608,6 +647,7 @@ public class PaymentApproveView extends CustomComponent implements InvoiceRefres
 			linesTypical[7] = payRole;
 			linesTypical[8] = currency;
 			linesTypical[9] = oblStatus;
+			linesTypical[10] = contractStatus;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

@@ -650,6 +650,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					return;
 				}
 			}
+			
 
 			if (!checkCostByType()) {
 				submit.setEnabled(true);
@@ -669,6 +670,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				needVessel = false;
 			}
 			
+			if (contractInvoiceDetails.get(0).getContractCost().getContract().getStatusId().getId() == 1 &&
+					newInvoiceType.getId().intValue() == ItemEnum.getInstance().INV_TYPE_FINAL.getId()
+					) {
+				NotificationUtil.error("Pls Comfirm Contract before submit Final Inv");
+				return;
+			}
+
 			//货款发票必须有对应的Cost
 			Boolean costCheck = true;
 			
@@ -861,38 +869,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 				contractInvoice = contractInvoiceService.save(contractInvoice);
 			} else {
-				if (applicationConfiguration.getEquivalentIntLe()
-						.contains(contractInvoice.getCounterpartyId().getCompanyCode())) {
-					if (contractInvoice.getInvoiceType().getId() == ItemEnum.getInstance().INV_TYPE_ADJUSTMENT
-							.getId()) {
-						Item invoiceStatus = new Item();
-						invoiceStatus.setId(ItemConstants.ITEM_INVOICE_APPROVED);
-						contractInvoice.setInvoiceStatusId(invoiceStatus);
-						contractInvoice = contractInvoiceService.save(contractInvoice);
-					} else {
-						contractInvoice = contractInvoiceService.save(contractInvoice);
-						ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-						ContractCost contractCost = contractInvoiceDetail.getContractCost();
-						ProcessDefinition processDefintition;
-
-						String RGLInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
-								contractCost.getContract().getProfitCenter(), "RGLInvoiceConfirm");
-
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey(RGLInvoiceConfirmFlowName).latestVersion().singleResult();
-
-						Map<String, String> variables = new HashMap<String, String>();
-						variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-						variables.put("eventType", "Invoice");
-						variables.put("eventAction", "Submit");
-						variables.put("eventUser", getCurrentUser().getUserid());
-						variables.put("contractOperator", contractCost.getContract().getOperationUserId().getUserid());
-						variables.put("eventId", new Integer(contractInvoice.getId()).toString());
-
-						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-								variables);
-					}
-				} else {
 					Item invoiceStatus = new Item();
 					invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 					contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -903,7 +879,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						ContractCost contractCost = contractInvoiceDetail.getContractCost();
 						ProcessDefinition processDefintition;
 
-						String finalInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
+						String importInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
 								contractCost.getContract().getProfitCenter(), "ImportInvoiceConfirm");
 
 						String exportInvoiceConfirmFlowName = activityControlService.findByTeamIdAndProcessName(
@@ -911,7 +887,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 						if (role.getId() == ItemConstants.ITEM_ROLE_BUYER) {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
-									.processDefinitionKey(finalInvoiceConfirmFlowName).latestVersion().singleResult();
+									.processDefinitionKey(importInvoiceConfirmFlowName).latestVersion().singleResult();
 						} else {
 							processDefintition = repositoryService.createProcessDefinitionQuery()
 									.processDefinitionKey(exportInvoiceConfirmFlowName).latestVersion().singleResult();
@@ -927,7 +903,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 						ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
 								variables);
-					}
 				}
 			}
 			commitAfter();

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.configuration.ApplicationConfiguration;
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -35,6 +36,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -72,6 +74,8 @@ public class PaymentContact {
 	private ContractStatusService contractStatusService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired
+	private BankAccountService bankAccountService;
 	
 	public Map<String, Object> getConfig(ContractPayment contractPayment) {
 		
@@ -103,6 +107,22 @@ public class PaymentContact {
         StringBuffer lcNO = new StringBuffer();
         // 开证行
         StringBuffer bankName = new StringBuffer();
+        
+        //TT付款信息
+        String bankInfo = "";
+        
+        if(contractPayment.getPaymentTerm().getId().intValue()== 11 || contractPayment.getPaymentTerm().getId().intValue()== 354 ) {
+	        if(contractPayment.getCpAccount()!=null) {
+	        	bankInfo = contractPayment.getCpAccount().toString();
+	        }else if(contractPayment.getCounterparty()!=null){
+	        	List<BankAccount> accountList = bankAccountService.findByCompany(contractPayment.getCounterparty());
+	        	if(accountList.size() > 0) {
+	        		bankInfo = accountList.get(0).toString();
+	        	}
+	        }
+        }
+        
+        contractPaymentMap.put("${PaymentAccount}",bankInfo);
         
         // 设置船信息
         Item eventType = new Item();
@@ -192,8 +212,7 @@ public class PaymentContact {
         
         if (contractPaymentMap.get("${RiskDeptMgrApproveOperator}") != null) {
              contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${RiskDeptMgrApproveOperator}"));
-             contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));
-             
+             contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${RiskDeptMgrApproveTime}"));     
              contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${RiskDeptMgrApproveResult}"));
              contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${RiskDeptMgrApproveComment}"));
         }else if (contractPaymentMap.get("${MOAssistantApproveOperator}") != null) {
@@ -201,11 +220,6 @@ public class PaymentContact {
          contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOAssistantApproveTime}"));
          contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${MOAssistantApproveResult}"));
          contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${MOAssistantApproveComment}"));
-        }else if (contractPaymentMap.get("${BizMgrApproveOperator}") != null) {
-            contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${BizMgrApproveOperator}"));
-         contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${BizMgrApproveTime}"));
-         contractPaymentMap.put("${MOBillMgrApproveResult}", contractPaymentMap.get("${BizMgrApproveResult}"));
-         contractPaymentMap.put("${MOBillMgrApproveComment}", contractPaymentMap.get("${BizMgrApproveComment}"));
         }else if (contractPaymentMap.get("${MOBillManagerApproveOperator}") != null) {
             contractPaymentMap.put("${MOBillMgrApproveOperator}", contractPaymentMap.get("${MOBillManagerApproveOperator}"));
             contractPaymentMap.put("${MOBillMgrApproveTime}", contractPaymentMap.get("${MOBillManagerApproveTime}"));
@@ -218,12 +232,14 @@ public class PaymentContact {
             contractPaymentMap.put("${MOBillMgrApproveComment}", "");
         }
         
-        if (contractPaymentMap.get("${BizDeptMgrApproveOperator}") != null) {
-             contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${BizDeptMgrApproveOperator}"));
-             contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${BizDeptMgrApproveTime}"));
-             contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${BizDeptMgrApproveResult}"));
-             contractPaymentMap.put("${MOMgrApproveComment}", contractPaymentMap.get("${BizDeptMgrApproveComment}"));
-        }else if (contractPaymentMap.get("${MOContractMgrApproveOperator}") != null) {
+        if (contractPaymentMap.get("${TraderApproveOperator}") != null) {
+             contractPaymentMap.put("${BizDeptMgrApproveOperator}", contractPaymentMap.get("${TraderApproveOperator}"));
+             contractPaymentMap.put("${BizDeptMgrApproveTime}", contractPaymentMap.get("${TraderApproveTime}"));
+             contractPaymentMap.put("${BizDeptMgrApproveResult}", contractPaymentMap.get("${TraderApproveResult}"));
+             contractPaymentMap.put("${BizDeptMgrApproveComment}", contractPaymentMap.get("${TraderApproveComment}"));
+        }
+        
+        if (contractPaymentMap.get("${MOContractMgrApproveOperator}") != null) {
             contractPaymentMap.put("${MOMgrApproveOperator}", contractPaymentMap.get("${MOContractMgrApproveOperator}"));
             contractPaymentMap.put("${MOMgrApproveTime}", contractPaymentMap.get("${MOContractMgrApproveTime}"));
             contractPaymentMap.put("${MOMgrApproveResult}", contractPaymentMap.get("${MOContractMgrApproveResult}"));
@@ -559,6 +575,10 @@ public class PaymentContact {
         // BE-349 公司名称统一为 PSU付款联系单
         contractPaymentMap.put("${CompanyCode}", applicationConfiguration.getDefaultIntLE().getCompanyCode());
  
+        if(departmentName.toString().contains("FOX")) {
+        	 contractPaymentMap.put("${CompanyCode}", "FOX Chem");
+        }
+        	
         // 部门 Int. BU
         contractPaymentMap.put("${DepartmentName}", departmentName.toString());
         // 日期

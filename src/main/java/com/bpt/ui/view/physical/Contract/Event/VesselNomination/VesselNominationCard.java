@@ -44,6 +44,7 @@ import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ConfirmButton;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.ErpComboBox;
 import com.bpt.ui.component.FilePreviewWindow;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
@@ -96,6 +97,9 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private ResourceInfoCard resoruceInfoCard;
 	private ComboBox shipValue;
 	private ComboBox insuranceCoverValue;
+	private ErpComboBox brokerValue;
+	private BeanItemContainer<Company> brokerContainer;
+	
 	private TextField demurrageRateValue;
 	private TextField insuredAmountValue;
 	private TextField uponOBLValue;
@@ -229,6 +233,11 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	public void initShip() {
 		shipContainer.removeAllItems();
 		shipContainer.addAll(shipService.findAll());
+		
+		List<Company> CounterpartyValueList = companyService
+				.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId());
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		brokerContainer.addAll(CounterpartyValueList);
 	}
 
 	@PostConstruct
@@ -286,6 +295,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 			contractShipmentEvent.setUponObl(null);
 		else
 			contractShipmentEvent.setUponObl(uponOBLValue.getValue());
+		
+		if(brokerValue!=null) {
+			contractShipmentEvent.setBroker((Company)brokerValue.getValue());
+		}else {
+			contractShipmentEvent.setBroker(null);
+		}
+			
 
 		return contractShipmentEvent;
 	}
@@ -441,7 +457,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 	private GridLayout buildInfoLayout() {
 
-		GridLayout mainInfo = new GridLayout(2, 6);
+		GridLayout mainInfo = new GridLayout(2, 7);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -485,16 +501,32 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		copyBtn.addStyleName("erp-btn erp-primary");
 		copyBtn.setVisible(false);
 		shipLayout.addComponent(copyBtn);
+		
+		//broker
+		Label brokerLabel = new Label(StringConstants.BROKER);
+		brokerLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(brokerLabel, 0, 1);
+
+		// 封装船下拉框以及新增船按钮
+		brokerContainer = new BeanItemContainer<Company>(Company.class);
+		brokerValue = new ErpComboBox();
+		brokerValue.addStyleName("erp-form-control");
+		brokerValue.setContainerDataSource(brokerContainer);
+		brokerValue.setImmediate(true);
+		brokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		brokerValue.setNewItemsAllowed(true);
+		
+		mainInfo.addComponent(brokerValue, 1, 1);
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
 		demurrageRateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(demurrageRateLabel, 0, 1);
+		mainInfo.addComponent(demurrageRateLabel, 0, 2);
 
 		demurrageRateValue = new TextField();
 
 		demurrageRateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(demurrageRateValue, 1, 1);
+		mainInfo.addComponent(demurrageRateValue, 1, 2);
 		demurrageRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 				"Demurrage Rate is a BigDecimal and has 1-3 decimal places."));
 		demurrageRateValue.addValueChangeListener(e -> {
@@ -510,16 +542,16 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		// insured amount
 		Label insuredAmountLabel = new Label(StringConstants.Insured_Amount);
 		insuredAmountLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(insuredAmountLabel, 0, 2);
+		mainInfo.addComponent(insuredAmountLabel, 0, 3);
 
 		insuredAmountValue = new TextField();
 		insuredAmountValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(insuredAmountValue, 1, 2);
+		mainInfo.addComponent(insuredAmountValue, 1, 3);
 
 		// insurance Cover
 		Label insuranceCoverLabel = new Label(StringConstants.Insurance_Cover);
 		insuranceCoverLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(insuranceCoverLabel, 0, 3);
+		mainInfo.addComponent(insuranceCoverLabel, 0, 4);
 
 		insuranceCoverContainer = new BeanItemContainer<Item>(Item.class);
 		insuranceCoverValue = new ComboBox();
@@ -529,21 +561,21 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		insuranceCoverValue.addStyleName("erp-form-control");
 		insuranceCoverValue.setRequired(true);
 		insuranceCoverValue.setRequiredError("Insurance Cover can not be null.");
-		mainInfo.addComponent(insuranceCoverValue, 1, 3);
+		mainInfo.addComponent(insuranceCoverValue, 1, 4);
 
 		// ****************************** Line 3 *****************************
 		// Upon OBL
 		Label uponOBLLabel = new Label(StringConstants.Upon_OBL);
 		uponOBLLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(uponOBLLabel, 0, 4);
+		mainInfo.addComponent(uponOBLLabel, 0, 5);
 
 		uponOBLValue = new TextField();
 		uponOBLValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(uponOBLValue, 1, 4);
+		mainInfo.addComponent(uponOBLValue, 1, 5);
 		
 		needLOA = new Label();
 		needLOA.addStyleName("erp-form-label");
-		mainInfo.addComponent(needLOA, 0, 5);
+		mainInfo.addComponent(needLOA, 0, 6);
 
 		return mainInfo;
 	}
@@ -777,8 +809,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	/**
 	 * 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息 ZCX
 	 */
+	
 	public void updateEvent(ContractShipmentEvent contractShipmentEvent) {
 		if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) { // 进口
+			
+			//DEG 和 MEG 进出口船不用同步
+			if(contractShipmentEvent.getContractresource().getCommodityId().intValue()!=775 && contractShipmentEvent.getContractresource().getCommodityId().intValue()!=780) {
 			// 报船
 			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 			List<Contractresource> ContractresourceList = contractresourceService
@@ -794,6 +830,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				} else {
 					event = eventList.get(0);
 				}
+				
 				event.setContract(resource.getContract());
 				event.setContractresource(resource);
 				event.setEventId(contractShipmentEvent.getEventId());
@@ -838,6 +875,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 					contractEventFileService.save(oneFile);
 				}
 
+			}
 			}
 
 		} else {// 出口
@@ -885,5 +923,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 			uponOBLValue.setValue("");
 		}
 
+		if(contractShipmentEvent.getBroker()!=null) {
+			brokerValue.setValue(contractShipmentEvent.getBroker());
+		}
 	}
 }

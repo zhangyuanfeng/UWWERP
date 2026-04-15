@@ -14,6 +14,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PreInsuranceSearchService;
+import com.bpt.ui.component.CustFileDownloader;
 import com.bpt.ui.component.ErpFilterGenerator;
 import com.bpt.ui.component.ErpPagedFilterTable;
 import com.bpt.ui.menu.MainMenu;
@@ -21,11 +22,14 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceRequest;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceResponse;
 import com.bpt.ui.view.physical.confirmPreInsurance.search.ConfirmPreInsuranceSearch;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.v7.data.util.IndexedContainer;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.v7.ui.Table;
@@ -52,7 +56,11 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 	@Autowired
 	private ContractresourceService contractResourceService;
 	
+	private ErpPagedFilterTable<IndexedContainer> table;
+	
 	private MainMenu mainMenu;
+	
+	private TableExport tableExport;
 	
 	private ConfirmPreInsuranceRequest confirmPreInsuranceRequest = new ConfirmPreInsuranceRequest();
 	
@@ -85,86 +93,92 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		refreshBtn = new Button(StringConstants.Refresh);
 		refreshBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(refreshBtn);
-		
-		searchBtn=new Button(StringConstants.SRAHCR_BY_CONDITION);
-		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		btnLayout.addComponents(searchBtn);
 
 		// 表格
-		ErpPagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
 		mainLayout.addComponent(table.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(table, 1.0f);
+		
+		mainLayout.addComponent(buildActionLayout());
 	}
 
 	@SuppressWarnings("unchecked")
 	private ErpPagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		ErpPagedFilterTable<IndexedContainer> table = context.getBean(ErpPagedFilterTable.class,"e72645b2-896d-11e7-8868-005056be5fdf");
+		table = context.getBean(ErpPagedFilterTable.class,"e72645b2-896d-11e7-8868-005056be5fdf");
+		table.setWidth("100%");
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		
 		table.setFilterDecorator(new PaymentDecorator());
 
-		table.addGeneratedColumn("action", new ColumnGenerator() {
 
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ConfirmPreInsuranceResponse response = (ConfirmPreInsuranceResponse) itemId;
-				HorizontalLayout operationLayout = new HorizontalLayout();
-
-				Button confirmButton = new Button(StringConstants.Buy_Insurance);
-				confirmButton.addStyleName("link erp-txt-blue");
-				operationLayout.addComponents(confirmButton);
-				
-				Contractresource resource = contractResourceService.findByResourceRef(response.getResourceRef());
-				
-				if(resource.getIncoterms().getId().intValue() == ItemEnum.getInstance().INCORTERM_TYPE_CIF.getId()) {
-					confirmButton.setVisible(false);
-				}
-				
-				confirmButton.addClickListener(e -> {
-					BuyInsuranceWindow window = context.getBean(BuyInsuranceWindow.class);
-					window.initData(response);
-					
-					window.addCloseListener(e2->{
-						refresh();
-					});
-					
-					UI.getCurrent().addWindow(window);
-				});
-				
-				return operationLayout;
-			}
-		});
 		ErpFilterGenerator erpFilterGenerator = new ErpFilterGenerator();
 		erpFilterGenerator.setSelectFilterColumns("resourceRef", "sellContractRef");
 		table.setFilterGenerator(erpFilterGenerator);
 		
 		container = new BeanItemContainer<>(ConfirmPreInsuranceResponse.class);			
 		table.setContainerDataSource(container);
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ConfirmPreInsuranceResponse response = (ConfirmPreInsuranceResponse) itemId;
+					HorizontalLayout operationLayout = new HorizontalLayout();
+	
+					if(response.getSumInsured110()!=null) {
+					Button confirmButton = new Button(StringConstants.Buy_Insurance);
+					confirmButton.addStyleName("link erp-txt-blue");
+					
+					if(response.getHasInsure().equalsIgnoreCase("N"))
+						operationLayout.addComponents(confirmButton);
+					
+					Contractresource resource = contractResourceService.findByResourceRef(response.getResourceRef());
+					
+					confirmButton.addClickListener(e -> {
+						BuyInsuranceWindow window = context.getBean(BuyInsuranceWindow.class);
+						window.initData(response);
+						
+						window.addCloseListener(e2->{
+							refresh();
+						});
+						
+						UI.getCurrent().addWindow(window);
+					});
+				
+				}
+				return operationLayout;
+			}
+		});
 
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
-		table.setColumnHeader("sellContractRef", StringConstants.SALES_CONTRACT_REF);
-		table.setColumnHeader("incoterms", StringConstants.TRADE_TERMS);
-		table.setColumnHeader("sellTerms", StringConstants.Sell_Terms);
-		table.setColumnHeader("insuredAmount", StringConstants.Insurance_Amount);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("comodity", "DESCRIPTION OF GOODS");
+		table.setColumnHeader("vesselName","VESSEL NAME");
+		table.setColumnHeader("blDate", StringConstants.BL_Date);
+		table.setColumnHeader("loadport", "VOYAGE FROM");
+		table.setColumnHeader("disport", "VOYAGE TO");
+		table.setColumnHeader("curr", "CURR");
+		table.setColumnHeader("qpStart", "QP START");
+		table.setColumnHeader("qpEnd", "QP END");
+		table.setColumnHeader("sumInsured", "SUM INSURED");
+		table.setColumnHeader("sumInsured110", "SUM INSURED 110%");
+		table.setColumnHeader("rate", "RATE");
+		table.setColumnHeader("premium", "PREMIUM");
+		table.setColumnHeader("importIncoterm", "Import Incoterm");
+		table.setColumnHeader("exportIncoterm", "Export Incoterm");
+		table.setColumnHeader("interest", "INDICATE IF SELLERS INTEREST");
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("resourceRef", "vesselName", "sellContractRef", "incoterms", "sellTerms", "insuredAmount", "action");
+		table.setVisibleColumns("resourceRef","counterParty", "comodity", "vesselName", "blDate", "loadport", "disport","curr","qpStart","qpEnd","sumInsured","sumInsured110","rate","premium","importIncoterm","exportIncoterm","interest", "action");
 
 		return table;
 	}
 
 	public void initEvent() {
-
-		searchBtn.addClickListener(e -> {
-			ConfirmPreInsuranceSearch Window = context.getBean(ConfirmPreInsuranceSearch.class);
-			Window.setWidth("1000px");
-			Window.initData(confirmPreInsuranceRequest);
-			UI.getCurrent().addWindow(Window);
-		});
+		refresh();
 		
 		refreshBtn.addClickListener(e->{
 			refresh();
@@ -177,5 +191,45 @@ public class ConfirmPreInsuranceView extends CustomComponent {
 		container.addAll(preInsuranceSearchService.findConfirmPreInsuranceBySql(confirmPreInsuranceRequest));
 	}
 	
+	/**
+	 * 导出按钮
+	 * 
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Insurance Report", table);
+
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Insurance_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		container.addItemSetChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Insurance Report", table);
+
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Contract_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
 
 }

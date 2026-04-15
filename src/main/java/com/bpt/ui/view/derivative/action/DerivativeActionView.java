@@ -35,6 +35,7 @@ import com.bpt.service.IowfService;
 import com.bpt.service.LcCreditService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
+import com.bpt.service.PlattsFinaceDataService;
 import com.bpt.service.ScheduleService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
@@ -109,6 +110,8 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 	private IowfService iowfService;
 	@Autowired
 	private IMOSFinaceDataService iMOSFinaceDataService;
+	@Autowired
+	private PlattsFinaceDataService plattsFinaceDataService;
 	
 	private final Logger logger = LoggerFactory.getLogger(DerivativeActionView.class);
 	
@@ -134,40 +137,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		
 		Item directory = ItemEnum.getInstance().STOCK_FOLDER.getItem();
 		String path = directory.getDescription();
-		
-		Button trustaction = new Button("Trust Balance");
-		contentLayout.addComponent(trustaction);
-		trustaction.addClickListener(e->{
-			try {
-				ScheduleServoce.derivativeStockBalance();
-			} catch (Exception e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
-		
-		Button action = new Button("Contract Remind");
-		contentLayout.addComponent(action);
-		action.addClickListener(e->{
-			try {
-				ScheduleServoce.contractRemind();
-			} catch (Exception e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
-
-		Button sinaaction = new Button("Sina Data");
-		contentLayout.addComponent(sinaaction);
-		sinaaction.addClickListener(e->{
-			try {
-				ScheduleServoce.sinaData();
-			} catch (Exception e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
-			}
-		});
-		
+			
 		Button mktdataaction = new Button("Market Data");
 		contentLayout.addComponent(mktdataaction);
 		mktdataaction.addClickListener(e->{
@@ -314,10 +284,10 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 			contractresourceService.auditData();
 		});
 		
-		Button iowfEmailValue = new Button("IOWF Email");
+		Button iowfEmailValue = new Button("plattsFinaceData");
 		contentLayout.addComponent(iowfEmailValue);
 		iowfEmailValue.addClickListener(e->{
-			iowfService.sendIOWFEmail();
+			plattsFinaceDataService.getPlattsDate();;
 		});
 		
 		Button imsoData = new Button("IMOS Data");
@@ -325,12 +295,7 @@ public class DerivativeActionView extends CustomComponent implements BaseView {
 		imsoData.addClickListener(e->{
 			iMOSFinaceDataService.exportIMOSData(new Date(),new Date());
 		});
-		
-		Button noticeData = new Button("Inovice Notice");
-		contentLayout.addComponent(noticeData);
-		noticeData.addClickListener(e->{
-			ScheduleServoce.invoiceNotice();
-		});
+
 		
 		setSizeFull();
 		setCompositionRoot(mainLayout);

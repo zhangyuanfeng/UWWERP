@@ -107,6 +107,7 @@ public class AmendApproveListener implements ExecutionListener {
 										contractInvoiceService.save(newInvoice);
 										
 										invoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Cancel.getItem());
+										invoice.setUpdateTime(new Date());
 										contractInvoiceService.save(invoice);
 									}
 								}

@@ -94,6 +94,10 @@ public class ContractPaymentService {
 	public ContractPayment save(ContractPayment contractPayment) {
 		if (contractPayment.getAmount() == null)
 			contractPayment.setAmount(new BigDecimal("0"));
+		if (contractPayment.getCpAccount()!=null)
+			contractPayment.setCpAccountId(contractPayment.getCpAccount().getId());
+		else
+			contractPayment.setCpAccountId(null);
 		return contractPaymentRepository.save(contractPayment);
 	}
 

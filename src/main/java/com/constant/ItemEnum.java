@@ -220,6 +220,7 @@ public class ItemEnum {
 	public Content PAYMENT_TERM_TR = new Content("TR", "Payment Term");
 	public Content PAYMENT_TERM_MIX = new Content("Mix", "Payment Term");
 	public Content PAYMENT_TERM_CHEQUE = new Content("Cheque", "Payment Term");
+	public Content PAYMENT_TERM_OFFSET = new Content("Offset", "Payment Term");
 	
 	// payment role
 	public Content PAYMENT_ROLE_AR = new Content("AR", "Payment Role");
@@ -312,6 +313,7 @@ public class ItemEnum {
 	public Content CURRENCY_TYPE_CNY = new Content("CNY", "Currency Type");
 	public Content CURRENCY_TYPE_SGD = new Content("SGD", "Currency Type");
 	public Content CURRENCY_TYPE_EUR = new Content("EUR", "Currency Type");
+	public Content CURRENCY_TYPE_IDR = new Content("IDR", "Currency Type");
 	
 	// Incorterm Type
 	public Content INCORTERM_TYPE_CFR = new Content("CFR", "Incorterm Type");
@@ -325,6 +327,7 @@ public class ItemEnum {
 	public Content ACCOUNT_TYPE_SGD = new Content("SGD Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_EUR = new Content("EUR Account", "Bank Account Type");
 	public Content ACCOUNT_TYPE_CNY = new Content("CNY Account", "Bank Account Type");
+	public Content ACCOUNT_TYPE_IDR = new Content("IDR Account", "Bank Account Type");
 	
 	//TR STATUS
 	public Content TR_STATUS_ACTIVE = new Content("Active", "TR Status");

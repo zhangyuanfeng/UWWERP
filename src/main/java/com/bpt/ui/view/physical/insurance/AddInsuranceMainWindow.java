@@ -155,7 +155,6 @@ public class AddInsuranceMainWindow extends Window {
 		companyContainer.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_INSURANCE.getId()));
 		companyValue.setContainerDataSource(companyContainer);
 		companyValue.setNullSelectionAllowed(false);
-		companyValue.setValue(companyService.findByCode("AJG"));
 
 		Label resourceCost = new Label(StringConstants.Resource_Cost);
 		resourceCostValue = new ComboBox();

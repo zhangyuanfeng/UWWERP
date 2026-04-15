@@ -127,10 +127,10 @@ public class ContractCopyWindow extends Window {
 			close();
 
 			// 复制后跳转到意向界面
-			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus contractStatus = contractStatusService
-					.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+					.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
 			view.searchOfferDraft(contractStatus);
 		});
 
@@ -144,10 +144,10 @@ public class ContractCopyWindow extends Window {
 
 		// 合同编号
 		Date rsMonth = dateField.getValue();
-		newContract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
+		newContract.setContractId(contractService.findOfferSequeueWithProfitCenter(contract.getRoleId(), rsMonth,contract.getProfitCenter()));
 
 		newContract.setRoleId(contract.getRoleId());
-		newContract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
+		newContract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft));
 		if (contract.getContractTypeId() != null) {
 			newContract.setContractTypeId(contract.getContractTypeId());
 		}

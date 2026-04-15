@@ -39,6 +39,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.NoticeType;
+import com.bpt.entity.User;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
@@ -67,6 +68,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.Extension;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -593,6 +595,8 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 		// 没有关联非Cancel的payment
 		elementData.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
+		elementData.setUpdateTime(new Date());
+		elementData.setUpdateBy(getCurrentUser());
 		contractInvoiceService.save(elementData);
 		// 修改完成之后需刷新Table
 		updateData();
@@ -685,6 +689,10 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		this.addContractInvoiceWindow = addContractInvoiceWindow;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	@Override
 	public void refresh() {
 		// TODO Auto-generated method stub

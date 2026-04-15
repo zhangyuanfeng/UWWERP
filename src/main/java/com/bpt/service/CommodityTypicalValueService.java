@@ -69,9 +69,18 @@ public class CommodityTypicalValueService {
 		if(typicalValue.getId()!=null) {
 			CommodityTypicalValue shareCommdityTypeValue = commodityTypicalValueShareRepository.findById(typicalValue.getId());
 			
-			shareCommdityTypeValue.setMaxValue(typicalValue.getMaxValue());
-			shareCommdityTypeValue.setMinValue(typicalValue.getMinValue());
-			shareCommdityTypeValue.setStandardValue(typicalValue.getStandardValue());
+			if(typicalValue.getMaxValue()!=null)
+				shareCommdityTypeValue.setMaxValue(typicalValue.getMaxValue());
+			else
+				shareCommdityTypeValue.setMaxValue(null);
+			if(typicalValue.getMinValue()!=null)
+				shareCommdityTypeValue.setMinValue(typicalValue.getMinValue());
+			else
+				shareCommdityTypeValue.setMinValue(null);
+			if(typicalValue.getStandardValue()!=null)
+				shareCommdityTypeValue.setStandardValue(typicalValue.getStandardValue());
+			else
+				shareCommdityTypeValue.setStandardValue(null);
 			commodityTypicalValueShareRepository.save(shareCommdityTypeValue);
 		}else {
 			commodityTypicalValueShareRepository.save(typicalValue);

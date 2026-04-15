@@ -726,7 +726,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
 						provisionalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
-						quantityPeriods);
+						quantityPeriods,"Pro");
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -976,7 +976,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
 						finalQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
-						quantityPeriods);
+						quantityPeriods,"Final");
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -1230,7 +1230,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, freightparameterPeriod.getValue().toString(),
 						freightQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
-						quantityPeriods);
+						quantityPeriods,"freight");
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -1477,7 +1477,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, commissionparameterPeriod.getValue().toString(),
 						commissionQuantityPeriod.getValue().toString(), typicalValueList, unitPrice, unitAmount,
-						quantityPeriods);
+						quantityPeriods,"Commission");
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 

@@ -45,6 +45,7 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 		
 		Company unknownCompany = companyService.findByCodeAndCompanyType("Unknown",ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getItem());
 		List<Company> companys = companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_SHIPMENT_OWNER.getId());
+		companys.addAll(companyService.findByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
 		companys.remove(unknownCompany);		
 		List<Company> shipOwnerList = new ArrayList<>();		
 		shipOwnerList.add(unknownCompany);

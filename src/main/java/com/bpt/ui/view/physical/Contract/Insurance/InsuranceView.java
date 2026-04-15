@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Insurance;
 import com.bpt.service.InsuranceService;
-import com.bpt.util.ERPPanel;
+import com.bpt.ui.component.ERPPanel;
+
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -56,15 +57,15 @@ public class InsuranceView extends CustomComponent {
 		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
 		// 按钮
-//		Button addContract = new Button(StringConstants.New_Insurance);
-//		panel.addHeaderBtns(addContract);
-//		addContract.addStyleName("erp-btn erp-primary");
-//		addContract.addClickListener(e -> {
-//			AddInsuranceWindow addInsuranceWindow = new AddInsuranceWindow(context);
-//			addInsuranceWindow.initNewInsurance(contract);
-//			addInsuranceWindow.setWidth("500px");
-//			UI.getCurrent().addWindow(addInsuranceWindow);
-//		});
+		Button addContract = new Button(StringConstants.New_Insurance);
+		panel.addHeaderComponents(addContract);
+		addContract.addStyleName("erp-btn erp-primary");
+		addContract.addClickListener(e -> {
+			AddInsuranceWindow addInsuranceWindow = new AddInsuranceWindow(context);
+			addInsuranceWindow.initNewInsurance(contract);
+			addInsuranceWindow.setWidth("500px");
+			UI.getCurrent().addWindow(addInsuranceWindow);
+		});
 
 		// 表格
 		table = new Table();

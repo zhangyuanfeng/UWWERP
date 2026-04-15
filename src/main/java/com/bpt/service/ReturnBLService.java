@@ -72,7 +72,7 @@ public class ReturnBLService {
 				"	LEFT JOIN contract_shipment_event e ON e.bdm_id = m.id AND e.event_id = 184 " +
 				"	GROUP BY m.dd_id " +
 				")m ON m.dd_id = d.id " +
-				"where m.bl_count > m.df_count ";		
+				"where m.bl_count > m.df_count and loi.loi_status is not null ";		
 		
 		if(request.getCompanyTeamId()!=null) {
 			//团队

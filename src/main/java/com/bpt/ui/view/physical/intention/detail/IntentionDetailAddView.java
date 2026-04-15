@@ -326,8 +326,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(regardCounterpartyValue, 3, 3);
-		regardCounterpartyValue.setRequired(true);
-		regardCounterpartyValue.setRequiredError("Regard Counterparty can not be null.");
 		List<Company> regardCounterpartyValueList = companyService.findActiveByCompanyTypeId(334);
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
@@ -476,11 +474,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				NotificationUtil.show("Profit Center can not be null");
 				return;
 			}
-
-			if (regardCounterpartyValue.getValue() == null) {
-				NotificationUtil.show("Regard Counterparty can not be null");
-				return;
-			}
 			
 			if(contractTypeValue.getValue() == null) {
 				NotificationUtil.show("Offer Type can not be null");
@@ -502,7 +495,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				return;
 			}
 			Date rsMonth = resourceMonthDateField.getValue();
-			contract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
+			contract.setContractId(contractService.findOfferSequeueWithProfitCenter(contract.getRoleId(), rsMonth, (CompanyTeam) profitCenterBox.getValue()));
 			
 			contract.setContractSignDeadline(contractDeadLine.getValue());
 

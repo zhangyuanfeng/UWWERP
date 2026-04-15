@@ -33,6 +33,10 @@ public class VesselLaycanResponse {
 	private String keyCompleted;
 	
 	private String priceTerm;
+	
+	private String owner;
+	
+	private String broker;
 
 	public Integer getId() {
 		return id;
@@ -160,6 +164,22 @@ public class VesselLaycanResponse {
 
 	public void setPriceTerm(String priceTerm) {
 		this.priceTerm = priceTerm;
+	}
+
+	public String getOwner() {
+		return owner;
+	}
+
+	public void setOwner(String owner) {
+		this.owner = owner;
+	}
+
+	public String getBroker() {
+		return broker;
+	}
+
+	public void setBroker(String broker) {
+		this.broker = broker;
 	}
 	
 	

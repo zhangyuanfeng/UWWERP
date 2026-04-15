@@ -6,6 +6,7 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -16,9 +17,11 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 import com.bpt.entity.Item;
+import com.bpt.listener.ContractPaymentListener;
 
 /**
  * The persistent class for the contract_cost database table.
@@ -26,6 +29,7 @@ import com.bpt.entity.Item;
  */
 @Entity
 @Table(name = "contract_payment")
+@EntityListeners({ ContractPaymentListener.class })
 @NamedQuery(name = "ContractPayment.findAll", query = "SELECT c FROM ContractPayment c")
 public class ContractPayment implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
@@ -121,6 +125,12 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "fx_type")
 	private Item fxType;
+	
+	@Column(name = "cp_account_id")
+	private Integer cpAccountId;
+	
+	@Transient
+	private BankAccount cpAccount;
 
 	public ContractPayment() {
 	}
@@ -325,6 +335,24 @@ public class ContractPayment implements Serializable, BaseEntity {
 
 	public void setFxType(Item fxType) {
 		this.fxType = fxType;
+	}
+
+	
+	
+	public Integer getCpAccountId() {
+		return cpAccountId;
+	}
+
+	public void setCpAccountId(Integer cpAccountId) {
+		this.cpAccountId = cpAccountId;
+	}
+
+	public BankAccount getCpAccount() {
+		return cpAccount;
+	}
+
+	public void setCpAccount(BankAccount cpAccount) {
+		this.cpAccount = cpAccount;
 	}
 
 	@Override

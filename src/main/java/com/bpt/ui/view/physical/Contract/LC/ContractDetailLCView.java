@@ -391,7 +391,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		container.removeAllItems();
 		// 鏈夎锛屾殏涓斿睆钄斤紝鍚庣画淇
 		container.addAll(lcResourceService.findLCByContract(contract));
-		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_TERMINATE ){
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_TERMINATE || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft ){
 			newLC.setVisible(false);
 		}else{
 			newLC.setVisible(true);

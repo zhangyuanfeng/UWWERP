@@ -324,6 +324,13 @@ public class IntentionView extends ExtendedBaseView {
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(searchBtn);
 
+		Button refreshBtn = new Button(StringConstants.Refresh);
+		refreshBtn.setIcon(FontAwesome.REFRESH);
+		refreshBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		refreshBtn.addClickListener(e -> {
+			refresh();
+		});
+		
 		return mainLayout;
 	}
 

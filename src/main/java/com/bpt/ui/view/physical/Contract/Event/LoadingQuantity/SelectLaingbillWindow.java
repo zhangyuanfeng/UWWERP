@@ -291,8 +291,8 @@ public class SelectLaingbillWindow extends Window {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
 				TextField weightValue = new TextField();
-				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
-						"The weight is a BigDecimal and has 1-4 decimal places."));
+				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$",
+						"The weight is a BigDecimal and has 1-5 decimal places."));
 				if (tempMap.containsKey(ladingbill))
 					weightValue.setValue(tempMap.get(ladingbill).toString());
 				weightValue.setEnabled(tempMap.containsKey(ladingbill));

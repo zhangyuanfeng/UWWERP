@@ -43,6 +43,7 @@ public class AddBankAccountWindow extends Window {
 	private ComboBox bankValue;
 	private TextField AccountValue;
 	private TextField SwiftCodeValue;
+	private TextField TransferBankValue;
 	private ComboBox AccountCcyTypeValue;
 	private ComboBox AccountTypeValue;
 	private Button submit;
@@ -129,6 +130,9 @@ public class AddBankAccountWindow extends Window {
 
 			if (AccountTypeValue.getValue() != null)
 				bankAccount.setAccountType((Item) AccountTypeValue.getValue());
+			
+			if(TransferBankValue.getValue()!=null)
+				bankAccount.setTransferBank(TransferBankValue.getValue());
 
 			addBankAccount.submit(bankAccount);
 			close();
@@ -161,7 +165,7 @@ public class AddBankAccountWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 6);
+		GridLayout gridLayout = new GridLayout(2, 7);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -264,6 +268,13 @@ public class AddBankAccountWindow extends Window {
 		AccountTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		AccountTypeValue.setItemCaptionPropertyId("name");
 		AccountTypeValue.setNullSelectionAllowed(false);
+		
+		Label transeferBankLebel = new Label("中转行");
+		transeferBankLebel.addStyleName("erp-form-label");
+		gridLayout.addComponent(transeferBankLebel, 0, 6);
+		TransferBankValue = new TextField();
+		TransferBankValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(TransferBankValue, 1, 6);
 
 		// 提交
 		submit = new Button(StringConstants.SUBMIT);
@@ -292,6 +303,9 @@ public class AddBankAccountWindow extends Window {
 
 		if (bankAccount.getAccountType() != null)
 			AccountTypeValue.setValue(bankAccount.getAccountType());
+		
+		if(bankAccount.getTransferBank()!=null)
+			TransferBankValue.setValue(bankAccount.getTransferBank());
 
 	}
 

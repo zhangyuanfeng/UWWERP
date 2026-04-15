@@ -145,7 +145,12 @@ public class BrowseBLTransferWindow extends Window {
 		ConfirmationReceipt confirmationReceipt = context.getBean(ConfirmationReceipt.class);
 
 		// 根据合同数据以及模板文件，进行初始化
-		wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt.docx");
+		if(bLTransfer.getContract()!=null&&bLTransfer.getContract().getProfitCenter()!=null&&bLTransfer.getContract().getProfitCenter().getId().intValue()==40) {
+			wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt.docx");
+		}else {
+			wordTemplate.initData(confirmationReceipt.getConfig(bLTransfer), "Confirmation_Receipt_SK.docx");
+		}
+		
 		DownloaderUtil confirmationReceiptDownloader = new DownloaderUtil(wordTemplate,
 				bLTransfer.getTransferRef() + "_Confirmation_Receipt.docx");
 		confirmationReceiptDownloader.extend(downloadBtn);

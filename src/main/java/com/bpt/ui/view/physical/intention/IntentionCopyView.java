@@ -132,7 +132,7 @@ public class IntentionCopyView extends Window {
 		BeanUtils.copyProperties(contract, newContract, "id");
 
 		Date rsMonth = resourceMonthDateField.getValue();
-		newContract.setContractId(contractService.findOfferSequeue(contract.getRoleId(), rsMonth));
+		newContract.setContractId(contractService.findOfferSequeueWithProfitCenter(contract.getRoleId(), rsMonth, contract.getProfitCenter()));
 		// newContract.setContractId(contractService.findContractSequeue(contract.getRoleId()));
 		newContract.setStatusId(ContractStatusEnum.getInstance().Offer_Draft.getStatus());
 		newContract.setOfferDate(newDate);

@@ -13,7 +13,11 @@ import com.bpt.configuration.ApplicationConfiguration;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -25,6 +29,9 @@ import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
@@ -60,6 +67,11 @@ public class EmailDataSourceHelper {
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private CommodityService commodityService;
+	@Autowired	
+	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired	
+	private ContractInvoiceService contractInvoiceService;
+	
 	
 	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -210,6 +222,96 @@ public class EmailDataSourceHelper {
 
 	}
 
+	
+	// 用于意向、合同中的资源，同船的放到一起
+	public EmailDataSource buildPaymentEmailDataSource(ContractPayment contractPayment) {
+		
+
+		return new EmailDataSource() {
+					
+			@Override
+			public String getSubjetct() {
+				
+				ContractInvoice invoice=new ContractInvoice();
+				
+				String invoiceRef = "";
+				
+				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
+					invoice = cpd.getContractInvoice();
+					
+					invoiceRef = invoiceRef+" "+invoice.getInvoiceRef();
+				}
+				
+				
+				StringBuffer buffer = new StringBuffer();
+				// 标题
+				buffer.append("【付款信息】 付款发票号:"+invoiceRef);
+
+				return buffer.toString();
+			}
+
+			@Override
+			public List<String> getContent() {
+				
+				ContractInvoice invoice=new ContractInvoice();
+				
+				List<String> content = new ArrayList<>();
+
+				for (ContractPaymentDetail cpd : contractPaymentDetailService.findByPayment(contractPayment)) {
+					
+					Contractresource resource = contractInvoiceService.findContractresourceByInvoice(cpd.getContractInvoice());
+					
+					if(resource!=null) {
+					
+						Commodity commodity = commodityService.findById(resource.getCommodityId());
+						// 资源号
+						content.add("1.资源编号：" + resource.getResourceRef());
+						// 船舶名称
+						content.add("2.船舶名称：" + resource.getShipName());
+						// 货物名称
+						content.add("3.货物名称：" + commodity.getName() );
+	
+						content.add("4.发票号：" + cpd.getContractInvoice().getInvoiceRef());
+	
+						// 装货港口
+						content.add("5.收款公司：" + cpd.getContractInvoice().getCounterpartyId().getCompanyName());
+						// 卸货港口
+						content.add("6.付款金额：" + cpd.getAmount());
+						
+						// 卸货港口
+						content.add("7.付款日期：" + contractPayment.getPaymentDate());
+						
+						content.add(" ");
+					}else {
+						content.add("1.发票号：" + cpd.getContractInvoice().getInvoiceRef());
+						
+						// 装货港口
+						content.add("2.收款公司：" + cpd.getContractInvoice().getCounterpartyId().getCompanyName());
+						// 卸货港口
+						content.add("3.付款金额：" + cpd.getAmount());
+						
+						// 卸货港口
+						content.add("4.付款日期：" + contractPayment.getPaymentDate());
+						content.add(" ");
+					}
+				}
+				return content;
+			}
+
+			@Override
+			public Integer getLinkId() {
+				return contractPayment.getId();
+			}
+
+			@Override
+			public String getLinkType() {
+				return "Payment";
+			}
+
+		};
+
+	}
+	
 	// 使用于报船，换船事件
 	public EmailDataSource buildNominationEventEmailDataSource(ContractShipmentEvent event) {
 		Contractresource resource = event.getContractresource();

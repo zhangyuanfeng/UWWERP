@@ -84,64 +84,58 @@ public class PreInsuranceSearchService {
 	public List<ConfirmPreInsuranceResponse> findConfirmPreInsuranceBySql(ConfirmPreInsuranceRequest request) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		String sql = "select p.insured_amount insuredAmount, s.name vesselName, "
-				+ "p.resource_id resourceId, cr.resource_ref resourceRef, "
-				+ "r.sellContractId, r.sellContractRef, r.incoterms , sell.sellterm AS sellTerms "
-				+ "from ("
-					+ "SELECT MAX(id) id "
-					+ "FROM pre_insurance "
-					+ "WHERE resource_id IS NOT NULL AND lower(pre_insuranced) = 'yes' "
-					+ "GROUP BY resource_id "
-				+ ") pr "
-				+ "left outer join pre_insurance p on p.id = pr.id "
-				+ "left outer join contractresource cr ON cr.id = p.resource_id "
-				+ "LEFT OUTER JOIN contract c ON c.id = cr.contract_id "
-			  	+ "LEFT JOIN (select cr.counterparty_resource, GROUP_CONCAT(item.`name` SEPARATOR '/') sellterm from contractresource cr " + 
-			  	" LEFT JOIN item on cr.incoterms_id = item.id where counterparty_resource is not null group by cr.counterparty_resource) sell on sell.counterparty_resource = cr.id " 
-				+ "left outer join ship s on s.id = p.vessel_id "
-				+ "left outer join ("
-					+ "SELECT MAX(cr.id) resourceId, MAX(cr.resource_ref) resourceRef, MAX(itm.name) incoterms, "
-					+ "MAX(cp.id) sellContractId, MAX(cp.contract_id) sellContractRef "
-					+ "FROM contractresource cr "
-					+ "LEFT OUTER JOIN contract c ON c.id = cr.contract_id "
-					+ "LEFT OUTER JOIN contractresource cpr ON cpr.counterparty_resource = cr.id "
-					+ "LEFT OUTER JOIN item itm ON itm.id = cr.incoterms_id "
-					+ "LEFT OUTER JOIN contract cp ON cp.id = cpr.contract_id "
-					+ "WHERE c.role_id = "+ItemConstants.ITEM_ROLE_BUYER+" AND cpr.id IS NOT NULL "
-					+ "GROUP BY CONCAT(cr.id,'_', cp.id) "
-				+ ") r on r.resourceId = p.resource_id "
-				+ "where 1=1 ";
+		String sql = " select bcr.resource_ref resourceRef, com.`name` comodity, cr.ship vesselName, bls.issue_date blDate, bls.loadport, bls.disport , item.`name` curr, "
+				+ "crf.qp_start_time qpStart, crf.qp_end_time qpEnd, CASE WHEN cr.incoterms_id in (9,80,81) THEN IFNULL(finalcost.finalcost,crfsell.pricecenter_mtd*bls.issue_weight) ELSE IFNULL(buyfinalcost.finalcost,crfbuy.pricecenter_mtd*bls.issue_weight) END as sumInsured, "
+				+ "CASE WHEN cr.incoterms_id in (9,80,81) THEN IFNULL(finalcost.finalcost,crfsell.pricecenter_mtd*bls.issue_weight)*1.1 ELSE IFNULL(buyfinalcost.finalcost,crfbuy.pricecenter_mtd*bls.issue_weight)*1.1 END  as sumInsured110, "
+				+ " 0.05 rate, "
+				+ "CASE WHEN cr.incoterms_id in (9,80,81) THEN ROUND(IFNULL(finalcost.finalcost,crfsell.pricecenter_mtd*bls.issue_weight)*1.1*0.0005,2) ELSE ROUND(IFNULL(buyfinalcost.finalcost,crfbuy.pricecenter_mtd*bls.issue_weight)*1.1*0.0005,2) END as premium, "
+				+ "CASE WHEN cr.incoterms_id in (9,80,81) THEN 'N' ELSE 'Y' END interest, sellincoterm.name exportIncoterm, buyincoterm.name importIncoterm, "
+				+ "CASE WHEN insurance.id is not NULL THEN 'Y' ELSE 'N' END hasInsure , bcom.company_code counterParty "
+				+ "from contractresource cr  "
+				+ "LEFT JOIN contract c on cr.contract_id = c.id  "
+				+ "LEFT JOIN commodity com on cr.commodity_id = com.id  "
+				+ "LEFT JOIN ( "
+				+ "	SELECT "
+				+ "		issue_date, "
+				+ "		SUM(weight) AS issue_weight, "
+				+ "		bl_resource_mapping.resource_id, "
+				+ "		lport.name loadport, dport.name disport "
+				+ "	FROM "
+				+ "		ladingbill "
+				+ "	INNER JOIN bl_resource_mapping ON bl_resource_mapping.bl_id = ladingbill.id "
+				+ "	INNER JOIN port lport ON ladingbill.loading_port = lport.id  "
+				+ "  INNER JOIN port dport ON ladingbill.discharge_port = dport.id  "
+				+ "	GROUP BY "
+				+ "		bl_resource_mapping.resource_id "
+				+ "	ORDER BY "
+				+ "		ladingbill.issue_date "
+				+ ") bls ON bls.resource_id = cr.id "
+				+ "LEFT JOIN item ON item.id = cr.currency "
+				+ "LEFT JOIN item sellincoterm ON sellincoterm.id = cr.incoterms_id "
+				+ "LEFT JOIN contract_resource_forcast crf on crf.contract_resource_id = cr.id  "
+				+ "LEFT JOIN ( "
+				+ "select contractresource_id, ROUND(SUM(amount),2) finalcost from contract_cost  "
+				+ "where cost_type = 144 and cost_status = 129 GROUP BY contractresource_id "
+				+ ") finalcost ON finalcost.contractresource_id = cr.id "
+				+ " LEFT JOIN contract_resource_forcast crfbuy on crfbuy.contract_resource_id = cr.counterparty_resource  "
+				+ " LEFT JOIN contract_resource_forcast crfsell on crfsell.contract_resource_id = cr.id  "
+				+ "LEFT JOIN ( "
+				+ "select contractresource_id, ROUND(SUM(amount),2) finalcost from contract_cost  "
+				+ "where cost_type = 144 and cost_status = 129 GROUP BY contractresource_id "
+				+ ") buyfinalcost ON buyfinalcost.contractresource_id = cr.counterparty_resource "
+				+ "LEFT JOIN contractresource bcr on bcr.id = cr.counterparty_resource "
+				+ "LEFT JOIN contract bc on bc.id = bcr.contract_id "
+				+ "LEFT JOIN company bcom on bcom.id = bc.counterparty_id "
+				+ "LEFT JOIN item buyincoterm ON buyincoterm.id = bcr.incoterms_id "
+				+ "LEFT JOIN insurance ON insurance.resource_id = bcr.id "				
+				+ "WHERE cr.counterparty_resource is not null ";
 		
 		//团队
 		if(request.getCompanyTeamId()!=null) {
 			sql += " AND  c.profit_center_id = " + request.getCompanyTeamId()+" ";
 		}
 		
-		if (request.getVessel() != null && request.getVessel().getName() != null) {
-			sql += "and s.name like '%" + request.getVessel().getName() + "%' ";
-		} 
-		if (!StringUtils.isTrimEmpty(request.getResourceRef())) {
-			sql += "and r.resourceRef like '%" + StringUtils.trimSpaces(request.getResourceRef()) + "%' ";
-		}
-		if (!StringUtils.isTrimEmpty(request.getSellContractRef())) {
-			sql += "and r.sellContractRef like '%" + StringUtils.trimSpaces(request.getSellContractRef()) + "%' ";
-		}
-		if (request.getIncoterms() != null && request.getIncoterms().getName() != null) {
-			sql += "and r.incoterms like '%" + request.getIncoterms().getName() + "%' ";
-		} 
-		if (request.getInsuredAmountFrom() != null) {
-			sql += " and p.p.insured_amount >= " + request.getInsuredAmountFrom() + " ";
-		}
-		if (request.getInsuredAmountTo() != null) {
-			sql += " and p.p.insured_amount <= " + request.getInsuredAmountTo() + " ";
-		}
-		if (request.getCreateDateFrom() != null) {
-			sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";
-		}
-		if (request.getCreateDateTo() != null) {
-			sql += "and p.create_date <='" + sdf.format(request.getCreateDateTo()) + "'";
-		}
-		
+
 
 		RowMapper<ConfirmPreInsuranceResponse> rm = 
 				new BeanPropertyRowMapper<ConfirmPreInsuranceResponse>(ConfirmPreInsuranceResponse.class);

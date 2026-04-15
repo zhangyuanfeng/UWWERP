@@ -28,6 +28,8 @@ public interface UserRepository extends CrudRepository<User, Integer>, JpaSpecif
 	public User findByUseridAndPassword(String email, String password);
 
 	public List<User> findAll();
+	
+	public List<User> findByBackup(Integer backup);
 
 	@Query("select count(t.id) from User t where lower(t.userid)= lower(:userid)")
 	public int countByUserid(@Param("userid") String userid);

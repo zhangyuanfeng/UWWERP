@@ -63,7 +63,7 @@ END AS 'MTD_Price',
 	) * (
 		IFNULL(bls.issue_weight,contractresource.quantity) * (1 - IFNULL(h2o.h2o,h2oc.h2o)/ 100)
 	) - (IFNULL(pro.amount,crf.pricecenter_pro*IFNULL(bls.issue_weight,contractresource.quantity)*(1 - IFNULL(h2o.h2o,h2oc.h2o) / 100)))
-),2) ELSE null end  - IFNULL(pa.amount,0)  AS 'Est_PA',pro.amount 'PA_IV',
+),2) ELSE null end  - CASE WHEN contractall.regardAs = 'ATLAS' THEN IFNULL(pa.amount,0) ELSE 0 END  AS 'Est_PA',pro.amount 'PA_IV',
  crf.final_unit_price 'Est_Price',
 CASE WHEN lc_amount.lc_up_amount is not null THEN
  GREATEST(ROUND(

@@ -33,6 +33,7 @@ import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.constant.ItemEnum;
 import com.constant.StringConstants;
 import com.vaadin.v7.data.util.BeanItemContainer;
@@ -122,7 +123,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ErpComboBox();
 		List<Company> CounterpartyValueList = 
-				companyService.findActiveAll();
+				companyService.findActiveExcludeCompanyTypeId(ItemConstants.ITEM_CHINESE_COMPANY);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

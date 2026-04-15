@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.bpt.fin.integration.InvPostingGenerator;
 import com.bpt.fin.integration.PayRecPostingGenerator;
 import com.bpt.service.IMOSFinaceDataService;
+import com.bpt.service.PlattsFinaceDataService;
 import com.vaadin.annotations.Widgetset;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
@@ -26,6 +27,8 @@ public class ManualFinGen extends UI {
 	private PayRecPostingGenerator payRecGen;
 	@Autowired
 	private IMOSFinaceDataService iMOSFinaceDataService;
+	@Autowired
+	private PlattsFinaceDataService plattsFinaceDataService;
 	@Override
 	protected void init(VaadinRequest request) {
 		// TODO Auto-generated method stub
@@ -44,11 +47,15 @@ public class ManualFinGen extends UI {
 		
 		Button imosDaily = new Button ("Gen IMOS Data");
 		
+		Button plattsDaily = new Button ("Gen platts Data");
+		
 		arapButton.addClickListener(e->arapGen.process(startDate.getValue(), endDate.getValue()));
 		
 		payRecButton.addClickListener(e->payRecGen.process(startDate.getValue(), endDate.getValue()));
 		
 		imosDaily.addClickListener(e->iMOSFinaceDataService.exportIMOSData(startDate.getValue(), endDate.getValue()));
+		
+		plattsDaily.addClickListener(e->plattsFinaceDataService.getPlattsDate());
 		
 		genBothDaily.addClickListener(e->{
 			
@@ -83,6 +90,7 @@ public class ManualFinGen extends UI {
 		vl.addComponent(payRecButton);
 		vl.addComponent(genBothDaily);
 		vl.addComponent(imosDaily);
+		vl.addComponent(plattsDaily);
 		
 		vl.setMargin(true);
 		vl.setSpacing(true);

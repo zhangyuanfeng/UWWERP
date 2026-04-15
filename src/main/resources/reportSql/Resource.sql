@@ -1,6 +1,6 @@
 SELECT DISTINCT
 	contractresource.id AS 'ID',
-	CASE WHEN contractresource.resource_ref LIKE 'P%' THEN SUBSTR(contractresource.resource_ref,2,4) ELSE SUBSTR(contractresource.resource_ref,3,4) END AS 'resouce_month',
+	CASE WHEN contractresource.resource_ref LIKE 'S%' THEN SUBSTR(contractresource.resource_ref,2,4) ELSE SUBSTR(contractresource.resource_ref,3,4) END AS 'resouce_month',
 	cpidTocsid.ci AS 'SELLID',
 	contractall.contract_id,
 	contractall.offer_confirmation_date AS 'OFFER_DATE',
@@ -109,7 +109,7 @@ INNER JOIN (
 		contract_status.status_name AS 'ImpCrt_Status'
 	FROM
 		contract
-	LEFT JOIN company ON company.id = contract.regard_counterparty_id
+	LEFT JOIN company ON company.id = contract.counterparty_id
 	LEFT JOIN company_team ON company_team.id = contract.profit_center_id
 	LEFT JOIN contract_status ON contract_status.id = contract.status_id
 	WHERE
@@ -206,14 +206,13 @@ LEFT JOIN (
 				contract.profit_center_id,
 				contractresource.id AS ci,
 				contractresource.counterparty_resource,
-				contract.regard_counterparty_id,
 				company.company_name AS username,
 				contractresource.price_short_form AS buyPSF,
 				contract_status.status_name AS 'ExpCrt_Status'
 			FROM
 				contract
 			INNER JOIN contractresource ON contractresource.contract_id = contract.id
-			LEFT JOIN company ON company.id = contract.regard_counterparty_id
+			LEFT JOIN company ON company.id = contract.counterparty_id
 			LEFT JOIN contract_status ON contract_status.id = contract.status_id
 			WHERE
 				contract.role_id = 2
@@ -230,13 +229,13 @@ LEFT JOIN (
 						contract.id,
 						contractresource.id AS ci,
 						contractresource.counterparty_resource,
-						contract.regard_counterparty_id,
+						contract.counterparty_id,
 						company.company_name AS username,
 						contractresource.price_short_form AS buyPSF
 					FROM
 						contract
 					INNER JOIN contractresource ON contractresource.contract_id = contract.id
-					LEFT JOIN company ON company.id = contract.regard_counterparty_id
+					LEFT JOIN company ON company.id = contract.counterparty_id
 					WHERE
 						contract.role_id = 2
 					AND contractresource.counterparty_resource IS NOT NULL

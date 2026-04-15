@@ -143,7 +143,7 @@ public class GetCandidateListinerImpl implements TaskListener {
 					Commodity comdoity = commodityService.findById(com.getCommodityId());
 					if(comdoity!=null&&(comdoity.getGroup().getId().intValue()==ItemEnum.getInstance().COMMODITY_GROUP_N.getId())) {
 						commodityGroup = "生铁方坯镍矿";
-					}else if(comdoity!=null&&(comdoity.getDescription().contains("生铁")||comdoity.getDescription().contains("方坯")||comdoity.getDescription().contains("HBI"))) {
+					}else if(comdoity!=null&&comdoity.getDescription()!=null&&(comdoity.getDescription().contains("生铁")||comdoity.getDescription().contains("方坯")||comdoity.getDescription().contains("HBI"))) {
 						commodityGroup = "生铁方坯镍矿";
 					}
 				}

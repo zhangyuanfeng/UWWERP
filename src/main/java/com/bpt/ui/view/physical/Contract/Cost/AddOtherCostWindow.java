@@ -168,24 +168,10 @@ public class AddOtherCostWindow extends Window {
 		gridLayout.addComponent(CostCenter, 0, 0);
 
 		costCenterValue = new ComboBox();
-		costCenterValue.setRequired(true);
-		costCenterValue.setRequiredError("Cost Center can not be null.");
-		costCenterValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(costCenterValue, 1, 0);
 
 		costCenterValue.addValueChangeListener(e -> {
-			try {
-				costCenterValue.validate();
-				save.setEnabled(true);
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				NotificationUtil.error(invalidValueException.getMessage());
-				costCenterValue.setValidationVisible(true);
-				save.setEnabled(false);
-				submit.setEnabled(false);
-			}
-			
-			if (qtyMap.containsKey(costCenterValue.getValue())) {
+			if (costCenterValue.getValue()!=null&&qtyMap.containsKey(costCenterValue.getValue())) {
 				quantityValue.setValue(NumberUtils.toString(qtyMap.get(costCenterValue.getValue())));
 			}
 		});

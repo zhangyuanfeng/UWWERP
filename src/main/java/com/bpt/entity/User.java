@@ -29,6 +29,7 @@ public class User implements Serializable, BaseEntity {
 	private String email;
 
 	private String password;
+	
 
 	@Column(name = "role_id")
 	private Integer roleId;
@@ -36,10 +37,6 @@ public class User implements Serializable, BaseEntity {
 	@Column(name = "userid")
 	private String userid;
 
-	// 2017-02-16 BE-44
-	// @ManyToOne(fetch = FetchType.EAGER)
-	// @JoinColumn(name = "team_id")
-	// private CompanyTeam team;
 
 	@OneToMany(mappedBy = "user")
 	private List<UserMemeber> UserMemebers;
@@ -48,6 +45,9 @@ public class User implements Serializable, BaseEntity {
 
 	@Column(name = "is_actived")
 	private Boolean isActived;
+	
+	@Column(name = "backup")
+	private Integer backup;
 
 	public User() {
 	}
@@ -157,6 +157,15 @@ public class User implements Serializable, BaseEntity {
 
 	public String getName() {
 		return firstname + lastname ;
+	}
+
+	
+	public Integer getBackup() {
+		return backup;
+	}
+
+	public void setBackup(Integer backup) {
+		this.backup = backup;
 	}
 
 	@Override

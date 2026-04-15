@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Vector;
 import java.util.regex.Pattern;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -106,6 +107,54 @@ public class MarketElementExcelHandler {
 
 		return marketElementTmps;
 	}
+	
+	public List<MarketElementTmp> decodeSKExcelFile(FtpFileReceiver receiver) throws Exception {
+		// 创建要返回的集合
+		List<MarketElementTmp> marketElementTmps = new ArrayList<MarketElementTmp>();
+
+		// 创建文档对象
+		Workbook book = buildWorkbook(receiver);
+		Sheet sheet = book.getSheetAt(0);
+
+		// 可用的最后一行
+		int lastRowNum = sheet.getLastRowNum();
+
+		try {
+			// 所有的列信息,以列编号——列信息的形式保存
+			Map<Integer, HashMap<String, String>> columnMap = buildSKColumnMap(sheet);
+			
+			System.out.println("buildColumnMap:"+columnMap);
+
+			if (columnMap.size() != 0) {
+				// 遍历每一行数据
+				for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
+					// 获取指定数据行
+					Row row = sheet.getRow(i);
+					// 允许为空
+					if (null == row)
+						continue;
+
+					try {
+						// 将生成的对象添加到集合中
+						marketElementTmps.addAll(buildSKMarketElement(columnMap, row));
+						
+						System.out.println("Row:"+i+" columnMap Size:"+marketElementTmps.size());
+					} catch (Exception e) {
+						logger.warn(e.toString());
+						continue;
+					}
+				}
+			}
+		} catch (Exception e) {
+			logger.warn(e.toString());
+			return marketElementTmps;
+		} finally {
+			// 关闭文档资源
+			book.close();
+		}
+
+		return marketElementTmps;
+	}
 
 	private Workbook buildWorkbook(FtpFileReceiver receiver) throws Exception {
 		// 判断文件是否为空
@@ -171,6 +220,11 @@ public class MarketElementExcelHandler {
 		for (int i = firstColumnNum; i < lastColumnNum; i++) {
 			// 获取每一个列头
 			cell = row.getCell(i);
+			
+			if(cell==null) {
+				continue;
+			}
+			
 			name = cell.getStringCellValue().toLowerCase();
 
 			if (!title.containsKey(name)) {
@@ -203,6 +257,171 @@ public class MarketElementExcelHandler {
 		return map;
 	}
 
+	private Map<Integer, HashMap<String, String>> buildSKColumnMap(Sheet sheet) {
+		// 存放列信息的Map
+		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
+
+
+		// 获取列头所在的行
+		for (int rowNum = 0; rowNum <= sheet.getLastRowNum(); rowNum++) {
+			if (sheet.getRow(rowNum) != null) {
+				COLUMN_ROW_NUM = rowNum;
+				break;
+			}
+		}
+
+		if (COLUMN_ROW_NUM == -1) {
+			return null;
+		}
+
+		DATA_ROW_NUM = COLUMN_ROW_NUM + 1;
+
+		Row row = sheet.getRow(COLUMN_ROW_NUM);
+
+		if (row == null) {
+			return null;
+		}
+		int firstColumnNum = row.getFirstCellNum();
+		int lastColumnNum = row.getLastCellNum();
+
+		Cell cell = null;
+		String name = null;
+		HashMap<String, String> tmp = null;
+
+		// 遍历列
+		for (int i = firstColumnNum; i < lastColumnNum; i++) {
+			// 获取每一个列头
+			cell = row.getCell(i);
+			
+			if(cell==null) {
+				continue;
+			}
+				
+			name = cell.getStringCellValue();
+			
+			if(name.equalsIgnoreCase("Date")) {
+				tmp = new HashMap<String, String>();
+				tmp.put("name", "Date");
+				map.put(i, tmp);
+				
+			}else {
+
+				PriceIndex priceIndex = priceComponentService.findByCode(name);
+				
+				if (priceIndex==null) {
+					continue;
+				}
+	
+				// 将每一列的字段存起来
+				tmp = new HashMap<String, String>();
+				tmp.put("name", priceIndex.getComponentCode());
+				
+				map.put(i, tmp);
+			}
+		}
+
+		return map;
+	}
+	
+	private List<MarketElementTmp> buildSKMarketElement(Map<Integer, HashMap<String, String>> columnMap, Row row) {
+		List elementList = new Vector();
+		
+		Map<Integer, HashMap<String, String>> map = new HashMap<Integer, HashMap<String, String>>();
+		map.putAll(columnMap);
+		
+		// 解析提示
+		StringBuffer prompt = new StringBuffer();
+
+		// 可用的第一个单元格的序号
+		int firstDataNum = row.getFirstCellNum();
+		// 可用的最后一个单元格的序号
+		int lastDataNum = row.getLastCellNum();
+		// 遍历当前行中的每一个（可用）的单元格
+		
+		Date date= null;
+		
+		for (int j = firstDataNum; j < lastDataNum; j++) {
+			// 非解析列
+			if (!columnMap.containsKey(j))
+				continue;
+
+			// 获取单元各以及所在列的信息
+			Cell cell = row.getCell(j);
+			HashMap<String, String> excelColumn = map.get(j);
+			map.remove(j);
+
+			String tmp = "";
+			
+			String headerName = excelColumn.get("name");
+			if(headerName!=null&&cell!=null) {
+				
+				
+				if(headerName.equalsIgnoreCase("Date")) {
+					
+					String criteria = "";			
+					switch (cell.getCellType()) {
+					case Cell.CELL_TYPE_NUMERIC:
+						date = cell.getDateCellValue();
+						break;
+					case Cell.CELL_TYPE_STRING:
+						criteria = cell.getStringCellValue();
+
+						if (StringUtils.isTrimEmpty(criteria)) {
+							break;
+						}
+
+						String value = formatDate(criteria);
+						if (StringUtils.isTrimEmpty(value)) {
+							date = null;
+						} else {
+							System.out.println("DateValue:"+value);
+							SimpleDateFormat format = new SimpleDateFormat("dd/MM/yy");
+							ParsePosition pos = new ParsePosition(0);
+							date = format.parse(value, pos);
+						}
+						break;
+					}	
+					
+				}else {
+					PriceIndex priceIndex = priceComponentService.findByCode(headerName);
+					MarketElementTmp marketElement = new MarketElementTmp();
+					
+					String criteria;
+					
+					switch (cell.getCellType()) {
+					case Cell.CELL_TYPE_NUMERIC: // 数字
+						criteria = cell.getNumericCellValue() + "";
+						break;
+					case Cell.CELL_TYPE_STRING: // 字符串
+						criteria = StringUtils.formatSpaces(cell.getStringCellValue());
+						break;
+					default:
+						cell.setCellType(Cell.CELL_TYPE_STRING);
+						criteria = StringUtils.formatSpaces(cell.toString());
+						break;
+					}
+					
+					BigDecimal value = null;
+
+					if (criteria.matches("^[-+]?\\d+(.\\d*)?$")) {
+						value = new BigDecimal(criteria.trim());
+
+						marketElement.setValue(value);
+						marketElement.setElement(priceIndex);
+						marketElement.setDate(date);
+						marketElement.setResult("Successful");
+						
+						elementList.add(marketElement);
+					}
+				}
+			}
+
+		}
+		
+		return elementList;
+	}
+	
+	
 	private MarketElementTmp buildMarketElement(Map<Integer, HashMap<String, String>> columnMap, Row row) {
 		MarketElementTmp marketElement = new MarketElementTmp();
 		

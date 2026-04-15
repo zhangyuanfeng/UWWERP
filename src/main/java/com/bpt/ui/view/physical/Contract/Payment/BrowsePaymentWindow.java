@@ -15,12 +15,14 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BankAccount;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.BankAccountService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -71,7 +73,9 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ContractCostService contractCostService;
-
+	@Autowired
+	private BankAccountService bankAccountService;
+	
 	private Label PaymentRefValue;
 	private Label CounterpartyValue;
 	private Label OperationUserValue;
@@ -91,6 +95,8 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 	private Label fxTypeValue;
 	private Label fxAmountValue;
 	private Label fxRateValue;
+	
+	private Label paymentAccountValueLabel;
 	
 	private Label createUserValue;
 	private Label updateUserValue;
@@ -263,6 +269,14 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		fxRateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(fxRate, 4, 6);
 		gridLayout.addComponent(fxRateValue, 5, 6);
+		
+		Label paymentAccountLabel = new Label("CP Bank Account:");
+		paymentAccountLabel.addStyleName("erp-control-label");
+		gridLayout.addComponent(paymentAccountLabel, 0, 7);
+		
+		paymentAccountValueLabel = new Label();
+		paymentAccountValueLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentAccountValueLabel, 1,7, 5, 7);	
 		
 		mainLayout.addComponents(gridLayout);
 
@@ -579,6 +593,18 @@ public class BrowsePaymentWindow extends Window implements InvoiceRefresh {
 		}
 		table.setPageLength(table.getItemIds().size());
 
+        if(contractPayment.getPaymentTerm().getId().intValue()== 11 || contractPayment.getPaymentTerm().getId().intValue()== 354 ) {
+			if(contractPayment.getCpAccount()!=null) {
+				paymentAccountValueLabel.setValue(contractPayment.getCpAccount().toString());
+			}else {
+	        	List<BankAccount> accountList = bankAccountService.findByCompany(contractPayment.getCounterparty());
+	        	if(accountList.size() > 0) {
+	        		paymentAccountValueLabel.setValue(accountList.get(0).toString());
+	        	}
+			}
+        }else {
+        	paymentAccountValueLabel.setValue("");
+        }
 	}
 
 }

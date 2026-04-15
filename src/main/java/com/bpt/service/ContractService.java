@@ -24,6 +24,7 @@ import com.bpt.GlobalDataConfiguration;
 import com.bpt.configuration.ApiConfiguration;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
@@ -377,7 +378,122 @@ public class ContractService {
 					number = "0" + number;
 				}
 				contract_ref = contract_ref + number;
-			}  else {
+			} else if (contract_ref.contains("S")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('S'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else if (contract_ref.contains("FC")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('FC'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			} else {
+				String number = jdbcTemplate.queryForObject("select nextval4('C'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}
+			jdbcTemplate.setDataSource(globalDataConfiguration.primaryDataSource());
+		} else {
+			Date current = new Date();
+			SimpleDateFormat sdf = new SimpleDateFormat("yy");
+			contract_ref = contract_ref + sdf.format(current);
+			String number = jdbcTemplate.queryForObject("select nextval3('S')", String.class);
+			if (number.length() == 1) {
+				number = "000" + number;
+			} else if (number.length() == 2) {
+				number = "00" + number;
+			} else if (number.length() == 3) {
+				number = "0" + number;
+			}
+			contract_ref = contract_ref + number + "-S";
+		}
+		return contract_ref;
+	}
+
+	public String findOfferSequeueWithProfitCenter(Item contractRole, Date resourceMonth, CompanyTeam profitcenter) {
+
+		String contract_ref = new String("P");
+		if (bptSettings.getOwnCompanyCode() != null) {
+			contract_ref = bptSettings.getOwnCompanyCode();
+			
+			if(profitcenter!=null&&profitcenter.getName()!=null&&profitcenter.getName().equalsIgnoreCase("Biz FOX")) {
+				contract_ref = "FC";
+			}
+		}
+		if (contractRole.getId() == ItemConstants.ITEM_BUYER) {
+			Date current = resourceMonth;
+			SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
+			contract_ref = contract_ref + sdf.format(current);
+			jdbcTemplate.setDataSource(globalDataConfiguration.secondDataSource());
+			if (contract_ref.contains("BPT")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('B'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else if (contract_ref.contains("BP")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('BP'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else if (contract_ref.contains("SU")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('SU'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			} else if (contract_ref.contains("E")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('E'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			} else if (contract_ref.contains("SK")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('SK'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			}else if (contract_ref.contains("FC")) {
+				String number = jdbcTemplate.queryForObject("select nextval4('FC'," + sdf.format(current) + ")",
+						String.class);
+				if (number.length() == 1) {
+					number = "00" + number;
+				} else if (number.length() == 2) {
+					number = "0" + number;
+				}
+				contract_ref = contract_ref + number;
+			} else {
 				String number = jdbcTemplate.queryForObject("select nextval4('C'," + sdf.format(current) + ")",
 						String.class);
 				if (number.length() == 1) {
