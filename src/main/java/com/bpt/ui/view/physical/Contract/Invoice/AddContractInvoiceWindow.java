@@ -865,7 +865,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			// 如果不是RPO、 PA、 FIN直接审批通过
 			if (!newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_ADJUSTMENT.getItem())
-					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())) {
+					&& !newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_FINAL.getItem())
+					&& !(newInvoiceType.equals(ItemEnum.getInstance().INV_TYPE_PROVISIONAL.getItem())&&contractInvoice.getInvoiceRef().contains("PT"))) {
 				contractInvoice.setInvoiceStatusId(ItemEnum.getInstance().INV_STATUS_Approved.getItem());
 				contractInvoice = contractInvoiceService.save(contractInvoice);
 			} else {
@@ -1429,7 +1430,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label Amount = new Label(StringConstants.AMOUNT);
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
-		AmountValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+		AmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Amount is a BigDecimal and has 1-2 decimal places."));
 
 		AmountValue.addValueChangeListener(e -> {
@@ -1988,7 +1989,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label Currency = new Label(linkInvoice.getCurrency() == null ? "" : linkInvoice.getCurrency().getName());
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
-			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+			offsetAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 					"The Pay Amount Value is a BigDecimal and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
 				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));
@@ -2097,8 +2098,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			invoiceDetail.setAmount(payAmountValue);
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
-					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
+			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+					"The Pay Amount Value is a positive BigDecimal and has 1-3 decimal places."));
 
 			TextField flag = new TextField();
 
@@ -2471,7 +2472,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			TextField payAmount = new TextField();
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$",
+			payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 					"The Pay Amount Value is a positive BigDecimal and has 1-2 decimal places."));
 			payAmount.setValue(df.format(bal));
 			invoiceDetail.setAmount(bal);
@@ -2577,7 +2578,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label Currency = new Label(linkInvoice.getCurrency() == null ? "" : linkInvoice.getCurrency().getName());
 			Label Detail = new Label(linkInvoice.getDetail());
 			TextField offsetAmount = new TextField();
-			offsetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+			offsetAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 					"The Pay Amount Value is a BigDecimal and has 1-2 decimal places."));
 			if (InvoiceOffset.getAmount() != null) {
 				offsetAmount.setValue(decimalFormat.format(InvoiceOffset.getAmount()));

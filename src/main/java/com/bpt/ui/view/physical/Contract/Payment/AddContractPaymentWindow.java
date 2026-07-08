@@ -305,7 +305,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
-		AmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+		AmountValue.addValidator(new RegexpValidator("^\\d{1,15}(.\\d{0,3})?$",
 				"The Amount is a BigDecimal and has 1-3 decimal places."));
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);
@@ -1512,7 +1512,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 			}
 			TextField payAmount = new TextField();
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+			payAmount.addValidator(new RegexpValidator("^\\d{1,15}(.\\d{0,3})?$",
 					"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 			if (paymentDetail.getAmount() != null)
 				payAmount.setValue(decimalFormat.format(paymentDetail.getAmount()));
@@ -1724,7 +1724,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 				//
 				TextField payAmount = new TextField();
-				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				payAmount.addValidator(new RegexpValidator("^\\d{1,15}(.\\d{0,3})?$",
 						"The Pay Amount Value is a BigDecimal and has 1-3 decimal places."));
 				payAmount.addValueChangeListener(e -> {
 					try {

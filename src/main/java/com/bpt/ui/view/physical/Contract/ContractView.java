@@ -110,7 +110,7 @@ public class ContractView extends ExtendedBaseView {
 	
 	private Button addContractBtn;
 
-//	private TableExport tableExport;
+	private TableExport tableExport;
 
 	private ErpPagedFilterTable<IndexedContainer> pagedFilterTable;
 	
@@ -149,6 +149,8 @@ public class ContractView extends ExtendedBaseView {
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1.0f);
 
+		mainLayout.addComponent(buildActionLayout());
+		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -505,41 +507,41 @@ public class ContractView extends ExtendedBaseView {
 	 * 
 	 * @return
 	 */
-//	private HorizontalLayout buildActionLayout() {
-//		HorizontalLayout ActionLayout = new HorizontalLayout();
-//		ActionLayout.addStyleName("erp-mb-15");
-//		ActionLayout.setWidth("100%");
-//
-//		Button export = new Button(StringConstants.Export);
-//		ActionLayout.addComponent(export);
-//		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
-//		export.addStyleName("erp-btn erp-primary erp-mr-5");
-//
-//		tableExport = context.getBean(TableExport.class);
-//		tableExport.initData("Contract Report", pagedFilterTable);
-//
-//		CustFileDownloader xlsxDownloader = new CustFileDownloader(
-//				new StreamResource(tableExport, "Contract_Report.xlsx"));
-//		xlsxDownloader.extend(export);
-//
-//		container.addItemSetChangeListener(e -> {
-//			ActionLayout.removeAllComponents();
-//
-//			Button exportBT = new Button(StringConstants.Export);
-//			ActionLayout.addComponent(exportBT);
-//			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
-//			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
-//
-//			tableExport.clear();
-//			tableExport.initData("Contract Report", pagedFilterTable);
-//
-//			CustFileDownloader downloader = new CustFileDownloader(
-//					new StreamResource(tableExport, "Contract_Report.xlsx"));
-//			downloader.extend(exportBT);
-//		});
-//
-//		return ActionLayout;
-//	}
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+
+		Button export = new Button(StringConstants.Export);
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Contract Report", pagedFilterTable);
+
+		CustFileDownloader xlsxDownloader = new CustFileDownloader(
+				new StreamResource(tableExport, "Contract_Report.xlsx"));
+		xlsxDownloader.extend(export);
+
+		container.addItemSetChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+
+			Button exportBT = new Button(StringConstants.Export);
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+
+			tableExport.clear();
+			tableExport.initData("Contract Report", pagedFilterTable);
+
+			CustFileDownloader downloader = new CustFileDownloader(
+					new StreamResource(tableExport, "Contract_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+
+		return ActionLayout;
+	}
 
 	
 

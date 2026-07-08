@@ -560,7 +560,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
-		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_FMETAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+		regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_PTBKT,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCompanys);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
@@ -623,7 +623,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			Item it = (Item) roleValue.getValue();
 			if (roleValue.getValue() == null)
 				return;
-			if (it.getName().equals("Buy") || appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("UWW")) {
+			if (it.getName().equals("Buy")) {
 				resourceMonthLabel.setVisible(true);
 				resourceMonthDateField.setVisible(true);
 				
@@ -675,7 +675,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_XDL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_DIANGANG,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_FMETAL,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
-				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_WUBO,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
+				regardCompanys.add(companyService.findByCodeAndCompanyType(StringConstants.CHINESE_PTBKT,ItemEnum.getInstance().COMPANY_TYPE_CHINESE.getItem()));
 				
 				offerCounterpartyValueContainer.removeAllItems();
 				offerCounterpartyValueContainer.addAll(companyList);
@@ -719,7 +719,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				}
 			}
 			
-			if(((CompanyTeam)profitCenterBox.getValue()).getId().intValue() != 26 && appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("UWW")) {
+			if(((CompanyTeam)profitCenterBox.getValue()).getId().intValue() == 44 || appConfig.getDefaultIntLE().getCompanyCode().equalsIgnoreCase("UWW")) {
 				companyList.clear();
 				companyList.addAll(companyService.findActiveByCompanyTypeId(ItemEnum.getInstance().COMPANY_TYPE_COMMERCIAL_TRADER.getId()));
 				
